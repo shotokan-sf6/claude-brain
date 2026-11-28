@@ -2,6 +2,9 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.2.19 (2026-11-28): lenses for both players
+- Bundled tools: the analyzer keeps the damage lens for both players; new `lens_backfill.py` fills it in for sets already in the database.
+
 ## 0.2.18 (2026-11-28): E. Honda note
 - `sf6-character-notes`: new E. Honda note: with an air throw, air-throw the Butt Slam rather than DP it.
 - `shared_core_db.py flag`: `admin` (the site admin) is a flag in use; the site shows it as a "Boss Hog" badge.

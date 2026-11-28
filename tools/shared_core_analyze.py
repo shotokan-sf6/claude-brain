@@ -640,7 +640,7 @@ def analyze(path, game_no, focus):
                          round_timer=timer, frame=h['frame'], attacker=side_name[a], victim=side_name[v],
                          damage=c['damage'], recoverable=c.get('recoverable') or 0, white_cashed=c.get('white_cashed') or 0, hits_in_combo=len(c['hits']), starter=label, starter_raw=move,
                          first_hit_type=None, hit_kind=kind, first_hit_damage=first_dmg, first_hitstun=hstun,
-                         anti_air=anti_air, situation=situation, lens=lens if side_name[v] == focus else None,
+                         anti_air=anti_air, situation=situation, lens=lens,   # both players (2026-11-28; was the focus player only)
                          victim_state=vst, victim_move=vmove_before, note='reversal' if reversal else ('throw vs Drive Parry' if c.get('vs_parry') else ('trade' if trade else None))))
 
     # punish counter = counter hit with +2 hitstun over that move's counter-hit hitstun
