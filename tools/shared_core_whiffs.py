@@ -82,6 +82,8 @@ def whiff_windows(fr, names, side_name, side_char, other, frame_data, mname, pre
                     hit = mname(names, p, fr[x][p].get('action_id')) or mname(names, p, fr[x - 1][p].get('action_id')); break
                 if tried is None and fr[x][p].get('act_st_name') in ACT: tried = mname(names, p, fr[x][p].get('action_id'))
             best = best_button(fdp, dx, win)
+            # in reach of any of the punisher's ground normals, whatever the window (for short-window whiffs, 2026-11-28)
+            in_reach = any(reach_of(fdp, b) is not None and reach_of(fdp, b) >= dx for b in (fdp.get('frames') or {}) if b != 'LPLK')
             chance = win >= MIN_WINDOW and free and best is not None
             if hit: res = 'punished'
             elif chance: res = 'pressed' if tried else 'missed'
@@ -95,6 +97,6 @@ def whiff_windows(fr, names, side_name, side_char, other, frame_data, mname, pre
             out.append(dict(game_id=rid, round=f['round'] + 1, round_timer=f['round_timer'], whiffer=side_name[w], punisher=side_name[p],
                             move=key, window=win, distance=round(dx, 2), punisher_state=pst, result=res, why=why,
                             punish=pretty(hit, side_char[p]) if hit else None, pressed=pretty(tried, side_char[p]) if (tried and not hit) else None,
-                            best=best[0] if best else None, best_startup=best[1] if best else None, chance=bool(chance)))
+                            best=best[0] if best else None, best_startup=best[1] if best else None, chance=bool(chance), in_reach=bool(in_reach)))
             i = j + 1
     return out

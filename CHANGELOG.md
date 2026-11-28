@@ -2,6 +2,9 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.2.20 (2026-11-28): short whiffs
+- Bundled tools: whiffs record whether they were in reach; new `whiff_short_chances` / `whiff_short_punishes` stats (opponent whiffs too quick to react to, in range, and how many were converted); `defense_backfill.py` fills them.
+
 ## 0.2.19 (2026-11-28): lenses for both players
 - Bundled tools: the analyzer keeps the damage lens for both players; new `lens_backfill.py` fills it in for sets already in the database.
 

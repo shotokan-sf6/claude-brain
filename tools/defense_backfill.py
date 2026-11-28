@@ -25,6 +25,8 @@ def backfill(db, only=None):
     con = sqlite3.connect(db)
     for ddl in D.SCHEMA.split(';'):
         if 'whiff_windows' in ddl or 'jump_ins' in ddl: con.execute(ddl)
+    if 'in_reach' not in {r[1] for r in con.execute('PRAGMA table_info(whiff_windows)')}:
+        con.execute('ALTER TABLE whiff_windows ADD COLUMN in_reach INTEGER')   # 2026-11-28
     q = 'SELECT g.set_key, g.replay_id, g.capture_file, g.p1_player_id, g.p2_player_id, g.p1_char, g.p2_char FROM games g JOIN sets s USING (set_key)' + (' WHERE g.set_key = ?' if only else '') + ' ORDER BY g.set_key, g.game_no'
     games = con.execute(q, (only,) if only else ()).fetchall()
     per_set, done, miss = {}, 0, 0
@@ -37,8 +39,8 @@ def backfill(db, only=None):
             print('skip', rid, type(e).__name__, e); miss += 1; continue
         pid = {'p1': p1, 'p2': p2}
         con.execute('DELETE FROM whiff_windows WHERE replay_id=?', (rid,)); con.execute('DELETE FROM jump_ins WHERE replay_id=?', (rid,))
-        con.executemany('INSERT INTO whiff_windows VALUES (' + ','.join('?' * 16) + ')', [(k, rid, x['round'], x['round_timer'], pid[x['whiffer']], pid[x['punisher']], x['move'], x['window'], x['distance'],
-                        x['punisher_state'], x['result'], x['why'], x['punish'], x['pressed'], x['best'], int(x['chance'])) for x in whf])
+        con.executemany('INSERT INTO whiff_windows VALUES (' + ','.join('?' * 17) + ')', [(k, rid, x['round'], x['round_timer'], pid[x['whiffer']], pid[x['punisher']], x['move'], x['window'], x['distance'],
+                        x['punisher_state'], x['result'], x['why'], x['punish'], x['pressed'], x['best'], int(x['chance']), int(x['in_reach'])) for x in whf])
         con.executemany('INSERT INTO jump_ins VALUES (' + ','.join('?' * 15) + ')', [(k, rid, x['round'], x['round_timer'], pid[x['jumper']], pid[x['defender']], x['direction'], x['jump_attack'], x['result'],
                         int(x['defender_free']), x['pressed'], x['anti_air_with'], None if x['opened'] is None else int(x['opened']), x['distance'], x['land_distance']) for x in jin])
         # per game: each side's metrics under its player id

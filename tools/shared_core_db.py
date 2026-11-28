@@ -74,7 +74,8 @@ CREATE TABLE IF NOT EXISTS punish_windows (       -- defender left blockstun wit
   move TEXT, adv INTEGER, distance REAL, range TEXT, result TEXT, action TEXT, wiki_adv INTEGER, check_note TEXT);
 CREATE TABLE IF NOT EXISTS whiff_windows (        -- whiffed ground normals / throws and whether the other player punished them
   set_key TEXT REFERENCES sets ON DELETE CASCADE, replay_id TEXT, round INTEGER, round_timer INTEGER, whiffer_id INTEGER, punisher_id INTEGER,
-  move TEXT, window INTEGER, distance REAL, punisher_state TEXT, result TEXT, why TEXT, punish TEXT, pressed TEXT, best TEXT, chance INTEGER);
+  move TEXT, window INTEGER, distance REAL, punisher_state TEXT, result TEXT, why TEXT, punish TEXT, pressed TEXT, best TEXT, chance INTEGER,
+  in_reach INTEGER);                               -- in_reach: any of the punisher's ground normals reaches, whatever the window (2026-11-28)
 CREATE TABLE IF NOT EXISTS jump_ins (             -- forward / neutral jumps at the defender, how they ended, and whether the defender was free to anti-air
   set_key TEXT REFERENCES sets ON DELETE CASCADE, replay_id TEXT, round INTEGER, round_timer INTEGER, jumper_id INTEGER, defender_id INTEGER,
   direction TEXT, jump_attack TEXT, result TEXT, defender_free INTEGER, pressed TEXT, anti_air_with TEXT, opened INTEGER, distance REAL, land_distance REAL);
@@ -133,7 +134,8 @@ def connect(db):
     for t, cols in (('games', 'p1_lp INTEGER, p2_lp INTEGER, p1_rank TEXT, p2_rank TEXT'), ('hits', 'drive_spent REAL, super_spent REAL, drive_gained REAL, drive_damage REAL, knockdown TEXT, kd_adv INTEGER, corner_dist REAL, victim_drive_after REAL, recoverable INTEGER, white_cashed INTEGER'),
                     ('resources', 'gain_hit REAL, gain_block REAL, parry_regain REAL, loss_block REAL, loss_hit REAL, loss_hit_drive_impact REAL, loss_hit_punish_counter REAL, drive_rush_cancel REAL'),
                     ('games', 'p1_mr_change INTEGER, p2_mr_change INTEGER, mr_change_source TEXT'),
-                    ('sets', 'opp_mr_start INTEGER, focus_mr_end INTEGER, opp_mr_end INTEGER, reviewed_at TEXT, excluded TEXT')):
+                    ('sets', 'opp_mr_start INTEGER, focus_mr_end INTEGER, opp_mr_end INTEGER, reviewed_at TEXT, excluded TEXT'),
+                    ('whiff_windows', 'in_reach INTEGER')):
         have = {r[1] for r in con.execute(f'PRAGMA table_info({t})')}
         for c_ in cols.split(', '):
             if c_.split()[0] not in have: con.execute(f'ALTER TABLE {t} ADD COLUMN {c_}')   # older databases
@@ -178,6 +180,11 @@ def defense_metrics(whf, jin, name):
         m['whiff_chances'] = len(ws); m['whiff_punishes'] = sum(x['result'] == 'punished' for x in ws)
         m['whiffs'] = sum(x['whiffer'] == name for x in whf)
         m['whiffs_punished'] = sum(x['whiffer'] == name and x['result'] == 'punished' for x in whf)
+        # the opponent's short whiffs (under 15 frames of recovery) in reach of this player, and how many they punished (2026-11-28):
+        # not reactable, so these are spacing traps and pre-pressed buttons
+        sh = [x for x in whf if x['punisher'] == name and (x['window'] or 0) < 15 and x.get('in_reach')]
+        if any('in_reach' in x for x in whf):
+            m['whiff_short_chances'] = len(sh); m['whiff_short_punishes'] = sum(x['result'] == 'punished' for x in sh)
     if jin is not None:   # jump-ins faced: anti-aired / stopped over the ones they were free for; own jump-ins and how many got anti-aired
         import shared_core_antiair
         m.update(shared_core_antiair.summary(jin, name))
@@ -320,8 +327,9 @@ def ingest_set(con, outdir, meta):
     cur.execute('DELETE FROM whiff_windows WHERE set_key=?', (k,))
     whf = L('whiffs') if os.path.exists(f'{outdir}/whiffs.json') else None
     if whf:
-        cur.executemany('INSERT INTO whiff_windows VALUES (' + ','.join('?' * 16) + ')', [(k, x['game_id'], x['round'], x['round_timer'], names[x['whiffer']], names[x['punisher']], x['move'], x['window'],
-                                                                                         x['distance'], x['punisher_state'], x['result'], x['why'], x['punish'], x['pressed'], x['best'], int(x['chance'])) for x in whf])
+        cur.executemany('INSERT INTO whiff_windows VALUES (' + ','.join('?' * 17) + ')', [(k, x['game_id'], x['round'], x['round_timer'], names[x['whiffer']], names[x['punisher']], x['move'], x['window'],
+                                                                                         x['distance'], x['punisher_state'], x['result'], x['why'], x['punish'], x['pressed'], x['best'], int(x['chance']),
+                                                                                         None if x.get('in_reach') is None else int(x['in_reach'])) for x in whf])
     cur.execute('DELETE FROM jump_ins WHERE set_key=?', (k,))
     jin = L('jump_ins') if os.path.exists(f'{outdir}/jump_ins.json') else None
     if jin:
