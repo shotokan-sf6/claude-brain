@@ -2,6 +2,10 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.2.18 (2026-11-28): E. Honda note
+- `sf6-character-notes`: new E. Honda note: with an air throw, air-throw the Butt Slam rather than DP it.
+- `shared_core_db.py flag`: `admin` (the site admin) is a flag in use; the site shows it as a "Boss Hog" badge.
+
 ## 0.2.17 (2026-11-27): jump-ins and anti-air rate
 - Bundled tools: new analyzer step `shared_core_antiair.py` (every jump-in, how it ended, and whether the defender was free to anti-air it; anti-air rate over the free ones), `jump_ins` table and stats in `shared_core_db.py`, new `defense_backfill.py` for sets already in the database.
 - quick-review-report: jump-ins and the anti-air rate.

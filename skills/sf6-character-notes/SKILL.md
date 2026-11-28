@@ -147,5 +147,8 @@ Added 2026-11-26 from 20 Broski sets (about 2,000 MR) and 15 Zastorial sets (abo
 ### M. Bison
 - Scissor Kicks are about -3 to -5 on block depending on spacing, but the Bison player usually knows the spacing better than the defender (coach .shog Theory #3).
 
+### E. Honda
+- **Air throw over DP on the Butt Slam** (the player's note, 2026-11-27). A character with an air throw is probably better off air-throwing the Butt Slam (Sumo Smash) than using a DP or other anti-air special. When a review counts Butt Slams that weren't anti-aired, recommend the air throw first for those characters, and a DP or ground anti-air only for characters without one.
+
 ### Grapplers (Zangief, Manon, Lily)
 - (suggested) Their threat is the command grab; count command grabs separately from normal throws when judging throw habits.
