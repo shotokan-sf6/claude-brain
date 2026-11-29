@@ -11,7 +11,7 @@ any buckler request > Request Headers > cookie) into BUCKLER_COOKIE in tools\\ba
 usage:
   py buckler_replays.py                                 your 100 newest IDs (CFN ID from shotokan.json) -> ids_<cfn>.txt
   py buckler_replays.py 1234567890                      someone else's, by CFN ID
-  py buckler_replays.py -n 30 --type ranked             30 newest ranked IDs
+  py buckler_replays.py -n 30 --type ranked             30 newest ranked IDs (from the Ranked tab, its own last 100)
   py buckler_replays.py --json out.json                 also save players, characters, MR/LP and round results
   then: py batch_record.py --file ids_<cfn>.txt
 The default CFN ID comes from SHOTOKAN_CFN_ID, else cfn_id in shotokan.json ($SHOTOKAN_HOME, else the first one
@@ -96,7 +96,10 @@ def battlelog(short_id, cookie, want, types=None, delay=1.5, raw=None):
     """Yield replay dicts, newest first, until `want` have been yielded (after the type filter) or the log ends.
     raw: a list that gets each page's pageProps (for --raw)."""
     bid, got, retried = build_id(cookie), 0, False
-    url = lambda page: f"{BASE}/6/buckler/_next/data/{bid}/en/profile/{short_id}/battlelog.json?page={page}"
+    # ranked only: Buckler's Ranked tab (battlelog/rank.json) keeps its own last 100, so older ranked matches behind a run of
+    # custom-room games are still reachable (2026-11-28); other types filter the all-matches log
+    path = "battlelog/rank.json" if types == {1} else "battlelog.json"
+    url = lambda page: f"{BASE}/6/buckler/_next/data/{bid}/en/profile/{short_id}/{path}?page={page}"
     for page in range(1, MAX_PAGES + 1):
         try:
             props = get(url(page), cookie)["pageProps"]

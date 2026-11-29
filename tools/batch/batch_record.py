@@ -187,7 +187,7 @@ def main():
         command("idle"); return probe()
     ids = list(a.ids)
     if a.file:
-        ids += [l.split("#")[0].strip() for l in Path(a.file).read_text().splitlines()]
+        ids += [l.split("#")[0].strip() for l in Path(a.file).read_text(encoding="utf-8-sig").splitlines()]
     ids = [i.upper() for i in ids if i]
     if not ids:
         sys.exit("No replay IDs given.")

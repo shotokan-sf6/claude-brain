@@ -75,7 +75,8 @@ Timing details that matter:
 3. Run it, then record:
 
        python buckler_replays.py <CFN ID>                     100 newest -> ids_<CFN ID>.txt
-       python buckler_replays.py <CFN ID> -n 30 --type ranked 30 newest ranked only
+       python buckler_replays.py <CFN ID> -n 30 --type ranked 30 newest ranked only (read from the Ranked tab, which keeps its own last 100)
        python buckler_replays.py <CFN ID> --json replays.json also save players, characters, MR/LP and round results
        python batch_record.py --file ids_<CFN ID>.txt
+The IDs file can hold any names (UTF-8); `batch_record.py` reads it as UTF-8, with or without a BOM.
 It waits between pages and stops at a rate limit (405), maintenance (503) or an expired cookie (403) with a message saying which.
