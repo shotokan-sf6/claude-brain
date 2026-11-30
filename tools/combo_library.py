@@ -6,7 +6,7 @@ OD move 2 bars; SA1/SA2/SA3 and CA 1/2/3/3 super bars), where it was landed (cor
 wall), how often, best and median damage per starter type, and how often it killed. A route seen fewer than MIN times is left out.
 The 'hand' section of an existing file (hand-added routes, e.g. from the wiki) is kept as is.
 
-usage: combo_library.py DB CHARACTER [--min 2]
+usage: combo_library.py DB CHARACTER|--all [--min 2]   (--all: every character with combos in combo_routes)
 """
 import json, os, re, sqlite3, statistics as S, sys, collections as C
 
@@ -25,6 +25,11 @@ def main():
     db, char = sys.argv[1], sys.argv[2]
     mn = int(sys.argv[sys.argv.index('--min') + 1]) if '--min' in sys.argv else 2
     con = sqlite3.connect(f'file:{db}?mode=ro', uri=True)
+    chars = [r[0] for r in con.execute('SELECT DISTINCT attacker_char FROM combo_routes WHERE attacker_char IS NOT NULL ORDER BY 1')] if char == '--all' else [char]
+    for ch in chars: build(con, ch, mn)
+
+
+def build(con, char, mn):
     rows = con.execute('''SELECT r.route, h.starter, h.hit_kind, h.damage, r.killed, r.corner_dist_start, h.situation
                           FROM combo_routes r JOIN hits h USING (hit_id) JOIN sets s ON s.set_key = h.set_key
                           WHERE r.attacker_char = ? AND COALESCE(s.excluded, '') = '' AND h.hit_kind != 'throw' AND r.route != '' ''', (char,)).fetchall()

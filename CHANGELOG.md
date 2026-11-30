@@ -2,6 +2,9 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.2.25 (2026-11-30): combo route filter
+- Bundled tools: Combo routes keep a move only if one of the combo's hits lands during it (moves that whiffed inside the combo window are dropped); a Drive Rush after the last hit is dropped. `combo_library.py --all` builds every character.
+
 ## 0.2.24 (2026-11-30): burnouts, combo routes
 - Bundled tools: Analyzer: a burnout still running when the capture ends is now recorded (it was dropped before, so many burnouts in a game's last round went uncounted).
 - Bundled tools: Analyzer: the lethal-burnout rule counts a super's cinematic hold (HOLD) as still in the combo and waits up to 15 s, so combos ending in a super that killed are no longer counted as burnouts.

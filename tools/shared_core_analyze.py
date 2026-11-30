@@ -922,10 +922,12 @@ def analyze(path, game_no, focus):
     def fam(n):                  # move family, so a special's _LAND / _END recovery isn't read as a new action
         return re.sub(r'_(START|END|LAND|LAND_EX|Loop|HIT|MISS|AIR|\d+)$', '', n or '')
     ROUTE_SKIP = re.compile(r'^(BAS_|DMG|\d{4}_|DRD|GRD|NGD|DEM|COM|WIN|LOSE|_\d+)|_LAND$|LAND$|Landing')
-    def combo_route(a, ks, ke_, starter):
+    def combo_route(a, ks, ke_, starter, hit_ks=()):
         """Route steps between frames ks..ke_: move labels, DR (1-bar Drive Rush from a Drive Parry) / DRC (Drive Rush cancel,
-        3 bars; 'DRC (burnout)' when it drains the gauge), the Drive Parry tap dropped, repeats collapsed."""
-        out, prev, prev_raw = [], None, ''
+        3 bars; 'DRC (burnout)' when it drains the gauge), the Drive Parry tap dropped, repeats collapsed.
+        With hit_ks (frame indexes of the combo's hits), a move step is kept only if one of those hits lands between its start and
+        the next step's start (2026-11-30: drops moves that whiffed inside the combo window); Drive Rush steps are always kept."""
+        steps, prev, prev_raw = [], None, ''
         for j in range(ks, min(len(fr), ke_ + 1)):
             aid = fr[j][a].get('action_id')
             if aid == prev or aid is None: continue
@@ -938,8 +940,17 @@ def analyze(path, game_no, focus):
                 if lab == 'DRC' and not fr[j - 1][a].get('burnout') and any(fr[x][a].get('burnout') for x in range(j, min(len(fr), j + 20))):
                     lab = 'DRC (burnout)'
             prev_raw = nm
-            if lab == 'Drive Parry' or (out and out[-1] == lab): continue
-            out.append(lab)
+            if lab == 'Drive Parry' or (steps and steps[-1][1] == lab): continue
+            steps.append((j, lab))
+        if hit_ks:
+            kept = []
+            for n_, (j, lab) in enumerate(steps):
+                end = steps[n_ + 1][0] if n_ + 1 < len(steps) else ke_ + 1
+                if lab.startswith(('DR', 'DRC')) or any(j <= h < end for h in hit_ks): kept.append(lab)
+            out = [x for i, x in enumerate(kept) if not i or kept[i - 1] != x]
+            while out and out[-1].startswith(('DR', 'DRC')): out.pop()   # a rush after the last hit isn't part of the combo
+        else:
+            out = [lab for _, lab in steps]
         if starter in out: out = out[out.index(starter):]
         return ' > '.join(out)
     for r, c in zip(rows, combos):
@@ -998,7 +1009,7 @@ def analyze(path, game_no, focus):
         r['victim_drive_after'] = round((fr[min(len(fr) - 1, kv or ke)][v].get('drive') or 0) / 10000, 2)
         # combo route (2026-11-30): the attacker's moves from the starter to the last hit, in review notation; resources and
         # life before / after, so the database can hold every combo and a route library can be checked for missed lethals
-        r['route'] = combo_route(a, max(0, k0 - 25), kl, r['starter'])
+        r['route'] = combo_route(a, max(0, k0 - 25), kl, r['starter'], sorted(k_of(h['frame']) for h in c['hits']))
         before = fr[max(0, k0 - 1)]
         r['drive_before'] = round((before[a].get('drive') or 0) / 10000, 2)
         r['super_before'] = round((before[a].get('super') or 0) / 10000, 2)
