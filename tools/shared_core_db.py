@@ -55,7 +55,7 @@ CREATE TABLE IF NOT EXISTS hits (
   drive_spent REAL, super_spent REAL, drive_gained REAL, drive_damage REAL, knockdown TEXT, kd_adv INTEGER, corner_dist REAL, victim_drive_after REAL, recoverable INTEGER, white_cashed INTEGER);
 CREATE TABLE IF NOT EXISTS combo_routes (   -- 2026-11-30: one row per combo (hits row): the route in review notation (DR / DRC), resources and life around it
   hit_id INTEGER PRIMARY KEY REFERENCES hits ON DELETE CASCADE, set_key TEXT, replay_id TEXT, attacker_id INTEGER, attacker_char TEXT,
-  route TEXT, drive_before REAL, super_before REAL, victim_hp_before INTEGER, victim_hp_after INTEGER, killed INTEGER, corner_dist_start REAL);
+  route TEXT, drive_before REAL, super_before REAL, victim_hp_before INTEGER, victim_hp_after INTEGER, killed INTEGER, corner_dist_start REAL, dist_start REAL);
 CREATE INDEX IF NOT EXISTS ix_routes_char ON combo_routes(attacker_char);
 CREATE TABLE IF NOT EXISTS events (
   event_id INTEGER PRIMARY KEY, set_key TEXT REFERENCES sets ON DELETE CASCADE, replay_id TEXT, round INTEGER, round_timer INTEGER,
@@ -135,7 +135,7 @@ def connect(db):
     con = sqlite3.connect(db)
     con.execute('PRAGMA foreign_keys = ON')
     con.executescript(SCHEMA)
-    for t, cols in (('games', 'p1_lp INTEGER, p2_lp INTEGER, p1_rank TEXT, p2_rank TEXT'), ('hits', 'drive_spent REAL, super_spent REAL, drive_gained REAL, drive_damage REAL, knockdown TEXT, kd_adv INTEGER, corner_dist REAL, victim_drive_after REAL, recoverable INTEGER, white_cashed INTEGER'),
+    for t, cols in (('combo_routes', 'dist_start REAL'), ('games', 'p1_lp INTEGER, p2_lp INTEGER, p1_rank TEXT, p2_rank TEXT'), ('hits', 'drive_spent REAL, super_spent REAL, drive_gained REAL, drive_damage REAL, knockdown TEXT, kd_adv INTEGER, corner_dist REAL, victim_drive_after REAL, recoverable INTEGER, white_cashed INTEGER'),
                     ('resources', 'gain_hit REAL, gain_block REAL, parry_regain REAL, loss_block REAL, loss_hit REAL, loss_hit_drive_impact REAL, loss_hit_punish_counter REAL, drive_rush_cancel REAL'),
                     ('games', 'p1_mr_change INTEGER, p2_mr_change INTEGER, mr_change_source TEXT'),
                     ('sets', 'opp_mr_start INTEGER, focus_mr_end INTEGER, opp_mr_end INTEGER, reviewed_at TEXT, excluded TEXT'),
@@ -316,9 +316,9 @@ def ingest_set(con, outdir, meta):
     # combo routes (analyzer 2026-11-30+): paired with the hit rows just inserted, in the same order
     cur.execute('DELETE FROM combo_routes WHERE set_key=?', (k,))
     hid = [r[0] for r in cur.execute('SELECT hit_id FROM hits WHERE set_key=? ORDER BY hit_id', (k,))][-len(hits):] if hits else []
-    cur.executemany('INSERT INTO combo_routes VALUES (?,?,?,?,?,?,?,?,?,?,?,?)',
+    cur.executemany('INSERT INTO combo_routes VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)',
                     [(i, k, h['game_id'], names[h['attacker']], charof.get((h['game_id'], h['attacker'])), h['route'], h.get('drive_before'), h.get('super_before'),
-                      h.get('victim_hp_before'), h.get('victim_hp_after'), h.get('killed'), h.get('corner_dist_start'))
+                      h.get('victim_hp_before'), h.get('victim_hp_after'), h.get('killed'), h.get('corner_dist_start'), h.get('dist_start'))
                      for i, h in zip(hid, hits) if h.get('route') is not None])
     cur.executemany('INSERT INTO events (set_key, replay_id, round, round_timer, player_id, type, note) VALUES (?,?,?,?,?,?,?)',
                     [(k, e['game_id'], e['round'], e.get('round_timer'), names[e['player']], e['type'], e.get('note')) for e in events])
@@ -583,6 +583,10 @@ if __name__ == '__main__':
         print('ingested', key)
         for w in mr_changes(con, key): print('MR check:', w)
         link_prediction(con, key, meta)
+        try:   # lethal check (2026-11-30): lethal chances converted / missed, from tools/combos/<char>.json
+            import lethal_check
+            n = lethal_check.check(con, [key]); print(f"lethal check: {n['chances']} chances, {n['converted']} converted")
+        except Exception as ex: print('lethal check skipped:', ex)
         con.commit(); con.close()
         if '--no-spectra' not in sys.argv:   # the eight player spectra (spectra table + review_docs archetypes)
             import spectra_backfill

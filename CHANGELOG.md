@@ -2,6 +2,11 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.2.26 (2026-11-30): lethal check
+- Bundled tools: New `lethal_check.py` (also run at ingest): for each combo, the cheapest route from the character's library (`tools/combos/<char>.json`) that would have killed with the attacker's Drive, super, position and range at the first hit. Writes table `lethal_chances` (missed lethals with the route that would have killed, confidence 'seen killing' or 'likely') and set_stats `lethal_chances` / `lethals_converted`. A lone cancelable 2MK isn't counted; Critical Art routes are left out.
+- Bundled tools: `combo_routes.dist_start` (players' distance at the first hit); the libraries record each route's `max_dist`, and the lethal check only offers routes inside that range.
+- quick-review-report: report "lethals converted N of M" and each missed lethal.
+
 ## 0.2.25 (2026-11-30): combo route filter
 - Bundled tools: Combo routes keep a move only if one of the combo's hits lands during it (moves that whiffed inside the combo window are dropped); a Drive Rush after the last hit is dropped. `combo_library.py --all` builds every character.
 

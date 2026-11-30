@@ -3,7 +3,8 @@
 Groups every combo that character landed by route and starter type (clean hit / counter hit / punish counter), and writes
 tools/combos/<char>.json: for each route its starter, the Drive and super it needs (from its steps: DRC 3 bars, DR 1 bar, each
 OD move 2 bars; SA1/SA2/SA3 and CA 1/2/3/3 super bars), where it was landed (corner when the victim started within 2.5 of the
-wall), how often, best and median damage per starter type, and how often it killed. A route seen fewer than MIN times is left out.
+wall), how often, best and median damage per starter type, how often it killed, and the farthest players' distance at the
+first hit it was landed from (max_dist; the lethal check only offers a route inside that range). A route seen fewer than MIN times is left out.
 The 'hand' section of an existing file (hand-added routes, e.g. from the wiki) is kept as is.
 
 usage: combo_library.py DB CHARACTER|--all [--min 2]   (--all: every character with combos in combo_routes)
@@ -30,13 +31,13 @@ def main():
 
 
 def build(con, char, mn):
-    rows = con.execute('''SELECT r.route, h.starter, h.hit_kind, h.damage, r.killed, r.corner_dist_start, h.situation
+    rows = con.execute('''SELECT r.route, h.starter, h.hit_kind, h.damage, r.killed, r.corner_dist_start, r.dist_start
                           FROM combo_routes r JOIN hits h USING (hit_id) JOIN sets s ON s.set_key = h.set_key
                           WHERE r.attacker_char = ? AND COALESCE(s.excluded, '') = '' AND h.hit_kind != 'throw' AND r.route != '' ''', (char,)).fetchall()
     g = C.defaultdict(list)
-    for route, starter, kind, dmg, killed, cd, sit in rows:
+    for route, starter, kind, dmg, killed, cd, dist in rows:
         pos = 'corner' if cd is not None and cd <= CORNER else 'midscreen'
-        g[(route, pos)].append((starter, kind, dmg, killed))
+        g[(route, pos)].append((starter, kind, dmg, killed, dist))
     out = []
     for (route, pos), xs in g.items():
         if len(xs) < mn or ' > ' not in route: continue
@@ -46,7 +47,8 @@ def build(con, char, mn):
             d = [x[2] for x in xs if x[1] == kind]
             by[kind] = dict(n=len(d), best=max(d), median=int(S.median(d)))
         out.append(dict(route=route, starter=C.Counter(x[0] for x in xs).most_common(1)[0][0], position=pos, drive=drive, super=sup,
-                        seen=len(xs), killed=sum(bool(x[3]) for x in xs), damage=by, best=max(x[2] for x in xs)))
+                        seen=len(xs), killed=sum(bool(x[3]) for x in xs), damage=by, best=max(x[2] for x in xs),
+                        max_dist=max([x[4] for x in xs if x[4] is not None] or [None]) if any(x[4] is not None for x in xs) else None))
     out.sort(key=lambda r: (r['starter'], -r['best']))
     slug = re.sub(r'[^a-z0-9]+', '_', char.lower()).strip('_')
     path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'combos', f'{slug}.json')

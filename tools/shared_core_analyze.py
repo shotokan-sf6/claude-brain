@@ -1019,6 +1019,8 @@ def analyze(path, game_no, focus):
         r['killed'] = int(any((fr[j][v].get('hp') or 0) <= 0 for j in range(k0, min(len(fr), (kv or ke) + 1)) if fr[j]['round'] == fr[k0]['round']))
         cs = fr[k0][v].get('posX')
         r['corner_dist_start'] = round(STAGE_EDGE - abs(cs), 2) if cs is not None else None
+        ax_ = fr[k0][a].get('posX')
+        r['dist_start'] = round(abs(ax_ - cs), 2) if (ax_ is not None and cs is not None) else None   # players' distance at the first hit
 
     # contact gains / losses and parry regain, per player per round (added to the resource rows)
     contact = {}
