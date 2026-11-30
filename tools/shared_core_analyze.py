@@ -747,12 +747,15 @@ def analyze(path, game_no, focus):
     def lethal_burnout(side, n):
         """True when the burnout starts inside the player's own combo and that combo kills (the opponent is in hitstun from
         the burnout until their HP hits 0, in the same round): spending everything for lethal isn't counted as a burnout."""
+        # (2026-11-30: a super's cinematic holds the victim in HOLD, not DAMAGE, and can run past 6 s, so HOLD counts as
+        #  still in the combo and the window is 15 s; combos ending in a super that killed were counted as burnouts before)
         o = 'p2' if side == 'p1' else 'p1'
-        if not any(fr[j][o].get('act_st_name') == 'DAMAGE' for j in range(n, min(len(fr), n + 10))): return False
-        for j in range(n, min(len(fr), n + 360)):
+        busy = ('DAMAGE', 'HOLD')
+        if not any(fr[j][o].get('act_st_name') in busy for j in range(n, min(len(fr), n + 10))): return False
+        for j in range(n, min(len(fr), n + 900)):
             if fr[j]['round'] != fr[n]['round']: return False
             if fr[j][o]['hp'] <= 0: return True
-            if j > n + 10 and fr[j][o].get('act_st_name') != 'DAMAGE' and fr[j][o]['hp'] > 0: return False
+            if j > n + 10 and fr[j][o].get('act_st_name') not in busy and fr[j][o]['hp'] > 0: return False
         return False
     for side in ('p1', 'p2'):
         start = None
@@ -765,6 +768,11 @@ def analyze(path, game_no, focus):
                                    player=side_name[side], type='lethal burnout' if lethal else 'burnout',
                                    note=f"{(f['i'] - start['i']) / 60:.1f}s" + (' (spent for a combo that killed; not counted as a burnout)' if lethal else '')))
                 start = None
+        if start is not None:   # still burnt out when the capture ends (the game's last round ended during the burnout)
+            lethal = lethal_burnout(side, sn)
+            events.append(dict(game_id=rid, round=start['round'] + 1, round_timer=start['round_timer'], frame=start['i'],
+                               player=side_name[side], type='lethal burnout' if lethal else 'burnout',
+                               note=f"{(fr[-1]['i'] - start['i']) / 60:.1f}s, to the end of the game" + (' (spent for a combo that killed; not counted as a burnout)' if lethal else '')))
     for typ, lst in (('perfect parry', perfect_events), ('throw tech', tech_events), ('drive reversal', dr_events)):
         for p, fi, rnd in lst:
             ff = frame(fi) or {}
@@ -913,6 +921,27 @@ def analyze(path, game_no, focus):
     k_of = lambda fi: fidx.get(fi, 0)
     def fam(n):                  # move family, so a special's _LAND / _END recovery isn't read as a new action
         return re.sub(r'_(START|END|LAND|LAND_EX|Loop|HIT|MISS|AIR|\d+)$', '', n or '')
+    ROUTE_SKIP = re.compile(r'^(BAS_|DMG|\d{4}_|DRD|GRD|NGD|DEM|COM|WIN|LOSE|_\d+)|_LAND$|LAND$|Landing')
+    def combo_route(a, ks, ke_, starter):
+        """Route steps between frames ks..ke_: move labels, DR (1-bar Drive Rush from a Drive Parry) / DRC (Drive Rush cancel,
+        3 bars; 'DRC (burnout)' when it drains the gauge), the Drive Parry tap dropped, repeats collapsed."""
+        out, prev, prev_raw = [], None, ''
+        for j in range(ks, min(len(fr), ke_ + 1)):
+            aid = fr[j][a].get('action_id')
+            if aid == prev or aid is None: continue
+            prev = aid
+            nm = mname(names, a, aid)
+            if not nm or ROUTE_SKIP.search(nm): continue
+            lab = pretty(nm, side_char[a])
+            if lab == 'Drive Rush':
+                lab = 'DR' if prev_raw.startswith('DPA') else 'DRC'
+                if lab == 'DRC' and not fr[j - 1][a].get('burnout') and any(fr[x][a].get('burnout') for x in range(j, min(len(fr), j + 20))):
+                    lab = 'DRC (burnout)'
+            prev_raw = nm
+            if lab == 'Drive Parry' or (out and out[-1] == lab): continue
+            out.append(lab)
+        if starter in out: out = out[out.index(starter):]
+        return ' > '.join(out)
     for r, c in zip(rows, combos):
         a, v = c['attacker'], c['victim']
         k0 = k_of(c['first']['frame']); kl = k_of(max(h['frame'] for h in c['hits']))
@@ -967,6 +996,18 @@ def analyze(path, game_no, focus):
         px_ = fr[min(len(fr) - 1, kv or ke)][v].get('posX')
         r['corner_dist'] = round(STAGE_EDGE - abs(px_), 2) if px_ is not None else None
         r['victim_drive_after'] = round((fr[min(len(fr) - 1, kv or ke)][v].get('drive') or 0) / 10000, 2)
+        # combo route (2026-11-30): the attacker's moves from the starter to the last hit, in review notation; resources and
+        # life before / after, so the database can hold every combo and a route library can be checked for missed lethals
+        r['route'] = combo_route(a, max(0, k0 - 25), kl, r['starter'])
+        before = fr[max(0, k0 - 1)]
+        r['drive_before'] = round((before[a].get('drive') or 0) / 10000, 2)
+        r['super_before'] = round((before[a].get('super') or 0) / 10000, 2)
+        r['victim_hp_before'] = before[v].get('hp')
+        end_ = fr[min(len(fr) - 1, kv or ke)]
+        r['victim_hp_after'] = end_[v].get('hp')
+        r['killed'] = int(any((fr[j][v].get('hp') or 0) <= 0 for j in range(k0, min(len(fr), (kv or ke) + 1)) if fr[j]['round'] == fr[k0]['round']))
+        cs = fr[k0][v].get('posX')
+        r['corner_dist_start'] = round(STAGE_EDGE - abs(cs), 2) if cs is not None else None
 
     # contact gains / losses and parry regain, per player per round (added to the resource rows)
     contact = {}

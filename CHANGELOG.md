@@ -2,6 +2,12 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.2.24 (2026-11-30): burnouts, combo routes
+- Bundled tools: Analyzer: a burnout still running when the capture ends is now recorded (it was dropped before, so many burnouts in a game's last round went uncounted).
+- Bundled tools: Analyzer: the lethal-burnout rule counts a super's cinematic hold (HOLD) as still in the combo and waits up to 15 s, so combos ending in a super that killed are no longer counted as burnouts.
+- Analyzer + `shared_core_db.py`: new `combo_routes` table, one row per combo: the route (DR = 1-bar Drive Rush from a Drive Parry, DRC = Drive Rush cancel, "DRC (burnout)" when it drains the gauge), Drive and super before, the victim's life before and after, whether it killed, and the starting corner distance.
+- Bundled tools: New `burnout_backfill.py` (adds missed end-of-game burnouts; `--relabel` re-judges existing ones with the new lethal rule), `combo_routes_backfill.py` (routes for sets ingested earlier) and `combo_library.py` (builds `tools/combos/<char>.json`, a per-character route library with the Drive and super each route needs, for missed-lethal checks).
+
 ## 0.2.23 (2026-11-30): jump shimmy
 - `sf6-coach-shog` (example coaching rules): the **jump shimmy**, a jump-in over the defender's throw tech that counter-hits the whiffed tech, and its answer (stop teching there, anti-air).
 

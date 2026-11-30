@@ -53,6 +53,10 @@ CREATE TABLE IF NOT EXISTS hits (
   attacker_id INTEGER, victim_id INTEGER, attacker_char TEXT, victim_char TEXT, damage INTEGER, starter TEXT, hits_in_combo INTEGER,
   hit_kind TEXT, anti_air INTEGER, situation TEXT, lens TEXT, victim_state TEXT, victim_move TEXT, note TEXT,
   drive_spent REAL, super_spent REAL, drive_gained REAL, drive_damage REAL, knockdown TEXT, kd_adv INTEGER, corner_dist REAL, victim_drive_after REAL, recoverable INTEGER, white_cashed INTEGER);
+CREATE TABLE IF NOT EXISTS combo_routes (   -- 2026-11-30: one row per combo (hits row): the route in review notation (DR / DRC), resources and life around it
+  hit_id INTEGER PRIMARY KEY REFERENCES hits ON DELETE CASCADE, set_key TEXT, replay_id TEXT, attacker_id INTEGER, attacker_char TEXT,
+  route TEXT, drive_before REAL, super_before REAL, victim_hp_before INTEGER, victim_hp_after INTEGER, killed INTEGER, corner_dist_start REAL);
+CREATE INDEX IF NOT EXISTS ix_routes_char ON combo_routes(attacker_char);
 CREATE TABLE IF NOT EXISTS events (
   event_id INTEGER PRIMARY KEY, set_key TEXT REFERENCES sets ON DELETE CASCADE, replay_id TEXT, round INTEGER, round_timer INTEGER,
   player_id INTEGER, type TEXT, note TEXT);
@@ -309,6 +313,13 @@ def ingest_set(con, outdir, meta):
                       charof.get((h['game_id'], h['victim'])), h['damage'], h['starter'], h.get('hits_in_combo'), h['hit_kind'], int(bool(h.get('anti_air'))),
                       h.get('situation'), h.get('lens'), h.get('victim_state'), h.get('victim_move'), h.get('note'),
                       h.get('drive_spent'), h.get('super_spent'), h.get('drive_gained'), h.get('drive_damage'), h.get('knockdown'), h.get('kd_adv'), h.get('corner_dist'), h.get('victim_drive_after'), h.get('recoverable'), h.get('white_cashed')) for h in hits])
+    # combo routes (analyzer 2026-11-30+): paired with the hit rows just inserted, in the same order
+    cur.execute('DELETE FROM combo_routes WHERE set_key=?', (k,))
+    hid = [r[0] for r in cur.execute('SELECT hit_id FROM hits WHERE set_key=? ORDER BY hit_id', (k,))][-len(hits):] if hits else []
+    cur.executemany('INSERT INTO combo_routes VALUES (?,?,?,?,?,?,?,?,?,?,?,?)',
+                    [(i, k, h['game_id'], names[h['attacker']], charof.get((h['game_id'], h['attacker'])), h['route'], h.get('drive_before'), h.get('super_before'),
+                      h.get('victim_hp_before'), h.get('victim_hp_after'), h.get('killed'), h.get('corner_dist_start'))
+                     for i, h in zip(hid, hits) if h.get('route') is not None])
     cur.executemany('INSERT INTO events (set_key, replay_id, round, round_timer, player_id, type, note) VALUES (?,?,?,?,?,?,?)',
                     [(k, e['game_id'], e['round'], e.get('round_timer'), names[e['player']], e['type'], e.get('note')) for e in events])
     cur.executemany('INSERT INTO timings (set_key, replay_id, round, round_timer, player_id, event, action, frames_until) VALUES (?,?,?,?,?,?,?,?)',
