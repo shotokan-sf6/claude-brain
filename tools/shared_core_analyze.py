@@ -307,6 +307,91 @@ for _c, _rows in {
 }.items():
     CHAR_NORMALS.setdefault(_c, [])[:0] = _rows
 
+# 2026-11-29 (nox nostra / LegenddaddyTTV sets): SuperCombo move list, matched to the codes by the inputs at each move's start
+# (a one-off move_inputs.py script). JP: SP1 22P, SP2 214P (IN/OUT = ~214LP/MP Window, BOM = ~214HP Shadow), SP3 236P,
+# SP4 22K (ATE = the counter), SP5 236K, SP6 214K (NGA = the grab). Manon: Lv = 63214P (damage tier Lv1 / Lv3 / Lv5 by medals,
+# 2,000-3,700 on the wiki), 04 = 236P hit grab (GF = ~K Grand Fouetté, CAN = feint), 03 = 236K, 02 = 214K (HIGH = HK overhead).
+for _c, _rows in {
+    'JP': [('SP1', 'Triglav'), ('SP2_BOM', 'Departure: Shadow'), ('SP2_IN', 'Departure: Window'), ('SP2_OUT', 'Departure: Window'),
+           ('SP2_LAND', 'Departure: Window'), ('SP2', 'Departure'), ('SP3', 'Stribog'), ('SP4', 'Amnesia (counter)'), ('SP5', 'Torbalan'),
+           ('SP6', 'Embrace (command grab)')],
+    'Manon': [('Lv1_NGS', 'Manège Doré (command grab, whiffed)'), ('Lv1', 'Manège Doré (command grab, Lv1)'), ('Lv3', 'Manège Doré (command grab, Lv3)'),
+              ('Lv5', 'Manège Doré (command grab, Lv5)'), ('04_GF', 'Renversé > Grand Fouetté'), ('04_CAN', 'Renversé (feint)'),
+              ('04_Lv', 'Renversé (hit grab)'), ('04', 'Renversé (hit grab)'), ('03', 'Rond-point'), ('02_HIGH', 'Dégagé (HK, overhead)'),
+              ('02_MIDDLE', 'Dégagé (MK)'), ('02_LOW', 'Dégagé (LK)'), ('02', 'Dégagé')],
+}.items():
+    CHAR_SPECIALS.setdefault(_c, [])[:0] = _rows
+
+
+# 2026-11-30 (Paladin / RickDawgAZ batches): names for codes that still read raw. Specials are the SuperCombo names for each
+# code, checked against the inputs at each move's start (work\names-2026-11-30\scan.py). Super slots: the Critical Art reuses
+# the SA3 code (CAA_X = SAA_X), so that code is SA3; supers whose slot no code or input shows keep a "Super" name only.
+# Checked against the SuperCombo Data pages the same day (supers, Honda, Chun-Li's Serenity Stream follow-ups, Ed, Zangief, Lily).
+# Still named from the code only: Honda's 236K itself ("Sumo Step"; the wiki lists only its follow-ups) and Kimberly's 22P
+# SprayBomb ("Spray can").
+for _c, _rows in {
+    'Zangief': [('CAA_ATOMICBUSTER', 'Critical Art (Bolshoi Storm Buster)'), ('CAD_ATOMICBUSTER', 'Critical Art (Bolshoi Storm Buster)'),
+                ('SAA_ATOMICBUSTER', 'SA3 Bolshoi Storm Buster'), ('SAD_ATOMICBUSTER', 'SA3 Bolshoi Storm Buster'),
+                ('SAA_SLARIAT', 'SA2 Cyclone Lariat'), ('SAD_SLARIAT', 'SA2 Cyclone Lariat'),
+                ('SAA_RUSSIASLAM', 'SA1 Aerial Russian Slam'), ('SAD_RUSSIASLAM', 'SA1 Aerial Russian Slam')],
+    'E Honda': [('SAA_SENSYURAKU', 'SA3 The Final Bout'), ('SAD_SENSYURAKU', 'SA3 The Final Bout'),
+                ('CAA_SENSYURAKU', 'Critical Art (The Final Bout)'), ('CAD_SENSYURAKU', 'Critical Art (The Final Bout)'),
+                ('SAA_ONIMUSOU', 'SA2 Ultimate Killer Head Ram'), ('SAD_ONIMUSOU', 'SA2 Ultimate Killer Head Ram')],
+    'Lily': [('SAA_RAGINGTYPHOON', 'SA3 Raging Typhoon'), ('SAD_RAGINGTYPHOON', 'SA3 Raging Typhoon'), ('CAA_RAGINGTYPHOON', 'Critical Art (Raging Typhoon)'),
+             ('CAD_RAGINGTYPHOON', 'Critical Art (Raging Typhoon)'), ('SAA_THUNDERBIRD', 'SA2 Thunderbird'), ('SAD_THUNDERBIRD', 'SA2 Thunderbird'), ('SAA_BREATHING', 'SA1 Breezing Hawk')],
+    'C.Viper': [('SAA_1', 'SA1'), ('SAA_02', 'SA2'), ('SAD_02', 'SA2'), ('SA3_HIT', 'SA3'), ('CA_HIT', 'Critical Art')],
+    'Chun-Li': [('SAA_KIKOUSHOU', 'SA1 Kikosho'), ('SAA_HOUYOKUSEN', 'SA2 Hoyoku-sen'), ('SAA_SOUTENRANKA', 'SA3 Soten Ranka'),
+                ('SAD_SOUTENRANKA', 'SA3 Soten Ranka'), ('CAA_SOUTENRANKA', 'Critical Art (Soten Ranka)'), ('CAD_SOUTENRANKA', 'Critical Art (Soten Ranka)')],
+    'Guile': [('SAA_SonicHurricane', 'SA1 Sonic Hurricane'), ('SAA_2_SonicBreak', 'SA2 Solid Puncher (Sonic Break)'), ('SAA_SolidPuncher', 'SA2 Solid Puncher'),
+              ('SAA_CROSSFIRE', 'SA3 Crossfire Somersault'), ('SAD_CROSSFIRE', 'SA3 Crossfire Somersault'),
+              ('CAA_CROSSFIRE', 'Critical Art (Crossfire Somersault)'), ('CAD_CROSSFIRE', 'Critical Art (Crossfire Somersault)')],
+    'Ed': [('SAA_SA1', 'SA1 Psycho Storm'), ('SAA_2', 'SA2 Psycho Cannon'), ('SAA_PSYCHOCHAMBER', 'SA3 Psycho Chamber'), ('SAD_PSYCHOCHAMBER', 'SA3 Psycho Chamber'),
+           ('CAA_PSYCHOCHAMBER', 'Critical Art (Psycho Chamber)'), ('CAD_PSYCHOCHAMBER', 'Critical Art (Psycho Chamber)')],
+}.items():
+    CHAR_SUPERS.setdefault(_c, [])[:0] = _rows
+for _c, _rows in {
+    'Zangief': [('PILEDRIVER_NGS', 'Screw Piledriver (whiff)'), ('PILEDRIVER', 'Screw Piledriver'), ('DLARIAT', 'Double Lariat'),
+                ('BORSCHT_NGS', 'Borscht Dynamite (whiff)'), ('BORSCHT', 'Borscht Dynamite'), ('SIBERIA_NGS', 'Siberian Express (whiff)'),
+                ('SIBERIA', 'Siberian Express'), ('SUPLEX_NGS', 'Russian Suplex (whiff)'), ('SUPLEX', 'Russian Suplex'), ('22HK', 'Tundra Storm')],
+    'E Honda': [('S_Headbutt', 'Sumo Headbutt'), ('HyakuretsuHarite', 'Hundred-Hand Slap'), ('Hyakkan', 'Sumo Smash'), ('OICHO_Throw_NGS', 'Oicho Throw (whiff)'), ('OICHO_Throw', 'Oicho Throw'),
+                ('SUMOSTEP_5TC_TC', 'Teppo Triple Slap 2'), ('SUMOSTEP_5TC', 'Teppo Triple Slap 1'), ('SUMOSTEP_2TC', 'Taiho Cannon Lift'), ('SUMOSTEP', 'Sumo Step (236K)'),
+                ('ATK_22P', 'Neko Damashi'), ('ATK_22K', 'Sumo Spirit')],
+    'Lily': [('CondorSpire_Wind', 'Condor Spire (wind)'), ('CondorSpire', 'Condor Spire'), ('CondorDive_Wind', 'Condor Dive (wind)'),
+             ('CondorDive', 'Condor Dive'), ('CondorWind', 'Condor Wind'), ('TomahawkBuster_Wind', 'Tomahawk Buster (wind)'),
+             ('TomahawkBuster', 'Tomahawk Buster')],
+    'C.Viper': [('Seismo_feint', 'Seismic Hammer (feint)'), ('Seismo', 'Seismic Hammer'), ('THN', 'Thunder Knuckle'), ('BURNING_OD', 'Burn Kick (OD)'),
+                ('Burning_Air', 'Burn Kick'), ('Burning_Kick', 'Burn Kick'), ('Burning', 'Burn Kick')],
+    'Chun-Li': [('HAZANNSHU', 'Hazanshu'), ('HYAKUREN', 'Hundred Lightning Kicks'), ('HYAKURETSU', 'Hundred Lightning Kicks'), ('TENNSHOU', 'Tensho Kicks'), ('KIKOUKEN', 'Kikoken'), ('SPIN', 'Spinning Bird Kick')],
+    'Ed': [('SP4', 'Psycho Uppercut'), ('PsychoSpark', 'Psycho Spark'), ('PsychoShoot', 'Psycho Shoot'), ('PsychoCombination', 'Psycho Blitz'),
+           ('PsychoFlicker', 'Psycho Flicker'), ('KILLSTEP_P', 'Kill Rush > Kill Switch'), ('KILLSTEP_B', 'Kill Rush (backward)'), ('KILLSTEP', 'Kill Rush'), ('SP_01_PsychoFlicker', 'Psycho Flicker'), ('SP_01_PsychoAnchor', 'Psycho Anchor')],
+    'Kimberly': [('Hayagake_IZUNA', 'Sprint > Bushin Izuna Otoshi'), ('Hayagake_Jump_Kick', 'Sprint > jump kick'), ('Hayagake_Jump', 'Sprint > jump'),
+                 ('Hayagake_LP', 'Sprint > LP'), ('Hayagake_LK', 'Sprint > LK'), ('Hayagake_MK', 'Sprint > MK'), ('Hayagake_HK', 'Sprint > HK'),
+                 ('BushinSenpu', 'Bushin Senpukyaku'), ('ChargeChop', 'Vagabond Edge'), ('SprayBomb', 'Spray can'),
+                 ('SpraySmoke', 'Spray can (smoke)'), ('Tengu', 'Tengu Stone')],
+    'Marisa': [('Scutum_NGA', 'Scutum (counter-throw)'), ('Gradius_MAX', 'Gladius (charged)'), ('Gradius', 'Gladius'), ('Dimachaerus', 'Dimachaerus'), ('Quadriga', 'Quadriga'), ('Phalanx', 'Phalanx'),
+               ('Scutum_Step', 'Scutum > step'), ('Scutum_P', 'Scutum > P'), ('Scutum_K', 'Scutum > K'), ('Scutum', 'Scutum')],
+    'Guile': [('SOMERSAULT', 'Flash Kick')],
+}.items():
+    CHAR_SPECIALS.setdefault(_c, [])[:0] = _rows
+CHAR_NORMALS.setdefault('Chun-Li', [])[:0] = [('ATK_S_' + b, f'Serenity Stream > {n}') for b, n in (('LP', 'Orchid Palm'), ('MP', 'Snake Strike'), ('HP', 'Lotus Fist'),
+                                                                                   ('LK', 'Forward Strike'), ('MK', 'Senpu Kick'), ('HK', 'Tenku Kick'))]
+
+
+# Yasmine (2026-11-30): SuperCombo names (Street_Fighter_6/Yasmine/Data), matched to the codes by the inputs at each move's
+# start: 236P_01 = 236P Daloy ng Tubig, 236P_02 / _03 = its ~6P follow-up Alon, 214P = Talim ng Hangin, 236K = Mukha ng Langit
+# (~K Kulog, ~P Ulan), 623K = Lipad ng Agila, 22P = Pangil sa Likuran, 214K (4KK input) = Linya ng Liwanag (the SA2 follow-up);
+# SA1 Hiwa ng Kalangitan (236236K), SA2 Nakatagong Lakas (214214P), SA3 Pamumukadkad ng Sampaguita (236236P, bare START too).
+CHAR_SUPERS.setdefault('Yasmine', [])[:0] = [
+    ('SAA_SA1', 'SA1 Hiwa ng Kalangitan'), ('SAD_SA1', 'SA1 Hiwa ng Kalangitan'), ('SAA_2', 'SA2 Nakatagong Lakas'),
+    ('SA3_HIT', 'SA3 Pamumukadkad ng Sampaguita'), ('SA3', 'SA3 Pamumukadkad ng Sampaguita'), ('START', 'SA3 Pamumukadkad ng Sampaguita'),
+    ('CA_HIT', 'Critical Art (Pamumukadkad ng Sampaguita)')]
+CHAR_SPECIALS.setdefault('Yasmine', [])[:0] = [
+    ('ATK_SPA_236P_01', 'Daloy ng Tubig'), ('ATK_SPA_236P_03', 'Alon'), ('ATK_SPA_236P_02', 'Alon'), ('236P_HIT', 'Alon'), ('236P_DMG', 'Alon'),
+    ('236P', 'Daloy ng Tubig'), ('214P_Faint', 'Talim ng Hangin (feint)'), ('214P', 'Talim ng Hangin'), ('214K', 'Linya ng Liwanag'),
+    ('236K_ATK_P', 'Mukha ng Langit > Ulan'), ('236K_ATK2', 'Mukha ng Langit > follow-up'), ('236K_ATK', 'Mukha ng Langit > Kulog'),
+    ('236K', 'Mukha ng Langit'), ('623K', 'Lipad ng Agila'), ('22P', 'Pangil sa Likuran')]
+
+
 def pretty(n, char=None):
     """game move name -> readable label"""
     for k, lab in CHAR_NORMALS.get(char, []):   # unique attacks and target combos, which read as plain normals otherwise
@@ -323,10 +408,10 @@ def pretty(n, char=None):
     for k, lab in CHAR_SPECIALS.get(char, []):   # some characters' specials have no SPA_ prefix (Dee Jay's 1_Airslasher, Ken's JINRAI)
         if n.startswith(k):
             rest = n[len(k):]
-            m = re.search(r'_(L|M|H|EX|OD)(?:_|$)', rest + '_')
+            m = re.search(r'_(L|M|H|EX|Ex|OD)(?:_|$)', rest + '_')   # Ex: E. Honda's OD versions (S_Headbutt_Ex)
             extra = ' (feint)' if 'fake' in rest.lower() and 'feint' not in lab else ''
             sub = re.match(r'_\d_([a-z]+)', rest)
-            return lab + (f" > {SUBMOVES.get(sub.group(1), sub.group(1).title())}" if sub else '') + extra + (f" ({'OD' if m.group(1) == 'EX' else m.group(1)})" if m else '')
+            return lab + (f" > {SUBMOVES.get(sub.group(1), sub.group(1).title())}" if sub else '') + extra + (f" ({'OD' if m.group(1) in ('EX', 'Ex') else m.group(1)})" if m else '')
     for k, lab in (('SAA_D-ASSAULT', 'SA3 Delta Red Assault'), ('CAA_D-ASSAULT', 'Critical Art (Delta Red Assault)'),
                    ('SAA_SPIN_DRIVE', 'SA1 Spin Drive Smasher'), ('SA1', 'SA1 Spin Drive Smasher'), ('SAA_KILLERBEE', 'SA2 Killer Bee Spin'),
                    ('SA2_KILLERBEE', 'SA2 Killer Bee Spin'), ('SAA_1_SHOUT', 'SA1 Lightning Beast Ball'), ('SAA_2_ROLLING', 'SA2'),
@@ -369,7 +454,7 @@ def analyze(path, game_no, focus):
     # sf6_moves files are available (env SF6_MOVES=dir), pick each side's character by
     # which move list covers the most of its action ids, and re-attach the move names.
     mdir = os.environ.get('SF6_MOVES')
-    # names the player typed into Move Export v4 for characters the game doesn't name (sf6_moves/char_names.json: {"33": "Yasmine"})
+    # names Sean typed into Move Export v4 for characters the game doesn't name (sf6_moves/char_names.json: {"33": "Yasmine"})
     cnames = {}
     if mdir and os.path.exists(os.path.join(mdir, 'char_names.json')):
         cnames = json.load(open(os.path.join(mdir, 'char_names.json')))
@@ -574,7 +659,8 @@ def analyze(path, game_no, focus):
             vmove_before = 'Throw tech attempt'
         # kind
         is_throw = move.startswith(('NGA', 'NGS')) or any(abs(t - h['frame']) <= 8 for t in throw_frames[a]) \
-            or ('Throw' in move and any(0 <= h['frame'] - t <= 240 for t in throw_frames[a]))   # command grabs
+            or ('Throw' in move and any(0 <= h['frame'] - t <= 240 for t in throw_frames[a])) \
+            or ('command grab' in label and 'whiffed' not in label)   # command grabs (Manège Doré, Embrace, Wild Hunt)
         kind = 'throw' if is_throw else 'clean hit'
         base = base_damage(char, label)
         first_dmg = h['attacker_combo_damage'] or 0

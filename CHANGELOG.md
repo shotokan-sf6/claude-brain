@@ -2,6 +2,9 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.2.22 (2026-11-30): move names, character spellings
+- Bundled tools: wiki names for moves that read as raw codes (E. Honda, Zangief, Lily, C. Viper, Chun-Li, Ed, Kimberly, Marisa, Guile, Yasmine, plus JP and Manon); `_Ex` read as OD; `shared_core_db.py char_key()` so history lookups accept Buckler's spellings ("Edmond Honda", "A.K.I.", "C. Viper", "M. Bison").
+
 ## 0.2.21 (2026-11-28): Buckler Ranked tab, UTF-8 IDs files
 - Bundled tools: `buckler_replays.py --type ranked` reads Buckler's Ranked tab (its own last 100 ranked matches); `batch_record.py` reads IDs files as UTF-8 (BOM allowed).
 

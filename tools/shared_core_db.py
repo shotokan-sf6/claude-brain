@@ -491,6 +491,24 @@ def mr_changes(con, set_key):
     return warn
 
 
+# Character names as stored in sf6.db (the capture's keys). Buckler's battle log and people write them differently
+# ("Edmond Honda", "A.K.I.", "C. Viper", "M. Bison"); char_key() maps any spelling to the stored one (2026-11-30).
+CHAR_KEYS = ['AKI', 'Akuma', 'Alex', 'Arjun', 'Blanka', 'C.Viper', 'Cammy', 'Chun-Li', 'Dee Jay', 'Dhalsim', 'E Honda', 'Ed', 'Elena',
+             'Guile', 'Ingrid', 'JP', 'Jamie', 'Juri', 'Ken', 'Kimberly', 'Lily', 'Luke', 'M Bison', 'Mai', 'Manon', 'Marisa', 'Rashid',
+             'Ryu', 'Sagat', 'Terry', 'Yasmine', 'Zangief']
+CHAR_EXTRA = {'edmondhonda': 'E Honda', 'honda': 'E Honda', 'bison': 'M Bison', 'vega': 'M Bison', 'viper': 'C.Viper',
+              'chun': 'Chun-Li', 'chunli': 'Chun-Li', 'char33': 'Yasmine', 'deejay': 'Dee Jay', 'gief': 'Zangief'}
+
+
+def char_key(name):
+    """Any spelling of a character's name -> the name sf6.db stores (unknown names come back unchanged)."""
+    if not name: return name
+    k = ''.join(ch for ch in name.lower() if ch.isalnum())
+    for c in CHAR_KEYS:
+        if ''.join(ch for ch in c.lower() if ch.isalnum()) == k: return c
+    return CHAR_EXTRA.get(k, name)
+
+
 def history(con, opp=None, opp_char=None, player=None, my_char=None, before=None, exclude=()):
     """Pre-set history for a prediction, only from sets before `before` (ISO date or datetime; default now).
     A set counts as earlier if played_date is before the date, or on the same date and its first game was played
@@ -498,6 +516,7 @@ def history(con, opp=None, opp_char=None, player=None, my_char=None, before=None
     Times are compared as 'YYYY-MM-DD HH:MM[:SS]', so 'T' or ' ' separators both work."""
     import paths
     player = paths.require_player(player)
+    opp_char, my_char = char_key(opp_char), char_key(my_char)
     before = (before or datetime.datetime.now().isoformat(timespec='seconds')).replace('T', ' ')
     day, tm = before[:10], (before[11:] if len(before) > 10 else None)
     ex = set(i.upper() for i in exclude)
