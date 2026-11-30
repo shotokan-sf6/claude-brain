@@ -2,6 +2,9 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.2.23 (2026-11-30): jump shimmy
+- `sf6-coach-shog` (example coaching rules): the **jump shimmy**, a jump-in over the defender's throw tech that counter-hits the whiffed tech, and its answer (stop teching there, anti-air).
+
 ## 0.2.22 (2026-11-30): move names, character spellings
 - Bundled tools: wiki names for moves that read as raw codes (E. Honda, Zangief, Lily, C. Viper, Chun-Li, Ed, Kimberly, Marisa, Guile, Yasmine, plus JP and Manon); `_Ex` read as OD; `shared_core_db.py char_key()` so history lookups accept Buckler's spellings ("Edmond Honda", "A.K.I.", "C. Viper", "M. Bison").
 
