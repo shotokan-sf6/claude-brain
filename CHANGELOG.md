@@ -2,6 +2,10 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.2.27 (2026-11-30): docs for combo routes, lethal check, burnouts
+- README: combo routes, route libraries and the lethal check; the burnout and routes backfills.
+- shared-core-review: burnout rule (killing super, end of game) and the lethals rule; `shared-core-capture-data.md`: the per-combo route fields and the burnout rule.
+
 ## 0.2.26 (2026-11-30): lethal check
 - Bundled tools: New `lethal_check.py` (also run at ingest): for each combo, the cheapest route from the character's library (`tools/combos/<char>.json`) that would have killed with the attacker's Drive, super, position and range at the first hit. Writes table `lethal_chances` (missed lethals with the route that would have killed, confidence 'seen killing' or 'likely') and set_stats `lethal_chances` / `lethals_converted`. A lone cancelable 2MK isn't counted; Critical Art routes are left out.
 - Bundled tools: `combo_routes.dist_start` (players' distance at the first hit); the libraries record each route's `max_dist`, and the lethal check only offers routes inside that range.

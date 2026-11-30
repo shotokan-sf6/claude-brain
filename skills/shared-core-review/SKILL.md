@@ -67,7 +67,8 @@ Work on a `$HOME` copy of sf6.db (SQLite on the device mount fails), then copy i
 - **Results:** don't write a match as a round score ("Lost 1-2"). Say won or lost, with rounds separately; a set of matches is in games ("lost 2 games to 1").
 - **Throws vs throw techs:** a throw is offensive (trying to throw); a throw tech is defensive (pressing throw to avoid being thrown, on wake-up or after blocking). Never mix them. The analyzer labels `Throw tech attempt` when the throw started just out of blockstun or on wake-up and `Throw attempt` otherwise; check the situation (an offensive throw that whiffs because the opponent walked away is a shimmy, not a lost tech).
 - **Drive Rush classes:** raw drive rush (from neutral, 1 bar; Drive Parry > Drive Rush is raw even inside a blockstring), pressure drive rush cancel (in a blockstring, 3 bars), combo drive rush cancel (in a combo, 3 bars).
-- **Burnouts:** a burnout spent on a combo that kills (lethal) isn't counted.
+- **Burnouts:** a burnout spent on a combo that kills (lethal) isn't counted, including a combo that ends in a killing super; a burnout still running when the game ends counts (analyzer fixes 2026-11-30).
+- **Lethals:** every combo is checked against the character's route library (`tools/combos/<char>.json`); report lethals converted and each missed lethal with the route that would have killed (quick-review-report).
 - **OD specials:** the analyzer marks a special OD when its start drains at least 15,000 Drive within 12 frames. Trust the OD label over the strength label.
 - **Confidence:** never make up inputs or frame values; mark what the data can't prove "likely" or "unclear", and ask the player what they were going for when it matters.
 - **Reviewing another player** (e.g. "Sayo, playing Ryu"): analyze from that player's side, keep it out of the player's own stats, confirm which in-game name is theirs, and deliver what was asked for.
