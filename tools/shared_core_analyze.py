@@ -939,7 +939,7 @@ def analyze(path, game_no, focus):
             nm = mname(names, a, aid)
             if not nm or ROUTE_SKIP.search(nm): continue
             lab = pretty(nm, side_char[a])
-            if a in STK and aid in mai_stocks.POWERED: lab += ' (Homura)'
+            if a in STK and mai_stocks.is_powered(aid, fr[j - 1][a].get('action_id') if j else None): lab += ' (Homura)'
             if lab == 'Drive Rush':
                 lab = 'DR' if prev_raw.startswith('DPA') else 'DRC'
                 if lab == 'DRC' and not fr[j - 1][a].get('burnout') and any(fr[x][a].get('burnout') for x in range(j, min(len(fr), j + 20))):
@@ -1020,7 +1020,13 @@ def analyze(path, game_no, focus):
         r['drive_before'] = round((before[a].get('drive') or 0) / 10000, 2)
         r['super_before'] = round((before[a].get('super') or 0) / 10000, 2)
         r['victim_hp_before'] = before[v].get('hp')
-        r['stocks_before'] = STK[a][max(0, k0 - 1)] if a in STK else None
+        if a in STK:   # stocks in hand when the starter began: walk back through an opening special so its own stock counts
+            js = max(0, k0 - 1)
+            while js > 0 and k0 - js < 90 and fr[js][a].get('act_st_name') in ('SPECIAL', 'SUPER') and fr[js - 1]['round'] == fr[js]['round']:
+                js -= 1
+            r['stocks_before'] = STK[a][js]
+        else:
+            r['stocks_before'] = None
         end_ = fr[min(len(fr) - 1, kv or ke)]
         r['victim_hp_after'] = end_[v].get('hp')
         r['killed'] = int(any((fr[j][v].get('hp') or 0) <= 0 for j in range(k0, min(len(fr), (kv or ke) + 1)) if fr[j]['round'] == fr[k0]['round']))

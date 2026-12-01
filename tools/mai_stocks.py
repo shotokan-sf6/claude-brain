@@ -8,21 +8,28 @@ appeared before an SA1 in the same round. Rules (confirmed in game, 2026-12-01):
   - Every powered special costs exactly 1 stock.
   - Stocks don't carry between rounds.
 The OD fan passes through 950 for one frame and the generic OD start 956 before the powered 958; that's one move.
-Checked on the captures: with these rules no round uses more than 5 powered specials after an SA1.
+Powered Ryuuenjin starts mirror the plain ones (1047-1051 > 1057-1061), powered Shinobi Bachi is 1018-1021 (plain
+1024-1028); 1056 > 1058 / 1060 is a plain Ryuuenjin. Checked on the captures: with these rules no round uses more than 5 powered specials after an SA1.
 """
 
 POWERED_GROUPS = {
     'fan': {950, 951, 952, 953, 954, 955, 957, 958},
     'ryuuenbu': {1031, 1032, 1033, 1034},
-    'ryuuenjin': {1057, 1059, 1061},
+    'ryuuenjin': {1057, 1058, 1059, 1060, 1061},
     '8PP': {1070, 1072, 1074},
-    '236K': {1020},
+    '236K': {1018, 1019, 1020, 1021},
 }
 GROUP_OF = {a: g for g, s in POWERED_GROUPS.items() for a in s}
 POWERED = set(GROUP_OF)
 CONTINUE = {956: 'fan'}   # generic OD fan start: part of the same fan, never a new use
+PLAIN_AFTER = {1056: {1058, 1060}}   # 1056 > 1058 / 1060 is a plain Ryuuenjin (seen in rounds with no SA1), not a powered one
 SA1 = {1200, 1204}
 MAX_STOCKS = 5
+
+
+def is_powered(a, prev):
+    """True when action `a` (entered from action `prev`) is a powered special."""
+    return a in POWERED and a not in PLAIN_AFTER.get(prev, ())
 
 
 def is_mai(char):
@@ -49,12 +56,12 @@ def timeline(frames, side, op):
         if a != last:
             if a in SA1 and last not in SA1:
                 sa = dict(blocked=False, hit=False, pb=o.get('blockstun') or 0)
-            elif a in POWERED:
+            elif is_powered(a, last):
                 g = GROUP_OF[a]
                 if g != last_group and stocks > 0: stocks -= 1
                 last_group = g
             elif a in CONTINUE:
-                last_group = CONTINUE[a]
+                pass   # the generic OD fan start: keeps the group, so 950 > 956 > 958 is one fan but 956 > 958 alone is a new one
             else:
                 last_group = None
             last = a

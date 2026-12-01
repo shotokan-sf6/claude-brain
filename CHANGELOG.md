@@ -2,6 +2,9 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 2026-12-01 (0.2.30: Mai flame stock fixes)
+- Bundled mai_stocks.py: OD fan counted, missing powered Ryuuenjin (1058 / 1060) and Shinobi Bachi (1018 / 1019 / 1021) IDs added, 1056 > 1058 / 1060 treated as plain; `is_powered`. Analyzer: "(Homura)" tags use it, and `stocks_before` counts the stock of an opening powered special.
+
 ## 2026-12-01 (0.2.29: Mai flame stocks)
 - Bundled mai_stocks.py (new): Mai's flame stocks from action IDs. Analyzer tags powered specials "(Homura)" in combo routes and stores `combo_routes.stocks_before`; combo_library.py adds `stocks` per route; lethal_check.py only offers stock routes when Mai had the stocks.
 
