@@ -15,6 +15,9 @@ A combo is a lethal chance when such a route exists or the combo killed. Convert
 route that kills (least super, then least Drive, then the most often seen). Confidence: 'seen killing' when that route has killed in the database,
 else 'likely'; one-off library damage (n = 1) is marked 'likely' too.
 
+lethal_route_oki: the frame advantage the suggested route usually leaves when it doesn't kill (the library's oki.adv), for
+comparing it with what the route taken left (hits.kd_adv) (2026-11-30).
+
 Writes table lethal_chances and set_stats lethal_chances / lethals_converted per player.
 
 usage: lethal_check.py DB [--set SET_KEY ...] [--all]
@@ -26,7 +29,8 @@ CORNER = 2.5
 SCHEMA = '''CREATE TABLE IF NOT EXISTS lethal_chances (
   hit_id INTEGER PRIMARY KEY REFERENCES hits ON DELETE CASCADE, set_key TEXT, replay_id TEXT, attacker_id INTEGER, victim_id INTEGER,
   round INTEGER, round_timer INTEGER, starter TEXT, hit_kind TEXT, victim_hp INTEGER, drive_before REAL, super_before REAL, position TEXT,
-  converted INTEGER, damage INTEGER, route_taken TEXT, lethal_route TEXT, lethal_route_damage INTEGER, confidence TEXT);'''
+  converted INTEGER, damage INTEGER, route_taken TEXT, lethal_route TEXT, lethal_route_damage INTEGER, confidence TEXT,
+  lethal_route_oki INTEGER);'''
 _lib = {}
 
 
@@ -67,6 +71,8 @@ def best_lethal(char, starter, kind, pos, drive, sup, hp, dist):
 
 def check(con, set_keys):
     con.executescript(SCHEMA)
+    if 'lethal_route_oki' not in [r[1] for r in con.execute('PRAGMA table_info(lethal_chances)')]:
+        con.execute('ALTER TABLE lethal_chances ADD COLUMN lethal_route_oki INTEGER')
     out = C.Counter()
     for sk in set_keys:
         con.execute('DELETE FROM lethal_chances WHERE set_key=?', (sk,))
@@ -81,9 +87,11 @@ def check(con, set_keys):
             if not killed and not b: continue
             conf = None
             if b: conf = 'seen killing' if (b[0].get('killed') and b[2] > 1) else 'likely'
-            con.execute('INSERT INTO lethal_chances VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+            miss = b and not killed
+            con.execute('INSERT INTO lethal_chances VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
                         (hid, sk, rid, a, v, rnd, timer, starter, kind, hp, drive, sup, pos, int(bool(killed)), dmg, route,
-                         b[0]['route'] if b and not killed else None, b[1] if b and not killed else None, None if killed else conf))
+                         b[0]['route'] if miss else None, b[1] if miss else None, None if killed else conf,
+                         (b[0].get('oki') or {}).get('adv') if miss else None))
             per[(a, 'lethal_chances')] += 1
             per[(a, 'lethals_converted')] += int(bool(killed))
             out['chances'] += 1; out['converted'] += int(bool(killed))

@@ -2,6 +2,9 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 2026-11-30 (0.2.28: route oki)
+- Bundled combo_library.py: each route carries `oki` (the advantage it leaves when it doesn't kill). lethal_check.py: `lethal_chances.lethal_route_oki`.
+
 ## 0.2.27 (2026-11-30): docs for combo routes, lethal check, burnouts
 - README: combo routes, route libraries and the lethal check; the burnout and routes backfills.
 - shared-core-review: burnout rule (killing super, end of game) and the lethals rule; `shared-core-capture-data.md`: the per-combo route fields and the burnout rule.
