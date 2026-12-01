@@ -1,4 +1,4 @@
-"""Backfill combo_routes (2026-11-30) for sets ingested before the analyzer wrote combo routes.
+"""Backfill combo_routes (2026-11-30; 2026-12-01: also stocks_before and "(Homura)" route steps for Mai) for sets ingested before the analyzer wrote combo routes.
 
 For each game with a capture, re-runs the analyzer and matches its combo rows to the game's hits rows by
 (round, round timer, attacker, damage, starter); writes one combo_routes row per matched hit. Resumable: games already
@@ -38,9 +38,9 @@ def main():
             cand = pool.get((r['round'], r['round_timer'], r['attacker'], r['damage'], r['starter']))
             if not cand or r.get('route') is None: continue
             h = cand.pop(0)
-            con.execute('INSERT OR REPLACE INTO combo_routes VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)',
+            con.execute('INSERT OR REPLACE INTO combo_routes VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
                         (h[0], sk, rid, h[3], h[4], r['route'], r.get('drive_before'), r.get('super_before'), r.get('victim_hp_before'),
-                         r.get('victim_hp_after'), r.get('killed'), r.get('corner_dist_start'), r.get('dist_start')))
+                         r.get('victim_hp_after'), r.get('killed'), r.get('corner_dist_start'), r.get('dist_start'), r.get('stocks_before')))
             m += 1
         con.commit()
         done[key] = f'{m}/{len(hits)}'; n['matched'] += m; n['hits'] += len(hits)

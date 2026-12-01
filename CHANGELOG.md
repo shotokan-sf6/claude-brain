@@ -2,6 +2,9 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 2026-12-01 (0.2.29: Mai flame stocks)
+- Bundled mai_stocks.py (new): Mai's flame stocks from action IDs. Analyzer tags powered specials "(Homura)" in combo routes and stores `combo_routes.stocks_before`; combo_library.py adds `stocks` per route; lethal_check.py only offers stock routes when Mai had the stocks.
+
 ## 2026-11-30 (0.2.28: route oki)
 - Bundled combo_library.py: each route carries `oki` (the advantage it leaves when it doesn't kill). lethal_check.py: `lethal_chances.lethal_route_oki`.
 

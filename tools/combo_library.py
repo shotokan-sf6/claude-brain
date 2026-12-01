@@ -7,6 +7,7 @@ wall), how often, best and median damage per starter type, how often it killed, 
 first hit it was landed from (max_dist; the lethal check only offers a route inside that range), and the oki it leaves when it
 doesn't kill (oki: the median frame advantage when both players are free again, hits.kd_adv, its range, how many combos it's
 measured on, and the most common way the victim got up: hard knockdown, back recovery, normal recovery or none; 2026-11-30).
+Mai: route steps tagged "(Homura)" are powered-up specials; `stocks` is how many flame stocks the route uses (2026-12-01).
 A route seen fewer than MIN times is left out.
 The 'hand' section of an existing file (hand-added routes, e.g. from the wiki) is kept as is.
 
@@ -58,6 +59,7 @@ def build(con, char, mn):
             d = [x[2] for x in xs if x[1] == kind]
             by[kind] = dict(n=len(d), best=max(d), median=int(S.median(d)))
         out.append(dict(route=route, starter=C.Counter(x[0] for x in xs).most_common(1)[0][0], position=pos, drive=drive, super=sup,
+                        stocks=route.count('(Homura)'),
                         seen=len(xs), killed=sum(bool(x[3]) for x in xs), damage=by, best=max(x[2] for x in xs),
                         max_dist=max([x[4] for x in xs if x[4] is not None] or [None]) if any(x[4] is not None for x in xs) else None,
                         oki=oki(xs)))

@@ -6,6 +6,7 @@ usage: shared_core_analyze.py OUTDIR FOCUS_NAME SET_FORMAT capture1.json [captur
   SET_FORMAT  : FT2 / FT3 / FT5 (all captures are treated as one set, in the order given)
 """
 import json, os, re, sys, collections as C
+import mai_stocks   # Mai flame stocks (Homura) from action IDs, 2026-12-01
 
 BASE_DAMAGE = {  # SuperCombo normals, used to spot counter hits (first hit x1.2)
     'Cammy': {'5LP': 300, '5MP': 600, '5HP': 800, '5LK': 300, '5MK': 700, '5HK': 900, '2LP': 300, '2MP': 600,
@@ -922,6 +923,9 @@ def analyze(path, game_no, focus):
     def fam(n):                  # move family, so a special's _LAND / _END recovery isn't read as a new action
         return re.sub(r'_(START|END|LAND|LAND_EX|Loop|HIT|MISS|AIR|\d+)$', '', n or '')
     ROUTE_SKIP = re.compile(r'^(BAS_|DMG|\d{4}_|DRD|GRD|NGD|DEM|COM|WIN|LOSE|_\d+)|_LAND$|LAND$|Landing')
+    # Mai's flame stocks per frame (2026-12-01, tools/mai_stocks.py); powered specials are tagged "(Homura)" in combo routes
+    STK = {s_: mai_stocks.timeline(fr, s_, 'p2' if s_ == 'p1' else 'p1') for s_ in ('p1', 'p2') if mai_stocks.is_mai(side_char[s_])}
+
     def combo_route(a, ks, ke_, starter, hit_ks=()):
         """Route steps between frames ks..ke_: move labels, DR (1-bar Drive Rush from a Drive Parry) / DRC (Drive Rush cancel,
         3 bars; 'DRC (burnout)' when it drains the gauge), the Drive Parry tap dropped, repeats collapsed.
@@ -935,6 +939,7 @@ def analyze(path, game_no, focus):
             nm = mname(names, a, aid)
             if not nm or ROUTE_SKIP.search(nm): continue
             lab = pretty(nm, side_char[a])
+            if a in STK and aid in mai_stocks.POWERED: lab += ' (Homura)'
             if lab == 'Drive Rush':
                 lab = 'DR' if prev_raw.startswith('DPA') else 'DRC'
                 if lab == 'DRC' and not fr[j - 1][a].get('burnout') and any(fr[x][a].get('burnout') for x in range(j, min(len(fr), j + 20))):
@@ -951,7 +956,8 @@ def analyze(path, game_no, focus):
             while out and out[-1].startswith(('DR', 'DRC')): out.pop()   # a rush after the last hit isn't part of the combo
         else:
             out = [lab for _, lab in steps]
-        if starter in out: out = out[out.index(starter):]
+        idx = next((i for i, x in enumerate(out) if x == starter or x == starter + ' (Homura)'), None)
+        if idx is not None: out = out[idx:]
         return ' > '.join(out)
     for r, c in zip(rows, combos):
         a, v = c['attacker'], c['victim']
@@ -1014,6 +1020,7 @@ def analyze(path, game_no, focus):
         r['drive_before'] = round((before[a].get('drive') or 0) / 10000, 2)
         r['super_before'] = round((before[a].get('super') or 0) / 10000, 2)
         r['victim_hp_before'] = before[v].get('hp')
+        r['stocks_before'] = STK[a][max(0, k0 - 1)] if a in STK else None
         end_ = fr[min(len(fr) - 1, kv or ke)]
         r['victim_hp_after'] = end_[v].get('hp')
         r['killed'] = int(any((fr[j][v].get('hp') or 0) <= 0 for j in range(k0, min(len(fr), (kv or ke) + 1)) if fr[j]['round'] == fr[k0]['round']))

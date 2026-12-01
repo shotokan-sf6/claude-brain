@@ -6,6 +6,8 @@ For each combo (a hits row with a combo_routes row; throws and reversals left ou
     (the players' distance at the first hit <= the route's max_dist + 0.1);
   - fit the attacker's resources at the first hit: super bars >= the route's super; Drive >= the route's Drive, except that the
     last Drive Rush cancel can be done with less than 3 bars (it burns the player out, which doesn't count when it kills);
+  - for Mai, use no more flame stocks (route steps tagged "(Homura)") than she had (combo_routes.stocks_before; NULL counts
+    as none, 2026-12-01);
   - aren't Critical Art routes (CA needs the attacker under 25% life, which isn't stored);
   - do enough damage: the route's median damage for the same starter type (counter hit / punish counter fall back to clean hit,
     the lower scaling) is at least the victim's life before the combo.
@@ -49,19 +51,20 @@ def route_damage(r, kind):
     return None, 0
 
 
-def affordable(r, drive, sup):
+def affordable(r, drive, sup, stocks=None):
     if (r.get('super') or 0) > int(sup + 1e-6): return False
+    if (r.get('stocks') or 0) > (stocks or 0): return False   # Mai: a route with powered specials needs that many flame stocks
     need = r.get('drive') or 0
     if drive + 1e-6 >= need: return True
     return 'DRC' in r['route'] and drive > 0 and drive + 1e-6 >= need - 3 + 0.01   # last DRC on what's left (burns out)
 
 
-def best_lethal(char, starter, kind, pos, drive, sup, hp, dist):
+def best_lethal(char, starter, kind, pos, drive, sup, hp, dist, stocks=None):
     best = None
     for r in library(char):
         if r.get('starter') != starter or r.get('position') != pos or not r['route'].startswith(starter): continue
         if dist is None or r.get('max_dist') is None or dist > r['max_dist'] + 0.1: continue
-        if re.search(r'(^| > )CA\b', r['route']) or not affordable(r, drive, sup): continue
+        if re.search(r'(^| > )CA\b', r['route']) or not affordable(r, drive, sup, stocks): continue
         d, n = route_damage(r, kind)
         if d is None or d < hp: continue
         key = (r.get('super') or 0, r.get('drive') or 0, -(r.get('seen') or 0), -d)   # cheapest route that kills, then the most proven
@@ -77,13 +80,13 @@ def check(con, set_keys):
     for sk in set_keys:
         con.execute('DELETE FROM lethal_chances WHERE set_key=?', (sk,))
         rows = con.execute('''SELECT h.hit_id, h.replay_id, h.attacker_id, h.victim_id, h.round, h.round_timer, h.starter, h.hit_kind, h.damage,
-                                     h.attacker_char, r.route, r.drive_before, r.super_before, r.victim_hp_before, r.killed, r.corner_dist_start, r.dist_start
+                                     h.attacker_char, r.route, r.drive_before, r.super_before, r.victim_hp_before, r.killed, r.corner_dist_start, r.dist_start, r.stocks_before
                               FROM hits h JOIN combo_routes r USING (hit_id) WHERE h.set_key=? AND h.hit_kind NOT IN ('throw', 'reversal')''', (sk,)).fetchall()
         per = C.Counter()
-        for (hid, rid, a, v, rnd, timer, starter, kind, dmg, char, route, drive, sup, hp, killed, cd, dist) in rows:
+        for (hid, rid, a, v, rnd, timer, starter, kind, dmg, char, route, drive, sup, hp, killed, cd, dist, stocks) in rows:
             if not hp or hp <= 0 or drive is None or sup is None: continue
             pos = 'corner' if cd is not None and cd <= CORNER else 'midscreen'
-            b = None if (route == '2MK' and not killed) else best_lethal(char, starter, kind, pos, drive, sup, hp, dist)
+            b = None if (route == '2MK' and not killed) else best_lethal(char, starter, kind, pos, drive, sup, hp, dist, stocks)
             if not killed and not b: continue
             conf = None
             if b: conf = 'seen killing' if (b[0].get('killed') and b[2] > 1) else 'likely'
