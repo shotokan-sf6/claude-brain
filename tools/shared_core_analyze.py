@@ -7,6 +7,7 @@ usage: shared_core_analyze.py OUTDIR FOCUS_NAME SET_FORMAT capture1.json [captur
 """
 import json, os, re, sys, collections as C
 import mai_stocks   # Mai flame stocks (Homura) from action IDs, 2026-12-01
+import shared_core_antiair   # jump-ins, and the neutral-skip moves (2026-12-01)
 
 BASE_DAMAGE = {  # SuperCombo normals, used to spot counter hits (first hit x1.2)
     'Cammy': {'5LP': 300, '5MP': 600, '5HP': 800, '5LK': 300, '5MK': 700, '5HK': 900, '2LP': 300, '2MP': 600,
@@ -706,9 +707,23 @@ def analyze(path, game_no, focus):
         airborne = vst in JUMP_STATES or (h.get('victim_posY') or 0) > 0.3
         attacker_air = ((f.get(a) or {}).get('posY') or 0) > 0.3
         anti_air = bool(airborne and not attacker_air and not is_throw)
+        # set up by a neutral skip (teleport, Dragonlash Kick, Spin Knuckle, Hooligan...; shared_core_antiair.NEUTRAL_SKIP):
+        # the attacker started one in the last 1.5 s, the victim wasn't hit and the attacker didn't block in between,
+        # and the hit isn't a Drive Reversal (2026-12-01)
+        skip_by = None
+        A_s, V_s = lookback(h['frame'], a, 90), lookback(h['frame'], v, 90)
+        for j_ in range(len(A_s) - 1, -1, -1):
+            lab_ = pretty(mname(names, a, A_s[j_].get('action_id')) or '', side_char[a])
+            if shared_core_antiair.is_neutral_skip(lab_):
+                if (not any(x.get('act_st_name') == 'DAMAGE' for x in V_s[j_:])
+                        and not any((x.get('blockstun') or 0) > 0 for x in A_s[j_:]) and 'Drive Reversal' not in (label or '')):
+                    skip_by = lab_
+                break
+        if shared_core_antiair.is_neutral_skip(label): skip_by = label
         # what the victim was doing
         if reversal: lens = 'Own offense beaten by a reversal'
         elif airborne and not is_throw: lens = 'Jumped'
+        elif skip_by: lens = 'Neutral skip'
         elif attacker_air and not is_throw: lens = 'Jumped in on (no anti-air)'
         elif is_throw: lens = 'Blocking, opened up' if (v_recent_block or v_recent_getup) else 'Walked in'
         elif vst in ATTACK_STATES or vst == 'PARRY':
@@ -939,7 +954,7 @@ def analyze(path, game_no, focus):
             nm = mname(names, a, aid)
             if not nm or ROUTE_SKIP.search(nm): continue
             lab = pretty(nm, side_char[a])
-            if a in STK and mai_stocks.is_powered(aid, fr[j - 1][a].get('action_id') if j else None): lab += ' (Homura)'
+            if a in STK and mai_stocks.is_powered(aid, fr[j - 1][a].get('action_id') if j else None, fr[j][a].get('act_st_name')): lab += ' (Homura)'
             if lab == 'Drive Rush':
                 lab = 'DR' if prev_raw.startswith('DPA') else 'DRC'
                 if lab == 'DRC' and not fr[j - 1][a].get('burnout') and any(fr[x][a].get('burnout') for x in range(j, min(len(fr), j + 20))):
@@ -1020,6 +1035,7 @@ def analyze(path, game_no, focus):
         r['drive_before'] = round((before[a].get('drive') or 0) / 10000, 2)
         r['super_before'] = round((before[a].get('super') or 0) / 10000, 2)
         r['victim_hp_before'] = before[v].get('hp')
+        r['attacker_hp_before'] = before[a].get('hp')   # Critical Art needs the attacker at 25% life or less (lethal check, 2026-12-01)
         if a in STK:   # stocks in hand when the starter began: walk back through an opening special so its own stock counts
             js = max(0, k0 - 1)
             while js > 0 and k0 - js < 90 and fr[js][a].get('act_st_name') in ('SPECIAL', 'SUPER') and fr[js - 1]['round'] == fr[js]['round']:
@@ -1147,8 +1163,9 @@ def analyze(path, game_no, focus):
     whiffs = shared_core_whiffs.whiff_windows(fr, names, side_name, side_char, other, frame_data, mname, pretty, rid)
     # ---- jump-ins (shared_core_antiair.py): every forward / neutral jump at the opponent, how it ended (anti-aired, hit,
     # blocked, empty...) and whether the defender was free to anti-air it
-    import shared_core_antiair
+    pass   # shared_core_antiair is imported at the top (2026-12-01)
     jumpins = shared_core_antiair.jump_ins(fr, names, side_name, side_char, other, mname, pretty, rid)
+    skips = shared_core_antiair.neutral_skips(fr, names, side_name, side_char, other, mname, pretty, rid)   # neutral skips (2026-12-01)
 
     # button economy (Theory #4): new attack / special / super / throw states per player per round. A press is a
     # "decision press" when the opponent isn't being hit, knocked down or getting up, so combo and oki presses
@@ -1215,13 +1232,14 @@ def analyze(path, game_no, focus):
                                   move=mv, ctx=ctx, dist=round(dist, 2), opp=opp_doing, outcome=out_, damage=dmg))
     import corner_time   # time each player spends cornered, per round (corner.json)
     corner = [dict(r, game_id=rid, set_id='Set 1') for r in corner_time.corner_rows(fr, side_name)]
-    return dict(decisions=decisions, info=info, rows=rows, events=events, winners=winners, timings=timings, usage=usage, side_name=side_name, side_char=side_char, resources=resources, parries=parries, presses=presses, punish_windows=punish_windows, whiffs=whiffs, jump_ins=jumpins, corner=corner)
+    return dict(decisions=decisions, info=info, rows=rows, events=events, winners=winners, timings=timings, usage=usage, side_name=side_name, side_char=side_char, resources=resources, parries=parries, presses=presses, punish_windows=punish_windows, whiffs=whiffs, jump_ins=jumpins, neutral_skips=skips, corner=corner)
 
 
 def main():
     out, focus, fmt, paths = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4:]
     os.makedirs(out, exist_ok=True)
     games, hits, events, timings, report, resources, parries, presses, pwin, corner, whf, jin = [], [], [], [], [], [], [], [], [], [], [], []
+    skp = []
     score = C.Counter(); opp = None
     for g, p in enumerate(paths, 1):
         A = analyze(p, g, focus)
@@ -1231,7 +1249,7 @@ def main():
         games.append(dict(game_id=A['info']['replay_id'], set_id='Set 1', game_no=g, winner=winner,
                           round_score=f"{rs[focus]}-{rs[opp]}", round_winners=', '.join(A['winners']),
                           set_score_after=f"{score[focus]}-{score[opp]}"))
-        hits += A['rows']; events += A['events']; timings += A['timings']; resources += [dict(r, set_id='Set 1') for r in A['resources']]; parries += [dict(x, set_id='Set 1') for x in A['parries']]; presses += [dict(x, set_id='Set 1') for x in A['presses']]; pwin += [dict(x, set_id='Set 1') for x in A['punish_windows']]; whf += A['whiffs']; jin += A['jump_ins']; corner += A['corner']
+        hits += A['rows']; events += A['events']; timings += A['timings']; resources += [dict(r, set_id='Set 1') for r in A['resources']]; parries += [dict(x, set_id='Set 1') for x in A['parries']]; presses += [dict(x, set_id='Set 1') for x in A['presses']]; pwin += [dict(x, set_id='Set 1') for x in A['punish_windows']]; whf += A['whiffs']; jin += A['jump_ins']; skp += A['neutral_skips']; corner += A['corner']
         report.append((A, g))
     key = lambda n: re.sub(r'[^a-z0-9]', '', n.lower())
     winner = max(score, key=score.get)
@@ -1239,7 +1257,7 @@ def main():
                  **{key(focus) + '_games': score[focus], key(opp) + '_games': score[opp]}, winner=winner,
                  progression=', '.join(x['set_score_after'] for x in games), max_deficit_overcome=None, note=None)]
     for i, e in enumerate(events, 1): e['event_id'] = f'E{i:02d}'; e['set_id'] = 'Set 1'
-    for n, obj in (('sets', sets), ('games', games), ('hits', hits), ('events', events), ('timings', timings), ('resources', resources), ('parries', parries), ('presses', presses), ('punish_windows', pwin), ('whiffs', whf), ('jump_ins', jin), ('corner', corner)):
+    for n, obj in (('sets', sets), ('games', games), ('hits', hits), ('events', events), ('timings', timings), ('resources', resources), ('parries', parries), ('presses', presses), ('punish_windows', pwin), ('whiffs', whf), ('jump_ins', jin), ('neutral_skips', skp), ('corner', corner)):
         json.dump(obj, open(f'{out}/{n}.json', 'w'), indent=1, ensure_ascii=False)
     # ---- report for writing the story
     L = []
@@ -1296,6 +1314,12 @@ def main():
         L.append(f"  {x['game_id'][:3]} R{x['round']} @{x['round_timer']} {x['jumper']} {x['direction']} jump{' ' + x['jump_attack'] if x['jump_attack'] else ''} at {x['defender']}: {x['result']}"
                  f"{' with ' + x['anti_air_with'] if x['anti_air_with'] else ''}{' (pressed ' + x['pressed'] + ')' if x['pressed'] and not x['anti_air_with'] else ''}"
                  f"{', opened up after' if x['opened'] else ''} [{'free' if x['defender_free'] else 'busy'}, from {x['distance']}]")
+    L.append('# Neutral skips (teleport, Dragonlash Kick, Spin Knuckle, Hooligan...: one move that skips footsies; not counted as jump-ins)')
+    for p in sorted(set(x['user'] for x in skp)):
+        xs = [x for x in skp if x['user'] == p]
+        L.append(f"  {p}: {len(xs)} uses {dict(C.Counter(x['result'] for x in xs))}")
+    for x in skp:
+        L.append(f"  {x['game_id'][:3]} R{x['round']} @{x['round_timer']} {x['user']} {x['move']} at {x['against']} from {x['distance']}: {x['result']}")
     L.append('# Timings (frames until first action after blockstun ends / on wake-up)')
     for p in set(t['player'] for t in timings):
         for ev in ('after block', 'wake-up'):

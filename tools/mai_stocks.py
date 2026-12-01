@@ -27,8 +27,11 @@ SA1 = {1200, 1204}
 MAX_STOCKS = 5
 
 
-def is_powered(a, prev):
-    """True when action `a` (entered from action `prev`) is a powered special."""
+def is_powered(a, prev, state=None):
+    """True when action `a` (entered from action `prev`) is a powered special.
+    `state` is the frame's act_st_name: real uses are always SPECIAL; the same IDs show up as HOLD
+    when Mai is the victim of a grab (e.g. 1018-1021, 1057-1061 while the opponent is in CATCH)."""
+    if state is not None and state != 'SPECIAL': return False
     return a in POWERED and a not in PLAIN_AFTER.get(prev, ())
 
 
@@ -56,7 +59,7 @@ def timeline(frames, side, op):
         if a != last:
             if a in SA1 and last not in SA1:
                 sa = dict(blocked=False, hit=False, pb=o.get('blockstun') or 0)
-            elif is_powered(a, last):
+            elif is_powered(a, last, me.get('act_st_name')):
                 g = GROUP_OF[a]
                 if g != last_group and stocks > 0: stocks -= 1
                 last_group = g

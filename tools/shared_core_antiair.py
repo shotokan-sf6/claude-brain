@@ -20,9 +20,22 @@ Whether the defender could anti-air it:
                 A hit or block taken while busy isn't a failure to anti-air.
 Anti-air rate = anti-air + air-to-air + trade over the jump-ins the defender was free for (an answered jump always counts
 as free: pressing the anti-air isn't being busy). Stopped rate adds parried and landing punished (the jump got nothing).
-Jumps hit during their pre-jump frames never leave the ground and aren't counted.
+Jumps hit during their pre-jump frames never leave the ground and aren't counted. A jump whose first attack is a neutral
+skip (an air Yoga Teleport) isn't a jump-in either (2026-12-01).
 `pressed` notes an attack the defender started after reacting (an anti-air attempt that didn't land, or that traded).
 """
+import re
+# Neutral skips (Sean, 2026-12-01): specials that cover the distance in one move and skip footsies, so they aren't
+# anti-air chances (a jump that turns into an air teleport isn't a jump-in). shared_core_analyze.py gives hits they set up
+# the lens 'Neutral skip' and lists every use in report.md. Matched against the analyzer's move labels; edit to add moves.
+NEUTRAL_SKIP = re.compile(r'^(Yoga Teleport|YOGATELEPORT|Dragonlash Kick|SA1 Dragonlash|Quick Spin Knuckle|Hooligan|'
+                          r'Demon Raid|Somersault Skull Diver|Kill Rush)', re.I)
+
+
+def is_neutral_skip(label):
+    return bool(label and NEUTRAL_SKIP.match(label))
+
+
 REACT = 12          # frames: about the time to see a jump start (Structure note #2: 12-15 visual)
 AA_LEAD = 5         # frames before the jump-in connects by which an anti-air must have started (fast anti-air normals)
 IN_RANGE = 1.8      # posX distance at landing for a contact-less jump to count as a jump-in (about a crouching 2MK away)
@@ -70,6 +83,8 @@ def jump_ins(fr, names, side_name, side_char, other, mname, pretty, rid):
                 elif dh: res = 'hit'
                 elif db: res = 'parried' if D.get('act_st_name') == 'PARRY' else 'blocked'
                 if res: at = x; break
+            if jmove and is_neutral_skip(pretty(jmove, side_char[j])):   # e.g. a jump into an air Yoga Teleport: a neutral skip, not a jump-in
+                k = land; continue
             dx = abs((fr[land][j].get('posX') or 0) - (fr[land][d].get('posX') or 0))
             if res is None:
                 if dx > IN_RANGE or dirn is None: k = land; continue
@@ -100,6 +115,35 @@ def jump_ins(fr, names, side_name, side_char, other, mname, pretty, rid):
     return out
 
 
+
+
+SKIP_WINDOW = 90    # frames after a neutral skip starts in which its outcome is read
+
+
+def neutral_skips(fr, names, side_name, side_char, other, mname, pretty, rid):
+    """Every neutral skip (NEUTRAL_SKIP) either player started, and what came of it within SKIP_WINDOW frames:
+    hit (the opponent was hit), blocked (the opponent blocked or parried), punished (the user was hit), nothing."""
+    out = []
+    for j in ('p1', 'p2'):
+        d = other[j]; prev_skip = False
+        for k in range(1, len(fr)):
+            if fr[k].get('fight_st') != 4: prev_skip = False; continue
+            lab = pretty(mname(names, j, fr[k][j].get('action_id')) or '', side_char[j])
+            sk = is_neutral_skip(lab)
+            if sk and not prev_skip:
+                res = 'nothing'; rnd = fr[k]['round']
+                for x in range(k + 1, min(len(fr), k + SKIP_WINDOW)):
+                    if fr[x]['round'] != rnd: break
+                    D, J = fr[x][d], fr[x][j]
+                    if D.get('act_st_name') in ('DAMAGE', 'HOLD') and fr[x - 1][d].get('act_st_name') not in ('DAMAGE', 'HOLD'): res = 'hit'; break
+                    if J.get('act_st_name') == 'DAMAGE' and fr[x - 1][j].get('act_st_name') != 'DAMAGE': res = 'punished'; break
+                    if ((D.get('blockstun') or 0) > 0 and not (fr[x - 1][d].get('blockstun') or 0) > 0) or D.get('act_st_name') == 'PARRY':
+                        res = 'blocked'; break
+                out.append(dict(game_id=rid, round=rnd + 1, round_timer=fr[k]['round_timer'], user=side_name[j], against=side_name[d],
+                                move=lab, result=res,
+                                distance=round(abs((fr[k][j].get('posX') or 0) - (fr[k][d].get('posX') or 0)), 2)))
+            prev_skip = sk
+    return out
 
 
 def summary(rows, name):

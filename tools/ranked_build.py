@@ -72,6 +72,8 @@ LENS_FIX = {
         'Respect their meter: block or bait the reversal when they have Drive or super and the read is likely (Defense & Offense 101).'),
     'Jumped in on (no anti-air)': ('Defense', 'Jump-ins not anti-aired',
         'Anti-air with 2MP/5HP or Cannon Spike; watch for the jump after your blocked 2MK (How to Jump, Reactions).'),
+    'Neutral skip': ('Neutral', 'Hit after their neutral skips (teleport, Dragonlash Kick, Spin Knuckle, Hooligan...)',
+        'Learn where each neutral skip ends and what it is on block; block it and punish, or press a fast normal as it arrives (Beating Unstable Players, Reactions).'),
     'Drive Rush / Drive Impact': ('Neutral', 'Hit out of your Drive Rush or by their Drive Impact',
         'Drive Rush after a confirmed hit; answer their raw Drive Impact with your own (Dealing with Drive Rush, Reactions).'),
 }

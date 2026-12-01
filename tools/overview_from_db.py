@@ -17,7 +17,7 @@ ME = paths.PLAYER   # the player in focus (shotokan.json / SHOTOKAN_PLAYER)
 LEAK = {'Counter-hit at mid range': 'Counter-hit at mid range', 'Whiff punished': 'Whiff punished', 'Walked in': 'Walking in', 'Jumped': 'Jumps / dive kicks',
         'Challenging pressure': 'Challenging pressure', 'Challenging okizeme': 'Challenging okizeme', 'Unsafe move punished': 'Unsafe moves', 'Pressed after turn ended': 'Pressing after turn ended',
         'Blocking, opened up': 'Opened up', 'Jumped in on (no anti-air)': 'Jump-ins not anti-aired', 'Unclear / super': 'Supers',
-        'Own offense beaten by a reversal': 'Reversals', 'Drive Rush / Impact checked': 'Drive Rush / Impact'}
+        'Own offense beaten by a reversal': 'Reversals', 'Drive Rush / Impact checked': 'Drive Rush / Impact', 'Neutral skip': 'Neutral skips'}
 NORMALS = ('LP', 'MP', 'HP', 'LK', 'MK', 'HK')
 f = lambda n: f'{int(round(n)):,}'
 pct = lambda a, b: ('under 1%' if 0 < a / b < 0.01 else f'{a / b:.0%}') if b else '0%'

@@ -16,13 +16,13 @@ usage: combo_library.py DB CHARACTER|--all [--min 2]   (--all: every character w
 import json, os, re, sqlite3, statistics as S, sys, collections as C
 
 CORNER = 2.5
-SUPER = {'SA1': 1, 'SA2': 2, 'SA3': 3, 'CA': 3}
+SUPER = {'SA1': 1, 'SA2': 2, 'SA3': 3, 'CA': 3, 'Critical Art': 3}   # the analyzer labels CA 'Critical Art' (fix 2026-12-01)
 
 
 def needs(route):
     steps = route.split(' > ')
     drive = sum(3 if s.startswith('DRC') else 1 if s == 'DR' else 2 if '(OD)' in s or ' OD ' in f' {s} ' else 0 for s in steps)
-    sup = max([SUPER[m.group(1)] for s in steps for m in [re.match(r'(SA[123]|CA)\b', s)] if m] or [0])
+    sup = max([SUPER[m.group(1)] for s in steps for m in [re.match(r'(SA[123]|CA|Critical Art)\b', s)] if m] or [0])
     return min(drive, 6), sup
 
 

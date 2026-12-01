@@ -8,7 +8,7 @@ import json, os, sqlite3, sys, collections as C
 
 LEAKS = [('Counter-hit at mid range', 'Counter-hit at mid range'), ('Whiff punished', 'Whiff punished'), ('Walked in', 'Walked in'), ('Jumped', 'Jumped'),
          ('Challenging pressure', 'Challenging pressure'), ('Challenging okizeme', 'Challenging okizeme'), ('Unsafe move punished', 'Unsafe move punished'), ('Pressed after turn ended', 'Pressed after turn ended'),
-         ('Blocking, opened up', 'Opened up while blocking'), ('Jumped in on (no anti-air)', "Jump-ins not anti-aired")]
+         ('Blocking, opened up', 'Opened up while blocking'), ('Jumped in on (no anti-air)', "Jump-ins not anti-aired"), ('Neutral skip', 'Caught by neutral skips')]
 
 
 ACTS = {'atck': 'pressed a button', 'nothing (30f)': 'held still', 'special': 'special', 'super': 'super', 'jump': 'jumped',

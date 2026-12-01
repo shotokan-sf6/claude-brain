@@ -13,6 +13,7 @@ Give every hit P1 takes one `lens` group. The groups come from the Stagger Press
 - **Blocking, opened up**: was holding block and lost the mixup (low/overhead/throw/cross-up).
 - **Jumped**: got anti-aired or air-to-aired.
 - **Jumped in on (no anti-air)**: the opponent's jump-in landed.
+- **Neutral skip**: hit within 1.5 s of the opponent's neutral skip (a move that covers the distance in one go and skips footsies: Yoga Teleport, Dragonlash Kick, Quick Spin Knuckle, Hooligan Combination, Demon Raid, Somersault Skull Diver, Kill Rush; list in `tools/shared_core_antiair.py` NEUTRAL_SKIP). Teleports aren't jump-ins or anti-air chances.
 - **Own offense beaten by a reversal**: P1 was attacking (pressure or oki) and the opponent's reversal hit.
 - **Drive Rush / Impact checked**: own Drive Rush or Drive Impact got checked, punished or impacted back.
 - **Unsafe move punished**: own blocked move was punished in its recovery (includes blocked reversals). Only when the move that got hit is the one that was blocked.

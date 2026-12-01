@@ -2,6 +2,12 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 2026-12-01 (neutral skips, Critical Art in the lethal check, Mai stock fix)
+- Neutral skips (new): shared_core_antiair.py `NEUTRAL_SKIP` lists moves that cover the distance in one go and skip footsies (Yoga Teleport, Dragonlash Kick, Quick Spin Knuckle, Hooligan Combination, Demon Raid, Somersault Skull Diver, Kill Rush). A jump that turns into an air teleport is no longer a jump-in. shared_core_analyze.py gives hits set up by one (within 1.5 s, nothing in between) the lens "Neutral skip" and lists every use in report.md ("Neutral skips": hit / blocked / punished / nothing). The new lens is mapped in quick_review_reads.py, ranked_build.py, sf6db_export.py, overview_from_db.py, profiles_from_db.py and the sf6-review-dashboard lens list.
+- lens_backfill.py: `--overwrite` re-reads games and replaces lenses that changed (not only missing ones).
+- Lethal check: routes labelled "Critical Art" (not only "CA") are recognised; combo_library.py now charges them 3 super bars (they were free). Critical Art routes are offered only when the attacker was at 25% life or less (2,500) before the combo: the analyzer stores `attacker_hp_before` (combo_routes, added to existing databases on the next connect); attacker_hp_backfill.py (new) fills it for older sets. combo_routes_backfill.py writes the new column. Libraries rebuilt.
+- mai_stocks.py: `is_powered(a, prev, state)` needs the action state SPECIAL; the same IDs show up as HOLD when Mai is grabbed (1018-1021, 1057-1061), which were counted as powered uses at 0 stocks. 829 powered uses on 343 Mai sides, none at 0 stocks.
+
 ## 2026-12-01 (0.2.30: Mai flame stock fixes)
 - Bundled mai_stocks.py: OD fan counted, missing powered Ryuuenjin (1058 / 1060) and Shinobi Bachi (1018 / 1019 / 1021) IDs added, 1056 > 1058 / 1060 treated as plain; `is_powered`. Analyzer: "(Homura)" tags use it, and `stocks_before` counts the stock of an opening powered special.
 

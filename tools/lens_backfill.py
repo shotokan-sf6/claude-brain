@@ -4,7 +4,10 @@ This re-runs the analyzer's hit step on each game's capture, copies the lens ont
 round, timer, attacker side and damage) where it's missing, then rebuilds every player's damage-taken shares
 (taken_share / taken_dmg / taken_situation_share) in set_stats and game_stats from the stored hits. Nothing else changes.
 
-  python lens_backfill.py DB [--set KEY]
+  python lens_backfill.py DB [--set KEY] [--overwrite]
+
+--overwrite (2026-12-01): re-read every game in scope and replace lenses that changed (e.g. the new 'Neutral skip'),
+not only fill missing ones.
 """
 import collections as C, os, sqlite3, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -25,14 +28,14 @@ def taken_metrics(hits):
     return m
 
 
-def backfill(db, only=None):
+def backfill(db, only=None, overwrite=False):
     con = sqlite3.connect(db)
     q = ('SELECT g.set_key, g.replay_id, g.game_no, g.capture_file, g.p1_player_id, g.p2_player_id FROM games g JOIN sets s USING (set_key)'
          + (' WHERE g.set_key = ?' if only else '') + ' ORDER BY g.set_key, g.game_no')
     games = con.execute(q, (only,) if only else ()).fetchall()
     done = miss = filled = 0; sets = set()
     for k, rid, gno, cap, p1, p2 in games:
-        if not con.execute('SELECT 1 FROM hits WHERE replay_id=? AND lens IS NULL', (rid,)).fetchone():
+        if not overwrite and not con.execute('SELECT 1 FROM hits WHERE replay_id=? AND lens IS NULL', (rid,)).fetchone():
             sets.add(k); continue
         path = cap if cap and os.path.exists(cap) else paths.find_capture(cap or rid) or paths.find_capture(rid)
         if not path: miss += 1; continue
@@ -43,8 +46,9 @@ def backfill(db, only=None):
         pid = {res['side_name']['p1']: p1, res['side_name']['p2']: p2}
         for h in res['rows']:
             if not h.get('lens'): continue
-            cur = con.execute('UPDATE hits SET lens=? WHERE replay_id=? AND round=? AND round_timer=? AND attacker_id=? AND damage=? AND lens IS NULL',
-                              (h['lens'], rid, h['round'], h['round_timer'], pid.get(h['attacker']), h['damage']))
+            cur = con.execute('UPDATE hits SET lens=? WHERE replay_id=? AND round=? AND round_timer=? AND attacker_id=? AND damage=? AND '
+                              + ('(lens IS NULL OR lens != ?)' if overwrite else 'lens IS NULL'),
+                              (h['lens'], rid, h['round'], h['round_timer'], pid.get(h['attacker']), h['damage']) + ((h['lens'],) if overwrite else ()))
             filled += cur.rowcount
         sets.add(k); done += 1
         if done % 50 == 0: con.commit(); print(done, 'games,', filled, 'hits filled')
@@ -72,4 +76,4 @@ def backfill(db, only=None):
 
 if __name__ == '__main__':
     a = sys.argv[1:]
-    backfill(a[0], a[a.index('--set') + 1] if '--set' in a else None)
+    backfill(a[0], a[a.index('--set') + 1] if '--set' in a else None, '--overwrite' in a)
