@@ -1,0 +1,173 @@
+"""character_combos.py: per-character combo sheets for the site's Characters section (2026-12-02).
+
+For each character, from its common starters (STARTER_MIN+ combos in the database, at most STARTER_MAX):
+  efficient   the most efficient route (highest net, combo_efficiency.py: damage + position + oki - Drive and super spent)
+              per starter, by start position (midscreen / corner) and start condition:
+                clean hit             landed on a clean hit or a jump-in, and the route works from one (requires natural)
+                counter hit           landed on a counter hit; the route needs at most a counter hit
+                punish counter / DR   landed on a punish counter, a raw Drive Rush or a meaty hit
+  side_switch utility: routes that swap sides (in half or more of their uses) when the attacker starts with their own back
+              to the wall (a corner escape); the most efficient one per starter
+  lethal      the most damaging route per starter for each Drive budget, with and without super, by position. Damage is
+              the best seen on a clean hit, from routes that work from one (a combo that killed is capped by the life left, so it's a floor). Drive classes:
+              no Drive, 1 OD (2 Drive), 1 DRC (3 Drive or less), 2 OD (4), 1 DRC + OD (4-6), 2 DRCs (4-6, burnout included)
+Starters whose chosen route continues the same way (the same steps after the starter: Cammy 2MK / 2MP / 5HP > DRC > ...)
+are grouped into one row, each starter with its own damage.
+
+Writes sf6.db table character_combos (char, slug, built_at, combos, data JSON); the SHOTOKAN publisher copies it into the
+snapshot. Back up sf6.db first.
+usage: python tools/character_combos.py DB [--dry-run] [--char Cammy]
+"""
+import collections as C, datetime, json, os, re, sqlite3, statistics as S, sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import combo_efficiency as E   # noqa: E402
+from combo_library import needs   # noqa: E402
+
+STARTER_MIN = 20   # combos from a starter before it counts as common
+STARTER_MAX = 14
+LETHAL_MIN = 2     # uses before a route counts for the lethal table
+SIDE_SWITCH_MIN = 50   # % of uses
+CELLS = [('clean', 'Clean hit', {'natural', 'jump-in'}, {'natural', 'jump-in'}),
+         ('ch', 'Counter hit', {'CH'}, {'natural', 'jump-in', 'CH'}),
+         ('pcdr', 'Punish counter / Drive Rush', {'PC', 'DR/meaty'}, None)]
+POSITIONS = [('midscreen', 'Midscreen'), ('corner', 'Corner')]
+DRIVE_CLASSES = [('0', 'No Drive'), ('od', '1 OD (2 Drive)'), ('drc', '1 DRC (3 Drive or less)'), ('od2', '2 OD (4 Drive)'),
+                 ('drcod', '1 DRC + OD (4-6 Drive)'), ('drc2', '2 DRCs (4-6 Drive)')]
+
+
+def slug(ch):
+    return re.sub(r'[^a-z0-9]+', '-', ch.lower()).strip('-')
+
+
+def tail(route):
+    return ' > '.join(route.split(' > ')[1:])
+
+
+def drive_class(route, drive):
+    steps = route.split(' > ')
+    drc = sum(s.startswith('DRC') for s in steps)
+    if drc >= 2: return 'drc2'
+    if drc == 1: return 'drc' if drive <= 3 else 'drcod'
+    if drive == 0: return '0'
+    return 'od' if drive <= 2 else 'od2' if drive <= 4 else None
+
+
+def requires(ch, route):
+    """What the route's links need beyond a clean hit, from Sean's known links and the wiki frame data (combo_efficiency)."""
+    rq = 'natural'
+    for need in [n for p, n in E.REQUIRES.get(ch, []) if re.search(p, route)] + [E.link_need(ch, route)]:
+        if need and E.COND_ORDER.index(need) > E.COND_ORDER.index(rq): rq = need
+    return rq
+
+
+def group(picks, member_keys):
+    """picks: {starter: row} -> rows grouped by the route after the starter, best first."""
+    g = C.OrderedDict()
+    for st, r in sorted(picks.items(), key=lambda kv: -kv[1]['sort']):
+        g.setdefault(tail(r['route']), []).append((st, r))
+    out = []
+    for t, xs in g.items():
+        top = max(xs, key=lambda x: x[1]['n'])[1]
+        rnd = lambda k, v: round(v, 2) if k == 'carry' else round(v) if isinstance(v, float) else v
+        out.append(dict(after=t, starters=[dict(starter=st, **{k: rnd(k, r[k]) for k in member_keys}) for st, r in xs],
+                        **{k: rnd(k, top[k]) for k in ('drive', 'super', 'requires', 'standing_only') if k in top},
+                        low_starter=any(E.LOW.match(st) for st, _ in xs)))
+    return out
+
+
+def build_char(ch, rows, table, lethal_rows):
+    cnt = C.Counter(r['starter'] for r in rows if r['char'] == ch and r['starter'])
+    starters = [s for s, n in cnt.most_common(STARTER_MAX) if n >= STARTER_MIN]
+    T = [t for t in table if t['char'] == ch and t['starter'] in starters]
+    for t in T: t['sort'] = t['net']
+    keys = ('route', 'n', 'damage', 'net', 'carry', 'kd_adv', 'oki', 'side_switch', 'kd')
+    efficient = {}
+    for pos, _ in POSITIONS:
+        efficient[pos] = {}
+        for key, _, conds, allowed in CELLS:
+            picks = {}
+            for t in T:
+                if t['position'] != pos or t['cond'] not in conds or (allowed and t['requires'] not in allowed): continue
+                if t['starter'] not in picks or (t['net'], t['n']) > (picks[t['starter']]['net'], picks[t['starter']]['n']): picks[t['starter']] = t
+            efficient[pos][key] = group(picks, keys)
+    picks = {}
+    for t in T:
+        if t['position'] != 'own corner' or t['side_switch'] < SIDE_SWITCH_MIN: continue
+        if t['starter'] not in picks or t['net'] > picks[t['starter']]['net']: picks[t['starter']] = t
+    side = group(picks, keys + ('cond',))
+    # lethal: most damage per starter, Drive class, super or not, position
+    L = C.defaultdict(list)
+    for r in lethal_rows:
+        if r['char'] == ch and r['starter'] in starters: L[(r['position'], r['route'])].append(r)
+    cands = []
+    for (pos, route), xs in L.items():
+        if len(xs) < LETHAL_MIN or E.route_hits(route) < E.MIN_HITS: continue
+        drive, sup = needs(route)
+        cls = drive_class(route, drive)
+        rq = requires(ch, route)
+        if cls is None or rq != 'natural': continue   # lethal routes must work from a clean hit
+        d = [x['damage'] for x in xs]
+        cands.append(dict(position=pos, route=route, starter=C.Counter(x['starter'] for x in xs).most_common(1)[0][0], cls=cls, drive=drive,
+                          super=sup, n=len(xs), best=max(d), median=int(S.median(d)), kills=sum(x['killed'] for x in xs),
+                          requires=rq, standing_only=bool(E.STANDING.get(ch) and re.search(E.STANDING[ch], route)), sort=max(d)))
+    lethal = {}
+    for pos, _ in POSITIONS:
+        lethal[pos] = []
+        for cls, label in DRIVE_CLASSES:
+            for with_super in (False, True):
+                picks = {}
+                for c in cands:
+                    if c['position'] != pos or c['cls'] != cls or bool(c['super']) != with_super: continue
+                    if c['starter'] not in picks or (c['best'], c['n']) > (picks[c['starter']]['best'], picks[c['starter']]['n']): picks[c['starter']] = c
+                if picks:
+                    lethal[pos].append(dict(cls=cls, label=label, with_super=with_super, groups=group(picks, ('route', 'n', 'best', 'median', 'kills', 'super'))))
+    return dict(char=ch, slug=slug(ch), starters=[dict(starter=s, n=cnt[s]) for s in starters], combos=sum(cnt.values()),
+                efficient=efficient, utility=dict(side_switch=side), lethal=lethal)
+
+
+def lethal_source(con):
+    out = []
+    for ch, st, kind, dmg, killed, bs, dst, route in con.execute(f"""
+            SELECT h.attacker_char, h.starter, h.hit_kind, h.damage, r.killed, r.back_dist_start, r.dist_start, r.route
+            FROM combo_routes r JOIN hits h USING (hit_id) JOIN sets s ON s.set_key = h.set_key
+            WHERE {E.X} AND h.hit_kind = 'clean hit' AND r.route LIKE '% > %' AND r.back_dist_start IS NOT NULL"""):
+        if (st or '').startswith('j.'): continue   # jump-ins aren't counted as lethal starters (the jump adds its own damage)
+        pos = E.position(bs, dst)
+        out.append(dict(char=ch, starter=st, damage=dmg or 0, killed=bool(killed), route=route,
+                        position='corner' if pos == 'corner' else 'midscreen'))
+    return out
+
+
+def main():
+    db = sys.argv[1]
+    arg = lambda k: sys.argv[sys.argv.index(k) + 1] if k in sys.argv else None
+    con = sqlite3.connect(db)
+    cal, rows, table = E.build(con)
+    lr = lethal_source(con)
+    chars = [arg('--char')] if arg('--char') else sorted({r['char'] for r in rows if r['char']})
+    built = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='seconds')
+    out = []
+    for ch in chars:
+        d = build_char(ch, rows, table, lr)
+        if not d['starters']: continue
+        d['calibration'] = dict(drive_bar=round(cal['drive_bar']), super_bar=round(cal['super_bar']))
+        out.append(d)
+        n = lambda p, k: len(d['efficient'][p][k])
+        print(f"{ch}: {len(d['starters'])} starters, efficient rows mid {sum(n('midscreen', k) for k, *_ in CELLS)} corner "
+              f"{sum(n('corner', k) for k, *_ in CELLS)}, side switch {len(d['utility']['side_switch'])}, lethal classes "
+              f"{len(d['lethal']['midscreen'])}/{len(d['lethal']['corner'])}")
+    if '--dry-run' in sys.argv:
+        if arg('--json'): json.dump(out, open(arg('--json'), 'w', encoding='utf-8'), indent=1, ensure_ascii=False)
+        return
+    con.execute("""CREATE TABLE IF NOT EXISTS character_combos (   -- 2026-12-02: per-character combo sheets for the site (tools/character_combos.py)
+                   char TEXT PRIMARY KEY, slug TEXT, built_at TEXT, combos INTEGER, data TEXT)""")
+    if not arg('--char'): con.execute('DELETE FROM character_combos')
+    con.executemany('INSERT OR REPLACE INTO character_combos VALUES (?,?,?,?,?)',
+                    [(d['char'], d['slug'], built, d['combos'], json.dumps(d, ensure_ascii=False)) for d in out])
+    con.commit()
+    print(f'wrote {len(out)} characters to character_combos')
+
+
+if __name__ == '__main__':
+    main()

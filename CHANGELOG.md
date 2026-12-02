@@ -2,6 +2,9 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 2026-12-02 (character combo sheets)
+- character_combos.py (new): per-character combo sheets for the site's Characters section, written to sf6.db `character_combos`: the most efficient route per common starter by position and start condition (clean hit, counter hit, punish counter / Drive Rush), side-switch utility routes, and lethal routes by Drive budget with and without super; starters that share a route are grouped.
+
 ## 2026-12-02 (combo link check from wiki frame data)
 - frame_data/<char>.json: new `hit` table for all 32 characters (wiki startup, hit advantage, knockdown, cancel for ground normals; pulled 2026-12-01).
 - combo_efficiency.py: `link_need` checks each route's first link: hit advantage at least the next button's startup is natural, 1-2 frames short needs a counter hit, 3-4 a punish counter or Drive Rush. Chains, target combos and special / super cancels count as natural. REQUIRES still holds hand overrides.
