@@ -1,0 +1,172 @@
+"""Combo efficiency (2026-12-01): score every combo on damage, corner carry and oki, in damage-equivalents calibrated from
+sf6.db, charge the Drive and super it spent, and rank routes so reviews can suggest better routing.
+
+Calibration (from the database, recomputed every run):
+  OKI value      mean damage the attacker lands in "oki" in the 6 s after a combo, by knockdown and kd_adv bucket
+  POSITION value net damage (dealt - taken) in the 10 s after a combo, by the victim's distance to the wall behind them
+  EXCHANGE rate  damage one Drive bar and one super bar add to a combo from the same character / starter / hit kind
+Per combo:
+  damage     the combo's damage
+  carry      combo_routes.carry: how far the victim moved toward the wall behind them (away from the attacker); a side
+             switch counts against the wall the victim ends with behind them (back_dist, 2026-12-01)
+  oki        OKI[knockdown, kd_adv]
+  value      damage + (POSITION[back_dist_end] - POSITION[back_dist_start]) + oki
+  cost       (drive_spent - drive_gained) * DRIVE_BAR + super_spent * SUPER_BAR   (damage-equivalents)
+  net        value - cost (the aggregate)
+Start condition of each combo (what made the route possible):
+  natural    clean hit, not oki (meaty) and no raw Drive Rush / perfect parry by the attacker in the 2 s before
+  CH         counter hit (+2 on the starter)        PC   punish counter (+4)
+  DR/meaty   raw Drive Rush starter (+4 on hit) or a hit in oki (likely meaty)     jump-in  starter is a jump attack
+Route requirement: the weakest condition the route has been seen to work from (natural needs 2+ natural uses and 10%+ of
+its uses), overridden by REQUIRES (known links, from Sean). STANDING marks moves that whiff on a crouching opponent.
+Route table: combos of MIN_HITS (3) or more hits only (DR / DRC steps don't count); 2-hit routes are often dropped combos.
+Kills, throws and reversals are left out: a combo that kills is worth the round (lethal_check.py covers those).
+
+usage: python tools/combo_efficiency.py [DB] [--char Mai] [--starter 2MK] [--json out.json]
+"""
+import bisect, collections as C, json, re, sqlite3, statistics as S, sys
+
+CORNERED = 1.5; CORNER = 2.5
+MIN_HITS = 3   # route table: combos of 3+ hits (DR / DRC steps don't count); 2-hit routes are often dropped combos (Sean, 2026-12-01)
+COND_ORDER = ['natural', 'CH', 'PC', 'DR/meaty']
+# known links (Sean, 2026-12-01): route prefixes that need more than a clean hit, whatever the data shows
+REQUIRES = {'Cammy': [(r'^2HP > 4HK', 'CH'),      # 2HP is +7 on hit, 4HK starts on frame 9: needs +2 (CH), +4 (PC) or Drive Rush
+                      (r'^5LP > 2MP', 'CH')]}     # on a clean 5LP: 5LP > 5LP > 5LK or similar instead
+STANDING = {'Cammy': r'(^| > )4HK\b', 'Mai': r'(^| > )5HK\b'}   # whiff on a crouching opponent (Sean, 2026-12-01)
+X = "COALESCE(s.excluded,'')=''"
+
+
+def route_hits(route):
+    return sum(1 for s in route.split(' > ') if not s.startswith(('DR', 'Drive Rush')))
+
+
+def pos_bucket(d):
+    return None if d is None else 0 if d <= CORNERED else 1 if d <= 3 else 2 if d <= 5 else 3 if d <= 10 else 4
+
+
+def kd_bucket(kn, kd):
+    return None if kd is None else ('KD' if kn else 'noKD', min(50, max(-10, (kd // 10) * 10)))
+
+
+def calibrate(con):
+    hits = C.defaultdict(list)
+    for r in con.execute(f"SELECT h.replay_id, h.round, h.round_timer, h.attacker_id, h.damage, h.situation FROM hits h JOIN sets s USING (set_key) WHERE {X}"):
+        hits[(r[0], r[1])].append(r[2:])
+
+    def after(rid, rnd, t, a, win):
+        g = l = o = 0
+        for tt, att, dmg, sit in hits[(rid, rnd)]:
+            if tt < t and t - tt <= win:   # the round timer counts down
+                if att == a: g += dmg; o += dmg if sit == 'oki' else 0
+                else: l += dmg
+        return g, l, o
+    oki = C.defaultdict(list); pos = C.defaultdict(list)
+    for rid, rnd, t, a, kd, kn, be in con.execute(f"""SELECT h.replay_id, h.round, h.round_timer, h.attacker_id, h.kd_adv, h.knockdown, r.back_dist_end
+            FROM hits h JOIN combo_routes r USING (hit_id) JOIN sets s ON s.set_key = h.set_key WHERE {X} AND h.hit_kind != 'throw' AND r.killed = 0"""):
+        b = kd_bucket(kn, kd)
+        if b: oki[b].append(after(rid, rnd, t, a, 6)[2])
+        p = pos_bucket(be)
+        if p is not None: g, l, _ = after(rid, rnd, t, a, 10); pos[p].append(g - l)
+    OKI = {b: S.mean(v) for b, v in oki.items() if len(v) >= 20}
+    POS = {b: S.mean(v) for b, v in pos.items()}
+    g = C.defaultdict(list)
+    for ch, st, k, d, dr, sp in con.execute(f"""SELECT h.attacker_char, h.starter, h.hit_kind, h.damage, h.drive_spent, h.super_spent FROM hits h
+            JOIN combo_routes r USING (hit_id) JOIN sets s ON s.set_key = h.set_key WHERE {X} AND h.hit_kind NOT IN ('throw','reversal') AND r.killed = 0"""):
+        g[(ch, st, k)].append((d, dr or 0, sp or 0))
+    Y, X1, X2 = [], [], []
+    for xs in g.values():
+        if len(xs) < 5: continue
+        md, m1, m2 = (S.mean(x[i] for x in xs) for i in range(3))
+        for d, dr, sp in xs: Y.append(d - md); X1.append(dr - m1); X2.append(sp - m2)
+    s11 = sum(a * a for a in X1); s22 = sum(b * b for b in X2); s12 = sum(a * b for a, b in zip(X1, X2))
+    s1y = sum(a * y for a, y in zip(X1, Y)); s2y = sum(b * y for b, y in zip(X2, Y)); det = s11 * s22 - s12 * s12
+    return OKI, POS, (s1y * s22 - s2y * s12) / det, (s2y * s11 - s1y * s12) / det
+
+
+def build(con):
+    OKI, POS, DRIVE_BAR, SUPER_BAR = calibrate(con)
+
+    def oki_value(kn, kd):
+        b = kd_bucket(kn, kd)
+        if b is None: return OKI.get(('noKD', 0), 0)
+        return OKI.get(b, OKI.get((b[0], 0), 0))
+    rush = set()   # (replay, round, player, timer): raw Drive Rush or perfect parry (Drive Rush from parry is raw too)
+    for rid, rnd, pid, t in con.execute("SELECT replay_id, round, player_id, round_timer FROM events WHERE type IN ('raw drive rush', 'perfect parry')"):
+        rush.add((rid, rnd, pid, t))
+    rows = []
+    for (hid, rid, rnd, t, aid, ch, st, kind, sit, dmg, ds, dg, ss, kn, kd, bs, be, carry, route) in con.execute(f"""
+            SELECT h.hit_id, h.replay_id, h.round, h.round_timer, h.attacker_id, h.attacker_char, h.starter, h.hit_kind, h.situation, h.damage,
+                   h.drive_spent, h.drive_gained, h.super_spent, h.knockdown, h.kd_adv, r.back_dist_start, r.back_dist_end, r.carry, r.route
+            FROM hits h JOIN combo_routes r USING (hit_id) JOIN sets s ON s.set_key = h.set_key
+            WHERE {X} AND h.hit_kind NOT IN ('throw', 'reversal') AND r.killed = 0 AND r.carry IS NOT NULL"""):
+        ds, dg, ss = ds or 0, dg or 0, ss or 0
+        if (st or '').startswith('j.'): cond = 'jump-in'
+        elif any((rid, rnd, aid, t + i) in rush for i in range(3)) or sit == 'oki': cond = 'DR/meaty'
+        else: cond = {'clean hit': 'natural', 'counter hit': 'CH', 'punish counter': 'PC'}.get(kind, 'DR/meaty')
+        oki = oki_value(kn, kd)
+        value = dmg + POS[pos_bucket(be)] - POS[pos_bucket(bs)] + oki
+        cost = max(0, ds - dg) * DRIVE_BAR + ss * SUPER_BAR
+        rows.append(dict(hit_id=hid, char=ch, starter=st, kind=kind, cond=cond, position='corner' if bs <= CORNER else 'midscreen', route=route,
+                         damage=dmg, carry=carry, ends_cornered=be <= CORNERED, knockdown=kn, kd_adv=kd, oki=round(oki),
+                         drive=ds, super=ss, value=round(value), cost=round(cost), net=round(value - cost)))
+    # percentile scores among combos with the same character, starter, condition and start position
+    peers = C.defaultdict(list)
+    for r in rows: peers[(r['char'], r['starter'], r['cond'], r['position'])].append(r)
+    for grp in peers.values():
+        for m in ('damage', 'carry', 'oki', 'net'):
+            vals = sorted(x[m] for x in grp)
+            for x in grp: x[m + '_score'] = round(100 * bisect.bisect_left(vals, x[m]) / max(1, len(vals) - 1)) if len(vals) > 1 else 50
+    # route requirement: weakest condition seen to work (natural: 2+ uses and 10%+ of them), then the known-link overrides
+    uses = C.defaultdict(C.Counter)
+    for r in rows: uses[(r['char'], r['route'])][r['cond']] += 1
+    req = {}
+    for (ch, route), cnt in uses.items():
+        tot = sum(cnt.values())
+        if cnt['jump-in'] == tot: rq = 'jump-in'
+        elif cnt['natural'] >= 2 and cnt['natural'] >= 0.1 * tot: rq = 'natural'
+        else: rq = next((c for c in COND_ORDER[1:] if cnt[c] >= 2), 'DR/meaty')
+        for pat, need in REQUIRES.get(ch, []):
+            if re.search(pat, route) and COND_ORDER.index(need) > COND_ORDER.index(rq if rq in COND_ORDER else 'natural'): rq = need
+        req[(ch, route)] = rq
+    # route table: per character, condition of use, start position and route (3+ uses)
+    groups = C.defaultdict(list)
+    for r in rows: groups[(r['char'], r['cond'], r['position'], r['route'])].append(r)
+    table = []
+    for (ch, cond, pos, route), xs in groups.items():
+        if len(xs) < 3 or route_hits(route) < MIN_HITS: continue
+        md = lambda k: S.median(x[k] for x in xs)
+        st = STANDING.get(ch)
+        table.append(dict(char=ch, starter=xs[0]['starter'], cond=cond, requires=req[(ch, route)], standing_only=bool(st and re.search(st, route)),
+                          position=pos, route=route, n=len(xs), damage=md('damage'), carry=round(md('carry'), 2),
+                          cornered=round(100 * sum(x['ends_cornered'] for x in xs) / len(xs)), kd=round(100 * sum(bool(x['knockdown']) for x in xs) / len(xs)),
+                          kd_adv=S.median([x['kd_adv'] for x in xs if x['kd_adv'] is not None] or [0]), oki=md('oki'), drive=md('drive'), super=md('super'),
+                          value=md('value'), cost=md('cost'), net=md('net')))
+    by = C.defaultdict(list)
+    for t in table: by[(t['char'], t['starter'], t['cond'], t['position'])].append(t)
+    for grp in by.values():
+        free = [t['value'] for t in grp if t['cost'] < 50]
+        base = max(free) if free else None   # best meterless route from this starter, same condition and position
+        for t in grp: t['spend_eff'] = round((t['value'] - base) / t['cost'], 2) if base is not None and t['cost'] >= 50 else None
+    cal = dict(drive_bar=DRIVE_BAR, super_bar=SUPER_BAR, position={str(k): v for k, v in POS.items()}, oki={f'{k[0]} {k[1]}': v for k, v in OKI.items()})
+    return cal, rows, table
+
+
+def main():
+    db = sys.argv[1] if len(sys.argv) > 1 and not sys.argv[1].startswith('--') else 'history/sf6.db'
+    arg = lambda k: sys.argv[sys.argv.index(k) + 1] if k in sys.argv else None
+    cal, rows, table = build(sqlite3.connect(f'file:{db}?mode=ro', uri=True))
+    P = cal['position']
+    print(f"calibration: Drive bar = {cal['drive_bar']:.0f} damage, super bar = {cal['super_bar']:.0f}; position value by wall-behind distance "
+          + ', '.join(f'{P[k]:.0f}' for k in sorted(P)) + f"; {len(rows)} combos, {len(table)} route rows")
+    want_c, want_s = arg('--char'), arg('--starter')
+    if want_c or want_s:
+        for t in sorted(table, key=lambda t: (t['cond'], t['position'], -t['net'])):
+            if (want_c and t['char'] != want_c) or (want_s and t['starter'] != want_s): continue
+            print(f"{t['cond']:<8} {t['position']:<9} {t['route'][:64]:<64} n={t['n']:<3} dmg {t['damage']:>5.0f} carry {t['carry']:>5.2f} "
+                  f"kd {t['kd_adv']:>+4.0f} net {t['net']:>5.0f} eff {t['spend_eff']} req {t['requires']}{' standing' if t['standing_only'] else ''}")
+    if arg('--json'):
+        json.dump(dict(calibration=cal, routes=table), open(arg('--json'), 'w'), indent=1)
+
+
+if __name__ == '__main__':
+    main()

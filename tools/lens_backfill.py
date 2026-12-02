@@ -50,6 +50,9 @@ def backfill(db, only=None, overwrite=False):
                               + ('(lens IS NULL OR lens != ?)' if overwrite else 'lens IS NULL'),
                               (h['lens'], rid, h['round'], h['round_timer'], pid.get(h['attacker']), h['damage']) + ((h['lens'],) if overwrite else ()))
             filled += cur.rowcount
+            if overwrite and h.get('hit_kind') == 'throw':   # command grabs now count as throws (2026-12-01)
+                con.execute("UPDATE hits SET hit_kind='throw' WHERE replay_id=? AND round=? AND round_timer=? AND attacker_id=? AND damage=? AND hit_kind != 'throw'",
+                            (rid, h['round'], h['round_timer'], pid.get(h['attacker']), h['damage']))
         sets.add(k); done += 1
         if done % 50 == 0: con.commit(); print(done, 'games,', filled, 'hits filled')
     # rebuild damage-taken shares for every player in the touched sets, per set and per game, from the stored hits
@@ -68,6 +71,13 @@ def backfill(db, only=None, overwrite=False):
                 gm = taken_metrics([(lz, d, s) for r_, lz, d, s in hs if r_ == rid])
                 con.execute("DELETE FROM game_stats WHERE replay_id=? AND player_id=? AND (" + " OR ".join("metric LIKE ?" for _ in PREFIXES) + ")", (rid, p, *[x + '%' for x in PREFIXES]))
                 con.executemany('INSERT OR REPLACE INTO game_stats VALUES (?,?,?,?,?,?)', [(k, rid, p, ch, a, b) for a, b in gm.items()])
+        # throws landed, recounted from the stored hits (command grabs became throws on 2026-12-01)
+        for p in [r[0] for r in con.execute('SELECT DISTINCT player_id FROM set_stats WHERE set_key=?', (k,))]:
+            n = con.execute("SELECT count(*) FROM hits WHERE set_key=? AND attacker_id=? AND hit_kind='throw'", (k, p)).fetchone()[0]
+            con.execute("UPDATE set_stats SET value=? WHERE set_key=? AND player_id=? AND metric='throws'", (n, k, p))
+            for (rid,) in con.execute('SELECT DISTINCT replay_id FROM game_stats WHERE set_key=? AND player_id=?', (k, p)).fetchall():
+                g = con.execute("SELECT count(*) FROM hits WHERE replay_id=? AND attacker_id=? AND hit_kind='throw'", (rid, p)).fetchone()[0]
+                con.execute("UPDATE game_stats SET value=? WHERE replay_id=? AND player_id=? AND metric='throws'", (g, rid, p))
     con.commit()
     left = con.execute('SELECT count(*) FROM hits WHERE lens IS NULL').fetchone()[0]
     con.close()

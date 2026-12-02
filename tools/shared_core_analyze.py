@@ -34,6 +34,18 @@ except FileNotFoundError:
 _BD_NORM = {_norm(k): v for k, v in BASE_DAMAGE.items()}
 
 
+GRAB_SUPER = re.compile(r'Bolshoi|Shun Goku|command grab', re.I)   # supers that are grabs
+
+
+def is_grab_hold(vst, label):
+    """Command grabs (2026-12-01): the victim is held (HOLD), not hit (DAMAGE), when the damage lands. Screw Piledriver,
+    Siberian Express, Power Bomb, Entrapment, Fatal Leg Twister, Oicho Throw... were filed as clean hits before. Counter-throws
+    (Scutum) stay as they were, and so do cinematic strike supers that hold the victim (e.g. Juri's SA3); grab supers count."""
+    if vst != 'HOLD' or not label or 'counter' in label.lower(): return False
+    is_super = label.startswith(('SA', 'Super', 'Critical Art', 'CAA', 'CA '))
+    return not is_super or bool(GRAB_SUPER.search(label))
+
+
 def base_damage(char, label):
     c = _norm(char)
     return _BD_NORM.get(_CHAR_ALIAS.get(c, c), {}).get(label)
@@ -662,7 +674,8 @@ def analyze(path, game_no, focus):
         # kind
         is_throw = move.startswith(('NGA', 'NGS')) or any(abs(t - h['frame']) <= 8 for t in throw_frames[a]) \
             or ('Throw' in move and any(0 <= h['frame'] - t <= 240 for t in throw_frames[a])) \
-            or ('command grab' in label and 'whiffed' not in label)   # command grabs (Manège Doré, Embrace, Wild Hunt)
+            or ('command grab' in label and 'whiffed' not in label) \
+            or is_grab_hold(vst, label)   # command grabs (Manège Doré, Embrace, Wild Hunt)
         kind = 'throw' if is_throw else 'clean hit'
         base = base_damage(char, label)
         first_dmg = h['attacker_combo_damage'] or 0
@@ -931,6 +944,11 @@ def analyze(path, game_no, focus):
 
     # ---- Drive efficiency: per-combo spend / gain, knockdown advantage, contact gains and losses, parries
     STAGE_EDGE = 7.65            # |posX| at the corner (largest seen in captures ~7.70)
+
+    def back_dist(vx, ax):       # victim's distance to the wall behind them (away from the attacker); nearest wall if level
+        if vx is None: return None
+        if ax is None or ax == vx: return round(STAGE_EDGE - abs(vx), 2)
+        return round(max(0.0, STAGE_EDGE - vx if vx > ax else STAGE_EDGE + vx), 2)
     REGEN = 60                   # per-frame rises up to this are passive regen (40, or 60-100 walking forward)
     VICTIM_BUSY = {'DAMAGE', 'DOWN', 'NOKI', 'GETUP', 'UKEMI', 'HOLD'}
     other = {'p1': 'p2', 'p2': 'p1'}
@@ -1050,6 +1068,12 @@ def analyze(path, game_no, focus):
         r['corner_dist_start'] = round(STAGE_EDGE - abs(cs), 2) if cs is not None else None
         ax_ = fr[k0][a].get('posX')
         r['dist_start'] = round(abs(ax_ - cs), 2) if (ax_ is not None and cs is not None) else None   # players' distance at the first hit
+        # carry (2026-12-01): the victim's distance to the wall behind them (the side away from the attacker), at the first hit
+        # and when the combo ends. corner_dist is to the nearest wall, so a side switch read as negative carry; this doesn't.
+        # A victim pushed to the far side of the attacker ends with the whole stage behind them (a big back_dist_end).
+        r['back_dist_start'] = back_dist(cs, ax_)
+        r['back_dist_end'] = back_dist(end_[v].get('posX'), end_[a].get('posX'))
+        r['carry'] = round(r['back_dist_start'] - r['back_dist_end'], 2) if None not in (r['back_dist_start'], r['back_dist_end']) else None
 
     # contact gains / losses and parry regain, per player per round (added to the resource rows)
     contact = {}

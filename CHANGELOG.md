@@ -2,6 +2,12 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 2026-12-01 (combo carry and efficiency; command grabs are throws)
+- shared_core_analyze.py: each combo stores `back_dist_start` / `back_dist_end` (the victim's distance to the wall behind them, away from the attacker) and `carry` (start minus end). `corner_dist` measures to the nearest wall, so a combo that switched sides read as negative carry. New sf6.db combo_routes columns (added on connect); `carry_backfill.py DB` fills them for older sets by re-running the analyzer.
+- combo_efficiency.py (new): scores every non-lethal combo on damage, corner carry and oki in damage-equivalents calibrated from sf6.db (Drive bar, super bar, position and knockdown values), charges the Drive and super spent, and builds a route table per character, start condition (natural clean hit, counter hit, punish counter, Drive Rush / meaty, jump-in), position and route, with each route's requirement (weakest condition it works from, plus known links) and a standing-only flag, and `spend_eff` against the best meterless route. Routes need 3+ hits (DR / DRC steps don't count): 2-hit routes are often dropped combos.
+- shared_core_analyze.py: a hit whose victim is held (state HOLD) counts as a throw (`is_grab_hold`): Screw Piledriver, Siberian Express, Bolshoi Storm Buster, Power Bomb and other command grabs were filed as clean hits. Counter-throws and cinematic strike supers stay as they were.
+- lens_backfill.py `--overwrite`: also updates `hit_kind` to throw for command grabs and recounts the `throws` stat.
+
 ## 2026-12-01 (story rows)
 - full-review-report: the `story` dataset spells out the fields the set page needs (`scope`, `rank`, `confidence`, `change`) and the allowed categories (Neutral, Offense, Defense, Resources, Player reads / profile). Full reviews from 2026-11-30 on were written without them, so Top highs / Top lows and All findings by category came up empty for those sets.
 
