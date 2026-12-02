@@ -2,6 +2,11 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 2026-12-02 (most-used combos, install routes)
+- shared_core_analyze.py / shared_core_db.py / combo_routes_backfill.py: combo_routes.install, the attacker's level 2 install or mode (capture buff = style_timer) running at the first hit; install_backfill.py fills it from the captures.
+- combo_efficiency.py: rows carry `install`.
+- character_combos.py: `common` lists for the site: per position (midscreen / corner only) and category (clean hit, counter hit, punish counter / Drive Rush), the 5 most-used starters and their 2-3 most-used routes (3+ hits, 2+ uses, first link workable), special L / M / H starters merged, a crouch-safe route added when everything shown is standing only. Install combos get their own `install` section (common + lethal) and stay out of the main lists; Mai's stock section gets `common` too. Lethal building moved into lethal_from(). Efficiency data is still built for reports.
+
 ## 2026-12-02 (flame stock routes apart)
 - character_combos.py: routes that spend Mai's flame stocks (Homura) go in their own `stocks` section (efficient and lethal, midscreen and corner only), shown only when they beat the starter's best route without stocks; lethal stock rows are split by stock count and each extra stock has to add damage. The main tables use routes without stocks. Rows carry `stocks`. Built to take other character states (Denjin, drinks, poison...) once captured.
 

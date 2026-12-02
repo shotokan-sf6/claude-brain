@@ -197,9 +197,9 @@ def build(con):
     for rid, rnd, pid, t in con.execute("SELECT replay_id, round, player_id, round_timer FROM events WHERE type IN ('raw drive rush', 'perfect parry')"):
         rush.add((rid, rnd, pid, t))
     rows = []
-    for (hid, rid, rnd, t, aid, ch, st, kind, sit, dmg, ds, dg, ss, kn, kd, bs, be, carry, route, sw, dst) in con.execute(f"""
+    for (hid, rid, rnd, t, aid, ch, st, kind, sit, dmg, ds, dg, ss, kn, kd, bs, be, carry, route, sw, dst, inst) in con.execute(f"""
             SELECT h.hit_id, h.replay_id, h.round, h.round_timer, h.attacker_id, h.attacker_char, h.starter, h.hit_kind, h.situation, h.damage,
-                   h.drive_spent, h.drive_gained, h.super_spent, h.knockdown, h.kd_adv, r.back_dist_start, r.back_dist_end, r.carry, r.route, r.side_switch, r.dist_start
+                   h.drive_spent, h.drive_gained, h.super_spent, h.knockdown, h.kd_adv, r.back_dist_start, r.back_dist_end, r.carry, r.route, r.side_switch, r.dist_start, r.install
             FROM hits h JOIN combo_routes r USING (hit_id) JOIN sets s ON s.set_key = h.set_key
             WHERE {X} AND h.hit_kind NOT IN ('throw', 'reversal') AND r.killed = 0 AND r.carry IS NOT NULL"""):
         ds, dg, ss = ds or 0, dg or 0, ss or 0
@@ -210,7 +210,7 @@ def build(con):
         value = dmg + POS[pos_bucket(be)] - POS[pos_bucket(bs)] + oki
         db, sb = PER.get(ch, (DRIVE_BAR, SUPER_BAR))
         cost = max(0, ds - dg) * db + ss * sb
-        rows.append(dict(hit_id=hid, char=ch, starter=st, kind=kind, cond=cond, position=position(bs, dst), route=route,
+        rows.append(dict(hit_id=hid, char=ch, starter=st, kind=kind, cond=cond, install=bool(inst), position=position(bs, dst), route=route,
                          damage=dmg, carry=carry, side_switch=bool(sw), ends_cornered=be <= CORNERED, knockdown=kn, kd_adv=kd, oki=round(oki),
                          drive=ds, super=ss, value=round(value), cost=round(cost), net=round(value - cost)))
     # percentile scores among combos with the same character, starter, condition and start position

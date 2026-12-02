@@ -195,6 +195,108 @@ def prune_lethal(lethal):
     return out
 
 
+INSTALL_LABEL = {'Guile': 'Solid Puncher (level 2) routes', 'Juri': 'Feng Shui Engine (level 2) routes', 'Blanka': 'Level 2 install routes',
+                 'Yasmine': 'Level 2 install / Bayani routes'}
+COMMON_STARTERS = 5    # top starters per category (Sean, 2026-12-02)
+COMMON_ROUTES = 3      # most-used routes per starter
+COMMON_MIN = 2         # uses before a route is listed
+COMMON_CATS = [('clean', {'natural', 'jump-in'}, {'natural'}), ('ch', {'CH'}, {'natural', 'CH'}), ('pcdr', {'PC', 'DR/meaty'}, None)]
+
+
+def route_info(ch, route, xs):
+    """One listed route from its uses (rows of the same character, starter, category and position)."""
+    d = [x['damage'] for x in xs]
+    kd = [x['kd_adv'] for x in xs if x['kd_adv'] is not None]
+    drive, sup = needs(route)
+    return dict(route=route, after=tail(route), n=len(xs), damage=round(S.median(d)), best=max(d), kd_adv=round(S.median(kd)) if kd else None,
+                drive=drive, super=sup, stocks=route.count('(Homura)'), standing_only=E.standing_only(ch, route),
+                corner_only=corner_only(ch, route), requires=requires(ch, route))
+
+
+def build_common(ch, rows, min_uses=COMMON_MIN):
+    """The page's combo lists (Sean, 2026-12-02): per category (clean hit, counter hit, punish counter / Drive Rush), the top
+    COMMON_STARTERS starters by use and each one's COMMON_ROUTES most-used routes (3+ hits, COMMON_MIN+ uses, first link workable
+    in that category). A standing-only route (a move that whiffs on crouchers with no forced stand before it) gets the starter's
+    most-used route that works on crouchers added after it (crouch_alt). Midscreen = not in the corner; corner-only routes and
+    routes whose ender needs the wall stay out of it. "corner": routes from the corner that the midscreen list doesn't already
+    have for that starter and that need the wall or do more damage there than the starter's top midscreen route."""
+    out = {'midscreen': {}, 'corner': {}}
+    for cat, conds, allowed in COMMON_CATS:
+        mid_routes = {}
+        for pos in ('midscreen', 'corner'):
+            xs = [r for r in rows if r['cond'] in conds and (r['position'] == 'corner') == (pos == 'corner')
+                  and E.route_hits(r['route']) >= E.MIN_HITS and not bad_drc(ch, r['route'])
+                  and (allowed is None or requires(ch, r['route']) in allowed)
+                  and not (pos == 'midscreen' and corner_only(ch, r['route']))]
+            by = C.defaultdict(lambda: C.defaultdict(list))
+            for r in xs: by[re.sub(r' \((L|M|H)\)$', '', r['starter'])][tail(r['route'])].append(r)   # a special's L / M / H strengths share a row (grouped by what follows the starter); OD stays apart
+            starters = sorted(by, key=lambda st: -sum(len(v) for v in by[st].values()))
+            lst = []
+            for st in starters:
+                routes = sorted(((rt, v) for rt, v in by[st].items() if len(v) >= min_uses), key=lambda kv: (-len(kv[1]), -S.median(x['damage'] for x in kv[1])))
+                if pos == 'corner':
+                    seen = mid_routes.get(st, {})
+                    top_mid = max(seen.values()) if seen else 0
+                    routes = [(rt, v) for rt, v in routes if rt not in seen and (corner_only(ch, v[0]['route']) or S.median(x['damage'] for x in v) > top_mid)]
+                if not routes: continue
+                rep = lambda v: C.Counter(x['route'] for x in v).most_common(1)[0][0]   # the most-used full route for this continuation
+                shown = [route_info(ch, rep(v), v) for rt, v in routes[:COMMON_ROUTES]]
+                if shown and all(r['standing_only'] for r in shown):   # nothing shown works on crouchers: add the starter's most-used route that does
+                    alt = next((route_info(ch, rep(v), v) for rt, v in routes if not E.standing_only(ch, rep(v)) and rt not in {r['after'] for r in shown}), None)
+                    if alt: alt['crouch_alt'] = True; shown.append(alt)
+                if pos == 'midscreen': mid_routes[st] = {r['after']: r['damage'] for r in shown}
+                lst.append(dict(starter=st, n=sum(len(v) for v in by[st].values()), routes=shown))
+                if len(lst) >= COMMON_STARTERS: break
+            out[pos][cat] = lst
+    return out
+
+
+def lethal_from(ch, starters, lethal_rows):
+    """Lethal rows (unpruned) from these combos: per position, start type, Drive class, super or not and stock count."""
+    bonus = lambda st: round(COUNTER_BONUS * BASE[ch][st]) if BASE.get(ch, {}).get(st) else None
+    L = C.defaultdict(list)
+    for r in lethal_rows:
+        if r['char'] == ch and r['starter'] in starters and not bad_drc(ch, r['route']) and not (r['position'] != 'corner' and corner_only(ch, r['route'])):
+            L[(r['position'], r['route'])].append(r)
+    cands = []
+    for (pos, route), xs in L.items():
+        if len(xs) < LETHAL_MIN or E.route_hits(route) < E.MIN_HITS: continue
+        drive, sup = needs(route)
+        cls = drive_class(route, drive)
+        if cls is None: continue
+        rq = requires(ch, route)
+        start = 'clean' if rq == 'natural' else 'ch' if rq == 'CH' else 'pc'
+        st = C.Counter(x['starter'] for x in xs).most_common(1)[0][0]
+        bn = bonus(st)
+        clean, counter = [], []
+        for x in xs:
+            hit_counter = x['kind'] in ('counter hit', 'punish counter')
+            if bn is not None:
+                clean.append(x['damage'] - bn if hit_counter else x['damage']); counter.append(x['damage'] if hit_counter else x['damage'] + bn)
+            else:
+                (counter if hit_counter else clean).append(x['damage'])
+        main = clean if start == 'clean' else counter
+        if not main: continue
+        kinds = C.Counter(x['kind'] for x in xs)
+        cands.append(dict(position=pos, route=route, starter=st, cls=cls, drive=drive, super=sup, start=start, n=len(xs),
+                          best=max(main), median=int(S.median(main)), counter_best=max(counter) if start == 'clean' and counter else None,
+                          bonus=bn, n_clean=kinds['clean hit'], n_ch=kinds['counter hit'], n_pc=kinds['punish counter'],
+                          kills=sum(x['killed'] for x in xs), requires=rq,
+                          standing_only=E.standing_only(ch, route), corner_only=corner_only(ch, route), sort=max(main)))
+    lethal = {}
+    for pos, _ in POSITIONS:
+        lethal[pos] = []
+        for start, slabel in STARTS:
+            for cls, label in DRIVE_CLASSES:
+                for with_super in (False, True):
+                    row = [c for c in cands if c['position'] == pos and c['start'] == start and c['cls'] == cls and bool(c['super']) == with_super]
+                    for stocks in sorted({c['route'].count('(Homura)') for c in row}):   # Mai: a row per flame stock count (Sean, 2026-12-02)
+                        cs = [c for c in row if c['route'].count('(Homura)') == stocks]
+                        lethal[pos].append(dict(start=start, start_label=slabel, cls=cls, label=label, with_super=with_super, stocks=stocks,
+                                                groups=with_crouch_alts(cs, ('route', 'n', 'best', 'median', 'counter_best', 'bonus', 'n_clean', 'n_ch', 'n_pc', 'kills', 'super'), best_lethal)))
+    return lethal
+
+
 def build_char(ch, rows, table, lethal_rows):
     cnt = C.Counter(r['starter'] for r in rows if r['char'] == ch and r['starter'])
     starters = [s for s, n in cnt.most_common(STARTER_MAX) if n >= STARTER_MIN]
@@ -240,47 +342,7 @@ def build_char(ch, rows, table, lethal_rows):
     # lethal: most damage per starter, start type, Drive class, super or not, position. Counter hits and punish counters add 20%
     # of the starter's base damage (sf6.db: identical routes do 1.2x on CH and on PC, medians over 285 and 74 routes), so each
     # use is converted to a clean-hit and a counter damage when the starter's base damage is known (base_damage.json, wiki).
-    bonus = lambda st: round(COUNTER_BONUS * BASE[ch][st]) if BASE.get(ch, {}).get(st) else None
-    L = C.defaultdict(list)
-    for r in lethal_rows:
-        if r['char'] == ch and r['starter'] in starters and not bad_drc(ch, r['route']) and not (r['position'] != 'corner' and corner_only(ch, r['route'])):
-            L[(r['position'], r['route'])].append(r)
-    cands = []
-    for (pos, route), xs in L.items():
-        if len(xs) < LETHAL_MIN or E.route_hits(route) < E.MIN_HITS: continue
-        drive, sup = needs(route)
-        cls = drive_class(route, drive)
-        if cls is None: continue
-        rq = requires(ch, route)
-        start = 'clean' if rq == 'natural' else 'ch' if rq == 'CH' else 'pc'
-        st = C.Counter(x['starter'] for x in xs).most_common(1)[0][0]
-        bn = bonus(st)
-        clean, counter = [], []
-        for x in xs:
-            hit_counter = x['kind'] in ('counter hit', 'punish counter')
-            if bn is not None:
-                clean.append(x['damage'] - bn if hit_counter else x['damage']); counter.append(x['damage'] if hit_counter else x['damage'] + bn)
-            else:
-                (counter if hit_counter else clean).append(x['damage'])
-        main = clean if start == 'clean' else counter
-        if not main: continue
-        kinds = C.Counter(x['kind'] for x in xs)
-        cands.append(dict(position=pos, route=route, starter=st, cls=cls, drive=drive, super=sup, start=start, n=len(xs),
-                          best=max(main), median=int(S.median(main)), counter_best=max(counter) if start == 'clean' and counter else None,
-                          bonus=bn, n_clean=kinds['clean hit'], n_ch=kinds['counter hit'], n_pc=kinds['punish counter'],
-                          kills=sum(x['killed'] for x in xs), requires=rq,
-                          standing_only=E.standing_only(ch, route), corner_only=corner_only(ch, route), sort=max(main)))
-    lethal = {}
-    for pos, _ in POSITIONS:
-        lethal[pos] = []
-        for start, slabel in STARTS:
-            for cls, label in DRIVE_CLASSES:
-                for with_super in (False, True):
-                    row = [c for c in cands if c['position'] == pos and c['start'] == start and c['cls'] == cls and bool(c['super']) == with_super]
-                    for stocks in sorted({c['route'].count('(Homura)') for c in row}):   # Mai: a row per flame stock count (Sean, 2026-12-02)
-                        cs = [c for c in row if c['route'].count('(Homura)') == stocks]
-                        lethal[pos].append(dict(start=start, start_label=slabel, cls=cls, label=label, with_super=with_super, stocks=stocks,
-                                                groups=with_crouch_alts(cs, ('route', 'n', 'best', 'median', 'counter_best', 'bonus', 'n_clean', 'n_ch', 'n_pc', 'kills', 'super'), best_lethal)))
+    lethal = lethal_from(ch, starters, [r for r in lethal_rows if not r.get('install')])
     for key, *_ in CELLS:
         efficient['corner'][key] = corner_only_new(efficient['corner'][key], efficient['midscreen'][key])
     drive_rush['corner'] = corner_only_new(drive_rush['corner'], drive_rush['midscreen'])
@@ -302,19 +364,29 @@ def build_char(ch, rows, table, lethal_rows):
         for key, *_ in CELLS:
             se['corner'][key] = corner_only_new(se['corner'][key], se['midscreen'][key])
         stocks = dict(label='Flame stock (Homura) routes', resource='flame stocks', efficient=se, lethal=stock_lethal)
-    return dict(char=ch, slug=slug(ch), starters=[dict(starter=s, n=cnt[s]) for s in starters], combos=sum(cnt.values()),
+    mine = [r for r in rows if r['char'] == ch and r['starter']]
+    common = build_common(ch, [r for r in mine if '(Homura)' not in r['route'] and not r.get('install')])
+    install = None
+    inst = [r for r in mine if r.get('install')]
+    if inst:   # level 2 install / mode running at the first hit (Sean, 2026-12-02): its own section
+        il = prune_lethal(lethal_from(ch, starters, [r for r in lethal_rows if r['char'] == ch and r.get('install')]))
+        install = dict(label=INSTALL_LABEL.get(ch, 'Level 2 install routes'), resource='the install', combos=len(inst),
+                       common=build_common(ch, inst, 1), lethal=il)   # few install combos so far: routes seen once count
+    if stocks is not None:
+        stocks['common'] = build_common(ch, [r for r in mine if '(Homura)' in r['route'] and not r.get('install')])
+    return dict(char=ch, slug=slug(ch), starters=[dict(starter=s, n=cnt[s]) for s in starters], combos=sum(cnt.values()), common=common, install=install,
                 efficient=efficient, drive_rush=drive_rush, utility=dict(side_switch=side), lethal=lethal, stocks=stocks)
 
 
 def lethal_source(con):
     out = []
-    for ch, st, kind, dmg, killed, bs, dst, route in con.execute(f"""
-            SELECT h.attacker_char, h.starter, h.hit_kind, h.damage, r.killed, r.back_dist_start, r.dist_start, r.route
+    for ch, st, kind, dmg, killed, bs, dst, route, inst in con.execute(f"""
+            SELECT h.attacker_char, h.starter, h.hit_kind, h.damage, r.killed, r.back_dist_start, r.dist_start, r.route, r.install
             FROM combo_routes r JOIN hits h USING (hit_id) JOIN sets s ON s.set_key = h.set_key
             WHERE {E.X} AND h.hit_kind IN ('clean hit', 'counter hit', 'punish counter') AND r.route LIKE '% > %' AND r.back_dist_start IS NOT NULL"""):
         if (st or '').startswith('j.'): continue   # jump-ins aren't counted as lethal starters (the jump adds its own damage)
         pos = E.position(bs, dst)
-        out.append(dict(char=ch, starter=st, kind=kind, damage=dmg or 0, killed=bool(killed), route=route,
+        out.append(dict(char=ch, starter=st, kind=kind, damage=dmg or 0, killed=bool(killed), route=route, install=bool(inst),
                         position='corner' if pos == 'corner' else 'midscreen'))
     return out
 
