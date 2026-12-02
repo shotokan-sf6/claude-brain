@@ -140,6 +140,60 @@ def with_crouch_alts(cands, keys, pick=best_per_starter):
     return out
 
 
+def corner_only_new(corner_groups, mid_groups):
+    """Corner rows that add something (Sean, 2026-12-02): a starter whose corner route is the same as its midscreen route in
+    the matching table is dropped (the midscreen route covers it); a different route is the better one at the wall."""
+    mid = {(s['starter'], s['route']) for g in mid_groups for s in g['starters']}
+    out = []
+    for g in corner_groups:
+        keep = [s for s in g['starters'] if (s['starter'], s['route']) not in mid]
+        if keep: out.append(dict(g, starters=keep))
+    return out
+
+
+START_RANK = {'clean': 0, 'ch': 1, 'pc': 2}
+
+
+def prune_lethal(lethal):
+    """Lethal is about the most damage with the resources you have, not the cheapest route (Sean, 2026-12-02): every Drive
+    budget / super row keeps its most damaging route per starter. A row is dropped only when, in the same budget and super
+    row, an easier start does at least as much (a clean-hit route landed on a counter hit or punish counter, with its
+    counter damage) or, for corner rows, a midscreen route does (it works at the wall too). Crouch alternatives are compared
+    only with each other."""
+    es = []
+    for pos, cs in lethal.items():
+        for c in cs:
+            for g in c['groups']:
+                for m in g['starters']:
+                    clean = m['best'] if c['start'] == 'clean' else None
+                    es.append(dict(pos=pos, start=c['start'], cls=c['cls'], ws=c['with_super'], drive=g.get('drive') or 0, sup=m.get('super') or 0, st=m['starter'],
+                                   alt=bool(g.get('crouch_alt')), clean=clean,
+                                   counter=(m.get('counter_best') or m['best']) if c['start'] == 'clean' else m['best'], m=m))
+    for i, e in enumerate(es): e['i'] = i
+    def beats(b, a):   # b makes a redundant
+        if b is a or b['st'] != a['st'] or b['alt'] != a['alt'] or not (b['pos'] == 'midscreen' or b['pos'] == a['pos']): return False
+        if b['cls'] != a['cls'] or b['ws'] != a['ws'] or START_RANK[b['start']] > START_RANK[a['start']]: return False   # same budget row only
+        if a['start'] == 'clean':
+            if b['clean'] is None or b['clean'] < a['clean']: return False
+            same = b['clean'] == a['clean']
+        else:
+            if b['counter'] < a['counter']: return False
+            same = b['counter'] == a['counter']
+        cheaper = (START_RANK[b['start']], b['pos'] != a['pos']) != (START_RANK[a['start']], False)
+        return (not same) or cheaper or b['i'] < a['i']
+    drop = {id(a['m']) for a in es if any(beats(b, a) for b in es)}
+    out = {}
+    for pos, cs in lethal.items():
+        out[pos] = []
+        for c in cs:
+            gs = []
+            for g in c['groups']:
+                keep = [m for m in g['starters'] if id(m) not in drop]
+                if keep: gs.append(dict(g, starters=keep))
+            if gs: out[pos].append(dict(c, groups=gs))
+    return out
+
+
 def build_char(ch, rows, table, lethal_rows):
     cnt = C.Counter(r['starter'] for r in rows if r['char'] == ch and r['starter'])
     starters = [s for s, n in cnt.most_common(STARTER_MAX) if n >= STARTER_MIN]
@@ -222,6 +276,10 @@ def build_char(ch, rows, table, lethal_rows):
                     if cs:
                         lethal[pos].append(dict(start=start, start_label=slabel, cls=cls, label=label, with_super=with_super,
                                                 groups=with_crouch_alts(cs, ('route', 'n', 'best', 'median', 'counter_best', 'bonus', 'n_clean', 'n_ch', 'n_pc', 'kills', 'super'), best_lethal)))
+    for key, *_ in CELLS:
+        efficient['corner'][key] = corner_only_new(efficient['corner'][key], efficient['midscreen'][key])
+    drive_rush['corner'] = corner_only_new(drive_rush['corner'], drive_rush['midscreen'])
+    lethal = prune_lethal(lethal)
     return dict(char=ch, slug=slug(ch), starters=[dict(starter=s, n=cnt[s]) for s in starters], combos=sum(cnt.values()),
                 efficient=efficient, drive_rush=drive_rush, utility=dict(side_switch=side), lethal=lethal)
 

@@ -2,6 +2,9 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 2026-12-02 (corner only routes, lethal rows)
+- character_combos.py: corner tables keep only routes that differ from the same starter's midscreen route (efficient, Drive Rush) or, for lethal, do more damage than the midscreen route in the same budget and super row. Lethal rows keep the most damaging route per starter for each budget (not the cheapest); a counter-hit or punish-counter route is dropped when a clean-hit route in the same row does as much on that hit.
+
 ## 2026-12-02 (crouch alternatives, corner-only out of midscreen)
 - character_combos.py: when a starter's best route is standing only, its best route that also works on crouchers is listed too (`crouch_alt`); rows are split by standing-only, so a starter that forces stand gets its own row; corner-only routes never show in midscreen or own-corner tables.
 
