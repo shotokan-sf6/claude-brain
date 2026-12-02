@@ -1074,6 +1074,8 @@ def analyze(path, game_no, focus):
         r['back_dist_start'] = back_dist(cs, ax_)
         r['back_dist_end'] = back_dist(end_[v].get('posX'), end_[a].get('posX'))
         r['carry'] = round(r['back_dist_start'] - r['back_dist_end'], 2) if None not in (r['back_dist_start'], r['back_dist_end']) else None
+        vx1, ax1 = end_[v].get('posX'), end_[a].get('posX')   # side switch: the players swapped sides (a corner escape, or giving the corner up)
+        r['side_switch'] = int((cs > ax_) != (vx1 > ax1)) if None not in (cs, ax_, vx1, ax1) and cs != ax_ and vx1 != ax1 else None
 
     # contact gains / losses and parry regain, per player per round (added to the resource rows)
     contact = {}

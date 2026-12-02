@@ -38,10 +38,10 @@ def main():
             cand = pool.get((r['round'], r['round_timer'], r['attacker'], r['damage'], r['starter']))
             if not cand or r.get('route') is None: continue
             h = cand.pop(0)
-            con.execute('INSERT OR REPLACE INTO combo_routes VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+            con.execute('INSERT OR REPLACE INTO combo_routes VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
                         (h[0], sk, rid, h[3], h[4], r['route'], r.get('drive_before'), r.get('super_before'), r.get('victim_hp_before'),
                          r.get('victim_hp_after'), r.get('killed'), r.get('corner_dist_start'), r.get('dist_start'), r.get('stocks_before'),
-                         r.get('attacker_hp_before'), r.get('back_dist_start'), r.get('back_dist_end'), r.get('carry')))
+                         r.get('attacker_hp_before'), r.get('back_dist_start'), r.get('back_dist_end'), r.get('carry'), r.get('side_switch')))
             m += 1
         con.commit()
         done[key] = f'{m}/{len(hits)}'; n['matched'] += m; n['hits'] += len(hits)

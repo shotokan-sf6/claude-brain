@@ -2,6 +2,10 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 2026-12-01 (combo utility flags)
+- shared_core_analyze.py: combos also store `side_switch` (the players swapped sides); `carry_backfill.py` fills it.
+- combo_efficiency.py: a third position, "own corner" (the attacker within 2.5 of their own wall), so corner-escape routes are ranked where they matter; route rows carry `side_switch` (% of uses) and `low_starter` (2LK / 2MK / 2HK): utility the score doesn't measure, flagged instead (a low hits players who stand or walk back).
+
 ## 2026-12-01 (combo carry and efficiency; command grabs are throws)
 - shared_core_analyze.py: each combo stores `back_dist_start` / `back_dist_end` (the victim's distance to the wall behind them, away from the attacker) and `carry` (start minus end). `corner_dist` measures to the nearest wall, so a combo that switched sides read as negative carry. New sf6.db combo_routes columns (added on connect); `carry_backfill.py DB` fills them for older sets by re-running the analyzer.
 - combo_efficiency.py (new): scores every non-lethal combo on damage, corner carry and oki in damage-equivalents calibrated from sf6.db (Drive bar, super bar, position and knockdown values), charges the Drive and super spent, and builds a route table per character, start condition (natural clean hit, counter hit, punish counter, Drive Rush / meaty, jump-in), position and route, with each route's requirement (weakest condition it works from, plus known links) and a standing-only flag, and `spend_eff` against the best meterless route. Routes need 3+ hits (DR / DRC steps don't count): 2-hit routes are often dropped combos.

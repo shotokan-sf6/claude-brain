@@ -19,6 +19,8 @@ Start condition of each combo (what made the route possible):
   DR/meaty   raw Drive Rush starter (+4 on hit) or a hit in oki (likely meaty)     jump-in  starter is a jump attack
 Route requirement: the weakest condition the route has been seen to work from (natural needs 2+ natural uses and 10%+ of
 its uses), overridden by REQUIRES (known links, from Sean). STANDING marks moves that whiff on a crouching opponent.
+Utility the score doesn't measure is flagged instead: side_switch (% of uses where the players swapped sides: a corner escape,
+or giving the corner up) and low_starter (2LK / 2MK / 2HK, which hit players who stand or walk back).
 Route table: combos of MIN_HITS (3) or more hits only (DR / DRC steps don't count); 2-hit routes are often dropped combos.
 Kills, throws and reversals are left out: a combo that kills is worth the round (lethal_check.py covers those).
 
@@ -26,14 +28,21 @@ usage: python tools/combo_efficiency.py [DB] [--char Mai] [--starter 2MK] [--jso
 """
 import bisect, collections as C, json, re, sqlite3, statistics as S, sys
 
-CORNERED = 1.5; CORNER = 2.5
+CORNERED = 1.5; CORNER = 2.5; STAGE = 15.3   # stage width (2 x STAGE_EDGE in the analyzer)
 MIN_HITS = 3   # route table: combos of 3+ hits (DR / DRC steps don't count); 2-hit routes are often dropped combos (Sean, 2026-12-01)
 COND_ORDER = ['natural', 'CH', 'PC', 'DR/meaty']
 # known links (Sean, 2026-12-01): route prefixes that need more than a clean hit, whatever the data shows
 REQUIRES = {'Cammy': [(r'^2HP > 4HK', 'CH'),      # 2HP is +7 on hit, 4HK starts on frame 9: needs +2 (CH), +4 (PC) or Drive Rush
                       (r'^5LP > 2MP', 'CH')]}     # on a clean 5LP: 5LP > 5LP > 5LK or similar instead
+LOW = re.compile(r'^2(LK|MK|HK)\b')   # low starters: utility the score doesn't measure (they hit players who stand or walk back; Sean, 2026-12-01)
 STANDING = {'Cammy': r'(^| > )4HK\b', 'Mai': r'(^| > )5HK\b'}   # whiff on a crouching opponent (Sean, 2026-12-01)
 X = "COALESCE(s.excluded,'')=''"
+
+
+def position(bs, dst):   # corner: the victim's back to the wall; own corner: the attacker's (its back distance = stage - victim's - gap)
+    if bs <= CORNER: return 'corner'
+    if dst is not None and STAGE - bs - dst <= CORNER: return 'own corner'
+    return 'midscreen'
 
 
 def route_hits(route):
@@ -94,9 +103,9 @@ def build(con):
     for rid, rnd, pid, t in con.execute("SELECT replay_id, round, player_id, round_timer FROM events WHERE type IN ('raw drive rush', 'perfect parry')"):
         rush.add((rid, rnd, pid, t))
     rows = []
-    for (hid, rid, rnd, t, aid, ch, st, kind, sit, dmg, ds, dg, ss, kn, kd, bs, be, carry, route) in con.execute(f"""
+    for (hid, rid, rnd, t, aid, ch, st, kind, sit, dmg, ds, dg, ss, kn, kd, bs, be, carry, route, sw, dst) in con.execute(f"""
             SELECT h.hit_id, h.replay_id, h.round, h.round_timer, h.attacker_id, h.attacker_char, h.starter, h.hit_kind, h.situation, h.damage,
-                   h.drive_spent, h.drive_gained, h.super_spent, h.knockdown, h.kd_adv, r.back_dist_start, r.back_dist_end, r.carry, r.route
+                   h.drive_spent, h.drive_gained, h.super_spent, h.knockdown, h.kd_adv, r.back_dist_start, r.back_dist_end, r.carry, r.route, r.side_switch, r.dist_start
             FROM hits h JOIN combo_routes r USING (hit_id) JOIN sets s ON s.set_key = h.set_key
             WHERE {X} AND h.hit_kind NOT IN ('throw', 'reversal') AND r.killed = 0 AND r.carry IS NOT NULL"""):
         ds, dg, ss = ds or 0, dg or 0, ss or 0
@@ -106,8 +115,8 @@ def build(con):
         oki = oki_value(kn, kd)
         value = dmg + POS[pos_bucket(be)] - POS[pos_bucket(bs)] + oki
         cost = max(0, ds - dg) * DRIVE_BAR + ss * SUPER_BAR
-        rows.append(dict(hit_id=hid, char=ch, starter=st, kind=kind, cond=cond, position='corner' if bs <= CORNER else 'midscreen', route=route,
-                         damage=dmg, carry=carry, ends_cornered=be <= CORNERED, knockdown=kn, kd_adv=kd, oki=round(oki),
+        rows.append(dict(hit_id=hid, char=ch, starter=st, kind=kind, cond=cond, position=position(bs, dst), route=route,
+                         damage=dmg, carry=carry, side_switch=bool(sw), ends_cornered=be <= CORNERED, knockdown=kn, kd_adv=kd, oki=round(oki),
                          drive=ds, super=ss, value=round(value), cost=round(cost), net=round(value - cost)))
     # percentile scores among combos with the same character, starter, condition and start position
     peers = C.defaultdict(list)
@@ -137,7 +146,8 @@ def build(con):
         md = lambda k: S.median(x[k] for x in xs)
         st = STANDING.get(ch)
         table.append(dict(char=ch, starter=xs[0]['starter'], cond=cond, requires=req[(ch, route)], standing_only=bool(st and re.search(st, route)),
-                          position=pos, route=route, n=len(xs), damage=md('damage'), carry=round(md('carry'), 2),
+                          position=pos, route=route, n=len(xs), low_starter=bool(LOW.match(xs[0]['starter'] or '')),
+                          side_switch=round(100 * sum(x['side_switch'] for x in xs) / len(xs)), damage=md('damage'), carry=round(md('carry'), 2),
                           cornered=round(100 * sum(x['ends_cornered'] for x in xs) / len(xs)), kd=round(100 * sum(bool(x['knockdown']) for x in xs) / len(xs)),
                           kd_adv=S.median([x['kd_adv'] for x in xs if x['kd_adv'] is not None] or [0]), oki=md('oki'), drive=md('drive'), super=md('super'),
                           value=md('value'), cost=md('cost'), net=md('net')))

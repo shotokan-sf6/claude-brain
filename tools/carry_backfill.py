@@ -1,7 +1,7 @@
 """Backfill combo_routes.back_dist_start / back_dist_end / carry (2026-12-01) for sets ingested before the analyzer stored them.
 
 back_dist_* is the victim's distance to the wall behind them (away from the attacker) at the first hit and at the end of the
-combo; carry = start - end. The older corner_dist columns measure to the nearest wall, so a combo that switched sides
+combo; carry = start - end; side_switch = the players swapped sides. The older corner_dist columns measure to the nearest wall, so a combo that switched sides
 read as negative carry. For each game with combos missing carry, the analyzer is re-run on the capture and its combo
 rows are matched to the stored hits by (round, round timer, attacker, damage, starter), as in combo_routes_backfill.py.
 
@@ -18,7 +18,7 @@ def main():
     con = D.connect(db)   # adds the columns on older databases
     name = {r[0]: r[1] for r in con.execute('SELECT player_id, name FROM players')}
     q = '''SELECT DISTINCT g.set_key, g.replay_id, g.game_no, g.capture_file FROM games g JOIN combo_routes r ON r.replay_id = g.replay_id AND r.set_key = g.set_key
-           WHERE r.carry IS NULL''' + (f" AND g.set_key IN ({','.join('?' * len(only))})" if only else '')
+           WHERE r.carry IS NULL OR r.side_switch IS NULL''' + (f" AND g.set_key IN ({','.join('?' * len(only))})" if only else '')
     games = con.execute(q, only).fetchall()
     n = C.Counter()
     for i, (sk, rid, gno, cf) in enumerate(games, 1):
@@ -33,8 +33,8 @@ def main():
         for r in res['rows']:
             cand = pool.get((r['round'], r['round_timer'], r['attacker'], r['damage'], r['starter']))
             if not cand or r.get('carry') is None: continue
-            con.execute('UPDATE combo_routes SET back_dist_start=?, back_dist_end=?, carry=? WHERE hit_id=?',
-                        (r['back_dist_start'], r['back_dist_end'], r['carry'], cand.pop(0)))
+            con.execute('UPDATE combo_routes SET back_dist_start=?, back_dist_end=?, carry=?, side_switch=? WHERE hit_id=?',
+                        (r['back_dist_start'], r['back_dist_end'], r['carry'], r.get('side_switch'), cand.pop(0)))
             n['filled'] += 1
         con.commit(); n['games'] += 1
         if i % 50 == 0: print(f'{i}/{len(games)}', dict(n), flush=True)
