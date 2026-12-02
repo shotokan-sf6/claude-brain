@@ -2,6 +2,9 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 2026-12-02 (flame stock routes apart)
+- character_combos.py: routes that spend Mai's flame stocks (Homura) go in their own `stocks` section (efficient and lethal, midscreen and corner only), shown only when they beat the starter's best route without stocks; lethal stock rows are split by stock count and each extra stock has to add damage. The main tables use routes without stocks. Rows carry `stocks`. Built to take other character states (Denjin, drinks, poison...) once captured.
+
 ## 2026-12-02 (corner only routes, lethal rows)
 - character_combos.py: corner tables keep only routes that differ from the same starter's midscreen route (efficient, Drive Rush) or, for lethal, do more damage than the midscreen route in the same budget and super row. Lethal rows keep the most damaging route per starter for each budget (not the cheapest); a counter-hit or punish-counter route is dropped when a clean-hit route in the same row does as much on that hit.
 

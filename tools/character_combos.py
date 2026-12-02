@@ -104,6 +104,7 @@ def group(picks, member_keys):
         rnd = lambda k, v: round(v, 2) if k == 'carry' else round(v) if isinstance(v, float) else v
         out.append(dict(after=t, starters=[dict(starter=st, **{k: rnd(k, r[k]) for k in member_keys}) for st, r in xs],
                         **{k: rnd(k, top[k]) for k in ('drive', 'super', 'requires', 'standing_only', 'corner_only') if k in top},
+                        stocks=top['route'].count('(Homura)'),
                         low_starter=any(E.LOW.match(st) for st, _ in xs)))
     return out
 
@@ -159,27 +160,27 @@ def prune_lethal(lethal):
     budget / super row keeps its most damaging route per starter. A row is dropped only when, in the same budget and super
     row, an easier start does at least as much (a clean-hit route landed on a counter hit or punish counter, with its
     counter damage) or, for corner rows, a midscreen route does (it works at the wall too). Crouch alternatives are compared
-    only with each other."""
+    only with each other. Mai's flame stocks: a route spending more stocks shows only if it beats the best with fewer."""
     es = []
     for pos, cs in lethal.items():
         for c in cs:
             for g in c['groups']:
                 for m in g['starters']:
                     clean = m['best'] if c['start'] == 'clean' else None
-                    es.append(dict(pos=pos, start=c['start'], cls=c['cls'], ws=c['with_super'], drive=g.get('drive') or 0, sup=m.get('super') or 0, st=m['starter'],
+                    es.append(dict(pos=pos, start=c['start'], cls=c['cls'], ws=c['with_super'], stocks=c.get('stocks') or 0, drive=g.get('drive') or 0, sup=m.get('super') or 0, st=m['starter'],
                                    alt=bool(g.get('crouch_alt')), clean=clean,
                                    counter=(m.get('counter_best') or m['best']) if c['start'] == 'clean' else m['best'], m=m))
     for i, e in enumerate(es): e['i'] = i
     def beats(b, a):   # b makes a redundant
         if b is a or b['st'] != a['st'] or b['alt'] != a['alt'] or not (b['pos'] == 'midscreen' or b['pos'] == a['pos']): return False
-        if b['cls'] != a['cls'] or b['ws'] != a['ws'] or START_RANK[b['start']] > START_RANK[a['start']]: return False   # same budget row only
+        if b['cls'] != a['cls'] or b['ws'] != a['ws'] or b['stocks'] > a['stocks'] or START_RANK[b['start']] > START_RANK[a['start']]: return False   # same budget row; fewer stocks may beat more
         if a['start'] == 'clean':
             if b['clean'] is None or b['clean'] < a['clean']: return False
             same = b['clean'] == a['clean']
         else:
             if b['counter'] < a['counter']: return False
             same = b['counter'] == a['counter']
-        cheaper = (START_RANK[b['start']], b['pos'] != a['pos']) != (START_RANK[a['start']], False)
+        cheaper = (START_RANK[b['start']], b['pos'] != a['pos'], b['stocks']) != (START_RANK[a['start']], False, a['stocks'])
         return (not same) or cheaper or b['i'] < a['i']
     drop = {id(a['m']) for a in es if any(beats(b, a) for b in es)}
     out = {}
@@ -203,6 +204,9 @@ def build_char(ch, rows, table, lethal_rows):
     for t in T: t['sort'] = t['net']
     for t in T: t['few_uses'] = t['n'] < USES_TIERS[0]
     keys = ('route', 'n', 'few_uses', 'damage', 'net', 'carry', 'kd_adv', 'oki', 'side_switch', 'kd')
+    # routes that spend Mai's flame stocks go in their own section (Sean, 2026-12-02); the main tables use the rest
+    T_stock = [t for t in T if '(Homura)' in t['route']]
+    T = [t for t in T if '(Homura)' not in t['route']]
     efficient = {}
     for pos, _ in POSITIONS:
         efficient[pos] = {}
@@ -272,16 +276,34 @@ def build_char(ch, rows, table, lethal_rows):
         for start, slabel in STARTS:
             for cls, label in DRIVE_CLASSES:
                 for with_super in (False, True):
-                    cs = [c for c in cands if c['position'] == pos and c['start'] == start and c['cls'] == cls and bool(c['super']) == with_super]
-                    if cs:
-                        lethal[pos].append(dict(start=start, start_label=slabel, cls=cls, label=label, with_super=with_super,
+                    row = [c for c in cands if c['position'] == pos and c['start'] == start and c['cls'] == cls and bool(c['super']) == with_super]
+                    for stocks in sorted({c['route'].count('(Homura)') for c in row}):   # Mai: a row per flame stock count (Sean, 2026-12-02)
+                        cs = [c for c in row if c['route'].count('(Homura)') == stocks]
+                        lethal[pos].append(dict(start=start, start_label=slabel, cls=cls, label=label, with_super=with_super, stocks=stocks,
                                                 groups=with_crouch_alts(cs, ('route', 'n', 'best', 'median', 'counter_best', 'bonus', 'n_clean', 'n_ch', 'n_pc', 'kills', 'super'), best_lethal)))
     for key, *_ in CELLS:
         efficient['corner'][key] = corner_only_new(efficient['corner'][key], efficient['midscreen'][key])
     drive_rush['corner'] = corner_only_new(drive_rush['corner'], drive_rush['midscreen'])
-    lethal = prune_lethal(lethal)
+    lethal = prune_lethal(lethal)   # stock rows are already pruned against fewer stocks, including none
+    stock_lethal = {pos: [c for c in cs if c.get('stocks')] for pos, cs in lethal.items()}
+    lethal = {pos: [c for c in cs if not c.get('stocks')] for pos, cs in lethal.items()}
+    stocks = None
+    if T_stock or any(stock_lethal.values()):
+        # efficient stock routes: the best per starter, kept only when its net beats the starter's best route without stocks
+        se = {}
+        for pos, _ in POSITIONS:
+            se[pos] = {}
+            for key, _, conds, allowed in CELLS:
+                main_net = {m['starter']: m['net'] for g in efficient[pos][key] if not g.get('crouch_alt') for m in g['starters']}
+                gs = with_crouch_alts([t for t in T_stock if t['position'] == pos and t['cond'] in conds
+                                       and (not allowed or t['requires'] in allowed)], keys)
+                se[pos][key] = [dict(g, starters=keep) for g in gs
+                                for keep in [[m for m in g['starters'] if m['net'] > main_net.get(m['starter'], -1e9)]] if keep]
+        for key, *_ in CELLS:
+            se['corner'][key] = corner_only_new(se['corner'][key], se['midscreen'][key])
+        stocks = dict(label='Flame stock (Homura) routes', resource='flame stocks', efficient=se, lethal=stock_lethal)
     return dict(char=ch, slug=slug(ch), starters=[dict(starter=s, n=cnt[s]) for s in starters], combos=sum(cnt.values()),
-                efficient=efficient, drive_rush=drive_rush, utility=dict(side_switch=side), lethal=lethal)
+                efficient=efficient, drive_rush=drive_rush, utility=dict(side_switch=side), lethal=lethal, stocks=stocks)
 
 
 def lethal_source(con):
