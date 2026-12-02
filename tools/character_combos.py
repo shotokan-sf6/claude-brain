@@ -7,6 +7,10 @@ For each character, from its common starters (STARTER_MIN+ combos in the databas
                 clean hit             landed on a clean hit or a jump-in, and the route works from one (requires natural)
                 counter hit           landed on a counter hit; the route needs at most a counter hit
                 punish counter / DR   landed on a punish counter, a raw Drive Rush or a meaty hit
+  drive_rush  the best starter > DRC route per starter (one DRC, no super or OD, works from a clean hit; highest net),
+              midscreen and corner, pooled over every use (counter-hit uses lose the 20% starter bonus), with vs_free: its net
+              minus the best meterless route's from the same starter and spot. Often the easiest combos to land, so worth
+              listing even when they aren't the most efficient (Sean, 2026-12-02)
   side_switch utility: routes that swap sides (in half or more of their uses) when the attacker starts with their own back
               to the wall (a corner escape); the most efficient one per starter
   lethal      the most damaging route per starter for each Drive budget, with and without super, by position, split by what the
@@ -65,6 +69,15 @@ def drive_class(route, drive):
     return 'od' if drive <= 2 else 'od2' if drive <= 4 else None
 
 
+def bad_drc(ch, route):
+    """True when a DRC follows a normal the wiki lists as not special-cancelable (Cancel column without Sp), e.g. Cammy 5HK
+    (Sean, 2026-12-02): a Drive Rush cancel needs a cancelable button, so the analyzer most likely labelled a raw Drive Rush
+    after the move's recovery as a cancel. Such routes are left out of the sheets."""
+    H = E.hit_table(ch)
+    steps = route.split(' > ')
+    return any(s.startswith('DRC') and steps[i - 1] in H and not re.search(r'\bSp\b', H[steps[i - 1]][3] or '') for i, s in enumerate(steps) if i)
+
+
 def requires(ch, route):
     """What the route's links need beyond a clean hit, from Sean's known links and the wiki frame data (combo_efficiency)."""
     rq = 'natural'
@@ -102,7 +115,7 @@ def best_per_starter(ts):
 def build_char(ch, rows, table, lethal_rows):
     cnt = C.Counter(r['starter'] for r in rows if r['char'] == ch and r['starter'])
     starters = [s for s, n in cnt.most_common(STARTER_MAX) if n >= STARTER_MIN]
-    T = [t for t in table if t['char'] == ch and t['starter'] in starters]
+    T = [t for t in table if t['char'] == ch and t['starter'] in starters and not bad_drc(ch, t['route'])]
     for t in T: t['sort'] = t['net']
     for t in T: t['few_uses'] = t['n'] < USES_TIERS[0]
     keys = ('route', 'n', 'few_uses', 'damage', 'net', 'carry', 'kd_adv', 'oki', 'side_switch', 'kd')
@@ -112,6 +125,29 @@ def build_char(ch, rows, table, lethal_rows):
         for key, _, conds, allowed in CELLS:
             efficient[pos][key] = group(best_per_starter([t for t in T if t['position'] == pos and t['cond'] in conds
                                                           and (not allowed or t['requires'] in allowed)]), keys)
+    # Drive Rush combos (Sean, 2026-12-02): the best button > DRC route per starter on a clean hit, even when it isn't the most
+    # efficient: they're often the easiest to land. vs_free: its net minus the best meterless route's from the same starter and spot.
+    drive_rush = {}
+    bonus = lambda st: round(COUNTER_BONUS * BASE[ch][st]) if BASE.get(ch, {}).get(st) else 0
+    for pos, _ in POSITIONS:
+        here = [t for t in T if t['position'] == pos]
+        free = best_per_starter([t for t in here if t['cond'] in ('natural', 'jump-in') and t['cost'] < 50])
+        pool = C.defaultdict(list)   # one DRC, no super or OD, works from a clean hit: every use, whatever the starter's hit type
+        for t in here:
+            steps = t['route'].split(' > ')
+            if (len(steps) > 1 and steps[1].startswith('DRC') and sum(x.startswith('DRC') for x in steps) == 1 and not t['super']
+                    and t['drive'] <= 3.5 and '(OD)' not in t['route'] and requires(ch, t['route']) == 'natural'):   # a DRC is a cancel: any hit works, so only known links / frame data count, not where it was landed
+                pool[(t['starter'], t['route'])].append(t)
+        cands = []
+        for (st, route), xs in pool.items():
+            nat = [x for x in xs if x['cond'] in ('natural', 'jump-in', 'DR/meaty')]
+            ref = max(nat or xs, key=lambda x: x['n'])
+            adj = 0 if ref in nat else bonus(st)   # counter-hit uses: take the 20% starter bonus back off
+            r = dict(ref, n=sum(x['n'] for x in xs), damage=ref['damage'] - adj, net=ref['net'] - adj, requires='natural')
+            r['vs_free'] = round(r['net'] - free[st]['net']) if st in free else None
+            r['free_route'] = free[st]['route'] if st in free else None
+            cands.append(r)
+        drive_rush[pos] = group(best_per_starter(cands), keys + ('vs_free', 'free_route'))
     side = group(best_per_starter([t for t in T if t['position'] == 'own corner' and t['side_switch'] >= SIDE_SWITCH_MIN]), keys + ('cond',))
     # lethal: most damage per starter, start type, Drive class, super or not, position. Counter hits and punish counters add 20%
     # of the starter's base damage (sf6.db: identical routes do 1.2x on CH and on PC, medians over 285 and 74 routes), so each
@@ -119,7 +155,7 @@ def build_char(ch, rows, table, lethal_rows):
     bonus = lambda st: round(COUNTER_BONUS * BASE[ch][st]) if BASE.get(ch, {}).get(st) else None
     L = C.defaultdict(list)
     for r in lethal_rows:
-        if r['char'] == ch and r['starter'] in starters: L[(r['position'], r['route'])].append(r)
+        if r['char'] == ch and r['starter'] in starters and not bad_drc(ch, r['route']): L[(r['position'], r['route'])].append(r)
     cands = []
     for (pos, route), xs in L.items():
         if len(xs) < LETHAL_MIN or E.route_hits(route) < E.MIN_HITS: continue
@@ -159,7 +195,7 @@ def build_char(ch, rows, table, lethal_rows):
                         lethal[pos].append(dict(start=start, start_label=slabel, cls=cls, label=label, with_super=with_super,
                                                 groups=group(picks, ('route', 'n', 'best', 'median', 'counter_best', 'bonus', 'n_clean', 'n_ch', 'n_pc', 'kills', 'super'))))
     return dict(char=ch, slug=slug(ch), starters=[dict(starter=s, n=cnt[s]) for s in starters], combos=sum(cnt.values()),
-                efficient=efficient, utility=dict(side_switch=side), lethal=lethal)
+                efficient=efficient, drive_rush=drive_rush, utility=dict(side_switch=side), lethal=lethal)
 
 
 def lethal_source(con):

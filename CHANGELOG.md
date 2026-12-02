@@ -2,6 +2,9 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 2026-12-02 (Drive Rush combos)
+- character_combos.py: new `drive_rush` section, the best button > DRC route per starter (one DRC, no super or OD; often the easiest combo to land), pooled over every use with counter-hit uses converted back to clean-hit damage, and `vs_free` against the best meterless route. Routes with a DRC after a normal the wiki lists as not special-cancelable (e.g. Cammy 5HK) are dropped as analyzer mislabels.
+
 ## 2026-12-02 (game version)
 - buckler_replays.py: the --json battle log keeps each replay's `battle_version` (Buckler's battle/balance version, e.g. 20005000).
 - shared_core_db.py: games get `battle_version`, filled at ingest from META `battle_versions`, else the saved battle logs (batch/*_replays.json), else the game's earlier value; lets stats be split by patch.
