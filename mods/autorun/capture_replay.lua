@@ -234,6 +234,7 @@ local function read_player(i, cPlayer, cTeam, engine, inputInfo)
     p.full_invuln = pl.muteki_time
     p.juggle = pl.combo_dm_air
     p.buff = pl.style_timer
+    p.dizzy = safe(function() return pl.piyo_now_flag end)   -- stunned (dizzy), e.g. a Drive Impact on a burned-out opponent who blocked (2026-12-02)
     p.posX = pl.pos.x.v / 6553600.0
     p.posY = pl.pos.y.v / 6553600.0
     p.spdX = pl.speed.x.v / 6553600.0

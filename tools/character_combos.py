@@ -85,10 +85,33 @@ def bad_drc(ch, route):
     return any(s.startswith('DRC') and steps[i - 1] in H and not re.search(r'\bSp\b', H[steps[i - 1]][3] or '') for i, s in enumerate(steps) if i)
 
 
+DRC_REQ = {}   # (char, "X > DRC > Y") -> what the opening needs, from where it's been landed (set in main from every combo)
+
+
+def drc_key(route):
+    steps = [re.sub(r'^DRC.*', 'DRC', x) for x in route.split(' > ')]
+    return ' > '.join(steps[:3]) if len(steps) > 2 and steps[1] == 'DRC' else None
+
+
+def learn_drc_links(rows):
+    """What a button > DRC > button opening needs (Sean, 2026-12-02: Cammy 5LK > DRC > 5MP only on a counter hit or better).
+    Frame data can't say: it depends on how early the button is cancelled. Natural when it's been landed on a clean hit (not
+    meaty, no raw Drive Rush before) 2+ times and in 10%+ of its uses; else the weakest of counter hit / punish counter seen."""
+    cnt = C.defaultdict(C.Counter)
+    for r in rows:
+        k = drc_key(r['route'])
+        if k: cnt[(r['char'], k)][r['cond']] += 1
+    for key, c in cnt.items():
+        tot = sum(c.values())
+        if c['natural'] >= 2 and c['natural'] >= 0.1 * tot: DRC_REQ[key] = 'natural'
+        elif c['CH'] >= 1: DRC_REQ[key] = 'CH'
+        else: DRC_REQ[key] = 'PC'
+
+
 def requires(ch, route):
     """What the route's links need beyond a clean hit, from Sean's known links and the wiki frame data (combo_efficiency)."""
     rq = 'natural'
-    for need in [n for p, n in E.REQUIRES.get(ch, []) if re.search(p, route)] + [E.link_need(ch, route)]:
+    for need in [n for p, n in E.REQUIRES.get(ch, []) if re.search(p, route)] + [E.link_need(ch, route), DRC_REQ.get((ch, drc_key(route)))]:
         if need and E.COND_ORDER.index(need) > E.COND_ORDER.index(rq): rq = need
     return rq
 
@@ -213,7 +236,7 @@ def route_info(ch, route, xs):
                 corner_only=corner_only(ch, route), requires=requires(ch, route))
 
 
-def build_common(ch, rows, min_uses=COMMON_MIN):
+def build_common(ch, rows, min_uses=COMMON_MIN, cats=None):
     """The page's combo lists (Sean, 2026-12-02): per category (clean hit, counter hit, punish counter / Drive Rush), the top
     COMMON_STARTERS starters by use and each one's COMMON_ROUTES most-used routes (3+ hits, COMMON_MIN+ uses, first link workable
     in that category). A standing-only route (a move that whiffs on crouchers with no forced stand before it) gets the starter's
@@ -221,10 +244,10 @@ def build_common(ch, rows, min_uses=COMMON_MIN):
     routes whose ender needs the wall stay out of it. "corner": routes from the corner that the midscreen list doesn't already
     have for that starter and that need the wall or do more damage there than the starter's top midscreen route."""
     out = {'midscreen': {}, 'corner': {}}
-    for cat, conds, allowed in COMMON_CATS:
+    for cat, conds, allowed in (cats or COMMON_CATS):
         mid_routes = {}
         for pos in ('midscreen', 'corner'):
-            xs = [r for r in rows if r['cond'] in conds and (r['position'] == 'corner') == (pos == 'corner')
+            xs = [r for r in rows if (conds is None or r['cond'] in conds) and (r['position'] == 'corner') == (pos == 'corner')
                   and E.route_hits(r['route']) >= E.MIN_HITS and not bad_drc(ch, r['route'])
                   and (allowed is None or requires(ch, r['route']) in allowed)
                   and not (pos == 'midscreen' and corner_only(ch, r['route']))]
@@ -382,6 +405,25 @@ def lethal_grid(ch, lethal_rows):
     return out
 
 
+DI_TYPES = [('stun', 'After a stun'), ('crumple', 'Crumple (hit them mid-attack)'), ('wall', 'Wall splat'), ('other', 'Other Drive Impact hits')]
+ALL_CAT = [('all', None, None)]
+
+
+def is_di(r):
+    return (r['starter'] or '').startswith('Drive Impact') or r['route'].startswith('Drive Impact')
+
+
+def di_type(r):
+    """Drive Impact section (Sean, 2026-12-02): a combo off a stun (whatever starts it: the Drive Impact that stuns isn't a
+    hit), else a Drive Impact that hit them during an attack or special (crumple), one with them near the wall (wall splat),
+    or another Drive Impact hit."""
+    if r.get('stun'): return 'stun'
+    if not is_di(r): return None
+    if (r.get('victim_state') or '') in ('ATCK', 'SPECIAL', 'SUPER', 'ATCK_LAND'): return 'crumple'
+    if r['position'] == 'corner': return 'wall'
+    return 'other'
+
+
 def build_char(ch, rows, table, lethal_rows):
     cnt = C.Counter(r['starter'] for r in rows if r['char'] == ch and r['starter'])
     starters = [s for s, n in cnt.most_common(STARTER_MAX) if n >= STARTER_MIN]
@@ -451,7 +493,14 @@ def build_char(ch, rows, table, lethal_rows):
         stocks = dict(label='Flame stock (Homura) routes', resource='flame stocks', efficient=se, lethal_budget=stock_lethal,
                       lethal=lethal_grid(ch, [r for r in lethal_rows if r['char'] == ch and '(Homura)' in r['route'] and not r.get('install')]))
     mine = [r for r in rows if r['char'] == ch and r['starter']]
-    plain = [r for r in mine if '(Homura)' not in r['route'] and not r.get('install')]
+    di = [r for r in mine if di_type(r) and '(Homura)' not in r['route'] and not r.get('install')]
+    drive_impact = None
+    if di:
+        drive_impact = dict(label='Drive Impact and stun combos', combos=len(di),
+                            types=[dict(type=t, label=lab, combos=sum(di_type(r) == t for r in di),
+                                        common=build_common(ch, [r for r in di if di_type(r) == t], 1, ALL_CAT))
+                                   for t, lab in DI_TYPES if any(di_type(r) == t for r in di)])
+    plain = [r for r in mine if '(Homura)' not in r['route'] and not r.get('install') and not di_type(r)]
     common = build_common(ch, [r for r in plain if not is_jump(r['starter'])])
     jr = [r for r in plain if is_jump(r['starter'])]
     jump = dict(label='Jump-in combos', combos=len(jr), common=build_common(ch, jr),
@@ -464,7 +513,7 @@ def build_char(ch, rows, table, lethal_rows):
                        common=build_common(ch, inst, 1), lethal=il)   # few install combos so far: routes seen once count
     if stocks is not None:
         stocks['common'] = build_common(ch, [r for r in mine if '(Homura)' in r['route'] and not r.get('install')])
-    return dict(char=ch, slug=slug(ch), starters=[dict(starter=s, n=cnt[s]) for s in starters], combos=sum(cnt.values()), common=common, jump=jump, install=install, lethal_budget=lethal,
+    return dict(char=ch, slug=slug(ch), starters=[dict(starter=s, n=cnt[s]) for s in starters], combos=sum(cnt.values()), common=common, jump=jump, drive_impact=drive_impact, install=install, lethal_budget=lethal,
                 efficient=efficient, drive_rush=drive_rush, utility=dict(side_switch=side), stocks=stocks,
                 lethal=lethal_grid(ch, [r for r in lethal_rows if r['char'] == ch and '(Homura)' not in r['route'] and not r.get('install') and not r.get('jump')]))
 
@@ -487,6 +536,7 @@ def main():
     con = sqlite3.connect(db)
     E.MIN_USES = USES_TIERS[-1]
     cal, rows, table = E.build(con)
+    learn_drc_links(rows)
     lr = lethal_source(con)
     chars = [arg('--char')] if arg('--char') else sorted({r['char'] for r in rows if r['char']})
     built = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='seconds')

@@ -2,6 +2,12 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 2026-12-02 (stuns, Drive Impact section, DRC links)
+- capture_replay.lua (claude-brain mods): records `dizzy` per player (the game's stun flag, piyo_now_flag).
+- shared_core_analyze.py / shared_core_db.py / combo_routes_backfill.py: combo_routes.stun, the victim dizzy at the first hit (the dizzy flag, or in older captures the dizzy-loop action 353 after the 293 / 294 guard break); stun_backfill.py fills it.
+- combo_efficiency.py: rows carry `stun` and `victim_state`.
+- character_combos.py: a `drive_impact` section (after a stun / crumple / wall splat / other Drive Impact hits), kept out of the main and jump-in lists; button > DRC > button openings need what they've been landed on (DRC_REQ: natural only with clean-hit uses), e.g. Cammy 5LK > DRC > 5MP needs a counter hit.
+
 ## 2026-12-02 (jump-in combos)
 - character_combos.py: combos that start with a jump attack (jump normals, air specials such as dive kicks) get their own `jump` section (most-used lists and the lethal grid, with jump buttons as light / medium / heavy starters) and stay out of the main lists; lethal_source keeps jump-ins (flagged `jump`).
 

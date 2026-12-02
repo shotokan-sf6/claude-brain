@@ -945,6 +945,15 @@ def analyze(path, game_no, focus):
     # ---- Drive efficiency: per-combo spend / gain, knockdown advantage, contact gains and losses, parries
     STAGE_EDGE = 7.65            # |posX| at the corner (largest seen in captures ~7.70)
 
+    def stun_at(fr, k0, v):
+        """1 when the victim was stunned (dizzy) as the combo started (2026-12-02): the capture's dizzy flag (piyo_now_flag, recorded
+        since 2026-12-02) in the 5 frames up to the first hit, or, for older captures, the victim in the dizzy loop (action 353,
+        after the 293 / 294 guard break) just before it."""
+        win = [fr[j][v] for j in range(max(0, k0 - 5), k0 + 1) if fr[j]['round'] == fr[k0]['round']]
+        if any('dizzy' in p for p in win):
+            return int(any(p.get('dizzy') for p in win))
+        return int(any(p.get('action_id') == 353 for p in win[:-1]))   # the dizzy loop (after the 293 / 294 guard break)
+
     def back_dist(vx, ax):       # victim's distance to the wall behind them (away from the attacker); nearest wall if level
         if vx is None: return None
         if ax is None or ax == vx: return round(STAGE_EDGE - abs(vx), 2)
@@ -1076,6 +1085,7 @@ def analyze(path, game_no, focus):
         r['carry'] = round(r['back_dist_start'] - r['back_dist_end'], 2) if None not in (r['back_dist_start'], r['back_dist_end']) else None
         vx1, ax1 = end_[v].get('posX'), end_[a].get('posX')   # side switch: the players swapped sides (a corner escape, or giving the corner up)
         r['side_switch'] = int((cs > ax_) != (vx1 > ax1)) if None not in (cs, ax_, vx1, ax1) and cs != ax_ and vx1 != ax1 else None
+        r['stun'] = stun_at(fr, k0, v)
         r['install'] = int((fr[k0][a].get('buff') or 0) > 0)   # level 2 install / mode running at the first hit (buff = style_timer; 2026-12-02)
 
     # contact gains / losses and parry regain, per player per round (added to the resource rows)
