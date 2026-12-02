@@ -2,6 +2,9 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 2026-12-02 (stuns and wall splats at the wall)
+- character_combos.py: stun and wall-splat Drive Impact combos are one list (`at_wall`), with no midscreen / corner split: a stun needs a wall splat with no Drive left.
+
 ## 2026-12-02 (stuns, Drive Impact section, DRC links)
 - capture_replay.lua (claude-brain mods): records `dizzy` per player (the game's stun flag, piyo_now_flag).
 - shared_core_analyze.py / shared_core_db.py / combo_routes_backfill.py: combo_routes.stun, the victim dizzy at the first hit (the dizzy flag, or in older captures the dizzy-loop action 353 after the 293 / 294 guard break); stun_backfill.py fills it.

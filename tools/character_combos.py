@@ -407,6 +407,7 @@ def lethal_grid(ch, lethal_rows):
 
 DI_TYPES = [('stun', 'After a stun'), ('crumple', 'Crumple (hit them mid-attack)'), ('wall', 'Wall splat'), ('other', 'Other Drive Impact hits')]
 ALL_CAT = [('all', None, None)]
+AT_WALL = ('stun', 'wall')
 
 
 def is_di(r):
@@ -498,7 +499,8 @@ def build_char(ch, rows, table, lethal_rows):
     if di:
         drive_impact = dict(label='Drive Impact and stun combos', combos=len(di),
                             types=[dict(type=t, label=lab, combos=sum(di_type(r) == t for r in di),
-                                        common=build_common(ch, [r for r in di if di_type(r) == t], 1, ALL_CAT))
+                                        common=build_common(ch, [dict(r, position='midscreen') if t in AT_WALL else r for r in di if di_type(r) == t], 1, ALL_CAT),
+                                        at_wall=t in AT_WALL)   # stuns and wall splats only happen at the wall: one list (Sean, 2026-12-02)
                                    for t, lab in DI_TYPES if any(di_type(r) == t for r in di)])
     plain = [r for r in mine if '(Homura)' not in r['route'] and not r.get('install') and not di_type(r)]
     common = build_common(ch, [r for r in plain if not is_jump(r['starter'])])
