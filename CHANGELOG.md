@@ -2,6 +2,9 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 2026-12-01 (story rows)
+- full-review-report: the `story` dataset spells out the fields the set page needs (`scope`, `rank`, `confidence`, `change`) and the allowed categories (Neutral, Offense, Defense, Resources, Player reads / profile). Full reviews from 2026-11-30 on were written without them, so Top highs / Top lows and All findings by category came up empty for those sets.
+
 ## 2026-12-01 (neutral skips, Critical Art in the lethal check, Mai stock fix)
 - Neutral skips (new): shared_core_antiair.py `NEUTRAL_SKIP` lists moves that cover the distance in one go and skip footsies (Yoga Teleport, Dragonlash Kick, Quick Spin Knuckle, Hooligan Combination, Demon Raid, Somersault Skull Diver, Kill Rush). A jump that turns into an air teleport is no longer a jump-in. shared_core_analyze.py gives hits set up by one (within 1.5 s, nothing in between) the lens "Neutral skip" and lists every use in report.md ("Neutral skips": hit / blocked / punished / nothing). The new lens is mapped in quick_review_reads.py, ranked_build.py, sf6db_export.py, overview_from_db.py, profiles_from_db.py and the sf6-review-dashboard lens list.
 - lens_backfill.py: `--overwrite` re-reads games and replaces lenses that changed (not only missing ones).

@@ -50,7 +50,7 @@ Pass these in META `review_docs`, then re-ingest with `shared_core_db.py ingest`
 
 | Dataset | Rows (today's sets) | What goes in it |
 |---|---|---|
-| `story` | about 12 | Ranked headlines of what decided the set: category, polarity (exactly `Worked well` or `To improve`: the set page's Top highs / Top lows read these words), headline, detail, evidence (round @ timer), the guideline skill it draws on, "try this" |
+| `story` | about 12 | Ranked headlines of what decided the set: category, polarity (exactly `Worked well` or `To improve`: the set page's Top highs / Top lows read these words), headline, detail, evidence (round @ timer), the guideline skill it draws on (`skills`), "try this" (`try_this`). Every row also needs `scope` (`set`, or a replay ID for a one-game finding), `rank` (1 = most important), `confidence` (High / Medium / Low) and `change` (null, or a note on what changed from earlier sets): Top highs / Top lows only show `scope: set` rows with a rank and confidence other than Low. `category` must be one of Neutral, Offense, Defense, Resources or Player reads / profile (the page groups findings by these); put anti-airs and wake-up under Defense, lethals, throws and oki under Offense (2026-12-01: rows without these fields didn't show) |
 | `story_games` | one per game | Result, set score after, summary, turning point |
 | `habits` | about 8 | Kind (Strength / Leak / Pattern), area, habit, where seen, times, fix, origin, confidence |
 | `archetypes` | one per player | Archetype, lean, confidence, evidence, risk tolerance and temperament (DoctaAfrikan's), how to counter, adaptation; `spectra_override` keyed by internal key when the computed spectrum is wrong (`shared-core-player-spectra.md`) |
