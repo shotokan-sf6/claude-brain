@@ -47,7 +47,8 @@ CREATE TABLE IF NOT EXISTS games (
   p1_control INTEGER, p2_control INTEGER, p1_mr INTEGER, p2_mr INTEGER,
   winner_player_id INTEGER REFERENCES players, round_score TEXT, round_winners TEXT, capture_file TEXT,
   p1_lp INTEGER, p2_lp INTEGER, p1_rank TEXT, p2_rank TEXT);   -- rank: league below Master, '<MR> MR' or 'MR unknown' at Master (rank.py)
--- games also get p1_mr_change, p2_mr_change, mr_change_source and sets opp_mr_start, focus_mr_end, opp_mr_end (added in connect(); see mr_changes())
+-- games also get battle_version (Buckler's battle_version: the game's battle/balance version, e.g. 20005000; see
+-- battle_versions()), p1_mr_change, p2_mr_change, mr_change_source and sets opp_mr_start, focus_mr_end, opp_mr_end (added in connect(); see mr_changes())
 CREATE TABLE IF NOT EXISTS hits (
   hit_id INTEGER PRIMARY KEY, set_key TEXT REFERENCES sets ON DELETE CASCADE, replay_id TEXT, round INTEGER, round_timer INTEGER,
   attacker_id INTEGER, victim_id INTEGER, attacker_char TEXT, victim_char TEXT, damage INTEGER, starter TEXT, hits_in_combo INTEGER,
@@ -141,6 +142,7 @@ def connect(db):
     for t, cols in (('combo_routes', 'dist_start REAL, stocks_before INTEGER, attacker_hp_before INTEGER, back_dist_start REAL, back_dist_end REAL, carry REAL, side_switch INTEGER'), ('games', 'p1_lp INTEGER, p2_lp INTEGER, p1_rank TEXT, p2_rank TEXT'), ('hits', 'drive_spent REAL, super_spent REAL, drive_gained REAL, drive_damage REAL, knockdown TEXT, kd_adv INTEGER, corner_dist REAL, victim_drive_after REAL, recoverable INTEGER, white_cashed INTEGER'),
                     ('resources', 'gain_hit REAL, gain_block REAL, parry_regain REAL, loss_block REAL, loss_hit REAL, loss_hit_drive_impact REAL, loss_hit_punish_counter REAL, drive_rush_cancel REAL'),
                     ('games', 'p1_mr_change INTEGER, p2_mr_change INTEGER, mr_change_source TEXT'),
+                    ('games', 'battle_version INTEGER'),
                     ('sets', 'opp_mr_start INTEGER, focus_mr_end INTEGER, opp_mr_end INTEGER, reviewed_at TEXT, excluded TEXT'),
                     ('whiff_windows', 'in_reach INTEGER')):
         have = {r[1] for r in con.execute(f'PRAGMA table_info({t})')}
@@ -251,6 +253,20 @@ def resource_row(k, r, names):
             r.get('gain_hit'), r.get('gain_block'), r.get('parry_regain'), r.get('loss_block'), r.get('loss_hit'), r.get('loss_hit_drive_impact'), r.get('loss_hit_punish_counter'), r.get('drive_rush_cancel_bars'))
 
 
+def battle_versions(ids):
+    """replay_id -> Buckler battle_version, from the battle logs buckler_replays.py saves (tools/batch/*_replays.json; the field
+    is kept since 2026-12-02). Replays in no saved log are left out."""
+    import glob
+    want, out = set(ids), {}
+    here = os.path.dirname(os.path.abspath(__file__))   # batch/ sits next to this script locally, at the repo root in the tools repo
+    for f in glob.glob(os.path.join(here, 'batch', '*_replays.json')) + glob.glob(os.path.join(here, '..', 'batch', '*_replays.json')):
+        try: rows = json.load(open(f, encoding='utf-8'))
+        except (OSError, ValueError): continue
+        for r in rows if isinstance(rows, list) else []:
+            if isinstance(r, dict) and r.get('replay_id') in want and r.get('battle_version') is not None: out[r['replay_id']] = r['battle_version']
+    return out
+
+
 def ingest_set(con, outdir, meta):
     """meta: set_key, focus (name), played_date, ranked, review ('Full'/'Quick'), format, note, dashboard,
     games_missing, game_times [..], focus_mr [..] (per game, optional), reads [rows], habits [rows] (default: review_docs archetypes / habits), source (reads/habits origin),
@@ -271,6 +287,7 @@ def ingest_set(con, outdir, meta):
     k = meta['set_key']
     cur = con.cursor()
     prev_reviewed, prev_excluded = cur.execute('SELECT reviewed_at, excluded FROM sets WHERE set_key = ?', (k,)).fetchone() or (None, None)
+    prev_version = dict(cur.execute('SELECT replay_id, battle_version FROM games WHERE set_key = ? AND battle_version IS NOT NULL', (k,)).fetchall())
     cur.execute('DELETE FROM sets WHERE set_key = ?', (k,))
     seen = meta.get('played_date')
     names = {}
@@ -307,6 +324,10 @@ def ingest_set(con, outdir, meta):
                      names[i['p1_name']], names[i['p2_name']], i['p1_char'], i['p2_char'], i.get('p1_control'), i.get('p2_control'),
                      p1mr or None, p2mr or None, names[g['winner']], g['round_score'], g['round_winners'], meta['captures'][g['game_id']],
                      lp1, lp2, RANK.label(lp1, p1mr), RANK.label(lp2, p2mr)))
+    # battle_version: META battle_versions {replay_id: version}, else the saved Buckler battle logs, else what the game had before
+    bv = dict(prev_version); bv.update(battle_versions([g['game_id'] for g in games])); bv.update(meta.get('battle_versions') or {})
+    for g in games:
+        if bv.get(g['game_id']) is not None: cur.execute('UPDATE games SET battle_version = ? WHERE replay_id = ?', (bv[g['game_id']], g['game_id']))
     charof = {}
     for g in games:
         i = infos[g['game_id']]

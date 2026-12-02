@@ -160,7 +160,7 @@ def main():
         when = datetime.datetime.fromtimestamp(r["uploaded_at"]).strftime("%Y-%m-%d %H:%M") if r.get("uploaded_at") else "?"
         bt = TYPES.get(r.get("replay_battle_type"), str(r.get("replay_battle_type")))
         lines.append(f"{r['replay_id']}  # {when} {bt}: {p1['name']} ({p1['character'] or p1['character_id']}) vs {p2['name']} ({p2['character'] or p2['character_id']})")
-        rows.append(dict(replay_id=r["replay_id"], uploaded_at=when, battle_type=bt, p1=p1, p2=p2))
+        rows.append(dict(replay_id=r["replay_id"], uploaded_at=when, battle_type=bt, battle_version=r.get("battle_version"), p1=p1, p2=p2))
     out.write_text("\n".join(lines) + "\n", encoding="utf-8")
     if a.json:
         Path(a.json).write_text(json.dumps(rows, indent=1, ensure_ascii=False), encoding="utf-8")

@@ -2,6 +2,10 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 2026-12-02 (game version)
+- buckler_replays.py: the --json battle log keeps each replay's `battle_version` (Buckler's battle/balance version, e.g. 20005000).
+- shared_core_db.py: games get `battle_version`, filled at ingest from META `battle_versions`, else the saved battle logs (batch/*_replays.json), else the game's earlier value; lets stats be split by patch.
+
 ## 2026-12-02 (lethal start types, per-character Drive value)
 - character_combos.py: lethal routes come from clean hits, counter hits and punish counters, split by what the start needs (clean-hit, counter-hit or punish counter / Drive Rush starts, from the first link's frame data); clean-hit routes also carry their counter / punish-counter damage, using +20% of the starter's wiki damage (sf6.db: identical routes do 1.2x on both). Efficient routes fall back to 2 uses, then 1, when a starter has none with 3 (flagged few_uses).
 - combo_efficiency.py: Drive and super are priced per character (each character's own fit, blended toward the all-character value by sample size; calibration per_char); MIN_USES is a setting.
