@@ -97,9 +97,9 @@ def group(picks, member_keys):
     """picks: {starter: row} -> rows grouped by the route after the starter, best first."""
     g = C.OrderedDict()
     for st, r in sorted(picks.items(), key=lambda kv: -kv[1]['sort']):
-        g.setdefault(tail(r['route']), []).append((st, r))
+        g.setdefault((tail(r['route']), bool(r.get('standing_only'))), []).append((st, r))   # a starter that forces stand gets its own row
     out = []
-    for t, xs in g.items():
+    for (t, _), xs in g.items():
         top = max(xs, key=lambda x: x[1]['n'])[1]
         rnd = lambda k, v: round(v, 2) if k == 'carry' else round(v) if isinstance(v, float) else v
         out.append(dict(after=t, starters=[dict(starter=st, **{k: rnd(k, r[k]) for k in member_keys}) for st, r in xs],
@@ -119,11 +119,32 @@ def best_per_starter(ts):
     return {st: t for st, (_, t) in picks.items()}
 
 
+def best_lethal(cands):
+    """The most damaging route per starter (ties: more uses)."""
+    picks = {}
+    for c in cands:
+        if c['starter'] not in picks or (c['best'], c['n']) > (picks[c['starter']]['best'], picks[c['starter']]['n']): picks[c['starter']] = c
+    return picks
+
+
+def with_crouch_alts(cands, keys, pick=best_per_starter):
+    """Grouped best routes, plus for every starter whose best route is standing only, its best route that also works on a
+    crouching opponent (Sean, 2026-12-02), tagged crouch_alt and listed after the main rows."""
+    main = pick(cands)
+    out = group(main, keys)
+    need = {st for st, t in main.items() if t.get('standing_only')}
+    if need:
+        alts = group(pick([t for t in cands if t['starter'] in need and not t.get('standing_only')]), keys)
+        for g in alts: g['crouch_alt'] = True
+        out += alts
+    return out
+
+
 def build_char(ch, rows, table, lethal_rows):
     cnt = C.Counter(r['starter'] for r in rows if r['char'] == ch and r['starter'])
     starters = [s for s, n in cnt.most_common(STARTER_MAX) if n >= STARTER_MIN]
     T = [t for t in table if t['char'] == ch and t['starter'] in starters and not bad_drc(ch, t['route'])
-         and not (t['position'] != 'corner' and corner_only(ch, t['route']) and t['cornered'] < 50)]   # corner-only enders: midscreen starts only when they reached the wall
+         and not (t['position'] != 'corner' and corner_only(ch, t['route']))]   # corner-only enders stay out of midscreen and own-corner tables (Sean, 2026-12-02)
     for t in T: t['corner_only'] = corner_only(ch, t['route'])
     for t in T: t['sort'] = t['net']
     for t in T: t['few_uses'] = t['n'] < USES_TIERS[0]
@@ -132,8 +153,8 @@ def build_char(ch, rows, table, lethal_rows):
     for pos, _ in POSITIONS:
         efficient[pos] = {}
         for key, _, conds, allowed in CELLS:
-            efficient[pos][key] = group(best_per_starter([t for t in T if t['position'] == pos and t['cond'] in conds
-                                                          and (not allowed or t['requires'] in allowed)]), keys)
+            efficient[pos][key] = with_crouch_alts([t for t in T if t['position'] == pos and t['cond'] in conds
+                                                    and (not allowed or t['requires'] in allowed)], keys)
     # Drive Rush combos (Sean, 2026-12-02): the best button > DRC route per starter on a clean hit, even when it isn't the most
     # efficient: they're often the easiest to land. vs_free: its net minus the best meterless route's from the same starter and spot.
     drive_rush = {}
@@ -156,8 +177,8 @@ def build_char(ch, rows, table, lethal_rows):
             r['vs_free'] = round(r['net'] - free[st]['net']) if st in free else None
             r['free_route'] = free[st]['route'] if st in free else None
             cands.append(r)
-        drive_rush[pos] = group(best_per_starter(cands), keys + ('vs_free', 'free_route'))
-    side = group(best_per_starter([t for t in T if t['position'] == 'own corner' and t['side_switch'] >= SIDE_SWITCH_MIN]), keys + ('cond',))
+        drive_rush[pos] = with_crouch_alts(cands, keys + ('vs_free', 'free_route'))
+    side = with_crouch_alts([t for t in T if t['position'] == 'own corner' and t['side_switch'] >= SIDE_SWITCH_MIN], keys + ('cond',))
     # lethal: most damage per starter, start type, Drive class, super or not, position. Counter hits and punish counters add 20%
     # of the starter's base damage (sf6.db: identical routes do 1.2x on CH and on PC, medians over 285 and 74 routes), so each
     # use is converted to a clean-hit and a counter damage when the starter's base damage is known (base_damage.json, wiki).
@@ -197,13 +218,10 @@ def build_char(ch, rows, table, lethal_rows):
         for start, slabel in STARTS:
             for cls, label in DRIVE_CLASSES:
                 for with_super in (False, True):
-                    picks = {}
-                    for c in cands:
-                        if c['position'] != pos or c['start'] != start or c['cls'] != cls or bool(c['super']) != with_super: continue
-                        if c['starter'] not in picks or (c['best'], c['n']) > (picks[c['starter']]['best'], picks[c['starter']]['n']): picks[c['starter']] = c
-                    if picks:
+                    cs = [c for c in cands if c['position'] == pos and c['start'] == start and c['cls'] == cls and bool(c['super']) == with_super]
+                    if cs:
                         lethal[pos].append(dict(start=start, start_label=slabel, cls=cls, label=label, with_super=with_super,
-                                                groups=group(picks, ('route', 'n', 'best', 'median', 'counter_best', 'bonus', 'n_clean', 'n_ch', 'n_pc', 'kills', 'super'))))
+                                                groups=with_crouch_alts(cs, ('route', 'n', 'best', 'median', 'counter_best', 'bonus', 'n_clean', 'n_ch', 'n_pc', 'kills', 'super'), best_lethal)))
     return dict(char=ch, slug=slug(ch), starters=[dict(starter=s, n=cnt[s]) for s in starters], combos=sum(cnt.values()),
                 efficient=efficient, drive_rush=drive_rush, utility=dict(side_switch=side), lethal=lethal)
 
