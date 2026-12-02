@@ -295,5 +295,122 @@
    1.19,
    2
   ]
- }
+ },
+ "hit": {
+  "5LP": [
+   7,
+   4,
+   false,
+   "Chn Sp SA"
+  ],
+  "5MP": [
+   9,
+   2,
+   false,
+   "TC"
+  ],
+  "5HP": [
+   6,
+   3,
+   false,
+   "-"
+  ],
+  "5LK": [
+   7,
+   -2,
+   false,
+   "Sp SA"
+  ],
+  "5MK": [
+   10,
+   1,
+   false,
+   "-"
+  ],
+  "5HK": [
+   13,
+   3,
+   false,
+   "-"
+  ],
+  "2LP": [
+   6,
+   6,
+   false,
+   "Chn Sp SA"
+  ],
+  "2MP": [
+   8,
+   3,
+   false,
+   "Sp SA"
+  ],
+  "2HP": [
+   11,
+   null,
+   true,
+   "-"
+  ],
+  "2LK": [
+   4,
+   0,
+   false,
+   "Chn"
+  ],
+  "2MK": [
+   9,
+   3,
+   false,
+   "-"
+  ],
+  "2HK": [
+   12,
+   null,
+   true,
+   "-"
+  ],
+  "3MP": [
+   7,
+   -1,
+   false,
+   "Sp SA"
+  ],
+  "6MK": [
+   14,
+   1,
+   false,
+   "-"
+  ],
+  "6HP": [
+   14,
+   8,
+   false,
+   "Sp SA"
+  ],
+  "6HK": [
+   22,
+   null,
+   true,
+   "-"
+  ],
+  "3HK": [
+   16,
+   null,
+   true,
+   "-"
+  ],
+  "5MP~MP": [
+   9,
+   2,
+   false,
+   "TC"
+  ],
+  "5MP~MP~MP": [
+   15,
+   null,
+   true,
+   "-"
+  ]
+ },
+ "hit_note": "hit: wiki Startup / Hit Adv / Cancel for ground normals and target combos, pulled 2026-12-01: [startup (first number), hit advantage (first number; null on a knockdown), knockdown, cancel column]. combo_efficiency.py uses it to find links that need a counter hit (+2), punish counter or Drive Rush (+4)."
 }

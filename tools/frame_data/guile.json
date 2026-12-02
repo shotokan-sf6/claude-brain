@@ -344,5 +344,152 @@
    0.48,
    10
   ]
- }
+ },
+ "hit": {
+  "5LP": [
+   5,
+   4,
+   false,
+   "Chn Sp SA"
+  ],
+  "5MP": [
+   7,
+   6,
+   false,
+   "Sp SA TC"
+  ],
+  "5HP": [
+   7,
+   -1,
+   false,
+   "Sp SA"
+  ],
+  "5LK": [
+   5,
+   3,
+   false,
+   "Sp SA"
+  ],
+  "5MK": [
+   7,
+   1,
+   false,
+   "-"
+  ],
+  "5HK": [
+   12,
+   4,
+   false,
+   "SA"
+  ],
+  "2LP": [
+   4,
+   5,
+   false,
+   "Chn Sp SA"
+  ],
+  "2MP": [
+   6,
+   4,
+   false,
+   "Sp SA TC"
+  ],
+  "2HP": [
+   9,
+   0,
+   false,
+   "Sp SA"
+  ],
+  "2LK": [
+   5,
+   1,
+   false,
+   "Chn"
+  ],
+  "2MK": [
+   8,
+   4,
+   false,
+   "TC"
+  ],
+  "2HK": [
+   9,
+   null,
+   true,
+   "TC"
+  ],
+  "6MP": [
+   20,
+   2,
+   false,
+   "-"
+  ],
+  "6HP": [
+   16,
+   5,
+   false,
+   "-"
+  ],
+  "4HP": [
+   9,
+   1,
+   false,
+   "Sp SA"
+  ],
+  "4LK": [
+   8,
+   0,
+   false,
+   "-"
+  ],
+  "4MK": [
+   11,
+   3,
+   false,
+   "-"
+  ],
+  "6MK": [
+   11,
+   3,
+   false,
+   "-"
+  ],
+  "6HK": [
+   17,
+   -1,
+   false,
+   "-"
+  ],
+  "3HK": [
+   10,
+   0,
+   false,
+   "Sp SA"
+  ],
+  "5MP~4HP": [
+   16,
+   null,
+   true,
+   "Sp SA kara"
+  ],
+  "2MP~2MP": [
+   12,
+   null,
+   true,
+   "Sp SA"
+  ],
+  "2MK~6MP": [
+   20,
+   1,
+   false,
+   "-"
+  ],
+  "2HK~3HK": [
+   10,
+   null,
+   true,
+   "Sp SA"
+  ]
+ },
+ "hit_note": "hit: wiki Startup / Hit Adv / Cancel for ground normals and target combos, pulled 2026-12-01: [startup (first number), hit advantage (first number; null on a knockdown), knockdown, cancel column]. combo_efficiency.py uses it to find links that need a counter hit (+2), punish counter or Drive Rush (+4)."
 }

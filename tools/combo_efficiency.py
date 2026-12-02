@@ -18,7 +18,8 @@ Start condition of each combo (what made the route possible):
   CH         counter hit (+2 on the starter)        PC   punish counter (+4)
   DR/meaty   raw Drive Rush starter (+4 on hit) or a hit in oki (likely meaty)     jump-in  starter is a jump attack
 Route requirement: the weakest condition the route has been seen to work from (natural needs 2+ natural uses and 10%+ of
-its uses), overridden by REQUIRES (known links, from Sean). STANDING marks moves that whiff on a crouching opponent.
+its uses), raised by the first link's frame data (link_need: wiki hit advantage vs the next button's startup) and REQUIRES
+(known links, from Sean). STANDING marks moves that whiff on a crouching opponent.
 Utility the score doesn't measure is flagged instead: side_switch (% of uses where the players swapped sides: a corner escape,
 or giving the corner up) and low_starter (2LK / 2MK / 2HK, which hit players who stand or walk back).
 Route table: combos of MIN_HITS (3) or more hits only (DR / DRC steps don't count); 2-hit routes are often dropped combos.
@@ -26,12 +27,47 @@ Kills, throws and reversals are left out: a combo that kills is worth the round 
 
 usage: python tools/combo_efficiency.py [DB] [--char Mai] [--starter 2MK] [--json out.json]
 """
-import bisect, collections as C, json, re, sqlite3, statistics as S, sys
+import bisect, collections as C, json, os, re, sqlite3, statistics as S, sys
 
 CORNERED = 1.5; CORNER = 2.5; STAGE = 15.3   # stage width (2 x STAGE_EDGE in the analyzer)
 MIN_HITS = 3   # route table: combos of 3+ hits (DR / DRC steps don't count); 2-hit routes are often dropped combos (Sean, 2026-12-01)
 COND_ORDER = ['natural', 'CH', 'PC', 'DR/meaty']
 # known links (Sean, 2026-12-01): route prefixes that need more than a clean hit, whatever the data shows
+FRAME_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'frame_data')
+_HIT = {}
+
+
+def hit_table(ch):   # wiki startup / hit advantage / cancel for ground normals (frame_data/<char>.json "hit", 2026-12-01)
+    k = re.sub(r'[^a-z]', '', (ch or '').lower())
+    if k not in _HIT:
+        try: _HIT[k] = json.load(open(os.path.join(FRAME_DIR, k + '.json'), encoding='utf-8')).get('hit', {})
+        except OSError: _HIT[k] = {}
+    return _HIT[k]
+
+
+def link_need(ch, route):
+    """What the route's first link needs, from wiki frame data (Sean, 2026-12-01): a normal into a normal links when the
+    first one's hit advantage is at least the second's startup; 1-2 frames short needs a counter hit (+2), 3-4 a punish
+    counter or Drive Rush (+4). Chains (lights), target combos and cancels into specials or supers are natural. Later
+    links can't use the starter's counter hit, so only the first link is checked. None when the data can't tell."""
+    H = hit_table(ch)
+    steps = route.split(' > ')
+    if len(steps) < 2 or not H: return None
+    a, b = steps[0], steps[1]
+    if a not in H or b.startswith(('DR', 'Drive Rush')): return None
+    tc = re.search(r'\(([1-9][A-Z]+)~', b)   # "Target combo (5HP~HK)": continues from 5HP
+    if tc:
+        if tc.group(1) == a: return 'natural'
+        b = tc.group(1)
+    if b not in H:   # a special or super: cancel rules
+        return 'natural' if re.search(r'\b(Sp|SA)\b', H[a][3]) else None
+    sa, adv, kd, can = H[a]
+    if kd or adv is None or H[b][0] is None: return None
+    if 'Chn' in can and b[-2:] in ('LP', 'LK'): return 'natural'
+    short = H[b][0] - adv
+    return 'natural' if short <= 0 else 'CH' if short <= 2 else 'PC' if short <= 4 else None
+
+
 REQUIRES = {'Cammy': [(r'^2HP > 4HK', 'CH'),      # 2HP is +7 on hit, 4HK starts on frame 9: needs +2 (CH), +4 (PC) or Drive Rush
                       (r'^5LP > 2MP', 'CH')],     # on a clean 5LP: 5LP > 5LP > 5LK or similar instead
             'Mai': [(r'^2MP > 5HP', 'PC')]}       # 2MP is +5 on hit: 5HP only links on a punish counter, meaty or Drive Rush 2MP
@@ -135,8 +171,9 @@ def build(con):
         if cnt['jump-in'] == tot: rq = 'jump-in'
         elif cnt['natural'] >= 2 and cnt['natural'] >= 0.1 * tot: rq = 'natural'
         else: rq = next((c for c in COND_ORDER[1:] if cnt[c] >= 2), 'DR/meaty')
-        for pat, need in REQUIRES.get(ch, []):
-            if re.search(pat, route) and COND_ORDER.index(need) > COND_ORDER.index(rq if rq in COND_ORDER else 'natural'): rq = need
+        needs = [need for pat, need in REQUIRES.get(ch, []) if re.search(pat, route)] + [link_need(ch, route)]
+        for need in needs:
+            if need and COND_ORDER.index(need) > COND_ORDER.index(rq if rq in COND_ORDER else 'natural'): rq = need
         req[(ch, route)] = rq
     # route table: per character, condition of use, start position and route (3+ uses)
     groups = C.defaultdict(list)

@@ -132,5 +132,122 @@
    23
   ]
  },
- "frames_note": "frames: wiki Startup / Active / Recovery for ground normals and throws (LPLK), pulled 2026-11-27. Startup = first number, active = all active frames including gaps (recovery starts after the last), recovery = first number. Hold moves use the unheld startup."
+ "frames_note": "frames: wiki Startup / Active / Recovery for ground normals and throws (LPLK), pulled 2026-11-27. Startup = first number, active = all active frames including gaps (recovery starts after the last), recovery = first number. Hold moves use the unheld startup.",
+ "hit": {
+  "5LP": [
+   4,
+   4,
+   false,
+   "Chn Sp SA"
+  ],
+  "5MP": [
+   7,
+   6,
+   false,
+   "Sp SA TC"
+  ],
+  "5HP": [
+   10,
+   5,
+   false,
+   "Sp SA"
+  ],
+  "5LK": [
+   6,
+   3,
+   false,
+   "TC"
+  ],
+  "5MK": [
+   10,
+   0,
+   false,
+   "Sp SA TC"
+  ],
+  "5HK": [
+   10,
+   8,
+   false,
+   "Sp SA"
+  ],
+  "2LP": [
+   4,
+   3,
+   false,
+   "Chn"
+  ],
+  "2MP": [
+   8,
+   2,
+   false,
+   "Sp SA"
+  ],
+  "2HP": [
+   10,
+   null,
+   true,
+   "-"
+  ],
+  "2LK": [
+   5,
+   2,
+   false,
+   "Sp SA"
+  ],
+  "2MK": [
+   9,
+   8,
+   false,
+   "Sp SA"
+  ],
+  "2HK": [
+   12,
+   -1,
+   false,
+   "Sp SA TC"
+  ],
+  "6HP": [
+   17,
+   1,
+   false,
+   "-"
+  ],
+  "5LK~LK": [
+   7,
+   3,
+   false,
+   "TC"
+  ],
+  "5LK~LK~LK": [
+   7,
+   1,
+   false,
+   "-"
+  ],
+  "5MP~HP": [
+   13,
+   null,
+   true,
+   "Sp* SA"
+  ],
+  "5MK~MK": [
+   7,
+   0,
+   false,
+   "TC"
+  ],
+  "5MK~MK~HP": [
+   11,
+   null,
+   true,
+   "-"
+  ],
+  "2HK~HP": [
+   10,
+   null,
+   true,
+   "Sp* SA"
+  ]
+ },
+ "hit_note": "hit: wiki Startup / Hit Adv / Cancel for ground normals and target combos, pulled 2026-12-01: [startup (first number), hit advantage (first number; null on a knockdown), knockdown, cancel column]. combo_efficiency.py uses it to find links that need a counter hit (+2), punish counter or Drive Rush (+4)."
 }
