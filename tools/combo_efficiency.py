@@ -33,7 +33,8 @@ MIN_HITS = 3   # route table: combos of 3+ hits (DR / DRC steps don't count); 2-
 COND_ORDER = ['natural', 'CH', 'PC', 'DR/meaty']
 # known links (Sean, 2026-12-01): route prefixes that need more than a clean hit, whatever the data shows
 REQUIRES = {'Cammy': [(r'^2HP > 4HK', 'CH'),      # 2HP is +7 on hit, 4HK starts on frame 9: needs +2 (CH), +4 (PC) or Drive Rush
-                      (r'^5LP > 2MP', 'CH')]}     # on a clean 5LP: 5LP > 5LP > 5LK or similar instead
+                      (r'^5LP > 2MP', 'CH')],     # on a clean 5LP: 5LP > 5LP > 5LK or similar instead
+            'Mai': [(r'^2MP > 5HP', 'PC')]}       # 2MP is +5 on hit: 5HP only links on a punish counter, meaty or Drive Rush 2MP
 LOW = re.compile(r'^2(LK|MK|HK)\b')   # low starters: utility the score doesn't measure (they hit players who stand or walk back; Sean, 2026-12-01)
 STANDING = {'Cammy': r'(^| > )4HK\b', 'Mai': r'(^| > )5HK\b'}   # whiff on a crouching opponent (Sean, 2026-12-01)
 X = "COALESCE(s.excluded,'')=''"

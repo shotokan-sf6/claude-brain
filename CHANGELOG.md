@@ -2,6 +2,9 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 2026-12-01 (Mai 2MP link)
+- combo_efficiency.py: Mai 2MP > 5HP needs a punish counter, meaty or Drive Rush 2MP (2MP is +5 on hit).
+
 ## 2026-12-01 (combo utility flags)
 - shared_core_analyze.py: combos also store `side_switch` (the players swapped sides); `carry_backfill.py` fills it.
 - combo_efficiency.py: a third position, "own corner" (the attacker within 2.5 of their own wall), so corner-escape routes are ranked where they matter; route rows carry `side_switch` (% of uses) and `low_starter` (2LK / 2MK / 2HK): utility the score doesn't measure, flagged instead (a low hits players who stand or walk back).
