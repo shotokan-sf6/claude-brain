@@ -2,6 +2,10 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 2026-12-02 (lethal start types, per-character Drive value)
+- character_combos.py: lethal routes come from clean hits, counter hits and punish counters, split by what the start needs (clean-hit, counter-hit or punish counter / Drive Rush starts, from the first link's frame data); clean-hit routes also carry their counter / punish-counter damage, using +20% of the starter's wiki damage (sf6.db: identical routes do 1.2x on both). Efficient routes fall back to 2 uses, then 1, when a starter has none with 3 (flagged few_uses).
+- combo_efficiency.py: Drive and super are priced per character (each character's own fit, blended toward the all-character value by sample size; calibration per_char); MIN_USES is a setting.
+
 ## 2026-12-02 (character combo sheets)
 - character_combos.py (new): per-character combo sheets for the site's Characters section, written to sf6.db `character_combos`: the most efficient route per common starter by position and start condition (clean hit, counter hit, punish counter / Drive Rush), side-switch utility routes, and lethal routes by Drive budget with and without super; starters that share a route are grouped.
 

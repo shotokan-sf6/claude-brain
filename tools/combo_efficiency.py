@@ -4,7 +4,8 @@ sf6.db, charge the Drive and super it spent, and rank routes so reviews can sugg
 Calibration (from the database, recomputed every run):
   OKI value      mean damage the attacker lands in "oki" in the 6 s after a combo, by knockdown and kd_adv bucket
   POSITION value net damage (dealt - taken) in the 10 s after a combo, by the victim's distance to the wall behind them
-  EXCHANGE rate  damage one Drive bar and one super bar add to a combo from the same character / starter / hit kind
+  EXCHANGE rate  damage one Drive bar and one super bar add to a combo from the same character / starter / hit kind,
+                 per character, blended toward the all-character value when the character has few samples (2026-12-02)
 Per combo:
   damage     the combo's damage
   carry      combo_routes.carry: how far the victim moved toward the wall behind them (away from the attacker); a side
@@ -30,6 +31,8 @@ usage: python tools/combo_efficiency.py [DB] [--char Mai] [--starter 2MK] [--jso
 import bisect, collections as C, json, os, re, sqlite3, statistics as S, sys
 
 CORNERED = 1.5; CORNER = 2.5; STAGE = 15.3   # stage width (2 x STAGE_EDGE in the analyzer)
+MIN_USES = 3   # uses before a route is ranked (character_combos.py lowers it and flags the small samples)
+K_DRIVE, K_SUPER = 150, 30   # per-character Drive / super values: combos before the character's own fit counts half
 MIN_HITS = 3   # route table: combos of 3+ hits (DR / DRC steps don't count); 2-hit routes are often dropped combos (Sean, 2026-12-01)
 COND_ORDER = ['natural', 'CH', 'PC', 'DR/meaty']
 # known links (Sean, 2026-12-01): route prefixes that need more than a clean hit, whatever the data shows
@@ -119,18 +122,31 @@ def calibrate(con):
     for ch, st, k, d, dr, sp in con.execute(f"""SELECT h.attacker_char, h.starter, h.hit_kind, h.damage, h.drive_spent, h.super_spent FROM hits h
             JOIN combo_routes r USING (hit_id) JOIN sets s ON s.set_key = h.set_key WHERE {X} AND h.hit_kind NOT IN ('throw','reversal') AND r.killed = 0"""):
         g[(ch, st, k)].append((d, dr or 0, sp or 0))
-    Y, X1, X2 = [], [], []
-    for xs in g.values():
-        if len(xs) < 5: continue
-        md, m1, m2 = (S.mean(x[i] for x in xs) for i in range(3))
-        for d, dr, sp in xs: Y.append(d - md); X1.append(dr - m1); X2.append(sp - m2)
-    s11 = sum(a * a for a in X1); s22 = sum(b * b for b in X2); s12 = sum(a * b for a, b in zip(X1, X2))
-    s1y = sum(a * y for a, y in zip(X1, Y)); s2y = sum(b * y for b, y in zip(X2, Y)); det = s11 * s22 - s12 * s12
-    return OKI, POS, (s1y * s22 - s2y * s12) / det, (s2y * s11 - s1y * s12) / det
+    def fit(keys):   # damage one Drive / super bar adds, within groups of the same character, starter and hit kind
+        Y, X1, X2 = [], [], []
+        for key in keys:
+            xs = g[key]
+            if len(xs) < 5: continue
+            md, m1, m2 = (S.mean(x[i] for x in xs) for i in range(3))
+            for d, dr, sp in xs: Y.append(d - md); X1.append(dr - m1); X2.append(sp - m2)
+        s11 = sum(a * a for a in X1); s22 = sum(b * b for b in X2); s12 = sum(a * b for a, b in zip(X1, X2))
+        s1y = sum(a * y for a, y in zip(X1, Y)); s2y = sum(b * y for b, y in zip(X2, Y)); det = s11 * s22 - s12 * s12
+        if det <= 0: return None
+        return (s1y * s22 - s2y * s12) / det, (s2y * s11 - s1y * s12) / det, sum(abs(a) > .5 for a in X1), sum(abs(b) > .3 for b in X2)
+    DRIVE_BAR, SUPER_BAR, *_ = fit(list(g))
+    # per character (2026-12-02, Sean: characters convert Drive differently): the character's own fit, blended toward the
+    # overall value by how many combos varied in Drive (K_DRIVE) or super (K_SUPER) spent, so a thin sample can't swing it
+    PER = {}
+    for ch in {k[0] for k in g}:
+        f = fit([k for k in g if k[0] == ch])
+        if not f: PER[ch] = (DRIVE_BAR, SUPER_BAR); continue
+        wd, ws = f[2] / (f[2] + K_DRIVE), f[3] / (f[3] + K_SUPER)
+        PER[ch] = (wd * f[0] + (1 - wd) * DRIVE_BAR, ws * f[1] + (1 - ws) * SUPER_BAR)
+    return OKI, POS, DRIVE_BAR, SUPER_BAR, PER
 
 
 def build(con):
-    OKI, POS, DRIVE_BAR, SUPER_BAR = calibrate(con)
+    OKI, POS, DRIVE_BAR, SUPER_BAR, PER = calibrate(con)
 
     def oki_value(kn, kd):
         b = kd_bucket(kn, kd)
@@ -151,7 +167,8 @@ def build(con):
         else: cond = {'clean hit': 'natural', 'counter hit': 'CH', 'punish counter': 'PC'}.get(kind, 'DR/meaty')
         oki = oki_value(kn, kd)
         value = dmg + POS[pos_bucket(be)] - POS[pos_bucket(bs)] + oki
-        cost = max(0, ds - dg) * DRIVE_BAR + ss * SUPER_BAR
+        db, sb = PER.get(ch, (DRIVE_BAR, SUPER_BAR))
+        cost = max(0, ds - dg) * db + ss * sb
         rows.append(dict(hit_id=hid, char=ch, starter=st, kind=kind, cond=cond, position=position(bs, dst), route=route,
                          damage=dmg, carry=carry, side_switch=bool(sw), ends_cornered=be <= CORNERED, knockdown=kn, kd_adv=kd, oki=round(oki),
                          drive=ds, super=ss, value=round(value), cost=round(cost), net=round(value - cost)))
@@ -180,7 +197,7 @@ def build(con):
     for r in rows: groups[(r['char'], r['cond'], r['position'], r['route'])].append(r)
     table = []
     for (ch, cond, pos, route), xs in groups.items():
-        if len(xs) < 3 or route_hits(route) < MIN_HITS: continue
+        if len(xs) < MIN_USES or route_hits(route) < MIN_HITS: continue
         md = lambda k: S.median(x[k] for x in xs)
         st = STANDING.get(ch)
         table.append(dict(char=ch, starter=xs[0]['starter'], cond=cond, requires=req[(ch, route)], standing_only=bool(st and re.search(st, route)),
@@ -195,7 +212,7 @@ def build(con):
         free = [t['value'] for t in grp if t['cost'] < 50]
         base = max(free) if free else None   # best meterless route from this starter, same condition and position
         for t in grp: t['spend_eff'] = round((t['value'] - base) / t['cost'], 2) if base is not None and t['cost'] >= 50 else None
-    cal = dict(drive_bar=DRIVE_BAR, super_bar=SUPER_BAR, position={str(k): v for k, v in POS.items()}, oki={f'{k[0]} {k[1]}': v for k, v in OKI.items()})
+    cal = dict(drive_bar=DRIVE_BAR, super_bar=SUPER_BAR, per_char={c: dict(drive_bar=round(d), super_bar=round(u)) for c, (d, u) in PER.items()}, position={str(k): v for k, v in POS.items()}, oki={f'{k[0]} {k[1]}': v for k, v in OKI.items()})
     return cal, rows, table
 
 
