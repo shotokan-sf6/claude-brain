@@ -20,7 +20,8 @@ Start condition of each combo (what made the route possible):
   DR/meaty   raw Drive Rush starter (+4 on hit) or a hit in oki (likely meaty)     jump-in  starter is a jump attack
 Route requirement: the weakest condition the route has been seen to work from (natural needs 2+ natural uses and 10%+ of
 its uses), raised by the first link's frame data (link_need: wiki hit advantage vs the next button's startup) and REQUIRES
-(known links, from Sean). STANDING marks moves that whiff on a crouching opponent.
+(known links, from Sean). standing_only: a move in the route whiffs on crouching opponents and nothing before it forces
+stand (wiki Notes, frame_data "stand").
 Utility the score doesn't measure is flagged instead: side_switch (% of uses where the players swapped sides: a corner escape,
 or giving the corner up) and low_starter (2LK / 2MK / 2HK, which hit players who stand or walk back).
 Route table: combos of MIN_HITS (3) or more hits only (DR / DRC steps don't count); 2-hit routes are often dropped combos.
@@ -46,6 +47,47 @@ def hit_table(ch):   # wiki startup / hit advantage / cancel for ground normals 
         try: _HIT[k] = json.load(open(os.path.join(FRAME_DIR, k + '.json'), encoding='utf-8')).get('hit', {})
         except OSError: _HIT[k] = {}
     return _HIT[k]
+
+
+_FD = {}
+
+
+def frame_file(ch):   # the whole frame_data/<char>.json (cached)
+    k = re.sub(r'[^a-z]', '', (ch or '').lower())
+    if k not in _FD:
+        try: _FD[k] = json.load(open(os.path.join(FRAME_DIR, k + '.json'), encoding='utf-8'))
+        except OSError: _FD[k] = {}
+    return _FD[k]
+
+
+def step_input(ch, step):
+    """A route step's input as the wiki writes it: normals as is, target combos from their parentheses ("Target combo
+    (5HP~HK)" -> 5HP~HK), specials through frame_data aliases ("Ryuuenbu (H)" -> 214HP, OD doubles the button)."""
+    step = step.strip()
+    m = re.search(r'\(([1-9j][^()]*~[^()]*)\)', step)
+    if m: return m.group(1)
+    if re.match(r'^(j\.)?[1-9]?[LMH][PK]$', step): return step
+    al = frame_file(ch).get('aliases', {})
+    name = step.split(' (')[0]
+    a = al.get(name)
+    if not a: return step
+    if '(OD)' in step: return re.sub(r'\?([PK])', lambda x: x.group(1) * 2, a)
+    sm = re.search(r'\((L|M|H)\)', step)
+    return a.replace('?', sm.group(1)) if sm else a
+
+
+def standing_only(ch, route):
+    """True when the route has a move that whiffs on a crouching opponent (wiki Notes, frame_data "stand") with nothing earlier
+    in the route that forces stand (Sean, 2026-12-02: Mai 4HK > H Ryuuenbu and Cammy 2HP > 4HK work on crouchers)."""
+    sd = frame_file(ch).get('stand')
+    if not sd: return False
+    ws, fs = set(sd.get('whiffs_crouch', [])), set(sd.get('forces_stand', []))
+    forced = False
+    for step in route.split(' > '):
+        inp = step_input(ch, step)
+        if inp in ws and not forced: return True
+        if inp in fs: forced = True
+    return False
 
 
 def link_need(ch, route):
@@ -75,7 +117,6 @@ REQUIRES = {'Cammy': [(r'^2HP > 4HK', 'CH'),      # 2HP is +7 on hit, 4HK starts
                       (r'^5LP > 2MP', 'CH')],     # on a clean 5LP: 5LP > 5LP > 5LK or similar instead
             'Mai': [(r'^2MP > 5HP', 'PC')]}       # 2MP is +5 on hit: 5HP only links on a punish counter, meaty or Drive Rush 2MP
 LOW = re.compile(r'^2(LK|MK|HK)\b')   # low starters: utility the score doesn't measure (they hit players who stand or walk back; Sean, 2026-12-01)
-STANDING = {'Cammy': r'(^| > )4HK\b', 'Mai': r'(^| > )5HK\b'}   # whiff on a crouching opponent (Sean, 2026-12-01)
 X = "COALESCE(s.excluded,'')=''"
 
 
@@ -199,8 +240,7 @@ def build(con):
     for (ch, cond, pos, route), xs in groups.items():
         if len(xs) < MIN_USES or route_hits(route) < MIN_HITS: continue
         md = lambda k: S.median(x[k] for x in xs)
-        st = STANDING.get(ch)
-        table.append(dict(char=ch, starter=xs[0]['starter'], cond=cond, requires=req[(ch, route)], standing_only=bool(st and re.search(st, route)),
+        table.append(dict(char=ch, starter=xs[0]['starter'], cond=cond, requires=req[(ch, route)], standing_only=standing_only(ch, route),
                           position=pos, route=route, n=len(xs), low_starter=bool(LOW.match(xs[0]['starter'] or '')),
                           side_switch=round(100 * sum(x['side_switch'] for x in xs) / len(xs)), damage=md('damage'), carry=round(md('carry'), 2),
                           cornered=round(100 * sum(x['ends_cornered'] for x in xs) / len(xs)), kd=round(100 * sum(bool(x['knockdown']) for x in xs) / len(xs)),

@@ -2,6 +2,10 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 2026-12-02 (standing only from the wiki)
+- frame_data/<char>.json: new `stand` table for all 32 characters from the wiki Notes: moves that whiff on crouching opponents (`whiffs_crouch`, and `whiffs_crouch_partly` when only some active frames or a later hit do) and moves that force stand on hit (`forces_stand`). Mai gets the Ryuuenbu alias.
+- combo_efficiency.py: `standing_only` is worked out per route: a move that whiffs on crouchers with nothing earlier in the route forcing stand (replaces the hand-written STANDING list; Mai 5HK doesn't whiff on crouchers, H Ryuuenbu does; Cammy 2HP > 4HK works on crouchers). New helpers `step_input` (route step -> wiki input) and `frame_file`.
+
 ## 2026-12-02 (corner-only enders)
 - character_combos.py: CORNER_ONLY marks enders that need the opponent at the wall (Cammy 4HK > Spiral Arrow (L) > Cannon Spike); routes with one are tagged `corner_only`, kept in midscreen tables only when they reached the wall in half or more of their uses, and left out of the midscreen lethal tables.
 

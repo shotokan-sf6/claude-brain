@@ -190,7 +190,7 @@ def build_char(ch, rows, table, lethal_rows):
                           best=max(main), median=int(S.median(main)), counter_best=max(counter) if start == 'clean' and counter else None,
                           bonus=bn, n_clean=kinds['clean hit'], n_ch=kinds['counter hit'], n_pc=kinds['punish counter'],
                           kills=sum(x['killed'] for x in xs), requires=rq,
-                          standing_only=bool(E.STANDING.get(ch) and re.search(E.STANDING[ch], route)), corner_only=corner_only(ch, route), sort=max(main)))
+                          standing_only=E.standing_only(ch, route), corner_only=corner_only(ch, route), sort=max(main)))
     lethal = {}
     for pos, _ in POSITIONS:
         lethal[pos] = []

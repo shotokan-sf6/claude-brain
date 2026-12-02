@@ -54,7 +54,9 @@
   "j.236236K": -50,
   "214214P": -33
  },
- "aliases": {},
+ "aliases": {
+  "Ryuuenbu": "214?P"
+ },
  "frames": {
   "5LP": [
    4,
@@ -427,5 +429,23 @@
    "-"
   ]
  },
- "hit_note": "hit: wiki Startup / Hit Adv / Cancel for ground normals and target combos, pulled 2026-12-01: [startup (first number), hit advantage (first number; null on a knockdown), knockdown, cancel column]. combo_efficiency.py uses it to find links that need a counter hit (+2), punish counter or Drive Rush (+4)."
+ "hit_note": "hit: wiki Startup / Hit Adv / Cancel for ground normals and target combos, pulled 2026-12-01: [startup (first number), hit advantage (first number; null on a knockdown), knockdown, cancel column]. combo_efficiency.py uses it to find links that need a counter hit (+2), punish counter or Drive Rush (+4).",
+ "stand": {
+  "whiffs_crouch": [
+   "214HP"
+  ],
+  "whiffs_crouch_partly": [
+   "236LK",
+   "236MK",
+   "236HK",
+   "623LK",
+   "623MK",
+   "623KK"
+  ],
+  "forces_stand": [
+   "4HK",
+   "5LK~LK"
+  ]
+ },
+ "stand_note": "stand: from the wiki Notes column, pulled 2026-12-02. whiffs_crouch: the move whiffs on crouching opponents (unless they extend a vertical hurtbox); whiffs_crouch_partly: only some active frames or a later hit whiff on crouchers (timing, not standing only); forces_stand: puts a crouching opponent into standing hitstun, so moves after it that whiff on crouchers connect (e.g. Mai 4HK > H Ryuuenbu, Cammy 2HP > 4HK). Inputs as the wiki writes them."
 }
