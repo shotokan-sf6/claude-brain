@@ -297,6 +297,86 @@ def lethal_from(ch, starters, lethal_rows):
     return lethal
 
 
+SUPERS = [(1, 'SA1'), (2, 'SA2'), (3, 'SA3 / CA')]
+DRIVE_CATS = [('drc2', '2 DRCs (4+ Drive)'), ('d5', '5 Drive'), ('d6', '6 Drive')]
+STRENGTHS = [('L', 'Light'), ('M', 'Medium'), ('H', 'Heavy')]
+
+
+def drive_cat(route):
+    """Lethal Drive category (Sean, 2026-12-02): two Drive Rush cancels (4+ Drive, a burnout DRC included), else 5 or 6 Drive
+    in total (one DRC with OD moves or a raw Drive Rush, or OD moves alone). Anything spending less isn't a lethal route."""
+    steps = route.split(' > ')
+    if sum(x.startswith('DRC') for x in steps) >= 2: return 'drc2'
+    drive, _ = needs(route)
+    return 'd5' if drive == 5 else 'd6' if drive >= 6 else None
+
+
+def strength_of(starter):
+    m = re.match(r'^[1-9]([LMH])[PK]$', starter or '')   # ground normals only
+    return m.group(1) if m else None
+
+
+def lethal_grid(ch, lethal_rows):
+    """The page's lethal tables (Sean, 2026-12-02): spending everything. For each super level (SA1, SA2, SA3 / CA) and Drive
+    category (2 DRCs, 5 Drive, 6 Drive), the most damaging route from a light, a medium and a heavy ground normal, by position.
+    Damage on a normal hit and on a punish counter (+20% of the starter's damage); routes whose first link needs a punish
+    counter or Drive Rush are tagged and ranked on punish-counter damage; counter-hit-only routes are left out. A corner entry
+    shows only when it does more than the midscreen one in the same cell."""
+    bonus = lambda st: round(COUNTER_BONUS * BASE[ch][st]) if BASE.get(ch, {}).get(st) else None
+    L = C.defaultdict(list)
+    for r in lethal_rows:
+        if bad_drc(ch, r['route']) or (r['position'] != 'corner' and corner_only(ch, r['route'])): continue
+        if not strength_of(r['route'].split(' > ')[0]): continue   # the route's first step (a hit's starter can be a later move)
+        L[(r['position'], r['route'])].append(r)
+    cands = []
+    for (pos, route), xs in L.items():
+        drive, sup = needs(route)
+        dc = drive_cat(route)
+        if not sup or not dc: continue
+        rq = requires(ch, route)
+        if rq == 'CH': continue
+        st = route.split(' > ')[0]; bn = bonus(st)
+        normal, pc = [], []
+        for x in xs:
+            counter = x['kind'] in ('counter hit', 'punish counter')
+            if bn is not None:
+                normal.append(x['damage'] - bn if counter else x['damage']); pc.append(x['damage'] if counter else x['damage'] + bn)
+            else:
+                (pc if counter else normal).append(x['damage'])
+        needs_pc = rq != 'natural'
+        key_dmg = max(pc) if needs_pc and pc else max(normal) if normal else None
+        if key_dmg is None: continue
+        kinds = C.Counter(x['kind'] for x in xs)
+        cands.append(dict(position=pos, route=route, after=tail(route), starter=st, strength=strength_of(st), sup=sup, dcat=dc, drive=drive,
+                          needs_pc=needs_pc, normal=None if needs_pc or not normal else max(normal), pc=max(pc) if pc else None,
+                          est_pc=not (kinds['counter hit'] + kinds['punish counter']), est_normal=not kinds['clean hit'],
+                          n=len(xs), kills=sum(x['killed'] for x in xs), stocks=route.count('(Homura)'),
+                          standing_only=E.standing_only(ch, route), corner_only=corner_only(ch, route), key=key_dmg))
+    out = {}
+    for pos, _ in POSITIONS:
+        out[pos] = []
+        for sup, slab in SUPERS:
+            for dc, dlab in DRIVE_CATS:
+                entries = []
+                for strn, stlab in STRENGTHS:
+                    cs = [c for c in cands if c['position'] == pos and c['sup'] == sup and c['dcat'] == dc and c['strength'] == strn]
+                    best_n = max((c for c in cs if not c['needs_pc']), key=lambda c: (c['normal'] or 0, c['n']), default=None)
+                    best_pc = max((c for c in cs if c['needs_pc']), key=lambda c: (c['pc'] or 0, c['n']), default=None)
+                    for c in (best_n, best_pc):
+                        if c is None: continue
+                        if c is best_pc and best_n and (best_n['pc'] or 0) >= (c['pc'] or 0): continue   # the normal-hit route already does as much on a punish counter
+                        entries.append(dict({k: v for k, v in c.items() if k not in ('position', 'key')}, strength_label=stlab))
+                if entries: out[pos].append(dict(sup=sup, sup_label=slab, dcat=dc, dcat_label=dlab, entries=entries))
+    # corner: only entries that out-damage the midscreen entry in the same cell
+    mid = {(r['sup'], r['dcat'], e['strength'], e['needs_pc']): (e['pc'] if e['needs_pc'] else e['normal']) or 0 for r in out['midscreen'] for e in r['entries']}
+    corner = []
+    for r in out['corner']:
+        es = [e for e in r['entries'] if ((e['pc'] if e['needs_pc'] else e['normal']) or 0) > mid.get((r['sup'], r['dcat'], e['strength'], e['needs_pc']), 0)]
+        if es: corner.append(dict(r, entries=es))
+    out['corner'] = corner
+    return out
+
+
 def build_char(ch, rows, table, lethal_rows):
     cnt = C.Counter(r['starter'] for r in rows if r['char'] == ch and r['starter'])
     starters = [s for s, n in cnt.most_common(STARTER_MAX) if n >= STARTER_MIN]
@@ -346,7 +426,7 @@ def build_char(ch, rows, table, lethal_rows):
     for key, *_ in CELLS:
         efficient['corner'][key] = corner_only_new(efficient['corner'][key], efficient['midscreen'][key])
     drive_rush['corner'] = corner_only_new(drive_rush['corner'], drive_rush['midscreen'])
-    lethal = prune_lethal(lethal)   # stock rows are already pruned against fewer stocks, including none
+    lethal = prune_lethal(lethal)   # stock rows are already pruned against fewer stocks, including none (kept as lethal_budget for reports)
     stock_lethal = {pos: [c for c in cs if c.get('stocks')] for pos, cs in lethal.items()}
     lethal = {pos: [c for c in cs if not c.get('stocks')] for pos, cs in lethal.items()}
     stocks = None
@@ -363,19 +443,21 @@ def build_char(ch, rows, table, lethal_rows):
                                 for keep in [[m for m in g['starters'] if m['net'] > main_net.get(m['starter'], -1e9)]] if keep]
         for key, *_ in CELLS:
             se['corner'][key] = corner_only_new(se['corner'][key], se['midscreen'][key])
-        stocks = dict(label='Flame stock (Homura) routes', resource='flame stocks', efficient=se, lethal=stock_lethal)
+        stocks = dict(label='Flame stock (Homura) routes', resource='flame stocks', efficient=se, lethal_budget=stock_lethal,
+                      lethal=lethal_grid(ch, [r for r in lethal_rows if r['char'] == ch and '(Homura)' in r['route'] and not r.get('install')]))
     mine = [r for r in rows if r['char'] == ch and r['starter']]
     common = build_common(ch, [r for r in mine if '(Homura)' not in r['route'] and not r.get('install')])
     install = None
     inst = [r for r in mine if r.get('install')]
     if inst:   # level 2 install / mode running at the first hit (Sean, 2026-12-02): its own section
-        il = prune_lethal(lethal_from(ch, starters, [r for r in lethal_rows if r['char'] == ch and r.get('install')]))
+        il = lethal_grid(ch, [r for r in lethal_rows if r['char'] == ch and r.get('install')])
         install = dict(label=INSTALL_LABEL.get(ch, 'Level 2 install routes'), resource='the install', combos=len(inst),
                        common=build_common(ch, inst, 1), lethal=il)   # few install combos so far: routes seen once count
     if stocks is not None:
         stocks['common'] = build_common(ch, [r for r in mine if '(Homura)' in r['route'] and not r.get('install')])
-    return dict(char=ch, slug=slug(ch), starters=[dict(starter=s, n=cnt[s]) for s in starters], combos=sum(cnt.values()), common=common, install=install,
-                efficient=efficient, drive_rush=drive_rush, utility=dict(side_switch=side), lethal=lethal, stocks=stocks)
+    return dict(char=ch, slug=slug(ch), starters=[dict(starter=s, n=cnt[s]) for s in starters], combos=sum(cnt.values()), common=common, install=install, lethal_budget=lethal,
+                efficient=efficient, drive_rush=drive_rush, utility=dict(side_switch=side), stocks=stocks,
+                lethal=lethal_grid(ch, [r for r in lethal_rows if r['char'] == ch and '(Homura)' not in r['route'] and not r.get('install')]))
 
 
 def lethal_source(con):

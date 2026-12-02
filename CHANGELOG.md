@@ -2,6 +2,9 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 2026-12-02 (lethal: spend everything)
+- character_combos.py: `lethal` is now a grid of super level (SA1, SA2, SA3 / CA) x Drive spend (2 DRCs, 5 Drive, 6 Drive): the most damaging route from a light, a medium and a heavy ground normal, with normal-hit and punish-counter damage; routes needing a punish counter or Drive Rush are tagged, counter-hit-only routes left out; corner entries only when they beat midscreen. Same grid for the install and flame stock sections. The earlier per-budget tables are kept as `lethal_budget` for reports.
+
 ## 2026-12-02 (most-used combos, install routes)
 - shared_core_analyze.py / shared_core_db.py / combo_routes_backfill.py: combo_routes.install, the attacker's level 2 install or mode (capture buff = style_timer) running at the first hit; install_backfill.py fills it from the captures.
 - combo_efficiency.py: rows carry `install`.
