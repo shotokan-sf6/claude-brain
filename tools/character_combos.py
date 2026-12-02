@@ -311,8 +311,13 @@ def drive_cat(route):
     return 'd5' if drive == 5 else 'd6' if drive >= 6 else None
 
 
+def is_jump(starter):   # jump-in starters (Sean, 2026-12-02): jump normals and air specials such as Cammy's dive kick
+    st = (starter or '').lower()
+    return st.startswith('j.') or 'dive kick' in st
+
+
 def strength_of(starter):
-    m = re.match(r'^[1-9]([LMH])[PK]$', starter or '')   # ground normals only
+    m = re.match(r'^(?:j\.|[1-9])([LMH])[PK]$', starter or '')   # ground and jump normals
     return m.group(1) if m else None
 
 
@@ -422,7 +427,7 @@ def build_char(ch, rows, table, lethal_rows):
     # lethal: most damage per starter, start type, Drive class, super or not, position. Counter hits and punish counters add 20%
     # of the starter's base damage (sf6.db: identical routes do 1.2x on CH and on PC, medians over 285 and 74 routes), so each
     # use is converted to a clean-hit and a counter damage when the starter's base damage is known (base_damage.json, wiki).
-    lethal = lethal_from(ch, starters, [r for r in lethal_rows if not r.get('install')])
+    lethal = lethal_from(ch, starters, [r for r in lethal_rows if not r.get('install') and not r.get('jump')])
     for key, *_ in CELLS:
         efficient['corner'][key] = corner_only_new(efficient['corner'][key], efficient['midscreen'][key])
     drive_rush['corner'] = corner_only_new(drive_rush['corner'], drive_rush['midscreen'])
@@ -446,7 +451,11 @@ def build_char(ch, rows, table, lethal_rows):
         stocks = dict(label='Flame stock (Homura) routes', resource='flame stocks', efficient=se, lethal_budget=stock_lethal,
                       lethal=lethal_grid(ch, [r for r in lethal_rows if r['char'] == ch and '(Homura)' in r['route'] and not r.get('install')]))
     mine = [r for r in rows if r['char'] == ch and r['starter']]
-    common = build_common(ch, [r for r in mine if '(Homura)' not in r['route'] and not r.get('install')])
+    plain = [r for r in mine if '(Homura)' not in r['route'] and not r.get('install')]
+    common = build_common(ch, [r for r in plain if not is_jump(r['starter'])])
+    jr = [r for r in plain if is_jump(r['starter'])]
+    jump = dict(label='Jump-in combos', combos=len(jr), common=build_common(ch, jr),
+                lethal=lethal_grid(ch, [r for r in lethal_rows if r['char'] == ch and r.get('jump') and '(Homura)' not in r['route'] and not r.get('install')])) if jr else None
     install = None
     inst = [r for r in mine if r.get('install')]
     if inst:   # level 2 install / mode running at the first hit (Sean, 2026-12-02): its own section
@@ -455,9 +464,9 @@ def build_char(ch, rows, table, lethal_rows):
                        common=build_common(ch, inst, 1), lethal=il)   # few install combos so far: routes seen once count
     if stocks is not None:
         stocks['common'] = build_common(ch, [r for r in mine if '(Homura)' in r['route'] and not r.get('install')])
-    return dict(char=ch, slug=slug(ch), starters=[dict(starter=s, n=cnt[s]) for s in starters], combos=sum(cnt.values()), common=common, install=install, lethal_budget=lethal,
+    return dict(char=ch, slug=slug(ch), starters=[dict(starter=s, n=cnt[s]) for s in starters], combos=sum(cnt.values()), common=common, jump=jump, install=install, lethal_budget=lethal,
                 efficient=efficient, drive_rush=drive_rush, utility=dict(side_switch=side), stocks=stocks,
-                lethal=lethal_grid(ch, [r for r in lethal_rows if r['char'] == ch and '(Homura)' not in r['route'] and not r.get('install')]))
+                lethal=lethal_grid(ch, [r for r in lethal_rows if r['char'] == ch and '(Homura)' not in r['route'] and not r.get('install') and not r.get('jump')]))
 
 
 def lethal_source(con):
@@ -466,9 +475,8 @@ def lethal_source(con):
             SELECT h.attacker_char, h.starter, h.hit_kind, h.damage, r.killed, r.back_dist_start, r.dist_start, r.route, r.install
             FROM combo_routes r JOIN hits h USING (hit_id) JOIN sets s ON s.set_key = h.set_key
             WHERE {E.X} AND h.hit_kind IN ('clean hit', 'counter hit', 'punish counter') AND r.route LIKE '% > %' AND r.back_dist_start IS NOT NULL"""):
-        if (st or '').startswith('j.'): continue   # jump-ins aren't counted as lethal starters (the jump adds its own damage)
         pos = E.position(bs, dst)
-        out.append(dict(char=ch, starter=st, kind=kind, damage=dmg or 0, killed=bool(killed), route=route, install=bool(inst),
+        out.append(dict(char=ch, starter=st, kind=kind, damage=dmg or 0, killed=bool(killed), route=route, install=bool(inst), jump=is_jump(route.split(' > ')[0]),
                         position='corner' if pos == 'corner' else 'midscreen'))
     return out
 
