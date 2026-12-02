@@ -2,6 +2,9 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 2026-12-02 (corner-only enders)
+- character_combos.py: CORNER_ONLY marks enders that need the opponent at the wall (Cammy 4HK > Spiral Arrow (L) > Cannon Spike); routes with one are tagged `corner_only`, kept in midscreen tables only when they reached the wall in half or more of their uses, and left out of the midscreen lethal tables.
+
 ## 2026-12-02 (Drive Rush combos)
 - character_combos.py: new `drive_rush` section, the best button > DRC route per starter (one DRC, no super or OD; often the easiest combo to land), pooled over every use with counter-hit uses converted back to clean-hit damage, and `vs_free` against the best meterless route. Routes with a DRC after a normal the wiki lists as not special-cancelable (e.g. Cammy 5HK) are dropped as analyzer mislabels.
 

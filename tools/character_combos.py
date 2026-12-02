@@ -69,6 +69,13 @@ def drive_class(route, drive):
     return 'od' if drive <= 2 else 'od2' if drive <= 4 else None
 
 
+CORNER_ONLY = {'Cammy': r'4HK > Spiral Arrow \(L\) > Cannon Spike'}   # enders that need the opponent at the wall (Sean, 2026-12-02)
+
+
+def corner_only(ch, route):
+    return bool(CORNER_ONLY.get(ch) and re.search(CORNER_ONLY[ch], route))
+
+
 def bad_drc(ch, route):
     """True when a DRC follows a normal the wiki lists as not special-cancelable (Cancel column without Sp), e.g. Cammy 5HK
     (Sean, 2026-12-02): a Drive Rush cancel needs a cancelable button, so the analyzer most likely labelled a raw Drive Rush
@@ -96,7 +103,7 @@ def group(picks, member_keys):
         top = max(xs, key=lambda x: x[1]['n'])[1]
         rnd = lambda k, v: round(v, 2) if k == 'carry' else round(v) if isinstance(v, float) else v
         out.append(dict(after=t, starters=[dict(starter=st, **{k: rnd(k, r[k]) for k in member_keys}) for st, r in xs],
-                        **{k: rnd(k, top[k]) for k in ('drive', 'super', 'requires', 'standing_only') if k in top},
+                        **{k: rnd(k, top[k]) for k in ('drive', 'super', 'requires', 'standing_only', 'corner_only') if k in top},
                         low_starter=any(E.LOW.match(st) for st, _ in xs)))
     return out
 
@@ -115,7 +122,9 @@ def best_per_starter(ts):
 def build_char(ch, rows, table, lethal_rows):
     cnt = C.Counter(r['starter'] for r in rows if r['char'] == ch and r['starter'])
     starters = [s for s, n in cnt.most_common(STARTER_MAX) if n >= STARTER_MIN]
-    T = [t for t in table if t['char'] == ch and t['starter'] in starters and not bad_drc(ch, t['route'])]
+    T = [t for t in table if t['char'] == ch and t['starter'] in starters and not bad_drc(ch, t['route'])
+         and not (t['position'] != 'corner' and corner_only(ch, t['route']) and t['cornered'] < 50)]   # corner-only enders: midscreen starts only when they reached the wall
+    for t in T: t['corner_only'] = corner_only(ch, t['route'])
     for t in T: t['sort'] = t['net']
     for t in T: t['few_uses'] = t['n'] < USES_TIERS[0]
     keys = ('route', 'n', 'few_uses', 'damage', 'net', 'carry', 'kd_adv', 'oki', 'side_switch', 'kd')
@@ -155,7 +164,8 @@ def build_char(ch, rows, table, lethal_rows):
     bonus = lambda st: round(COUNTER_BONUS * BASE[ch][st]) if BASE.get(ch, {}).get(st) else None
     L = C.defaultdict(list)
     for r in lethal_rows:
-        if r['char'] == ch and r['starter'] in starters and not bad_drc(ch, r['route']): L[(r['position'], r['route'])].append(r)
+        if r['char'] == ch and r['starter'] in starters and not bad_drc(ch, r['route']) and not (r['position'] != 'corner' and corner_only(ch, r['route'])):
+            L[(r['position'], r['route'])].append(r)
     cands = []
     for (pos, route), xs in L.items():
         if len(xs) < LETHAL_MIN or E.route_hits(route) < E.MIN_HITS: continue
@@ -180,7 +190,7 @@ def build_char(ch, rows, table, lethal_rows):
                           best=max(main), median=int(S.median(main)), counter_best=max(counter) if start == 'clean' and counter else None,
                           bonus=bn, n_clean=kinds['clean hit'], n_ch=kinds['counter hit'], n_pc=kinds['punish counter'],
                           kills=sum(x['killed'] for x in xs), requires=rq,
-                          standing_only=bool(E.STANDING.get(ch) and re.search(E.STANDING[ch], route)), sort=max(main)))
+                          standing_only=bool(E.STANDING.get(ch) and re.search(E.STANDING[ch], route)), corner_only=corner_only(ch, route), sort=max(main)))
     lethal = {}
     for pos, _ in POSITIONS:
         lethal[pos] = []
