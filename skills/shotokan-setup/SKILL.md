@@ -29,7 +29,7 @@ Every other SHOTOKAN skill reads this file for "the player".
 - Initialise the database: `python tools\shared_core_db.py init history\sf6.db`.
 
 ## 4. Capture scripts (REFramework)
-- The player needs REFramework for SF6 (from its GitHub releases page; they download and install it themselves).
+- The player needs REFramework for SF6: https://www.nexusmods.com/streetfighter6/mods/73 (give the player this link; they download and install it themselves).
 - Copy `${CLAUDE_PLUGIN_ROOT}/mods/autorun/*.lua` into the game's `reframework\autorun\` folder and `${CLAUDE_PLUGIN_ROOT}/mods/data/` into `reframework\data\` (the game folder is usually `...\steamapps\common\Street Fighter 6\`). Ask for access to that folder, or give the player the exact copy steps.
 - Explain: watching a replay in-game saves `<ReplayID>.json` in `reframework\data`; move captures (and any OBS video `<ReplayID>.mp4`) into `<coaching folder>\replays\` before a review.
 

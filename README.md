@@ -16,7 +16,7 @@ SF6 replay reviews from your own capture files. Watch a replay in SF6 with the b
 ## Requirements
 - Claude desktop app with a connected folder (the coaching folder).
 - Python 3.10+ on your computer.
-- SF6 on PC with REFramework.
+- SF6 on PC with REFramework: [REFramework for SF6 (Nexus Mods)](https://www.nexusmods.com/streetfighter6/mods/73).
 - Optional: OBS for video, a Buckler login for pulling replay IDs.
 
 ## Install

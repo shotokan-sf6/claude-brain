@@ -5,7 +5,7 @@ each replay, `capture_replay.lua` saves the frame capture, and `batch_record.py`
 the results as `<ID>.mp4` + `<ID>.json` in your replays folder (`SHOTOKAN_REPLAYS`, or `SHOTOKAN_HOME\replays`, set in `batch/.env`; e.g. `D:\SF6-Claude-Coaching\replays`).
 
 ## Setup (once)
-1. Copy `batch_replays.lua` (from the REFramework mods repo) into `Street Fighter 6\reframework\autorun\` (next to `capture_replay.lua`).
+1. Needs REFramework ([REFramework for SF6 (Nexus Mods)](https://www.nexusmods.com/streetfighter6/mods/73)). Copy `batch_replays.lua` (from the REFramework mods repo) into `Street Fighter 6\reframework\autorun\` (next to `capture_replay.lua`).
 2. OBS: Tools > WebSocket Server Settings > Enable WebSocket server (port 4455, authentication on).
 3. Install the Python packages. On Windows, if `pip` isn't recognised, use the launcher:
    `py -m pip install obsws-python python-dotenv`
