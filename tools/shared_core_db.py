@@ -398,6 +398,9 @@ def ingest_set(con, outdir, meta):
                 cur.executemany('INSERT OR REPLACE INTO usage VALUES (?,?,?,?,?)',
                                 [(k, games[gi]['game_id'], names[m.group(1)], mv, n) for mv, n in ast.literal_eval(m.group(2))])
     for ds, rows in (meta.get('review_docs') or {}).items():
+        if ds == 'story':   # the set page's Top highs / lows need scope 'set' and a rank (2026-12-03: 5 sets came in without them)
+            rows = [dict(r, scope=r.get('scope') or 'set', rank=r.get('rank') or i + 1, confidence=r.get('confidence') or 'Medium')
+                    for i, r in enumerate(rows)]
         cur.execute('INSERT OR REPLACE INTO review_docs VALUES (?,?,?,?)', (k, ds, json.dumps(rows, ensure_ascii=False), datetime.datetime.now().isoformat(timespec='seconds')))
     if meta.get('dash'):   # {"dashboard": name, "set_no": N or None (next free)}
         d = meta['dash']; have = cur.execute('SELECT set_no FROM dashboard_sets WHERE dashboard=? AND set_key=?', (d['dashboard'], k)).fetchone()

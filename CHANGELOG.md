@@ -2,6 +2,9 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 2026-12-03 (0.2.54: story defaults)
+- Bundled shared_core_db.py: story rows missing `scope`, `rank` or `confidence` get defaults at ingest, so the site's Top highs / lows can't come up empty.
+
 ## 2026-12-03 (capture extras)
 - capture_extras.py (new): per-press outcomes (press_outcomes) and fireball Drive Rushes (fireball_rushes) stored in sf6.db from the captures, incremental (capture_extras_done), so the site and its MCP server can use them without the captures. Runs for the set at every ingest (shared_core_db.py); --all backfills.
 - Plugin 0.2.53.
