@@ -12,6 +12,12 @@ For each combo (a hits row with a combo_routes row; throws and reversals left ou
     (combo_routes.attacker_hp_before, 2026-12-01; NULL = unknown, so no CA routes) and had 3 bars (the route's super);
   - do enough damage: the route's median damage for the same starter type (counter hit / punish counter fall back to clean hit,
     the lower scaling) is at least the victim's life before the combo.
+  - have links the start allows (2026-12-03): the route's needs (combo_efficiency: the first link from wiki frame data,
+    link_need, plus the known links in REQUIRES; a button > DRC > button opening learned from the library) can't exceed the
+    combo's start: clean hit < counter hit (+2) < punish counter (+4) < Drive Rush / meaty. A raw Drive Rush or perfect parry
+    within 2 timer ticks before the hit, or an okizeme hit, counts as Drive Rush / meaty (as in combo_efficiency.py); a
+    jump-in as a clean hit. E.g. Cammy 5LP > 5HP needs a punish counter (5LP +5, 5HP 8f startup), so a counter-hit 5LP
+    doesn't get it, however the library labelled the one time it was landed.
 A lone cancelable 2MK (the combo was the 2MK alone) is never a missed lethal: its cancel can't be hit-confirmed, it has to be
 buffered blind (the 2MK hit-confirm coaching rule).
 A combo is a lethal chance when such a route exists or the combo killed. Converted = it killed. A missed lethal stores the cheapest
@@ -28,6 +34,9 @@ usage: lethal_check.py DB [--set SET_KEY ...] [--all]
 import json, os, re, sqlite3, sys, collections as C
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import combo_efficiency as E   # noqa: E402  link rules (COND_ORDER, REQUIRES, link_need)
+_drc = {}   # char -> {"X > DRC > Y": need}, learned from the library like character_combos.learn_drc_links
 CORNER = 2.5
 CA_HP = 2500   # Critical Art: the attacker at 25% of 10,000 life or less
 SCHEMA = '''CREATE TABLE IF NOT EXISTS lethal_chances (
@@ -46,6 +55,33 @@ def library(char):
     return _lib[char]
 
 
+def _drc_key(route):
+    steps = [re.sub(r'^DRC.*', 'DRC', x) for x in route.split(' > ')]
+    return ' > '.join(steps[:3]) if len(steps) > 2 and steps[1] == 'DRC' else None
+
+
+def drc_needs(char):
+    """What a button > DRC > button opening needs: natural when the library has it on a clean hit 2+ times and in 10%+ of
+    its uses; else counter hit when seen on one; else punish counter (character_combos.learn_drc_links, from the library)."""
+    if char not in _drc:
+        cnt = C.defaultdict(C.Counter)
+        for r in library(char):
+            k = _drc_key(r['route'])
+            if not k: continue
+            for kind, v in (r.get('damage') or {}).items(): cnt[k][kind] += v.get('n') or 0
+        _drc[char] = {k: ('natural' if c['clean hit'] >= 2 and c['clean hit'] >= 0.1 * sum(c.values()) else 'CH' if c['counter hit'] else 'PC')
+                      for k, c in cnt.items()}
+    return _drc[char]
+
+
+def route_need(char, route):
+    """The weakest start the route's links work from (E.COND_ORDER)."""
+    rq = 'natural'
+    for need in [n for pat, n in E.REQUIRES.get(char, []) if re.search(pat, route)] + [E.link_need(char, route), drc_needs(char).get(_drc_key(route))]:
+        if need and E.COND_ORDER.index(need) > E.COND_ORDER.index(rq): rq = need
+    return rq
+
+
 def route_damage(r, kind):
     dmg = r.get('damage') or {}
     for k in (kind, 'clean hit'):
@@ -61,13 +97,14 @@ def affordable(r, drive, sup, stocks=None):
     return 'DRC' in r['route'] and drive > 0 and drive + 1e-6 >= need - 3 + 0.01   # last DRC on what's left (burns out)
 
 
-def best_lethal(char, starter, kind, pos, drive, sup, hp, dist, stocks=None, att_hp=None):
+def best_lethal(char, starter, kind, pos, drive, sup, hp, dist, stocks=None, att_hp=None, cond='natural'):
     ca_ok = att_hp is not None and 0 < att_hp <= CA_HP
     best = None
     for r in library(char):
         if r.get('starter') != starter or r.get('position') != pos or not r['route'].startswith(starter): continue
         if dist is None or r.get('max_dist') is None or dist > r['max_dist'] + 0.1: continue
         if (re.search(r'(^| > )(CA|Critical Art)\b', r['route']) and not ca_ok) or not affordable(r, drive, sup, stocks): continue
+        if E.COND_ORDER.index(route_need(char, r['route'])) > E.COND_ORDER.index(cond): continue   # a link this start can't make
         d, n = route_damage(r, kind)
         if d is None or d < hp: continue
         key = (r.get('super') or 0, r.get('drive') or 0, -(r.get('seen') or 0), -d)   # cheapest route that kills, then the most proven
@@ -82,6 +119,8 @@ def check(con, set_keys):
     out = C.Counter()
     for sk in set_keys:
         con.execute('DELETE FROM lethal_chances WHERE set_key=?', (sk,))
+        rush = {(r_, n_, p_, t_) for r_, n_, p_, t_ in con.execute("SELECT replay_id, round, player_id, round_timer FROM events WHERE set_key=? AND type IN ('raw drive rush', 'perfect parry')", (sk,))}
+        sit_of = dict(con.execute('SELECT hit_id, situation FROM hits WHERE set_key=?', (sk,)))
         rows = con.execute('''SELECT h.hit_id, h.replay_id, h.attacker_id, h.victim_id, h.round, h.round_timer, h.starter, h.hit_kind, h.damage,
                                      h.attacker_char, r.route, r.drive_before, r.super_before, r.victim_hp_before, r.killed, r.corner_dist_start, r.dist_start, r.stocks_before, r.attacker_hp_before
                               FROM hits h JOIN combo_routes r USING (hit_id) WHERE h.set_key=? AND h.hit_kind NOT IN ('throw', 'reversal')''', (sk,)).fetchall()
@@ -89,7 +128,10 @@ def check(con, set_keys):
         for (hid, rid, a, v, rnd, timer, starter, kind, dmg, char, route, drive, sup, hp, killed, cd, dist, stocks, att_hp) in rows:
             if not hp or hp <= 0 or drive is None or sup is None: continue
             pos = 'corner' if cd is not None and cd <= CORNER else 'midscreen'
-            b = None if (route == '2MK' and not killed) else best_lethal(char, starter, kind, pos, drive, sup, hp, dist, stocks, att_hp)
+            if (starter or '').startswith('j.'): cond = 'natural'   # jump-in
+            elif any((rid, rnd, a, timer + i) in rush for i in range(3)) or sit_of.get(hid) == 'oki': cond = 'DR/meaty'
+            else: cond = {'clean hit': 'natural', 'counter hit': 'CH', 'punish counter': 'PC'}.get(kind, 'natural')
+            b = None if (route == '2MK' and not killed) else best_lethal(char, starter, kind, pos, drive, sup, hp, dist, stocks, att_hp, cond)
             if not killed and not b: continue
             conf = None
             if b: conf = 'seen killing' if (b[0].get('killed') and b[2] > 1) else 'likely'

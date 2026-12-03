@@ -2,6 +2,9 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 2026-12-03 (0.2.56: lethal links)
+- lethal_check.py: a suggested lethal route must have links the combo's start allows. Each route needs a clean hit, a counter hit (+2), a punish counter (+4) or a Drive Rush / meaty start, from the first link's frame data, the known links and what the library has seen button > DRC > button openings land from; a hit right after a raw Drive Rush or perfect parry, or on okizeme, counts as Drive Rush / meaty. Cammy 5LP > 5HP (punish counter only) is no longer offered on counter hits. Across 766 sets: 719 missed lethals (from 741), 22 suggestions dropped and 21 swapped for a route that links.
+
 ## 2026-12-03 (0.2.55: spectra v2)
 - Spectra v2 (Phase 2 of archetypes v2): four new spectra, Neutral (Grounded / Airborne, jumps), Offense mix (Strikes / Throws), Defense method (Blocks / Parries) and Button economy (Patient / Busy, decision presses); every spectrum except the set-only ones is scored against the player's character (spectra_calibrate.py stores character means in settings spectra_char_means); Variety now measures spread within a kind of choice (which button after blocking, which non-risky wake-up option); Composure, Adaptability and Variety are set-only. spectra_backfill.py always refreshes the computed spectra in hand-written reads.
 - Set styles keep the name Fundamentalist (the player archetype is Footsies Enjoyer); quick_review_reads.py and archetype_calibrate.py.
