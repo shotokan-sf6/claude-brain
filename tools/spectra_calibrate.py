@@ -7,6 +7,10 @@ The cut points are the 20/40/60/80th percentiles of each axis's raw value over e
 the configured player's (settings 'me', else shotokan.json / SHOTOKAN_PLAYER), so a 1-5 score compares a player
 with everyone else, not with a pool that is mostly the player being coached.
 
+Character baselines (2026-12-03): before the percentiles, every axis in spectra.CHAR_ADJUST is shifted to the player's
+character: each character's mean raw value (shrunk toward the pool mean with spectra.SHRINK player-sets of weight) is
+stored in settings 'spectra_char_means', and the cut points are taken over the shifted values.
+
 Each other player counts equally: a player's sets share one weight, min(1, games / --min-games). Players with
 fewer than 10 games (a couple of FT2 sets) count for less until there is enough of them to trust.
 
@@ -36,14 +40,29 @@ def me_id(con):
 def set_raws(con, key):
     """{player_id: {axis_key: raw}} for both players of one set (behaviour counts added to beh_cache if missing)."""
     BF.ensure_behavior(con, key)
-    s = con.execute('select focus_player_id, opp_player_id from sets where set_key=?', (key,)).fetchone()
+    s = con.execute('select focus_player_id, opp_player_id, focus_char, opp_char from sets where set_key=?', (key,)).fetchone()
     W.ME = con.execute('select name from players where player_id=?', (s[0],)).fetchone()[0]
     D = W.load_set(con, key)
     out = {}
     for name, pid in ((W.ME, s[0]), (D['opp'], s[1])):
         vals, _ = SP.raw(name, D['games'], D['hits'], D['tim'], D['ev'], D['use'])
         out[pid] = {a['key']: vals.get(a['key']) for a in SP.AXES}
+        out[pid]['_char'] = SP.char_key(s[2] if pid == s[0] else s[3])
     return out
+
+
+def char_means(raws, me, keys):
+    """(pool mean, {character: shrunk mean}) per adjusted axis, over every player-set except the configured player's."""
+    pool, chars = {}, {}
+    for ax in SP.CHAR_ADJUST:
+        vals = [(raws[k][pid][ax], raws[k][pid]['_char']) for k in keys for pid in raws[k] if pid != me and raws[k][pid].get(ax) is not None]
+        if len(vals) < 10: continue
+        pm = sum(v for v, _ in vals) / len(vals); pool[ax] = round(pm, 5)
+        by = C.defaultdict(list)
+        for v, c in vals:
+            if c: by[c].append(v)
+        chars[ax] = {c: round((sum(v) + SP.SHRINK * pm) / (len(v) + SP.SHRINK), 5) for c, v in by.items()}
+    return pool, chars
 
 
 def wpercentiles(vals, qs=(0.2, 0.4, 0.6, 0.8)):
@@ -73,6 +92,12 @@ def calibrate(db, min_games=10, dry=False, only=None):
     raws = {}
     for k in keys:
         raws[k] = set_raws(con, k)
+    pool, chars = char_means(raws, me, keys)
+    SP.POOL_MEANS.clear(); SP.POOL_MEANS.update(pool); SP.CHAR_MEANS.clear(); SP.CHAR_MEANS.update(chars)
+    for k in keys:   # shift to the character's baseline before taking percentiles
+        for pid in raws[k]:
+            for ax in SP.CHAR_ADJUST:
+                raws[k][pid][ax] = SP.adjust(ax, raws[k][pid].get(ax), raws[k][pid]['_char'])[0]
     nsets = C.Counter(pid for k in keys for pid in raws[k] if pid != me)
     w_player = {pid: min(1.0, games[pid] / min_games) for pid in nsets}
     cuts = {}
@@ -94,6 +119,7 @@ def calibrate(db, min_games=10, dry=False, only=None):
         return cuts, meta
     before = {(r[0], r[1], r[2]): r[3] for r in con.execute('select set_key, player_id, axis, score from spectra')}
     con.execute('INSERT OR REPLACE INTO settings VALUES (?,?)', ('spectra_cuts', json.dumps(dict(meta, cuts=cuts))))
+    con.execute('INSERT OR REPLACE INTO settings VALUES (?,?)', ('spectra_char_means', json.dumps(dict(pool=pool, chars=chars, shrink=SP.SHRINK, calibrated_at=meta['calibrated_at']))))
     con.commit(); con.close()
     BF.backfill(db, keys)
     con = sqlite3.connect(db)

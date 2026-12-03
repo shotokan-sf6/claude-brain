@@ -63,7 +63,7 @@ def backfill(db, keys=None, me=None, local=None):
         if r:   # hand-written reads: keep them, attach the computed spectra
             rows = json.loads(r['rows'])
             for a in rows:
-                if a.get('player') in by_player and (not a.get('spectra') or a.get('spectra_override')): a['spectra'] = by_player[a['player']]
+                if a.get('player') in by_player: a['spectra'] = by_player[a['player']]   # computed (reviewer overrides already applied); 2026-12-03: always refreshed so new axes reach hand-written reads
             con.execute("update review_docs set rows=? where set_key=? and dataset='archetypes'", (json.dumps(rows), key))
         con.commit()
         print('spectra', key, {p: [x['score'] for x in v] for p, v in by_player.items()})

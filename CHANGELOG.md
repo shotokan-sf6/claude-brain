@@ -2,6 +2,11 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 2026-12-03 (0.2.55: spectra v2)
+- Spectra v2 (Phase 2 of archetypes v2): four new spectra, Neutral (Grounded / Airborne, jumps), Offense mix (Strikes / Throws), Defense method (Blocks / Parries) and Button economy (Patient / Busy, decision presses); every spectrum except the set-only ones is scored against the player's character (spectra_calibrate.py stores character means in settings spectra_char_means); Variety now measures spread within a kind of choice (which button after blocking, which non-risky wake-up option); Composure, Adaptability and Variety are set-only. spectra_backfill.py always refreshes the computed spectra in hand-written reads.
+- Set styles keep the name Fundamentalist (the player archetype is Footsies Enjoyer); quick_review_reads.py and archetype_calibrate.py.
+- shared-core-player-spectra.md: the new spectra, character baselines, set-only axes, override keys and set-style naming.
+
 ## 2026-12-03 (0.2.54: story defaults)
 - Bundled shared_core_db.py: story rows missing `scope`, `rank` or `confidence` get defaults at ingest, so the site's Top highs / lows can't come up empty.
 

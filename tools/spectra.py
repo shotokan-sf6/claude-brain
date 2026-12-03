@@ -21,11 +21,27 @@ Axes
   neutral exchanges (after 20+ quiet frames) the player starts.
 - Composure: Steady (1) <-> Tilts (5). Rate of actions started in the 15 s after taking a 2,000+ combo and the first 20 s
   of a round after losing the last one, against the rest of the time.
-- Variety: Scripted (1) <-> Mixed (5). Spread (normalized entropy) of their choices after blocking and on wake-up.
+- Variety: Scripted (1) <-> Mixed (5). Spread within a kind of choice (2026-12-03, so it no longer re-measures risk):
+  which button after blocking (among the times they attacked), and which non-risky wake-up option (hold, throw tech,
+  a button, jump forward / neutral / back, parry, dash; reversal specials and supers left out). Normalized entropy.
 - Resource use: Conservative (1) <-> Spendthrift (5). Drive bars + half a point per super bar + 1 per burnout, per round.
 - Risk tolerance: Low (1) <-> High (5). Risky options per round: wake-up reversals (special / super on
   wake-up), Drive Impacts, Drive Reversals, raw Drive Rushes (half weight: 1 bar and a clean or counter hit if
   checked, a generally safe way to start pressure), supers and forward jumps.
+- Neutral: Grounded (1) <-> Airborne (5). Forward and neutral jumps per round (2026-12-03).
+- Offense mix: Strikes (1) <-> Throws (5). Throws as a share of the hits that opened the opponent up in pressure and
+  okizeme (2026-12-03).
+- Defense method: Blocks (1) <-> Parries (5). Drive Parry and Drive Reversal as a share of after-block and wake-up
+  situations, holding block included (2026-12-03).
+- Button economy: Patient (1) <-> Busy (5). Decision presses per round (Theory #4, 2026-12-03); read it next to damage per
+  press to tell observant from passive.
+
+Set-only axes (2026-12-03): Composure, Adaptability and Variety describe one set (5-7% of their variance is between players), so
+the site shows them on set pages and leaves them out of profile averages and player comparisons (SET_ONLY).
+
+Character baselines (2026-12-03): every other axis is scored against the player's character. spectra_calibrate.py stores
+each character's mean raw value per axis (pool without the configured player, shrunk toward the pool mean with SHRINK
+player-sets of weight), and score() shifts a raw value by (pool mean - character mean) before the cut points.
 """
 import collections as C, json, re, sys
 
@@ -40,7 +56,16 @@ AXES = [
     dict(key='resources', axis='Resource use', left='Conservative', right='Spendthrift'),
     dict(key='space', axis='Space', left='Gives ground', right='Takes ground'),
     dict(key='cashin', axis='Cash-in', left='Speculative', right='Cashes in'),
+    dict(key='airborne', axis='Neutral', left='Grounded', right='Airborne'),
+    dict(key='throwmix', axis='Offense mix', left='Strikes', right='Throws'),
+    dict(key='parrymix', axis='Defense method', left='Blocks', right='Parries'),
+    dict(key='busy', axis='Button economy', left='Patient', right='Busy'),
 ]
+SET_ONLY = {'composure', 'elasticity', 'variety'}   # describe one set (Variety added 2026-12-03: 7% of its spread is between players); left out of profile averages and player comparisons
+CHAR_ADJUST = {a['key'] for a in AXES} - SET_ONLY   # scored against the character's baseline
+SHRINK = 20   # player-sets of weight pulling a character's mean toward the pool mean (small samples stay near the pool)
+CHAR_MEANS = {}   # {axis_key: {character: mean raw}} from settings 'spectra_char_means' (spectra_calibrate.py)
+POOL_MEANS = {}   # {axis_key: pool mean raw}
 REVERSED = {'temperament', 'temperament_off', 'elasticity'}   # a higher raw value points to the left end
 # cut points (20/40/60/80th percentiles of the pool, 2026-11-18); a raw value below cut[0] scores 1, above cut[3] scores 5
 CUTS = {
@@ -53,6 +78,10 @@ CUTS = {
     'variety': [0.51, 0.57, 0.6, 0.69],         # normalized entropy of after-block / wake-up choices
     'resources': [1.26, 1.5, 1.7, 1.94],        # gauge bars spent per round (recalibrated 2026-11-18 after counting the spend that triggers burnout)
     'space': [-0.15, -0.05, 0.05, 0.15],
+    'airborne': [0.6, 1.0, 1.4, 2.0],           # forward + neutral jumps per round (placeholders until calibrated)
+    'throwmix': [0.05, 0.10, 0.15, 0.22],       # throws / hits in pressure and oki
+    'parrymix': [0.03, 0.06, 0.10, 0.15],       # parries + Drive Reversals / after-block and wake-up situations
+    'busy': [10.0, 11.5, 12.8, 14.5],           # decision presses per round
     'cashin': [0.31, 0.42, 0.52, 0.65],         # share of Drive + super spent inside combos that landed (2026-11-27)        # share of live time cornering the opponent minus share cornered (corner_time, 2026-11-27)
 }
 DEFAULT_CUTS = {k: list(v) for k, v in CUTS.items()}
@@ -78,17 +107,41 @@ def load_cuts(con):
     for k, v in (d.get('cuts') or {}).items():
         if k in CUTS and len(v) == 4: CUTS[k] = v
     CUTS_META = {k: v for k, v in d.items() if k != 'cuts'}
+    try:
+        row = con.execute("select value from settings where key='spectra_char_means'").fetchone()
+    except Exception:
+        row = None
+    if row:
+        m = json.loads(row[0]); CHAR_MEANS.clear(); POOL_MEANS.clear()
+        CHAR_MEANS.update(m.get('chars') or {}); POOL_MEANS.update(m.get('pool') or {})
     return CUTS_META
 
 
-def score(key, v):
-    """1-5 score for a raw value on one axis (None stays None)."""
+def char_key(char):
+    """One character name for the baseline; a swap set ('Cammy / Mai') has none."""
+    c = (char or '').strip()
+    return None if not c or '/' in c else c
+
+
+def adjust(key, v, char=None):
+    """(raw value shifted to the character's baseline, the character's mean or None)"""
+    if v is None or key not in CHAR_ADJUST: return v, None
+    c = char_key(char); cm = (CHAR_MEANS.get(key) or {}).get(c) if c else None
+    if cm is None or key not in POOL_MEANS: return v, None
+    return v - cm + POOL_MEANS[key], cm
+
+
+def score(key, v, char=None):
+    """1-5 score for a raw value on one axis (None stays None), against the character's baseline when there is one."""
     if v is None: return None
+    v, _ = adjust(key, v, char)
     b = _bucket(v, CUTS[key])
     return 6 - b if key in REVERSED else b
 
 
 WORDS = {'risk': ['Very low', 'Low', 'Medium', 'High', 'Very high'],
+         'throwmix': ['Strikes', 'Leans to strikes', 'Mixed', 'Leans to throws', 'Throws'],
+         'parrymix': ['Blocks', 'Leans to blocking', 'Mixed', 'Leans to parrying', 'Parries'],
          'space': ['Gives ground', 'Leans to giving ground', 'Even', 'Leans to taking ground', 'Takes ground'],
          'cashin': ['Speculative', 'Leans speculative', 'Mixed', 'Leans to cashing in', 'Cashes in']}
 for _a in AXES:
@@ -183,12 +236,21 @@ def raw(player, games, hits, tim, ev, use, beh=None):
     comp = ((b['hot_act'] / b['hot_f']) / (b['calm_act'] / b['calm_f'])) if b.get('hot_f', 0) >= 600 and b.get('calm_act', 0) > 0 else None
     nburn = sum(1 for e in ev if e['player'] == player and e['type'] == 'burnout')   # the analyzer's burnout events
     res = ((b.get('drive_spent', 0) / 60000 + 0.5 * b.get('super_spent', 0) / 10000 + nburn) / R) if b else None
-    # variety: spread of choices after blocking / on wake-up (normalized entropy)
+    # variety (2026-12-03): spread within a kind of choice, so it doesn't re-measure risk. After blocking: which button,
+    # among the times they attacked. On wake-up: which non-risky option (reversal specials and supers left out).
     import math
+    def _wake_kind(a):
+        a = str(a); k = a.split(':')[0]
+        if a.startswith(('blocked', 'nothing')): return 'hold'
+        if k == 'atck': return 'tech' if 'Throw' in a else 'button'
+        if k == 'jump': return 'jump B' if 'JUMP_B' in a else 'jump N' if 'JUMP_N' in a else 'jump F'
+        if k in ('parry', 'dash'): return k
+        return None   # special / super: a risky reversal, not counted here
     var_parts = []
-    for evn in ('after block', 'wake-up'):
-        cs = C.Counter((str(x['action']).split(':')[0] if str(x['action']).split(':')[0] in ('atck', 'jump', 'parry', 'dash') else _core(x['action']))
-                       for x in tim if x['player'] == player and x['event'] == evn and not str(x['action']).startswith('blocked'))
+    ab = C.Counter(_core(str(x['action']).split(':', 1)[1].strip()) for x in tim
+                   if x['player'] == player and x['event'] == 'after block' and str(x['action']).startswith('atck'))
+    wk = C.Counter(k for k in (_wake_kind(x['action']) for x in tim if x['player'] == player and x['event'] == 'wake-up') if k)
+    for cs in (ab, wk):
         n = sum(cs.values())
         if n >= 5 and len(cs) > 1:
             H = -sum(v / n * math.log(v / n) for v in cs.values())
@@ -196,6 +258,31 @@ def raw(player, games, hits, tim, ev, use, beh=None):
         elif n >= 5: var_parts.append((n, 0.0))
     var = (sum(n * v for n, v in var_parts) / sum(n for n, _ in var_parts)) if var_parts else None
     space, space_ev = _space(player, gids)
+    # Neutral (2026-12-03): forward + neutral jumps per round
+    nj = U.get('BAS_JUMP_F_START', 0) + U.get('BAS_JUMP_N_START', 0)
+    airborne = nj / R
+    # Offense mix: throws as a share of the hits that opened the opponent up (pressure, okizeme)
+    op = [h for h in hits if h['attacker'] == player and h.get('situation') in ('pressure', 'oki')]
+    nthr = sum(1 for h in op if h.get('hit_kind') == 'throw')
+    throwmix = nthr / len(op) if len(op) >= 6 else None
+    # Defense method: Drive Parry and Drive Reversal as a share of after-block and wake-up situations (holding block included)
+    dsit = [x for x in tim if x['player'] == player and x['event'] in ('after block', 'wake-up')]
+    npar = sum(1 for x in dsit if str(x['action']).startswith('parry') or 'Drive Reversal' in str(x['action']))
+    parrymix = npar / len(dsit) if len(dsit) >= 10 else None
+    # Button economy: decision presses per round (set_stats, from the analyzer's presses.json)
+    busy = None; busy_ev = 'no decision-press data'
+    if CON is not None and gids:
+        try:
+            sk = CON.execute('select set_key from games where replay_id=?', (gids[0],)).fetchone()
+            pids = [r[0] for r in CON.execute('select player_id from players where name=? union select player_id from player_names where name=?', (player, player))]
+            if sk and pids:
+                pq = ','.join('?' * len(pids))
+                m = dict(CON.execute(f"select metric, sum(value) from set_stats where set_key=? and player_id in ({pq}) and metric in ('decision_presses','press_rounds') group by metric", (sk[0], *pids)).fetchall())
+                if (m.get('press_rounds') or 0) >= 2:
+                    busy = (m.get('decision_presses') or 0) / m['press_rounds']
+                    busy_ev = f"{m.get('decision_presses', 0):.0f} decision presses over {m['press_rounds']:.0f} rounds ({busy:.1f} a round)"
+        except Exception:
+            pass
     # cash-in: share of the Drive and super they spent that went into combos that landed (hits rows: spend inside each combo)
     tot_spent = ((b.get('drive_spent', 0) + b.get('super_spent', 0)) / 10000) if b else 0
     on_hits = sum((h.get('drive_spent') or 0) + (h.get('super_spent') or 0) for h in hits if h['attacker'] == player)
@@ -207,14 +294,18 @@ def raw(player, games, hits, tim, ev, use, beh=None):
                temperament_off=(f"once free after their attack was blocked, pressed again within 3 frames {b['off_imp']} of {b['off_n']} times" if toff is not None else 'too few blocked attacks'),
                initiative=(f"walked / dashed forward in {b['fwd'] / max(1, b['fwd'] + b['back']):.0%} of neutral movement and started {b['starts']} of {b['starts_all']} neutral exchanges" if ini is not None else 'too few neutral exchanges'),
                composure=(f"pressed {comp:.0%} as often after taking a 2,000+ combo or losing a round as otherwise" if comp is not None else 'not enough time after big damage or a lost round'),
-               variety=(f"spread of choices after blocking and on wake-up: {var:.0%} of the maximum" if var is not None else 'too few after-block / wake-up choices'),
+               variety=(f"spread within a kind of choice: {len(ab)} different buttons over {sum(ab.values())} attacks after blocking, {len(wk)} non-risky wake-up options over {sum(wk.values())} wake-ups ({var:.0%} of the maximum)" if var is not None else 'too few attacks after blocking / non-risky wake-ups'),
                resources=(f"{res:.1f} gauge bars spent per round ({b.get('drive_spent', 0) / 10000:.0f} Drive bars, {b.get('super_spent', 0) / 10000:.0f} super bars, {nburn} burnouts over {R} rounds)" if res is not None else 'no frame data'),
                space=space_ev, cashin=cash_ev,
+               airborne=f"{nj} forward and neutral jumps over {R} rounds ({airborne:.1f} a round)",
+               throwmix=(f"{nthr} of the {len(op)} hits that opened the opponent up in pressure and okizeme were throws ({throwmix:.0%})" if throwmix is not None else 'under 6 hits in pressure and okizeme'),
+               parrymix=(f"parried or Drive Reversed in {npar} of {len(dsit)} after-block and wake-up situations ({parrymix:.0%})" if parrymix is not None else 'under 10 after-block / wake-up situations'),
+               busy=busy_ev,
                risk=f"{risk:.1f} risky options per round: {wake_rev} wake-up reversals, {U.get('Drive Impact', 0)} Drive Impacts, {U.get('Drive Reversal', 0)} Drive Reversals, {raw_dr} raw Drive Rushes (half weight), {supers} supers, {jumps} forward jumps over {R} rounds")
-    return dict(temperament=temp, temperament_off=toff, elasticity=elas, elasticity_winning=elas_winning, risk=risk, initiative=ini, composure=comp, variety=var, resources=res, space=space, cashin=cashin), ev_
+    return dict(temperament=temp, temperament_off=toff, elasticity=elas, elasticity_winning=elas_winning, risk=risk, initiative=ini, composure=comp, variety=var, resources=res, space=space, cashin=cashin, airborne=airborne, throwmix=throwmix, parrymix=parrymix, busy=busy), ev_
 
 
-def spectra(player, games, hits, tim, ev, use):
+def spectra(player, games, hits, tim, ev, use, char=None):
     vals, evs = raw(player, games, hits, tim, ev, use)
     out = []
     for a in AXES:
@@ -223,8 +314,10 @@ def spectra(player, games, hits, tim, ev, use):
             out.append(dict(a, score=3, label='Kept a winning plan', evidence=evs[a['key']])); continue
         if v is None:
             out.append(dict(a, score=None, label='Not enough evidence', evidence=evs[a['key']])); continue
-        sc = score(a['key'], v)
-        out.append(dict(a, score=sc, label=WORDS[a['key']][sc - 1], evidence=evs[a['key']], raw=round(v, 4)))
+        sc = score(a['key'], v, char)
+        _, cm = adjust(a['key'], v, char)
+        evd = evs[a['key']] + (f" (scored against the {char_key(char)} average, {cm:.2f}, not the all-character {POOL_MEANS[a['key']]:.2f})" if cm is not None else '')
+        out.append(dict(a, score=sc, label=WORDS[a['key']][sc - 1], evidence=evd, raw=round(v, 4), set_only=a['key'] in SET_ONLY))
     return out
 
 
@@ -232,7 +325,7 @@ def attach(archetypes, sid, games, hits, tim, ev, use):
     """add spectra to the archetype rows of one set (in place); keep any hand-written temperament note as 'adaptation'"""
     for r in archetypes:
         if r.get('set_id') != sid: continue
-        sp = spectra(r['player'], games, hits, tim, ev, use)
+        sp = spectra(r['player'], games, hits, tim, ev, use, r.get('character'))
         for s_ in sp:   # Full reviews: the reviewer's call wins when it conflicts with the computed score
             ov = (r.get('spectra_override') or {}).get(s_['key'])
             if ov:

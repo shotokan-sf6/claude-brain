@@ -11,8 +11,8 @@ Aggression = the mean of the player-set's pool percentiles on the first three. T
 round are calibrated too, for the lean tags (quick_review_reads.lean_tags: where the player is in the pool's top or
 bottom 20%, up to two tags, no numbers). Labels:
   Aggressive      aggression in the pool's top 30%
-  Footsies Enjoyer  counter in the pool's top 30% and aggression below the pool's 60th percentile
-  Defensive       aggression in the pool's bottom 30% (and not Footsies Enjoyer; called Fundamentalist before 2026-12-03)
+  Fundamentalist  counter in the pool's top 30% and aggression below the pool's 60th percentile
+  Defensive       aggression in the pool's bottom 30% (and not Fundamentalist; set styles keep that name, the player archetype is Footsies Enjoyer)
   Balanced        the rest
 The pool is every player-set except the configured player's, each other player weighted equally (less below 10 games),
 as in spectra_calibrate.py. The cuts are stored in sf6.db (settings 'archetype_cuts'); without --no-rewrite the
