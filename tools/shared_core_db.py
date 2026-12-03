@@ -619,6 +619,10 @@ if __name__ == '__main__':
             spectra_backfill.backfill(db, [key], local=meta.get('captures_local'))
             import player_baseline   # the configured player vs their own last 7 days (player_baseline table)
             player_baseline.update(db)
+        try:   # player archetypes (2026-12-03): one per player + character with 5+ sets (player_archetypes table)
+            import player_archetype
+            player_archetype.update(db)
+        except Exception as ex: print('player archetypes skipped:', ex)
     elif cmd == 'predict':
         pid = store_prediction(con, json.load(open(sys.argv[3], encoding='utf-8')), replace='--replace' in sys.argv)
         print('stored prediction', pid)

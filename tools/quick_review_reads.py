@@ -68,14 +68,15 @@ def lean_tags(f, n=2):
 
 
 def classify(f):
-    """Aggressive / Defensive / Fundamentalist / Balanced from pool percentiles (archetype_calibrate.py)."""
+    """Set style: Aggressive / Defensive / Footsies Enjoyer / Balanced from pool percentiles (archetype_calibrate.py).
+    Footsies Enjoyer was called Fundamentalist before 2026-12-03. The player archetype (pooled, 5+ sets) is player_archetype.py."""
     d = ARCH['deciles']
     parts = [x for x in (_pct(f['press_rate'], d['press_rate']), _pct(f['drive_pressure'], d['drive_pressure']), _pct(f['jumps_rel'], d['jumps_rel'])) if x is not None]
     agg = sum(parts) / len(parts) if parts else 0.5
     cp = _pct(f['counter'], d['counter'])
     c = ARCH['cuts']
     if agg >= c['aggressive']: a = 'Aggressive'
-    elif cp is not None and cp >= c['fundamentals'] and agg < c['fund_max_agg']: a = 'Fundamentalist'
+    elif cp is not None and cp >= c['fundamentals'] and agg < c['fund_max_agg']: a = 'Footsies Enjoyer'
     elif agg <= c['defensive']: a = 'Defensive'
     else: a = 'Balanced'
     return a, agg, cp

@@ -2,6 +2,12 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 2026-12-03 (player archetypes)
+- player_archetype.py (new): one archetype per player per character from 5+ sets (Rushdown, Footsies Enjoyer, Space controller, Counter-puncher, Observer, Wall, Maniac, Zoner, Grappler, Balanced), each behaviour measured against the character's own average; table player_archetypes, reviewer's call in player_archetype_override (--override). Runs at every ingest (shared_core_db.py).
+- Set styles: the per-set read's Fundamentalist is now Footsies Enjoyer (quick_review_reads.py, archetype_calibrate.py).
+- shared-core-player-spectra.md: set styles vs player archetypes, the override command, and Composure / Adaptability read per set.
+- Plugin 0.2.52.
+
 ## 2026-12-03 (REFramework link)
 - README, shotokan-setup skill and batch/README link REFramework for SF6 on Nexus Mods (https://www.nexusmods.com/streetfighter6/mods/73). Plugin 0.2.51.
 
