@@ -2,6 +2,10 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 2026-12-03 (capture extras)
+- capture_extras.py (new): per-press outcomes (press_outcomes) and fireball Drive Rushes (fireball_rushes) stored in sf6.db from the captures, incremental (capture_extras_done), so the site and its MCP server can use them without the captures. Runs for the set at every ingest (shared_core_db.py); --all backfills.
+- Plugin 0.2.53.
+
 ## 2026-12-03 (player archetypes)
 - player_archetype.py (new): one archetype per player per character from 5+ sets (Rushdown, Footsies Enjoyer, Space controller, Counter-puncher, Observer, Wall, Maniac, Zoner, Grappler, Balanced), each behaviour measured against the character's own average; table player_archetypes, reviewer's call in player_archetype_override (--override). Runs at every ingest (shared_core_db.py).
 - Set styles: the per-set read's Fundamentalist is now Footsies Enjoyer (quick_review_reads.py, archetype_calibrate.py).
