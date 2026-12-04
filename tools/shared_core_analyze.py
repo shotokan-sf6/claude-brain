@@ -1305,6 +1305,20 @@ def main():
         if r.get('drive_spent') or r.get('super_spent') or r.get('knockdown'):
             L.append(f"  {r['hit_id']} R{r['round']} @{r['round_timer']} {r['attacker']:>7} {r['damage']:>5} {r['starter']:<22} spent Drive {r['drive_spent']} super {r['super_spent']}, gained {r['drive_gained']}, Drive damage {r['drive_damage']}; "
                      f"{r['knockdown'] or 'no knockdown'} kd_adv={r['kd_adv']} corner_dist={r['corner_dist']}")
+    # 2MK Drive Rush cancels (2026-12-04): how often the cancel became a combo, against the character's break-even rate
+    # (drc_breakeven.json; only characters with a cancellable 2MK are listed there)
+    try: _be = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'drc_breakeven.json'), encoding='utf-8'))
+    except FileNotFoundError: _be = {}
+    pchar = {A['side_name'][s_]: A['side_char'][s_] for A, _ in report for s_ in ('p1', 'p2')}
+    for p_, c_ in pchar.items():
+        b_ = _be.get(c_)
+        if not b_: continue
+        xs = [e for e in events if e['player'] == p_ and (e.get('note') or '').startswith('from 2MK;') and e['type'] in ('combo drive rush cancel', 'pressure drive rush cancel', 'whiff drive rush cancel')]
+        if not xs: continue
+        k_ = C.Counter(e['type'].split()[0] for e in xs); rt = k_['combo'] / len(xs)
+        verdict = 'efficient' if rt >= b_['be_margin'] else 'efficient at full Drive only' if rt >= b_['be_damage'] else 'below break-even'
+        L.append(f"  2MK Drive Rush cancels {p_} ({c_}): {len(xs)}, combo {k_['combo']}, pressure {k_['pressure']}, whiff {k_['whiff']}; combo rate {rt:.0%} "
+                 f"(break-even {b_['be_damage']:.0%}, {b_['be_margin']:.0%} with a Drive margin; {c_} average {b_['rate']:.0%}) -> {verdict}{' (small sample)' if len(xs) < 5 else ''}")
     L.append('# Drive Parries (cost, hits parried, Drive regained, net, what happened next)')
     for x in parries:
         L.append(f"  {x['game_id'][:3]} R{x['round']} @{x['round_timer']} {x['player']}: {x['frames']}f, cost {x['cost']}, parried {x['hits_parried']} (+{x['regained']}), net {x['net']}{' PERFECT' if x['perfect'] else ''} -> {x['next']}")

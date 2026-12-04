@@ -12,6 +12,8 @@ usage:
   py buckler_replays.py                                 your 100 newest IDs (CFN ID from shotokan.json) -> ids_<cfn>.txt
   py buckler_replays.py 1234567890                      someone else's, by CFN ID
   py buckler_replays.py -n 30 --type ranked             30 newest ranked IDs (from the Ranked tab, its own last 100)
+  py buckler_replays.py --type custom_room              custom room IDs from the Custom Room tab (its own last 100)
+  py buckler_replays.py --type battle_hub               Battle Hub IDs from the Battle Hub tab (its own last 100)
   py buckler_replays.py --json out.json                 also save players, characters, MR/LP and round results
   then: py batch_record.py --file ids_<cfn>.txt
 The default CFN ID comes from SHOTOKAN_CFN_ID, else cfn_id in shotokan.json ($SHOTOKAN_HOME, else the first one
@@ -23,6 +25,7 @@ from pathlib import Path
 BASE = os.getenv("BUCKLER_BASE_URL", "https://www.streetfighter.com")
 UA = os.getenv("BUCKLER_USER_AGENT", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36")
 TYPES = {1: "ranked", 2: "casual", 3: "battle_hub", 4: "custom_room"}   # replay_battle_type ids, as in sfbuff's BattleType
+TABS = {1: "rank", 3: "hub", 4: "custom"}   # battle types with their own Battle Log tab (profile/<id>/battlelog/<tab>)
 MAX_PAGES = 10                                                           # Buckler keeps 10 pages of 10 (the last 100)
 
 
@@ -96,9 +99,11 @@ def battlelog(short_id, cookie, want, types=None, delay=1.5, raw=None):
     """Yield replay dicts, newest first, until `want` have been yielded (after the type filter) or the log ends.
     raw: a list that gets each page's pageProps (for --raw)."""
     bid, got, retried = build_id(cookie), 0, False
-    # ranked only: Buckler's Ranked tab (battlelog/rank.json) keeps its own last 100, so older ranked matches behind a run of
-    # custom-room games are still reachable (2026-11-28); other types filter the all-matches log
-    path = "battlelog/rank.json" if types == {1} else "battlelog.json"
+    # one type with its own Buckler tab: read that tab, which keeps its own last 100, so older matches of that type behind a
+    # run of other games are still reachable. Ranked (battlelog/rank, 2026-11-28), custom room (battlelog/custom) and Battle Hub
+    # (battlelog/hub, 2026-12-04). Anything else filters the all-matches log.
+    tab = TABS.get(next(iter(types))) if types and len(types) == 1 else None
+    path = f"battlelog/{tab}.json" if tab else "battlelog.json"
     url = lambda page: f"{BASE}/6/buckler/_next/data/{bid}/en/profile/{short_id}/{path}?page={page}"
     for page in range(1, MAX_PAGES + 1):
         try:
