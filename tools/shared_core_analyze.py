@@ -9,18 +9,8 @@ import json, os, re, sys, collections as C
 import mai_stocks   # Mai flame stocks (Homura) from action IDs, 2026-12-01
 import shared_core_antiair   # jump-ins, and the neutral-skip moves (2026-12-01)
 
-BASE_DAMAGE = {  # SuperCombo normals, used to spot counter hits (first hit x1.2)
-    'Cammy': {'5LP': 300, '5MP': 600, '5HP': 800, '5LK': 300, '5MK': 700, '5HK': 900, '2LP': 300, '2MP': 600,
-              '2HP': 700, '2LK': 200, '2MK': 500, '2HK': 900, '4MP': 500, '4HK': 800},
-    'Blanka': {'5LP': 300, '5MP': 700, '5HP': 800, '5LK': 300, '5MK': 600, '5HK': 800, '2LP': 300, '2MP': 600,
-               '2HP': 900, '2LK': 200, '2MK': 500, '2HK': 900, '4MK': 600, '6HP': 1100, '3HP': 1000},
-    'Luke': {'5LP': 300, '5MP': 600, '5HP': 800, '5LK': 300, '5MK': 700, '5HK': 900, '2LP': 300, '2MP': 600,
-             '2HP': 800, '2LK': 200, '2MK': 500, '2HK': 900, '6MP': 600, '4HP': 800, '4HK': 1000, '6HP': 800},
-    'Ryu': {'5LP': 300, '5MP': 600, '5HP': 800, '5LK': 300, '5MK': 700, '5HK': 900, '2LP': 300, '2MP': 600,
-            '2HP': 800, '2LK': 200, '2MK': 500, '2HK': 900, '4HP': 800, '6HK': 800},
-    'Terry': {},
-}
-# Full roster from the SuperCombo wiki (scripts/base_damage.json, next to this script); overrides the hand-entered table above.
+BASE_DAMAGE = {}   # base damage by character and move, from base_damage.json (SuperCombo wiki); used to spot counter hits (first hit x1.15+)
+# Full roster from the SuperCombo wiki (base_damage.json, next to this script).
 def _norm(c):
     return re.sub(r'[^a-z0-9]', '', (c or '').lower())
 _CHAR_ALIAS = {'char33': 'yasmine'}  # capture labels for characters missing from the game's enum export
@@ -29,8 +19,8 @@ try:
     for _k, _v in _bd.items():
         if not _k.startswith('_'):
             BASE_DAMAGE[_k] = _v
-except FileNotFoundError:
-    pass
+except FileNotFoundError:   # without it no hit can be marked a counter hit (2026-12-04: the hand-entered fallback table was removed)
+    print('WARNING: base_damage.json not found next to shared_core_analyze.py; counter hits will not be detected', file=sys.stderr)
 _BD_NORM = {_norm(k): v for k, v in BASE_DAMAGE.items()}
 
 

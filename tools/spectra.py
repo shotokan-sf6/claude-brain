@@ -17,8 +17,8 @@ Axes
   weighted 1.5x; in a won game only 3,500+ damage from that move counts); keeping a punished move in a winning plan is neutral ("Kept a winning plan", 3/5).
 - Temperament (offense): Impulsive (1) <-> Mindful (5). After the opponent blocks one of their attacks, how often the
   player presses again (attack, jump, Drive Rush) within 3 frames of being free, instead of delaying, walking or waiting.
-- Initiative: Reactive (1) <-> Proactive (5). Share of neutral movement that goes forward, averaged with the share of
-  neutral exchanges (after 20+ quiet frames) the player starts.
+- Initiative: Reactive (1) <-> Proactive (5). Share of neutral exchanges (after 20+ quiet frames) the player starts.
+  (Until 2026-12-04 it was averaged with the forward share of neutral movement; that is the Direction spectrum now.)
 - Composure: Steady (1) <-> Tilts (5). Rate of actions started in the 15 s after taking a 2,000+ combo and the first 20 s
   of a round after losing the last one, against the rest of the time.
 - Variety: Scripted (1) <-> Mixed (5). Spread within a kind of choice (2026-12-03, so it no longer re-measures risk):
@@ -35,6 +35,21 @@ Axes
   situations, holding block included (2026-12-03).
 - Button economy: Patient (1) <-> Busy (5). Decision presses per round (Theory #4, 2026-12-03); read it next to damage per
   press to tell observant from passive.
+- Press value: Low (1) <-> High (5). Damage dealt per decision press (2026-12-04). Feeds the Button economy combination
+  label (Theory #4: patient and high value is observant, patient and low is passive).
+Movement spectra (2026-12-04, shared_core_movement.py counts in beh_cache.json; neutral frames only, 15+ s needed):
+- Footwork rhythm: Stutter-stepper (1) <-> Glider (5). Direction changes per neutral minute, minus 2x the share (%) of
+  walking done in 30+ frame stretches (score reversed: more changes = stutter-stepper).
+- Direction: Advancer (1) <-> Retreater (5). Forward share (%) of neutral walking plus half the space gained toward the
+  opponent per neutral minute (score reversed).
+- Neutral posture: Crouched (1) <-> Upright (5). Share of neutral frames crouching (score reversed). Not used in the
+  combination labels; an Upright 5 adds the tell "rarely crouches" (open to lows).
+- Gap-closing: Walks in (1) <-> Dashes / rushes in (5). Forward dashes plus raw Drive Rushes per round.
+- Escape: Holds ground (1) <-> Back-dasher (5). Back dashes per round.
+
+Combination labels (2026-12-04, Sean): style_labels() names pairs of spectra (1-2 = one end, 4-5 = the other; no label
+when either is 3). See PAIRS and work/proposals/movement-and-combination-labels.md. The site computes the same labels in
+web/src/lib/styleLabels.ts: keep the two in step.
 
 Set-only axes (2026-12-03): Composure, Adaptability and Variety describe one set (5-7% of their variance is between players), so
 the site shows them on set pages and leaves them out of profile averages and player comparisons (SET_ONLY).
@@ -60,13 +75,19 @@ AXES = [
     dict(key='throwmix', axis='Offense mix', left='Strikes', right='Throws'),
     dict(key='parrymix', axis='Defense method', left='Blocks', right='Parries'),
     dict(key='busy', axis='Button economy', left='Patient', right='Busy'),
+    dict(key='pressvalue', axis='Press value', left='Low', right='High'),
+    dict(key='rhythm', axis='Footwork rhythm', left='Stutter-stepper', right='Glider'),
+    dict(key='direction', axis='Direction', left='Advancer', right='Retreater'),
+    dict(key='posture', axis='Neutral posture', left='Crouched', right='Upright'),
+    dict(key='closing', axis='Gap-closing', left='Walks in', right='Dashes / rushes in'),
+    dict(key='escape', axis='Escape', left='Holds ground', right='Back-dasher'),
 ]
 SET_ONLY = {'composure', 'elasticity', 'variety'}   # describe one set (Variety added 2026-12-03: 7% of its spread is between players); left out of profile averages and player comparisons
 CHAR_ADJUST = {a['key'] for a in AXES} - SET_ONLY   # scored against the character's baseline
 SHRINK = 20   # player-sets of weight pulling a character's mean toward the pool mean (small samples stay near the pool)
 CHAR_MEANS = {}   # {axis_key: {character: mean raw}} from settings 'spectra_char_means' (spectra_calibrate.py)
 POOL_MEANS = {}   # {axis_key: pool mean raw}
-REVERSED = {'temperament', 'temperament_off', 'elasticity'}   # a higher raw value points to the left end
+REVERSED = {'temperament', 'temperament_off', 'elasticity', 'rhythm', 'direction', 'posture'}   # a higher raw value points to the left end
 # cut points (20/40/60/80th percentiles of the pool, 2026-11-18); a raw value below cut[0] scores 1, above cut[3] scores 5
 CUTS = {
     'temperament': [0.30, 0.38, 0.43, 0.51],   # impulsive share: higher = more impulsive (score reversed)
@@ -82,7 +103,13 @@ CUTS = {
     'throwmix': [0.05, 0.10, 0.15, 0.22],       # throws / hits in pressure and oki
     'parrymix': [0.03, 0.06, 0.10, 0.15],       # parries + Drive Reversals / after-block and wake-up situations
     'busy': [10.0, 11.5, 12.8, 14.5],           # decision presses per round
-    'cashin': [0.31, 0.42, 0.52, 0.65],         # share of Drive + super spent inside combos that landed (2026-11-27)        # share of live time cornering the opponent minus share cornered (corner_time, 2026-11-27)
+    'cashin': [0.31, 0.42, 0.52, 0.65],
+    'pressvalue': [150, 200, 250, 320],        # damage per decision press (placeholders until calibrated)
+    'rhythm': [20, 45, 60, 80],                # direction changes per neutral minute - 2 x % of walking in 30f+ stretches (placeholders)
+    'direction': [38, 44, 49, 55],             # forward % of neutral walking + 0.5 x space gained per neutral minute (placeholders)
+    'posture': [32, 38, 42, 47],               # % of neutral frames crouching (placeholders)
+    'closing': [0.4, 0.6, 0.8, 1.1],           # forward dashes + raw Drive Rushes per round (placeholders)
+    'escape': [0.2, 0.35, 0.5, 0.8],           # back dashes per round (placeholders)         # share of Drive + super spent inside combos that landed (2026-11-27)        # share of live time cornering the opponent minus share cornered (corner_time, 2026-11-27)
 }
 DEFAULT_CUTS = {k: list(v) for k, v in CUTS.items()}
 CUTS_META = {'source': 'built-in (2026-11-18, 33 player-sets)'}
@@ -143,7 +170,13 @@ WORDS = {'risk': ['Very low', 'Low', 'Medium', 'High', 'Very high'],
          'throwmix': ['Strikes', 'Leans to strikes', 'Mixed', 'Leans to throws', 'Throws'],
          'parrymix': ['Blocks', 'Leans to blocking', 'Mixed', 'Leans to parrying', 'Parries'],
          'space': ['Gives ground', 'Leans to giving ground', 'Even', 'Leans to taking ground', 'Takes ground'],
-         'cashin': ['Speculative', 'Leans speculative', 'Mixed', 'Leans to cashing in', 'Cashes in']}
+         'cashin': ['Speculative', 'Leans speculative', 'Mixed', 'Leans to cashing in', 'Cashes in'],
+         'pressvalue': ['Very low', 'Low', 'Medium', 'High', 'Very high'],
+         'rhythm': ['Stutter-stepper', 'Leans to stutter-stepping', 'Mixed', 'Leans to gliding', 'Glider'],
+         'direction': ['Advancer', 'Leans to advancing', 'Even', 'Leans to retreating', 'Retreater'],
+         'posture': ['Crouched', 'Leans crouched', 'Mixed', 'Leans upright', 'Upright'],
+         'closing': ['Walks in', 'Leans to walking in', 'Mixed', 'Leans to dashing in', 'Dashes / rushes in'],
+         'escape': ['Holds ground', 'Leans to holding ground', 'Mixed', 'Leans to back-dashing', 'Back-dasher']}
 for _a in AXES:
     WORDS.setdefault(_a['key'], [f"Very {_a['left'].lower()}", f"Leans {_a['left'].lower()}", 'In between', f"Leans {_a['right'].lower()}", f"Very {_a['right'].lower()}"])
 import os as _os
@@ -232,7 +265,7 @@ def raw(player, games, hits, tim, ev, use, beh=None):
         for g in gids: beh.update(BEH.get(g, {}).get(player, {}))
     b = beh
     toff = (b['off_imp'] / b['off_n']) if b.get('off_n', 0) >= 8 else None
-    ini = (0.5 * b['fwd'] / (b['fwd'] + b['back']) + 0.5 * b['starts'] / b['starts_all']) if b.get('starts_all', 0) >= 6 and (b.get('fwd', 0) + b.get('back', 0)) > 0 else None
+    ini = (b['starts'] / b['starts_all']) if b.get('starts_all', 0) >= 6 else None   # 2026-12-04: forward movement moved to Direction
     comp = ((b['hot_act'] / b['hot_f']) / (b['calm_act'] / b['calm_f'])) if b.get('hot_f', 0) >= 600 and b.get('calm_act', 0) > 0 else None
     nburn = sum(1 for e in ev if e['player'] == player and e['type'] == 'burnout')   # the analyzer's burnout events
     res = ((b.get('drive_spent', 0) / 60000 + 0.5 * b.get('super_spent', 0) / 10000 + nburn) / R) if b else None
@@ -283,6 +316,34 @@ def raw(player, games, hits, tim, ev, use, beh=None):
                     busy_ev = f"{m.get('decision_presses', 0):.0f} decision presses over {m['press_rounds']:.0f} rounds ({busy:.1f} a round)"
         except Exception:
             pass
+    # Press value (2026-12-04): damage dealt per decision press
+    pressvalue = None; pv_ev = 'no decision-press data'
+    if busy is not None:
+        try:   # busy was set, so sk, pids and pq from the Button economy block are in place
+            m_ = dict(CON.execute(f"select metric, sum(value) from set_stats where set_key=? and player_id in ({pq}) and metric='decision_presses' group by metric", (sk[0], *pids)).fetchall())
+            npress = m_.get('decision_presses') or 0
+        except Exception:
+            npress = None
+        if npress and npress >= 20:
+            dealt = sum(h.get('damage') or 0 for h in hits if h['attacker'] == player)
+            pressvalue = dealt / npress
+            pv_ev = f"{dealt:,} damage dealt over {npress:.0f} decision presses ({pressvalue:.0f} a press)"
+        elif npress is not None:
+            pv_ev = 'under 20 decision presses'
+    # Movement (2026-12-04): neutral movement counts from shared_core_movement.py
+    mvn = b.get('mv_neutral', 0) if b else 0
+    rhythm = direction = posture = closing = escape = None
+    mv_ev = 'under 15 s of neutral movement data'
+    if mvn >= 900:
+        mins = mvn / 3600; walk = b.get('mv_walk_frames', 0)
+        long_pct = 100 * b.get('mv_long_frames', 0) / walk if walk else 0
+        rhythm = b.get('mv_turns', 0) / mins - 2 * long_pct
+        fw, bk = b.get('mv_fwd', 0), b.get('mv_back', 0)
+        direction = (100 * fw / (fw + bk) if fw + bk else 50) + 0.5 * b.get('mv_gain', 0) / mins
+        posture = 100 * b.get('mv_crouch', 0) / mvn
+        closing = (b.get('mv_dash_f', 0) + b.get('mv_raw_dr', 0)) / R
+        escape = b.get('mv_dash_b', 0) / R
+    def _mv(t): return t if mvn >= 900 else mv_ev
     # cash-in: share of the Drive and super they spent that went into combos that landed (hits rows: spend inside each combo)
     tot_spent = ((b.get('drive_spent', 0) + b.get('super_spent', 0)) / 10000) if b else 0
     on_hits = sum((h.get('drive_spent') or 0) + (h.get('super_spent') or 0) for h in hits if h['attacker'] == player)
@@ -292,7 +353,7 @@ def raw(player, games, hits, tim, ev, use, beh=None):
     ev_ = dict(temperament=(f"{len(imp)} of {len(t)} after-block / wake-up choices were a button, special, jump or parry on reversal timing (0-2 frames)" if temp is not None else 'too few after-block / wake-up situations'),
                elasticity=elas_ev,
                temperament_off=(f"once free after their attack was blocked, pressed again within 3 frames {b['off_imp']} of {b['off_n']} times" if toff is not None else 'too few blocked attacks'),
-               initiative=(f"walked / dashed forward in {b['fwd'] / max(1, b['fwd'] + b['back']):.0%} of neutral movement and started {b['starts']} of {b['starts_all']} neutral exchanges" if ini is not None else 'too few neutral exchanges'),
+               initiative=(f"started {b['starts']} of {b['starts_all']} neutral exchanges ({ini:.0%})" if ini is not None else 'too few neutral exchanges'),
                composure=(f"pressed {comp:.0%} as often after taking a 2,000+ combo or losing a round as otherwise" if comp is not None else 'not enough time after big damage or a lost round'),
                variety=(f"spread within a kind of choice: {len(ab)} different buttons over {sum(ab.values())} attacks after blocking, {len(wk)} non-risky wake-up options over {sum(wk.values())} wake-ups ({var:.0%} of the maximum)" if var is not None else 'too few attacks after blocking / non-risky wake-ups'),
                resources=(f"{res:.1f} gauge bars spent per round ({b.get('drive_spent', 0) / 10000:.0f} Drive bars, {b.get('super_spent', 0) / 10000:.0f} super bars, {nburn} burnouts over {R} rounds)" if res is not None else 'no frame data'),
@@ -300,9 +361,15 @@ def raw(player, games, hits, tim, ev, use, beh=None):
                airborne=f"{nj} forward and neutral jumps over {R} rounds ({airborne:.1f} a round)",
                throwmix=(f"{nthr} of the {len(op)} hits that opened the opponent up in pressure and okizeme were throws ({throwmix:.0%})" if throwmix is not None else 'under 6 hits in pressure and okizeme'),
                parrymix=(f"parried or Drive Reversed in {npar} of {len(dsit)} after-block and wake-up situations ({parrymix:.0%})" if parrymix is not None else 'under 10 after-block / wake-up situations'),
-               busy=busy_ev,
+               busy=busy_ev, pressvalue=pv_ev,
+               rhythm=_mv(f"{b.get('mv_turns', 0) / max(1, mvn) * 3600:.0f} direction changes per neutral minute; {100 * b.get('mv_long_frames', 0) / max(1, b.get('mv_walk_frames', 0)):.0f}% of walking in 30+ frame stretches ({mvn / 60:.0f}s of neutral)"),
+               direction=_mv(f"{100 * b.get('mv_fwd', 0) / max(1, b.get('mv_fwd', 0) + b.get('mv_back', 0)):.0f}% of neutral walking went forward; gained {b.get('mv_gain', 0) / max(1, mvn) * 3600:+.1f} of space per neutral minute"),
+               posture=_mv(f"crouching in {100 * b.get('mv_crouch', 0) / max(1, mvn):.0f}% of neutral frames"),
+               closing=_mv(f"{b.get('mv_dash_f', 0)} forward dashes and {b.get('mv_raw_dr', 0)} raw Drive Rushes over {R} rounds"),
+               escape=_mv(f"{b.get('mv_dash_b', 0)} back dashes over {R} rounds"),
                risk=f"{risk:.1f} risky options per round: {wake_rev} wake-up reversals, {U.get('Drive Impact', 0)} Drive Impacts, {U.get('Drive Reversal', 0)} Drive Reversals, {raw_dr} raw Drive Rushes (half weight), {supers} supers, {jumps} forward jumps over {R} rounds")
-    return dict(temperament=temp, temperament_off=toff, elasticity=elas, elasticity_winning=elas_winning, risk=risk, initiative=ini, composure=comp, variety=var, resources=res, space=space, cashin=cashin, airborne=airborne, throwmix=throwmix, parrymix=parrymix, busy=busy), ev_
+    return dict(temperament=temp, temperament_off=toff, elasticity=elas, elasticity_winning=elas_winning, risk=risk, initiative=ini, composure=comp, variety=var, resources=res, space=space, cashin=cashin, airborne=airborne, throwmix=throwmix, parrymix=parrymix, busy=busy,
+                pressvalue=pressvalue, rhythm=rhythm, direction=direction, posture=posture, closing=closing, escape=escape), ev_
 
 
 def spectra(player, games, hits, tim, ev, use, char=None):
@@ -321,6 +388,57 @@ def spectra(player, games, hits, tim, ev, use, char=None):
     return out
 
 
+# Combination labels (Sean, 2026-12-04): (axis A, axis B, {(end of A, end of B): label}). An end counts at 1-2 (left) or
+# 4-5 (right); a 3 on either axis gives no label. Keep web/src/lib/styleLabels.ts in step.
+PAIRS = [
+    ('resources', 'cashin', {('Spendthrift', 'Cashes in'): 'Converter', ('Spendthrift', 'Speculative'): 'Leaky spender',
+                             ('Conservative', 'Cashes in'): 'Banker', ('Conservative', 'Speculative'): 'Hoarder'}),
+    ('busy', 'pressvalue', {('Busy', 'High'): 'Bully', ('Busy', 'Low'): 'Spammer', ('Patient', 'High'): 'Observer-sniper', ('Patient', 'Low'): 'Passive'}),
+    ('initiative', 'risk', {('Proactive', 'High'): 'Gambler', ('Proactive', 'Low'): 'Grinder', ('Reactive', 'High'): 'Reversal gambler', ('Reactive', 'Low'): 'Gun-shy'}),
+    ('temperament', 'parrymix', {('Impulsive', 'Parries'): 'Parry-masher', ('Impulsive', 'Blocks'): 'Masher', ('Mindful', 'Parries'): 'Reader', ('Mindful', 'Blocks'): 'Holder'}),
+    ('throwmix', 'temperament_off', {('Throws', 'Impulsive'): 'Throw-looper', ('Throws', 'Mindful'): 'Shimmy player',
+                                     ('Strikes', 'Impulsive'): 'Plus-frame presser', ('Strikes', 'Mindful'): 'Stagger player'}),
+    ('direction', 'space', {('Advancer', 'Takes ground'): 'Herder', ('Advancer', 'Gives ground'): 'Walks into trouble',
+                            ('Retreater', 'Takes ground'): 'Controller', ('Retreater', 'Gives ground'): 'Pushed'}),
+    ('airborne', 'closing', {('Airborne', 'Dashes / rushes in'): 'Neutral skipper', ('Airborne', 'Walks in'): 'Air-skipper',
+                             ('Grounded', 'Dashes / rushes in'): 'Rusher', ('Grounded', 'Walks in'): 'Footsie player'}),
+    ('rhythm', 'escape', {('Stutter-stepper', 'Back-dasher'): 'Slippery', ('Stutter-stepper', 'Holds ground'): 'Fencer',
+                          ('Glider', 'Back-dasher'): 'Bailer', ('Glider', 'Holds ground'): 'Planted'}),
+]
+LABEL_ONLY = {'pressvalue'}   # left out of the Balanced lean (it's a value, not a style)
+_BYKEY = {a['key']: a for a in AXES}
+
+
+def _end(key, sc):
+    if sc is None: return None
+    if sc <= 2: return _BYKEY[key]['left']
+    if sc >= 4: return _BYKEY[key]['right']
+    return None
+
+
+def style_labels(scores):
+    """Combination labels for one player from {axis_key: 1-5 score} (a set's scores, or a profile's averaged ones).
+    Returns [{label, pair, ends, strength}] strongest first, plus 'Rarely crouches' when Neutral posture is 5; with no
+    pair label, 'Balanced, <end> lean' from the most extreme spectrum (set-only and label-only ones left out)."""
+    out = []
+    for a, b, names in PAIRS:
+        ea, eb = _end(a, scores.get(a)), _end(b, scores.get(b))
+        if ea and eb:
+            out.append(dict(label=names[(ea, eb)], pair=f"{_BYKEY[a]['axis']} x {_BYKEY[b]['axis']}", ends=[ea, eb],
+                            strength=abs(scores[a] - 3) + abs(scores[b] - 3)))
+    out.sort(key=lambda x: -x['strength'])
+    if not out:
+        cand = [(abs(v - 3), k, v) for k, v in scores.items() if v is not None and k in _BYKEY and k not in SET_ONLY | LABEL_ONLY | {'posture'} and abs(v - 3) >= 1]
+        if cand:
+            _, k, v = max(cand)
+            out.append(dict(label=f"Balanced, {_end(k, v).lower()} lean", pair=_BYKEY[k]['axis'], ends=[_end(k, v)], strength=abs(v - 3)))
+        else:
+            out.append(dict(label='Balanced', pair=None, ends=[], strength=0))
+    if (scores.get('posture') or 0) >= 5:
+        out.append(dict(label='Rarely crouches', pair='Neutral posture', ends=['Upright'], strength=0, tell=True))
+    return out
+
+
 def attach(archetypes, sid, games, hits, tim, ev, use):
     """add spectra to the archetype rows of one set (in place); keep any hand-written temperament note as 'adaptation'"""
     for r in archetypes:
@@ -336,6 +454,7 @@ def attach(archetypes, sid, games, hits, tim, ev, use):
         if old and old != '—' and not r.get('spectra'): r['adaptation'] = old
         r['spectra'] = sp
         d = {s['key']: s for s in sp}
+        r['style_labels'] = style_labels({k: v['score'] for k, v in d.items() if k not in SET_ONLY})
         r['doc_temperament'] = d['temperament']['label'] + (f" ({d['temperament']['score']}/5 toward mindful)" if d['temperament']['score'] else '')
         r['doc_risk_tolerance'] = d['risk']['label'] + (f" ({d['risk']['score']}/5)" if d['risk']['score'] else '')
         r['elasticity'] = d['elasticity']['label'] + (f" ({d['elasticity']['score']}/5 toward elastic)" if d['elasticity']['score'] else '')

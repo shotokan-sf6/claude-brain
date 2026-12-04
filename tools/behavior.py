@@ -12,10 +12,12 @@ Counts per player per replay (summed over a set before scoring):
 - calm_act, calm_f, hot_act, hot_f   actions started (attack, jump, dash, parry) and free frames outside / inside "adversity"
                     windows: the 15 s after taking a 2,000+ combo, and the first 20 s of a round after losing the last one
 - drive_spent, super_spent, rounds   Drive and super gauge spent by the player (gauge drops while not being hit or blocking)
+- mv_*              neutral movement (steps, direction changes, dashes, crouching, space gained): shared_core_movement.py (2026-12-04)
 """
 import json, sys, os, collections as C
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'scripts'))
 from shared_core_analyze import load_capture, ATTACK_STATES, JUMP_STATES
+import shared_core_movement
 
 ACT = ATTACK_STATES | JUMP_STATES | {'DASH', 'KDASH', 'PARRY'}
 MOVE = {'WALK', 'FOOTWORK', 'DASH', 'KDASH'}
@@ -107,6 +109,8 @@ def counts(path):
                 ds = pa['super'] - a['super']
                 if ds > 0: c['super_spent'] += ds
             if a.get('burnout') and not pa.get('burnout'): c['burnouts'] += 1
+    mv = shared_core_movement.counts(d)
+    for s in ('p1', 'p2'): out[name[s]].update(mv[s])
     return {k: dict(v) for k, v in out.items()}
 
 
