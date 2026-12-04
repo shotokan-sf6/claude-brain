@@ -2,6 +2,10 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 2026-12-04 (0.2.57: coaching rules, button groupings)
+- sf6-coach-shog: new coaching rules. Long-range jabs are usually feints (Footsies Handbook Element 04) and only a problem when they get the player hit. Neutral and button-economy sections check the Footsies Handbook situations against the data. Button advice explains how and why a button works, with capture evidence, and groups buttons by use case. Anti-airs are judged only on real anti-air moves (DPs, air-invincible specials, anti-air normals; pokes that catch jumps get credit but aren't failed anti-airs). Consistency comes first, then the higher-reward anti-air (usually the DP and its super cancel) from about a 40-45% anti-air rate.
+- sf6-character-notes: confirmed button groupings by use case for Cammy and Ryu; Ryu notes that spaced 5MK is fine at -4 and that 5LK is a good poke but not Ryu's longest normal.
+
 ## 2026-12-03 (0.2.56: lethal links)
 - lethal_check.py: a suggested lethal route must have links the combo's start allows. Each route needs a clean hit, a counter hit (+2), a punish counter (+4) or a Drive Rush / meaty start, from the first link's frame data, the known links and what the library has seen button > DRC > button openings land from; a hit right after a raw Drive Rush or perfect parry, or on okizeme, counts as Drive Rush / meaty. Cammy 5LP > 5HP (punish counter only) is no longer offered on counter hits. Across 766 sets: 719 missed lethals (from 741), 22 suggestions dropped and 21 swapped for a route that links.
 

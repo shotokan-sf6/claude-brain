@@ -60,6 +60,13 @@ Across the database (without .shog), players average about 1.25 forward jumps, 2
 ## Character notes
 
 ### Cammy
+- **Buttons by use case (the player, 2026-12-04):**
+  - **Oki and pressure:** 2HP is plus on block and leads to big reward, but it's slow and not cancelable, so it's better in oki and pressure than in neutral. 4MP is cancelable but short range, so it's mostly a pressure button.
+  - **Range control (long pokes):** 5MK and 5HK. They don't get much damage reward, but they let Cammy dictate space.
+  - **Defensive / whiff punish:** 2MP keeps people from walking in, and its long reach makes it a whiff punish.
+  - **Offense starter:** 2MK starts pressure through pressure Drive Rush cancels and catches people standing or walking.
+  - **Counter-hit checks and offense:** 5LP and 2LP counter-hit the opponent's slower buttons and are used in oki, pressure and offense.
+  - **Anti-air:** Cannon Spike (DP) is the main one. 4HK is weak on anti-air invulnerability but leads to large conversions (SA3, or medium into light Cannon Spike in the corner).
 - **Strong aerial game:** Cannon Strike (dive kick) from forward jumps makes jumping part of her neutral, not a leak by itself. Baseline is about 2.1 forward jumps a round (other Cammys; .shog about 2.5). Judge her jumps by what they were meant to land on and the dive kick's height and spacing, not by the count.
 - (suggested) Her dive kick works as a whiff punish over mid-range buttons (see coach DoctaAfrikan's "scam artist" notes). A defender who keeps pressing 2MK at her jump range is the leak, not her jumping.
 - (suggested) Spiral Arrow is very minus on block: on wake-up it's almost always an input error (coach .shog's wake-up rule).
@@ -143,6 +150,21 @@ Added 2026-11-26 from 20 Broski sets (about 2,000 MR) and 15 Zastorial sets (abo
 
 ### Ryu
 - (suggested) A grounded fireball and Shoryuken character: around 1.0 forward jumps a round in limited data. A Ryu jumping far more than that is probably a weakness.
+- **Buttons by use case (the player, 2026-12-04; evidence from Paladin's and Shuto's captured presses and wiki frame data):**
+  - **Counter-hit checks, oki and pressure:** 5LP, 2LP, 2LK (4-5f, chain-cancelable). 5MP also belongs here: it's stubby, so it's a short-range pressure button (6f, +7 on hit, target combo), not an anti-walk-in tool.
+  - **Range control / probing:** 5LK (5f, cancelable, -4, rarely punished) and 5MK (9f, -4; fine when spaced at the tip).
+  - **Anti walk-in / whiff punish:** 2MP (6f, cancelable, 0 on block, +5 on hit; catches forward walks).
+  - **Offense starter:** 2MK (8f, Drive Rush cancel; -6 on block, so the reward is the cancel).
+  - **Counter-poke / punish starter:** 5HP (10f, -2 on block, cancelable with a target combo; beats walk-up throws and 2MK).
+  - **Poke / space control with big reward:** 3HK. Every hit can be followed with Air Tatsumaki. "Launcher" is technically right, but players don't usually call it that.
+  - **Whiff punish for a knockdown:** 2HK (9f, knockdown, -12 on block).
+  - **High-damage punish starter:** 5HK, more than a frame trap.
+  - **Frame trap / pressure:** 6HP is an excellent frame trap and pressure tool (+3 on block, wiki).
+  - **Combo / punish filler:** 4HP (7f, cancelable, -13 on block).
+  - **Anti-air:** Shoryuken (heavy Shoryuken > SA3 with bars) is the higher-reward choice; 2HP is the normal anti-air (9f, cancelable).
+  - **Fireball / neutral control:** Hadoken, OD Hadoken.
+- **5MK is a fine poke on block (the player, 2026-12-04).** It's -4 on block (wiki), but spaced out at its tip it isn't punishable. Don't call a blocked 5MK at poke range a leak; only a 5MK blocked up close is a problem.
+- **5LK is a good poke button, not Ryu's longest (the player, 2026-12-04).** Fast (5f, wiki), and the notable Ryu Paladin's most-used neutral button (about 0.5 a round at poke range, rarely punished; also pressed just outside reach to stake out space). Recommend it as a poke, but don't describe it as Ryu's longest-range normal.
 
 ### M. Bison
 - Scissor Kicks are about -3 to -5 on block depending on spacing, but the Bison player usually knows the spacing better than the defender (coach .shog Theory #3).
