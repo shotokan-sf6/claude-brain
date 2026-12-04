@@ -2,6 +2,9 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.2.60 (2026-12-04)
+- Bundled capture_replay.lua v3.6 records counter hit / punish counter flags per hit; the bundled analyzer reads them (falls back to the estimate on older captures).
+
 ## 2026-12-04 (0.2.59: 2MK Drive Rush cancel efficiency, Buckler tabs)
 - 2MK Drive Rush cancel combo rate (2026-12-04): the analyzer's Drive efficiency section prints each player's 2MK Drive Rush cancels (combo / pressure / whiff), the share that became a combo, and the character's break-even rate from the new tools/drc_breakeven.json (15 characters with a cancellable 2MK; break-even at the damage a Drive bar buys for that character, and with a 1.5x Drive margin). sf6-drive-efficiency and quick-review-report read it.
 - buckler_replays.py: --type custom_room and --type battle_hub read Buckler's Custom Room and Battle Hub tabs (each keeps its own last 100), like --type ranked.

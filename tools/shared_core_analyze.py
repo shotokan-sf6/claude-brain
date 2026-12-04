@@ -670,7 +670,15 @@ def analyze(path, game_no, focus):
         base = base_damage(char, label)
         first_dmg = h['attacker_combo_damage'] or 0
         hstun = (h['victim_damage_info'] or {}).get('time')
-        if not is_throw and base and first_dmg >= base * 1.15:
+        # counter hit / punish counter: read from the game when the capture has it (capture_replay v3.6+: the victim's
+        # counter_dm_flag = counter hit, counter_fw_flag = punish counter, probe 2026-12-04); older captures fall back
+        # to the estimate (first hit x1.15+ base damage, punish counters from hitstun below)
+        flags = h.get('victim_counter')
+        hit_src = 'capture' if isinstance(flags, dict) else None
+        if hit_src:
+            if not is_throw and flags.get('fw'): kind = 'punish counter'
+            elif not is_throw and flags.get('dm'): kind = 'counter hit'
+        elif not is_throw and base and first_dmg >= base * 1.15:
             kind = 'counter hit'
             c['hitstun'] = hstun
         # reversal: attacker was getting up (or in blockstun) just before starting this move
@@ -744,21 +752,27 @@ def analyze(path, game_no, focus):
         rows.append(dict(hit_id=f'{rid[:3]}-{n:02d}', set_id='Set 1', game_id=rid, game_no=game_no, round=rnd,
                          round_timer=timer, frame=h['frame'], attacker=side_name[a], victim=side_name[v],
                          damage=c['damage'], recoverable=c.get('recoverable') or 0, white_cashed=c.get('white_cashed') or 0, hits_in_combo=len(c['hits']), starter=label, starter_raw=move,
-                         first_hit_type=None, hit_kind=kind, first_hit_damage=first_dmg, first_hitstun=hstun,
+                         first_hit_type=hit_src, hit_kind=kind, first_hit_damage=first_dmg, first_hitstun=hstun,
                          anti_air=anti_air, situation=situation, lens=lens,   # both players (2026-11-28; was the focus player only)
                          victim_state=vst, victim_move=vmove_before, note='reversal' if reversal else ('throw vs Drive Parry' if c.get('vs_parry') else ('trade' if trade else None))))
 
     # punish counter = counter hit with +2 hitstun over that move's counter-hit hitstun
     by = C.defaultdict(list)
+    # (estimate only: hits whose kind came from the capture, first_hit_type 'capture', are left as read)
     for r in rows:
-        if r['hit_kind'] == 'counter hit' and r['first_hitstun']: by[(r['attacker'], r['starter'])].append(r['first_hitstun'])
+        if r['hit_kind'] == 'counter hit' and r['first_hitstun'] and r['first_hit_type'] != 'capture': by[(r['attacker'], r['starter'])].append(r['first_hitstun'])
     for r in rows:
-        if r['hit_kind'] == 'counter hit' and r['first_hitstun']:
+        if r['first_hit_type'] == 'capture':
+            pc = r['hit_kind'] == 'punish counter'
+        elif r['hit_kind'] == 'counter hit' and r['first_hitstun']:
             lo = min(by[(r['attacker'], r['starter'])])
-            if r['first_hitstun'] >= lo + 2 and len(set(by[(r['attacker'], r['starter'])])) > 1:
-                r['hit_kind'] = 'punish counter'
-                if r['situation'] == 'neutral': r['situation'] = 'punish'
-                if r['lens'] == 'Counter-hit at mid range': r['lens'] = 'Whiff punished'
+            pc = r['first_hitstun'] >= lo + 2 and len(set(by[(r['attacker'], r['starter'])])) > 1
+            if pc: r['hit_kind'] = 'punish counter'
+        else:
+            pc = False
+        if pc:
+            if r['situation'] == 'neutral': r['situation'] = 'punish'
+            if r['lens'] == 'Counter-hit at mid range': r['lens'] = 'Whiff punished'
 
     # ---- events
     events = []
