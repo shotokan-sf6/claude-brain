@@ -29,7 +29,7 @@ SF6 replay reviews from your own capture files. Watch a replay in SF6 with the b
 - Refresh both with `scripts/sync_bundled.sh <tools checkout> <mods checkout>`; don't edit the bundled copies here.
 
 ## Not included
-E.X. Dojo, Coosco and DoctaAfrikan coaching skills. Skills that mention them skip those checks unless you install them yourself.
+Third-party coaching skills (Coosco, DoctaAfrikan and others). Skills that mention them skip those checks unless you install them yourself.
 
 ## Known gaps (0.1.0)
 - Named dashboards are .shog's; other players set their own links in `shotokan.json`.

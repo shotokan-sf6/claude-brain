@@ -2,6 +2,9 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.2.63 (2026-12-05, README)
+- README: removed the reference to E.X. Dojo.
+
 ## 0.2.62 (2026-12-04, walking-direction damage lenses)
 - Damage lens "Walked in" split by the victim's movement just before the hit: Walked in (forward only), Hit walking back, Hit standing still, Thrown walking forward (likely a mistimed shimmy or walk-up), Thrown walking back, Thrown standing still. For throws the analyzer looks back to the frame before the grab.
 - lens_backfill.py: new `--from LENS` option (with `--overwrite`, only replaces hits whose stored lens is LENS).
