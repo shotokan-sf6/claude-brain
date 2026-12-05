@@ -41,6 +41,10 @@ def base_damage(char, label):
     return _BD_NORM.get(_CHAR_ALIAS.get(c, c), {}).get(label)
 JUMP_STATES = {'JUMP', 'JUMP_NORM', 'SJUMP', 'SJUMP_NORM', 'WJUMP', 'WSJUMP', 'TJUMP', 'FALL', 'JDEF'}
 MOVE_STATES = {'FOOTWORK', 'WALK', 'DASH', 'KDASH', 'DUCK_WALK', 'STAND', 'SIT', 'SITD', 'STAND_TURN', 'SIT_TURN'}
+# damage lens for a hit on a player who was moving or standing in neutral, by their movement just before it (2026-12-04, Sean):
+# 'Walked in' only when walking or dashing forward; throws get their own lenses (a walk-forward throw is likely a mistimed shimmy or walk-up)
+WALK_LENS = {'strike': {'forward': 'Walked in', 'back': 'Hit walking back', 'still': 'Hit standing still'},
+             'throw': {'forward': 'Thrown walking forward', 'back': 'Thrown walking back', 'still': 'Thrown standing still'}}
 ATTACK_STATES = {'ATCK', 'SPECIAL', 'SUPER', 'CATCH', 'ATCK_LAND'}
 # block punish range (distance in capture units between the players when the defender leaves blockstun): calibrated
 # on 2026-11-24 ranked sets, where point-blank DP / Tiger Uppercut / Flash Kick blocks were 0.9-1.6 apart and spaced
@@ -732,11 +736,19 @@ def analyze(path, game_no, focus):
                 break
         if shared_core_antiair.is_neutral_skip(label): skip_by = label
         # what the victim was doing
+        def v_motion():
+            # the victim's movement just before the hit (2026-12-04, Sean): the last free-state frame before it, within 20 frames
+            # for a strike; a throw's damage lands well after the grab, so look back up to 150 frames to the frame before the grab
+            for x in reversed(lookback(h['frame'], v, 150 if is_throw else 20)):
+                if x.get('act_st_name') in MOVE_STATES:
+                    n_ = mname(names, v, x.get('action_id'))
+                    return 'forward' if n_.startswith(('BAS_FORWARD', 'BAS_DASH_F')) else 'back' if n_.startswith(('BAS_BACKWARD', 'BAS_DASH_B')) else 'still'
+            return 'still'
         if reversal: lens = 'Own offense beaten by a reversal'
         elif airborne and not is_throw: lens = 'Jumped'
         elif skip_by: lens = 'Neutral skip'
         elif attacker_air and not is_throw: lens = 'Jumped in on (no anti-air)'
-        elif is_throw: lens = 'Blocking, opened up' if (v_recent_block or v_recent_getup) else 'Walked in'
+        elif is_throw: lens = 'Blocking, opened up' if (v_recent_block or v_recent_getup) else WALK_LENS['throw'][v_motion()]
         elif vst in ATTACK_STATES or vst == 'PARRY':
             vmove = mname(names, v, (f.get(v) or {}).get('action_id'))
             if vmove.startswith('ATK_CTA'): lens = 'Drive Rush / Impact checked'
@@ -747,7 +759,7 @@ def analyze(path, game_no, focus):
             elif kind == 'punish counter': lens = 'Whiff punished'        # caught in the recovery of a whiffed move
             else: lens = 'Counter-hit at mid range'                       # pressed in neutral, counter-hit on startup
         elif vst in ('DEF', 'JDEF') or v_recent_block: lens = 'Blocking, opened up'
-        elif vst in MOVE_STATES: lens = 'Walked in'
+        elif vst in MOVE_STATES: lens = WALK_LENS['strike'][v_motion()]
         else: lens = 'Unclear / super'
         rows.append(dict(hit_id=f'{rid[:3]}-{n:02d}', set_id='Set 1', game_id=rid, game_no=game_no, round=rnd,
                          round_timer=timer, frame=h['frame'], attacker=side_name[a], victim=side_name[v],

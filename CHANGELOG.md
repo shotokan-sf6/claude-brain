@@ -2,6 +2,11 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.2.62 (2026-12-04, walking-direction damage lenses)
+- Damage lens "Walked in" split by the victim's movement just before the hit: Walked in (forward only), Hit walking back, Hit standing still, Thrown walking forward (likely a mistimed shimmy or walk-up), Thrown walking back, Thrown standing still. For throws the analyzer looks back to the frame before the grab.
+- lens_backfill.py: new `--from LENS` option (with `--overwrite`, only replaces hits whose stored lens is LENS).
+- Habit wording and labels for the new lenses in quick_review_reads.py, ranked_build.py, profiles_from_db.py and overview_from_db.py.
+
 ## 0.2.61 (2026-12-04)
 - Bundled shared_core_db.py: `rename` command for display names that ingests keep. Bundled drc_breakeven.json rerun on 3,273 cancels.
 
