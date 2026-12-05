@@ -2,6 +2,9 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.2.61 (2026-12-04)
+- Bundled shared_core_db.py: `rename` command for display names that ingests keep. Bundled drc_breakeven.json rerun on 3,273 cancels.
+
 ## 0.2.60 (2026-12-04)
 - Bundled capture_replay.lua v3.6 records counter hit / punish counter flags per hit; the bundled analyzer reads them (falls back to the estimate on older captures).
 

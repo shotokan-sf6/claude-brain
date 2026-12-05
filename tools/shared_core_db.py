@@ -172,9 +172,14 @@ def player(con, name, cfn_id=None, seen=None):
         pid = cur.lastrowid
     else:
         pid = row[0]
+        # a display-name override (flag 'display_name', set with the rename command) keeps the chosen name;
+        # the in-game name is still recorded in player_names
+        dn = cur.execute("SELECT note FROM player_flags WHERE player_id = ? AND flag = 'display_name'", (pid,)).fetchone()
+        if dn and dn[0]: name_shown = dn[0]
+        else: name_shown = name
         if seen:
             cur.execute('UPDATE players SET name = ?, last_seen = MAX(COALESCE(last_seen, ?), ?), first_seen = MIN(COALESCE(first_seen, ?), ?) WHERE player_id = ?',
-                        (name, seen, seen, seen, seen, pid))
+                        (name_shown, seen, seen, seen, seen, pid))
     cur.execute('INSERT OR IGNORE INTO player_names (player_id, name, first_seen, last_seen) VALUES (?, ?, ?, ?)', (pid, name, seen, seen))
     if seen:
         cur.execute('UPDATE player_names SET last_seen = MAX(COALESCE(last_seen, ?), ?), first_seen = MIN(COALESCE(first_seen, ?), ?) WHERE player_id = ? AND name = ?',
@@ -666,6 +671,17 @@ if __name__ == '__main__':
             con.execute('DELETE FROM player_flags WHERE player_id = ? AND flag = ?', (pid, flag)); print('unflagged', name, flag)
         else:
             con.execute('INSERT OR REPLACE INTO player_flags VALUES (?,?,?,?)', (pid, flag, note, datetime.date.today().isoformat())); print('flagged', name, flag)
+        con.commit()
+    elif cmd == 'rename':   # python shared_core_db.py rename DB "NAME|CFN" NEWNAME [--remove]: display name kept across ingests
+        args = sys.argv[3:]; who = args[0]
+        r = con.execute('SELECT player_id, name FROM players WHERE cfn_id = ? OR name = ?', (who, who)).fetchone()
+        if not r: sys.exit(f'no player {who}')
+        if '--remove' in args:
+            con.execute("DELETE FROM player_flags WHERE player_id = ? AND flag = 'display_name'", (r[0],)); print('display name removed for', r[1])
+        else:
+            new_name = args[1]
+            con.execute('INSERT OR REPLACE INTO player_flags VALUES (?,?,?,?)', (r[0], 'display_name', new_name, datetime.date.today().isoformat()))
+            con.execute('UPDATE players SET name = ? WHERE player_id = ?', (new_name, r[0])); print('renamed', r[1], '->', new_name)
         con.commit()
     elif cmd == 'exclude':   # python shared_core_db.py exclude DB SETKEY [REASON] [--remove]; REASON defaults to '1v1me'
         a = [x for x in sys.argv[3:] if not x.startswith('--')]
