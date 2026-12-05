@@ -2,6 +2,10 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.2.64 (2026-12-05, distances in training-room squares)
+- report.md states every distance in training-room squares (capture units / 2; 1.5 units = 0.75 squares): block punish windows and their close / mid cut-offs, whiff punishes and the edge step, jump-ins, neutral skips and knockdown corner distance. Stored data stays in capture units.
+- Corner zone described as within 0.75 training-room squares of the wall (quick-review-report, shared-core-player-spectra).
+
 ## 0.2.63 (2026-12-05, README)
 - README: removed the reference to E.X. Dojo.
 

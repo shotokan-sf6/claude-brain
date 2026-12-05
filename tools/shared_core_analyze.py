@@ -50,6 +50,11 @@ ATTACK_STATES = {'ATCK', 'SPECIAL', 'SUPER', 'CATCH', 'ATCK_LAND'}
 # on 2026-11-24 ranked sets, where point-blank DP / Tiger Uppercut / Flash Kick blocks were 0.9-1.6 apart and spaced
 # -5/-6 pokes 1.8-3.8 apart. Tune as character reach data comes in.
 PUNISH_CLOSE, PUNISH_MID = 1.6, 2.6
+
+
+def sq(d):
+    """A capture distance as training-room squares (Sean, 2026-12-05: 1.5 units = 0.75 squares, so 2 units a square)."""
+    return '?' if d is None else f'{d / 2:.2f} sq'
 _FD = {}
 
 
@@ -1330,7 +1335,7 @@ def main():
     for r in hits:
         if r.get('drive_spent') or r.get('super_spent') or r.get('knockdown'):
             L.append(f"  {r['hit_id']} R{r['round']} @{r['round_timer']} {r['attacker']:>7} {r['damage']:>5} {r['starter']:<22} spent Drive {r['drive_spent']} super {r['super_spent']}, gained {r['drive_gained']}, Drive damage {r['drive_damage']}; "
-                     f"{r['knockdown'] or 'no knockdown'} kd_adv={r['kd_adv']} corner_dist={r['corner_dist']}")
+                     f"{r['knockdown'] or 'no knockdown'} kd_adv={r['kd_adv']} corner_dist={sq(r['corner_dist'])}")
     # 2MK Drive Rush cancels (2026-12-04): how often the cancel became a combo, against the character's break-even rate
     # (drc_breakeven.json; only characters with a cancellable 2MK are listed there)
     try: _be = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'drc_breakeven.json'), encoding='utf-8'))
@@ -1348,7 +1353,7 @@ def main():
     L.append('# Drive Parries (cost, hits parried, Drive regained, net, what happened next)')
     for x in parries:
         L.append(f"  {x['game_id'][:3]} R{x['round']} @{x['round_timer']} {x['player']}: {x['frames']}f, cost {x['cost']}, parried {x['hits_parried']} (+{x['regained']}), net {x['net']}{' PERFECT' if x['perfect'] else ''} -> {x['next']}")
-    L.append('# Block punish windows (attacker -5 or worse when the defender left blockstun; range close <= %g, mid <= %g)' % (PUNISH_CLOSE, PUNISH_MID))
+    L.append('# Block punish windows (attacker -5 or worse when the defender left blockstun; range close <= %g, mid <= %g training-room squares)' % (PUNISH_CLOSE / 2, PUNISH_MID / 2))
     for p in sorted(set(x['defender'] for x in pwin)):
         xs = [x for x in pwin if x['defender'] == p]
         for rg in ('close', 'mid', 'far'):
@@ -1358,16 +1363,16 @@ def main():
     for x in pwin:
         if x['range'] != 'far':
             L.append(f"  {x['game_id'][:3]} R{x['round']} @{x['round_timer']} {x['defender']} blocked {x['attacker']}'s {x['move']}: "
-                     f"{'hit before recovering' if x['adv'] is None else '%d' % x['adv']} at {x['distance']} ({x['range']}) -> {x['result']}{' ' + x['action'] if x['action'] else ''} [{x['check']}]")
+                     f"{'hit before recovering' if x['adv'] is None else '%d' % x['adv']} at {sq(x['distance'])} ({x['range']}) -> {x['result']}{' ' + x['action'] if x['action'] else ''} [{x['check']}]")
     import shared_core_whiffs as WH
-    L.append('# Whiff punishes (whiffed ground normals / throws; a chance = recovery window >= %d frames, punisher free and in reach, likely; edge = in reach after a %.1f step)' % (WH.MIN_WINDOW, WH.EDGE))
+    L.append('# Whiff punishes (whiffed ground normals / throws; a chance = recovery window >= %d frames, punisher free and in reach, likely; edge = in reach after a %.2f-square step)' % (WH.MIN_WINDOW, WH.EDGE / 2))
     for p in sorted(set(x['punisher'] for x in whf)):
         xs = [x for x in whf if x['punisher'] == p]; ch = [x for x in xs if x['chance']]
         L.append(f"  {p}: {len(ch)} chances, punished {sum(x['result'] == 'punished' for x in ch)}, missed {sum(x['result'] == 'missed' for x in ch)}, "
                  f"pressed without a hit {sum(x['result'] == 'pressed' for x in ch)}; also punished outside a chance {sum(x['result'] == 'punished' and not x['chance'] for x in xs)}; not chances {dict(C.Counter(x['why'] for x in xs if not x['chance']))}")
     for x in whf:
         if x['chance'] or x['why'] == 'edge of reach' or x['result'] == 'punished':
-            L.append(f"  {x['game_id'][:3]} R{x['round']} @{x['round_timer']} {x['whiffer']} whiffed {x['move']} ({x['window']}f) at {x['distance']}: {x['punisher']} "
+            L.append(f"  {x['game_id'][:3]} R{x['round']} @{x['round_timer']} {x['whiffer']} whiffed {x['move']} ({x['window']}f) at {sq(x['distance'])}: {x['punisher']} "
                      f"{x['result'] if x['chance'] else 'punished (' + x['why'] + ')' if x['result'] == 'punished' else 'edge of reach (a step forward needed)'}{' with ' + x['punish'] if x['punish'] else ''}{' (' + x['pressed'] + ')' if x['pressed'] else ''}"
                      f"{'; fastest in reach ' + x['best'] if x['best'] and x['result'] != 'punished' else ''} [was {x['punisher_state']}]")
     import shared_core_antiair as AA
@@ -1380,13 +1385,13 @@ def main():
     for x in jin:
         L.append(f"  {x['game_id'][:3]} R{x['round']} @{x['round_timer']} {x['jumper']} {x['direction']} jump{' ' + x['jump_attack'] if x['jump_attack'] else ''} at {x['defender']}: {x['result']}"
                  f"{' with ' + x['anti_air_with'] if x['anti_air_with'] else ''}{' (pressed ' + x['pressed'] + ')' if x['pressed'] and not x['anti_air_with'] else ''}"
-                 f"{', opened up after' if x['opened'] else ''} [{'free' if x['defender_free'] else 'busy'}, from {x['distance']}]")
+                 f"{', opened up after' if x['opened'] else ''} [{'free' if x['defender_free'] else 'busy'}, from {sq(x['distance'])}]")
     L.append('# Neutral skips (teleport, Dragonlash Kick, Spin Knuckle, Hooligan...: one move that skips footsies; not counted as jump-ins)')
     for p in sorted(set(x['user'] for x in skp)):
         xs = [x for x in skp if x['user'] == p]
         L.append(f"  {p}: {len(xs)} uses {dict(C.Counter(x['result'] for x in xs))}")
     for x in skp:
-        L.append(f"  {x['game_id'][:3]} R{x['round']} @{x['round_timer']} {x['user']} {x['move']} at {x['against']} from {x['distance']}: {x['result']}")
+        L.append(f"  {x['game_id'][:3]} R{x['round']} @{x['round_timer']} {x['user']} {x['move']} at {x['against']} from {sq(x['distance'])}: {x['result']}")
     L.append('# Timings (frames until first action after blockstun ends / on wake-up)')
     for p in set(t['player'] for t in timings):
         for ev in ('after block', 'wake-up'):
