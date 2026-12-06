@@ -2,6 +2,9 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.2.66 (2026-12-06, thrown-victim labels)
+- Thrown victims: while a character is held or thrown, the capture runs the thrower's animation IDs on them, which the victim's move table misnamed (Manon's command grab showed Cammy "in Cannon Spike"). The analyzer now looks back up to 300 frames to before the grab and reports what the victim was doing (`victim_move`, report.md "victim was"), with basic states in plain words (crouching, standing, walking forward / back, dashing forward, back dashing, jumping / landing, getting up). Earlier sets keep the old label until they are re-analyzed.
+
 ## 0.2.65 (2026-12-05, hitbox and hurtbox libraries)
 - New `tools/box_library.py`: turns `box_probe.lua` training-mode logs into per-character box libraries, `tools/frame_data/<char>_boxes.json`: for every action ID and action frame, the hitboxes, hurtboxes and throw boxes relative to the character's centre (forward = facing), plus per move the active frames, reach, forward travel and reach from where the move started (when the probe's frames 0..active are one attempt), and the hurtbox front while active. Libraries included: Cammy, Mai, Luke (Ryu: idle and crouch hurtboxes only).
 - Whiff punishes (`shared_core_whiffs.py`): when both characters have a box library, a button reaches when its hitbox front (from where it started) plus the whiffer's hurtbox front on the frame the hit would arrive covers the distance, for any press from 15 frames after the whiffed move started (a reaction) to the end of the window. A limb still out early in recovery counts, a retracted one doesn't. Other matchups keep the contact-based reach. On 42 stored Cammy / Mai / Luke sets, whiffs that were punished but called out of reach went from 36 to 3, and chances from 171 to 307.

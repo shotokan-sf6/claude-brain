@@ -636,6 +636,8 @@ def analyze(path, game_no, focus):
                            'vs_parry': any(abs(t - x) <= 2 for x in throw_parry_frames)})
     combos.sort(key=lambda c: c['first']['frame'])
 
+    BASIC_STATE = [('JUMP', 'jumping / landing'), ('FORWARD', 'walking forward'), ('BACKWARD', 'walking back'), ('DASH_F', 'dashing forward'),
+                   ('DASH_B', 'back dashing'), ('CRH', 'crouching'), ('STD', 'standing'), ('TECH', 'getting up'), ('DN_', 'getting up')]
     rows = []
     for n, c in enumerate(combos, 1):
         a, v, h = c['attacker'], c['victim'], c['first']
@@ -651,6 +653,15 @@ def analyze(path, game_no, focus):
         for x in reversed(lookback(h['frame'], v, 15)):
             if x.get('act_st_name') not in ('DAMAGE',):
                 vst = x.get('act_st_name'); vmove_before = pretty(mname(names, v, x.get('action_id')), side_char[v]); break
+        if vst in ('HOLD', 'CATCH'):
+            # thrown: while held, the victim runs the thrower's animation IDs, which the victim's move table misnames
+            # (Manon's command grab showed Cammy "in Cannon Spike"). Report what the victim was doing before the grab.
+            vmove_before = ''
+            for x in reversed(lookback(h['frame'], v, 300)):   # supers that grab run long cinematics
+                if x.get('act_st_name') not in ('DAMAGE', 'HOLD', 'CATCH'):
+                    raw = mname(names, v, x.get('action_id'))
+                    vmove_before = next((w for k, w in BASIC_STATE if k in raw), None) if raw.startswith('BAS_') else None
+                    vmove_before = vmove_before or pretty(raw, side_char[v]); break
         if not move.startswith(('ATK_', 'SPA_', 'SA', 'CAA', 'NG')):
             found = False
             for x in reversed(lookback(h['frame'], a, 20)):
