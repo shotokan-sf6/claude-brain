@@ -15,13 +15,49 @@ Each window is classed for the player who could punish it:
   no chance     with a reason: 'short window' (under MIN_WINDOW: lights and fast mediums can't be whiff punished on
                 reaction; a punish there comes from a spacing trap), 'edge of reach' (in reach only with a short step
                 forward, EDGE), 'out of reach', 'busy' (in their own move, hit, jumping, getting up), 'no reach data'
-Reach is frame_data "reach_vs_move" (whiff_reach.py): the 90th percentile distance, centre to centre, at which the button
-hit an opponent who was attacking (limb out, as in a whiff punish); "reach" (all contacts) when that has under 5 hits.
-It is approximate ("likely").
+Reach (2026-12-05): when both characters have a box library (frame_data/<char>_boxes.json, box_library.py from the
+training-mode box_probe.lua), a button reaches when its hitbox front (from where it started, forward travel included when the probe shows it)
+plus the whiffer's hurtbox front on the frame the hit would arrive covers the distance between them, checked for every
+press time inside the window from REACT frames after the whiffed move started. The whiffer's hurtbox comes from their action ID + action frame, so a limb still out early
+in recovery counts and a retracted one doesn't. Height is not checked (ground normals against a grounded whiffer).
+Otherwise reach is frame_data "reach_vs_move" (whiff_reach.py): the 90th percentile contact distance, centre to centre,
+against an opponent who was attacking; "reach" (all contacts) when that has under 5 hits; approximate ("likely").
 """
-import re
+import json, os, re
+
+_BOX = {}
+
+
+def box_lib(char):
+    """frame_data/<char>_boxes.json, or None when the character hasn't been probed."""
+    c = re.sub(r'[^a-z0-9]', '', (char or '').lower()); c = {'char33': 'yasmine'}.get(c, c)
+    if c not in _BOX:
+        p = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'frame_data', c + '_boxes.json')
+        try:
+            lib = json.load(open(p, encoding='utf-8'))
+            lib['_by_input'] = {}
+            for m in lib['moves'].values():
+                k = move_key(m['name'])
+                r = m.get('reach_start', m.get('reach')) if k != 'LPLK' else m.get('throw_reach')
+                if k and r is not None: lib['_by_input'][k] = max(r, lib['_by_input'].get(k, r))
+            _BOX[c] = lib
+        except (OSError, ValueError): _BOX[c] = None
+    return _BOX[c]
+
+
+def hurt_front(lib, aid, af):
+    """Furthest-forward hurtbox edge (units from the centre) for an action ID + action frame; the nearest earlier logged
+    frame when that one wasn't logged; None when the action isn't in the library."""
+    m = lib['moves'].get(str(aid))
+    if not m: return None
+    pf = m['per_frame']; f = int(af or 0)
+    while f >= 0 and str(f) not in pf: f -= 1
+    if f < 0: f = min(int(k) for k in pf)
+    h = pf[str(f)]['hurt']
+    return max(b[1] for b in h) if h else None
 
 EDGE = 0.3            # about 6 frames of walking forward (Mai walks 0.05 a frame)
+REACT = 15            # frames from the whiffed move's start before a reaction press can come out (box test; Structure note #2)
 MIN_WINDOW = 15       # frames: a whiffed button recovering faster than this is not a reaction whiff punish (2026-11-27)
 FREE = {'FOOTWORK', 'WALK', 'DASH', 'STAND', 'SIT', 'SITD', 'STAND_TURN', 'SIT_TURN', 'DUCK_WALK'}
 CONTACT = ('DAMAGE', 'DEF', 'GUARD', 'PARRY', 'HOLD')
@@ -48,6 +84,34 @@ def best_button(fd, dx, window, edge=False):
     fr = fd.get('frames') or {}
     ok = [(fr[b][0], b) for b in fr if b != 'LPLK' and reach_of(fd, b) is not None and reach_of(fd, b) + (EDGE if edge else 0) >= dx and fr[b][0] <= window]
     return (min(ok)[1], min(ok)[0]) if ok else None
+
+
+def box_reaches(libp, libw, b, fr, w, p, ws, last, startup, edge=0.0):
+    """Box test: can the punisher's button b, pressed on any frame from ws (the earliest reaction press), hit the whiffer by
+    frame `last`? (A light into a limb still out in the first frames of recovery doesn't count: nobody reacts that fast.)
+    True / False, or None when the box data doesn't cover it (caller falls back to contact reach)."""
+    r = libp['_by_input'].get(b)
+    if r is None: return None
+    known = False
+    for k in range(ws + startup - 1, min(last, len(fr) - 1) + 1):
+        x = fr[k]; h = hurt_front(libw, x[w].get('action_id'), x[w].get('action_frame'))
+        if h is None: continue
+        known = True
+        if r + edge + h >= abs((x[w].get('posX') or 0) - (x[p].get('posX') or 0)): return True
+    return False if known else None
+
+
+def best_button_box(fdp, libp, libw, fr, w, p, ws, win, edge=False, press0=None):
+    """best_button with the box test: the fastest ground normal that starts within the window and reaches. None when no
+    button reaches; 'unknown' when the box data doesn't cover this whiff."""
+    fr_ = fdp.get('frames') or {}; seen = False
+    for st, b in sorted((fr_[b][0], b) for b in fr_ if b != 'LPLK'):
+        if st > win: break
+        ok = box_reaches(libp, libw, b, fr, w, p, max(ws, press0 or ws), ws + win - 1, st, EDGE if edge else 0.0)
+        if ok is None: continue
+        seen = True
+        if ok: return (b, st)
+    return None if seen else 'unknown'
 
 
 def whiff_windows(fr, names, side_name, side_char, other, frame_data, mname, pretty, rid):
@@ -81,9 +145,17 @@ def whiff_windows(fr, names, side_name, side_char, other, frame_data, mname, pre
                 if fr[x][w].get('act_st_name') == 'DAMAGE' and fr[x - 1][w].get('act_st_name') != 'DAMAGE':
                     hit = mname(names, p, fr[x][p].get('action_id')) or mname(names, p, fr[x - 1][p].get('action_id')); break
                 if tried is None and fr[x][p].get('act_st_name') in ACT: tried = mname(names, p, fr[x][p].get('action_id'))
-            best = best_button(fdp, dx, win)
+            libp, libw = box_lib(side_char[p]), box_lib(side_char[w])
+            src = 'contact'
+            best = best_button_box(fdp, libp, libw, fr, w, p, ws, win, press0=i + REACT) if libp and libw else 'unknown'
+            if best == 'unknown': best = best_button(fdp, dx, win)
+            else: src = 'boxes'
             # in reach of any of the punisher's ground normals, whatever the window (for short-window whiffs, 2026-11-28)
-            in_reach = any(reach_of(fdp, b) is not None and reach_of(fdp, b) >= dx for b in (fdp.get('frames') or {}) if b != 'LPLK')
+            if src == 'boxes':
+                in_reach = any(box_reaches(libp, libw, b, fr, w, p, max(ws, i + REACT), ws + max(win, 1) - 1 + (fdp['frames'][b][0] - 1), 1)
+                               for b in (fdp.get('frames') or {}) if b != 'LPLK')
+            else:
+                in_reach = any(reach_of(fdp, b) is not None and reach_of(fdp, b) >= dx for b in (fdp.get('frames') or {}) if b != 'LPLK')
             chance = win >= MIN_WINDOW and free and best is not None
             if hit: res = 'punished'
             elif chance: res = 'pressed' if tried else 'missed'
@@ -92,8 +164,9 @@ def whiff_windows(fr, names, side_name, side_char, other, frame_data, mname, pre
             why = None
             if not chance:   # also for punished whiffs: a punish outside a chance came from spacing or a step in
                 why = ('short window' if win < MIN_WINDOW else 'busy' if not free else
-                       'no reach data' if not fdp.get('reach') else 'edge of reach' if best_button(fdp, dx, win, edge=True) else 'out of reach')
-                if why == 'edge of reach': best = best_button(fdp, dx, win, edge=True)
+                       'no reach data' if src == 'contact' and not fdp.get('reach') else
+                       'edge of reach' if (best_button_box(fdp, libp, libw, fr, w, p, ws, win, edge=True, press0=i + REACT) if src == 'boxes' else best_button(fdp, dx, win, edge=True)) not in (None, 'unknown') else 'out of reach')
+                if why == 'edge of reach': best = best_button_box(fdp, libp, libw, fr, w, p, ws, win, edge=True, press0=i + REACT) if src == 'boxes' else best_button(fdp, dx, win, edge=True)
             out.append(dict(game_id=rid, round=f['round'] + 1, round_timer=f['round_timer'], whiffer=side_name[w], punisher=side_name[p],
                             move=key, window=win, distance=round(dx, 2), punisher_state=pst, result=res, why=why,
                             punish=pretty(hit, side_char[p]) if hit else None, pressed=pretty(tried, side_char[p]) if (tried and not hit) else None,

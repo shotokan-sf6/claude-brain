@@ -2,6 +2,11 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.2.65 (2026-12-05, hitbox and hurtbox libraries)
+- New `tools/box_library.py`: turns `box_probe.lua` training-mode logs into per-character box libraries, `tools/frame_data/<char>_boxes.json`: for every action ID and action frame, the hitboxes, hurtboxes and throw boxes relative to the character's centre (forward = facing), plus per move the active frames, reach, forward travel and reach from where the move started (when the probe's frames 0..active are one attempt), and the hurtbox front while active. Libraries included: Cammy, Mai, Luke (Ryu: idle and crouch hurtboxes only).
+- Whiff punishes (`shared_core_whiffs.py`): when both characters have a box library, a button reaches when its hitbox front (from where it started) plus the whiffer's hurtbox front on the frame the hit would arrive covers the distance, for any press from 15 frames after the whiffed move started (a reaction) to the end of the window. A limb still out early in recovery counts, a retracted one doesn't. Other matchups keep the contact-based reach. On 42 stored Cammy / Mai / Luke sets, whiffs that were punished but called out of reach went from 36 to 3, and chances from 171 to 307.
+- Box reach checked against contact distances in replays: within 0.05 units on 10 of 12 ground normals for Cammy and Mai.
+
 ## 0.2.64 (2026-12-05, distances in training-room squares)
 - report.md states every distance in training-room squares (capture units / 2; 1.5 units = 0.75 squares): block punish windows and their close / mid cut-offs, whiff punishes and the edge step, jump-ins, neutral skips and knockdown corner distance. Stored data stays in capture units.
 - Corner zone described as within 0.75 training-room squares of the wall (quick-review-report, shared-core-player-spectra).
