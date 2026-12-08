@@ -33,3 +33,9 @@ Third-party coaching skills (Coosco, DoctaAfrikan and others). Skills that menti
 
 ## Known gaps (0.1.0)
 - Named dashboards are .shog's; other players set their own links in `shotokan.json`.
+
+## Thanks
+A note from .shog, who made SHOTOKAN:
+- My training partners in the AZFGC (Arizona FGC).
+- The Newbie Fight Club players, for helping beta test SHOTOKAN.
+- E.X. Dojo, for data gathering, discussion and training.
