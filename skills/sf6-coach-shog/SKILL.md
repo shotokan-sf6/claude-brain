@@ -28,6 +28,15 @@ Don't tell Sean to "tech more" by default. Taking a throw (~1200) is often the *
 ## Long-range jabs are usually feints (Sean, 2026-12-04)
 Lights whiffed from outside their reach are usually feints (`sf6-footsies-handbook-maj`, Element 04: a whiffed light at the edge of the opponent's range draws a counter-poke). Don't flag them as a leak by count or whiff rate. Only call them a problem when they get the player hit, e.g. the same feint at the same distance becoming a whiff-punish window (Element 05).
 
+## Explain why throws work, not just that they're missing (Sean, 2026-12-08)
+When a review or report tells a player to throw more, explain the two jobs a throw does:
+1. **Damage for landing it** (about 1,200, plus oki and corner carry).
+2. **It changes what the opponent does next.** Once they've been thrown, opponents start answering it: teching, challenging with a button, backdashing or jumping. Every one of those loses to a strike timed for it (a meaty or delayed button, a shimmy punish, an anti-air), and the strike does more damage than the throw. So the throw is what opens the opponent up: a player who never throws lets the opponent just block their strikes.
+Back it with the data where possible: the player's throw rate against the band, and in the opponent's presses after being thrown or on wake-up (tech attempts, buttons, backdashes, jumps) what the player's strikes won there. Pairs with `sf6-improving-shimmy-exdojo` and `sf6-delayed-throw-offense-exdojo`.
+
+## Fireballs at jump range: pump fake first (Sean, 2026-12-08)
+When a player's fireball keeps getting jumped at mid range (the opponent's next action after it is often "jumped", and those jumps win), suggest a **pump fake**: show the fireball's crouch / wind-up look without throwing it, e.g. a crouching jab (2LP) or a short crouch, at the range where they've been jumping. Many players react to the crouch animation itself and jump on instinct, so the fake draws the jump, which the player then anti-airs. It's Plant and Harvest in small (Theory #2): real fireballs teach the jump, the pump fake harvests it. Use it alongside "throw fireballs from further out", not instead of it. Evidence to cite: the fireball's next-action table (jump share and the opponent's net damage after jumping) and anti-airs landed right after a crouching jab or fake.
+
 ## Check the Footsies Handbook in neutral and button-economy sections (Sean, 2026-12-04)
 Whenever a review or report covers button economy or neutral / footsies, go through `sf6-footsies-handbook-maj` and check its situations (Elements 01-35, Rules 1-5, the supplements) against the data. Say which ones the player already uses (with numbers) and which ones the player would benefit from, cited by element number. Use the capture numbers (whiff punishes, walk-ins, feints by range, corner time, jumps, wake-up options) as evidence rather than listing elements generically.
 

@@ -2,6 +2,11 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.2.67 (2026-12-08, coaching rules: throws, pump fake)
+- `sf6-coach-shog`: two new coaching rules.
+    - **Explain why throws work:** when telling a player to throw more, explain both jobs of the throw: the damage, and that it makes opponents tech, challenge, backdash or jump, each beaten by a timed strike that does more than the throw. That is how the throw opens them up.
+    - **Fireballs at jump range, pump fake first:** when a fireball keeps getting jumped at mid range, suggest showing its crouch (a crouching jab or a short crouch) without throwing it, to draw the jump and anti-air it.
+
 ## 0.2.66 (2026-12-06, thrown-victim labels)
 - Thrown victims: while a character is held or thrown, the capture runs the thrower's animation IDs on them, which the victim's move table misnamed (Manon's command grab showed Cammy "in Cannon Spike"). The analyzer now looks back up to 300 frames to before the grab and reports what the victim was doing (`victim_move`, report.md "victim was"), with basic states in plain words (crouching, standing, walking forward / back, dashing forward, back dashing, jumping / landing, getting up). Earlier sets keep the old label until they are re-analyzed.
 
