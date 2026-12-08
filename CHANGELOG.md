@@ -2,6 +2,12 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.2.69 (2026-12-08, lethal check: super routes, missed confirms)
+- Lethal check offers super routes: super-ending routes rarely repeat exactly, so `combo_library.py` adds a `composed` section: each seen route without a super plus a super the character has gone into from its last move 2+ times, its damage the route's median plus the super's measured added damage (from the same combos with and without it, by combo length). `lethal_check.py` reads it.
+- Super levels read for every analyzer label (`super_level()`): SA1-3, Critical Art / CA_HIT / CAA, Super Lv1 / Super 01 / Super 2_KATAYOKU / Super LV3 and "(level 2 super)". Before, the odd labels counted as needing no super, and CA_HIT / CAA skipped the 25%-life Critical Art rule (shared `CA_RE`).
+- Missed lethals split (`lethal_chances.miss_kind`, set_stats `lethal_missed_confirm` / `lethal_wrong_route`): a **missed confirm** is one button (not a light or 2MK) that hit with nothing after it; a **wrong route** is a combo that went another way. A lone light, like a lone 2MK, is never a missed lethal.
+- Combo libraries (`combos/*.json`) rebuilt from every reviewed set.
+
 ## 0.2.68 (2026-12-08, archetypes v2)
 - `player_archetype.py` v2: 10+ sets per player + character; each behaviour measured against the character's and the MR band's average (band offset shrunk n / (n + 10) pools); signatures on reliable, non-overlapping behaviours (Rushdown / Observer and Counter-puncher / Wall as the two ends of one axis each; Wall drops throw techs); Grappler only for characters with a command grab, **Throw-heavy** otherwise; the label is the winner across 100 resamples of the player's sets, with a runner-up that wins 20%+ kept as `secondary` ("A / B"). Fixes forward jumps, which never matched a capture move name and were 0 for everyone.
 - Set styles v2 (`quick_review_reads.py`, `archetype_calibrate.py`): Fundamentalist now comes from few whiffs per decision press and the anti-air rate (with aggression between the 30th and 60th percentile) instead of counter hits, which mostly recorded who won; Defensive is checked before Fundamentalist. Calibration adds `whiff_rate` / `aa_rate` deciles and a `fundamentals` cut.

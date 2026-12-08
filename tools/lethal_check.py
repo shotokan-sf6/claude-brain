@@ -19,7 +19,9 @@ For each combo (a hits row with a combo_routes row; throws and reversals left ou
     jump-in as a clean hit. E.g. Cammy 5LP > 5HP needs a punish counter (5LP +5, 5HP 8f startup), so a counter-hit 5LP
     doesn't get it, however the library labelled the one time it was landed.
 A lone cancelable 2MK (the combo was the 2MK alone) is never a missed lethal: its cancel can't be hit-confirmed, it has to be
-buffered blind (the 2MK hit-confirm coaching rule).
+buffered blind (the 2MK hit-confirm coaching rule). The same goes for a lone light (5LP, 2LP, 5LK, 2LK, j.LP, j.LK; 2026-12-08).
+Two kinds of missed lethal (miss_kind, 2026-12-08): 'missed confirm' when the combo was one other button alone (2MP, 5HP...:
+it hit and nothing followed), 'wrong route' when the player did combo but a different route would have killed.
 A combo is a lethal chance when such a route exists or the combo killed. Converted = it killed. A missed lethal stores the cheapest
 route that kills (least super, then least Drive, then the most often seen). Confidence: 'seen killing' when that route has killed in the database,
 else 'likely'; one-off library damage (n = 1) is marked 'likely' too.
@@ -27,7 +29,7 @@ else 'likely'; one-off library damage (n = 1) is marked 'likely' too.
 lethal_route_oki: the frame advantage the suggested route usually leaves when it doesn't kill (the library's oki.adv), for
 comparing it with what the route taken left (hits.kd_adv) (2026-11-30).
 
-Writes table lethal_chances and set_stats lethal_chances / lethals_converted per player.
+Writes table lethal_chances and set_stats lethal_chances / lethals_converted / lethal_missed_confirm / lethal_wrong_route per player.
 
 usage: lethal_check.py DB [--set SET_KEY ...] [--all]
 """
@@ -36,6 +38,7 @@ import json, os, re, sqlite3, sys, collections as C
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import combo_efficiency as E   # noqa: E402  link rules (COND_ORDER, REQUIRES, link_need)
+from combo_library import CA_RE   # noqa: E402  Critical Art labels (CA_HIT, CAA, ...; 2026-12-08)
 _drc = {}   # char -> {"X > DRC > Y": need}, learned from the library like character_combos.learn_drc_links
 CORNER = 2.5
 CA_HP = 2500   # Critical Art: the attacker at 25% of 10,000 life or less
@@ -43,15 +46,17 @@ SCHEMA = '''CREATE TABLE IF NOT EXISTS lethal_chances (
   hit_id INTEGER PRIMARY KEY REFERENCES hits ON DELETE CASCADE, set_key TEXT, replay_id TEXT, attacker_id INTEGER, victim_id INTEGER,
   round INTEGER, round_timer INTEGER, starter TEXT, hit_kind TEXT, victim_hp INTEGER, drive_before REAL, super_before REAL, position TEXT,
   converted INTEGER, damage INTEGER, route_taken TEXT, lethal_route TEXT, lethal_route_damage INTEGER, confidence TEXT,
-  lethal_route_oki INTEGER);'''
+  lethal_route_oki INTEGER, miss_kind TEXT);'''
 _lib = {}
+LONE_OK = re.compile(r'^(j\.)?[25]?L[PK]$|^2MK$')   # a lone light or 2MK: can't be confirmed, never a missed lethal
+METRICS = ('lethal_chances', 'lethals_converted', 'lethal_missed_confirm', 'lethal_wrong_route')
 
 
 def library(char):
     if char not in _lib:
         p = os.path.join(HERE, 'combos', re.sub(r'[^a-z0-9]+', '_', (char or '').lower()).strip('_') + '.json')
         d = json.load(open(p, encoding='utf-8')) if os.path.exists(p) else {}
-        _lib[char] = (d.get('seen') or []) + (d.get('hand') or [])
+        _lib[char] = (d.get('seen') or []) + (d.get('composed') or []) + (d.get('hand') or [])   # composed super routes: 2026-12-08
     return _lib[char]
 
 
@@ -103,7 +108,7 @@ def best_lethal(char, starter, kind, pos, drive, sup, hp, dist, stocks=None, att
     for r in library(char):
         if r.get('starter') != starter or r.get('position') != pos or not r['route'].startswith(starter): continue
         if dist is None or r.get('max_dist') is None or dist > r['max_dist'] + 0.1: continue
-        if (re.search(r'(^| > )(CA|Critical Art)\b', r['route']) and not ca_ok) or not affordable(r, drive, sup, stocks): continue
+        if (CA_RE.search(r['route']) and not ca_ok) or not affordable(r, drive, sup, stocks): continue
         if E.COND_ORDER.index(route_need(char, r['route'])) > E.COND_ORDER.index(cond): continue   # a link this start can't make
         d, n = route_damage(r, kind)
         if d is None or d < hp: continue
@@ -116,6 +121,8 @@ def check(con, set_keys):
     con.executescript(SCHEMA)
     if 'lethal_route_oki' not in [r[1] for r in con.execute('PRAGMA table_info(lethal_chances)')]:
         con.execute('ALTER TABLE lethal_chances ADD COLUMN lethal_route_oki INTEGER')
+    if 'miss_kind' not in [r[1] for r in con.execute('PRAGMA table_info(lethal_chances)')]:
+        con.execute('ALTER TABLE lethal_chances ADD COLUMN miss_kind TEXT')
     out = C.Counter()
     for sk in set_keys:
         con.execute('DELETE FROM lethal_chances WHERE set_key=?', (sk,))
@@ -131,22 +138,24 @@ def check(con, set_keys):
             if (starter or '').startswith('j.'): cond = 'natural'   # jump-in
             elif any((rid, rnd, a, timer + i) in rush for i in range(3)) or sit_of.get(hid) == 'oki': cond = 'DR/meaty'
             else: cond = {'clean hit': 'natural', 'counter hit': 'CH', 'punish counter': 'PC'}.get(kind, 'natural')
-            b = None if (route == '2MK' and not killed) else best_lethal(char, starter, kind, pos, drive, sup, hp, dist, stocks, att_hp, cond)
+            b = None if (LONE_OK.match(route or '') and not killed) else best_lethal(char, starter, kind, pos, drive, sup, hp, dist, stocks, att_hp, cond)
             if not killed and not b: continue
             conf = None
             if b: conf = 'seen killing' if (b[0].get('killed') and b[2] > 1) else 'likely'
             miss = b and not killed
-            con.execute('INSERT INTO lethal_chances VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+            mk = ('wrong route' if ' > ' in (route or '') else 'missed confirm') if miss else None
+            con.execute('INSERT INTO lethal_chances VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
                         (hid, sk, rid, a, v, rnd, timer, starter, kind, hp, drive, sup, pos, int(bool(killed)), dmg, route,
                          b[0]['route'] if miss else None, b[1] if miss else None, None if killed else conf,
-                         (b[0].get('oki') or {}).get('adv') if miss else None))
+                         (b[0].get('oki') or {}).get('adv') if miss else None, mk))
             per[(a, 'lethal_chances')] += 1
             per[(a, 'lethals_converted')] += int(bool(killed))
+            if mk: per[(a, 'lethal_missed_confirm' if mk == 'missed confirm' else 'lethal_wrong_route')] += 1; out[mk] += 1
             out['chances'] += 1; out['converted'] += int(bool(killed))
-        con.execute("DELETE FROM set_stats WHERE set_key=? AND metric IN ('lethal_chances','lethals_converted')", (sk,))
+        con.execute(f"DELETE FROM set_stats WHERE set_key=? AND metric IN ({','.join('?' * len(METRICS))})", (sk, *METRICS))
         players = [r[0] for r in con.execute('SELECT DISTINCT player_id FROM set_stats WHERE set_key=?', (sk,))]
         for p in players:
-            for m in ('lethal_chances', 'lethals_converted'):
+            for m in METRICS:
                 con.execute('INSERT INTO set_stats (set_key, player_id, metric, value) VALUES (?,?,?,?)', (sk, p, m, per[(p, m)]))
     con.commit()
     return out
@@ -158,7 +167,8 @@ def main():
     if '--all' in sys.argv: keys = [r[0] for r in con.execute('SELECT set_key FROM sets')]
     else: keys = [sys.argv[i + 1] for i, a in enumerate(sys.argv) if a == '--set']
     n = check(con, keys)
-    print(f"{len(keys)} sets: {n['chances']} lethal chances, {n['converted']} converted, {n['chances'] - n['converted']} missed")
+    print(f"{len(keys)} sets: {n['chances']} lethal chances, {n['converted']} converted, {n['chances'] - n['converted']} missed "
+          f"({n['missed confirm']} missed confirms, {n['wrong route']} wrong routes)")
 
 
 if __name__ == '__main__':

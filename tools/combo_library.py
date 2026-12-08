@@ -10,6 +10,15 @@ measured on, and the most common way the victim got up: hard knockdown, back rec
 Mai: route steps tagged "(Homura)" are powered-up specials; `stocks` is how many flame stocks the route uses (2026-12-01).
 A route seen fewer than MIN times is left out.
 The 'hand' section of an existing file (hand-added routes, e.g. from the wiki) is kept as is.
+Super levels (2026-12-08): every label style the analyzer uses counts: SA1-3, Critical Art / CA (3), "Super Lv1" / "Super LV3",
+"Super 01" / "Super 2", "Misogi (level 2 super)" (super_level). Before this, those unnamed styles counted as 0 bars.
+Composed super routes (2026-12-08, the 'composed' section): super-ending routes rarely repeat exactly (each one seen once), so
+none reached MIN and the lethal check never offered a super. For each route in 'seen' without a super, ending in move X,
+a "route > S" is added for each super S that the character has gone into from X at least TRANS_MIN times in any combo. Its
+damage is the route's median plus the super's added damage: the median of (combo damage - the median damage of the same
+combo without the super) over that character's combos ending X > S, grouped by the steps before the super (1-2, 3-4, 5+;
+falls back to all lengths). Needs ADD_MIN such pairs. Composed routes carry seen 0, `composed_from` and `super_add`; the
+lethal check marks them 'likely'.
 
 usage: combo_library.py DB CHARACTER|--all [--min 2]   (--all: every character with combos in combo_routes)
 """
@@ -17,12 +26,25 @@ import json, os, re, sqlite3, statistics as S, sys, collections as C
 
 CORNER = 2.5
 SUPER = {'SA1': 1, 'SA2': 2, 'SA3': 3, 'CA': 3, 'Critical Art': 3}   # the analyzer labels CA 'Critical Art' (fix 2026-12-01)
+TRANS_MIN = 2   # a composed super route needs the move > super transition seen this often
+ADD_MIN = 2     # and this many measured super increments
+CA_RE = re.compile(r'(^| > )(CA|CAA|Critical Art)(?![A-Za-z0-9])')   # Critical Art: 'Critical Art ...', 'CA', 'CA_HIT', 'CAA'
+_SUP_RE = [(re.compile(r'^(SA)([123])(?![0-9])'), None), (re.compile(r'^(CA|CAA|Critical Art)(?![A-Za-z0-9])'), 3),
+           (re.compile(r'^Super ?(?:LV|Lv|lv|0)?([123])(?![0-9])'), None), (re.compile(r'\(level ([123]) super\)'), None)]
+
+
+def super_level(step):
+    """Super bars a route step uses (0 if it isn't a super)."""
+    for rx, fixed in _SUP_RE:
+        m = rx.search(step)
+        if m: return fixed or int(m.groups()[-1])
+    return 0
 
 
 def needs(route):
     steps = route.split(' > ')
     drive = sum(3 if s.startswith('DRC') else 1 if s == 'DR' else 2 if '(OD)' in s or ' OD ' in f' {s} ' else 0 for s in steps)
-    sup = max([SUPER[m.group(1)] for s in steps for m in [re.match(r'(SA[123]|CA|Critical Art)\b', s)] if m] or [0])
+    sup = max([super_level(s) for s in steps] or [0])
     return min(drive, 6), sup
 
 
@@ -64,13 +86,58 @@ def build(con, char, mn):
                         max_dist=max([x[4] for x in xs if x[4] is not None] or [None]) if any(x[4] is not None for x in xs) else None,
                         oki=oki(xs)))
     out.sort(key=lambda r: (r['starter'], -r['best']))
+    composed = compose(g, out)
     slug = re.sub(r'[^a-z0-9]+', '_', char.lower()).strip('_')
     path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'combos', f'{slug}.json')
     os.makedirs(os.path.dirname(path), exist_ok=True)
     hand = json.load(open(path, encoding='utf-8')).get('hand', []) if os.path.exists(path) else []
     json.dump(dict(character=char, built_from=f'sf6.db combo_routes ({len(rows)} combos, routes seen {mn}+ times)', notes=__doc__.split('\n\n')[1],
-                   seen=out, hand=hand), open(path, 'w', encoding='utf-8'), indent=1, ensure_ascii=False)
-    print(f'{char}: {len(rows)} combos -> {len(out)} routes -> {path}')
+                   seen=out, composed=composed, hand=hand), open(path, 'w', encoding='utf-8'), indent=1, ensure_ascii=False)
+    print(f'{char}: {len(rows)} combos -> {len(out)} routes + {len(composed)} composed super routes -> {path}')
+
+
+def _bucket(n):
+    return '1-2' if n <= 2 else '3-4' if n <= 4 else '5+'
+
+
+def compose(g, out):
+    """Composed super routes (see the module notes): seen routes without a super + a super the character has gone into from
+    the route's last move, damage = route median + the super's measured added damage."""
+    full = C.defaultdict(list)   # route -> [(kind, damage)] over both positions
+    for (route, _), xs in g.items():
+        full[route] += [(x[1], x[2]) for x in xs]
+    trans = C.Counter(); add = C.defaultdict(list)
+    for route, xs in full.items():
+        st = route.split(' > ')
+        if len(st) < 2 or not super_level(st[-1]) or super_level(st[-2]): continue
+        trans[(st[-2], st[-1])] += len(xs)
+        base = full.get(' > '.join(st[:-1]))
+        if not base: continue
+        for kind, d in xs:
+            same = [b for k, b in base if k == kind] or [b for _, b in base]
+            inc = d - S.median(same)
+            if inc > 0:
+                add[(st[-2], st[-1], _bucket(len(st) - 1))].append(inc); add[(st[-2], st[-1], 'all')].append(inc)
+    have = {(r['route'], r['position']) for r in out}
+    res = []
+    for r in out:
+        st = r['route'].split(' > ')
+        if r['super'] or not st: continue
+        for (x, s), n in trans.items():
+            if x != st[-1] or n < TRANS_MIN: continue
+            route = r['route'] + ' > ' + s
+            if (route, r['position']) in have: continue
+            inc = add.get((x, s, _bucket(len(st))), [])
+            if len(inc) < ADD_MIN: inc = add.get((x, s, 'all'), [])
+            if len(inc) < ADD_MIN: continue
+            a = int(S.median(inc))
+            drive, sup = needs(route)
+            dmg = {k: dict(n=v['n'], best=v['best'] + a, median=v['median'] + a) for k, v in r['damage'].items()}
+            res.append(dict(route=route, starter=r['starter'], position=r['position'], drive=drive, super=sup, stocks=r['stocks'],
+                            seen=0, killed=0, damage=dmg, best=r['best'] + a, max_dist=r['max_dist'], oki=None,
+                            composed_from=r['route'], super_add=a, super_add_n=len(inc), transition_seen=n))
+    res.sort(key=lambda r: (r['starter'], -r['best']))
+    return res
 
 
 if __name__ == '__main__':
