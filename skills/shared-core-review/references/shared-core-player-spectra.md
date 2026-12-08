@@ -26,12 +26,12 @@ Describe player traits as **spectra between two opposite ends**, scored 1-5 (3 =
   - **Gap-closing:** Walks in ↔ Dashes / rushes in. Forward dashes plus raw Drive Rushes (started while the opponent wasn't in blockstun or hitstun) per round.
   - **Escape:** Holds ground ↔ Back-dasher. Back dashes per round.
 - **Style labels (2026-12-04, the player):** names for pairs of spectra, computed from the scores (`tools\spectra.py` `style_labels()`, the site's `web/src/lib/styleLabels.ts`; keep the two in step). An end counts at 1-2 or 4-5; a 3 on either axis gives no label. In reviews, use them next to the player archetype and set style, e.g. "Paladin, a Rushdown Ryu, played this set as a Herder and a Shimmy player". With none, write **Balanced, <strongest> lean**. Pairs and labels:
-  - Resource use × Cash-in: Converter (spendthrift, cashes in), Leaky spender (spendthrift, speculative), Banker (conservative, cashes in), Hoarder (conservative, speculative).
-  - Button economy × Press value: Bully (busy, high), Spammer (busy, low), Observer-sniper (patient, high), Passive (patient, low).
-  - Initiative × Risk tolerance: Gambler (proactive, high), Grinder (proactive, low), Reversal gambler (reactive, high), Gun-shy (reactive, low: likely overly cautious).
-  - Temperament (defense) × Defense method: Parry-masher (impulsive, parries), Masher (impulsive, blocks), Reader (mindful, parries), Holder (mindful, blocks).
+  - Resource use × Cash-in: Converter (spendthrift, cashes in), Loose spender (spendthrift, speculative), Banker (conservative, cashes in), Hoarder (conservative, speculative).
+  - Button economy × Press value: Bully (busy, high), Volume presser (busy, low), Observer-sniper (patient, high), Quiet (patient, low).
+  - Initiative × Risk tolerance: Gambler (proactive, high), Grinder (proactive, low), Reversal gambler (reactive, high), Cautious (reactive, low: likely overly cautious).
+  - Temperament (defense) × Defense method: Early parrier (impulsive, parries), Early presser (impulsive, blocks), Reader (mindful, parries), Holder (mindful, blocks).
   - Offense mix × Temperament (offense): Throw-looper (throws, impulsive), Shimmy player (throws, mindful), Plus-frame presser (strikes, impulsive), Stagger player (strikes, mindful).
-  - Direction × Space: Herder (advancer, takes ground: walks forward and uses the threat of moving in to corner the opponent), Walks into trouble (advancer, gives ground), Controller (retreater, takes ground), Pushed (retreater, gives ground).
+  - Direction × Space: Herder (advancer, takes ground: walks forward and uses the threat of moving in to corner the opponent), Cornered advancer (advancer, gives ground), Controller (retreater, takes ground), Pushed back (retreater, gives ground).
   - Neutral × Gap-closing: Neutral skipper (airborne, dashes in), Air-skipper (airborne, walks in), Rusher (grounded, dashes in), Footsie player (grounded, walks in).
   - Footwork rhythm × Escape: Slippery (stutter-stepper, back-dasher), Fencer (stutter-stepper, holds ground), Bailer (glider, back-dasher), Planted (glider, holds ground).
   - Movement-only labels (Rushdown / Hit-and-run / Runner / Turtle / Fencer / Stalker) are still a proposal, not in use.

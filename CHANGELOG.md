@@ -2,6 +2,10 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.2.71 (2026-12-08, style labels, lone fireball / Drive Impact)
+- `lethal_check.py`: a lone fireball or a lone Drive Impact is never a missed lethal.
+- Style labels renamed (spectra.py and the spectra reference): Loose spender, Volume presser, Quiet, Cautious, Early parrier, Early presser, Cornered advancer, Pushed back.
+
 ## 0.2.70 (2026-12-08, thanks)
 - README: a thank-you note from .shog, who made SHOTOKAN (AZFGC training partners, Newbie Fight Club beta testers, E.X. Dojo).
 

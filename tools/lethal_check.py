@@ -19,8 +19,8 @@ For each combo (a hits row with a combo_routes row; throws and reversals left ou
     jump-in as a clean hit. E.g. Cammy 5LP > 5HP needs a punish counter (5LP +5, 5HP 8f startup), so a counter-hit 5LP
     doesn't get it, however the library labelled the one time it was landed.
 A lone cancelable 2MK (the combo was the 2MK alone) is never a missed lethal: its cancel can't be hit-confirmed, it has to be
-buffered blind (the 2MK hit-confirm coaching rule). The same goes for a lone light (5LP, 2LP, 5LK, 2LK, j.LP, j.LK; 2026-12-08).
-Two kinds of missed lethal (miss_kind, 2026-12-08): 'missed confirm' when the combo was one other button alone (2MP, 5HP...:
+buffered blind (the 2MK hit-confirm coaching rule). The same goes for a lone light (5LP, 2LP, 5LK, 2LK, j.LP, j.LK), a lone fireball and a lone Drive Impact (2026-12-08).
+Two kinds of missed lethal (miss_kind, 2026-12-08): 'missed confirm' when the combo was one other move alone (2MP, 5HP...:
 it hit and nothing followed), 'wrong route' when the player did combo but a different route would have killed.
 A combo is a lethal chance when such a route exists or the combo killed. Converted = it killed. A missed lethal stores the cheapest
 route that kills (least super, then least Drive, then the most often seen). Confidence: 'seen killing' when that route has killed in the database,
@@ -49,6 +49,14 @@ SCHEMA = '''CREATE TABLE IF NOT EXISTS lethal_chances (
   lethal_route_oki INTEGER, miss_kind TEXT);'''
 _lib = {}
 LONE_OK = re.compile(r'^(j\.)?[25]?L[PK]$|^2MK$')   # a lone light or 2MK: can't be confirmed, never a missed lethal
+from full_review_fireball_drive_rush import is_fb   # noqa: E402  ground fireballs by label, per character
+
+
+def lone_ok(route, char):
+    """A lone hit that can't be confirmed, so never a missed lethal: a light, 2MK, a fireball or a Drive Impact (2026-12-08)."""
+    r = (route or '').strip()
+    if not r or ' > ' in r: return False
+    return bool(LONE_OK.match(r)) or r.startswith('Drive Impact') or '(fireball)' in r or is_fb(r, char)
 METRICS = ('lethal_chances', 'lethals_converted', 'lethal_missed_confirm', 'lethal_wrong_route')
 
 
@@ -138,7 +146,7 @@ def check(con, set_keys):
             if (starter or '').startswith('j.'): cond = 'natural'   # jump-in
             elif any((rid, rnd, a, timer + i) in rush for i in range(3)) or sit_of.get(hid) == 'oki': cond = 'DR/meaty'
             else: cond = {'clean hit': 'natural', 'counter hit': 'CH', 'punish counter': 'PC'}.get(kind, 'natural')
-            b = None if (LONE_OK.match(route or '') and not killed) else best_lethal(char, starter, kind, pos, drive, sup, hp, dist, stocks, att_hp, cond)
+            b = None if (lone_ok(route, char) and not killed) else best_lethal(char, starter, kind, pos, drive, sup, hp, dist, stocks, att_hp, cond)
             if not killed and not b: continue
             conf = None
             if b: conf = 'seen killing' if (b[0].get('killed') and b[2] > 1) else 'likely'

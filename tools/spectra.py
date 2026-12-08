@@ -391,15 +391,15 @@ def spectra(player, games, hits, tim, ev, use, char=None):
 # Combination labels (Sean, 2026-12-04): (axis A, axis B, {(end of A, end of B): label}). An end counts at 1-2 (left) or
 # 4-5 (right); a 3 on either axis gives no label. Keep web/src/lib/styleLabels.ts in step.
 PAIRS = [
-    ('resources', 'cashin', {('Spendthrift', 'Cashes in'): 'Converter', ('Spendthrift', 'Speculative'): 'Leaky spender',
+    ('resources', 'cashin', {('Spendthrift', 'Cashes in'): 'Converter', ('Spendthrift', 'Speculative'): 'Loose spender',
                              ('Conservative', 'Cashes in'): 'Banker', ('Conservative', 'Speculative'): 'Hoarder'}),
-    ('busy', 'pressvalue', {('Busy', 'High'): 'Bully', ('Busy', 'Low'): 'Spammer', ('Patient', 'High'): 'Observer-sniper', ('Patient', 'Low'): 'Passive'}),
-    ('initiative', 'risk', {('Proactive', 'High'): 'Gambler', ('Proactive', 'Low'): 'Grinder', ('Reactive', 'High'): 'Reversal gambler', ('Reactive', 'Low'): 'Gun-shy'}),
-    ('temperament', 'parrymix', {('Impulsive', 'Parries'): 'Parry-masher', ('Impulsive', 'Blocks'): 'Masher', ('Mindful', 'Parries'): 'Reader', ('Mindful', 'Blocks'): 'Holder'}),
+    ('busy', 'pressvalue', {('Busy', 'High'): 'Bully', ('Busy', 'Low'): 'Volume presser', ('Patient', 'High'): 'Observer-sniper', ('Patient', 'Low'): 'Quiet'}),
+    ('initiative', 'risk', {('Proactive', 'High'): 'Gambler', ('Proactive', 'Low'): 'Grinder', ('Reactive', 'High'): 'Reversal gambler', ('Reactive', 'Low'): 'Cautious'}),
+    ('temperament', 'parrymix', {('Impulsive', 'Parries'): 'Early parrier', ('Impulsive', 'Blocks'): 'Early presser', ('Mindful', 'Parries'): 'Reader', ('Mindful', 'Blocks'): 'Holder'}),
     ('throwmix', 'temperament_off', {('Throws', 'Impulsive'): 'Throw-looper', ('Throws', 'Mindful'): 'Shimmy player',
                                      ('Strikes', 'Impulsive'): 'Plus-frame presser', ('Strikes', 'Mindful'): 'Stagger player'}),
-    ('direction', 'space', {('Advancer', 'Takes ground'): 'Herder', ('Advancer', 'Gives ground'): 'Walks into trouble',
-                            ('Retreater', 'Takes ground'): 'Controller', ('Retreater', 'Gives ground'): 'Pushed'}),
+    ('direction', 'space', {('Advancer', 'Takes ground'): 'Herder', ('Advancer', 'Gives ground'): 'Cornered advancer',
+                            ('Retreater', 'Takes ground'): 'Controller', ('Retreater', 'Gives ground'): 'Pushed back'}),
     ('airborne', 'closing', {('Airborne', 'Dashes / rushes in'): 'Neutral skipper', ('Airborne', 'Walks in'): 'Air-skipper',
                              ('Grounded', 'Dashes / rushes in'): 'Rusher', ('Grounded', 'Walks in'): 'Footsie player'}),
     ('rhythm', 'escape', {('Stutter-stepper', 'Back-dasher'): 'Slippery', ('Stutter-stepper', 'Holds ground'): 'Fencer',
