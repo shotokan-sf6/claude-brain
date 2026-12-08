@@ -6,13 +6,15 @@ Features per player-set, per round (quick_review_reads.arch_features):
   press_rate      share of after-block / wake-up first actions that were attacks, specials, supers or throws
   drive_pressure  (0.5 x raw Drive Rush + pressure Drive Rush cancels) per round
   jumps_rel       forward jumps per round minus the character's pool average (so a Cammy isn't Aggressive for being Cammy)
-  counter         counter hits + punish counters per round
+  counter         counter hits + punish counters per round (lean tag only since v2)
+  whiff_rate      own whiffs per decision press (20+ presses), and aa_rate: anti-airs / free jump-ins at them (3+)
 Aggression = the mean of the player-set's pool percentiles on the first three. Throws, anti-airs and Drive Parries per
 round are calibrated too, for the lean tags (quick_review_reads.lean_tags: where the player is in the pool's top or
 bottom 20%, up to two tags, no numbers). Labels:
   Aggressive      aggression in the pool's top 30%
-  Fundamentalist  counter in the pool's top 30% and aggression below the pool's 60th percentile
-  Defensive       aggression in the pool's bottom 30% (and not Fundamentalist; set styles keep that name, the player archetype is Footsies Enjoyer)
+  Defensive       aggression in the pool's bottom 30%
+  Fundamentalist  fundamentals (mean percentile of few whiffs per press and anti-air rate) in the pool's top 30%, aggression
+                  between the 30th and 60th percentile (v2, 2026-12-08: choices, not results; it used counter hits)
   Balanced        the rest
 The pool is every player-set except the configured player's, each other player weighted equally (less below 10 games),
 as in spectra_calibrate.py. The cuts are stored in sf6.db (settings 'archetype_cuts'); without --no-rewrite the
@@ -65,15 +67,17 @@ def calibrate(db, dry=False, rewrite=True):
     # pass 2: deciles, then the aggression distribution for the cut points
     pool = [(k, p) for k in keys for p in raw[k] if p != me]
     dec = {}
-    for ft in ('press_rate', 'drive_pressure', 'jumps_rel', 'counter', 'throws', 'anti_airs', 'parries'):
+    for ft in ('press_rate', 'drive_pressure', 'jumps_rel', 'counter', 'throws', 'anti_airs', 'parries', 'whiff_rate', 'aa_rate'):
         vals = [(raw[k][p][ft], wt[p]) for k, p in pool if raw[k][p][ft] is not None]
         dec[ft] = wpercentiles(vals, DECILES)
     W.ARCH = dict(deciles=dec, jump_base=jump_base, jump_base_all=jump_all, cuts=dict(aggressive=1, defensive=0, fundamentals=1, fund_max_agg=0))
-    aggv = []
+    aggv = []; fuv = []
     for k, p in pool:
-        _, a, _ = W.classify(raw[k][p]); aggv.append((a, wt[p]))
+        _, a, fu = W.classify(raw[k][p]); aggv.append((a, wt[p]))
+        if fu is not None: fuv.append((fu, wt[p]))
     q = wpercentiles(aggv, (0.3, 0.6, 0.7))
-    W.ARCH['cuts'] = dict(aggressive=q[2], defensive=q[0], fundamentals=0.7, fund_max_agg=q[1])
+    # Fundamentalist: the pool's top 30% on fundamentals (few whiffs per press, anti-air rate), aggression below the 60th percentile
+    W.ARCH['cuts'] = dict(aggressive=q[2], defensive=q[0], fundamentals=wpercentiles(fuv, (0.7,))[0], fund_max_agg=q[1])
     meta = dict(calibrated_at=datetime.datetime.now().isoformat(timespec='seconds'), pool_player_sets=len(pool), pool_players=len(nsets),
                 excluded_player=con.execute('select name from players where player_id=?', (me,)).fetchone()[0])
     labels = C.Counter(W.classify(raw[k][p])[0] for k, p in pool)

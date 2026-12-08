@@ -2,6 +2,11 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.2.68 (2026-12-08, archetypes v2)
+- `player_archetype.py` v2: 10+ sets per player + character; each behaviour measured against the character's and the MR band's average (band offset shrunk n / (n + 10) pools); signatures on reliable, non-overlapping behaviours (Rushdown / Observer and Counter-puncher / Wall as the two ends of one axis each; Wall drops throw techs); Grappler only for characters with a command grab, **Throw-heavy** otherwise; the label is the winner across 100 resamples of the player's sets, with a runner-up that wins 20%+ kept as `secondary` ("A / B"). Fixes forward jumps, which never matched a capture move name and were 0 for everyone.
+- Set styles v2 (`quick_review_reads.py`, `archetype_calibrate.py`): Fundamentalist now comes from few whiffs per decision press and the anti-air rate (with aggression between the 30th and 60th percentile) instead of counter hits, which mostly recorded who won; Defensive is checked before Fundamentalist. Calibration adds `whiff_rate` / `aa_rate` deciles and a `fundamentals` cut.
+- `shared-core-player-spectra.md`: set style and player archetype definitions for v2.
+
 ## 0.2.67 (2026-12-08, coaching rules: throws, pump fake)
 - `sf6-coach-shog`: two new coaching rules.
     - **Explain why throws work:** when telling a player to throw more, explain both jobs of the throw: the damage, and that it makes opponents tech, challenge, backdash or jump, each beaten by a timed strike that does more than the throw. That is how the throw opens them up.

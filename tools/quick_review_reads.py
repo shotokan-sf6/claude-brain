@@ -40,13 +40,16 @@ def _pct(v, deciles):
     return 1.0
 
 
-def arch_features(press, n_choices, drw, jumps, ch, rounds, char, throws=0, anti_airs=0, parries=0):
-    """per-round features behind the calibrated archetype (jumps relative to the character's pool baseline), plus the
-    lean features (throws, anti-airs, Drive Parries per round)."""
-    R = max(1, rounds)
+def arch_features(press, n_choices, drw, jumps, ch, rounds, char, throws=0, anti_airs=0, parries=0, ss=None):
+    """per-round features behind the calibrated set style (jumps relative to the character's pool baseline), the
+    fundamentals features (whiffs per decision press, anti-air rate; from set_stats `ss`), plus the lean features
+    (counter hits, throws, anti-airs, Drive Parries per round)."""
+    R = max(1, rounds); ss = ss or {}
     base = ((ARCH or {}).get('jump_base') or {}).get(char, (ARCH or {}).get('jump_base_all', 1.5))
+    dp, jf = ss.get('decision_presses', 0), ss.get('jump_ins_free', 0)
     return dict(press_rate=press / n_choices if n_choices >= 6 else None, drive_pressure=drw / R, jumps_rel=jumps / R - base, counter=ch / R,
-                throws=throws / R, anti_airs=anti_airs / R, parries=parries / R)
+                throws=throws / R, anti_airs=anti_airs / R, parries=parries / R,
+                whiff_rate=ss.get('whiffs', 0) / dp if dp >= 20 else None, aa_rate=ss.get('jump_ins_anti_aired', 0) / jf if jf >= 3 else None)
 
 
 # lean tags: (feature, tag when in the pool's top 20%, tag when in the bottom 20%); no numbers, so the same style reads the same
@@ -67,20 +70,31 @@ def lean_tags(f, n=2):
     return [t for _, t in sorted(out, reverse=True)[:n]]
 
 
+def fundamentals(f):
+    """0-1: mean pool percentile of few whiffs per decision press and the anti-air rate (None without either)."""
+    d = ARCH['deciles']
+    w = _pct(f.get('whiff_rate'), d.get('whiff_rate')); aa = _pct(f.get('aa_rate'), d.get('aa_rate'))
+    parts = [x for x in ((1 - w) if w is not None else None, aa) if x is not None]
+    return sum(parts) / len(parts) if parts else None
+
+
 def classify(f):
     """Set style: Aggressive / Defensive / Fundamentalist / Balanced from pool percentiles (archetype_calibrate.py).
-    Set styles keep the name Fundamentalist (decided 2026-12-03); Footsies Enjoyer is the player archetype (pooled, 5+ sets,
-    player_archetype.py). Hand-written Full-review reads keep whatever label the reviewer wrote."""
+    v2 (2026-12-08): built from choices, not results. Aggression = pressing on defense, Drive Rush pressure, jumps vs the
+    character. Fundamentalist = few whiffs per press and a high anti-air rate, with middling aggression (it used counter
+    hits + punish counters, which mostly record who won: Fundamentalist sets were won 69%, Defensive 20%). Defensive is
+    checked before Fundamentalist so low-aggression winners aren't pulled out of it. Footsies Enjoyer is the player
+    archetype (pooled, player_archetype.py). Hand-written Full-review reads keep whatever label the reviewer wrote."""
     d = ARCH['deciles']
     parts = [x for x in (_pct(f['press_rate'], d['press_rate']), _pct(f['drive_pressure'], d['drive_pressure']), _pct(f['jumps_rel'], d['jumps_rel'])) if x is not None]
     agg = sum(parts) / len(parts) if parts else 0.5
-    cp = _pct(f['counter'], d['counter'])
     c = ARCH['cuts']
+    fu = fundamentals(f) if 'whiff_rate' in d else None
     if agg >= c['aggressive']: a = 'Aggressive'
-    elif cp is not None and cp >= c['fundamentals'] and agg < c['fund_max_agg']: a = 'Fundamentalist'
     elif agg <= c['defensive']: a = 'Defensive'
+    elif fu is not None and fu >= c['fundamentals'] and agg < c['fund_max_agg']: a = 'Fundamentalist'
     else: a = 'Balanced'
-    return a, agg, cp
+    return a, agg, fu
 CHAR_ALIAS = {'char_33': 'Yasmine', 'E_Honda': 'E. Honda', 'M_Bison': 'M. Bison', 'Dee_Jay': 'Dee Jay'}
 TEXT_DS = ('story', 'story_games', 'habits', 'archetypes', 'fixes', 'training', 'findings', 'punish', 'set_gameplan', 'prediction', 'tournament')
 fmt = lambda n: f'{int(round(n)):,}'
@@ -262,9 +276,12 @@ def load_set(con, key):
     tim = [dict(game_id=t['replay_id'], round=t['round'], round_timer=t['round_timer'], player=t['player'], event=t['event'], action=t['action'], frames_until=t['frames_until'])
            for t in q('SELECT t.*, p.name AS player FROM timings t JOIN players p ON p.player_id=t.player_id WHERE set_key=? ORDER BY timing_id', key)]
     us = q('SELECT u.*, p.name AS player FROM usage u JOIN players p ON p.player_id=u.player_id WHERE set_key=?', key)
+    ss = {}   # set_stats per player name, for the set style's fundamentals features
+    for r in q('SELECT p.name AS player, t.metric, t.value FROM set_stats t JOIN players p ON p.player_id=t.player_id WHERE set_key=?', key):
+        ss.setdefault(r['player'], {})[r['metric']] = r['value'] or 0
     opp = name(s['opp_player_id'])
     docs = {r['dataset']: json.loads(r['rows']) for r in q('SELECT * FROM review_docs WHERE set_key=?', key)}
-    return dict(s=s, opp=opp, games=games, hits=hits, ev=ev, tim=tim, use=usage_from(us, games), prog=prog, docs=docs)
+    return dict(s=s, opp=opp, games=games, hits=hits, ev=ev, tim=tim, use=usage_from(us, games), prog=prog, docs=docs, ss=ss)
 
 
 def resource_rows(con, key, sid):
@@ -384,7 +401,7 @@ def build_set(sid, order, key, D):
         drw = 0.5 * drk[p]['raw drive rush'] + drk[p]['pressure drive rush cancel']
         nr = sum(SP._rounds(games).values()) if games else 1
         feats = arch_features(ab['press'] + wk['press'], ab['n'] + wk['n'], drw, jumps[p], len(ch[p]), nr, char(fchar if p == ME else oppc),
-                              len(thr[p]), len(aa[p]), dp[p])
+                              len(thr[p]), len(aa[p]), dp[p], ss=D.get('ss', {}).get(p))
         if ARCH and ARCH.get('deciles'):
             a, aggp, cpp = classify(feats)
         else:
@@ -402,7 +419,7 @@ def build_set(sid, order, key, D):
                f"On wake-up: {wk['press']} of {wk['n']} were attacks. {jumps[p]} forward jumps, Drive Rush: {drk[p]['raw drive rush']} raw, {drk[p]['pressure drive rush cancel']} pressure cancels, {drk[p]['combo drive rush cancel']} combo cancels, {dp[p]} Drive Parries, {di[p]} Drive Impacts, "
                f"{len(burn[p])} burnouts. Anti-airs landed: {len(aa[p])}. Counter hits: {len(ch[p])}. Throws landed: {len(thr[p])}, throw techs: {len(techs[p])}.")
         if aggp is not None:
-            ev_ += f" Aggression {aggp:.0%} of the pool (pressing after blocking / on wake-up, Drive Rush pressure, jumps vs the character's norm)" + (f"; counter hits and punish counters {cpp:.0%}." if cpp is not None else '.')
+            ev_ += f" Aggression {aggp:.0%} of the pool (pressing after blocking / on wake-up, Drive Rush pressure, jumps vs the character's norm)" + (f"; fundamentals (few whiffs per press, anti-air rate) {cpp:.0%}." if cpp is not None else '.')
         ARCH_FEATS[p] = feats
         return a, ', '.join(lean) or 'no strong lean', conf, ev_
     arch = []
