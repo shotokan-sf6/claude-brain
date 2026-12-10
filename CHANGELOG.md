@@ -2,6 +2,13 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.2.72 (2026-12-09, special strength from inputs, Blanka rolls)
+- `shared_core_analyze.py`: special strengths (L / M / H) come from the capture's input log: the last new button press in the 10 frames before the special starts. Animation names reuse one animation for several strengths, so name-based strengths were often wrong or missing. OD still comes from the 2-bar Drive drop. `SF6_NO_INPUT_STRENGTH=1` turns it off.
+- `shared_core_analyze.py`: Blanka roll loops take the name of the roll that started them; `BST_ROLLING` is the real Backstep Rolling.
+- `shared-core-capture-data.md`: input bits rechecked, special strength rules, counting anti-airs by strength.
+- `shared_core_db.py`: a player's name only follows the newest set ingested, so re-ingesting an old set no longer brings back a name the player has since changed.
+- `quick_review_reads.py --set` with several sets: each set uses its own focus player (it used the first set's for the whole batch, which wrote reads, habits and spectra under the wrong player or failed the batch), and players' earlier names map to their ids (captures can carry a renamed player's old name).
+
 ## 0.2.71 (2026-12-08, style labels, lone fireball / Drive Impact)
 - `lethal_check.py`: a lone fireball or a lone Drive Impact is never a missed lethal.
 - Style labels renamed (spectra.py and the spectra reference): Loose spender, Volume presser, Quiet, Cautious, Early parrier, Early presser, Cornered advancer, Pushed back.

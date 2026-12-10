@@ -178,8 +178,10 @@ def player(con, name, cfn_id=None, seen=None):
         if dn and dn[0]: name_shown = dn[0]
         else: name_shown = name
         if seen:
-            cur.execute('UPDATE players SET name = ?, last_seen = MAX(COALESCE(last_seen, ?), ?), first_seen = MIN(COALESCE(first_seen, ?), ?) WHERE player_id = ?',
-                        (name_shown, seen, seen, seen, seen, pid))
+            # the name only follows the newest set: re-ingesting an old set must not bring back a name the player has since changed
+            cur.execute('UPDATE players SET name = ? WHERE player_id = ? AND (last_seen IS NULL OR last_seen <= ?)', (name_shown, pid, seen))
+            cur.execute('UPDATE players SET last_seen = MAX(COALESCE(last_seen, ?), ?), first_seen = MIN(COALESCE(first_seen, ?), ?) WHERE player_id = ?',
+                        (seen, seen, seen, seen, pid))
     cur.execute('INSERT OR IGNORE INTO player_names (player_id, name, first_seen, last_seen) VALUES (?, ?, ?, ?)', (pid, name, seen, seen))
     if seen:
         cur.execute('UPDATE player_names SET last_seen = MAX(COALESCE(last_seen, ?), ?), first_seen = MIN(COALESCE(first_seen, ?), ?) WHERE player_id = ? AND name = ?',

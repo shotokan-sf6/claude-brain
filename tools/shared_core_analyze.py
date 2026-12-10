@@ -102,7 +102,12 @@ CHAR_SPECIALS = {
     # Juri: Fuhajin stores a kick stock (214K); Fuha is the stocked 236K release; Shiku-sen is the air dive kick; Tensenrin the 623P DP
     'Juri': [('FUHAJIN', 'Fuhajin (stock)'), ('FUHA_S', 'Fuha (stock release)'), ('FUHA', 'Fuha (stock release)'), ('SHIKKUSEN', 'Shiku-sen (dive kick)'), ('TENSENRIN', 'Tensenrin')],
     # Blanka (names checked against SuperCombo's special list; AERIAL taken to be the 63214K hop, +1 to +3 on block)
-    'Blanka': [('ROLLING_8', 'Vertical Rolling'), ('ROLLING_B', 'Backstep Rolling'), ('ROLLING', 'Blanka Ball'), ('THUNDER', 'Electric Thunder'),
+    # 2026-12-09 (later): ROLLING_B_Loop (the backward bounce) only follows Vertical Rolling (22 of 22 in TLLRQ7DCE...), so places that
+    # name a single frame without roll_origin (anti-air, whiffs, victim moves) call it Vertical Rolling, not Blanka Ball.
+    # 2026-12-09: BST_ROLLING is the real Backstep Rolling (63214K hop-back roll); ROLLING_B_Loop / ROLLING_F_Loop are the roll and
+    # bounce loops of whichever roll started them (Vertical Rolling, Blanka Ball), so hits and route steps in a loop are named from
+    # the roll's _START (roll_origin below), not as "Backstep Rolling" (which mislabelled ~200 Vertical Rolling hits)
+    'Blanka': [('BST_ROLLING', 'Backstep Rolling'), ('ROLLING_8', 'Vertical Rolling'), ('ROLLING_B', 'Vertical Rolling'), ('ROLLING', 'Blanka Ball'), ('THUNDER', 'Electric Thunder'),
                ('AERIAL', 'Rainbow Rolling (63214K)'), ('WILDHUNT', 'Wild Hunt (command grab)'), ('BOMB', 'Blanka-chan Bomb'), ('SURPRISE', 'Surprise Forward/Back')],
     'Ryu': [('HADOSHO', 'Hashogeki'), ('HADO', 'Hadoken'), ('SYORYU', 'Shoryuken'), ('TATSUMAKI_AIR', 'Air Tatsumaki'),
             ('TATSUMAKI', 'Tatsumaki'), ('SOKUTOU', 'High Blade Kick'), ('KIAITAME', 'Denjin Charge')],
@@ -510,6 +515,7 @@ def analyze(path, game_no, focus):
     # (every Cammy Cannon Spike, OD included, plays SPA_CANNONSPIKE_H). So:
     #  1. OD: a special whose starts take 2 Drive bars (drive drops >= 15000 within 12 frames) is OD, whatever its name says.
     #  2. A strength (L/M/H) is kept only when the move list has more than one strength for that special.
+    remap = {}   # (side, frame i) -> (game action id, strength-labelled id), for the hit list
     for s in ('p1', 'p2'):
         nm = names.get(s) or {}
         strengths = C.defaultdict(set)
@@ -549,6 +555,52 @@ def analyze(path, game_no, focus):
                 nm.setdefault('%04d' % new, re.sub(r'_(L|M|H)(?=_|$)', '', n_) + '_OD')
                 a['action_id'] = new; aid_eff = new
             prev_id = aid
+        # Strength from inputs (2026-12-09): animation names often carry no strength, or the wrong one (every Cammy Cannon Spike
+        # plays SPA_CANNONSPIKE_H; Spiral Arrow's name matched the button about half the time). The capture's per-frame input
+        # bitmask does: 0x10 LP, 0x20 MP, 0x40 HP, 0x80 LK, 0x100 MK, 0x200 HK (checked on thousands of normals, Classic controls).
+        # The strength is the last new button press in the 10 frames before the special starts (so a normal cancelled into the
+        # special doesn't count). Only for specials that come in strengths (the move list has an L/M/H or OD version of them);
+        # OD-remapped actions keep their OD label; the strength carries through the special's later phases.
+        if os.environ.get('SF6_NO_INPUT_STRENGTH'): names[s] = nm; continue
+        BIT = ((0x10, 'L'), (0x20, 'M'), (0x40, 'H'), (0x80, 'L'), (0x100, 'M'), (0x200, 'H'))
+        sbase = lambda n: (re.match(r'SPA_([A-Za-z0-9]+)', n) or [None, None])[1] if n.startswith('SPA_') else None
+        has_str = {re.match(r'[A-Za-z0-9]+', k).group(0) for k in strengths if re.match(r'[A-Za-z0-9]+', k)}   # from the names before step 2
+        has_str |= {sbase(v) for v in nm.values() if sbase(v) and re.search(r'_(L|M|H|EX|OD)(_|$)', v[4:])}
+        def with_strength(n, st):
+            core = re.sub(r'_(L|M|H)(?=_|$)', '', n)
+            m = re.match(r'(.*?)((?:_(?:START|Start|Loop|LOOP|LAND|Land|END|End|CR|AIR|Air))*)$', core)
+            return f'{m.group(1)}_{st}{m.group(2)}'
+        chain, prev_id, prev_base = None, None, None
+        for k, f in enumerate(fr):
+            a = f.get(s)
+            if not a or a.get('action_id') is None: continue
+            aid = a['action_id']; n_ = nm.get('%04d' % aid, ''); b_ = sbase(n_)
+            if aid != prev_id:
+                if b_ and b_ != prev_base and aid < 900000 and b_ in has_str and a.get('input') is not None:
+                    st = None
+                    for j in range(k, max(0, k - 10), -1):
+                        x, y = fr[j].get(s), fr[j - 1].get(s)
+                        if not x or not y or x.get('input') is None or y.get('input') is None: break
+                        new = x['input'] & ~y['input'] & ~0xF
+                        if new:
+                            got = {lab for bit, lab in BIT if new & bit}
+                            st = got.pop() if len(got) == 1 else None
+                            break
+                    chain = (b_, st) if st else None
+                elif not (chain and b_ == chain[0]) or aid >= 900000:
+                    chain = None
+                prev_base = b_
+            if (chain and b_ == chain[0] and aid < 900000 and not re.search(r'_[LMH][PK](_|$)|_(EX|OD)(_|$)', n_)
+                    and pretty(with_strength(n_, chain[1]), side_char.get(s)).endswith(f'({chain[1]})')   # a known special label
+                    and not re.search(r'\([^)]*[,/][^)]*\)|\(OD\)', pretty(n_, side_char.get(s)))):          # keep labels like 'Sun Flare (H, 1 stock)'
+                new_id = 7000000 + {'L': 100000, 'M': 200000, 'H': 300000}[chain[1]] + aid
+                nm.setdefault('%04d' % new_id, with_strength(n_, chain[1]))
+                a['action_id'] = new_id; remap[(s, f['i'])] = (aid, new_id)
+            prev_id = aid
+        for h in d.get('hits', []):   # the hit list keeps the game's action ids; point them at the strength-labelled ones
+            for role in ('attacker', 'victim'):
+                r = remap.get((s, h.get('frame'))) if h.get(role) == s else None
+                if r and h.get(role + '_action_id') == r[0]: h[role + '_action_id'] = r[1]
         names[s] = nm
     fidx = {f['i']: k for k, f in enumerate(fr)}
     rid = info['replay_id']
@@ -559,6 +611,17 @@ def analyze(path, game_no, focus):
     def lookback(i, side, n):
         k = fidx.get(i, 0)
         return [fr[j][side] for j in range(max(0, k - n), k)]
+
+    def roll_origin(i, side, nm):
+        """Blanka: a roll loop / bounce / landing (SPA_ROLLING_B_Loop...) -> the roll that started it (its _START), so the hit is
+        credited to Vertical Rolling or Blanka Ball rather than to the loop (2026-12-09)"""
+        if side_char.get(side) != 'Blanka' or not nm or not nm.startswith('SPA_ROLLING') or 'START' in nm:
+            return nm
+        for x in reversed(lookback(i, side, 150)):
+            raw = mname(names, side, x.get('action_id')) or ''
+            if raw.startswith(('SPA_ROLLING', 'SPA_BST_ROLLING')) and 'START' in raw:
+                return raw
+        return nm
 
     # ---- combos from hits (first hit starts a combo)
     hits = sorted(d['hits'], key=lambda h: h['frame'])
@@ -644,7 +707,7 @@ def analyze(path, game_no, focus):
         f = frame(h['frame']) or {}
         rnd = c['round'] + 1
         timer = f.get('round_timer')
-        move = mname(names, a, h['attacker_action_id'])
+        move = roll_origin(h['frame'], a, mname(names, a, h['attacker_action_id']))
         label = pretty(move, side_char[a])
         trade = not move.startswith(('ATK_', 'SPA_', 'SA', 'CAA', 'NG'))
         char = side_char[a]
@@ -1012,6 +1075,11 @@ def analyze(path, game_no, focus):
             prev = aid
             nm = mname(names, a, aid)
             if not nm or ROUTE_SKIP.search(nm): continue
+            if side_char[a] == 'Blanka' and nm.startswith('SPA_ROLLING') and 'START' not in nm:   # roll loop -> the roll that started it
+                for k_ in range(j - 1, max(-1, j - 150), -1):
+                    raw_ = mname(names, a, fr[k_][a].get('action_id')) or ''
+                    if raw_.startswith(('SPA_ROLLING', 'SPA_BST_ROLLING')) and 'START' in raw_:
+                        nm = raw_; break
             lab = pretty(nm, side_char[a])
             if a in STK and mai_stocks.is_powered(aid, fr[j - 1][a].get('action_id') if j else None, fr[j][a].get('act_st_name')): lab += ' (Homura)'
             if lab == 'Drive Rush':
@@ -1283,7 +1351,13 @@ def analyze(path, game_no, focus):
             opp_doing = 'pressing' if ost in MOVE_ST else ('blocking' if ost == 'DEF' or (ob.get('blockstun') or 0) > 0 else ('parrying' if ost == 'PARRY' else ('rushing/dashing' if ost in ('DASH', 'KDASH') or 'RUSH' in mname(names, o, ob.get('action_id')) else 'other')))
             out_, dmg = 'whiffed / nothing', 0
             done = None
-            for j in range(k, min(len(fr), k + 70)):
+            # the ~70-frame window starts after any super flash / cinematic startup: frames the presser spends in
+            # SUPER (Cammy SA3 holds it ~117 frames before the hit) don't count, or every long super reads as a whiff (2026-12-08)
+            lim, j = 70, k - 1
+            while True:
+                j += 1
+                if j >= len(fr) or j - k >= lim: break
+                if fr[j][side].get('act_st_name') == 'SUPER' and lim < 400: lim += 1
                 fi = fr[j]['i']
                 if fr[j]['round'] != fr[k]['round']: break
                 r1 = by_att[side_name[side]].get(fi)

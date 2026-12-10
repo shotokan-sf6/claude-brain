@@ -592,6 +592,9 @@ def main(db, out, write_reads=False, only=None):
     for r in rows:
         key, no = r['set_key'], r['set_no']
         sid = f'Set {no}'
+        if only:   # each set's own focus player (a batch of --set keys can mix focus players)
+            f_ = con.execute('SELECT p.name FROM sets s JOIN players p ON p.player_id = s.focus_player_id WHERE s.set_key=?', (key,)).fetchone()
+            if f_ and f_[0]: ME = f_[0]
         D = load_set(con, key)
         d, stt = build_set(sid, no, key, D)
         stt['set_key'] = key; stt['review'] = D['s']['review']; stt['date'] = D['s']['played_date']; stt['ranked'] = bool(D['s']['ranked'])
@@ -603,7 +606,9 @@ def main(db, out, write_reads=False, only=None):
                 for k in ('sub', 'note', 'max_deficit_overcome'):
                     if old.get(k): d['sets'][0][k] = old[k]
         SP.attach(d['archetypes'], sid, D['games'], D['hits'], D['tim'], D['ev'], D['use'])
-        pids = {ME: con.execute('SELECT player_id FROM players WHERE name=?', (ME,)).fetchone()[0], D['opp']: D['s']['opp_player_id']}
+        pids = {ME: D['s']['focus_player_id'] or con.execute('SELECT player_id FROM players WHERE name=?', (ME,)).fetchone()[0], D['opp']: D['s']['opp_player_id']}
+        for pid_ in list(pids.values()):   # names in the captures can be a renamed player's older ones
+            for (nm_,) in con.execute('SELECT name FROM player_names WHERE player_id=?', (pid_,)): pids.setdefault(nm_, pid_)
         con.execute('CREATE TABLE IF NOT EXISTS spectra (set_key TEXT, player_id INTEGER, axis TEXT, score INTEGER, label TEXT, evidence TEXT, PRIMARY KEY (set_key, player_id, axis))')
         for a in d['archetypes']:
             for sp in a['spectra']:
@@ -611,8 +616,7 @@ def main(db, out, write_reads=False, only=None):
         if D['s']['review'] in ('Full', 'Tournament') and D['docs']:
             pass
         elif write_reads:
-            me_id = con.execute('SELECT player_id FROM players WHERE name=?', (ME,)).fetchone()[0]
-            pid = {ME: me_id, D['opp']: D['s']['opp_player_id']}
+            pid = pids
             src = f'generated from capture stats (quick-dashboard, {sid})'
             con.execute('DELETE FROM reads WHERE set_key=?', (key,)); con.execute('DELETE FROM habits WHERE set_key=?', (key,))
             for a in d['archetypes']:
