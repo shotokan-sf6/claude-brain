@@ -2,6 +2,9 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.2.73 (2026-12-09, anti-air strength, round openers)
+- sf6-coach-shog: "Pick the anti-air strength" rule. replay-review-prediction: round starts as a prediction input (the MCP's `round_openers`).
+
 ## 0.2.72 (2026-12-09, special strength from inputs, Blanka rolls)
 - `shared_core_analyze.py`: special strengths (L / M / H) come from the capture's input log: the last new button press in the 10 frames before the special starts. Animation names reuse one animation for several strengths, so name-based strengths were often wrong or missing. OD still comes from the 2-bar Drive drop. `SF6_NO_INPUT_STRENGTH=1` turns it off.
 - `shared_core_analyze.py`: Blanka roll loops take the name of the roll that started them; `BST_ROLLING` is the real Backstep Rolling.
