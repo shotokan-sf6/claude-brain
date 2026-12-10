@@ -2,6 +2,9 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.2.75 (2026-12-10, box libraries)
+- Box libraries (`frame_data/<char>_boxes.json`, from box_probe.lua in Training Mode) for Manon, Kimberly, Juri, Ryu (now complete, was dummy hurtboxes only), Terry and Chun-Li, plus dummy hurtboxes for Marisa and E. Honda. The whiff step uses them when both characters have one; rerunning it moved punished whiffs that contact reach called out of reach back into reach (e.g. Ryu 138 to 69, Terry 105 to 46). Juri and Chun-Li have separate neutral- and forward-jump HK animations (ATK_8HK / ATK_9HK).
+
 ## 0.2.74 (2026-12-10, character baselines recount)
 - sf6-character-notes: per-character baselines recounted over 19,890 rounds; E. Honda, Rashid and Marisa now have real samples; fast Drive Rush numbers updated.
 
