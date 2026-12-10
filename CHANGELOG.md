@@ -2,6 +2,9 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.2.74 (2026-12-10, character baselines recount)
+- sf6-character-notes: per-character baselines recounted over 19,890 rounds; E. Honda, Rashid and Marisa now have real samples; fast Drive Rush numbers updated.
+
 ## 0.2.73 (2026-12-09, anti-air strength, round openers)
 - sf6-coach-shog: "Pick the anti-air strength" rule. replay-review-prediction: round starts as a prediction input (the MCP's `round_openers`).
 

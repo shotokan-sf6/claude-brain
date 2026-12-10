@@ -18,44 +18,49 @@ The player adds and corrects notes here by hand. Claude suggests new ones when a
 3. Say which baseline you used and how big its sample is. Small samples (under about 20 rounds, or one player) are a hint, not a norm.
 4. When a review shows a new character-specific pattern, suggest a note for this file.
 
-## Baselines from sf6.db (2026-11-24, without .shog)
-Per round, every player of that character in the database **except the configured player (.shog)**, so a character he plays isn't described by his own habits. Recompute with `tools\character_baselines.py DB` (`--include-player` to include him). **Caveats:** most characters have few rounds and players. Special counts depend on the analyzer's move-name tables and are unreliable for characters whose specials aren't named yet. Throw presses include throw techs and whiffed throws. *C.Viper: her jumps are mostly super jumps (not counted here) and her Drive Rush isn't labelled yet, so her row is unreliable.
+## Baselines from sf6.db (2026-12-10, without .shog)
+Per round, every player of that character in the database **except the configured player (.shog)**, so a character he plays isn't described by his own habits: 19,890 rounds. Recompute with `tools\character_baselines.py DB` (`--include-player` to include him). **Caveats:** characters with under about 300 rounds or 25 players (Lily, Dhalsim, JP, Zangief) are a hint, not a norm; E. Honda, Rashid and Marisa are dominated by one notable player each (Hamad, JBJB, Lazyboredom; overnight queue 2026-12-10). Throw presses include throw techs and whiffed throws. *C.Viper and Chun-Li: Drive Rush isn't labelled for them yet (0.00), and C.Viper's jumps are mostly super jumps (not counted), so those cells are unreliable.
 
 | Character | Rounds | Players | Forward jumps | Neutral jumps | Back jumps | Drive Rush | Drive Impact | Drive Parry | Throw presses |
 |---|---|---|---|---|---|---|---|---|---|
-| Cammy | 313 | 10 | 2.12 | 0.57 | 0.18 | 1.94 | 0.15 | 1.53 | 1.37 |
-| Juri | 146 | 7 | 1.23 | 0.32 | 0.12 | 2.72 | 0.12 | 2.71 | 1.75 |
-| Terry | 98 | 8 | 0.63 | 0.18 | 0.17 | 2.49 | 0.13 | 1.91 | 1.96 |
-| Ken | 78 | 6 | 1.13 | 0.54 | 0.05 | 2.77 | 0.36 | 2.41 | 1.73 |
-| Mai | 72 | 4 | 1.51 | 0.81 | 0.31 | 2.49 | 0.08 | 2.49 | 1.19 |
-| Sagat | 68 | 2 | 0.57 | 0.76 | 0.28 | 2.76 | 0.16 | 1.99 | 1.16 |
-| Blanka | 67 | 3 | 0.99 | 0.09 | 1.12 | 1.87 | 0.33 | 1.33 | 1.57 |
-| Marisa | 66 | 6 | 1.06 | 0.45 | 0.47 | 2.48 | 0.08 | 2.86 | 1.26 |
-| Ryu | 53 | 6 | 1.04 | 0.43 | 0.40 | 2.19 | 0.09 | 1.70 | 1.38 |
-| Yasmine | 51 | 4 | 0.67 | 0.25 | 0.27 | 3.16 | 0.10 | 3.00 | 1.49 |
-| Luke | 47 | 7 | 1.13 | 0.70 | 0.19 | 2.98 | 0.04 | 2.43 | 2.04 |
-| C.Viper* | 41 | 4 | 1.07 | 0.12 | 0.12 | 0.00* | 0.12 | 2.00 | 1.78 |
-| Guile | 40 | 7 | 0.85 | 1.77 | 1.18 | 2.45 | 0.03 | 2.77 | 0.88 |
-| Arjun | 31 | 5 | 0.87 | 0.23 | 0.19 | 1.90 | 0.06 | 1.00 | 1.48 |
-| Elena | 30 | 3 | 0.57 | 0.27 | 0.00 | 2.43 | 0.00 | 2.07 | 2.27 |
-| Dee Jay | 28 | 4 | 0.68 | 0.46 | 0.25 | 2.07 | 0.25 | 2.46 | 1.29 |
-| Dhalsim | 28 | 4 | 0.93 | 0.71 | 3.96 | 2.18 | 0.25 | 1.79 | 1.79 |
-| JP | 27 | 5 | 1.00 | 1.33 | 0.44 | 2.74 | 0.33 | 2.70 | 1.70 |
-| Akuma | 25 | 3 | 0.72 | 0.12 | 0.00 | 1.44 | 0.08 | 1.24 | 1.08 |
-| Zangief | 25 | 4 | 1.32 | 0.64 | 0.32 | 2.00 | 0.12 | 1.96 | 0.96 |
-| M Bison | 22 | 2 | 1.50 | 0.14 | 0.18 | 2.82 | 0.18 | 2.55 | 1.95 |
-| Jamie | 21 | 3 | 2.33 | 0.14 | 0.05 | 2.19 | 0.38 | 3.33 | 1.48 |
-| Kimberly | 18 | 3 | 1.72 | 0.11 | 0.17 | 1.89 | 0.17 | 1.83 | 1.78 |
-| Ingrid | 17 | 4 | 0.71 | 1.24 | 0.06 | 1.53 | 0.06 | 2.18 | 1.71 |
-| Manon | 15 | 3 | 0.80 | 0.53 | 0.13 | 2.60 | 0.20 | 2.47 | 0.80 |
-| AKI | 12 | 3 | 0.67 | 0.17 | 0.08 | 1.92 | 0.42 | 2.92 | 2.25 |
-| Lily | 9 | 2 | 0.78 | 0.78 | 0.56 | 2.11 | 0.11 | 1.56 | 2.67 |
+| Cammy | 1602 | 71 | 2.12 | 0.60 | 0.21 | 2.24 | 0.13 | 1.46 | 1.74 |
+| Ryu | 1473 | 78 | 1.38 | 0.66 | 0.22 | 2.15 | 0.24 | 2.37 | 1.19 |
+| Luke | 1291 | 48 | 1.12 | 0.46 | 0.17 | 3.01 | 0.14 | 2.96 | 1.36 |
+| Akuma | 985 | 48 | 1.06 | 0.50 | 0.10 | 2.21 | 0.14 | 1.85 | 1.32 |
+| Juri | 978 | 39 | 1.02 | 0.27 | 0.08 | 2.45 | 0.13 | 2.49 | 1.71 |
+| Arjun | 970 | 63 | 1.12 | 0.29 | 0.27 | 2.05 | 0.21 | 2.40 | 0.75 |
+| Terry | 909 | 49 | 0.87 | 0.31 | 0.17 | 2.70 | 0.15 | 2.30 | 1.58 |
+| AKI | 893 | 33 | 0.98 | 0.41 | 0.17 | 2.89 | 0.25 | 3.43 | 1.43 |
+| C.Viper* | 874 | 55 | 1.43 | 0.39 | 0.13 | 0.00* | 0.13 | 1.84 | 1.47 |
+| Blanka | 862 | 29 | 0.95 | 0.41 | 1.08 | 2.09 | 0.21 | 2.24 | 1.53 |
+| Mai | 796 | 42 | 0.95 | 0.34 | 0.27 | 2.13 | 0.12 | 2.43 | 1.48 |
+| Kimberly | 685 | 37 | 1.46 | 0.40 | 0.15 | 2.51 | 0.10 | 1.83 | 1.68 |
+| Elena | 659 | 31 | 0.86 | 0.31 | 0.14 | 2.10 | 0.20 | 2.18 | 1.23 |
+| Ken | 589 | 63 | 0.79 | 0.38 | 0.15 | 2.60 | 0.23 | 2.43 | 1.54 |
+| Chun-Li* | 542 | 29 | 1.01 | 0.30 | 0.00 | 0.00* | 0.23 | 1.53 | 1.48 |
+| Alex | 534 | 41 | 0.77 | 0.24 | 0.12 | 2.33 | 0.18 | 2.29 | 0.59 |
+| Sagat | 510 | 33 | 0.71 | 0.40 | 0.16 | 2.95 | 0.14 | 2.97 | 1.34 |
+| Yasmine | 471 | 36 | 0.54 | 0.31 | 0.16 | 2.67 | 0.20 | 2.61 | 1.66 |
+| Ingrid | 361 | 44 | 0.76 | 0.59 | 0.22 | 2.29 | 0.13 | 2.59 | 1.65 |
+| Marisa | 350 | 24 | 0.81 | 0.26 | 0.33 | 2.53 | 0.16 | 3.02 | 1.07 |
+| M Bison | 349 | 38 | 0.81 | 0.53 | 0.46 | 2.21 | 0.15 | 2.15 | 1.57 |
+| Guile | 342 | 32 | 0.72 | 0.73 | 0.62 | 2.80 | 0.14 | 3.23 | 0.90 |
+| Jamie | 339 | 41 | 2.52 | 0.40 | 0.14 | 2.20 | 0.13 | 2.38 | 1.47 |
+| Ed | 333 | 23 | 0.95 | 0.36 | 0.13 | 2.45 | 0.12 | 2.78 | 1.28 |
+| Manon | 328 | 37 | 1.12 | 0.36 | 0.20 | 2.07 | 0.20 | 1.66 | 0.80 |
+| E Honda | 327 | 18 | 1.02 | 1.14 | 0.38 | 1.67 | 0.17 | 2.20 | 0.77 |
+| Dee Jay | 324 | 41 | 0.78 | 0.48 | 0.25 | 2.18 | 0.15 | 2.76 | 1.25 |
+| Rashid | 288 | 23 | 0.80 | 0.45 | 0.31 | 2.66 | 0.19 | 2.66 | 1.81 |
+| Zangief | 263 | 39 | 1.56 | 0.38 | 0.25 | 2.24 | 0.41 | 2.63 | 0.76 |
+| JP | 254 | 37 | 1.20 | 0.66 | 0.27 | 2.05 | 0.25 | 2.27 | 1.27 |
+| Dhalsim | 222 | 31 | 0.88 | 0.84 | 4.08 | 1.96 | 0.09 | 2.10 | 1.28 |
+| Lily | 187 | 24 | 0.98 | 0.83 | 0.22 | 1.71 | 0.23 | 2.33 | 1.33 |
 
-Characters with fewer than 9 rounds (Alex, Chun-Li, E. Honda) aren't listed: too little data.
+Characters with fewer than 9 rounds aren't listed (the newest character, char_33, isn't named in the analyzer yet).
 
-Across the database (without .shog), players average about 1.25 forward jumps, 2.3 Drive Rushes and 2.1 Drive Parries a round; Cammy players jump almost twice as often as average.
+Across the database (without .shog), players average about 1.14 forward jumps, 2.2 Drive Rushes and 2.3 Drive Parries a round; Cammy (2.1) and Jamie (2.5) players jump about twice as often as average, Dhalsim back-jumps about 4 times a round.
 
-**.shog against other Cammys** (his 342 rounds): about 2.5 forward jumps, 2.5 Drive Rushes and 1.1 Drive Parries a round, against 2.1, 1.9 and 1.5 for the other Cammys. He jumps and rushes more and parries less than the Cammy norm.
+**.shog against other Cammys** (his 1,041 rounds): about 2.7 forward jumps, 2.5 Drive Rushes and 1.1 Drive Parries a round, against 2.1, 2.2 and 1.5 for the other Cammys (71 players). He jumps more and parries less than the Cammy norm; his Drive Rush rate is now about normal.
 
 ## Character notes
 
@@ -67,18 +72,18 @@ Across the database (without .shog), players average about 1.25 forward jumps, 2
   - **Offense starter:** 2MK starts pressure through pressure Drive Rush cancels and catches people standing or walking.
   - **Counter-hit checks and offense:** 5LP and 2LP counter-hit the opponent's slower buttons and are used in oki, pressure and offense.
   - **Anti-air:** Cannon Spike (DP) is the main one. 4HK is weak on anti-air invulnerability but leads to large conversions (SA3, or medium into light Cannon Spike in the corner).
-- **Strong aerial game:** Cannon Strike (dive kick) from forward jumps makes jumping part of her neutral, not a leak by itself. Baseline is about 2.1 forward jumps a round (other Cammys; .shog about 2.5). Judge her jumps by what they were meant to land on and the dive kick's height and spacing, not by the count.
+- **Strong aerial game:** Cannon Strike (dive kick) from forward jumps makes jumping part of her neutral, not a leak by itself. Baseline is about 2.1 forward jumps a round (other Cammys, 2026-12-10; .shog about 2.7). Judge her jumps by what they were meant to land on and the dive kick's height and spacing, not by the count.
 - (suggested) Her dive kick works as a whiff punish over mid-range buttons (see coach DoctaAfrikan's "scam artist" notes). A defender who keeps pressing 2MK at her jump range is the leak, not her jumping.
 - (suggested) Spiral Arrow is very minus on block: on wake-up it's almost always an input error (coach .shog's wake-up rule).
-- **Low Drive Parry count:** about 1.5 a round for other Cammys (.shog about 1.1), against about 2.1 across all characters. Cammy's raw Drive Rush is on the weaker side of the cast, so fewer raw Drive Rushes start with a Drive Parry tap; .shog's lower number is partly his own habit.
+- **Low Drive Parry count:** about 1.5 a round for other Cammys (.shog about 1.1), against about 2.3 across all characters. Cammy's raw Drive Rush is on the weaker side of the cast, so fewer raw Drive Rushes start with a Drive Parry tap; .shog's lower number is partly his own habit.
 
 ### Juri
 - (suggested) Fuha stocks (Fuhajin) are a resource: judge where and when she stocks (full screen or after a knockdown vs inside the opponent's range), not just how many.
-- **Fast Drive Rush:** Juri's Drive Rush is very fast, so raw Drive Rush is an effective tool for her and Juri players use it a lot. Her high Drive Parry count (about 2.7 a round) mostly comes from this: a raw Drive Rush is started with a Drive Parry tap, so many of those "parries" are really Drive Rush starts, not defensive parries.
+- **Fast Drive Rush:** Juri's Drive Rush is very fast, so raw Drive Rush is an effective tool for her and Juri players use it a lot. Her high Drive Parry count (about 2.5 a round) mostly comes from this: a raw Drive Rush is started with a Drive Parry tap, so many of those "parries" are really Drive Rush starts, not defensive parries.
 
 ### Fast Drive Rush characters (Juri, Yasmine, Mai, Dee Jay)
 - These characters have very fast Drive Rushes, so raw Drive Rush tends to be effective for them and their players use it often. Expect high raw Drive Rush counts and high Drive Parry counts (each raw Drive Rush starts with a Drive Parry tap). Separate parries that went into a Drive Rush (the parries table's "raw drive rush" outcome, or the raw drive rush events) from defensive parries before judging Drive Parry habits.
-- Baselines in the data fit this: Yasmine (about 3.2 Drive Rush and 3.0 Drive Parry a round), Juri (2.7 and 2.7), Mai (2.5 and 2.5), Dee Jay (2.1 and 2.5).
+- Baselines in the data fit this (2026-12-10): Yasmine (about 2.7 Drive Rush and 2.6 Drive Parry a round), Juri (2.5 and 2.5), Dee Jay (2.2 and 2.8), Mai (2.1 and 2.4). With more data the gap to the cast average (2.2 and 2.3) is smaller than it first looked; Luke (3.0 and 3.0), Sagat (3.0 and 3.0) and A.K.I. (2.9 and 3.4) rush and parry as much or more.
 
 ### Aerial / dive kick characters (Cammy, Jamie, C. Viper)
 - **Short dive kick bait:** they can deliberately whiff a dive kick (or Viper's Burn Kick) short, landing in front of the opponent to bait an anti-air attempt (DP, anti-air normal), then punish the whiffed anti-air. A dive kick that lands short and doesn't hit is not automatically a mistake: check what the opponent did next. If they whiffed an anti-air and got punished, it was a bait; if they just walked up and pressed, it was a miss.
