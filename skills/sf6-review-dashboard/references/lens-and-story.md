@@ -13,12 +13,12 @@ Give every hit P1 takes one `lens` group. The groups come from the Stagger Press
 - **Blocking, opened up**: was holding block and lost the mixup (low/overhead/throw/cross-up).
 - **Jumped**: got anti-aired or air-to-aired.
 - **Jumped in on (no anti-air)**: the opponent's jump-in landed.
-- **Neutral skip**: hit within 1.5 s of the opponent's neutral skip (a move that covers the distance in one go and skips footsies: Yoga Teleport, Dragonlash Kick, Quick Spin Knuckle, Hooligan Combination, Demon Raid, Somersault Skull Diver, Kill Rush; list in `tools/shared_core_antiair.py` NEUTRAL_SKIP). Teleports aren't jump-ins or anti-air chances.
+- **Neutral skip**: hit within 1.5 s of the opponent's neutral skip (a move that covers the distance in one go and skips footsies: Yoga Teleport, Dragonlash Kick, Quick Spin Knuckle, Hooligan Combination, Demon Raid, Somersault Skull Diver, Kill Rush; list in `tools/shared_core_antiair.py` NEUTRAL_SKIP). Teleports aren't jump-ins or anti-air chances (2026-12-01).
 - **Own offense beaten by a reversal**: P1 was attacking (pressure or oki) and the opponent's reversal hit.
 - **Drive Rush / Impact checked**: own Drive Rush or Drive Impact got checked, punished or impacted back.
 - **Unsafe move punished**: own blocked move was punished in its recovery (includes blocked reversals). Only when the move that got hit is the one that was blocked.
 - **Pressed after turn ended**: own move was blocked and recovered, then P1 started a new button once the opponent was free again and got hit. A turn-taking problem, not an unsafe move.
-- **Open question (the player, 2026-11-21): button sequencing.** Some "pressed after turn ended" hits are part of a deliberate sequence, a poker situation rather than a plain leak. Example: 2HP > 2HP loses to a 4f jab after the first 2HP, but conditions the opponent so that 2HP > jab (counter hit) > 2MP works. How button sequencing interacts with frame traps, spacing traps and other habits is still to be worked out with the player; until then, flag repeated sequences rather than calling every one a mistake.
+- **Open question (2026-11-21): button sequencing.** Some "pressed after turn ended" hits are part of a deliberate sequence, a poker situation rather than a plain leak. Example: 2HP > 2HP loses to a 4f jab after the first 2HP, but conditions the opponent so that 2HP > jab (counter hit) > 2MP works. How button sequencing interacts with frame traps, spacing traps and other habits is still to be worked out with the player; until then, flag repeated sequences rather than calling every one a mistake.
 - **Unclear / super**: can't be read (e.g. a super cinematic).
 
 Older dashboards and database rows from before 21 November 2026 use the old names "Pressed at mid range" (now split into Counter-hit at mid range and Whiff punished) and "Pressed in their pressure / on wake-up" (now Challenging pressure and Challenging okizeme).

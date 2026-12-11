@@ -1,16 +1,13 @@
 ---
 name: "sf6-coach-shog"
-description: "Sean's (.shog) own SF6 coaching rules and theories: 2MK hit-confirm limits, judging wake-up options, when taking a throw is correct, read vs react, risk vs skill gap, Plant and Harvest, the M. Bison Scissor Kicks theory, the Economy of Buttons, and tracking how players condition each other. Load during every SF6 replay review."
+description: "The player's own SF6 coaching rules and theories: 2MK hit-confirm limits, judging wake-up options, when taking a throw is correct, read vs react, risk vs skill gap, Plant and Harvest, the M. Bison Scissor Kicks theory, the Economy of Buttons, and tracking how players condition each other. Load during every SF6 replay review."
 ---
 
-> **Example rules.** These are .shog's own coaching rules and theories, shipped as an example of a player's personal rules. They describe how .shog reviews; another player can keep, edit or replace them with their own.
+# Coach: the player's coaching rules
 
+Rules the player has set for how SF6 replays are coached. They override general advice from the other guideline skills where they conflict. The full-review-report tier of sf6-replay-analysis loads this for every Full and Tournament review. When the player gives a new coaching rule, add it here rather than to the review skills.
 
-# Coach .shog: Sean's coaching rules
-
-Rules Sean has set for how SF6 replays are coached. They override general advice from the other guideline skills where they conflict. The full-review-report tier of sf6-replay-analysis loads this for every Full and Tournament review. When Sean gives a new coaching rule, add it here rather than to the review skills.
-
-The 2MK and wake-up rules apply to any player being reviewed. The throw rule is written for Sean; when reviewing someone else, apply the same test (tech only a shown pattern) from their side.
+The 2MK and wake-up rules apply to any player being reviewed. The throw rule is written for the player; when reviewing someone else, apply the same test (tech only a shown pattern) from their side.
 
 ## Cancelable 2MK and hit confirms
 - **Cancelable 2MK can't be hit-confirmed.** For almost every character whose 2MK is special/super cancelable (Cancel column "Sp SA"), you can't hit-confirm the cancel in practice. The cancel is a buffer you commit to before you know whether it hit. Don't recommend "hit-confirm 2MK into a special" for these. Instead, suggest buffering into something safe or plus on block (e.g. 2MK~Drive Rush, or a special that's safe at that spacing), or a confirm from a different starter.
@@ -23,28 +20,28 @@ When either player does something on wake-up, classify it before you coach it:
 - **Non-invincible special that's worse than −5 on block (e.g. Spiral Arrow): treat it as an input error, not a choice.** Look at the input history for the cause, such as buttons mashed during the knockdown or a motion buffered from a blocking or tech input. Coach the execution fix (cleaner wake-up inputs, not mashing on knockdown), not the decision. Check the wiki's Invuln and Block Adv columns to sort a move into one of these three groups.
 
 ## Throws: taking one can be correct
-Don't tell Sean to "tech more" by default. Taking a throw (~1200) is often the **safe** choice, because a delay tech or a button that gets shimmied usually costs 2500–7000, especially when the opponent has high Drive or a Level 3 available. Only recommend teching when there's a **pattern**: e.g. the opponent repeatedly makes him block one light and then throws, or always throws at the same plus situation. Name the pattern (with round + timer for each instance) and tech that specific spot. When the opponent has shown shimmies, or has meter for a big punish, frame each throw he took as an acceptable cost, not a mistake.
+Don't tell the player to "tech more" by default. Taking a throw (~1200) is often the **safe** choice, because a delay tech or a button that gets shimmied usually costs 2500–7000, especially when the opponent has high Drive or a Level 3 available. Only recommend teching when there's a **pattern**: e.g. the opponent repeatedly makes them block one light and then throws, or always throws at the same plus situation. Name the pattern (with round + timer for each instance) and tech that specific spot. When the opponent has shown shimmies, or has meter for a big punish, frame each throw they took as an acceptable cost, not a mistake.
 
-## Long-range jabs are usually feints (Sean, 2026-12-04)
+## Long-range jabs are usually feints (2026-12-04)
 Lights whiffed from outside their reach are usually feints (`sf6-footsies-handbook-maj`, Element 04: a whiffed light at the edge of the opponent's range draws a counter-poke). Don't flag them as a leak by count or whiff rate. Only call them a problem when they get the player hit, e.g. the same feint at the same distance becoming a whiff-punish window (Element 05).
 
-## Explain why throws work, not just that they're missing (Sean, 2026-12-08)
+## Explain why throws work, not just that they're missing (2026-12-08)
 When a review or report tells a player to throw more, explain the two jobs a throw does:
 1. **Damage for landing it** (about 1,200, plus oki and corner carry).
 2. **It changes what the opponent does next.** Once they've been thrown, opponents start answering it: teching, challenging with a button, backdashing or jumping. Every one of those loses to a strike timed for it (a meaty or delayed button, a shimmy punish, an anti-air), and the strike does more damage than the throw. So the throw is what opens the opponent up: a player who never throws lets the opponent just block their strikes.
 Back it with the data where possible: the player's throw rate against the band, and in the opponent's presses after being thrown or on wake-up (tech attempts, buttons, backdashes, jumps) what the player's strikes won there. Pairs with `sf6-improving-shimmy-exdojo` and `sf6-delayed-throw-offense-exdojo`.
 
-## Fireballs at jump range: pump fake first (Sean, 2026-12-08)
+## Fireballs at jump range: pump fake first (2026-12-08)
 When a player's fireball keeps getting jumped at mid range (the opponent's next action after it is often "jumped", and those jumps win), suggest a **pump fake**: show the fireball's crouch / wind-up look without throwing it, e.g. a crouching jab (2LP) or a short crouch, at the range where they've been jumping. Many players react to the crouch animation itself and jump on instinct, so the fake draws the jump, which the player then anti-airs. It's Plant and Harvest in small (Theory #2): real fireballs teach the jump, the pump fake harvests it. Use it alongside "throw fireballs from further out", not instead of it. Evidence to cite: the fireball's next-action table (jump share and the opponent's net damage after jumping) and anti-airs landed right after a crouching jab or fake.
 
-## Check the Footsies Handbook in neutral and button-economy sections (Sean, 2026-12-04)
+## Check the Footsies Handbook in neutral and button-economy sections (2026-12-04)
 Whenever a review or report covers button economy or neutral / footsies, go through `sf6-footsies-handbook-maj` and check its situations (Elements 01-35, Rules 1-5, the supplements) against the data. Say which ones the player already uses (with numbers) and which ones the player would benefit from, cited by element number. Use the capture numbers (whiff punishes, walk-ins, feints by range, corner time, jumps, wake-up options) as evidence rather than listing elements generically.
 
-## Explain why a button works, with evidence (Sean, 2026-12-04)
+## Explain why a button works, with evidence (2026-12-04)
 When describing a player's button usage or suggesting different buttons, give the reasoning, not just the numbers: readers of reports often don't know why a button works in a matchup. Say how the button wins and back it with the capture data, e.g. what the opponent was doing when it hit (walking in, pressing a button, jumping), whether it lands as counter hits, whether it whiff punishes, whether it starts offense (plus or safe on block, Drive Rush cancel), and its frame data (startup, block advantage, reach). The categories are examples, not a fixed list; the point is to describe how and why the button is effective, or why it isn't. Pull the evidence first (hits: hit_kind, victim_state, victim_move, lens; decision presses: what the opponent was doing, outcome, distance) before recommending a button.
-- **Group buttons by use case.** Describe a character's buttons in groups by what they're for (e.g. neutral range control, anti-walk-in / whiff punish, offense starters, oki and pressure, counter-hit checks, anti-air), using frame data (startup, block advantage, cancelability, reach) and the capture data (where the button is pressed, what it hits) as evidence. Categories can be invented per character. Character groupings Sean has confirmed live in `sf6-character-notes`. For a character without one, propose a grouping with the reasoning and evidence and ask Sean before treating it as settled.
+- **Group buttons by use case.** Describe a character's buttons in groups by what they're for (e.g. neutral range control, anti-walk-in / whiff punish, offense starters, oki and pressure, counter-hit checks, anti-air), using frame data (startup, block advantage, cancelability, reach) and the capture data (where the button is pressed, what it hits) as evidence. Categories can be invented per character. Character groupings the player has confirmed live in `sf6-character-notes`. For a character without one, propose a grouping with the reasoning and evidence and ask the player before treating it as settled.
 
-## What counts as an anti-air (Sean, 2026-12-04)
+## What counts as an anti-air (2026-12-04)
 Judge anti-airs only by the moves meant for it. Don't report a poke's "anti-air success" (e.g. "2MK against a jump: 0% landed"); 2MK isn't an anti-air.
 - **Anti-airs proper:** air-invincible specials (DPs such as Shoryuken, Cannon Spike; also others like C. Viper's heavy Thunder Knuckle dash) and normals the wiki lists with anti-air invulnerability (e.g. Cammy 4MP). Check the wiki's Invuln / Notes columns (https://wiki.supercombo.gg/w/Street_Fighter_6) before calling a move an anti-air.
 - **Situational:** some supers are anti-air invincible and can be used when the situation calls for it (lethal, meter to spare).
@@ -53,21 +50,21 @@ Judge anti-airs only by the moves meant for it. Don't report a poke's "anti-air 
 - **Normal anti-air vs DP:** an anti-air normal (Ryu 2HP and the like) is better than not anti-airing at all, but the DP is often much better: longer anti-air invulnerability and more reward (Ryu's heavy Shoryuken cancels into SA3 for big damage). When a player anti-airs mostly with a normal, compare it with the DP on both reliability (trades, losses) and reward.
 - **Consistency first, then reward:** for most players, anti-airing consistently matters more than optimal damage, so don't push a player still building the habit toward the harder, higher-reward option. Once a player is fairly consistent (about a 40-45%+ anti-air rate), choosing the higher-reward anti-air is the better practice point. For most characters that's the DP (or a similar air-invincible special, like C. Viper's heavy Thunder Knuckle dash), including its super cancel when the bars are there.
 - **Judge by reward as well as invulnerability:** some anti-air normals with weak invulnerability are still worth it for the conversion. Cammy 4HK isn't great on anti-air invulnerability frames, but it leads to large conversions (SA3, or medium Cannon Spike into light Cannon Spike in the corner). Weigh both before calling an anti-air choice good or bad.
-- **Pick the anti-air strength (2026-12-09):** most DPs are a different tool in each strength, so check which strength the player anti-airs with, not just whether they anti-air. Notable Cammys anti-air mostly with light Cannon Spike (57-90% light, juggles left out; one notable uses heavy 40% of the time). Why light: *likely* recovery and reliability rather than damage (not checked against frame data yet). Read a heavy or medium anti-air as a reward choice (does it convert into more?) and an OD one as a spend; call the mix a leak only when the stronger versions trade, lose or get punished more. Evidence: the MCP's `special_strengths` (anti-air row, and the character-wide mix) or the player page's Tendencies tab.
+- **Pick the anti-air strength (2026-12-09):** most DPs are a different tool in each strength, so check which strength the player anti-airs with, not just whether they anti-air. Notable Cammys anti-air mostly with light Cannon Spike (57-90% light, juggles left out; Coosco is the one heavy user at 40%); the player is at 68% light. Why light: *likely* recovery and reliability rather than damage (not checked against frame data yet). Read a heavy or medium anti-air as a reward choice (does it convert into more?) and an OD one as a spend; call the mix a leak only when the stronger versions trade, lose or get punished more. Evidence: the MCP's `special_strengths` (anti-air row, and the character-wide mix) or the player page's Tendencies tab.
 
 # SF6 structure notes
-Sean's notes on how SF6 situations are decided. Add new ones here.
+The player's notes on how SF6 situations are decided. Add new ones here.
 
 ## Structure note #1: read or react, by situation
 - **Okizeme is always a read (poker) for both players.** Neither side can generally react to what the other does on wake-up. Each predicts what the other will, or should, do from past behaviour. The exception: some reversals and actions can answer a slow-startup move on reaction.
 - **Pressure is mostly reads too.** Actions come too fast to react to, so decisions are usually made in advance.
-- **Shimmies and other passive actions are where reactions happen.** By stepping back or waiting, the player gives himself time to see what the opponent shows and answer it: a whiffed throw tech, a wake-up Drive Parry, a jump.
+- **Shimmies and other passive actions are where reactions happen.** By stepping back or waiting, the player gives themselves time to see what the opponent shows and answer it: a whiffed throw tech, a wake-up Drive Parry, a jump.
   - **This only works while the player is uncommitted** (walking, blocking or standing still, all of which can be cancelled on any frame). Once they press a button, throw or Drive Rush, they're locked into its startup and recovery and can't react until it ends, so it's back to a read. A shimmy that steps back too late, or presses too early, has already committed before the opponent shows anything, so judge it as a read, not a missed reaction.
 - **What can't be reacted to:**
   - The offensive player can't react to a wake-up invincible reversal; it has to be a read (bait it, or block).
   - The defensive player can't react to most meaty buttons or throws with a wake-up reversal; it has to be a read too.
-  - **Jumping out of a throw is a read, never a reaction (.shog, 2026-11-27).** A jump held on wake-up always beats a meaty throw, but there isn't time to see a throw coming and jump. When an attacker's throw loop rarely gets jumped, look at what the jump cost the defender (did a meaty strike or an anti-air catch it?), not at the throw's timing.
-  - There are very specific situations where a wake-up super can be reacted to. Sean will define these later; until then, treat wake-up supers as reads.
+  - **Jumping out of a throw is a read, never a reaction (2026-11-27).** A jump held on wake-up always beats a meaty throw, but there isn't time to see a throw coming and jump. When an attacker's throw loop rarely gets jumped, look at what the jump cost the defender (did a meaty strike or an anti-air catch it?), not at the throw's timing.
+  - There are very specific situations where a wake-up super can be reacted to. The player will define these later; until then, treat wake-up supers as reads.
   - **Jump shimmy (2026-11-30).** Jumping (usually with a jump-in attack) over the defender's throw tech, often on wake-up, so the whiffed tech gets counter-hit. It works like a normal shimmy, but the attacker jumps instead of stepping back. The risk: a defender who doesn't tech (blocks, or watches for the jump) can anti-air it. In a review, call these jump shimmies; the defender's answer to a shown jump shimmy is to stop teching in that spot and anti-air instead (taking the occasional throw is fine, see the throw rule above).
   - **Against a reversal, a shimmy back and blocking at point blank are the same option.** The defender can't react to the difference, so both cover the reversal the same way. In a review, judge the choice between covering the reversal and going for a strike or throw, not how the cover was done (stepping back vs standing still).
 
@@ -75,7 +72,7 @@ How to apply it in a review:
 1. **Tag each key decision** as oki, pressure, shimmy/passive or neutral, before judging it.
 2. **Oki and pressure: judge it as a read, not a reaction.** Did it fit what the opponent had shown before (habits, timings, earlier knockdowns)? Never criticise a player for "not reacting" to a meaty, a throw or a wake-up reversal. Ask whether the read matched the evidence, and what the better read was (chess or poker?).
 3. **Shimmy and passive: judge it as a reaction.** After a shimmy or a deliberate wait, did the player punish what the opponent showed (whiffed tech, wake-up parry, jump)? A missed answer here is an execution or attention leak, not a bad read.
-4. **Wake-up supers:** treat them as reads on both sides until Sean adds the reactable cases.
+4. **Wake-up supers:** treat them as reads on both sides until the player adds the reactable cases.
 
 ## Structure note #2: reaction time in frames
 - **Average human reaction:** about 200-250 ms to something seen and about 170 ms to something heard. SF6 runs at 60 frames per second (1 frame is about 16.7 ms), so that is about **12-15 frames** for a visual cue and about **10 frames** for a sound cue.
@@ -101,8 +98,35 @@ How to track it in a review:
 4. **Tie it to the gameplan.** In the Gameplan section, say what each player was conditioning, whether they harvested it, and what they could have planted on purpose given their character's tools.
 5. **Name unreinforced habits.** When a player stops being punished for a habit, expect it to grow (extinction of the punishment); call it out even in sets they won.
 
+## Structure note #4: frame-aware defense (pressing into plus) (2026-12-08)
+A button pressed right after blocking means different things depending on the block advantage of the move just blocked:
+- **After a minus move:** it's the defender's turn. A fast button there is turn-taking, not a gamble.
+- **After a plus move:** the attacker still has the turn, so a button there is a challenge, which is a read. It loses to the attacker's frame trap and gets counter-hit.
+How to apply it: split the after-block presses by the block advantage of the last blocked move (`tools\frame_data\<char>.json`, the wiki's Block Adv). A high counter-hit rate on after-block presses (notables: about 12-14%; the player: 19-23% on 2026-12-08) usually means pressing into plus. Coach it as "know which strings leave you minus", not "press less".
+
+## Structure note #5: timing fingerprint (2026-12-08)
+When a player acts is a separate tell from what they do. A player who always presses on the first frame after block or on wake-up (or always delays by the same amount) gives the opponent one timing to beat: a meaty, a frame trap or a shimmy timed for it, even when the player's option mix is varied. Strong players spread their timings.
+Use the four defensive timings from `sf6-stagger-pressure-exdojo` as the breakpoints (frames after the player can first act): reversal 0-1, quick 2-4 (about 3), safe 5-9 (about 6, where delayed tech lives), reactive 10-15 (about 12), plus late 16-29. Each one is beaten by something different (frame trap, a gap under 4 frames, a stagger, a hard call-out), so a player spread across them can't be covered by one plan.
+How to apply it: from `timings.frames_until`, look at each player's spread over those timings in each situation, not only the option chosen. A narrow spread is a leak when the opponent has started timing around it (counter-hits or shimmy punishes at that timing). Coach it as adding a timing, not a different option. The player's Cammy, 2026-12-08 (last 30 days): after block 56% reversal / 16% quick / 8% safe / 4% reactive / 16% late, against notable Cammys' 46 / 10 / 14 / 13 / 17; on wake-up 47 / 10 / 18 / 6 / 20 against 41 / 7 / 23 / 14 / 15. The gap is the empty reactive window.
+
+## Structure note #6: reputation (what opponents have learned about you) (2026-12-08)
+How opponents play against a player, compared with how the same opponents play against everyone else, shows what the player has taught the field. It's conditioning (Structure note #3) across many sets instead of one. Example: opponents empty-jump at the player 28-31% of the time against 22% normally, so they've learned that jumping at the player is safe.
+How to apply it: for a player with enough sets, compare their opponents' rates against them with those opponents' own baseline (jumps and empty jumps, after-block presses, throws, wake-up choices, Drive Rush). A gap names a reputation. Coach the player to punish the behaviour it invites (here, anti-air and punish the empty jumps), and expect it to fade only once it stops paying off.
+
+## Structure note #7: committed windows (2026-12-08)
+While a player is in a button's startup, active or recovery frames, they can't anti-air, block a jump-in in time or walk. Opponents jump on those windows, the same way they whiff-punish them (about 45% of the jumps at the player started while the player was pressing or recovering, 2026-12-08). So button economy and anti-air rate are linked: every needless neutral button is a window to jump into.
+How to apply it: when a player's anti-air rate is low, check how many of the jumps at them started during their own button (jump_ins, defender busy vs free; the capture's state before the jump). If it's many, the fix sits partly in neutral (fewer buttons, or buttons at ranges where a jump can't reach them in time), not only in reactions.
+
+## Structure note #8: anti-airing up close is a mental-stack problem (2026-12-08)
+A jump is no faster when it starts close (dive kicks and other trajectory-changing air specials aside): its arc takes the same frames at any range. What changes up close is how much else the defender has to watch: walk-ins, throws, frame traps, Drive Rush and pokes all live at that range, so the jump is one more option in a crowded mental stack (Structure note #2). To anti-air reliably there, the defender usually has to anticipate the jump and be looking for it, not pick it out of everything else on reaction.
+How to apply it: when the anti-air gap is at close range (jumps starting within about 1 square), coach anticipation: when this opponent tends to jump up close (after a blocked string, after being thrown, from a particular spacing, out of pressure), and narrowing what to watch for in those moments. Don't coach "react faster". The player's close-range rate was 22-27% against about 40-48% for notables, with mid range close to theirs (2026-12-08).
+
+## Structure note #9: pressure exits (2026-12-08)
+Every defender has a preferred way out of pressure: neutral jump, back jump, backdash, Drive Parry, Drive Reversal, a fast button, or teching. Which exit a player uses, and whether the attacker punishes it, decides who keeps the turn. An exit that goes unpunished becomes a habit (Structure note #3). Example: the player's Cammy answered close neutral jumps 17% of the time against 33% for notable Cammys (2026-12-08).
+How to apply it: in a review, list each player's exits from the other's pressure (counts and where), what the attacker did against them, and which cover to show next (anti-air or air-to-air for jumps, a dash or a long button for backdashes, a throw for parries, block for a reversal). On defense, rotate exits so none becomes a free read.
+
 # Theories
-Sean's numbered theories about how to approach a set. Apply them when judging risk, and add new ones here as Theory #2, #3...
+The player's numbered theories about how to approach a set. Apply them when judging risk, and add new ones here as Theory #2, #3...
 
 ## Theory #1: match your risk to the gap in skill
 - **Favourite: take as little risk as you need.** If you feel you can beat someone without taking risks, do. Low-risk play (blocking, safe pokes, stock punishes and combos) is what keeps results consistent; gambles only give a weaker player a way back in.
@@ -147,7 +171,7 @@ What makes a good one:
 
 How to apply it in a review:
 1. **Find each player's Scissor Kicks spots:** situations where they were minus (or not clearly ahead) but still won the next exchange more often than not. Log the move, the spacing, the advantage on block and what the opponent did next.
-2. **Judge the defender** with Structure note #1 (it's a read, not a reaction) and coach .shog's 2MK and throw rules: did they hesitate (hold block and give the turn back), guess randomly, or have a planned answer? Give the answer that frame data and spacing support, and say how they could learn it (lab the spacing, the attacker's top two follow-ups, as in Doc's pop quiz).
+2. **Judge the defender** with Structure note #1 (it's a read, not a reaction) and coach the player's 2MK and throw rules: did they hesitate (hold block and give the turn back), guess randomly, or have a planned answer? Give the answer that frame data and spacing support, and say how they could learn it (lab the spacing, the attacker's top two follow-ups, as in Doc's pop quiz).
 3. **Judge the attacker:** were these spots deliberate (part of the gameplan, repeated in good conditions) or lucky? Suggest situations the player's character could build into their own Scissor Kicks spots.
 4. Tie it to Theory #2: a defender who keeps losing these spots is being conditioned to hesitate, which the attacker can harvest later (e.g. with a throw or a Drive Rush once the defender just blocks).
 
@@ -164,7 +188,7 @@ Credited to James Chen and PortaJon. In any round there is a finite number of op
 - **SF6 Drive economy:** a player who presses a lot and often uses pressure Drive Rush cancels on block is likely to lose the Drive economy war (3 bars per cancel, Drive spent into the opponent's block, burnout risk). Letting them take the buttons while you block and punish is often the better trade.
 
 How to apply it in a review:
-1. **Measure each player's share of the buttons:** use **decision presses** per round (set_stats `decision_presses` / `press_rounds`, from the analyzer's presses.json): new attacks, specials, supers and throws started while the opponent wasn't being hit, knocked down or getting up. Raw press counts are inflated for the winning player, who gets more presses from combos and oki, so don't compare raw counts. Also use neutral exchanges started (the Initiative spectrum), pressing after their own blocked attack (Temperament, offense), and pressure Drive Rush cancels per round. Compare with the character's baseline (`sf6-character-notes`). How to weight the winner further is still being tuned with Sean. `tools\full_review_decision_presses.py` breaks decision presses down by situation, move and outcome; damage per decision press (damage dealt / decision presses) against the opponent's is the clearest measure of who used their share better (every player measured so far takes 45-50% of a set's presses).
+1. **Measure each player's share of the buttons:** use **decision presses** per round (set_stats `decision_presses` / `press_rounds`, from the analyzer's presses.json): new attacks, specials, supers and throws started while the opponent wasn't being hit, knocked down or getting up. Raw press counts are inflated for the winning player, who gets more presses from combos and oki, so don't compare raw counts. Also use neutral exchanges started (the Initiative spectrum), pressing after their own blocked attack (Temperament, offense), and pressure Drive Rush cancels per round. Compare with the character's baseline (`sf6-character-notes`). How to weight the winner further is still being tuned with the player. `tools\full_review_decision_presses.py` breaks decision presses down by situation, move and outcome; damage per decision press (damage dealt / decision presses) against the opponent's is the clearest measure of who used their share better (every player measured so far takes 45-50% of a set's presses).
 2. **Label each player** as a button taker (aggressive), observant (presses little, adjusts from what they learn) or passive (presses little, doesn't take their turn back or challenge unsafe offense). To tell observant from passive, use the Adaptability spectrum and check whether they took their turn back after the opponent's minus moves and gaps.
 3. **Check the fit:** did each player pick the right economy against this opponent? Starving a player who needs buttons, or letting a reckless presser hang themselves, are both correct; letting an observant player have free initiative is not.
 4. **Tie it to the Drive economy:** for heavy pressers, compare Drive spent on pressure Drive Rush cancels with Drive lost blocking and burnouts, and say who won the Drive war.

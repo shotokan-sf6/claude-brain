@@ -7,16 +7,14 @@ description: "Third tier of an SF6 replay review, for Full and Tournament review
 
 Runs after `shared-core-review` and `quick-review-report`, for Full and Tournament reviews. Start from the Quick draft (its numbers, its generated reads and habits) and replace it with judgement: what each player was trying to do, which decisions were good, and what to practice.
 
-**Reference files** live in this skill's `references/` folder (`${CLAUDE_PLUGIN_ROOT}/skills/full-review-report/references/`). Read one before the step that names it.
+**Reference files** live in `%SHOTOKAN_HOME%\skill-refs\full-review-report\` (mirror in the tools repo under `skills/full-review-report/references/`). Read one with the device tools (`device_bash cat` on `$HOME/mnt/<coaching folder>/skill-refs/full-review-report/<file>`) before the step that names it. The video reference is in `skill-refs\shared-core-review\`.
 
 ## 1. Guideline skills
 Before analysing, load each of these with the Skill tool and apply them alongside this one. What each one checks in a review: `full-review-guideline-checks.md` (read it at the start of each Full review).
 
-`sf6-the-defense-equation-exdojo`, `sf6-improving-shimmy-exdojo`, `sf6-stagger-pressure-exdojo`, `sf6-player-archetypes-exdojo`, `sf6-structuring-offense-defense-exdojo`, `sf6-consistency-exdojo`, `sf6-how-to-jump-exdojo`, `sf6-jab-strings-exdojo`, `sf6-footsies-101-exdojo`, `sf6-spacing-traps-exdojo`, `sf6-defense-offense-101-exdojo`, `sf6-air-footsies-exdojo`, `sf6-dps-and-divekicks-exdojo`, `sf6-holistic-lens-exdojo`, `sf6-drive-parry-mindgames-exdojo`, `sf6-dealing-with-drive-rush-exdojo`, `sf6-drive-rush-blockstrings-exdojo`, `sf6-delay-option-selects-exdojo`, `sf6-drive-reversal-exdojo`, `sf6-back-recovery-exdojo`, `sf6-beating-unstable-players-exdojo`, `sf6-matchups-gameplans-exdojo`, `sf6-using-pokes-exdojo`, `sf6-fireball-101-exdojo`, `sf6-hit-confirms-exdojo`, `sf6-simple-gameplan-exdojo`, `sf6-delayed-throw-offense-exdojo`, `sf6-reactions-exdojo`, `sf6-coach-doctaafrikan`, `sf6-coach-coosco`, `sf6-coach-shog`, `sf6-character-notes`, `sf6-footsies-handbook-maj`, `sf6-fgc-glossary` (when needed), `sf6-drive-efficiency`, `sf6-replay-feedback`.
+`sf6-the-defense-equation-exdojo`, `sf6-improving-shimmy-exdojo`, `sf6-stagger-pressure-exdojo`, `sf6-player-archetypes-exdojo`, `sf6-structuring-offense-defense-exdojo`, `sf6-consistency-exdojo`, `sf6-how-to-jump-exdojo`, `sf6-jab-strings-exdojo`, `sf6-footsies-101-exdojo`, `sf6-spacing-traps-exdojo`, `sf6-defense-offense-101-exdojo`, `sf6-air-footsies-exdojo`, `sf6-dps-and-divekicks-exdojo`, `sf6-holistic-lens-exdojo`, `sf6-drive-parry-mindgames-exdojo`, `sf6-dealing-with-drive-rush-exdojo`, `sf6-drive-rush-blockstrings-exdojo`, `sf6-delay-option-selects-exdojo`, `sf6-drive-reversal-exdojo`, `sf6-back-recovery-exdojo`, `sf6-beating-unstable-players-exdojo`, `sf6-matchups-gameplans-exdojo`, `sf6-using-pokes-exdojo`, `sf6-fireball-101-exdojo`, `sf6-hit-confirms-exdojo`, `sf6-simple-gameplan-exdojo`, `sf6-delayed-throw-offense-exdojo`, `sf6-reactions-exdojo`, `sf6-coach-doctaafrikan`, `sf6-coach-coosco`, `sf6-coach-dualkevin`, `highspeedwara-coaching`, `sf6-coach-shog`, `sf6-character-notes`, `sf6-mr-band-coaching` (band check for each player by MR), `sf6-footsies-handbook-maj`, `sf6-fgc-glossary` (when needed), `sf6-drive-efficiency`, `sf6-replay-feedback`.
 
-`sf6-coach-shog` is .shog's coaching rules, shipped as an example; the player's own coaching skill, if they have one, overrides the others where they conflict. When the player adds another guideline skill, add it to this list.
-
-> **Installed skills only.** This plugin ships the analysis, prediction, dashboard, glossary, character notes, Drive efficiency, Juzzy and Maj skills, and .shog's coaching rules as an example. Other coaching skills named here (E.X. Dojo, Coosco, DoctaAfrikan) aren't included: load them only if the player has installed them, otherwise skip those checks.
+`sf6-coach-shog` is the player's own coaching rules; it overrides the others where they conflict. When the player adds another guideline skill, add it to this list.
 
 ## 2. Frame data (SuperCombo wiki)
 WebFetch is blocked by the wiki's bot check. Use the built-in browser (load the built-in-browser skill first; request_access if the site isn't allowed yet).
@@ -27,7 +25,7 @@ WebFetch is blocked by the wiki's bot check. Use the built-in browser (load the 
 [...document.querySelectorAll('table')].filter(t=>/Startup|Notes|Punish Adv/.test(t.rows[0]?.innerText||'')).map(t=>[...t.rows].slice(1).map(r=>[...r.cells].map(c=>c.innerText.replace(/\s+/g,' ').slice(0,140)).join(' | ')).join('\n')).join('\n=====\n')
 ```
 - Pull each page once per session, for both characters (punish questions need the opponent's block advantage; the Invuln column matters on wake-up). Matchups pages are sometimes empty placeholders: say so and build matchup notes from frame data and the replay.
-- Block advantage is cached in `tools/frame_data/<char>.json` (wiki Block Adv by input, pulled 2026-11-24). When a review's punish windows show `unverified` specials, add the analyzer label to that file's `aliases` (e.g. `"Shoryuken": "623?P"`: `?` takes L/M/H from the label, OD doubles the button) and re-run the analyzer. Re-pull a character's table after a balance patch.
+- Block advantage is cached in `tools\frame_data\<char>.json` (wiki Block Adv by input, pulled 2026-11-24). When a review's punish windows show `unverified` specials, add the analyzer label to that file's `aliases` (e.g. `"Shoryuken": "623?P"`: `?` takes L/M/H from the label, OD doubles the button) and re-run the analyzer. Re-pull a character's table after a balance patch.
 - Use numpad notation. Cite the wiki values you pulled, not remembered ones, and say whether each value came from the meter or the wiki.
 
 ## 3. Go through the set
@@ -75,7 +73,7 @@ Start with the result (rounds won and lost, how each round ended) and the predic
 - **Event log** at the end, grouped by round, so the player can scrub to each moment.
 
 ## 7. Tournament review (the level above Full)
-For tournament sets, or when asked. On top of a Full review:
+For tournament sets, or when the player asks. On top of a Full review:
 - **Every key exchange checked on video:** sync the capture to the video (the round timer first showing 98 gives the offset: video_t = offset + (frame-1)/60). For each moment, a composite strip (frames from -1.5 s to +0.5 s, the frame meter held at about +0.7 s, both input histories).
 - **Decision audit:** for each major guess (wake-up option, after-block choice, round start, resource spend): situation, options, the on-paper choice from the Defense Equation with modifiers, and a verdict (Good / Acceptable / Could have guessed better). Do the reward math when it's clear (e.g. a reversal that wins 800 and loses about 3,700 has to work more than 4 times in 5).
 - **Adaptation timeline:** round by round, what each player changed and what they didn't.
@@ -85,4 +83,4 @@ For tournament sets, or when asked. On top of a Full review:
 - Store these as the `tournament` dataset (set_id, part, order, title, body, evidence, verdict) in review_docs (shown as a "Tournament review" section on the set's review page) and set the review to Tournament.
 
 ## 8. Dashboards for another player
-When asked for a dashboard copy from the other player's side (e.g. "obi1-dash"), run the analyzer with that player as the focus, write the hand-written datasets from their side (format: `sf6-review-dashboard`), and keep it out of the player's database views.
+When the player asks for a dashboard copy from the other player's side (e.g. "obi1-dash"), run the analyzer with that player as the focus, write the hand-written datasets from their side (format: `sf6-review-dashboard`), and keep it out of the player's database views.

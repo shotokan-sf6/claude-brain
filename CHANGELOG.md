@@ -2,6 +2,11 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.2.78 (2026-12-10, skills sync)
+- Every bundled skill brought up to date (sf6-coach-shog structure notes #4-#9, sf6-character-notes, shared-core-review's naming rule and more), anonymized the same way throughout.
+- New skills: `sf6-mr-band-coaching` (with its band tables) and `pull-buckler-replays`.
+- Bundled tools: `shotokan/skills.py` and `cli.py skills check|export`; ARCHITECTURE.md rule 10 and the diagram.
+
 ## 0.2.77 (2026-12-10, architecture docs)
 - Bundled `tools/docs/architecture-diagram.md` (Mermaid diagrams) and the updated ARCHITECTURE.md (rule 9: docs and diagram change with every addition).
 - `scripts/sync_bundled.sh` now copies `tools/shotokan/` and `tools/docs/` (it copied only top-level scripts, so a sync would have dropped the package).

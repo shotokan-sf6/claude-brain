@@ -1,6 +1,6 @@
 ---
 name: "sf6-replay-analysis"
-description: "Analyze Street Fighter 6 replays from REFramework capture files (when present) and recordings (video or screenshots): read the frame meter and HUD, log key moments by round and round timer, check against SuperCombo frame data, report both players' habits and fixes, and add every reviewed set to the history database (sf6.db)."
+description: "Analyze Street Fighter 6 replays from REFramework capture files (when present) and recordings (video or screenshots): read the frame meter and HUD, log key moments by round and round timer, check against SuperCombo frame data, report both players' habits and fixes, and add every reviewed set to sf6.db (shown on the SHOTOKAN site)."
 ---
 
 # SF6 replay analysis
@@ -21,6 +21,6 @@ The entry point for every SF6 replay review. A review runs in tiers, each a sepa
 
 **Several sets at once:** run shared-core-review for each set (each with its own prediction before its analyzer run), then the Quick or Full tiers per set.
 
-**Naming:** the tiers' scripts follow the same prefixes (`shared_core_*.py`, `quick_review_*.py`, `full_review_*.py` in `<coaching folder>\tools\`), and so do their reference files (each tier's `references/` folder).
+**Naming:** the tiers' scripts follow the same prefixes (`shared_core_*.py`, `quick_review_*.py`, `full_review_*.py` in `%SHOTOKAN_HOME%\tools\`), and so do their reference files (`skill-refs\shared-core-review\`, `skill-refs\full-review-report\`).
 
-The tiers exist so each can be tuned on its own.
+Open question (2026-11-18): which parts of a review benefit from hand-written notes and which don't. The tiers exist so each can be tuned on its own; revisit with them before moving work between them.

@@ -5,12 +5,12 @@ description: "Recurring coaching themes from Juzzy's 'Sit Down and Shut Up' sess
 
 # Sit Down and Shut Up sessions and set reviews (Coach Juzzy)
 
-Source: Juzzy (YouTube @juzz87, https://www.youtube.com/@juzz87), a 1600 MR Ken who runs "Sit Down and Shut Up" (SDASU) on the FightRise Discord (fightrise.com). In each session a student plays him an FT3, they do a live replay review and lab work, then run a second FT3 to see whether the changes stick. This skill paraphrases recurring themes from the wrap-up of 89 full session VODs (Ep. 1-89, students from Gold to 1800 MR) and four full set reviews. Short lessons cut from the sessions are in sf6-coach-juzzy-tips. The sf6-replay-analysis skill loads this for every review. Shared with Juzzy's permission.
+Source: Juzzy (YouTube @juzz87, https://www.youtube.com/@juzz87), a 1600 MR Ken who runs "Sit Down and Shut Up" (SDASU) on the FightRise Discord (fightrise.com). In each session a student plays them an FT3, they do a live replay review and lab work, then run a second FT3 to see whether the changes stick. This skill paraphrases recurring themes from the wrap-up of 89 full session VODs (Ep. 1-89, students from Gold to 1800 MR) and four full set reviews. Short lessons cut from the sessions are in sf6-coach-juzzy-tips. The sf6-replay-analysis skill loads this for every review. Shared with Juzzy's permission.
 
 **Coverage:** the set reviews and the wrap-up of each session were read; the middle of each session (the live review and lab) was only searched for themes. Quote episode numbers when citing, and treat a theme as a session-level summary rather than a moment-by-moment account.
 
 ## How Juzzy coaches
-- Start from what the student wants to fix, and check during the session that it makes sense to them (Ep. 50, his talk on coaching at FightRise).
+- Start from what the student wants to fix, and check during the session that it makes sense to them (Ep. 50, their talk on coaching at FightRise).
 - Most players at these levels lose to "one or two habits" that the opponent is exploiting (Ep. 83). Find those first.
 - End with one or two actionable items, then run it back to test them. Lab-only items (combo routes, oki sequences) are homework, not things to fix mid-set (Ep. 82).
 - Results in the runback matter less than whether the texture of the game changed, e.g. winning more ground interactions (Ep. 8).
@@ -61,11 +61,11 @@ Source: Juzzy (YouTube @juzz87, https://www.youtube.com/@juzz87), a 1600 MR Ken 
 - **Akuma v Ken** (FT2 ranked, https://www.youtube.com/watch?v=XekQ5B5AQFU): stop neutral skips, block on wake-up, check Drive Rush from range, use normals to take space, then fix combo routing and meter.
 
 ## How to apply this in a replay review
-1. **One or two habits:** after the standard checks, name the one or two habits that cost {{PLAYER_NAME}} the most, the way Juzzy would end a session, and make them the top fixes.
-2. **Walking back:** log hits {{PLAYER_NAME}} took while walking back, especially right after blocking. Note the space he gave up and whether holding his ground or a poke was available.
-3. **Grounded vs special moves:** count {{PLAYER_NAME}}'s committal specials in neutral (Spin Knuckle, Hooligan, high dive kicks) against his pokes. If specials dominate and get punished, recommend the grounded plan.
-4. **Corner:** when {{PLAYER_NAME}} has the opponent cornered, did he park outside their longest normal and whiff-punish, or overextend? When cornered himself, did he use low-commitment buttons to get out?
+1. **One or two habits:** after the standard checks, name the one or two habits that cost the player the most, the way Juzzy would end a session, and make them the top fixes.
+2. **Walking back:** log hits the player took while walking back, especially right after blocking. Note the space they gave up and whether holding their ground or a poke was available.
+3. **Grounded vs special moves:** count the player's committal specials in neutral (Spin Knuckle, Hooligan, high dive kicks) against their pokes. If specials dominate and get punished, recommend the grounded plan.
+4. **Corner:** when the player has the opponent cornered, did they park outside their longest normal and whiff-punish, or overextend? When cornered themselves, did they use low-commitment buttons to get out?
 5. **Shimmy punishes and cash-outs:** record the damage of each shimmy punish and each missed kill, and compare with the interactions left in the round. Suggest the route (meterless, 2-bar, 3-bar) that fits.
-6. **Defense:** flag presses under pressure where blocking was fine, reversals that burnt him out, and lethal throws he took without acting.
-7. **Adaptation:** when one of {{PLAYER_NAME}}'s options was escaped, did he repeat it unchanged? When something worked (e.g. dive kick whiff punish), did he stop using it?
-8. **Drive:** count pressure and combo Drive Rush cancels against burnouts and the Drive gap; recommend fewer cancels if they keep leaving him low.
+6. **Defense:** flag presses under pressure where blocking was fine, reversals that burnt them out, and lethal throws they took without acting.
+7. **Adaptation:** when one of the player's options was escaped, did they repeat it unchanged? When something worked (e.g. dive kick whiff punish), did they stop using it?
+8. **Drive:** count pressure and combo Drive Rush cancels against burnouts and the Drive gap; recommend fewer cancels if they keep leaving them low.

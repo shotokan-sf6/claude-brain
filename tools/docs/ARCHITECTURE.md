@@ -42,6 +42,7 @@ registry (`metrics.py`, copied into sf6.db `metric_defs` and the site snapshot),
 | `tools\shotokan\review\ingest.py` | the ingest pipeline (`STEPS`): the only way a set gets into sf6.db |
 | `tools\shotokan\review\queue.py` | batches: group captures into sets, Quick-review them one at a time |
 | `tools\shotokan\reports\` | modular reports: `TEMPLATES`, data `sections.py`, `render.py`, shared `style.css` |
+| `tools\shotokan\skills.py` | which skills are shared (`SHARED`) or local-only (`LOCAL`), anonymized export to the tools repo and claude-brain, and the drift / leak check |
 | `tools\shotokan\docs.py` | generates `docs\metrics.md` and `docs\data-model.md` |
 | `tools\*.py` | the analyzer (`shared_core_analyze.py` + `shared_core_*` helpers), the steps the pipeline calls (`shared_core_db.py`, `lethal_check.py`, `spectra_backfill.py`, `player_baseline.py`, `capture_extras.py`, `player_archetype.py`), recounts (`mr_band_gaps.py`, `character_baselines.py`, ...), and older backfills (`*_backfill.py`, kept for rebuilding old sets) |
 | `tools\batch\` | Buckler pulls (`buckler_replays.py`) and recording (`batch_record.py`, writes sidecars) |
@@ -81,6 +82,11 @@ registry (`metrics.py`, copied into sf6.db `metric_defs` and the site snapshot),
    schema.sql + layers.py + docs. New step, command, component or rule -> this file and `architecture-diagram.md`.
    A change the site sees (snapshot tables, API scaling) -> the web repo's `docs/` too. Then sync the tools repo and
    claude-brain (bump its version) with CHANGELOG entries.
+10. **Skills are classified and exported, never copied by hand.** Every skill in `.claude\skills` is in `skills.py`
+   `SHARED` or `LOCAL` (E.X. Dojo, Coosco, DoctaAfrikan, Dual Kevin, members-only and private-host skills stay local).
+   After editing a shared skill, `py tools\cli.py skills export` writes both repos' anonymized copies (private names,
+   CFN, paths and the Windows user come from `shotokan.json`: `player_name`, `cfn_id`, `export`); `skills check` must say
+   `skills in step` before a commit (it flags unlisted, missing, behind, local-only-in-repo and leaked text).
 
 ## How to
 
@@ -108,6 +114,10 @@ migration fills old sets), `py tools\cli.py db migrate`, `py tools\cli.py docs`.
 **Add a report section:** a function `(ctx, **args) -> blocks` in `reports\sections.py`, registered in `SECTIONS`;
 use it in a template (`reports\__init__.py TEMPLATES`) or a spec (`["section", "key", {args}]`).
 `py tools\cli.py report build spec.json` writes `reports\<out>.html`.
+
+**Add or change a skill:** edit `.claude\skills\<name>\SKILL.md` (references in `skill-refs\<name>\`); a new one goes
+into `skills.py` `SHARED` or `LOCAL`; then `py tools\cli.py skills export` and `skills check`, and add a row to the tools
+repo's `skills/README.md` when it's shared.
 
 **Rebuild after a loss:** sf6.db backups are `history\sf6.db.bak-*`. Without one: re-ingest every `reviews\*\meta.json`
 (record + facts + aggregates), then `py tools\cli.py db restore-review history\review-export` (review layer).

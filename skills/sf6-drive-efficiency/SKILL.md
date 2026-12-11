@@ -5,9 +5,6 @@ description: "Model the value of SF6 Drive and super spending in replay reviews:
 
 # SF6 Drive efficiency
 
-> **Installed skills only.** This plugin ships the analysis, prediction, dashboard, glossary, character notes, Drive efficiency, Juzzy and Maj skills, and .shog's coaching rules as an example. Other coaching skills named in this text (E.X. Dojo, Coosco, DoctaAfrikan) aren't included: load them only if the player has installed them, otherwise skip those checks.
-
-
 Use this in every Full replay review (sf6-replay-analysis's full-review-report tier loads it) and whenever the player asks whether a Drive or super spend was worth it. The question is always: **what did the spend buy, compared with the best route that didn't spend?** And on defense: **what did the choice cost in Drive, compared with blocking?**
 
 Drive moves in both directions all the time, not only when a player spends it:
@@ -93,7 +90,7 @@ The player plans to add **knockdown-advantage thresholds** that say which okizem
 - **Per player per round** (`resources.json` / `resources` table): Drive spent by category (Drive Rush, Drive Parry, Drive Impact, Drive Reversal, OD specials, other), super bars spent with each super (as `L<level> <move>[ extended] (<bars> bars[, +<n> Drive]) @<timer>`: the level is the bars its first drain used, and later drains while the player never left the super animation, unless a fresh super start, are added to it), burnouts, gauges left at round end, plus `gain_hit`, `gain_block` (Drive gained by hitting), `parry_regain`, `loss_block` (Drive lost blocking), `loss_hit` (lost getting hit), `loss_hit_drive_impact`, `loss_hit_punish_counter`.
 - **Per parry** (`parries.json` / `parries` table): as in section 4.
 - report.md has `resources`, `contact`, `Drive efficiency` and `Drive Parries` sections.
-- On the dashboards: separate Drive and super spending charts (super by level), the Drive economy section (Out vs In, Drive Parry summary, combos that spent resources), and a Drive economy trend on the Overview. Knockdown advantage is recorded but left off the dashboards until the player adds his oki thresholds.
+- On the dashboards: separate Drive and super spending charts (super by level), the Drive economy section (Out vs In, Drive Parry summary, combos that spent resources), and a Drive economy trend on the Overview. Knockdown advantage is recorded but left off the dashboards until the player adds their oki thresholds.
 
 ## 7. Reporting
 - **2MK Drive Rush cancel combo rate (2026-12-04), only for characters with a cancellable 2MK:** report.md's `2MK Drive Rush cancels` line gives each player's cancels (combo / pressure / whiff), the share that became a combo, and the character's break-even rate from `tools\drc_breakeven.json` (at the damage a Drive bar buys, and with a 1.5x Drive margin). A cancellable 2MK can't be hit-confirmed, so the combo rate is really how often 2MK hits where the player uses it. Below break-even: use it where 2MK is likely to hit (a walk-forward, after a plus frame, against a presser) and less against someone crouch-blocking; at low Drive (3 bars or less) hold it to the margin rate. Recompute the table with `work\drc-2026-12-04\drc_rate.py` (writes drc_rate.json; copy into drc_breakeven.json) when the database grows; findings in obs-0058.

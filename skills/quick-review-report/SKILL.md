@@ -34,7 +34,7 @@ From the ingested set (sf6.db) and report.md, for the player in focus and the op
 - **Corner time:** seconds each player spent cornered per round (report.md `corner R…` lines; sf6.db `corner_time`, and `cornered_frames` / `cornering_frames` / `active_frames` / `cornered_entries` in `set_stats` and `game_stats`; frames / 60 = seconds). Cornered = within 0.75 training-room squares (1.5 capture units) of the wall with the opponent on the inner side, live play only (`tools\corner_time.py`). Say who held the corner in each lost round, and for how long.
 
 ## 4. Lessons held
-Query sf6.db for the player's leaks and habits from their recent sets (and earlier sets against this opponent or matchup). For each lesson in play, say whether it held in this set, with the number (e.g. "attacked on 14 of 53 wake-ups, against 44% in an earlier set"). A habit that wasn't punished this time still counts as not fixed.
+Query sf6.db for the player's leaks and habits from their recent sets (and earlier sets against this opponent or matchup). For each lesson in play, say whether it held in this set, with the number (e.g. "attacked on 14 of 53 wake-ups, against 44% in the Jiren set"). A habit that wasn't punished this time still counts as not fixed.
 
 ## 5. The Quick reply
 In this order, short:

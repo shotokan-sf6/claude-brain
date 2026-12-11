@@ -5,12 +5,9 @@ description: "SF6 lessons from Juzzy's 'Juzz the Tip' videos (juzz87, 1600 MR Ke
 
 # Juzz the Tip (Coach Juzzy)
 
-> **Installed skills only.** This plugin ships the analysis, prediction, dashboard, glossary, character notes, Drive efficiency, Juzzy and Maj skills, and .shog's coaching rules as an example. Other coaching skills named in this text (E.X. Dojo, Coosco, DoctaAfrikan) aren't included: load them only if the player has installed them, otherwise skip those checks.
-
-
 Source: Juzzy (YouTube @juzz87), a 1600 MR Ken who runs the "Sit Down and Shut Up" (SDASU) coaching sessions on the FightRise Discord. "Juzz the Tip" videos are short clips cut from those sessions, 19 videos from January 2025 to September 2026. Each section below is my own paraphrase of one video, with its link. The sf6-replay-analysis skill loads this for every review; sf6-coach-juzzy-sessions covers the recurring themes of the full sessions and set reviews. Shared with Juzzy's permission.
 
-Juzzy coaches at Platinum to around 1700 MR, so his advice is aimed at players who still lose to neutral skips, overextension and autopilot. He calls himself a feel-based player and often says "this is what works for me". Treat it as a coach's opinion, not frame-data law, and check his examples against the frame data for the characters in the replay.
+Juzzy coaches at Platinum to around 1700 MR, so their advice is aimed at players who still lose to neutral skips, overextension and autopilot. They call themselves a feel-based player and often says "this is what works for me". Treat it as a coach's opinion, not frame-data law, and check their examples against the frame data for the characters in the replay.
 
 ## Neutral
 
@@ -18,7 +15,7 @@ Juzzy coaches at Platinum to around 1700 MR, so his advice is aimed at players w
 Video: "Neutral Game and Footsies in SF6?" (https://www.youtube.com/watch?v=akcQZDydIjM)
 - Footsies only exist once both players have stopped skipping neutral: jumps, raw Drive Rush, Dragonlash, Bison scissors, Honda headbutt, Blanka ball. Until the opponent respects you, the job is to check those skips.
 - After that, footsies are about getting a whiff punish that leads to a knockdown.
-- In the Akuma v Ken set review he repeats it: below Master most players can't play a grounded neutral yet, so simply anti-airing, checking Drive Rush and the other skips, and blocking on wake-up wins most games.
+- In the Akuma v Ken set review they repeat it: below Master most players can't play a grounded neutral yet, so simply anti-airing, checking Drive Rush and the other skips, and blocking on wake-up wins most games.
 
 ### Space decides the button
 Video: "How Space Impacts the Neutral Game" (https://www.youtube.com/watch?v=S-J_QX-GtpI)
@@ -29,7 +26,7 @@ Video: "How Space Impacts the Neutral Game" (https://www.youtube.com/watch?v=S-J
 
 ### Using space to force a game plan
 Video: "Using Space to Force a Game Plan" (https://www.youtube.com/watch?v=LiDKGHEKB-Y)
-- Juzzy held a Kimberly at a range outside both players' normals, because the student was uncomfortable winning ground interactions. That left her only slides, teleports and jumps, which he could react to.
+- Juzzy held a Kimberly at a range outside both players' normals, because the student was uncomfortable winning ground interactions. That left her only slides, teleports and jumps, which they could react to.
 - If the opponent keeps giving you space without contesting it, walk forward and take it. You gain screen position for free, and they have to answer once they reach the corner.
 - Watch how the opponent responds when you walk forward, walk back or jump. Their answer tells you what range they want to play at.
 - Higher players adapt within a game or two, so be ready for them to change the range on you. Footsies are "more art than science": every counter works only until they change what they do.
@@ -37,7 +34,7 @@ Video: "Using Space to Force a Game Plan" (https://www.youtube.com/watch?v=LiDKG
 ### Building a neutral plan (Cammy example)
 Video: "Trying to Build a Neutral Game Plan" (https://www.youtube.com/watch?v=dQqsbw5GM7I)
 - Control space with 5HK at max range (−3, hard to punish there) and 5MK.
-- He frames footsies as three choices: walk in and press, a cover attack, or bait and whiff punish.
+- They frame footsies as three choices: walk in and press, a cover attack, or bait and whiff punish.
 - These are lower risk than Hooligan and Spin Knuckle. Establish the ground game first, like the run game before play action; the volatile tools work better once the opponent respects the buttons.
 - Drive Impact punishes uncancelable buttons when you overuse them.
 
@@ -83,7 +80,7 @@ Video: "Autopiloting Pros and Cons" (https://www.youtube.com/watch?v=kzEil_CJ_bo
 
 ### Breaking your own autopilot
 Video: "Breaking your own autopilot" (https://www.youtube.com/watch?v=-JmKWsAH_Sk)
-- After dropping about 300 MR on autopiloted 2MK~Drive Rush, Juzzy spent a ranked session winning with one button (Ken 5HP) and never whiffing it. It forced him to watch spacing and the opponent's habits.
+- After dropping about 300 MR on autopiloted 2MK~Drive Rush, Juzzy spent a ranked session winning with one button (Ken 5HP) and never whiffing it. It forced them to watch spacing and the opponent's habits.
 - Combos and oki should stay on autopilot; neutral decisions shouldn't. Limiting yourself on purpose (casuals, custom rooms) brings the conscious decision back.
 
 ### Taking turns
@@ -107,7 +104,7 @@ Video: "Decision Making In Mixup Situations" (https://www.youtube.com/watch?v=wP
 - Decide what you're willing to lose to. "I'll take the throw" and then beat everything else simplifies the mental stack and lets you watch how they structure their offense.
 - People aren't random: something that works nine times out of ten will be done again.
 - Risk/reward on defense is poor. A correct offensive guess can win the round; a correct defensive guess only gets you out. So take less risk on defense, and avoid the analysis paralysis that leads to just holding block and getting thrown.
-- His offense is the mirror image: do what they don't expect next (e.g. shimmy again after they got thrown).
+- Their offense is the mirror image: do what they don't expect next (e.g. shimmy again after they got thrown).
 
 ### Covering several options with delay timing
 Video: "Covering Multiple Options With Delay Timing" (https://www.youtube.com/watch?v=F44SW_EMD90)
@@ -137,12 +134,12 @@ Video: "Just Use Super" (https://www.youtube.com/watch?v=Gpb6RBN4E4s)
 - Lab a consistent route into Level 3 (or Level 2 when unsure you'll have three bars) from your common hits.
 
 ## How to apply this in a replay review
-1. **Neutral skips:** count each player's jumps, raw Drive Rushes and other skips, and whether they were checked. Below Master, if {{PLAYER_NAME}} loses to unchecked skips, that comes before footsies advice.
-2. **Whiffs:** list {{PLAYER_NAME}}'s whiffed neutral buttons and their range relative to the tip. Several whiffs means recommending the don't-whiff drill with his 2-3 main pokes.
+1. **Neutral skips:** count each player's jumps, raw Drive Rushes and other skips, and whether they were checked. Below Master, if the player loses to unchecked skips, that comes before footsies advice.
+2. **Whiffs:** list the player's whiffed neutral buttons and their range relative to the tip. Several whiffs means recommending the don't-whiff drill with their 2-3 main pokes.
 3. **Spacing of blocked minus buttons:** flag heavies blocked point-blank that let the opponent jab or take their turn, and note the range that would have been safe.
 4. **Intention and autopilot:** look for the same button sequence repeated regardless of the result (e.g. 2MK~Drive Rush fished every interaction, or a big shimmy punish pressed into a jump). Suggest a smaller button or the one-button drill.
-5. **Plus frames:** at {{PLAYER_NAME}}'s plus situations, did he enforce them (strike or throw) before leaving gaps? Did the opponent mash because he never enforced them?
-6. **Overextending:** in the corner with a life and meter lead, did {{PLAYER_NAME}} keep pressing into a reversal? Note whether backing off and waiting for them to act was the better plan.
-7. **Defensive decisions:** judge each guess against what the opponent had shown so far, and whether {{PLAYER_NAME}} was defending against options they never used. Pair with sf6-the-defense-equation-exdojo.
+5. **Plus frames:** at the player's plus situations, did they enforce them (strike or throw) before leaving gaps? Did the opponent mash because they never enforced them?
+6. **Overextending:** in the corner with a life and meter lead, did the player keep pressing into a reversal? Note whether backing off and waiting for them to act was the better plan.
+7. **Defensive decisions:** judge each guess against what the opponent had shown so far, and whether the player was defending against options they never used. Pair with sf6-the-defense-equation-exdojo.
 8. **Meter:** flag burnouts for small extra damage, unspent super at round ends, and hits where a Level 3 cash-out would have killed or swung the round. Pair with sf6-drive-efficiency.
-9. **Turns:** when {{PLAYER_NAME}} got hit trying to take his turn back, check the pushback and his button's startup and range; recommend a button that reaches in time or blocking.
+9. **Turns:** when the player got hit trying to take their turn back, check the pushback and their button's startup and range; recommend a button that reaches in time or blocking.

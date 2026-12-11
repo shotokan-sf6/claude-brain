@@ -5,12 +5,9 @@ description: "Format for SF6 replay-review dashboards (like \"splash-test\" and 
 
 # SF6 review dashboard format
 
-> **Installed skills only.** This plugin ships the analysis, prediction, dashboard, glossary, character notes, Drive efficiency, Juzzy and Maj skills, and .shog's coaching rules as an example. Other coaching skills named in this text (E.X. Dojo, Coosco, DoctaAfrikan) aren't included: load them only if the player has installed them, otherwise skip those checks.
+Use this when an SF6 replay review (sf6-replay-analysis) is put into a dashboard. Keep this layout unless the player asks for changes. If they edit a dashboard's formatting by hand, offer to update this skill from their version.
 
-
-Use this when an SF6 replay review (sf6-replay-analysis) is put into a dashboard. Keep this layout unless the player asks for changes. If he edits a dashboard's formatting by hand, offer to update this skill from his version.
-
-**Reference files.** The detail lives in this skill's `references/` folder (`${CLAUDE_PLUGIN_ROOT}/skills/sf6-review-dashboard/references/`). Read a file when the step below names it, before doing that step, not from memory; the rules in this file always apply.
+**Reference files.** The detail lives in reference files in `%SHOTOKAN_HOME%\skill-refs\sf6-review-dashboard\` (a mirror is in the tools repo under `skills/`). Read one with the device tools (`device_bash cat` on `$HOME/mnt/<coaching folder>/skill-refs/sf6-review-dashboard/<file>`) when the step below names it. Read it before doing that step, not from memory; the rules in this file always apply.
 
 ## 1. Terms (use these everywhere: page text, dataset names, summaries)
 - **Round**: one life bar. A **game** is one replay (one replay ID), made of 2 or 3 rounds.
@@ -20,7 +17,7 @@ Use this when an SF6 replay review (sf6-replay-analysis) is put into a dashboard
   - **FT5** (first to 5), also called **BO9**. This one is rarer.
 - **Grouping games into sets:**
   - Use the sets the player specifies.
-  - If he submits games together and both players are the same in all of them, assume they form a set.
+  - If they submit games together and both players are the same in all of them, assume they form a set.
   - If the grouping is unclear, ask before building. Examples: more games than one set's format allows, or a score that doesn't fit the format.
   - A dashboard can hold several sets. Group everything by set, then by game. The page shows one set at a time, chosen with the "Show set" picker (section 5).
 - Never call a game a "set", and never call a round a "game".
@@ -36,7 +33,7 @@ Use this when an SF6 replay review (sf6-replay-analysis) is put into a dashboard
   - `updated: {at, by:"Claude"}`
   - When a file changes, re-upload it, then `update` the dataset's `source.url` and `updated`.
 - Refer to players by their in-game names.
-  - P1 is the player in focus: The player, or whoever the player asks to review. P2 is the opponent.
+  - P1 is the player in focus: the player, or whoever the player asks to review. P2 is the opponent.
   - Column names use lower-case player prefixes (`<p1>_…`, `<p2>_…`).
 - Every dataset row has a unique id column, which the page uses as `data-row-key` (`archetypes` rows use `arch_id`).
 - Every row in every dataset has `set_id` (archetypes, habits, punish, findings, fixes and training too), so the page can show one set at a time. When adding a set to an existing dashboard, keep the old rows and append the new set's rows with new ids.
@@ -44,16 +41,16 @@ Use this when an SF6 replay review (sf6-replay-analysis) is put into a dashboard
 - **Rounds are light.** Record each game's round score and who won each round. Don't build a rounds table or a "who wins which round" chart.
 
 ## 3. Datasets (ids, columns)
-One attached JSON file per dataset: `sets`, `games`, `hits`, `events`, `archetypes`, `resources`, `parries`, `habits`, `story_games`, `story`, `punish`, `findings`, `fixes`, `training`; the page computes the rest (kpis, sit_pct, lens_pct, kind_counts, res_totals, sup_totals, ov_econ, econ, parry_sum). Every column, every calc and how to read the counts: `references/datasets.md`. Read it before writing or changing any dataset.
+One attached JSON file per dataset: `sets`, `games`, `hits`, `events`, `archetypes`, `resources`, `parries`, `habits`, `story_games`, `story`, `punish`, `findings`, `fixes`, `training`; the page computes the rest (kpis, sit_pct, lens_pct, kind_counts, res_totals, sup_totals, ov_econ, econ, parry_sum). Every column, every calc and how to read the counts: `%SHOTOKAN_HOME%\skill-refs\sf6-review-dashboard\datasets.md`. Read it before writing or changing any dataset.
 
 ## 4. Lens: what P1 was doing when hit
-Give every hit P1 takes one `lens` group, using these names exactly: Challenging pressure; Challenging okizeme; Counter-hit at mid range; Whiff punished; Walked in; Teched a throw; Blocking, opened up; Jumped; Jumped in on (no anti-air); Neutral skip; Own offense beaten by a reversal; Drive Rush / Impact checked; Unsafe move punished; Pressed after turn ended; Unclear / super. What each group covers: `references/lens-and-story.md`.
+Give every hit P1 takes one `lens` group, using these names exactly: Challenging pressure; Challenging okizeme; Counter-hit at mid range; Whiff punished; Walked in; Teched a throw; Blocking, opened up; Jumped; Jumped in on (no anti-air); Neutral skip; Own offense beaten by a reversal; Drive Rush / Impact checked; Unsafe move punished; Pressed after turn ended; Unclear / super. What each group covers: `%SHOTOKAN_HOME%\skill-refs\sf6-review-dashboard\lens-and-story.md`.
 
 ## 5. Page layout (top to bottom)
-Sections, in this order: 1. Header; 2. Where the damage came from; 3. KPI tiles; 4. Hits landed by kind; 4b. Drive and super spending; 4c. Drive economy; 5. Player reads; 6. Habits; 7. Story of the Set; 8. Punishes; 9. Fixes and drills; 10. Suggested training routine for <P1>; 11. Findings by skill; 12. All hits; 13. How these numbers were made. What goes in each (ids, charts, colours, wording): `references/page-layout.md`. Read it before building or changing the page.
+Sections, in this order: 1. Header; 2. Where the damage came from; 3. KPI tiles; 4. Hits landed by kind; 4b. Drive and super spending; 4c. Drive economy; 5. Player reads; 6. Habits; 7. Story of the Set; 8. Punishes; 9. Fixes and drills; 10. Suggested training routine for <P1>; 11. Findings by skill; 12. All hits; 13. How these numbers were made. What goes in each (ids, charts, colours, wording): `%SHOTOKAN_HOME%\skill-refs\sf6-review-dashboard\page-layout.md`. Read it before building or changing the page.
 
 ## 6. Story of the Set (the backbone of the review)
-The story explains how the guideline skills' findings played out: a set overview card (top 3 highs and lows, then findings by category) and one card per game, with New / Improved / Regressed tags and Low-confidence notes folded away. Write it after the other datasets, with evidence (game, round, timer) for every claim. Columns, categories and layout: `references/lens-and-story.md`.
+The story explains how the guideline skills' findings played out: a set overview card (top 3 highs and lows, then findings by category) and one card per game, with New / Improved / Regressed tags and Low-confidence notes folded away. Write it after the other datasets, with evidence (game, round, timer) for every claim. Columns, categories and layout: `%SHOTOKAN_HOME%\skill-refs\sf6-review-dashboard\lens-and-story.md`.
 
 ## 7. Page rules
 - The first line is `<meta name="dash-one-writer">`.
@@ -68,12 +65,12 @@ The story explains how the guideline skills' findings played out: a set overview
 - After writing, read `data/users/<me>/check` (it must be `passed`) and `runs` (it should not exist).
 
 ## 8. CSS (use as is)
-Copy `references/page-css.html` into the page as is (it is the `<style>` block). Every `<select>` relies on it.
+Copy `%SHOTOKAN_HOME%\skill-refs\sf6-review-dashboard\page-css.html` into the page as is (it is the `<style>` block). Every `<select>` relies on it.
 
 ## 9. Shared script helpers (use as is)
 Set `ST.P1` (the player in focus; P2 always comes from the chosen set's row in `sets` via `ST.p2()`), and add the `ST.table(...)` calls and the one-value KPI drawings for this review. The KPI drawings look like `dash.draw('k_burn', ST.pair('burnouts'))`.
 
-(The script is in `references/helpers.js`: copy it into the page as is.)
+(The script is in `%SHOTOKAN_HOME%\skill-refs\sf6-review-dashboard\helpers.js`: copy it into the page as is.)
 HTML hooks the page needs:
 - Header and set picker: `h_title`, `h_sub`, `set_pick` (on `#set-pick`); legends `leg_sit`, `leg_kind`; KPI labels `kl0`-`kl4`; P2 habits label `hab_p2_label`; hits filter options `hit_filter_opts` (on `#hit-filter`). Add any new draw name to `ST.REDRAW`.
 - Charts: `c_sit`, `c_lens`, `c_kinds`.
@@ -82,7 +79,7 @@ HTML hooks the page needs:
 - Tables: `t_punish`, and `t_hits` (inside the closed details, with the `#hit-filter` select).
 
 ## 10. Local copies
-Save to `<coaching folder>\reviews\<YYYY-MM>\<review folder>\review\` (folder naming as in shared-core-review; write via /mnt/user-data/outputs + device_commit_files):
+Save to `%SHOTOKAN_HOME%\reviews\<YYYY-MM>\<review folder>\review\` (folder naming as in shared-core-review; write via /mnt/user-data/outputs + device_commit_files):
 - `<name>.html`: a standalone page for the player's webserver.
   - Same HTML without the meta line.
   - d3 **inlined** (not from a CDN).

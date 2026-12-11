@@ -60,6 +60,7 @@ flowchart TB
     RV["review/<br/>folder, ingest, queue"]
     RE["reports/<br/>templates, sections, render"]
     DOC["docs.py<br/>generates metrics.md, data-model.md"]
+    SKL["skills.py<br/>shared vs local skills, export, check"]
     CLI["cli.py<br/>one entry point"]
   end
   SC -- "store.ensure()" --> DB[("sf6.db")]
@@ -76,6 +77,8 @@ flowchart TB
   CLI --> RV
   CLI --> RE
   CLI --> EXP
+  CLI --> SKL
+  SKL -- "anonymized copies" --> RPOS["tools repo skills/<br/>claude-brain skills/"]
 ```
 
 ## sf6.db layers

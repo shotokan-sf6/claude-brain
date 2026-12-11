@@ -5,9 +5,6 @@ description: "FGC and Street Fighter vocabulary from Infil's Fighting Game Gloss
 
 # FGC glossary (Infil): General + Street Fighter terms
 
-> **Installed skills only.** This plugin ships the analysis, prediction, dashboard, glossary, character notes, Drive efficiency, Juzzy and Maj skills, and .shog's coaching rules as an example. Other coaching skills named in this text (E.X. Dojo, Coosco, DoctaAfrikan) aren't included: load them only if the player has installed them, otherwise skip those checks.
-
-
 Source: The Fighting Game Glossary by Infil, https://glossary.infil.net (categories "General Term", `?g=GEN`, 418 terms, and "Street Fighter", `?g=SF`, 69 terms; read November 2026). Every definition below is a short paraphrase, not the original text. For the full entry (examples, videos, Japanese names), link the player to `https://glossary.infil.net/?t=<Term>`.
 
 The site's separate "Commonly Used" category (92 terms: footsies, frame trap, meaty, okizeme, whiff punish, cross-up, safe jump, dragon punch, fireball and so on) is not included yet. Add it if the player asks.
@@ -219,7 +216,7 @@ The site's separate "Commonly Used" category (92 terms: footsies, frame trap, me
 - **Bait**: inviting a response you're ready to punish.
 - **Download**: learning the opponent's habits mid-set.
 - **Mind game / yomi / psychic**: reading the opponent, and reads so good they look like mind-reading.
-- **RPS**: rock-paper-scissors option sets, e.g. strike beats throw, throw beats block, block beats strike. Pairs with the chess-or-poker rule in full-review-report.
+- **RPS**: rock-paper-scissors option sets, e.g. strike beats throw, throw beats block, block beats strike. Pairs with the chess-or-poker rule in sf6-replay-analysis.
 - **Risk / reward**: what can go wrong versus what you gain; judge choices by both.
 - **Flowchart / autopilot**: fixed if-then behaviour, often without thinking, which the opponent can bait.
 - **Random / mash / degenerate / gimmick**:

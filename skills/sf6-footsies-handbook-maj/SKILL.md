@@ -5,9 +5,6 @@ description: "Maj's Street Fighter Footsies Handbook (sonichurricane.com), Eleme
 
 # Street Fighter Footsies Handbook (Maj, sonichurricane.com)
 
-> **Installed skills only.** This plugin ships the analysis, prediction, dashboard, glossary, character notes, Drive efficiency, Juzzy and Maj skills, and .shog's coaching rules as an example. Other coaching skills named in this text (E.X. Dojo, Coosco, DoctaAfrikan) aren't included: load them only if the player has installed them, otherwise skip those checks.
-
-
 Source: "Street Fighter Footsies Handbook" by Maj, sonichurricane.com, 2009-2010. Index: https://sonichurricane.com/?page_id=1702. Chapters 1-10 (Elements 01-35, Rules #1-#4), Supplement A (projectiles, https://sonichurricane.com/?p=1510), Supplement B (avoiding footsies, https://sonichurricane.com/?p=1606) and the Epilogue (Rule #5, https://sonichurricane.com/?p=1814) are summarised here in my own words. The sf6-replay-analysis skill loads this for every review.
 
 **It was written for older Street Fighter games** (SF2, Alpha, 3rd Strike, CvS2, SF4). The concepts carry over; many examples don't apply as written to SF6. Each element below has an **SF6** line translating it. When the player or a replay shows that an SF6 translation is wrong or needs a character-specific version, update that line rather than the original idea.
@@ -16,7 +13,7 @@ Footsies here means the mid-range ground game: controlling space with walking, p
 
 ## The five rules
 - **Rule #1: Never get predictable.** Everything has a counter, so footsies is constant analysis of the opponent, not a fixed routine. If you lose track of what the opponent is doing, don't fall back on your default plan: play safe, or show something they haven't seen yet.
-- **Rule #2: Decide where the fight happens.** Control the distance and the screen position. Example: a Dhalsim who refused to fight at his usual mid range against Bison, waited at long range for one mistake, then didn't let Bison reset.
+- **Rule #2: Decide where the fight happens.** Control the distance and the screen position. Example: a Dhalsim who refused to fight at their usual mid range against Bison, waited at long range for one mistake, then didn't let Bison reset.
 - **Rule #3: Watch the opponent's state of mind.** Some tactics exploit hesitation, others redirect aggression. Learn what makes each player hesitate or get aggressive. Examples:
   - a nearly broken guard (SF6: low Drive or near burnout) makes people jumpy with reversals and supers;
   - having no meter against a full-meter opponent makes people over-safe;
@@ -24,7 +21,7 @@ Footsies here means the mid-range ground game: controlling space with walking, p
 - **Rule #4: Tactics over gimmicks.** The ideal tactic is a 50/50 where both options do similar damage, are similarly safe, leave you in a similar position, and no single defensive option beats both. A gimmick beats the opponent's most common reaction but nothing else, so it works until they see you have nothing behind it. Gimmicks are fine as a supplement; depending on them isn't.
 - **Rule #5 (Epilogue): Go all out or don't bother.** Commit fully to footsies or don't play them at all; half-hearted footsies just to survive only delays the loss, because strong players sense the hesitation. Focus on the effort, not on winning or losing. "All out" doesn't mean gambling: a blind super or reversal needs a pattern-based reason.
 
-The comments add **Buktooth's triangle**: sticking out a normal beats walking forward, walking forward beats a whiff-punish attempt, and whiff punishing beats sticking out a normal. Walking is uniquely strong because it has no recovery. This is the same triangle as the footsies triangle in sf6-footsies-101-exdojo and the chess-or-poker rule in full-review-report.
+The comments add **Buktooth's triangle**: sticking out a normal beats walking forward, walking forward beats a whiff-punish attempt, and whiff punishing beats sticking out a normal. Walking is uniquely strong because it has no recovery. This is the same triangle as the footsies triangle in sf6-footsies-101-exdojo and the chess-or-poker rule in sf6-replay-analysis.
 
 ## Chapter 1: footsies 101
 - **01 Step into poke range and back out.** Step briefly into their poke range and retreat at once to draw a poke, then punish the whiff. Best in tense, cautious stretches and against charge characters who rarely walk forward. **SF6:** the core of neutral. Against charge characters (Guile, Blanka, Dee Jay, E. Honda, M. Bison), a step in and out also tests whether they'll give up charge. Cammy's long whiff punishes (5MK, 2MK~Drive Rush, 5HP) are the payoff.
@@ -139,7 +136,7 @@ Footsies are still the preferred foundation and need practice (shortcuts just cr
 ## How to apply this in a replay review
 1. **Neutral (Elements 01, 04, 05, 20, 22, 31, 32):** log where each player walks in and out of the other's poke range and what that draws. Flag missed whiff punishes on step-in-and-out baits, and walks into range that weren't "earned" (Element 03).
 2. **Reversal and super baiting (02, 06, 10-12):** at life leads or when the opponent has SA3/CA or Drive for DI/OD, note whether the player baited it (step in, block) or played into it. Count wasted supers and DIs on each side.
-3. **Corner (07-09, Rule #2):** who controlled where the fight happened; how long each player stayed cornered; whether the player held the corner with checks and throws or gave escape routes; how he escaped it himself.
+3. **Corner (07-09, Rule #2):** who controlled where the fight happened; how long each player stayed cornered; whether the player held the corner with checks and throws or gave escape routes; how they escaped it themselves.
 4. **Jumps and dive kicks (13-15, 23-26):** for each jump or dive kick, ask "what was it meant to land on?" Judge it as a read (did the opponent commit to something it beats?) or an unread gamble. Use the capture data's anti-air and dive-kick punish counts.
 5. **Close range (16-18, 27-30):** walk-in strike/throw timing after plus situations, delayed strikes against defensive throws, crossup setups after knockdowns.
 6. **Predictability (Rule #1, Chapter 10):** identify each player's repeated timing or spacing. Recommend one misdirection element when the player's pattern was punished, and use the opponent's pattern as a habit to cash out on.

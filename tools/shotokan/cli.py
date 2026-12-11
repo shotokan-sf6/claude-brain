@@ -30,6 +30,7 @@ Database and outputs
   report build SPEC.json                  modular report -> reports\\<out>.html (template + data sections + your text)
   report sections                         list the data sections a spec can use
   recount bands [args...]                 MR-band gaps (mr_band_gaps.py)
+  skills check | export [--dry]           shared skills vs the tools / claude-brain repo copies (anonymized)
   docs                                    regenerate docs\\metrics.md and docs\\data-model.md from the registry
   publish [args...]                       the web repo's publish.py (dry run unless --upload / --target given)
 """
@@ -118,6 +119,16 @@ def main(argv=None):
                                  sp['plan'], sp['fixes'], sp['training'], sp.get('findings')))
         else:
             sys.exit(__doc__)
+        return
+
+    if cmd == 'skills':
+        from shotokan import skills as SK
+        if sub == 'check':
+            sys.exit(1 if SK.check() else 0)
+        elif sub == 'export':
+            SK.export(dry='--dry' in rest)
+        else:
+            sys.exit('skills check | export [--dry]')
         return
 
     if cmd == 'queue':

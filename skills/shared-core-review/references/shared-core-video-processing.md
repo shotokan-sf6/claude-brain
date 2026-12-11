@@ -9,12 +9,12 @@ When a capture file covers the game, only do the detail pass, for story moments.
 2. **Overview pass**: extract frames at about 2–4 fps and tile them into contact sheets with timestamps burned in, for example:
    `ffmpeg -i in.mp4 -vf "fps=3,scale=640:-1,drawtext=text='%{pts\:hms}':x=8:y=8:fontsize=20:fontcolor=white:box=1,tile=4x3" sheets/s_%03d.jpg`
    From the sheets, find round starts and ends, knockdowns, big health swings, Drive gauge drops, burnout (grey gauge), supers, and corner position.
-3. **Detail pass**: for each key moment, extract a window at full fps (or at least 30 fps) that starts **1–2 s before the exchange begins** (the lead-up: what each player was doing, such as walking, pressing a button, jumping, blocking, or getting up from a knockdown) and runs through the end of the exchange. The lead-up is what answers how a hit happened (was the player walking forward, did he press into a frame trap, was it a whiff punish), so never start the clip at the hit itself; the input history at the clip's first frames shows the inputs that led in. Crop and zoom on the action, the **frame meter**, and the **input history**, and look at those frames to read what each player actually did.
+3. **Detail pass**: for each key moment, extract a window at full fps (or at least 30 fps) that starts **1–2 s before the exchange begins** (the lead-up: what each player was doing, such as walking, pressing a button, jumping, blocking, or getting up from a knockdown) and runs through the end of the exchange. The lead-up is what answers how a hit happened (was the player walking forward, did they press into a frame trap, was it a whiff punish), so never start the clip at the hit itself; the input history at the clip's first frames shows the inputs that led in. Crop and zoom on the action, the **frame meter**, and the **input history**, and look at those frames to read what each player actually did.
 4. HUD regions at 1920×1080 (scale for other resolutions): **round timer** top centre (about `crop=300:110:810:0`), health bars either side of it, Drive gauges under the health bars, SA gauges bottom corners (`crop=480:110:0:930` and `crop=480:110:1440:930`), input history down the left (P1, about x 0–260, y 225–880) and right (P2, x 1660–1920) edges, damage panel top centre (when the replay's training display is on: Damage / Combo Damage / Attack Type, left column = P1's damage dealt), and the **frame meter** above the bottom HUD (about `crop=1240:135:340:770`) with its "Startup / Total / Advantage" text line per player.
 5. **Composite frames**: for the detail pass, build one image per moment that stitches both input histories, the top panel (timer + damage), a shrunk scene, and the frame meter (Python + PIL on an ffmpeg-extracted PNG). Stack two composites per image to halve the reads. At 1080p everything in a composite is legible.
 
 ### Timestamps: round + round timer
-Reference every moment as **round number + time left on the round timer**, e.g. **R1 93**, because that's what the player sees when he scrubs the replay in-game.
+Reference every moment as **round number + time left on the round timer**, e.g. **R1 93**, because that's what the player sees when they scrub the replay in-game.
 - Read the round number from the ROUND / FINAL ROUND cards, or by counting rounds.
 - Read the timer from the same frame as the moment, not by guessing between contact-sheet frames.
 - The timer freezes during super cinematics, KOs and round transitions, so several events can share a second. Separate them as **R1 93a / R1 93b** or with a short description.
@@ -41,7 +41,7 @@ Keep the number of images you look at proportionate. Scan contact sheets first, 
 ## 4. Build an event log
 For each round, list the events in timer order, for example:
 `R1 93 — the player 2MK→DR blocked; meter shows the player -3; opp 4f jab interrupts → lost 1800`
-Log the opponent's decisions too (what they did at plus frames, on the player's wake-up, when he blocked, how they spent Drive and super), not just the player's.
+Log the opponent's decisions too (what they did at plus frames, on the player's wake-up, when they blocked, how they spent Drive and super), not just the player's.
 Tag each one with a category: neutral, anti-air, whiff punish, punish (missed or landed), oki/wake-up, pressure, defense, Drive usage, burnout, corner, round-end decision.
 
 For questionable interactions, use the meter's advantage reading when there is one. Otherwise, use the wiki tables. Then use the wiki to answer the follow-ups: was that blocked move punishable, and with which of the player's moves (startup ≤ the opponent's disadvantage)? What fast enough answer was there for a missed punish? Which button would have beaten the opponent's pressure?

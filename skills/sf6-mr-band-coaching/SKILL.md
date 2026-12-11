@@ -1,0 +1,112 @@
+---
+name: "sf6-mr-band-coaching"
+description: "Data-backed SF6 coaching by MR band from sf6.db: what takes a 1600-and-below player to 1800+ (punishing, jumping, Drive Impact and OD habits, combo conversion, corner, wake-up) and what takes an 1800+ player closer to notable players (damage per hit, combo Drive Rush, counter hits, throws, corner, defense), always checked against the player's character and matchup. Includes a per-player check against the bands, priority lists with drills, and how to recount and adjust as data grows. Use when coaching, reviewing or writing a report for a player by MR, when asked what someone should work on to climb, or when refreshing the band numbers."
+---
+
+# MR band coaching
+
+Two views, built from what sf6.db shows separates the bands:
+- **View 1, ≤1600 to 1800+:** for players at or below about 1600 MR. Players at 1601-1799 use it too, for the rows where they still sit near ≤1600.
+- **View 2, 1800+ to notables:** for players at 1800+ who want to play like the notable players.
+
+Either way, run the advice through the player's character and matchup (section *Character and matchup*) before giving it. This is a living skill: the numbers come from `tools\mr_band_gaps.py`, and the advice changes when a recount changes them (2026-12-07). The player's own rules in `sf6-coach-shog` still override anything here.
+
+## Data behind it
+- Current numbers: `skill-refs\sf6-mr-band-coaching\band-gaps-2026-12-07.md` (view 1) and `band-gaps-high-2026-12-07.md` (view 2). Read the file before quoting a number; quote its date.
+- Groups (MR at the start of the set; excluded sets left out): ≤1600, 1601-1799, 1800+ (notables kept out), Notables (flagged `notable`, any MR). On 2026-12-07: 140 / 267 / 366 / 72 players; 1,327 / 3,248 / 3,055 / 6,566 rounds.
+- Two kinds of evidence, and the advice uses both:
+  - **Band gap:** the lower band's rate differs from the higher band's.
+  - **Set-winner:** in sets between players of the lower level, the winner does more of it: what wins *now*, at their level. View 1 pool: both players ≤1600, neither notable (74 decided sets on 2026-12-07). View 2 pool: both players 1800+ or notable (664 decided sets).
+- **Caveats to repeat when quoting:** each band mostly plays its own level, so hit rates and damage per press are measured against different opponents; many ≤1600 players are opponents from the player's and the training group's sets, not a random sample; characters differ (next sections).
+
+## View 1 priorities: ≤1600 to 1800+ (2026-12-07), in order
+Each has the evidence, what to tell the player, and a drill. Pick the two or three a player is furthest behind on, not all of them.
+
+1. **Punish what's free.** Biggest band gap.
+   - Whiffed buttons punished (15f+ windows): ≤1600 27%, 1800+ 41%, notables 53%. Close block punishes: 43%, 51%, 56%. Punish counters a round: 0.32, 0.54, 0.64.
+   - Tell them: learn one punish for -4 to -6 and one for -7 or worse, and the two or three unsafe moves of their most common opponents. In neutral, wait for the whiff instead of pressing into it.
+   - Drill: dummy records the opponent character's most common unsafe moves on block, random; punish each with the stock answer (`sf6-beating-unstable-players-exdojo`). Whiff punish: dummy walks in and out pressing a medium, punish the recovery with a medium or heavy (`sf6-footsies-101-exdojo`).
+2. **Jump less, anti-air more.**
+   - Jumps a round: ≤1600 3.0, 1800+ 1.9, notables 1.9; jump attacks 1.72 against 0.78. Jumping is 10% of their damage taken and unanswered jump-ins another 11% (1800+: 7% and 7%).
+   - Set-winner: the ≤1600 winner anti-airs more (higher in 63% of sets).
+   - Tell them: jump over a button the opponent has committed to, not as the way in. Have one anti-air they do on reaction.
+   - Drill: dummy random forward jumps at mid range, anti-air with one button only for 5 minutes (`sf6-how-to-jump-exdojo`; `sf6-dps-and-divekicks-exdojo` against dive-kick characters).
+3. **Stop raw Drive Impact; spend Drive on Drive Rush.**
+   - Drive Impact a round: ≤1600 0.42, 1800+ 0.10, notables 0.13. In every group it's the worst button: the player pressing it gets hit 55-60% of the time and lands it about 10%.
+   - Drive Rush a round: 1.68 against 2.24 / 2.35. Burnouts: 0.31 against 0.22 / 0.21.
+   - Tell them: Drive Impact is a read on a slow or committed button, or a reaction to the opponent's Drive Impact, not a neutral tool. Put the bar into Drive Rush (raw from neutral, or in combos) instead. Raw drive rush is low risk; it's only a problem when it keeps getting checked and the player doesn't adjust.
+   - Drill: dummy random Drive Impact; counter-Drive Impact on reaction (`sf6-reactions-exdojo`).
+4. **Turn hits into combos and finish rounds.**
+   - Supers a round: ≤1600 0.24, 1800+ 0.33, notables 0.38. Lethal conversion 82% against 93% / 91%. Combo Drive Rush cancels: the ≤1600 winner does more (higher in 64% of sets).
+   - Damage per decision press is the strongest set-winner at this level (winner higher in 84% of sets) but not a band gap against non-notable 1800+ (535 against 528; notables 666). Read it as "get more out of each hit", which is what wins their own sets.
+   - Tell them: one confirm into Drive Rush and one corner route for their character; when the opponent is in kill range, spend everything (chess decision).
+   - Check the character's route library before naming a Drive Rush route: not every button can Drive Rush cancel (e.g. A.K.I.'s 2MK can't; A.K.I.'s Drive Rush comes after Serpent Lash, see `sf6-character-notes`), and some characters' combo Drive Rushes are counted as raw Drive Rush.
+   - Drill: the character's route library (`tools\combos\<char>.json`, `mcp__shotokan__combo_routes`): one midscreen and one corner route, 10 in a row each side.
+5. **Mediums at mid range, not far-range pokes.**
+   - Mediums a round: ≤1600 4.7, 1800+ 5.8, notables 6.2. Only 18% of ≤1600 presses happen at mid range against 30%, and 15% at far range, where about a third whiff.
+   - Tell them: walk to the range where their best medium reaches, then press it or wait for the whiff. Fewer far-range buttons.
+   - Drill: `sf6-footsies-101-exdojo` and `sf6-using-pokes-exdojo`.
+6. **OD for combos and set plays, not cold.**
+   - OD specials a round: ≤1600 1.04, 1800+ 0.79. ≤1600 players get hit after 13% of them against 7% for notables, and net about 325 damage each against 760.
+   - Tell them: OD reversals are a read (`sf6-coach-shog` wake-up rules); OD in a combo or set play is the payoff.
+7. **Take the corner; press less on wake-up.**
+   - Set-winner: the ≤1600 winner holds the corner more (cornering share higher in 73% of sets). Notables corner 21% of the round against 14%.
+   - Pressing on wake-up: 32% at ≤1600, 26% at 1800+, 25% notables. Perfect parries double (0.13 to 0.26).
+   - Tell them: walk forward after a knockdown, carry with combos and throws. On wake-up, block first unless they've seen the opponent's habit.
+
+**What isn't holding them back at ≤1600 (don't coach it first):** lights (about the same in every band), throws (0.68 a round against 0.68 at 1800+), pressing after blocking (37% against 35%), getting opened up while blocking (10% of damage taken against 12%), counter hits. Don't default to "tech more" (`sf6-coach-shog` throw rule).
+
+## View 2 priorities: 1800+ to notables (2026-12-07), in order
+At 1800+ the view 1 fundamentals are mostly in place: anti-air rate (37% against 38%), lethal conversion (93% against 91%), wake-up and after-block pressing, burnouts and perfect parries are about the same as notables. What's left is getting more out of each interaction and losing less on defense. 1800+ players (not notable) won 149 and lost 342 sets against notables.
+
+1. **More damage per interaction.** Biggest gap and strongest set-winner.
+   - Damage per decision press: 1800+ 528, notables 666; the winner is higher in 84% of top-level sets.
+   - Combo Drive Rush cancels: 0.42 against 0.61 a round (winner higher 70%). Supers 0.33 against 0.38. Heavies 3.7 against 4.4, mediums 5.8 against 6.2.
+   - Tell them: the optimal route from every common starter, including counter-hit and punish-counter versions (the combo libraries split CH/PC routes). Spend Drive on combos rather than on pressure: pressure Drive Rush cancels are the same (0.44 against 0.43) and don't separate winners (50%).
+   - Drill: from their top three starters in sf6.db (`hits` by starter), the max-damage route with and without Drive, both sides.
+2. **Take less damage.** Notables take 6,626 a round against 7,943; the loser takes more in 91% of sets. No single lens explains it (the shares are about the same), so it's fewer bad interactions overall: fewer presses into counter hits, fewer whiffs, fewer opened-up guesses. Look at the player's own top lenses and the opponent's top starters.
+3. **Counter hits and punish counters.**
+   - Counter hits 1.64 against 1.98 a round (winner higher 70%); punish counters 0.54 against 0.64 (72%); whiff punish rate 41% against 53% (60%).
+   - Tell them: frame traps in pressure and buttons out where the opponent presses (`sf6-stagger-pressure-exdojo`, `sf6-spacing-traps-exdojo`, `sf6-coach-dualkevin` poke sequencing).
+4. **Throw more, and take the corner.**
+   - Throws 0.68 against 0.83 a round (winner higher 66%). Cornering share 15% against 21% (winner higher 73%).
+   - Tell them: corner carry from throws and combos, then the strike / throw / shimmy loop there (`sf6-improving-shimmy-exdojo`, `sf6-delayed-throw-offense-exdojo`).
+
+**Not a gap at this level:** anti-airs, lethal conversion, wake-up and after-block choices, burnouts, perfect parries, Drive Impact. Notables jump a little *more* (1.31 jump-ins a round against 1.03): at this level jumping isn't the problem, jumping at the wrong time is.
+
+## Character and matchup (both views)
+The band numbers pool every character; the advice has to fit the player's character and the matchup before it's given (2026-12-07).
+1. **Same character, same bands:** `python tools\mr_band_gaps.py history\sf6.db --char <Character> [--view high]`. Use it to check whether a gap holds for the character. Example: Cammy jump-ins are 3.5 a round at ≤1600, 1.9 at 1800+ and 2.2 for notables, so a Cammy is coached toward about 2 a round, not the all-character 1.0; Cammy anti-air rate is 16% at ≤1600 against 33% at 1800+, a bigger gap than the pooled one. Groups under 100 rounds are a hint, not a norm. The `--player` mode prints these columns for the player's main character.
+2. **Character notes:** `sf6-character-notes` (baselines and how the character is played) and the character's coach or player skills where they exist (e.g. the Mai and A.K.I. notes, `sf6-coach-dualkevin` for Rashid). Translate each priority into the character's tools: which anti-air, which medium at mid range, which confirm into Drive Rush, which corner route (`tools\combos\<char>.json`).
+3. **Notables on the same character:** for view 2 especially, compare with the notables who play it (`mcp__shotokan__notables_comparison`, `player_stats`, `move_usage`, `get_player_set_styles`) and say what they do differently, with numbers.
+4. **Matchup:** when the advice is for a specific opponent or character, run `--player <name> --vs <OppCharacter>` and `--char <Character> --vs <OppCharacter>`, and use the matchup sources: the E.X. Dojo matchup notes in `sf6-character-notes`, `mcp__shotokan__character_matchup(s)` and sf6.db `v_char_matchups`, the opponent's frame data (`tools\frame_data\<char>.json`, SuperCombo) for punishes, and sf6.db `matchup_notes` (empty so far; add notes there when a matchup point is confirmed). Priorities shift by matchup: anti-air matters most against jump-heavy characters (Cammy, Juri, Jamie, Kimberly), Drive Impact reactions against Drive Impact-heavy players, fireball answers against zoners.
+5. When a character or matchup point comes out of this that isn't written down yet, suggest it for `sf6-character-notes`, marked (suggested).
+
+## Coaching one player
+1. Run `python tools\mr_band_gaps.py history\sf6.db --player <name or CFN> [--vs <OppCharacter>]`. It picks the view from the player's median MR (under 1800: ≤1600 against 1800+; 1800+ or notable: 1800+ against notables). It prints the player's pooled numbers next to both bands, the same two bands for the player's main character, and which band each row is closer to ("above both" / "below both" when outside; whether that's good depends on the stat).
+2. Pick the two or three priorities of that view where the player sits nearest the lower band. Check each against the character columns and `sf6-character-notes` before calling it a leak.
+3. For each one: the number, two or three examples from their sets with round @ timer (sf6.db `hits`, `whiff_windows`, `punish_windows`, `jump_ins`, `press_outcomes`), what to do instead in the character's terms, and the drill.
+4. Name what they already do like the higher band. Lead with it.
+5. Tone: learning-focused and encouraging, no won-lost callouts (memory: encouraging player reports); name players, never pronouns.
+
+Example, view 1 (Zastorial, 48 sets, MR median about 1560, 2026-12-07): closer to 1800+ on jumps (1.2 a round), anti-air (46%), raw Drive Rush and corner time; closer to ≤1600 on punish counters (0.25), whiff punishes (30%), combo Drive Rush cancels (0.14), supers (0.09) and Drive Impact (0.47). View 1 priorities 1, 4 and 3.
+
+## In reviews
+In a Full review, add the band check for each player (view by MR): which two or three priorities showed up in this set, with evidence, as story rows or fixes, in the character's terms. Quick reviews don't need it.
+
+## Updating (every few hundred new rounds in a band, or when the player asks)
+1. `python tools\mr_band_gaps.py history\sf6.db --out skill-refs\sf6-mr-band-coaching\band-gaps-<date>.md`, and the same with `--view high --out ...\band-gaps-high-<date>.md`. Keep the old files.
+2. Compare with the last files. A priority stays when its band gap and set-winner split still point the same way; reorder by size of gap; drop or demote one that flips; add one that opens up (check the lens table and button mix).
+3. Edit the priorities and the group counts above, and add a line to the log below (date, sample, what changed).
+4. **Other bands (checked 2026-12-07):**
+   - ≤1400: 28 players, 423 rounds. Same direction as ≤1600, only steeper: jump attacks 2.2 a round (1401-1600: 1.5), Drive Impact 0.59 (0.34), whiff punish rate 17% (32%), Drive Rush 1.1 (2.0), perfect parries 0.06 (0.16). Same priority list, with jumping, Drive Impact and punishing weighted more. Split it into its own band at about 1,000 rounds, or sooner if its priorities start to differ.
+   - Below Master (no MR): 11 players, 181 rounds; too few, and replays below Master are rarely captured. Revisit when the Newbie Fight Club batches add more.
+   - To add a band: add it to `GROUPS` and `band()` in the script and give it its own priority list here.
+
+**Metrics registry (2026-12-10):** `mr_band_gaps.py` reads its stats from the metrics registry (`tools\shotokan\metrics.py`, `tools\docs\metrics.md`) and the stored per-set `rounds` counter. The numbers didn't change (checked against the 2026-12-09 output); some labels did (e.g. "Jumps in" is now "Own jumps at the opponent"; `jump_ins_*` are jumps faced, `jumps_in_*` the player's own). `py tools\cli.py recount bands ...` runs it.
+
+## Change log
+- 2026-12-09: recount (`band-gaps-2026-12-09.md`; ≤1600 179 players / 1,614 rounds, 1601-1799 4,096, 1800+ 3,618, notables 7,517; 87 low-vs-low decided sets). Priorities hold. Lethal conversion is counted more strictly since 2026-12-08: ≤1600 63%, 1601-1799 74%, 1800+ 83%, notables 81%, now the steadiest climb between bands (the numbers in View 1 item 4 are from the old count). Close block punishes 43 / 49 / 54%, whiff punishes 27 / 43 / 41%, jumps 2.03 / 1.43 / 1.06 a round, Drive Impact 0.38 / 0.15 / 0.11. Damage per decision press is the strongest low-level set-winner (86% of 87 sets).
+- 2026-12-07: Drive Rush advice must come from the character's route library (A.K.I. 2MK correction, the player).
+- 2026-12-07: view 2 (1800+ to notables) and the character and matchup step added; ≤1400 and below Master checked, not split yet.
+- 2026-12-07: created from 1,327 ≤1600 rounds (140 players) and 74 low-vs-low decided sets. Notables separated from 1800+; with them separated, damage per decision press is a set-winner at ≤1600 but not a band gap against non-notable 1800+.
