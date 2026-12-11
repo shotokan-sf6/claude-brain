@@ -7,7 +7,7 @@ Diagrams (Mermaid, render on GitHub): [architecture-diagram.md](architecture-dia
 ## The flow
 
 ```
- capture PC(s)                         main PC (D:\SF6-Claude-Coaching)
+ capture PC(s)                         main PC (%SHOTOKAN_HOME%)
  ─────────────                         ─────────────────────────────────────────────────────────────────────────
  batch_record.py ─► <ID>.json(.gz)     inbox import ─► replays\  (+ captures table: machine, times, bundle)
                     <ID>.meta.json  ──►                    │
@@ -110,6 +110,10 @@ each PC to name it (default: the computer name).
 
 **Add a metric:** add it to `metrics.py` (and its stored counter in `shared_core_db.set_stats` if new; re-ingest or a
 migration fills old sets), `py tools\cli.py db migrate`, `py tools\cli.py docs`. The site picks it up at the next publish.
+Example (2026-12-10): the Drive Impact metrics. Counters `drive_impact_*` come from hit rows in `set_stats`
+(`shared_core_db.drive_impact_stats`), `drive_impacts` (pressed) from `usage` or the Drive spent in `resources`
+(`drive_impact_counts`, run at the end of the set step); migration `0003_drive_impact` filled every older set with the
+same functions; `metrics.py` group Drive has the count, landed %, got-hit %, net damage per Drive Impact and reactions.
 
 **Add a report section:** a function `(ctx, **args) -> blocks` in `reports\sections.py`, registered in `SECTIONS`;
 use it in a template (`reports\__init__.py TEMPLATES`) or a spec (`["section", "key", {args}]`).

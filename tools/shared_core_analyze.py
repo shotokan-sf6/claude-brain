@@ -1430,7 +1430,7 @@ def main():
         for c in A['corner']: L.append(f"  corner R{c['round']} {c['player']}: cornered {c['cornered_frames'] / 60:.1f}s of {c['active_frames'] / 60:.1f}s ({c['cornered_entries']} times, longest {c['longest_cornered'] / 60:.1f}s)")
         for r in A['rows']:
             L.append(f"  {r['hit_id']} R{r['round']} @{r['round_timer']} {r['attacker']:>7} {r['damage']:>5} {r['starter']:<22} {r['hit_kind']:<14} {r['situation']:<8} aa={int(r['anti_air'])} victim:{r['victim_state']} lens={r['lens']} | victim was: {r['victim_move']}")
-        for p, u in A['usage'].items(): L.append(f"  usage {p}: {u[:30]}")
+        for p, u in A['usage'].items(): L.append(f"  usage {p}: {u}")   # every move (was the top 30 until 2026-12-10: rarely used moves such as Drive Impact fell off)
         for r in A['resources']:
             spent = ', '.join(f"{k} {v}" for k, v in r['drive_bars'].items() if v)
             sup = '; '.join(f"L{x.get('level') or min(3, max(1, round(x['bars'])))} {x['move']} ({x['bars']:g} bars{', +%g Drive' % x['drive'] if x.get('drive') else ''}) @{x['round_timer']}" for x in r['supers'])

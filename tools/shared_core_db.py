@@ -93,6 +93,48 @@ def defense_metrics(whf, jin, name):
     return m
 
 
+def drive_impact_stats(mine, took):
+    """Drive Impact results from hit rows (dicts with game_id, round, round_timer, starter, victim_move, damage; 2026-12-10).
+    mine: hits this player dealt; took: hits this player took. One Drive Impact can leave two rows (the armor hit, then the
+    combo after the crumple or wall splat, both with starter Drive Impact), so rows of one player within 3 seconds of the
+    previous one in the same round are the same Drive Impact. A Drive Impact that beat the opponent's own Drive Impact counts
+    in both drive_impact_hits and drive_impact_reactions."""
+    def events(rows):
+        out, last = [], {}
+        for h in sorted(rows, key=lambda h: (h.get('game_id'), h.get('round'), -(h.get('round_timer') or 0))):
+            g = (h.get('game_id'), h.get('round')); t = h.get('round_timer') or 0
+            if g in last and 0 <= last[g] - t <= 3: out[-1]['damage'] += h['damage'] or 0; out[-1]['vs_di'] |= h.get('victim_move') == 'Drive Impact'
+            else: out.append(dict(damage=h['damage'] or 0, vs_di=h.get('victim_move') == 'Drive Impact'))
+            last[g] = t
+        return out
+    di = events([h for h in mine if h.get('starter') == 'Drive Impact']); dl = events([h for h in took if h.get('victim_move') == 'Drive Impact'])
+    dd, bd = sum(x['damage'] for x in di), sum(x['damage'] for x in dl)
+    return dict(drive_impact_hits=len(di), drive_impact_damage=dd, drive_impact_reactions=sum(x['vs_di'] for x in di),
+                drive_impact_beaten=len(dl), drive_impact_beaten_damage=bd, drive_impact_net_damage=dd - bd)
+
+
+def drive_impact_counts(con, k):
+    """set_stats / game_stats 'drive_impacts': Drive Impacts pressed (2026-12-10). From usage when it lists Drive Impact;
+    else from resources (Drive spent on Drive Impact per round: one bar each, a partial bar near burnout counts as one),
+    because before 2026-12-10 usage kept only each player's 30 most-used moves. 0 for players who pressed none.
+    Looks rows up by replay ID: usage, resources and game_stats are keyed by replay_id, not set_key."""
+    rids = [r for r, in con.execute('SELECT replay_id FROM games WHERE set_key=?', (k,))]
+    if not rids:
+        return
+    q = ','.join('?' * len(rids))
+    use = {(rid, p): n for rid, p, n in con.execute(f"SELECT replay_id, player_id, SUM(n) FROM usage WHERE replay_id IN ({q}) AND move='Drive Impact' GROUP BY 1, 2", rids)}
+    res = {}
+    for rid, p, b in con.execute(f'SELECT replay_id, player_id, drive_impact FROM resources WHERE replay_id IN ({q})', rids):
+        b = b or 0; res[(rid, p)] = res.get((rid, p), 0) + (round(b) if b >= 1 else 1 if b > 0.05 else 0)
+    games = con.execute(f"SELECT DISTINCT replay_id, player_id, character FROM game_stats WHERE replay_id IN ({q}) AND metric='rounds'", rids).fetchall()
+    per = {(rid, p): use.get((rid, p)) or res.get((rid, p), 0) for rid, p, _ in games}
+    con.executemany('INSERT OR REPLACE INTO game_stats VALUES (?,?,?,?,?,?)', [(k, rid, p, ch, 'drive_impacts', per[(rid, p)]) for rid, p, ch in games])
+    tot = {}
+    for (rid, p), n in per.items(): tot[p] = tot.get(p, 0) + n
+    for (p,) in con.execute("SELECT player_id FROM set_stats WHERE set_key=? AND metric='rounds'", (k,)).fetchall():
+        con.execute('INSERT OR REPLACE INTO set_stats VALUES (?,?,?,?)', (k, p, 'drive_impacts', tot.get(p, 0)))
+
+
 def set_stats(hits, events, timings, games, pids, presses=None, pwin=None, whf=None, jin=None):
     """Per-player metrics for trend tracking (ints and shares)."""
     out = {}
@@ -107,6 +149,7 @@ def set_stats(hits, events, timings, games, pids, presses=None, pwin=None, whf=N
                  throw_techs=sum(e['player'] == name and e['type'] == 'throw tech' for e in events),
                  perfect_parries=sum(e['player'] == name and e['type'] == 'perfect parry' for e in events),
                  drive_reversals=sum(e['player'] == name and e['type'] == 'drive reversal' for e in events))
+        m.update(drive_impact_stats(mine, took))   # Drive Impact results (2026-12-10); presses: drive_impact_counts()
         if presses:   # button economy (Theory #4): all presses and decision presses (opponent not being hit / knocked down)
             pr = [x for x in presses if x['player'] == name]
             m['presses'] = sum(x['presses'] for x in pr); m['decision_presses'] = sum(x['decision_presses'] for x in pr); m['press_rounds'] = len(pr)
@@ -288,6 +331,7 @@ def ingest_set(con, outdir, meta):
             if m and 0 <= gi < len(games) and m.group(1) in names:
                 cur.executemany('INSERT OR REPLACE INTO usage VALUES (?,?,?,?,?)',
                                 [(k, games[gi]['game_id'], names[m.group(1)], mv, n) for mv, n in ast.literal_eval(m.group(2))])
+    drive_impact_counts(con, k)
     for ds, rows in (meta.get('review_docs') or {}).items():
         if ds == 'story':   # the set page's Top highs / lows need scope 'set' and a rank (2026-12-03: 5 sets came in without them)
             rows = [dict(r, scope=r.get('scope') or 'set', rank=r.get('rank') or i + 1, confidence=r.get('confidence') or 'Medium')

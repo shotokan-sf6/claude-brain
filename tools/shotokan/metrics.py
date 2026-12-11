@@ -110,6 +110,21 @@ ALL = [
     C('whiff_drive_rush_cancel', 'Whiff Drive Rush cancels', 'Drive'),
     C('drive_reversals', 'Drive Reversals', 'Drive'),
     C('burnouts', 'Burnouts', 'Drive', 'lower', 'Burnouts, not counting Drive spent on a combo that kills.'),
+    # Drive Impact (2026-12-10): pressed from the usage table, results from hits (shared_core_db.set_stats / drive_impact_counts)
+    C('drive_impacts', 'Drive Impacts', 'Drive', None, 'Drive Impacts pressed (usage table), any situation.'),
+    R('drive_impact_hit_pct', 'drive_impact_hits', 'drive_impacts', 'Drive Impacts that hit (%)', 'Drive', 'higher',
+      "Combos started by the player's Drive Impact (armor hit, wall splat, crumple, or beating the opponent's Drive Impact) per Drive Impact pressed."),
+    R('drive_impact_beaten_pct', 'drive_impact_beaten', 'drive_impacts', 'Drive Impacts that got hit (%)', 'Drive', 'lower',
+      "Hits taken while the player was in a Drive Impact (countered by a Drive Impact, armor broken, punished on block) per Drive Impact pressed."),
+    Metric('drive_impact_net', 'Net damage per Drive Impact', 'Drive', 'ratio', num='drive_impact_net_damage', den='drive_impacts', better='higher',
+           meaning='Damage from combos started by Drive Impact minus damage taken while in a Drive Impact, per Drive Impact pressed.'),
+    C('drive_impact_reactions', 'Drive Impacts answered with Drive Impact', 'Drive', 'higher',
+      "The opponent's Drive Impact beaten by this player's own Drive Impact (usually on reaction)."),
+    B('drive_impact_hits', 'Drive Impact hits', "Combos started by the player's Drive Impact."),
+    B('drive_impact_beaten', 'Drive Impacts beaten', 'Hits taken while the player was in a Drive Impact.'),
+    B('drive_impact_damage', 'Drive Impact damage', "Damage of combos started by the player's Drive Impact."),
+    B('drive_impact_beaten_damage', 'Damage taken in Drive Impact', 'Damage taken while the player was in a Drive Impact.'),
+    B('drive_impact_net_damage', 'Drive Impact net damage', 'drive_impact_damage minus drive_impact_beaten_damage.'),
 
     # ---- defense
     C('anti_airs', 'Anti-airs', 'Defense', 'higher', 'Hits flagged anti-air by the analyzer.'),

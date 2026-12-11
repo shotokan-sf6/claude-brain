@@ -16,7 +16,7 @@ from shotokan import metrics as M
 # The stats in the band table, by metrics-registry key (shotokan/metrics.py; 2026-12-10). Labels, scaling (per round,
 # pooled rates) and the stored counters they read all come from the registry, so these numbers match the site.
 KEYS = ['throws', 'counter_hits', 'punish_counters', 'jumps_in', 'raw_drive_rush', 'pressure_drive_rush_cancel',
-        'combo_drive_rush_cancel', 'burnouts', 'perfect_parries', 'damage_per_press', 'anti_air_pct', 'whiff_punish_pct',
+        'combo_drive_rush_cancel', 'burnouts', 'drive_impacts', 'drive_impact_hit_pct', 'drive_impact_beaten_pct', 'drive_impact_net', 'drive_impact_reactions', 'perfect_parries', 'damage_per_press', 'anti_air_pct', 'whiff_punish_pct',
         'close_punish_pct', 'wake_up_attack_pct', 'after_block_attack_pct', 'lethal_pct', 'cornering_pct', 'damage_taken']
 LENSES = ['Jumped', 'Jumped in on (no anti-air)', 'Counter-hit at mid range', 'Blocking, opened up', 'Whiff punished',
           'Unsafe move punished', 'Challenging pressure', 'Pressed after turn ended', 'Own offense beaten by a reversal', 'Thrown standing still']

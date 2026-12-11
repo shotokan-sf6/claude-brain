@@ -32,6 +32,11 @@ Easy to confuse: `jump_ins_*` are jumps the player **faced** (anti-air numbers);
 | `whiffs` | Own whiffs | base | whiffs | - | The player's whiffed ground normals and throws. |
 | `lethal_chances` | Lethal chances | base | lethal_chances | - | Hits after which a library route would have killed. |
 | `active_frames` | Active frames | base | active_frames | - | Frames of play counted for corner time. |
+| `drive_impact_hits` | Drive Impact hits | base | drive_impact_hits | - | Combos started by the player's Drive Impact. |
+| `drive_impact_beaten` | Drive Impacts beaten | base | drive_impact_beaten | - | Hits taken while the player was in a Drive Impact. |
+| `drive_impact_damage` | Drive Impact damage | base | drive_impact_damage | - | Damage of combos started by the player's Drive Impact. |
+| `drive_impact_beaten_damage` | Damage taken in Drive Impact | base | drive_impact_beaten_damage | - | Damage taken while the player was in a Drive Impact. |
+| `drive_impact_net_damage` | Drive Impact net damage | base | drive_impact_net_damage | - | drive_impact_damage minus drive_impact_beaten_damage. |
 
 ## Button economy
 
@@ -66,6 +71,11 @@ Easy to confuse: `jump_ins_*` are jumps the player **faced** (anti-air numbers);
 | `whiff_drive_rush_cancel` | Whiff Drive Rush cancels | count per round | whiff_drive_rush_cancel | - |  |
 | `drive_reversals` | Drive Reversals | count per round | drive_reversals | - |  |
 | `burnouts` | Burnouts | count per round | burnouts | lower | Burnouts, not counting Drive spent on a combo that kills. |
+| `drive_impacts` | Drive Impacts | count per round | drive_impacts | - | Drive Impacts pressed (usage table), any situation. |
+| `drive_impact_hit_pct` | Drive Impacts that hit (%) | rate | drive_impact_hits / drive_impacts | higher | Combos started by the player's Drive Impact (armor hit, wall splat, crumple, or beating the opponent's Drive Impact) per Drive Impact pressed. |
+| `drive_impact_beaten_pct` | Drive Impacts that got hit (%) | rate | drive_impact_beaten / drive_impacts | lower | Hits taken while the player was in a Drive Impact (countered by a Drive Impact, armor broken, punished on block) per Drive Impact pressed. |
+| `drive_impact_net` | Net damage per Drive Impact | ratio | drive_impact_net_damage / drive_impacts | higher | Damage from combos started by Drive Impact minus damage taken while in a Drive Impact, per Drive Impact pressed. |
+| `drive_impact_reactions` | Drive Impacts answered with Drive Impact | count per round | drive_impact_reactions | higher | The opponent's Drive Impact beaten by this player's own Drive Impact (usually on reaction). |
 | `drive_spent_pr` | Drive bars spent per round | value | - | - | resources table, all categories. Source: mr_bands. |
 | `od_pr` | Drive bars on OD specials per round | value | - | - | resources table. Source: mr_bands. |
 | `drive_lost_block_pr` | Drive bars lost blocking per round | value | - | lower | resources.loss_block. Source: mr_bands. |

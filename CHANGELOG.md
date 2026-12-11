@@ -2,6 +2,10 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.2.83 (2026-12-10, Drive Impact metrics)
+- Bundled tools: Drive Impact metrics (pressed, landed %, got-hit %, net damage per Drive Impact, reactions), migration `0003_drive_impact`, full move usage in the analyzer report, report group filters `exclude_player` / `notable: false`.
+- sf6-mr-band-coaching: anti-air consistency and the won vs lost section.
+
 ## 0.2.82 (2026-12-10, set start MR fix)
 - Bundled tools: `shared_core_db.mr_changes` fills the opponent's start MR for every set; migration `0002_set_start_mr` refills it.
 - sf6-mr-band-coaching: 2026-12-10 recount and numbers.

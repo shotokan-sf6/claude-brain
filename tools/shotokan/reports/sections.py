@@ -9,7 +9,8 @@ Comparison groups (the columns of every comparison table; 2026-12-10). A column 
   "player"   the subject's sets on the character        "peers"   other notable / 1,900+ MR players of that character
   "notable"  every notable player, any character         "self_before" the subject's own sets before date_from (a baseline)
   {"label": "...", "player": NAME|CFN|[...], "char": C, "notable": true, "band": "low|mid|high", "mr_min": N, "mr_max": N,
-   "date_from": D, "date_to": D, "ranked": true, "vs_player": NAME, "vs_char": C, "exclude_subject": true}
+   "date_from": D, "date_to": D, "ranked": true, "vs_player": NAME, "vs_char": C, "exclude_subject": true,
+   "exclude_player": NAME|[...], "notable": false (non-notables only)}
   (every key optional; "char": "@" means the report's character). MR bands match mr_band_gaps.py: low <= 1600 < mid < 1800 <= high.
 A report's default columns come from its spec ("columns"), else player / peers / notable.
 """
@@ -81,6 +82,7 @@ def select(ctx, g):
     ch = ctx.get('char') if g.get('char') == '@' else g.get('char')
     ps = g.get('player'); ps = None if ps is None else {p if isinstance(p, int) else player_id(ctx, p) for p in (ps if isinstance(ps, list) else [ps])}
     vs = player_id(ctx, g['vs_player']) if g.get('vs_player') else None
+    ex = g.get('exclude_player'); ex = set() if not ex else {player_id(ctx, x) for x in (ex if isinstance(ex, list) else [ex])}
     out = []
     for k, p, c, mr, o, oc in sides:
         d = dates.get(k) or ''
@@ -89,7 +91,9 @@ def select(ctx, g):
         if ch and c != ch: continue
         if g.get('vs_char') and oc != g['vs_char']: continue
         if vs and o != vs: continue
-        if g.get('notable') and p not in nb: continue
+        if g.get('notable') is True and p not in nb: continue
+        if g.get('notable') is False and p in nb: continue
+        if p in ex: continue
         if g.get('notable_or_mr') and not (p in nb or (mr or 0) >= g['notable_or_mr']): continue
         if g.get('band') and (p in nb or band(mr) != g['band']): continue
         if g.get('mr_min') and (mr or 0) < g['mr_min']: continue
