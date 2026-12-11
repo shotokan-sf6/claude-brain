@@ -1,0 +1,118 @@
+# SHOTOKAN architecture
+
+How replays become reviews, stats, the site and reports, and the rules that keep the parts working as one system.
+Hand-written; `metrics.md` and `data-model.md` next to it are generated (`py tools\cli.py docs`). Started 2026-12-10.
+
+## The flow
+
+```
+ capture PC(s)                         main PC (%SHOTOKAN_HOME%)
+ ─────────────                         ─────────────────────────────────────────────────────────────────────────
+ batch_record.py ─► <ID>.json(.gz)     inbox import ─► replays\  (+ captures table: machine, times, bundle)
+                    <ID>.meta.json  ──►                    │
+                    <ID>.mp4          bundle zip           ▼
+                                       review folder  reviews\<YYYY-MM>\<date>_<kind>_<opponent>\
+                                         manifest ─► prediction (stored) ─► analyzer ─► meta.json (+ graded prediction)
+                                                                                   │
+                                                                                   ▼
+                                       ingest pipeline (shotokan\review\ingest.py STEPS)
+                                         set ─► MR ─► prediction link ─► lethal ─► spectra ─► baseline ─► extras ─► archetypes ─► export
+                                                                                   │
+                                                                                   ▼
+                                       history\sf6.db  (layers: meta · identity · record · review · facts · aggregates)
+                                         │                 │                         │
+                                         ▼                 ▼                         ▼
+                                       publish snapshot   reports (template +       skills / coaching
+                                       ─► site + MCP      data sections + text)     (mr_band_gaps, history, ...)
+```
+
+Everything reads the same definitions: one schema (`store\schema.sql`), one layer map (`store\layers.py`), one metrics
+registry (`metrics.py`, copied into sf6.db `metric_defs` and the site snapshot), one set of paths (`paths.py`).
+
+## Where things live
+
+| Path | What |
+|---|---|
+| `tools\cli.py` | the one entry point: `py tools\cli.py help` (same as `py -m shotokan` from `tools\`) |
+| `tools\shotokan\store\` | `schema.sql` (every table, view, index), `layers.py` (each table's layer, writer, rebuild source), `migrations\` (numbered data fixes), `export.py` (review layer as files), `ensure()` / `check()` / `backup()` |
+| `tools\shotokan\metrics.py` | the metrics registry: every number shown anywhere, with label, group, numerator / denominator and scaling |
+| `tools\shotokan\intake\captures.py` | sidecars, bundle export / inbox import, the `captures` table, played order |
+| `tools\shotokan\review\folder.py` | one review folder: manifest, predict, analyze, meta.json + grade, ingest, digest, Full review |
+| `tools\shotokan\review\ingest.py` | the ingest pipeline (`STEPS`): the only way a set gets into sf6.db |
+| `tools\shotokan\review\queue.py` | batches: group captures into sets, Quick-review them one at a time |
+| `tools\shotokan\reports\` | modular reports: `TEMPLATES`, data `sections.py`, `render.py`, shared `style.css` |
+| `tools\shotokan\docs.py` | generates `docs\metrics.md` and `docs\data-model.md` |
+| `tools\*.py` | the analyzer (`shared_core_analyze.py` + `shared_core_*` helpers), the steps the pipeline calls (`shared_core_db.py`, `lethal_check.py`, `spectra_backfill.py`, `player_baseline.py`, `capture_extras.py`, `player_archetype.py`), recounts (`mr_band_gaps.py`, `character_baselines.py`, ...), and older backfills (`*_backfill.py`, kept for rebuilding old sets) |
+| `tools\batch\` | Buckler pulls (`buckler_replays.py`) and recording (`batch_record.py`, writes sidecars) |
+| `history\sf6.db` | the database; `history\review-export\` the review layer as files |
+| `replays\` | captures, sidecars, videos |
+| `reviews\` | one folder per reviewed set |
+| `reports\` | report HTML (published to the site's Reports page) |
+| `work\` | one-off analyses; nothing in the pipeline depends on it |
+| `Docker\SF6-SHOTOKAN-WEB` | the site: `publish\publish.py` builds the snapshot (copies `metric_defs` + `schema_tables`), `api\app\metrics.py` reads it |
+
+## Rules
+
+1. **Schema lives in one file.** Tables, columns, views and indexes are defined only in `store\schema.sql`. Scripts call
+   `store.connect()` / `store.ensure(con)`; they never `CREATE` or `ALTER`. A new column: add it to schema.sql and run
+   `py tools\cli.py db migrate`. If existing rows need filling, add `store\migrations\NNNN_name.py` with `up(con)`
+   (runs once, tracked by `PRAGMA user_version`, with a backup first).
+2. **Every table has a layer** in `layers.py`, saying who writes it and what it is rebuilt from:
+   - `review` (hand-written, blind predictions, flags) is precious: never dropped, exported to files on every ingest.
+   - `facts` are rebuilt from captures, `aggregates` from facts, `record` by re-ingesting.
+   `py tools\cli.py docs` lists any table without a layer.
+3. **Every number is a registry metric.** A stat shown on the site, in a report or in a skill is defined once in
+   `metrics.py` (key, label, group, num / den, kind). Counts are **per round** (stored `rounds` counter); rates are pooled
+   (100 x sum(num) / sum(den)), never a mean of per-set rates. Pages keep their API keys through `aliases`. Read labels
+   and scaling from the registry (`metric_defs` in the database / snapshot), not from local copies.
+4. **One ingest path.** `review\ingest.py STEPS` runs every derived step in a fixed order; `shared_core_db.py ingest`,
+   `cli.py review ingest` and the queue all call it. A new derived table gets a step there (name, function, required,
+   tables written), not a separate script someone has to remember to run.
+5. **Paths come from `paths.py`** (`SHOTOKAN_HOME`, `SHOTOKAN_REPLAYS`, `SHOTOKAN_DB`, `tools\.env`, `shotokan.json`).
+   No hard-coded `D:\` in package code.
+6. **Blind first.** Nothing that shows a result (round results, later MR, analyzer output) is read before a set's
+   prediction is stored. Sidecars carry times and battle type only. The queue builds each manifest right before its
+   own prediction.
+7. **Back up before writing.** `store.backup(db, label)` -> `sf6.db.bak-<date>-<label>`; check no `-journal` is left.
+8. **One-offs graduate.** Work in `work\` is fine; the second time a script is copied to a new session folder, move it
+   into the package and give it a CLI command.
+9. **Document as you change.** New metric -> registry + `cli.py docs`. New table -> schema.sql + layers.py + docs. New
+   step, command or rule -> this file.
+
+## How to
+
+**Review one set** (shared-core-review order; each step refuses to run out of order where it can):
+```
+py tools\cli.py review folder 2026-12-10 ranked opponent
+py tools\cli.py review manifest DIR FIRST_ID                      # first game played only
+py tools\cli.py review predict DIR prediction.json                # stored before the analyzer
+py tools\cli.py review analyze DIR <player> FT2 ID1 ID2 ID3          # played order
+py tools\cli.py review meta DIR --ids ID1,ID2,ID3 --date 2026-12-10 --format "Ranked FT2" --ranked --mr 1780 --times "2026-12-10 16:08,..."
+py tools\cli.py review ingest DIR
+py tools\cli.py review digest DIR                                 # notes for writing the review
+py tools\cli.py review full DIR full.json                         # Full review: story, turns, habits, arch, plan, fixes, training
+```
+**Quick-review a batch:** `queue plan OUT --zip replays\X.zip` (or `--ids-file`, `--ids`, `--since`) then `queue run OUT\sets.json`.
+
+**Captures from the second PC:** on that PC, `py tools\cli.py bundle export --out <folder> --since 2026-12-10`
+(add `--videos` to carry the mp4s); move the zip; on the main PC, `py tools\cli.py inbox import <zip>`. The import
+checks hashes, gzips, files the captures and records machine / times / bundle in `captures`. Set `SHOTOKAN_MACHINE` on
+each PC to name it (default: the computer name).
+
+**Add a metric:** add it to `metrics.py` (and its stored counter in `shared_core_db.set_stats` if new; re-ingest or a
+migration fills old sets), `py tools\cli.py db migrate`, `py tools\cli.py docs`. The site picks it up at the next publish.
+
+**Add a report section:** a function `(ctx, **args) -> blocks` in `reports\sections.py`, registered in `SECTIONS`;
+use it in a template (`reports\__init__.py TEMPLATES`) or a spec (`["section", "key", {args}]`).
+`py tools\cli.py report build spec.json` writes `reports\<out>.html`.
+
+**Rebuild after a loss:** sf6.db backups are `history\sf6.db.bak-*`. Without one: re-ingest every `reviews\*\meta.json`
+(record + facts + aggregates), then `py tools\cli.py db restore-review history\review-export` (review layer).
+
+## Database choice (2026-12-10)
+
+Staying on SQLite. One writer (this PC), a read-only snapshot on the site, about 1,900 sets: the heaviest site queries
+take 1.1-1.6 s (traits, MR bands) and a full publish 45 s. The slow publish before (about 10 minutes) was missing
+indexes in the snapshot, fixed in `publish.py copy_indexes`, not the engine. Postgres / MySQL would add a server to run
+and back up and lose the one-file snapshot, for no gain at this size. If analytics outgrow it, DuckDB can read sf6.db
+directly as a side engine without changing the store.

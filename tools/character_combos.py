@@ -10,7 +10,7 @@ For each character, from its common starters (STARTER_MIN+ combos in the databas
   drive_rush  the best starter > DRC route per starter (one DRC, no super or OD, works from a clean hit; highest net),
               midscreen and corner, pooled over every use (counter-hit uses lose the 20% starter bonus), with vs_free: its net
               minus the best meterless route's from the same starter and spot. Often the easiest combos to land, so worth
-              listing even when they aren't the most efficient (Sean, 2026-12-02)
+              listing even when they aren't the most efficient (2026-12-02)
   side_switch utility: routes that swap sides (in half or more of their uses) when the attacker starts with their own back
               to the wall (a corner escape); the most efficient one per starter
   lethal      the most damaging route per starter for each Drive budget, with and without super, by position, split by what the
@@ -26,6 +26,8 @@ Writes sf6.db table character_combos (char, slug, built_at, combos, data JSON); 
 snapshot. Back up sf6.db first.
 usage: python tools/character_combos.py DB [--dry-run] [--char Cammy]
 """
+import os as _os_, sys as _sys_; _sys_.path.insert(0, _os_.path.dirname(_os_.path.abspath(__file__)))
+from shotokan import store as STORE   # schema owner (2026-12-10): scripts call STORE.ensure(con), never CREATE TABLE
 import collections as C, datetime, json, os, re, sqlite3, statistics as S, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -69,7 +71,7 @@ def drive_class(route, drive):
     return 'od' if drive <= 2 else 'od2' if drive <= 4 else None
 
 
-CORNER_ONLY = {'Cammy': r'4HK > Spiral Arrow \(L\) > Cannon Spike'}   # enders that need the opponent at the wall (Sean, 2026-12-02)
+CORNER_ONLY = {'Cammy': r'4HK > Spiral Arrow \(L\) > Cannon Spike'}   # enders that need the opponent at the wall (2026-12-02)
 
 
 def corner_only(ch, route):
@@ -78,7 +80,7 @@ def corner_only(ch, route):
 
 def bad_drc(ch, route):
     """True when a DRC follows a normal the wiki lists as not special-cancelable (Cancel column without Sp), e.g. Cammy 5HK
-    (Sean, 2026-12-02): a Drive Rush cancel needs a cancelable button, so the analyzer most likely labelled a raw Drive Rush
+    (2026-12-02): a Drive Rush cancel needs a cancelable button, so the analyzer most likely labelled a raw Drive Rush
     after the move's recovery as a cancel. Such routes are left out of the sheets."""
     H = E.hit_table(ch)
     steps = route.split(' > ')
@@ -94,7 +96,7 @@ def drc_key(route):
 
 
 def learn_drc_links(rows):
-    """What a button > DRC > button opening needs (Sean, 2026-12-02: Cammy 5LK > DRC > 5MP only on a counter hit or better).
+    """What a button > DRC > button opening needs (2026-12-02: Cammy 5LK > DRC > 5MP only on a counter hit or better).
     Frame data can't say: it depends on how early the button is cancelled. Natural when it's been landed on a clean hit (not
     meaty, no raw Drive Rush before) 2+ times and in 10%+ of its uses; else the weakest of counter hit / punish counter seen."""
     cnt = C.defaultdict(C.Counter)
@@ -109,7 +111,7 @@ def learn_drc_links(rows):
 
 
 def requires(ch, route):
-    """What the route's links need beyond a clean hit, from Sean's known links and the wiki frame data (combo_efficiency)."""
+    """What the route's links need beyond a clean hit, from the player's known links and the wiki frame data (combo_efficiency)."""
     rq = 'natural'
     for need in [n for p, n in E.REQUIRES.get(ch, []) if re.search(p, route)] + [E.link_need(ch, route), DRC_REQ.get((ch, drc_key(route)))]:
         if need and E.COND_ORDER.index(need) > E.COND_ORDER.index(rq): rq = need
@@ -134,7 +136,7 @@ def group(picks, member_keys):
 
 def best_per_starter(ts):
     """The highest-net route per starter, from routes with USES_TIERS[0]+ uses; a starter with none falls back to the next
-    tier (Sean, 2026-12-02: show a route when one exists, flagged as a small sample)."""
+    tier (2026-12-02: show a route when one exists, flagged as a small sample)."""
     picks = {}
     for t in ts:
         tier = next(i for i, m in enumerate(USES_TIERS) if t['n'] >= m)
@@ -153,7 +155,7 @@ def best_lethal(cands):
 
 def with_crouch_alts(cands, keys, pick=best_per_starter):
     """Grouped best routes, plus for every starter whose best route is standing only, its best route that also works on a
-    crouching opponent (Sean, 2026-12-02), tagged crouch_alt and listed after the main rows."""
+    crouching opponent (2026-12-02), tagged crouch_alt and listed after the main rows."""
     main = pick(cands)
     out = group(main, keys)
     need = {st for st, t in main.items() if t.get('standing_only')}
@@ -165,7 +167,7 @@ def with_crouch_alts(cands, keys, pick=best_per_starter):
 
 
 def corner_only_new(corner_groups, mid_groups):
-    """Corner rows that add something (Sean, 2026-12-02): a starter whose corner route is the same as its midscreen route in
+    """Corner rows that add something (2026-12-02): a starter whose corner route is the same as its midscreen route in
     the matching table is dropped (the midscreen route covers it); a different route is the better one at the wall."""
     mid = {(s['starter'], s['route']) for g in mid_groups for s in g['starters']}
     out = []
@@ -179,7 +181,7 @@ START_RANK = {'clean': 0, 'ch': 1, 'pc': 2}
 
 
 def prune_lethal(lethal):
-    """Lethal is about the most damage with the resources you have, not the cheapest route (Sean, 2026-12-02): every Drive
+    """Lethal is about the most damage with the resources you have, not the cheapest route (2026-12-02): every Drive
     budget / super row keeps its most damaging route per starter. A row is dropped only when, in the same budget and super
     row, an easier start does at least as much (a clean-hit route landed on a counter hit or punish counter, with its
     counter damage) or, for corner rows, a midscreen route does (it works at the wall too). Crouch alternatives are compared
@@ -220,7 +222,7 @@ def prune_lethal(lethal):
 
 INSTALL_LABEL = {'Guile': 'Solid Puncher (level 2) routes', 'Juri': 'Feng Shui Engine (level 2) routes', 'Blanka': 'Level 2 install routes',
                  'Yasmine': 'Level 2 install / Bayani routes'}
-COMMON_STARTERS = 5    # top starters per category (Sean, 2026-12-02)
+COMMON_STARTERS = 5    # top starters per category (2026-12-02)
 COMMON_ROUTES = 3      # most-used routes per starter
 COMMON_MIN = 2         # uses before a route is listed
 COMMON_CATS = [('clean', {'natural', 'jump-in'}, {'natural'}), ('ch', {'CH'}, {'natural', 'CH'}), ('pcdr', {'PC', 'DR/meaty'}, None)]
@@ -237,7 +239,7 @@ def route_info(ch, route, xs):
 
 
 def build_common(ch, rows, min_uses=COMMON_MIN, cats=None):
-    """The page's combo lists (Sean, 2026-12-02): per category (clean hit, counter hit, punish counter / Drive Rush), the top
+    """The page's combo lists (2026-12-02): per category (clean hit, counter hit, punish counter / Drive Rush), the top
     COMMON_STARTERS starters by use and each one's COMMON_ROUTES most-used routes (3+ hits, COMMON_MIN+ uses, first link workable
     in that category). A standing-only route (a move that whiffs on crouchers with no forced stand before it) gets the starter's
     most-used route that works on crouchers added after it (crouch_alt). Midscreen = not in the corner; corner-only routes and
@@ -313,7 +315,7 @@ def lethal_from(ch, starters, lethal_rows):
             for cls, label in DRIVE_CLASSES:
                 for with_super in (False, True):
                     row = [c for c in cands if c['position'] == pos and c['start'] == start and c['cls'] == cls and bool(c['super']) == with_super]
-                    for stocks in sorted({c['route'].count('(Homura)') for c in row}):   # Mai: a row per flame stock count (Sean, 2026-12-02)
+                    for stocks in sorted({c['route'].count('(Homura)') for c in row}):   # Mai: a row per flame stock count (2026-12-02)
                         cs = [c for c in row if c['route'].count('(Homura)') == stocks]
                         lethal[pos].append(dict(start=start, start_label=slabel, cls=cls, label=label, with_super=with_super, stocks=stocks,
                                                 groups=with_crouch_alts(cs, ('route', 'n', 'best', 'median', 'counter_best', 'bonus', 'n_clean', 'n_ch', 'n_pc', 'kills', 'super'), best_lethal)))
@@ -326,7 +328,7 @@ STRENGTHS = [('L', 'Light'), ('M', 'Medium'), ('H', 'Heavy')]
 
 
 def drive_cat(route):
-    """Lethal Drive category (Sean, 2026-12-02): two Drive Rush cancels (4+ Drive, a burnout DRC included), else 5 or 6 Drive
+    """Lethal Drive category (2026-12-02): two Drive Rush cancels (4+ Drive, a burnout DRC included), else 5 or 6 Drive
     in total (one DRC with OD moves or a raw Drive Rush, or OD moves alone). Anything spending less isn't a lethal route."""
     steps = route.split(' > ')
     if sum(x.startswith('DRC') for x in steps) >= 2: return 'drc2'
@@ -334,7 +336,7 @@ def drive_cat(route):
     return 'd5' if drive == 5 else 'd6' if drive >= 6 else None
 
 
-def is_jump(starter):   # jump-in starters (Sean, 2026-12-02): jump normals and air specials such as Cammy's dive kick
+def is_jump(starter):   # jump-in starters (2026-12-02): jump normals and air specials such as Cammy's dive kick
     st = (starter or '').lower()
     return st.startswith('j.') or 'dive kick' in st
 
@@ -345,7 +347,7 @@ def strength_of(starter):
 
 
 def lethal_grid(ch, lethal_rows):
-    """The page's lethal tables (Sean, 2026-12-02): spending everything. For each super level (SA1, SA2, SA3 / CA) and Drive
+    """The page's lethal tables (2026-12-02): spending everything. For each super level (SA1, SA2, SA3 / CA) and Drive
     category (2 DRCs, 5 Drive, 6 Drive), the most damaging route from a light, a medium and a heavy ground normal, by position.
     Damage on a normal hit and on a punish counter (+20% of the starter's damage); routes whose first link needs a punish
     counter or Drive Rush are tagged and ranked on punish-counter damage; counter-hit-only routes are left out. A corner entry
@@ -415,7 +417,7 @@ def is_di(r):
 
 
 def di_type(r):
-    """Drive Impact section (Sean, 2026-12-02): a combo off a stun (whatever starts it: the Drive Impact that stuns isn't a
+    """Drive Impact section (2026-12-02): a combo off a stun (whatever starts it: the Drive Impact that stuns isn't a
     hit), else a Drive Impact that hit them during an attack or special (crumple), one with them near the wall (wall splat),
     or another Drive Impact hit."""
     if r.get('stun'): return 'stun'
@@ -429,12 +431,12 @@ def build_char(ch, rows, table, lethal_rows):
     cnt = C.Counter(r['starter'] for r in rows if r['char'] == ch and r['starter'])
     starters = [s for s, n in cnt.most_common(STARTER_MAX) if n >= STARTER_MIN]
     T = [t for t in table if t['char'] == ch and t['starter'] in starters and not bad_drc(ch, t['route'])
-         and not (t['position'] != 'corner' and corner_only(ch, t['route']))]   # corner-only enders stay out of midscreen and own-corner tables (Sean, 2026-12-02)
+         and not (t['position'] != 'corner' and corner_only(ch, t['route']))]   # corner-only enders stay out of midscreen and own-corner tables (2026-12-02)
     for t in T: t['corner_only'] = corner_only(ch, t['route'])
     for t in T: t['sort'] = t['net']
     for t in T: t['few_uses'] = t['n'] < USES_TIERS[0]
     keys = ('route', 'n', 'few_uses', 'damage', 'net', 'carry', 'kd_adv', 'oki', 'side_switch', 'kd')
-    # routes that spend Mai's flame stocks go in their own section (Sean, 2026-12-02); the main tables use the rest
+    # routes that spend Mai's flame stocks go in their own section (2026-12-02); the main tables use the rest
     T_stock = [t for t in T if '(Homura)' in t['route']]
     T = [t for t in T if '(Homura)' not in t['route']]
     efficient = {}
@@ -443,7 +445,7 @@ def build_char(ch, rows, table, lethal_rows):
         for key, _, conds, allowed in CELLS:
             efficient[pos][key] = with_crouch_alts([t for t in T if t['position'] == pos and t['cond'] in conds
                                                     and (not allowed or t['requires'] in allowed)], keys)
-    # Drive Rush combos (Sean, 2026-12-02): the best button > DRC route per starter on a clean hit, even when it isn't the most
+    # Drive Rush combos (2026-12-02): the best button > DRC route per starter on a clean hit, even when it isn't the most
     # efficient: they're often the easiest to land. vs_free: its net minus the best meterless route's from the same starter and spot.
     drive_rush = {}
     bonus = lambda st: round(COUNTER_BONUS * BASE[ch][st]) if BASE.get(ch, {}).get(st) else 0
@@ -500,7 +502,7 @@ def build_char(ch, rows, table, lethal_rows):
         drive_impact = dict(label='Drive Impact and stun combos', combos=len(di),
                             types=[dict(type=t, label=lab, combos=sum(di_type(r) == t for r in di),
                                         common=build_common(ch, [dict(r, position='midscreen') if t in AT_WALL else r for r in di if di_type(r) == t], 1, ALL_CAT),
-                                        at_wall=t in AT_WALL)   # stuns and wall splats only happen at the wall: one list (Sean, 2026-12-02)
+                                        at_wall=t in AT_WALL)   # stuns and wall splats only happen at the wall: one list (2026-12-02)
                                    for t, lab in DI_TYPES if any(di_type(r) == t for r in di)])
     plain = [r for r in mine if '(Homura)' not in r['route'] and not r.get('install') and not di_type(r)]
     common = build_common(ch, [r for r in plain if not is_jump(r['starter'])])
@@ -509,7 +511,7 @@ def build_char(ch, rows, table, lethal_rows):
                 lethal=lethal_grid(ch, [r for r in lethal_rows if r['char'] == ch and r.get('jump') and '(Homura)' not in r['route'] and not r.get('install')])) if jr else None
     install = None
     inst = [r for r in mine if r.get('install')]
-    if inst:   # level 2 install / mode running at the first hit (Sean, 2026-12-02): its own section
+    if inst:   # level 2 install / mode running at the first hit (2026-12-02): its own section
         il = lethal_grid(ch, [r for r in lethal_rows if r['char'] == ch and r.get('install')])
         install = dict(label=INSTALL_LABEL.get(ch, 'Level 2 install routes'), resource='the install', combos=len(inst),
                        common=build_common(ch, inst, 1), lethal=il)   # few install combos so far: routes seen once count
@@ -557,8 +559,7 @@ def main():
     if '--dry-run' in sys.argv:
         if arg('--json'): json.dump(out, open(arg('--json'), 'w', encoding='utf-8'), indent=1, ensure_ascii=False)
         return
-    con.execute("""CREATE TABLE IF NOT EXISTS character_combos (   -- 2026-12-02: per-character combo sheets for the site (tools/character_combos.py)
-                   char TEXT PRIMARY KEY, slug TEXT, built_at TEXT, combos INTEGER, data TEXT)""")
+    STORE.ensure(con)
     if not arg('--char'): con.execute('DELETE FROM character_combos')
     con.executemany('INSERT OR REPLACE INTO character_combos VALUES (?,?,?,?,?)',
                     [(d['char'], d['slug'], built, d['combos'], json.dumps(d, ensure_ascii=False)) for d in out])

@@ -7,6 +7,8 @@ from the captures (META captures_local, else the capture folders in paths.py: SH
   python spectra_backfill.py DB              # every set without spectra
   python spectra_backfill.py DB SET_KEY ...  # these sets (recomputed even if present)
 """
+import os as _os_, sys as _sys_; _sys_.path.insert(0, _os_.path.dirname(_os_.path.abspath(__file__)))
+from shotokan import store as STORE   # schema owner (2026-12-10): scripts call STORE.ensure(con), never CREATE TABLE
 import json, sqlite3, sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import quick_review_reads as W, spectra as SP, paths
@@ -37,7 +39,7 @@ def ensure_behavior(con, key, local=None):
 def backfill(db, keys=None, me=None, local=None):
     con = sqlite3.connect(db); con.row_factory = sqlite3.Row
     SP.load_cuts(con)   # calibrated cut points (spectra_calibrate.py), else the built-in ones
-    con.execute('CREATE TABLE IF NOT EXISTS spectra_raw (set_key TEXT, player_id INTEGER, axis_key TEXT, raw REAL, PRIMARY KEY (set_key, player_id, axis_key))')
+    STORE.ensure(con)
     if not keys:
         keys = [r[0] for r in con.execute('select set_key from sets s where not exists (select 1 from spectra p where p.set_key = s.set_key)')]
     for key in keys:

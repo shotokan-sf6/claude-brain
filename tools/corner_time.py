@@ -12,6 +12,8 @@ The opponent of a cornered player is CORNERING them, so one player's cornered ti
 Per round and player: active_frames, cornered_frames, cornered_entries (times they got cornered, a stint ending when
 they leave the zone or the opponent crosses over), longest_cornered (frames). Seconds = frames / 60.
 """
+import os as _os_, sys as _sys_; _sys_.path.insert(0, _os_.path.dirname(_os_.path.abspath(__file__)))
+from shotokan import store as STORE   # schema owner (2026-12-10): scripts call STORE.ensure(con), never CREATE TABLE
 import json, os, sqlite3, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -20,10 +22,7 @@ CORNER_ZONE = 1.5      # within this of the wall counts as cornered
 LIVE = 4               # fight_st during live play
 MIN_STINT = 6          # frames: shorter stints (a jump grazing the zone) don't count as an entry
 
-SCHEMA = """CREATE TABLE IF NOT EXISTS corner_time (
-  set_key TEXT, replay_id TEXT, round INTEGER, player_id INTEGER,
-  active_frames INTEGER, cornered_frames INTEGER, cornered_entries INTEGER, longest_cornered INTEGER,
-  PRIMARY KEY (replay_id, round, player_id))"""
+# Tables: shotokan/store/schema.sql (2026-12-10). STORE.ensure(con) creates them.
 
 
 def cornered(me, opp):
@@ -61,7 +60,7 @@ def from_capture(path):
 
 
 def store(con, set_key, replay_id, rows, pid_of):
-    con.execute(SCHEMA)
+    STORE.ensure(con)
     con.execute('DELETE FROM corner_time WHERE replay_id = ?', (replay_id,))
     con.executemany('INSERT INTO corner_time VALUES (?,?,?,?,?,?,?,?)',
                     [(set_key, replay_id, r['round'], pid_of[r['player']], r['active_frames'], r['cornered_frames'], r['cornered_entries'], r['longest_cornered'])
@@ -83,7 +82,7 @@ def stat_rows(rows):
 
 def backfill(db, only=None):
     con = sqlite3.connect(db)
-    con.execute(SCHEMA)
+    STORE.ensure(con)
     q = 'SELECT g.set_key, g.replay_id, g.capture_file FROM games g JOIN sets s USING (set_key)' + (' WHERE g.set_key = ?' if only else '')
     games = con.execute(q, (only,) if only else ()).fetchall()
     done = miss = 0

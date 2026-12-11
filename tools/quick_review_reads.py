@@ -9,6 +9,8 @@ hand-written text from review_docs, with the tiles and tables built from the sam
 --write-reads stores the regenerated Quick-review reads and habits back into the database.
 Then run overview_from_db.py for the Overview tab.
 """
+import os as _os_, sys as _sys_; _sys_.path.insert(0, _os_.path.dirname(_os_.path.abspath(__file__)))
+from shotokan import store as STORE   # schema owner (2026-12-10): scripts call STORE.ensure(con), never CREATE TABLE
 import json
 import spectra as SP, os, re, sys, sqlite3, collections as C
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -202,7 +204,7 @@ LENS_FIX = {
     'Challenging pressure': ('Defense', 'Challenging their pressure',
         'Block one beat longer after a blocked string; press only after a minus move or on a read (Stagger Pressure, Defense Equation).'),
     'Challenging okizeme': ('Defense', 'Challenging their okizeme (pressing on wake-up)',
-        'On wake-up, block or use a real reversal on a read; a wake-up button into a meaty is a guess (Defense Equation, coach .shog wake-up rule).'),
+        'On wake-up, block or use a real reversal on a read; a wake-up button into a meaty is a guess (Defense Equation, coach <player> wake-up rule).'),
     'Whiff punished': ('Neutral', 'Whiffed buttons punished',
         'Space buttons so they reach or don\'t throw them out at that range; walk back after a poke instead of pressing again (Using Pokes, Footsies 101).'),
     'Counter-hit at mid range': ('Neutral', 'Counter-hit at mid range',
@@ -609,7 +611,7 @@ def main(db, out, write_reads=False, only=None):
         pids = {ME: D['s']['focus_player_id'] or con.execute('SELECT player_id FROM players WHERE name=?', (ME,)).fetchone()[0], D['opp']: D['s']['opp_player_id']}
         for pid_ in list(pids.values()):   # names in the captures can be a renamed player's older ones
             for (nm_,) in con.execute('SELECT name FROM player_names WHERE player_id=?', (pid_,)): pids.setdefault(nm_, pid_)
-        con.execute('CREATE TABLE IF NOT EXISTS spectra (set_key TEXT, player_id INTEGER, axis TEXT, score INTEGER, label TEXT, evidence TEXT, PRIMARY KEY (set_key, player_id, axis))')
+        STORE.ensure(con)
         for a in d['archetypes']:
             for sp in a['spectra']:
                 con.execute('INSERT OR REPLACE INTO spectra VALUES (?,?,?,?,?,?)', (key, pids[a['player']], sp['axis'], sp['score'], sp['label'], sp['evidence']))

@@ -12,6 +12,8 @@ Metrics: the eight spectra (raw values from spectra_raw) and per-game / per-roun
 spectra compare a player with everyone else (spectra_calibrate.py); this compares them with themselves.
 shared_core_db.py ingest and spectra_calibrate.py run it.
 """
+import os as _os_, sys as _sys_; _sys_.path.insert(0, _os_.path.dirname(_os_.path.abspath(__file__)))
+from shotokan import store as STORE   # schema owner (2026-12-10): scripts call STORE.ensure(con), never CREATE TABLE
 import datetime, os, sqlite3, statistics, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import spectra as SP
@@ -50,9 +52,7 @@ def update(db, days=7):
     if me is None:
         print('player_baseline: no configured player, skipped'); return 0
     SP.load_cuts(con)
-    con.execute("""CREATE TABLE IF NOT EXISTS player_baseline (set_key TEXT, player_id INTEGER, metric TEXT, label TEXT,
-        value REAL, baseline REAL, n_sets INTEGER, delta REAL, delta_score INTEGER, window_days INTEGER,
-        PRIMARY KEY (set_key, player_id, metric))""")
+    STORE.ensure(con)
     sets = con.execute('select set_key, played_date from sets where focus_player_id=? or opp_player_id=?', (me, me)).fetchall()
     starts = {k: _start(con, k, d) for k, d in sets}
     vals = {}

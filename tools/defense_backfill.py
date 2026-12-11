@@ -23,10 +23,7 @@ def game_rows(path):
 
 def backfill(db, only=None):
     con = sqlite3.connect(db)
-    for ddl in D.SCHEMA.split(';'):
-        if 'whiff_windows' in ddl or 'jump_ins' in ddl: con.execute(ddl)
-    if 'in_reach' not in {r[1] for r in con.execute('PRAGMA table_info(whiff_windows)')}:
-        con.execute('ALTER TABLE whiff_windows ADD COLUMN in_reach INTEGER')   # 2026-11-28
+    D.STORE.ensure(con)   # schema: shotokan/store/schema.sql
     q = 'SELECT g.set_key, g.replay_id, g.capture_file, g.p1_player_id, g.p2_player_id, g.p1_char, g.p2_char FROM games g JOIN sets s USING (set_key)' + (' WHERE g.set_key = ?' if only else '') + ' ORDER BY g.set_key, g.game_no'
     games = con.execute(q, (only,) if only else ()).fetchall()
     per_set, done, miss = {}, 0, 0

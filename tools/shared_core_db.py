@@ -27,133 +27,16 @@ _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
 import rank as RANK
 import json, os, sqlite3, sys, datetime, collections as C
 
-SCHEMA = """
-PRAGMA foreign_keys = ON;
-CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT);
-CREATE TABLE IF NOT EXISTS players (
-  player_id INTEGER PRIMARY KEY, cfn_id TEXT UNIQUE, name TEXT NOT NULL, first_seen TEXT, last_seen TEXT);
-CREATE TABLE IF NOT EXISTS player_names (
-  player_id INTEGER REFERENCES players, name TEXT, first_seen TEXT, last_seen TEXT, PRIMARY KEY (player_id, name));
-CREATE TABLE IF NOT EXISTS sets (
-  set_key TEXT PRIMARY KEY, played_date TEXT, ranked INTEGER, format TEXT, review TEXT,
-  focus_player_id INTEGER REFERENCES players, opp_player_id INTEGER REFERENCES players,
-  focus_char TEXT, opp_char TEXT, focus_games INTEGER, opp_games INTEGER, winner_player_id INTEGER REFERENCES players,
-  focus_mr_start INTEGER, games_missing INTEGER DEFAULT 0, note TEXT, dashboard TEXT, analyzer TEXT, ingested_at TEXT);
-CREATE TABLE IF NOT EXISTS player_flags (
-  player_id INTEGER REFERENCES players, flag TEXT, note TEXT, added TEXT, PRIMARY KEY (player_id, flag));
-CREATE TABLE IF NOT EXISTS games (
-  replay_id TEXT PRIMARY KEY, set_key TEXT REFERENCES sets ON DELETE CASCADE, game_no INTEGER, played_time TEXT,
-  p1_player_id INTEGER REFERENCES players, p2_player_id INTEGER REFERENCES players, p1_char TEXT, p2_char TEXT,
-  p1_control INTEGER, p2_control INTEGER, p1_mr INTEGER, p2_mr INTEGER,
-  winner_player_id INTEGER REFERENCES players, round_score TEXT, round_winners TEXT, capture_file TEXT,
-  p1_lp INTEGER, p2_lp INTEGER, p1_rank TEXT, p2_rank TEXT);   -- rank: league below Master, '<MR> MR' or 'MR unknown' at Master (rank.py)
--- games also get battle_version (Buckler's battle_version: the game's battle/balance version, e.g. 20005000; see
--- battle_versions()), p1_mr_change, p2_mr_change, mr_change_source and sets opp_mr_start, focus_mr_end, opp_mr_end (added in connect(); see mr_changes())
-CREATE TABLE IF NOT EXISTS hits (
-  hit_id INTEGER PRIMARY KEY, set_key TEXT REFERENCES sets ON DELETE CASCADE, replay_id TEXT, round INTEGER, round_timer INTEGER,
-  attacker_id INTEGER, victim_id INTEGER, attacker_char TEXT, victim_char TEXT, damage INTEGER, starter TEXT, hits_in_combo INTEGER,
-  hit_kind TEXT, anti_air INTEGER, situation TEXT, lens TEXT, victim_state TEXT, victim_move TEXT, note TEXT,
-  drive_spent REAL, super_spent REAL, drive_gained REAL, drive_damage REAL, knockdown TEXT, kd_adv INTEGER, corner_dist REAL, victim_drive_after REAL, recoverable INTEGER, white_cashed INTEGER);
-CREATE TABLE IF NOT EXISTS combo_routes (   -- 2026-11-30: one row per combo (hits row): the route in review notation (DR / DRC), resources and life around it
-  hit_id INTEGER PRIMARY KEY REFERENCES hits ON DELETE CASCADE, set_key TEXT, replay_id TEXT, attacker_id INTEGER, attacker_char TEXT,
-  route TEXT, drive_before REAL, super_before REAL, victim_hp_before INTEGER, victim_hp_after INTEGER, killed INTEGER, corner_dist_start REAL, dist_start REAL,
-  stocks_before INTEGER,    -- stocks_before: Mai's flame stocks (Homura) before the combo, else NULL (2026-12-01)
-  attacker_hp_before INTEGER,    -- the attacker's life before the combo: Critical Art needs 25% or less (2026-12-01)
-  back_dist_start REAL, back_dist_end REAL, carry REAL, side_switch INTEGER,
-  install INTEGER, stun INTEGER);   -- stun: the victim was stunned (dizzy) when the combo started (2026-12-02; see shared_core_analyze). install: the attacker's level 2 install / mode timer (capture buff = style_timer) was running at the first hit (2026-12-02)   -- victim's distance to the wall behind them (away from the attacker) at the first hit and the end; carry = start - end (2026-12-01)
-CREATE INDEX IF NOT EXISTS ix_routes_char ON combo_routes(attacker_char);
-CREATE TABLE IF NOT EXISTS events (
-  event_id INTEGER PRIMARY KEY, set_key TEXT REFERENCES sets ON DELETE CASCADE, replay_id TEXT, round INTEGER, round_timer INTEGER,
-  player_id INTEGER, type TEXT, note TEXT);
-CREATE TABLE IF NOT EXISTS timings (
-  timing_id INTEGER PRIMARY KEY, set_key TEXT REFERENCES sets ON DELETE CASCADE, replay_id TEXT, round INTEGER, round_timer INTEGER,
-  player_id INTEGER, event TEXT, action TEXT, frames_until INTEGER);
-CREATE TABLE IF NOT EXISTS resources (            -- Drive / super spent per player per round, by category (bars; 1 bar = 10,000)
-  set_key TEXT REFERENCES sets ON DELETE CASCADE, replay_id TEXT, round INTEGER, player_id INTEGER,
-  drive_rush REAL, drive_parry REAL, drive_impact REAL, drive_reversal REAL, od_specials REAL, drive_other REAL, drive_total REAL,
-  super_bars REAL, supers TEXT, burnouts INTEGER, drive_end REAL, super_end REAL,
-  gain_hit REAL, gain_block REAL, parry_regain REAL, loss_block REAL, loss_hit REAL, loss_hit_drive_impact REAL, loss_hit_punish_counter REAL,
-  drive_rush_cancel REAL,                         -- part of drive_rush spent on combo / pressure cancels (the rest is raw)
-  PRIMARY KEY (replay_id, round, player_id));
-CREATE TABLE IF NOT EXISTS parries (              -- each Drive Parry: cost, hits parried, Drive regained, perfect, what happened next
-  set_key TEXT REFERENCES sets ON DELETE CASCADE, replay_id TEXT, round INTEGER, round_timer INTEGER, player_id INTEGER,
-  frames INTEGER, drive_before REAL, cost REAL, hits_parried INTEGER, regained REAL, net REAL, perfect INTEGER, next TEXT);
-CREATE TABLE IF NOT EXISTS punish_windows (       -- defender left blockstun with the attacker still recovering by 5+ frames
-  set_key TEXT REFERENCES sets ON DELETE CASCADE, replay_id TEXT, round INTEGER, round_timer INTEGER, defender_id INTEGER, attacker_id INTEGER,
-  move TEXT, adv INTEGER, distance REAL, range TEXT, result TEXT, action TEXT, wiki_adv INTEGER, check_note TEXT);
-CREATE TABLE IF NOT EXISTS whiff_windows (        -- whiffed ground normals / throws and whether the other player punished them
-  set_key TEXT REFERENCES sets ON DELETE CASCADE, replay_id TEXT, round INTEGER, round_timer INTEGER, whiffer_id INTEGER, punisher_id INTEGER,
-  move TEXT, window INTEGER, distance REAL, punisher_state TEXT, result TEXT, why TEXT, punish TEXT, pressed TEXT, best TEXT, chance INTEGER,
-  in_reach INTEGER);                               -- in_reach: any of the punisher's ground normals reaches, whatever the window (2026-11-28)
-CREATE TABLE IF NOT EXISTS jump_ins (             -- forward / neutral jumps at the defender, how they ended, and whether the defender was free to anti-air
-  set_key TEXT REFERENCES sets ON DELETE CASCADE, replay_id TEXT, round INTEGER, round_timer INTEGER, jumper_id INTEGER, defender_id INTEGER,
-  direction TEXT, jump_attack TEXT, result TEXT, defender_free INTEGER, pressed TEXT, anti_air_with TEXT, opened INTEGER, distance REAL, land_distance REAL);
-CREATE TABLE IF NOT EXISTS set_stats (            -- long format: one row per set, player and metric, for trends
-  set_key TEXT REFERENCES sets ON DELETE CASCADE, player_id INTEGER, metric TEXT, value REAL, PRIMARY KEY (set_key, player_id, metric));
-CREATE TABLE IF NOT EXISTS reads (
-  set_key TEXT REFERENCES sets ON DELETE CASCADE, player_id INTEGER, character TEXT, archetype TEXT, lean TEXT, confidence TEXT,
-  evidence TEXT, counter_note TEXT, risk_tolerance TEXT, temperament TEXT, source TEXT, PRIMARY KEY (set_key, player_id));
-CREATE TABLE IF NOT EXISTS habits (
-  habit_row INTEGER PRIMARY KEY, set_key TEXT REFERENCES sets ON DELETE CASCADE, player_id INTEGER, kind TEXT, area TEXT, habit TEXT,
-  seen TEXT, times INTEGER, fix TEXT, confidence TEXT, source TEXT);
-CREATE TABLE IF NOT EXISTS matchup_notes (        -- scope 'character' (my_char vs opp_char) or 'player' (me vs opp_player)
-  note_id INTEGER PRIMARY KEY, scope TEXT, my_char TEXT, opp_char TEXT, opp_player_id INTEGER, kind TEXT, note TEXT,
-  seen_in TEXT, status TEXT, created TEXT, updated TEXT);
-CREATE TABLE IF NOT EXISTS usage (            -- move usage per game and player, from the analyzer report
-  set_key TEXT REFERENCES sets ON DELETE CASCADE, replay_id TEXT, player_id INTEGER, move TEXT, n INTEGER,
-  PRIMARY KEY (replay_id, player_id, move));
-CREATE TABLE IF NOT EXISTS review_docs (      -- hand-written Full-review content per set and dashboard dataset (kept across re-ingests)
-  set_key TEXT, dataset TEXT, rows TEXT, updated TEXT, PRIMARY KEY (set_key, dataset));
-CREATE TABLE IF NOT EXISTS dashboard_sets (   -- stable "Set N" numbering per dashboard
-  dashboard TEXT, set_key TEXT, set_no INTEGER, PRIMARY KEY (dashboard, set_key));
-CREATE INDEX IF NOT EXISTS ix_hits_set ON hits(set_key); CREATE INDEX IF NOT EXISTS ix_hits_victim ON hits(victim_id, lens);
-CREATE INDEX IF NOT EXISTS ix_sets_opp ON sets(opp_player_id); CREATE INDEX IF NOT EXISTS ix_sets_chars ON sets(focus_char, opp_char);
-CREATE TABLE IF NOT EXISTS predictions (          -- blind pre-set predictions, stored before the analyzer runs (shared_core_db.py predict)
-  prediction_id INTEGER PRIMARY KEY, replay_ids TEXT NOT NULL UNIQUE, set_key TEXT, written_at TEXT NOT NULL, stored_at TEXT NOT NULL,
-  manifest TEXT, body TEXT NOT NULL, grade TEXT, graded_at TEXT);
-CREATE TABLE IF NOT EXISTS game_stats (           -- same metrics as set_stats, per game, with the character played in that game
-  set_key TEXT REFERENCES sets ON DELETE CASCADE, replay_id TEXT, player_id INTEGER, character TEXT, metric TEXT, value REAL,
-  PRIMARY KEY (replay_id, player_id, metric));
-CREATE INDEX IF NOT EXISTS ix_stats_metric ON set_stats(metric, player_id);
-CREATE INDEX IF NOT EXISTS ix_game_stats_char ON game_stats(player_id, character, metric);
-
--- views: who you play and which matchups
-CREATE VIEW IF NOT EXISTS v_sets AS
-  SELECT s.set_key, s.played_date, s.played_date || ' ' || COALESCE((SELECT MIN(played_time) FROM games g WHERE g.set_key = s.set_key), '') AS played_at, s.ranked, s.review, f.name AS focus, s.focus_char, o.name AS opponent, o.cfn_id AS opp_cfn_id, s.opp_char,
-         s.focus_games || '-' || s.opp_games AS score, CASE WHEN s.winner_player_id = s.focus_player_id THEN 'W' ELSE 'L' END AS result,
-         s.focus_mr_start, s.games_missing, s.note
-  FROM sets s JOIN players f ON f.player_id = s.focus_player_id JOIN players o ON o.player_id = s.opp_player_id;
-CREATE VIEW IF NOT EXISTS v_player_matchups AS
-  SELECT focus, opponent, opp_cfn_id, COUNT(*) AS sets, SUM(result = 'W') AS sets_won, SUM(result = 'L') AS sets_lost,
-         GROUP_CONCAT(DISTINCT opp_char) AS their_chars, GROUP_CONCAT(DISTINCT focus_char) AS my_chars, MAX(played_date) AS last_played
-  FROM v_sets GROUP BY focus, opponent;
-CREATE VIEW IF NOT EXISTS v_char_matchups AS
-  SELECT focus, focus_char, opp_char, COUNT(*) AS sets, SUM(result = 'W') AS sets_won, SUM(result = 'L') AS sets_lost,
-         COUNT(DISTINCT opponent) AS opponents, MAX(played_date) AS last_played
-  FROM v_sets GROUP BY focus, focus_char, opp_char;
-"""
+# The schema lives in shotokan/store/schema.sql (2026-12-10); store.ensure() creates and upgrades it.
+from shotokan import store as STORE
+SCHEMA = STORE.schema_sql()   # kept for scripts that still read it
 
 DR_TYPES = ('raw drive rush', 'pressure drive rush cancel', 'combo drive rush cancel', 'whiff drive rush cancel')
 
 
 def connect(db):
-    con = sqlite3.connect(db)
-    con.execute('PRAGMA foreign_keys = ON')
-    con.executescript(SCHEMA)
-    for t, cols in (('combo_routes', 'dist_start REAL, stocks_before INTEGER, attacker_hp_before INTEGER, back_dist_start REAL, back_dist_end REAL, carry REAL, side_switch INTEGER, install INTEGER, stun INTEGER'), ('games', 'p1_lp INTEGER, p2_lp INTEGER, p1_rank TEXT, p2_rank TEXT'), ('hits', 'drive_spent REAL, super_spent REAL, drive_gained REAL, drive_damage REAL, knockdown TEXT, kd_adv INTEGER, corner_dist REAL, victim_drive_after REAL, recoverable INTEGER, white_cashed INTEGER'),
-                    ('resources', 'gain_hit REAL, gain_block REAL, parry_regain REAL, loss_block REAL, loss_hit REAL, loss_hit_drive_impact REAL, loss_hit_punish_counter REAL, drive_rush_cancel REAL'),
-                    ('games', 'p1_mr_change INTEGER, p2_mr_change INTEGER, mr_change_source TEXT'),
-                    ('games', 'battle_version INTEGER'),
-                    ('sets', 'opp_mr_start INTEGER, focus_mr_end INTEGER, opp_mr_end INTEGER, reviewed_at TEXT, excluded TEXT'),
-                    ('whiff_windows', 'in_reach INTEGER')):
-        have = {r[1] for r in con.execute(f'PRAGMA table_info({t})')}
-        for c_ in cols.split(', '):
-            if c_.split()[0] not in have: con.execute(f'ALTER TABLE {t} ADD COLUMN {c_}')   # older databases
-    # reviewed_at: when a set was first reviewed (ISO time) (kept across re-ingests, unlike ingested_at). Sets from before the
-    # column existed take their ingest date, else 2026-11-26.
-    con.execute("UPDATE sets SET reviewed_at = COALESCE(ingested_at, '2026-11-26') WHERE reviewed_at IS NULL")
-    con.commit()
-    return con
+    """Open sf6.db for writing; store.ensure() brings its schema up to date first (tables, columns, migrations)."""
+    return STORE.connect(db)
 
 
 def player(con, name, cfn_id=None, seen=None):
@@ -216,7 +99,8 @@ def set_stats(hits, events, timings, games, pids, presses=None, pwin=None, whf=N
     for name, pid in pids.items():
         mine = [h for h in hits if h['attacker'] == name]; took = [h for h in hits if h['victim'] == name]
         taken = sum(h['damage'] for h in took) or 0
-        m = dict(games=len(games), damage_dealt=sum(h['damage'] for h in mine), damage_taken=taken,
+        m = dict(games=len(games), rounds=sum(len([w for w in (g.get('round_winners') or '').split(',') if w.strip()]) for g in games),
+                 damage_dealt=sum(h['damage'] for h in mine), damage_taken=taken,
                  counter_hits=sum(h['hit_kind'] == 'counter hit' for h in mine), punish_counters=sum(h['hit_kind'] == 'punish counter' for h in mine),
                  throws=sum(h['hit_kind'] == 'throw' for h in mine), anti_airs=sum(bool(h['anti_air']) for h in mine),
                  burnouts=sum(e['player'] == name and e['type'] == 'burnout' for e in events),
@@ -613,30 +497,10 @@ def load_info(path):
 if __name__ == '__main__':
     cmd, db = sys.argv[1], sys.argv[2]
     con = connect(db)
-    if cmd == 'ingest':
-        meta = json.load(open(sys.argv[4]))
-        key = ingest_set(con, sys.argv[3], meta)
-        print('ingested', key)
-        for w in mr_changes(con, key): print('MR check:', w)
-        link_prediction(con, key, meta)
-        try:   # lethal check (2026-11-30): lethal chances converted / missed, from tools/combos/<char>.json
-            import lethal_check
-            n = lethal_check.check(con, [key]); print(f"lethal check: {n['chances']} chances, {n['converted']} converted")
-        except Exception as ex: print('lethal check skipped:', ex)
-        con.commit(); con.close()
-        if '--no-spectra' not in sys.argv:   # the eight player spectra (spectra table + review_docs archetypes)
-            import spectra_backfill
-            spectra_backfill.backfill(db, [key], local=meta.get('captures_local'))
-            import player_baseline   # the configured player vs their own last 7 days (player_baseline table)
-            player_baseline.update(db)
-        try:   # capture extras (2026-12-03): per-press outcomes and fireball Drive Rushes for the site / MCP (capture_extras.py)
-            import capture_extras
-            n_, sk_, _ = capture_extras.process(db, [key], quiet=True); print(f'capture extras: {n_} games, {sk_} skipped')
-        except Exception as ex: print('capture extras skipped:', ex)
-        try:   # player archetypes (2026-12-03): one per player + character with 5+ sets (player_archetypes table)
-            import player_archetype
-            player_archetype.update(db)
-        except Exception as ex: print('player archetypes skipped:', ex)
+    if cmd == 'ingest':   # the ingest pipeline lives in shotokan/review/ingest.py (2026-12-10); this command runs it
+        con.close()
+        from shotokan.review.ingest import ingest as _ingest
+        _ingest(sys.argv[3], sys.argv[4], db, skip=('spectra', 'baseline') if '--no-spectra' in sys.argv else ())
     elif cmd == 'predict':
         pid = store_prediction(con, json.load(open(sys.argv[3], encoding='utf-8')), replace='--replace' in sys.argv)
         print('stored prediction', pid)

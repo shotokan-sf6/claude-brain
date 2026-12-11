@@ -1,0 +1,202 @@
+-- SHOTOKAN history database (sf6.db): the canonical schema. Generated from the live database on 2026-12-10,
+-- then maintained by hand. Changes to an existing database go in migrations/NNNN_*.sql|py (see docs/data-model.md).
+-- Every table belongs to one layer (shotokan/store/layers.py); the layer says who writes it and whether it can be rebuilt.
+
+-- ===== meta: the database describing itself (written by store.ensure from layers.py and metrics.py)
+
+CREATE TABLE IF NOT EXISTS schema_tables (    -- every table's layer, writer and rebuild source (shotokan/store/layers.py)
+  name TEXT PRIMARY KEY, layer TEXT NOT NULL, written_by TEXT, rebuild_from TEXT, description TEXT);
+
+CREATE TABLE IF NOT EXISTS metric_defs (      -- every metric shown anywhere: one definition (shotokan/metrics.py)
+  key TEXT PRIMARY KEY, label TEXT NOT NULL, grp TEXT, kind TEXT NOT NULL,  -- kind: count | rate | share | value
+  num TEXT, den TEXT,                         -- stored set_stats metric(s): num alone for count/value/share, num/den for rate
+  per TEXT,                                   -- count scaling: 'round' | 'game' | 'set' | NULL (rates and shares are pooled)
+  better TEXT,                                -- 'higher' | 'lower' | NULL
+  meaning TEXT, since TEXT,
+  aliases TEXT);                              -- older keys for the same metric, comma-separated (pages keep their API keys)
+
+-- ===== identity: players, names and flags
+
+CREATE TABLE IF NOT EXISTS player_flags (
+  player_id INTEGER REFERENCES players, flag TEXT, note TEXT, added TEXT, PRIMARY KEY (player_id, flag));
+
+CREATE TABLE IF NOT EXISTS player_names (
+  player_id INTEGER REFERENCES players, name TEXT, first_seen TEXT, last_seen TEXT, PRIMARY KEY (player_id, name));
+
+CREATE TABLE IF NOT EXISTS players (
+  player_id INTEGER PRIMARY KEY, cfn_id TEXT UNIQUE, name TEXT NOT NULL, first_seen TEXT, last_seen TEXT);
+
+CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT);
+
+-- ===== record: what was played: sets and games
+
+CREATE TABLE IF NOT EXISTS captures (         -- every capture file and where it came from (2026-12-10, multi-machine intake)
+  replay_id TEXT PRIMARY KEY, path TEXT,      -- path relative to replays\ (e.g. ABC123XYZ.json.gz)
+  sha256 TEXT, bytes INTEGER,                 -- of the uncompressed capture JSON
+  machine TEXT,                               -- the PC that recorded it (sidecar "machine")
+  recorded_at TEXT,                           -- ISO time the capture was written
+  uploaded_at TEXT,                           -- Buckler upload time ('YYYY-MM-DD HH:MM'), the played time when known
+  played_order INTEGER,                       -- order within its source when no time is known (1 = played first)
+  battle_type INTEGER,                        -- 1 ranked, 2 casual, 3 battle hub, 4 custom room
+  source TEXT,                                -- ids file, zip or bundle it came from
+  bundle_id TEXT, capture_version TEXT, video TEXT,
+  imported_at TEXT, note TEXT);
+CREATE INDEX IF NOT EXISTS ix_captures_bundle ON captures(bundle_id);
+
+CREATE TABLE IF NOT EXISTS dashboard_sets (   -- stable "Set N" numbering per dashboard
+  dashboard TEXT, set_key TEXT, set_no INTEGER, PRIMARY KEY (dashboard, set_key));
+
+CREATE TABLE IF NOT EXISTS games (
+  replay_id TEXT PRIMARY KEY, set_key TEXT REFERENCES sets ON DELETE CASCADE, game_no INTEGER, played_time TEXT,
+  p1_player_id INTEGER REFERENCES players, p2_player_id INTEGER REFERENCES players, p1_char TEXT, p2_char TEXT,
+  p1_control INTEGER, p2_control INTEGER, p1_mr INTEGER, p2_mr INTEGER,
+  winner_player_id INTEGER REFERENCES players, round_score TEXT, round_winners TEXT, capture_file TEXT,
+  p1_lp INTEGER, p2_lp INTEGER, p1_rank TEXT, p2_rank TEXT, p1_mr_change INTEGER, p2_mr_change INTEGER, mr_change_source TEXT, battle_version INTEGER);
+
+CREATE TABLE IF NOT EXISTS sets (
+  set_key TEXT PRIMARY KEY, played_date TEXT, ranked INTEGER, format TEXT, review TEXT,
+  focus_player_id INTEGER REFERENCES players, opp_player_id INTEGER REFERENCES players,
+  focus_char TEXT, opp_char TEXT, focus_games INTEGER, opp_games INTEGER, winner_player_id INTEGER REFERENCES players,
+  focus_mr_start INTEGER, games_missing INTEGER DEFAULT 0, note TEXT, dashboard TEXT, analyzer TEXT, ingested_at TEXT, opp_mr_start INTEGER, focus_mr_end INTEGER, opp_mr_end INTEGER, reviewed_at TEXT, excluded TEXT);
+CREATE INDEX IF NOT EXISTS ix_sets_chars ON sets(focus_char, opp_char);
+CREATE INDEX IF NOT EXISTS ix_sets_opp ON sets(opp_player_id);
+
+-- ===== review: hand-written and blind data; not rebuildable, never drop
+
+CREATE TABLE IF NOT EXISTS matchup_notes (        -- scope 'character' (my_char vs opp_char) or 'player' (me vs opp_player)
+  note_id INTEGER PRIMARY KEY, scope TEXT, my_char TEXT, opp_char TEXT, opp_player_id INTEGER, kind TEXT, note TEXT,
+  seen_in TEXT, status TEXT, created TEXT, updated TEXT);
+
+CREATE TABLE IF NOT EXISTS player_archetype_override (player_id INTEGER, character TEXT, archetype TEXT, reason TEXT, added TEXT,
+  PRIMARY KEY (player_id, character));
+
+CREATE TABLE IF NOT EXISTS predictions (          -- blind pre-set predictions, stored before the analyzer runs (sf6db.py predict)
+  prediction_id INTEGER PRIMARY KEY, replay_ids TEXT NOT NULL UNIQUE, set_key TEXT, written_at TEXT NOT NULL, stored_at TEXT NOT NULL,
+  manifest TEXT, body TEXT NOT NULL, grade TEXT, graded_at TEXT);
+
+CREATE TABLE IF NOT EXISTS review_docs (      -- hand-written Full-review content per set and dashboard dataset (kept across re-ingests)
+  set_key TEXT, dataset TEXT, rows TEXT, updated TEXT, PRIMARY KEY (set_key, dataset));
+
+-- ===== facts: what the analyzer saw in each capture; rebuilt from replays\
+
+CREATE TABLE IF NOT EXISTS capture_extras_done (replay_id TEXT PRIMARY KEY, version INTEGER, presses INTEGER, rushes INTEGER, done_at TEXT);
+
+CREATE TABLE IF NOT EXISTS combo_routes (   -- 2026-11-30: one row per combo (hits row): the route in the player's notation (DR / DRC), resources and life around it
+  hit_id INTEGER PRIMARY KEY REFERENCES hits ON DELETE CASCADE, set_key TEXT, replay_id TEXT, attacker_id INTEGER, attacker_char TEXT,
+  route TEXT, drive_before REAL, super_before REAL, victim_hp_before INTEGER, victim_hp_after INTEGER, killed INTEGER, corner_dist_start REAL, dist_start REAL, stocks_before INTEGER, attacker_hp_before INTEGER, back_dist_start REAL, back_dist_end REAL, carry REAL, side_switch INTEGER, install INTEGER, stun INTEGER);
+CREATE INDEX IF NOT EXISTS ix_routes_char ON combo_routes(attacker_char);
+
+CREATE TABLE IF NOT EXISTS corner_time (
+  set_key TEXT, replay_id TEXT, round INTEGER, player_id INTEGER,
+  active_frames INTEGER, cornered_frames INTEGER, cornered_entries INTEGER, longest_cornered INTEGER,
+  PRIMARY KEY (replay_id, round, player_id));
+
+CREATE TABLE IF NOT EXISTS events (
+  event_id INTEGER PRIMARY KEY, set_key TEXT REFERENCES sets ON DELETE CASCADE, replay_id TEXT, round INTEGER, round_timer INTEGER,
+  player_id INTEGER, type TEXT, note TEXT);
+
+CREATE TABLE IF NOT EXISTS fireball_rushes (set_key TEXT, replay_id TEXT, player_id INTEGER, character TEXT, kind TEXT, round INTEGER, round_timer INTEGER,
+  fireball TEXT, od INTEGER, state TEXT, follow TEXT, follow_move TEXT, contact TEXT, guard TEXT, mix TEXT, mix_move TEXT, mix_result TEXT,
+  dealt INTEGER, taken INTEGER, net INTEGER, first TEXT, drive_bars REAL, won_round INTEGER);
+CREATE INDEX IF NOT EXISTS fireball_rushes_pk ON fireball_rushes (player_id, set_key);
+CREATE INDEX IF NOT EXISTS fireball_rushes_rid ON fireball_rushes (replay_id);
+
+CREATE TABLE IF NOT EXISTS hits (
+  hit_id INTEGER PRIMARY KEY, set_key TEXT REFERENCES sets ON DELETE CASCADE, replay_id TEXT, round INTEGER, round_timer INTEGER,
+  attacker_id INTEGER, victim_id INTEGER, attacker_char TEXT, victim_char TEXT, damage INTEGER, starter TEXT, hits_in_combo INTEGER,
+  hit_kind TEXT, anti_air INTEGER, situation TEXT, lens TEXT, victim_state TEXT, victim_move TEXT, note TEXT,
+  drive_spent REAL, super_spent REAL, drive_gained REAL, drive_damage REAL, knockdown TEXT, kd_adv INTEGER, corner_dist REAL, victim_drive_after REAL, recoverable INTEGER, white_cashed INTEGER);
+CREATE INDEX IF NOT EXISTS ix_hits_set ON hits(set_key);
+CREATE INDEX IF NOT EXISTS ix_hits_victim ON hits(victim_id, lens);
+
+CREATE TABLE IF NOT EXISTS jump_ins (             -- forward / neutral jumps at the defender, how they ended, and whether the defender was free to anti-air
+  set_key TEXT REFERENCES sets ON DELETE CASCADE, replay_id TEXT, round INTEGER, round_timer INTEGER, jumper_id INTEGER, defender_id INTEGER,
+  direction TEXT, jump_attack TEXT, result TEXT, defender_free INTEGER, pressed TEXT, anti_air_with TEXT, opened INTEGER, distance REAL, land_distance REAL);
+
+CREATE TABLE IF NOT EXISTS lethal_chances (
+  hit_id INTEGER PRIMARY KEY REFERENCES hits ON DELETE CASCADE, set_key TEXT, replay_id TEXT, attacker_id INTEGER, victim_id INTEGER,
+  round INTEGER, round_timer INTEGER, starter TEXT, hit_kind TEXT, victim_hp INTEGER, drive_before REAL, super_before REAL, position TEXT,
+  converted INTEGER, damage INTEGER, route_taken TEXT, lethal_route TEXT, lethal_route_damage INTEGER, confidence TEXT, lethal_route_oki INTEGER, miss_kind TEXT);
+
+CREATE TABLE IF NOT EXISTS parries (              -- each Drive Parry: cost, hits parried, Drive regained, perfect, what happened next
+  set_key TEXT REFERENCES sets ON DELETE CASCADE, replay_id TEXT, round INTEGER, round_timer INTEGER, player_id INTEGER,
+  frames INTEGER, drive_before REAL, cost REAL, hits_parried INTEGER, regained REAL, net REAL, perfect INTEGER, next TEXT);
+
+CREATE TABLE IF NOT EXISTS press_outcomes (set_key TEXT, replay_id TEXT, player_id INTEGER, character TEXT, round INTEGER, round_timer INTEGER,
+  ctx TEXT, move TEXT, opp TEXT, dist REAL, outcome TEXT, damage INTEGER);
+CREATE INDEX IF NOT EXISTS press_outcomes_pk ON press_outcomes (player_id, set_key);
+CREATE INDEX IF NOT EXISTS press_outcomes_rid ON press_outcomes (replay_id);
+
+CREATE TABLE IF NOT EXISTS punish_windows (       -- defender left blockstun with the attacker still recovering by 5+ frames
+  set_key TEXT REFERENCES sets ON DELETE CASCADE, replay_id TEXT, round INTEGER, round_timer INTEGER, defender_id INTEGER, attacker_id INTEGER,
+  move TEXT, adv INTEGER, distance REAL, range TEXT, result TEXT, action TEXT, wiki_adv INTEGER, check_note TEXT);
+
+CREATE TABLE IF NOT EXISTS resources (            -- Drive / super spent per player per round, by category (bars; 1 bar = 10,000)
+  set_key TEXT REFERENCES sets ON DELETE CASCADE, replay_id TEXT, round INTEGER, player_id INTEGER,
+  drive_rush REAL, drive_parry REAL, drive_impact REAL, drive_reversal REAL, od_specials REAL, drive_other REAL, drive_total REAL,
+  super_bars REAL, supers TEXT, burnouts INTEGER, drive_end REAL, super_end REAL,
+  gain_hit REAL, gain_block REAL, parry_regain REAL, loss_block REAL, loss_hit REAL, loss_hit_drive_impact REAL, loss_hit_punish_counter REAL, drive_rush_cancel REAL,
+  PRIMARY KEY (replay_id, round, player_id));
+
+CREATE TABLE IF NOT EXISTS timings (
+  timing_id INTEGER PRIMARY KEY, set_key TEXT REFERENCES sets ON DELETE CASCADE, replay_id TEXT, round INTEGER, round_timer INTEGER,
+  player_id INTEGER, event TEXT, action TEXT, frames_until INTEGER);
+
+CREATE TABLE IF NOT EXISTS usage (            -- move usage per game and player, from the analyzer report
+  set_key TEXT REFERENCES sets ON DELETE CASCADE, replay_id TEXT, player_id INTEGER, move TEXT, n INTEGER,
+  PRIMARY KEY (replay_id, player_id, move));
+
+CREATE TABLE IF NOT EXISTS whiff_windows (        -- whiffed ground normals / throws and whether the other player punished them
+  set_key TEXT REFERENCES sets ON DELETE CASCADE, replay_id TEXT, round INTEGER, round_timer INTEGER, whiffer_id INTEGER, punisher_id INTEGER,
+  move TEXT, window INTEGER, distance REAL, punisher_state TEXT, result TEXT, why TEXT, punish TEXT, pressed TEXT, best TEXT, chance INTEGER, in_reach INTEGER);
+
+-- ===== aggregates: numbers computed from the facts; rebuilt from facts
+
+CREATE TABLE IF NOT EXISTS character_combos (   -- 2026-12-02: per-character combo sheets for the site (tools/character_combos.py)
+                   char TEXT PRIMARY KEY, slug TEXT, built_at TEXT, combos INTEGER, data TEXT);
+
+CREATE TABLE IF NOT EXISTS game_stats (           -- same metrics as set_stats, per game, with the character played in that game
+  set_key TEXT REFERENCES sets ON DELETE CASCADE, replay_id TEXT, player_id INTEGER, character TEXT, metric TEXT, value REAL,
+  PRIMARY KEY (replay_id, player_id, metric));
+CREATE INDEX IF NOT EXISTS ix_game_stats_char ON game_stats(player_id, character, metric);
+
+CREATE TABLE IF NOT EXISTS habits (
+  habit_row INTEGER PRIMARY KEY, set_key TEXT REFERENCES sets ON DELETE CASCADE, player_id INTEGER, kind TEXT, area TEXT, habit TEXT,
+  seen TEXT, times INTEGER, fix TEXT, confidence TEXT, source TEXT);
+
+CREATE TABLE IF NOT EXISTS player_archetypes (player_id INTEGER, character TEXT, archetype TEXT, secondary TEXT, score REAL,
+  sets INTEGER, sets_won INTEGER, sets_decided INTEGER, scores TEXT, evidence TEXT, computed_at TEXT, PRIMARY KEY (player_id, character));
+
+CREATE TABLE IF NOT EXISTS player_baseline (set_key TEXT, player_id INTEGER, metric TEXT, label TEXT,
+        value REAL, baseline REAL, n_sets INTEGER, delta REAL, delta_score INTEGER, window_days INTEGER,
+        PRIMARY KEY (set_key, player_id, metric));
+
+CREATE TABLE IF NOT EXISTS reads (
+  set_key TEXT REFERENCES sets ON DELETE CASCADE, player_id INTEGER, character TEXT, archetype TEXT, lean TEXT, confidence TEXT,
+  evidence TEXT, counter_note TEXT, risk_tolerance TEXT, temperament TEXT, source TEXT, PRIMARY KEY (set_key, player_id));
+
+CREATE TABLE IF NOT EXISTS set_stats (            -- long format: one row per set, player and metric, for trends
+  set_key TEXT REFERENCES sets ON DELETE CASCADE, player_id INTEGER, metric TEXT, value REAL, PRIMARY KEY (set_key, player_id, metric));
+CREATE INDEX IF NOT EXISTS ix_stats_metric ON set_stats(metric, player_id);
+
+CREATE TABLE IF NOT EXISTS spectra (set_key TEXT, player_id INTEGER, axis TEXT, score INTEGER, label TEXT, evidence TEXT, PRIMARY KEY (set_key, player_id, axis));
+
+CREATE TABLE IF NOT EXISTS spectra_raw (set_key TEXT, player_id INTEGER, axis_key TEXT, raw REAL, PRIMARY KEY (set_key, player_id, axis_key));
+
+-- ===== views
+
+CREATE VIEW IF NOT EXISTS v_char_matchups AS
+  SELECT focus, focus_char, opp_char, COUNT(*) AS sets, SUM(result = 'W') AS sets_won, SUM(result = 'L') AS sets_lost,
+         COUNT(DISTINCT opponent) AS opponents, MAX(played_date) AS last_played
+  FROM v_sets GROUP BY focus, focus_char, opp_char;
+
+CREATE VIEW IF NOT EXISTS v_player_matchups AS
+  SELECT focus, opponent, opp_cfn_id, COUNT(*) AS sets, SUM(result = 'W') AS sets_won, SUM(result = 'L') AS sets_lost,
+         GROUP_CONCAT(DISTINCT opp_char) AS their_chars, GROUP_CONCAT(DISTINCT focus_char) AS my_chars, MAX(played_date) AS last_played
+  FROM v_sets GROUP BY focus, opponent;
+
+CREATE VIEW IF NOT EXISTS v_sets AS
+  SELECT s.set_key, s.played_date, s.played_date || ' ' || COALESCE((SELECT MIN(played_time) FROM games g WHERE g.set_key = s.set_key), '') AS played_at, s.ranked, s.review, f.name AS focus, s.focus_char, o.name AS opponent, o.cfn_id AS opp_cfn_id, s.opp_char,
+         s.focus_games || '-' || s.opp_games AS score, CASE WHEN s.winner_player_id = s.focus_player_id THEN 'W' ELSE 'L' END AS result,
+         s.focus_mr_start, s.games_missing, s.note
+  FROM sets s JOIN players f ON f.player_id = s.focus_player_id JOIN players o ON o.player_id = s.opp_player_id;

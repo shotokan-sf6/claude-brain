@@ -1,0 +1,67 @@
+"""Which layer each sf6.db table belongs to, who writes it, and what it can be rebuilt from.
+
+The layer decides how a table is treated:
+  identity    players and their names / flags. Written by ingest; flags are hand-set.
+  record      what was played: sets and games, from the captures plus each set's meta.json. Rebuilt by re-ingesting.
+  review      hand-written or blind data: written reviews, predictions, overrides. NOT rebuildable: the only copies are
+              sf6.db and the per-set files (reviews\\...\\meta.json, exported by `cli.py db export-review`). Never drop.
+  facts       what the analyzer saw in the captures (hits, timings, windows...). Rebuilt from replays\\ captures.
+  aggregates  numbers computed from facts (set_stats, spectra, reads, archetypes...). Rebuilt from facts.
+  meta        the database describing itself (table layers, metric definitions, schema version).
+
+`rebuild` is the command that recreates a table's rows from its source; None means it can't be rebuilt.
+Every table in schema.sql must be listed here (store.check() fails otherwise).
+"""
+
+LAYERS = {
+    'meta': 'the database describing itself',
+    'identity': 'players, names and flags',
+    'record': 'what was played: sets and games',
+    'review': 'hand-written and blind data; not rebuildable, never drop',
+    'facts': 'what the analyzer saw in each capture; rebuilt from replays\\',
+    'aggregates': 'numbers computed from the facts; rebuilt from facts',
+}
+
+# table: (layer, written by, rebuild from, description)
+TABLES = {
+    'schema_tables': ('meta', 'store', 'layers.py', 'this registry, copied into the database'),
+    'metric_defs': ('meta', 'store', 'metrics.py', 'every metric: label, group, how it is computed and scaled'),
+    'settings': ('identity', 'shared_core_db', None, 'key/value settings'),
+    'players': ('identity', 'ingest', 'captures', 'one row per CFN ID'),
+    'player_names': ('identity', 'ingest', 'captures', 'every name a player was seen with'),
+    'player_flags': ('identity', 'flag_ranked_notables / by hand', None, 'notable, pro, merged players'),
+    'captures': ('record', 'intake (cli.py inbox import / batch_record sidecars)', 'sidecars <ID>.meta.json', 'every capture file: where and when it was recorded, Buckler time, source bundle'),
+    'sets': ('record', 'ingest', 'meta.json + captures', 'one row per set'),
+    'games': ('record', 'ingest', 'captures', 'one row per game: rounds, MR, LP'),
+    'dashboard_sets': ('record', 'ingest', 'meta.json', 'stable "Set N" numbering per dashboard'),
+    'predictions': ('review', 'shared_core_db predict', None, 'blind pre-set predictions, stored before the analyzer runs'),
+    'review_docs': ('review', 'ingest (meta.json review_docs)', 'meta.json', 'hand-written review content per set'),
+    'matchup_notes': ('review', 'by hand', None, 'character / player matchup notes'),
+    'player_archetype_override': ('review', 'by hand', None, 'archetype fixes'),
+    'hits': ('facts', 'ingest', 'captures', 'every hit / combo'),
+    'combo_routes': ('facts', 'ingest', 'captures', 'one row per combo: route, resources, life'),
+    'events': ('facts', 'ingest', 'captures', 'burnouts, techs, Drive Rushes, parries...'),
+    'timings': ('facts', 'ingest', 'captures', 'first action after block / on wake-up'),
+    'resources': ('facts', 'ingest', 'captures', 'Drive / super spent per round'),
+    'parries': ('facts', 'ingest', 'captures', 'each Drive Parry'),
+    'punish_windows': ('facts', 'ingest', 'captures', 'block punish windows'),
+    'whiff_windows': ('facts', 'ingest', 'captures', 'whiffs and whether they were punished'),
+    'jump_ins': ('facts', 'ingest', 'captures', 'jumps at the defender and how they ended'),
+    'usage': ('facts', 'ingest', 'captures', 'move usage per game'),
+    'press_outcomes': ('facts', 'capture_extras', 'captures', 'decision presses and what they led to'),
+    'fireball_rushes': ('facts', 'capture_extras', 'captures', 'fireball > Drive Rush sequences'),
+    'capture_extras_done': ('facts', 'capture_extras', 'captures', 'which captures capture_extras has processed'),
+    'corner_time': ('facts', 'corner_time', 'captures', 'corner frames per round'),
+    'lethal_chances': ('facts', 'lethal_check', 'facts', 'kill chances and the route that would have killed'),
+    'set_stats': ('aggregates', 'ingest', 'facts', 'per set and player, one row per metric (see metric_defs)'),
+    'game_stats': ('aggregates', 'ingest', 'facts', 'set_stats per game, with the character'),
+    'spectra': ('aggregates', 'spectra_backfill / quick_review_reads', 'facts', 'behaviour spectra 1-5 per set and player'),
+    'spectra_raw': ('aggregates', 'spectra_backfill', 'facts', 'raw spectrum inputs'),
+    'reads': ('aggregates', 'ingest / quick_review_reads', 'facts + review_docs', 'player reads per set'),
+    'habits': ('aggregates', 'ingest / quick_review_reads', 'facts + review_docs', 'habits per set'),
+    'player_archetypes': ('aggregates', 'player_archetype', 'aggregates', 'pooled archetype per player and character'),
+    'player_baseline': ('aggregates', 'player_baseline', 'aggregates', "the configured player's set vs their previous 7 days"),
+    'character_combos': ('aggregates', 'character_combos', 'facts', 'combo sheets per character'),
+}
+
+PRECIOUS = [t for t, v in TABLES.items() if v[0] == 'review'] + ['player_flags']

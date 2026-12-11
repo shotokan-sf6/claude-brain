@@ -1,0 +1,197 @@
+"""The metrics registry: every number SHOTOKAN shows, defined once.
+
+Each Metric says what it is (label, group, meaning), how it is computed from the stored per-set counters in
+set_stats / game_stats (num, den), and how it is scaled:
+  count  a counter, shown per round by default (sum(num) / sum(rounds)); per='game' or per='set' when a page needs it
+  rate   a percentage: 100 * sum(num) / sum(den), pooled over sets (not a mean of per-set rates)
+  ratio  a plain ratio: sum(num) / sum(den) (e.g. damage per decision press)
+  share  a stored per-set share (0-1) of damage taken, shown as a percentage
+  base   a denominator or exposure counter (rounds, chances, windows); shown as "n"
+  value  computed from other tables (resources, hits) by the code named in `source`; the registry holds its definition
+
+ensure() copies this registry into sf6.db's metric_defs table and publish copies it into the snapshot, so the tools,
+the site, MCP and reports all read one definition. To add a metric: add it here (and compute its stored counter in
+shared_core_db.set_stats if it is new), then `py cli.py db migrate` refreshes metric_defs. docs/metrics.md is generated
+from this file (`py cli.py docs`).
+
+Naming (2026-12-10): the stored counters keep their historical names. Two families are easy to confuse:
+  jump_ins_*  jumps the player FACED (the opponent jumping at them): anti-air numbers
+  jumps_in_*  the player's OWN jumps at the opponent
+"""
+from dataclasses import dataclass, field
+
+KINDS = ('count', 'rate', 'ratio', 'share', 'base', 'value')
+GROUPS = ('Base', 'Button economy', 'Offense', 'Drive', 'Defense', 'Neutral', 'Damage taken', 'Position')
+
+
+@dataclass(frozen=True)
+class Metric:
+    key: str
+    label: str
+    group: str
+    kind: str
+    num: str = None
+    den: str = None
+    per: str = None
+    better: str = None          # 'higher' | 'lower' | None (neither is better by itself)
+    meaning: str = ''
+    since: str = '2026-12-10'
+    aliases: tuple = field(default=())   # older keys used by pages / scripts for the same metric
+
+    def __post_init__(self):
+        assert self.kind in KINDS, self.key
+        assert self.group in GROUPS, (self.key, self.group)
+        if self.kind == 'count' and self.per is None:
+            object.__setattr__(self, 'per', 'round')
+
+    def row(self):
+        return (self.key, self.label, self.group, self.kind, self.num, self.den, self.per, self.better, self.meaning, self.since,
+                ','.join(self.aliases) or None)
+
+    def stored(self):
+        """The set_stats metric names this one reads."""
+        return [x for x in (self.num, self.den) if x]
+
+
+def C(key, label, group, better=None, meaning='', num=None, **kw):
+    return Metric(key, label, group, 'count', num=num or key, better=better, meaning=meaning, **kw)
+
+
+def R(key, num, den, label, group, better=None, meaning='', **kw):
+    return Metric(key, label, group, 'rate', num=num, den=den, better=better, meaning=meaning, **kw)
+
+
+def B(key, label, meaning=''):
+    return Metric(key, label, 'Base', 'base', num=key, meaning=meaning)
+
+
+LENSES = ["Counter-hit at mid range", "Walked in", "Hit walking back", "Hit standing still", "Thrown walking forward",
+          "Thrown walking back", "Thrown standing still", "Jumped in on (no anti-air)", "Jumped", "Blocking, opened up",
+          "Challenging okizeme", "Challenging pressure", "Pressed after turn ended", "Own offense beaten by a reversal",
+          "Unsafe move punished", "Drive Rush / Impact checked", "Whiff punished", "Neutral skip", "Unclear / super"]
+SITUATIONS = ["neutral", "pressure", "oki", "punish", "defense"]
+
+ALL = [
+    # ---- base counters (denominators and exposure)
+    B('rounds', 'Rounds played', 'Rounds in the set, from games.round_winners. The denominator for every per-round count.'),
+    B('games', 'Games played'),
+    B('press_rounds', 'Rounds with presses counted', 'Rounds the press counter covered (normally = rounds).'),
+    B('after_block_n', 'Times out of blockstun', 'Each time the player left blockstun after a blocked string (timings, event "after block").'),
+    B('wake_up_n', 'Wake-ups', 'Each knockdown the player woke up from (timings, event "wake-up").'),
+    B('jump_ins_free', 'Jumps faced while free to anti-air', 'Opponent jumps (forward / neutral) at this player when the player was not busy.'),
+    B('jump_ins', 'Jumps faced', 'All opponent jumps at this player.'),
+    B('punish_windows_close', 'Close block-punish windows', 'Blocked moves at -5 or worse within close range.'),
+    B('punish_windows_mid', 'Mid block-punish windows', 'Blocked moves at -5 or worse at mid range.'),
+    B('whiff_chances', 'Whiff-punish chances', 'Opponent whiffs with a window of 15+ frames, the player free and in reach.'),
+    B('whiffs', 'Own whiffs', "The player's whiffed ground normals and throws."),
+    B('lethal_chances', 'Lethal chances', 'Hits after which a library route would have killed.'),
+    B('active_frames', 'Active frames', 'Frames of play counted for corner time.'),
+
+    # ---- button economy
+    C('decision_presses', 'Decision presses', 'Button economy', None,
+      'Button presses while the opponent was not being hit or knocked down (Theory #4).', aliases=('decision_presses_pr', 'decision_presses_per_round')),
+    C('jumps_in', 'Own jumps at the opponent', 'Neutral', None, "This player's forward / neutral jumps at the opponent (not jumps faced)."),
+    Metric('damage_per_press', 'Damage per decision press', 'Button economy', 'ratio', num='damage_dealt', den='decision_presses',
+           better='higher', meaning='Damage dealt divided by decision presses.', aliases=('dmg_per_press',)),
+    C('damage_dealt', 'Damage dealt', 'Button economy', 'higher', aliases=('damage_dealt_pr',)),
+    C('damage_taken', 'Damage taken', 'Defense', 'lower', aliases=('damage_taken_pr',)),
+    C('presses', 'All presses', 'Button economy'),
+
+    # ---- offense
+    C('counter_hits', 'Counter hits', 'Offense', 'higher'),
+    C('punish_counters', 'Punish counters', 'Offense', 'higher'),
+    C('throws', 'Throws landed', 'Offense', 'higher', 'Throws that connected (offensive throws; not throw techs).'),
+    C('combo_drive_rush_cancel', 'Combo Drive Rush cancels (on hit)', 'Offense', 'higher', 'Drive Rush cancels inside a combo (3 bars).'),
+    R('lethal_pct', 'lethals_converted', 'lethal_chances', 'Lethal chances converted (%)', 'Offense', 'higher', aliases=('lethal_rate',)),
+
+    # ---- drive
+    C('raw_drive_rush', 'Raw Drive Rushes', 'Drive', None, 'From neutral, 1 bar (Drive Parry > Drive Rush counts as raw).'),
+    C('pressure_drive_rush_cancel', 'Pressure Drive Rush cancels (on block)', 'Drive', None, 'Drive Rush cancels in a blockstring (3 bars).'),
+    C('whiff_drive_rush_cancel', 'Whiff Drive Rush cancels', 'Drive'),
+    C('drive_reversals', 'Drive Reversals', 'Drive'),
+    C('burnouts', 'Burnouts', 'Drive', 'lower', 'Burnouts, not counting Drive spent on a combo that kills.'),
+
+    # ---- defense
+    C('anti_airs', 'Anti-airs', 'Defense', 'higher', 'Hits flagged anti-air by the analyzer.'),
+    C('throw_techs', 'Throw techs', 'Defense', 'higher', 'Defensive throw presses that broke a throw.'),
+    C('perfect_parries', 'Perfect parries', 'Defense', 'higher'),
+    C('jump_ins_hit', 'Jump-ins that hit while free to anti-air', 'Defense', 'lower'),
+    C('jump_ins_blocked', 'Jump-ins blocked while free to anti-air', 'Defense'),
+    R('anti_air_pct', 'jump_ins_anti_aired', 'jump_ins_free', 'Jump-ins anti-aired, when free to (%)', 'Defense', 'higher',
+      'Opponent jumps this player anti-aired, out of the jumps they were free to anti-air. Not the same as jumps_in_anti_aired (own jumps that got anti-aired).',
+      aliases=('anti_air_rate', 'jump_ins_anti_aired')),
+    R('jump_in_stopped_pct', 'jump_ins_stopped', 'jump_ins_free', 'Jump-ins stopped (anti-air, parry or landing punish), when free to (%)', 'Defense', 'higher',
+      aliases=('jump_in_stopped', 'jump_ins_stopped')),
+    R('close_punish_pct', 'punishes_landed_close', 'punish_windows_close', 'Close punish windows punished (%)', 'Defense', 'higher', aliases=('punish_close',)),
+    R('mid_punish_pct', 'punishes_landed_mid', 'punish_windows_mid', 'Mid punish windows punished (%)', 'Defense', 'higher'),
+    R('own_jumps_anti_aired_pct', 'jumps_in_anti_aired', 'jumps_in', "Own jumps that got anti-aired (%)", 'Neutral', 'lower'),
+]
+for ev, base, word in (('after_block', 'after_block_n', 'after blocking a string'), ('wake_up', 'wake_up_n', 'on wake-up')):
+    ALL += [
+        R(f'{ev}_hold_pct', f'{ev}_hold', base, f'Held block {word} (%)', 'Defense', None, aliases=(f'{ev}_hold',)),
+        R(f'{ev}_attack_pct', f'{ev}_attack', base, f'Pressed a button {word} (%)', 'Defense', None, aliases=(f'{ev}_attack',)),
+        R(f'{ev}_reversal_timing_pct', f'{ev}_attack_f0', base, f'Pressed on the first free frame {word} (%)', 'Defense', None,
+          'An attack, special or super within 1 frame of being free (frames_until <= 1).', aliases=(f'{ev}_attack_f0',)),
+        R(f'{ev}_parry_pct', f'{ev}_parry', base, f'Drive Parry {word} (%)', 'Defense'),
+        R(f'{ev}_jump_pct', f'{ev}_jump', base, f'Jumped {word} (%)', 'Defense', aliases=(f'{ev}_jump',)),
+    ]
+ALL += [
+    # ---- neutral
+    R('whiff_punish_pct', 'whiff_punishes', 'whiff_chances', 'Whiff-punish chances converted (%)', 'Neutral', 'higher', aliases=('whiff_punish_rate',)),
+    C('whiffs_punished', 'Own whiffs punished', 'Neutral', 'lower'),
+    R('own_whiffs_punished_pct', 'whiffs_punished', 'whiffs', 'Own whiffs punished (%)', 'Neutral', 'lower'),
+    # ---- position
+    R('cornering_pct', 'cornering_frames', 'active_frames', 'Time cornering the opponent (%)', 'Position', 'higher'),
+    R('cornered_pct', 'cornered_frames', 'active_frames', 'Time cornered (%)', 'Position', 'lower'),
+    # ---- values computed from other tables (the source says where)
+    Metric('press_share', "Share of the set's decision presses (%)", 'Button economy', 'value', meaning='This player\'s decision presses / both players\'. Source: mr_bands.'),
+    Metric('drive_spent_pr', 'Drive bars spent per round', 'Drive', 'value', meaning='resources table, all categories. Source: mr_bands.'),
+    Metric('od_pr', 'Drive bars on OD specials per round', 'Drive', 'value', meaning='resources table. Source: mr_bands.'),
+    Metric('drive_lost_block_pr', 'Drive bars lost blocking per round', 'Drive', 'value', better='lower', meaning='resources.loss_block. Source: mr_bands.'),
+    Metric('drive_gain_block_pr', "Drive bars gained on the opponent's block per round", 'Drive', 'value', meaning='resources.gain_block. Source: mr_bands.'),
+    Metric('super_pr', 'Super bars spent per round', 'Drive', 'value', meaning='resources table. Source: mr_bands.'),
+    Metric('lost_round_full_super', 'Lost rounds ended with 3 super bars (%)', 'Drive', 'value', better='lower', meaning='Source: mr_bands.'),
+] + [Metric(f'dealt_{s}', f'Damage dealt in {s} (%)', 'Offense', 'value', meaning=f'Share of damage dealt from hits in the {s} situation (hits.situation). Source: mr_bands.')
+     for s in ('neutral', 'pressure', 'oki', 'punish')] + [
+    Metric(f'taken_share: {l}', f'Damage taken: {l} (%)', 'Damage taken', 'share', num=f'taken_share: {l}', better='lower',
+           meaning=f'Share of damage taken through the "{l}" lens (hits.lens).') for l in LENSES] + [
+    Metric(f'taken_situation_share: {s}', f'Damage taken in {s} (%)', 'Damage taken', 'share', num=f'taken_situation_share: {s}',
+           meaning=f'Share of damage taken in the {s} situation (hits.situation).') for s in SITUATIONS]
+
+BY_KEY = {m.key: m for m in ALL}
+for m in ALL:
+    for a in m.aliases:
+        BY_KEY.setdefault(a, m)
+assert len({m.key for m in ALL}) == len(ALL), 'duplicate metric key'
+
+
+def get(key):
+    return BY_KEY[key]
+
+
+def compute(m, totals):
+    """The metric's value from pooled stored counters (a dict of sums over sets). None when the denominator is 0."""
+    m = get(m) if isinstance(m, str) else m
+    g = lambda k: totals.get(k) or 0
+    if m.kind == 'count':
+        d = {'round': g('rounds'), 'game': g('games'), 'set': totals.get('_sets', 1)}[m.per or 'round']
+        return g(m.num) / d if d else None
+    if m.kind in ('rate', 'ratio'):
+        d = g(m.den)
+        return (100 if m.kind == 'rate' else 1) * g(m.num) / d if d else None
+    if m.kind == 'share':
+        n = totals.get('_sets') or 1
+        return 100 * g(m.num) / n
+    if m.kind == 'base':
+        return g(m.num)
+    return None
+
+
+def pooled(rows):
+    """Sum stored counters over [(metric, value)] or [{metric: value}] per set; adds '_sets'."""
+    out = {'_sets': 0}
+    for r in rows:
+        out['_sets'] += 1
+        for k, v in (r.items() if isinstance(r, dict) else r):
+            out[k] = out.get(k, 0) + (v or 0)
+    return out

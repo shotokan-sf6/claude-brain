@@ -29,12 +29,14 @@ The player submits recorded SF6 replays (REFramework captures, OBS or console vi
 - When a capture exists it is the source of truth for hits, damage, hit kinds, anti-airs, burnouts, parries, throw techs, Drive Reversals, Drive Rushes, inputs and timings. Video is only for story moments.
 - **Storage:** captures and videos `<ReplayID>.mp4` go in `<coaching folder>\replays\`. Move captures there from the game's `reframework\data` and videos from `the player's video folder`. After analysis, `gzip -k` each capture, check the .gz decompresses to the same bytes, then delete the .json. Every tool reads .json and .json.gz alike.
 - **Review folder:** `<coaching folder>\reviews\<YYYY-MM>\<date>_<type>_<opponent>\` (type: ranked, training, tournament or review) holds prediction.json, manifest.json, meta.json and the analyzer's `review\` outputs. One-off analyses go in `work\`.
+- **Captures from another PC** (2026-12-10): each capture travels with a sidecar `<ReplayID>.meta.json` (machine, recording time, Buckler upload time and battle type; never results, so it's safe before the prediction). The capture PC runs `py tools\cli.py bundle export --out <folder> --since <date>`; here, `py tools\cli.py inbox import <zip>` checks hashes, gzips, files the captures in `replays\` and records them in sf6.db's `captures` table.
 - Capture details (resource log, per-combo fields, parries, report.md sections, rank thresholds, decoding raw files): `shared-core-capture-data.md`. Read it before interpreting resources, parries or per-combo fields.
 - Replay IDs instead of files: `shared-core-recording-from-ids.md` (automatic playback of replay IDs through REFramework isn't set up yet).
 - A game with no capture: `shared-core-video-processing.md` (video passes, event log). In a mixed set, say which numbers are measured and which are read from video.
 
 ## 3. Played order
 Review and analyze games in the order they were played, not recorded, unless the player says otherwise. Captures carry no play time and the batch recorder records newest-first, so take the order from the Buckler battle log the recorder used (`tools\batch\<cfn_id>_replays.json`, field `uploaded_at`), reading only replay IDs and times before the prediction (never results). If no battle log covers the games, ask the player.
+`py tools\cli.py captures order ID1 ID2 ...` returns the played order from the sidecars and battle logs (Buckler time, else recording time).
 
 ## 4. Prediction first (always)
 Before opening any capture, analyzer output or video of a set, write the pre-set prediction with `replay-review-prediction`, even when the player doesn't ask:
@@ -45,6 +47,8 @@ Before opening any capture, analyzer output or video of a set, write the pre-set
 2. `python tools\shared_core_db.py history DB --opp NAME|CFN --opp-char C --my-char C --before <first game's time>` for pre-set history (only earlier sets).
 3. Write prediction.json and store it with `python tools\shared_core_db.py predict DB prediction.json` before the analyzer runs. It can't be changed once the set is ingested.
 
+**One command per step (2026-12-10):** `py tools\cli.py review folder|manifest|predict|analyze|meta|ingest|digest DIR ...` runs these steps in order (`tools\docs\ARCHITECTURE.md`, "Review one set"). For a batch of Quick reviews: `py tools\cli.py queue plan OUT --zip|--ids-file|--ids ...` then `py tools\cli.py queue run OUT\sets.json` (one manifest at a time, prediction stored before the analyzer, ranked sets needing a split stop for a human).
+
 ## 5. Analyze and decide the depth
 - Run `python3 tools/shared_core_analyze.py OUTDIR <focus player> <FT2|FT3|FT5> <game1> <game2> ...` with the games in played order. It writes `sets/games/hits/events/timings/resources/parries/presses.json` and `report.md`.
 - **Depth:** what the player asked for; otherwise **Quick for sets the player won, Full for sets they lost** (from that player's side when reviewing someone else). Say which each set got. Tournament is the level above Full (tournament sets, or when asked).
@@ -53,6 +57,7 @@ Before opening any capture, analyzer output or video of a set, write the pre-set
 ## 6. Ingest
 Work on a `$HOME` copy of sf6.db (SQLite on the device mount fails), then copy it back and check no `-journal` file is left. Back up first: `sf6.db.bak-<date>-<label>`.
 - `python tools\shared_core_db.py ingest DB OUTDIR META.json`. META: `set_key`, `focus`, `played_date`, `ranked`, `review` (Quick / Full / Tournament), `format`, `captures`, `captures_local` (paths on the machine running the ingest), `focus_mr` (a list), `game_times` (played order), `note`, `source`, and `review_docs` with at least the graded `prediction`. Re-ingesting a set replaces it; review_docs are kept.
+- The ingest runs every derived step in one pipeline (`tools\shotokan\review\ingest.py STEPS`: set, MR, prediction link, lethal check, spectra, baseline, capture extras, archetypes) and writes the set's hand-written data to `history\review-export\` as a file backup. `py tools\cli.py review ingest DIR` is the same.
 - The ingest computes both players' eight spectra (definitions: `shared-core-player-spectra.md`), adding the set's replays to `beh_cache.json` first (`--no-spectra` skips it; `tools\spectra_backfill.py DB` fills any set without spectra), and links the stored prediction.
 - **Add every reviewed set**, including sets where the player isn't in it.
 - An incomplete set (e.g. a ranked FT2 left at 1-1) stays 1-1 with no winner and no prediction grade.

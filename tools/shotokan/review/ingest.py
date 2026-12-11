@@ -1,0 +1,113 @@
+"""Ingest one reviewed set into sf6.db: the analyzer output + meta.json, then every derived step, in a fixed order.
+
+  ingest(outdir, meta, db=None, skip=())   -> set_key
+
+STEPS is the whole pipeline. Each step names the table(s) it writes (see store/layers.py); a failing optional step is
+reported and skipped, a failing required step stops the ingest. `shared_core_db.py ingest` and `cli.py ingest` both
+run this, so there is one ingest path.
+"""
+import json, os, sys
+
+TOOLS = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+if TOOLS not in sys.path:
+    sys.path.insert(0, TOOLS)
+
+
+def _set(ctx):
+    import shared_core_db as D
+    ctx['key'] = D.ingest_set(ctx['con'], ctx['outdir'], ctx['meta'])
+    return f"ingested {ctx['key']}"
+
+
+def _mr(ctx):
+    import shared_core_db as D
+    w = D.mr_changes(ctx['con'], ctx['key'])
+    return '; '.join('MR check: ' + x for x in w) or 'MR changes ok'
+
+
+def _prediction(ctx):
+    import shared_core_db as D
+    D.link_prediction(ctx['con'], ctx['key'], ctx['meta'])
+    return 'prediction linked'
+
+
+def _lethal(ctx):
+    import lethal_check
+    n = lethal_check.check(ctx['con'], [ctx['key']])
+    return f"lethal check: {n['chances']} chances, {n['converted']} converted"
+
+
+def _commit(ctx):
+    ctx['con'].commit(); ctx['con'].close(); ctx['con'] = None
+    return None
+
+
+def _spectra(ctx):
+    import spectra_backfill
+    spectra_backfill.backfill(ctx['db'], [ctx['key']], local=ctx['meta'].get('captures_local'))
+    return 'spectra'
+
+
+def _baseline(ctx):
+    import player_baseline
+    player_baseline.update(ctx['db'])
+    return 'player baseline'
+
+
+def _extras(ctx):
+    import capture_extras
+    n, sk, _ = capture_extras.process(ctx['db'], [ctx['key']], quiet=True)
+    return f'capture extras: {n} games, {sk} skipped'
+
+
+def _archetypes(ctx):
+    import player_archetype
+    player_archetype.update(ctx['db'])
+    return 'player archetypes'
+
+
+def _export(ctx):
+    import sqlite3
+    from ..store import export as E
+    con = sqlite3.connect(f"file:{ctx['db']}?mode=ro", uri=True)
+    p = E.export_set(con, ctx['key'], E.default_out(ctx['db'])); con.close()
+    return f'review backup: {p}'
+
+
+# (name, function, required, writes)
+STEPS = [
+    ('set', _set, True, 'sets, games, players, facts tables, set_stats, game_stats, reads, habits, review_docs'),
+    ('mr', _mr, True, 'games MR changes'),
+    ('prediction', _prediction, True, 'predictions.set_key / grade'),
+    ('lethal', _lethal, False, 'lethal_chances'),
+    ('commit', _commit, True, None),
+    ('spectra', _spectra, False, 'spectra, spectra_raw'),
+    ('baseline', _baseline, False, 'player_baseline'),
+    ('extras', _extras, False, 'press_outcomes, fireball_rushes'),
+    ('archetypes', _archetypes, False, 'player_archetypes'),
+    ('export', _export, False, r'history\review-export\sets (file copy of the review layer for this set)'),
+]
+
+
+def ingest(outdir, meta, db=None, skip=(), quiet=False):
+    from .. import store
+    db = db or store.default_db()
+    if isinstance(meta, str):
+        meta = json.load(open(meta, encoding='utf-8'))
+    ctx = dict(db=db, outdir=outdir, meta=meta, con=store.connect(db))
+    for name, fn, required, _ in STEPS:
+        if name in skip:
+            continue
+        try:
+            msg = fn(ctx)
+        except Exception as ex:
+            if required:
+                raise
+            msg = f'{name} skipped: {ex}'
+        if msg and not quiet:
+            print(msg)
+    if ctx.get('con'):
+        ctx['con'].commit(); ctx['con'].close()
+    if os.path.exists(db + '-journal'):
+        raise RuntimeError(f'{db}-journal left behind')
+    return ctx.get('key')

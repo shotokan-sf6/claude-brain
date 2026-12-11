@@ -39,7 +39,7 @@ OBS_HOST = os.getenv("OBS_HOST", "localhost")
 OBS_PORT = int(os.getenv("OBS_PORT", "4455"))
 START_TIMEOUT = int(os.getenv("START_TIMEOUT", "120"))     # seconds from search to match start
 MATCH_TIMEOUT = int(os.getenv("MATCH_TIMEOUT", "900"))     # longest replay
-END_TIMEOUT = int(os.getenv("END_TIMEOUT", "90"))          # closing the replay menu
+END_TIMEOUT = int(os.getenv("END_TIMEOUT", "600"))         # closing the replay menu (600 s: room for a replay restarted by a dropped key, 2026-12-10)
 
 LOG = Path(__file__).with_name("batch_record.log")
 
@@ -61,6 +61,7 @@ def status():
 
 
 _seq = int(time.time())
+SPEED = 1   # --speed: replay playback speed (batch_replays.lua sets via.Application GlobalSpeed while a replay plays)
 
 
 def command(action, replay_id=None):
@@ -68,7 +69,7 @@ def command(action, replay_id=None):
     _seq += 1
     BATCH.mkdir(parents=True, exist_ok=True)
     tmp = BATCH / "command.tmp"
-    tmp.write_text(json.dumps({"seq": _seq, "action": action, "replay_id": replay_id}), encoding="utf-8")
+    tmp.write_text(json.dumps({"seq": _seq, "action": action, "replay_id": replay_id, "speed": SPEED}), encoding="utf-8")
     os.replace(tmp, BATCH / "command.json")
     return _seq
 
@@ -117,6 +118,25 @@ def move_when_free(src, dst, timeout=60):
             time.sleep(1)
 
 
+SIDE = {}   # replay ID -> (uploaded_at, battle_type, queue_pos), from the IDs file comments (never results)
+SOURCE = None
+
+
+def write_sidecar(rid, cap):
+    """<ID>.meta.json next to the capture (2026-12-10): which machine recorded it and when, plus the Buckler time and type,
+    so captures can move between PCs and still sort into played order (tools/shotokan/intake/captures.py reads it)."""
+    import datetime, hashlib, json, socket
+    p = REPLAYS / f"{rid}.meta.json"
+    sc = json.loads(p.read_text(encoding="utf-8")) if p.exists() else {"sidecar": 1, "replay_id": rid}
+    ut, bt, pos = SIDE.get(rid, (None, None, None))
+    raw = cap.read_bytes()
+    sc.update({k: v for k, v in dict(machine=os.getenv("SHOTOKAN_MACHINE") or socket.gethostname(),
+                                     recorded_at=datetime.datetime.now().isoformat(timespec="seconds"), uploaded_at=ut, battle_type=bt,
+                                     source=SOURCE, queue_pos=pos, video=f"{rid}.mp4" if (REPLAYS / f"{rid}.mp4").exists() else None,
+                                     capture_sha256=hashlib.sha256(raw).hexdigest(), capture_bytes=len(raw)).items() if v is not None})
+    p.write_text(json.dumps(sc, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
 def record_one(rid, obs):
     vid, cap = REPLAYS / f"{rid}.mp4", REPLAYS / f"{rid}.json"
     if vid.exists() and cap.exists():
@@ -138,6 +158,10 @@ def record_one(rid, obs):
     src = DATA / f"{rid}.json"
     if src.exists() and not cap.exists():
         move_when_free(src, cap); log(f"{rid}: capture -> {cap}")
+        try:
+            write_sidecar(rid, cap)
+        except Exception as e:
+            log(f"{rid}: sidecar not written ({e})")
     elif not cap.exists():
         log(f"{rid}: WARNING no capture json found in {DATA}")
     return "ok"
@@ -180,14 +204,24 @@ def main():
     ap.add_argument("--probe", action="store_true")
     ap.add_argument("--no-obs", action="store_true")
     ap.add_argument("--retries", type=int, default=1)
+    ap.add_argument("--speed", type=float, default=1, help="replay playback speed (test: check the capture for skipped frames)")
     a = ap.parse_args()
+    global SPEED; SPEED = a.speed
     if not (BATCH / "status.json").exists():
         sys.exit(f"No status from batch_replays.lua in {BATCH}. Is SF6 running with the script loaded, and REFRAMEWORK_DATA right?")
     if a.probe:
         command("idle"); return probe()
     ids = list(a.ids)
+    global SOURCE
+    SOURCE = Path(a.file).name if a.file else "command line"
     if a.file:
-        ids += [l.split("#")[0].strip() for l in Path(a.file).read_text(encoding="utf-8-sig").splitlines()]
+        for line in Path(a.file).read_text(encoding="utf-8-sig").splitlines():
+            rid, _, c = line.partition("#"); rid, c = rid.strip().upper(), c.strip()
+            if not rid:
+                continue
+            ids.append(rid)
+            if len(c) >= 16 and c[4] == "-":   # "# 2026-11-22 02:49 ranked: P1 (char) vs P2 (char)"
+                SIDE[rid] = (c[:16], c[17:].split(":")[0].strip() or None, len(ids))
     ids = [i.upper() for i in ids if i]
     if not ids:
         sys.exit("No replay IDs given.")

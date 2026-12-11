@@ -8,7 +8,7 @@ A set's own read (reads.archetype, the "set style") says how someone played one 
 character, style is steadier. Method (review: work/archetypes-2026-12-08/findings.md):
 1. Per pool (player + character, all non-excluded sets) compute per-round behaviour (FEATURES below).
 2. Measure each feature against the character's own average (all player-sets on that character) and against the pool's
-   MR band (Sean, 2026-12-08: lower-MR players press more, Drive Impact more etc.; a player is only a Maniac if they do it
+   MR band (2026-12-08: lower-MR players press more, Drive Impact more etc.; a player is only a Maniac if they do it
    more than players at their level). The band offset is the band's mean (feature - character average), shrunk toward 0
    by n / (n + BAND_K) pools so a thin band can't swing labels. Fireball volume stays absolute (Zoner is partly kit).
 3. Standardise across every pool with 3+ sets (z-scores).
@@ -24,6 +24,8 @@ character, style is steadier. Method (review: work/archetypes-2026-12-08/finding
 Results go to sf6.db table player_archetypes (rewritten each run); reviewer overrides live in player_archetype_override
 and are never touched by a run. Runs at every ingest (shared_core_db.py) and before every publish.
 """
+import os as _os_, sys as _sys_; _sys_.path.insert(0, _os_.path.dirname(_os_.path.abspath(__file__)))
+from shotokan import store as STORE   # schema owner (2026-12-10): scripts call STORE.ensure(con), never CREATE TABLE
 import collections as C, datetime, json, os, random, sqlite3, statistics as S, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -50,7 +52,7 @@ SIGNATURES = {
     'Observer':          {'buttons pressed': -1, 'pressure DRC': -1, 'combo DRC': -1, 'raw Drive Rush': -1},
     'Counter-puncher':   {'presses on defense': 1, 'reversal-timing presses': 1, 'punish counters': 1, 'counter hits': 1},
     'Wall':              {'presses on defense': -1, 'reversal-timing presses': -1, 'perfect parries': 1, 'parries on defense': 1},
-    # Maniac (Sean, 2026-12-03): lots of risk: wake-up reversals, big gambles when minus, Drive Impacts, neutral skips.
+    # Maniac (2026-12-03): lots of risk: wake-up reversals, big gambles when minus, Drive Impacts, neutral skips.
     'Maniac':            {'risky options': 2, 'Drive Impacts': 2, 'OD specials (not fireballs)': 1, 'forward jumps': 1},
     'Footsies Enjoyer':  {'own whiffs': -1, 'anti-air rate': 1, 'whiff punish rate': 0.5},
     'Space controller':  {'space': 2, 'Drive Reversals': 1},
@@ -220,14 +222,11 @@ def compute(con, min_sets=MIN_SETS):
     return out
 
 
-SCHEMA = """CREATE TABLE IF NOT EXISTS player_archetypes (player_id INTEGER, character TEXT, archetype TEXT, secondary TEXT, score REAL,
-  sets INTEGER, sets_won INTEGER, sets_decided INTEGER, scores TEXT, evidence TEXT, computed_at TEXT, PRIMARY KEY (player_id, character));
-CREATE TABLE IF NOT EXISTS player_archetype_override (player_id INTEGER, character TEXT, archetype TEXT, reason TEXT, added TEXT,
-  PRIMARY KEY (player_id, character));"""
+# Tables: shotokan/store/schema.sql (2026-12-10). STORE.ensure(con) creates them.
 
 
 def update(db, min_sets=MIN_SETS, dry=False):
-    con = sqlite3.connect(db); con.executescript(SCHEMA)
+    con = sqlite3.connect(db); STORE.ensure(con)
     rows = compute(con, min_sets)
     if not dry:
         now = datetime.datetime.now().isoformat(timespec='seconds')
@@ -250,7 +249,7 @@ if __name__ == '__main__':
     a = sys.argv[1:]; db = a[0]
     if '--override' in a:
         i = a.index('--override'); who, ch = a[i + 1], a[i + 2]
-        con = sqlite3.connect(db); con.executescript(SCHEMA); pid = _pid(con, who)
+        con = sqlite3.connect(db); STORE.ensure(con); pid = _pid(con, who)
         if '--remove' in a:
             con.execute('delete from player_archetype_override where player_id=? and character=?', (pid, ch)); print('removed')
         else:

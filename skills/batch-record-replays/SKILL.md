@@ -37,6 +37,7 @@ If the script exits with "No status from batch_replays.lua", SF6 isn't running w
    ```
 3. When it finishes, read the last `done:` line of the output: each ID is `ok`, `skipped` or `failed: <reason>`.
 4. Check the replays folder has `<ID>.mp4` and `<ID>.json` for each ok ID. A `WARNING no capture json` line means the video recorded but capture_replay.lua didn't write a capture.
+   Each recorded capture also gets `<ID>.meta.json` (2026-12-10): the machine (`SHOTOKAN_MACHINE`, else the computer name), recording time, and the Buckler time and battle type from the IDs file comment. On a second PC, carry captures to the main PC with `py tools\cli.py bundle export --out <folder> --since <date>` and import them there with `py tools\cli.py inbox import <zip>`.
 5. Report in a few lines (per ID: recorded / skipped / failed and why), without results. Offer the next step: review with `sf6-replay-analysis` (shared-core-review gzips and files the captures).
 
 ## If something goes wrong

@@ -20,7 +20,7 @@ For each combo (a hits row with a combo_routes row; throws and reversals left ou
     doesn't get it, however the library labelled the one time it was landed.
 A lone cancelable 2MK (the combo was the 2MK alone) is never a missed lethal: its cancel can't be hit-confirmed, it has to be
 buffered blind (the 2MK hit-confirm coaching rule). The same goes for a lone light (5LP, 2LP, 5LK, 2LK, j.LP, j.LK), a lone fireball and a lone Drive Impact (2026-12-08).
-Two kinds of missed lethal (miss_kind, 2026-12-08): 'missed confirm' when the combo was one other move alone (2MP, 5HP...:
+Two kinds of missed lethal (miss_kind, the player 2026-12-08): 'missed confirm' when the combo was one other move alone (2MP, 5HP...:
 it hit and nothing followed), 'wrong route' when the player did combo but a different route would have killed.
 A combo is a lethal chance when such a route exists or the combo killed. Converted = it killed. A missed lethal stores the cheapest
 route that kills (least super, then least Drive, then the most often seen). Confidence: 'seen killing' when that route has killed in the database,
@@ -33,6 +33,8 @@ Writes table lethal_chances and set_stats lethal_chances / lethals_converted / l
 
 usage: lethal_check.py DB [--set SET_KEY ...] [--all]
 """
+import os as _os_, sys as _sys_; _sys_.path.insert(0, _os_.path.dirname(_os_.path.abspath(__file__)))
+from shotokan import store as STORE   # schema owner (2026-12-10): scripts call STORE.ensure(con), never CREATE TABLE
 import json, os, re, sqlite3, sys, collections as C
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -42,11 +44,7 @@ from combo_library import CA_RE   # noqa: E402  Critical Art labels (CA_HIT, CAA
 _drc = {}   # char -> {"X > DRC > Y": need}, learned from the library like character_combos.learn_drc_links
 CORNER = 2.5
 CA_HP = 2500   # Critical Art: the attacker at 25% of 10,000 life or less
-SCHEMA = '''CREATE TABLE IF NOT EXISTS lethal_chances (
-  hit_id INTEGER PRIMARY KEY REFERENCES hits ON DELETE CASCADE, set_key TEXT, replay_id TEXT, attacker_id INTEGER, victim_id INTEGER,
-  round INTEGER, round_timer INTEGER, starter TEXT, hit_kind TEXT, victim_hp INTEGER, drive_before REAL, super_before REAL, position TEXT,
-  converted INTEGER, damage INTEGER, route_taken TEXT, lethal_route TEXT, lethal_route_damage INTEGER, confidence TEXT,
-  lethal_route_oki INTEGER, miss_kind TEXT);'''
+# Tables: shotokan/store/schema.sql (2026-12-10). STORE.ensure(con) creates them.
 _lib = {}
 LONE_OK = re.compile(r'^(j\.)?[25]?L[PK]$|^2MK$')   # a lone light or 2MK: can't be confirmed, never a missed lethal
 from full_review_fireball_drive_rush import is_fb   # noqa: E402  ground fireballs by label, per character
@@ -126,9 +124,7 @@ def best_lethal(char, starter, kind, pos, drive, sup, hp, dist, stocks=None, att
 
 
 def check(con, set_keys):
-    con.executescript(SCHEMA)
-    if 'lethal_route_oki' not in [r[1] for r in con.execute('PRAGMA table_info(lethal_chances)')]:
-        con.execute('ALTER TABLE lethal_chances ADD COLUMN lethal_route_oki INTEGER')
+    STORE.ensure(con)
     if 'miss_kind' not in [r[1] for r in con.execute('PRAGMA table_info(lethal_chances)')]:
         con.execute('ALTER TABLE lethal_chances ADD COLUMN miss_kind TEXT')
     out = C.Counter()

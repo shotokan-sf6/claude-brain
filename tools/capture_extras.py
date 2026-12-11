@@ -10,29 +10,20 @@ Per game (each capture is read once):
 capture_extras_done records each processed game and the VERSION; games already done at this version are skipped, so
 it is incremental. Runs for the ingested set at every ingest (shared_core_db.py); --all backfills every game whose
 capture is on disk (slow: it re-analyses each capture). Back up sf6.db first; no -journal is left on success."""
+import os as _os_, sys as _sys_; _sys_.path.insert(0, _os_.path.dirname(_os_.path.abspath(__file__)))
+from shotokan import store as STORE   # schema owner (2026-12-10): scripts call STORE.ensure(con), never CREATE TABLE
 import argparse, datetime, os, sqlite3, sys, types
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import shared_core_analyze as A, paths
 import full_review_fireball_drive_rush as FDR
 
-VERSION = 1
-SCHEMA = """
-CREATE TABLE IF NOT EXISTS press_outcomes (set_key TEXT, replay_id TEXT, player_id INTEGER, character TEXT, round INTEGER, round_timer INTEGER,
-  ctx TEXT, move TEXT, opp TEXT, dist REAL, outcome TEXT, damage INTEGER);
-CREATE INDEX IF NOT EXISTS press_outcomes_pk ON press_outcomes (player_id, set_key);
-CREATE INDEX IF NOT EXISTS press_outcomes_rid ON press_outcomes (replay_id);
-CREATE TABLE IF NOT EXISTS fireball_rushes (set_key TEXT, replay_id TEXT, player_id INTEGER, character TEXT, kind TEXT, round INTEGER, round_timer INTEGER,
-  fireball TEXT, od INTEGER, state TEXT, follow TEXT, follow_move TEXT, contact TEXT, guard TEXT, mix TEXT, mix_move TEXT, mix_result TEXT,
-  dealt INTEGER, taken INTEGER, net INTEGER, first TEXT, drive_bars REAL, won_round INTEGER);
-CREATE INDEX IF NOT EXISTS fireball_rushes_pk ON fireball_rushes (player_id, set_key);
-CREATE INDEX IF NOT EXISTS fireball_rushes_rid ON fireball_rushes (replay_id);
-CREATE TABLE IF NOT EXISTS capture_extras_done (replay_id TEXT PRIMARY KEY, version INTEGER, presses INTEGER, rushes INTEGER, done_at TEXT);
-"""
+VERSION = 2   # 2: decision-press outcome window skips super flash frames (SA3 read as whiffs), 2026-12-08
+# Tables: shotokan/store/schema.sql (2026-12-10). STORE.ensure(con) creates them.
 FDR.ARGS = types.SimpleNamespace(window=30)   # scan_game reads its window from the module's ARGS
 
 
 def process(db, set_keys=None, everything=False, limit=None, replays=None, quiet=False):
-    con = sqlite3.connect(db); con.executescript(SCHEMA)
+    con = sqlite3.connect(db); STORE.ensure(con)
     done = {r: v for r, v in con.execute('select replay_id, version from capture_extras_done')}
     names = dict(con.execute('select player_id, name from players'))
     q = 'select set_key, replay_id, game_no, p1_player_id, p2_player_id, p1_char, p2_char, capture_file from games'

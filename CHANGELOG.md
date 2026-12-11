@@ -2,6 +2,15 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.2.76 (2026-12-10, one shotokan package)
+- Bundled tools gain the `shotokan` package and one command line, `tools/cli.py` (`py tools/cli.py help`); how the parts fit: `tools/docs/ARCHITECTURE.md`.
+- One schema (`shotokan/store/schema.sql`) with table layers and numbered migrations (0001: stored per-set `rounds` counter); scripts call `store.ensure()` instead of creating tables.
+- Metrics registry (`shotokan/metrics.py`), copied into sf6.db `metric_defs`; counts per round, rates pooled; `mr_band_gaps.py` reads it.
+- One ingest pipeline; review-folder steps and batch Quick reviews as commands; review layer exported to files on every ingest.
+- Captures from more than one PC: `batch_record.py` writes `<ID>.meta.json` sidecars (no results), `bundle export` / `inbox import`.
+- Modular reports (`report build spec.json`).
+- Skills: shared-core-review, full-review-report and batch-record-replays point to the new commands.
+
 ## 0.2.75 (2026-12-10, box libraries)
 - Box libraries (`frame_data/<char>_boxes.json`, from box_probe.lua in Training Mode) for Manon, Kimberly, Juri, Ryu (now complete, was dummy hurtboxes only), Terry and Chun-Li, plus dummy hurtboxes for Marisa and E. Honda. The whiff step uses them when both characters have one; rerunning it moved punished whiffs that contact reach called out of reach back into reach (e.g. Ryu 138 to 69, Terry 105 to 46). Juri and Chun-Li have separate neutral- and forward-jump HK animations (ATK_8HK / ATK_9HK).
 
