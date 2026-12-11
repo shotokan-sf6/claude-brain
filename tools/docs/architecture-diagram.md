@@ -44,6 +44,9 @@ flowchart LR
   DB --> RPT["cli.py report build<br/>templates + data sections"]
   RPT --> RD["reports/*.html"] --> PB
   DB --> SK["skills and recounts<br/>mr_band_gaps, history, ..."]
+  BRK["Buckler rankings pull<br/>rankings_hourly.ps1, every 12 h"] -- "rankings.json<br/>(not in the snapshot)" --> WEB
+  BRK -. "shotokan-local volume" .-> LMCP["local MCP<br/>(Docker, stdio)"]
+  PB -. "local snapshot" .-> LMCP
 ```
 
 ## Package: what defines what

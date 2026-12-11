@@ -2,6 +2,9 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.2.79 (2026-12-10, rankings feed in the docs)
+- Bundled ARCHITECTURE.md and diagram show the Buckler rankings feed and the `buckler_rankings` MCP tool.
+
 ## 0.2.78 (2026-12-10, skills sync)
 - Every bundled skill brought up to date (sf6-coach-shog structure notes #4-#9, sf6-character-notes, shared-core-review's naming rule and more), anonymized the same way throughout.
 - New skills: `sf6-mr-band-coaching` (with its band tables) and `pull-buckler-replays`.
