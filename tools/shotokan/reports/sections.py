@@ -5,10 +5,13 @@
 ctx holds the database connection and the report's subject (player_id, name, character) plus caches, so several sections
 share one load of set_stats. Add a section: write a function (ctx, **args) -> blocks and register it in SECTIONS.
 
-Comparison groups ("peers") used by the tables:
-  player   the subject's sets on the character
-  peers    other players of that character who are notable (player_flags) or played the set at 1,900+ MR
-  notable  every notable player, any character
+Comparison groups (the columns of every comparison table; 2026-12-10). A column is a preset name or a group dict:
+  "player"   the subject's sets on the character        "peers"   other notable / 1,900+ MR players of that character
+  "notable"  every notable player, any character         "self_before" the subject's own sets before date_from (a baseline)
+  {"label": "...", "player": NAME|CFN|[...], "char": C, "notable": true, "band": "low|mid|high", "mr_min": N, "mr_max": N,
+   "date_from": D, "date_to": D, "ranked": true, "vs_player": NAME, "vs_char": C, "exclude_subject": true}
+  (every key optional; "char": "@" means the report's character). MR bands match mr_band_gaps.py: low <= 1600 < mid < 1800 <= high.
+A report's default columns come from its spec ("columns"), else player / peers / notable.
 """
 import collections as C, statistics as S
 
@@ -42,19 +45,77 @@ def _stats(ctx):
     return ctx['stats']
 
 
+def band(mr):
+    """MR band, the same cut points as mr_band_gaps.py."""
+    return None if not mr else 'low' if mr <= 1600 else 'mid' if mr < 1800 else 'high'
+
+
+def player_id(ctx, who):
+    """A player id from a name, past name or CFN ID (cached)."""
+    cache = ctx.setdefault('pid_cache', {})
+    if who not in cache:
+        con = ctx['con']
+        r = con.execute('select player_id from players where cfn_id=? or lower(name)=lower(?) order by player_id limit 1', (str(who), str(who))).fetchone() \
+            or con.execute('select player_id from player_names where lower(name)=lower(?) limit 1', (str(who),)).fetchone()
+        if not r: raise SystemExit(f'no player {who!r}')
+        cache[who] = r[0]
+    return cache[who]
+
+
+def _dates(ctx):
+    if 'dates' not in ctx:
+        ctx['dates'] = dict(ctx['con'].execute('select set_key, played_date from sets'))
+        ctx['ranked'] = dict(ctx['con'].execute('select set_key, ranked from sets'))
+    return ctx['dates']
+
+
+def select(ctx, g):
+    """[(set_key, player_id)] for a group (preset name or dict, see the module doc)."""
+    if isinstance(g, str):
+        if g == 'player': g = {'player': ctx['player_id'], 'char': '@'}
+        elif g == 'peers': g = {'char': '@', 'exclude_subject': True, 'notable_or_mr': 1900}
+        elif g == 'notable': g = {'notable': True, 'exclude_subject': True}
+        elif g == 'self_before': g = {'player': ctx['player_id'], 'char': '@', 'date_to_excl': ctx.get('date_from')}
+        else: raise ValueError(f'unknown group {g!r}')
+    sides, dates = _sides(ctx), _dates(ctx); nb = ctx['notable']
+    ch = ctx.get('char') if g.get('char') == '@' else g.get('char')
+    ps = g.get('player'); ps = None if ps is None else {p if isinstance(p, int) else player_id(ctx, p) for p in (ps if isinstance(ps, list) else [ps])}
+    vs = player_id(ctx, g['vs_player']) if g.get('vs_player') else None
+    out = []
+    for k, p, c, mr, o, oc in sides:
+        d = dates.get(k) or ''
+        if ps is not None and p not in ps: continue
+        if g.get('exclude_subject') and p == ctx.get('player_id'): continue
+        if ch and c != ch: continue
+        if g.get('vs_char') and oc != g['vs_char']: continue
+        if vs and o != vs: continue
+        if g.get('notable') and p not in nb: continue
+        if g.get('notable_or_mr') and not (p in nb or (mr or 0) >= g['notable_or_mr']): continue
+        if g.get('band') and (p in nb or band(mr) != g['band']): continue
+        if g.get('mr_min') and (mr or 0) < g['mr_min']: continue
+        if g.get('mr_max') and not (mr and mr <= g['mr_max']): continue
+        if g.get('date_from') and d < g['date_from']: continue
+        if g.get('date_to') and d > g['date_to']: continue
+        if g.get('date_to_excl') and d >= g['date_to_excl']: continue
+        if g.get('ranked') is not None and bool(ctx['ranked'].get(k)) != bool(g['ranked']): continue
+        out.append((k, p))
+    return out
+
+
+def label(ctx, g):
+    if isinstance(g, dict): return g.get('label') or 'Group'
+    return {'player': ctx.get('name') or 'Player', 'peers': f"{CHAR_NAME.get(ctx.get('char'), ctx.get('char'))} notable / 1,900+",
+            'notable': 'All notables', 'self_before': f"{ctx.get('name')} before {ctx.get('date_from')}"}[g]
+
+
+def columns(ctx, a):
+    return list(a.get('columns') or ctx.get('columns') or ['player', 'peers', 'notable'])
+
+
 def group_rows(ctx, who):
-    """Stored counters per set for a comparison group: 'player' | 'peers' | 'notable'."""
-    sides, st = _sides(ctx), _stats(ctx)
-    pid, ch, nb = ctx['player_id'], ctx.get('char'), ctx['notable']
-    if who == 'player':
-        keep = [(k, p) for k, p, c, mr, *_ in sides if p == pid and (not ch or c == ch)]
-    elif who == 'peers':
-        keep = [(k, p) for k, p, c, mr, *_ in sides if p != pid and c == ch and (p in nb or (mr or 0) >= 1900)]
-    elif who == 'notable':
-        keep = [(k, p) for k, p, c, mr, *_ in sides if p != pid and p in nb]
-    else:
-        raise ValueError(who)
-    return [st[x] for x in keep if x in st]
+    """Stored counters per set for a comparison group (preset or dict)."""
+    st = _stats(ctx)
+    return [st[x] for x in select(ctx, who) if x in st]
 
 
 def fmt(m, v):
@@ -68,16 +129,17 @@ def fmt(m, v):
 
 
 def metric_table(ctx, keys=None, group=None, columns=('player', 'peers', 'notable')):
-    """One row per registry metric: the subject against the comparison groups (pooled over sets)."""
+    """One row per registry metric: each column a group (preset or dict), pooled over its sets."""
     ms = [M.get(k) for k in keys] if keys else [m for m in M.ALL if m.group == group and m.kind in ('count', 'rate', 'ratio')]
-    T = {c: M.pooled(group_rows(ctx, c)) for c in columns}
-    head = {'player': ctx['name'], 'peers': f"{CHAR_NAME.get(ctx['char'], ctx['char'])} notable / 1,900+", 'notable': 'All notables'}
+    cols = list(columns); T = [M.pooled(group_rows(ctx, c)) for c in cols]; H = [label(ctx, c) for c in cols]
     rows = []
     for m in ms:
         unit = ' /rd' if m.kind == 'count' and (m.per or 'round') == 'round' else ''
-        rows.append([m.label + unit] + [fmt(m, M.compute(m, T[c])) for c in columns])
-    sets_n = '; '.join(f"{head[c]} {T[c]['_sets']:,} sets, {T[c].get('rounds', 0):,.0f} rounds" for c in columns)
-    return [['table', ['Stat'] + [head[c] for c in columns], rows], ['note', f'Pooled over sets ({sets_n}). Counts are per round; rates pool every chance.']]
+        rows.append([m.label + unit] + [fmt(m, M.compute(m, t)) for t in T])
+    sets_n = '; '.join(f"{h} {t['_sets']:,} sets, {t.get('rounds', 0):,.0f} rounds" for h, t in zip(H, T))
+    small = [h for h, t in zip(H, T) if t.get('rounds', 0) < 100]
+    note = f'Pooled over sets ({sets_n}). Counts are per round; rates pool every chance.' + (f" Under 100 rounds ({', '.join(small)}): a hint, not a norm." if small else '')
+    return [['table', ['Stat'] + H, rows], ['note', note]]
 
 
 def sets_table(ctx):
@@ -89,13 +151,14 @@ def sets_table(ctx):
                         order by played_date, (select min(rowid) from games g where g.set_key=sets.set_key)""", dict(p=pid, c=ch)).fetchall()
     rows = []
     for k, d, f, o, fc, oc, rk, fm in S_:
+        if (ctx.get('date_from') and (d or '') < ctx['date_from']) or (ctx.get('date_to') and (d or '') > ctx['date_to']): continue
         op = o if f == pid else f; occ = CHAR_NAME.get(oc if f == pid else fc, oc if f == pid else fc)
         a, b = C.Counter(), C.Counter()
         for at, s, dm in con.execute('select attacker_id, starter, damage from hits where set_key=?', (k,)):
             (a if at == pid else b)[s] += dm
         ng = con.execute('select count(*) from games where set_key=?', (k,)).fetchone()[0]
         (ms, mv), (ts, tv) = (a.most_common(1) or [('-', 0)])[0], (b.most_common(1) or [('-', 0)])[0]
-        kind = 'Ranked' if rk else 'Casual' if 'Casual' in (fm or '') else 'Custom room' if 'Custom' in (fm or '') else '-'
+        kind = 'Ranked' if rk else 'Casual' if 'Casual' in (fm or '') else 'Custom room' if 'Custom' in (fm or '') else (fm or '-')
         rows.append([f'{int(d[8:10])} {MONTHS[int(d[5:7]) - 1]}' if d else '-', f'{P[op]} ({occ})', kind, ng, f"{ctx['name']}'s {ms} ({mv:,}); {P[op]}'s {ts} ({tv:,})"])
     return [['table', ['Date', 'Opponent', 'Type', 'Games', 'Top damage starter each side'], rows]]
 
@@ -110,11 +173,72 @@ def subject(ctx):
                   + (f", MR median {S.median(mrs):,.0f}" if mrs else ', MR unknown') + '.']]
 
 
+def roster(ctx, char=None, notable_only=False, min_sets=5, keys=None, limit=20):
+    """Players on a character: sets, MR median, player archetype, flags and a few registry metrics, most sets first."""
+    con, ch = ctx['con'], char or ctx.get('char'); sides, st, nb = _sides(ctx), _stats(ctx), ctx['notable']
+    keys = keys or ['damage_per_press', 'anti_air_pct', 'whiff_punish_pct', 'throws', 'lethal_pct']
+    by = C.defaultdict(list)
+    for k, p, c, mr, *_ in sides:
+        if c == ch and (not notable_only or p in nb): by[p].append((k, mr))
+    P = dict(con.execute('select player_id, name from players'))
+    A = {p: (a, s2) for p, a, s2 in con.execute('select player_id, archetype, secondary from player_archetypes where character=?', (ch,))}
+    rows = []
+    for p, L in sorted(by.items(), key=lambda x: -len(x[1]))[:None]:
+        if len(L) < min_sets: continue
+        mrs = [mr for _, mr in L if mr and mr > 0]; T = M.pooled([st[(k, p)] for k, _ in L if (k, p) in st])
+        a, s2 = A.get(p, (None, None))
+        rows.append([P.get(p, p) + (' (notable)' if p in nb else ''), len(L), f'{S.median(mrs):,.0f}' if mrs else '-',
+                     (a + (' / ' + s2 if s2 else '')) if a else '-'] + [fmt(M.get(m), M.compute(M.get(m), T)) for m in keys])
+        if len(rows) >= limit: break
+    return [['table', ['Player', 'Sets', 'MR median', 'Archetype'] + [M.get(m).label for m in keys], rows],
+            ['note', f'{CHAR_NAME.get(ch, ch)} players with {min_sets}+ sets{" (notable only)" if notable_only else ""}; archetypes need 10+ sets.']]
+
+
+def head_to_head(ctx, a=None, b=None):
+    """Every set between two players: date, characters, type, games and who won."""
+    con = ctx['con']; pa = player_id(ctx, a) if a else ctx['player_id']; pb = player_id(ctx, b or ctx.get('opponent'))
+    P = dict(con.execute('select player_id, name from players')); rows = []; w = C.Counter()
+    for k, d, f, o, fc, oc, fg, og, win, rk, fm in con.execute(
+            """select set_key, played_date, focus_player_id, opp_player_id, focus_char, opp_char, focus_games, opp_games, winner_player_id, ranked, format
+               from sets where ((focus_player_id=? and opp_player_id=?) or (focus_player_id=? and opp_player_id=?)) and coalesce(excluded,'')=''
+               order by played_date""", (pa, pb, pb, pa)):
+        ga, gb = (fg, og) if f == pa else (og, fg); ca, cb = (fc, oc) if f == pa else (oc, fc)
+        w[win] += 1
+        rows.append([d, f'{CHAR_NAME.get(ca, ca)} vs {CHAR_NAME.get(cb, cb)}', 'Ranked' if rk else (fm or '-'), f'{ga}-{gb}',
+                     P.get(win, 'no winner (incomplete)') if win else 'no winner (incomplete)'])
+    return [['table', ['Date', f'{P[pa]} vs {P[pb]}', 'Type', 'Games', 'Set winner'], rows],
+            ['note', f"{len(rows)} sets: {P[pa]} won {w[pa]}, {P[pb]} won {w[pb]}."]]
+
+
+def matchup_table(ctx, min_sets=2):
+    """The subject's sets by opponent character: sets, games won and lost, damage per press both ways."""
+    con, pid, ch = ctx['con'], ctx['player_id'], ctx.get('char'); st = _stats(ctx)
+    by = C.defaultdict(lambda: [0, 0, 0, [], []])
+    for k, f, o, fc, oc, fg, og in con.execute("select set_key, focus_player_id, opp_player_id, focus_char, opp_char, focus_games, opp_games from sets where coalesce(excluded,'')=''"):
+        if pid not in (f, o): continue
+        me, opp, myc, occ, gw, gl = (f, o, fc, oc, fg, og) if f == pid else (o, f, oc, fc, og, fg)
+        if ch and myc != ch: continue
+        x = by[occ]; x[0] += 1; x[1] += gw or 0; x[2] += gl or 0
+        if (k, me) in st: x[3].append(st[(k, me)])
+        if (k, opp) in st: x[4].append(st[(k, opp)])
+    dpp = M.get('damage_per_press'); rows = []
+    for oc, (n, gw, gl, mine, theirs) in sorted(by.items(), key=lambda x: -x[1][0]):
+        if n < min_sets: continue
+        rows.append([CHAR_NAME.get(oc, oc), n, f'{gw}-{gl}', fmt(dpp, M.compute(dpp, M.pooled(mine))), fmt(dpp, M.compute(dpp, M.pooled(theirs)))])
+    return [['table', ['Opponent character', 'Sets', 'Games won-lost', 'Damage per press', "Opponents' damage per press"], rows]]
+
+
 SECTIONS = {
     'sets': lambda ctx, **a: sets_table(ctx),
     'subject': lambda ctx, **a: subject(ctx),
-    'glance': lambda ctx, **a: metric_table(ctx, keys=a.get('keys') or GLANCE, columns=tuple(a.get('columns') or ('player', 'peers', 'notable'))),
-    'metrics': lambda ctx, **a: metric_table(ctx, keys=a.get('keys'), group=a.get('group'), columns=tuple(a.get('columns') or ('player', 'peers', 'notable'))),
+    'glance': lambda ctx, **a: metric_table(ctx, keys=a.get('keys') or GLANCE, columns=columns(ctx, a)),
+    'metrics': lambda ctx, **a: metric_table(ctx, keys=a.get('keys'), group=a.get('group'), columns=columns(ctx, a)),
+    'bands': lambda ctx, **a: metric_table(ctx, keys=a.get('keys') or GLANCE, columns=(['player'] if ctx.get('player_id') else []) + [
+        {'label': f'{b} MR' + (' (' + CHAR_NAME.get(ctx['char'], ctx['char']) + ')' if a.get('same_char') else ''), 'band': k, 'char': '@' if a.get('same_char') else None,
+         'exclude_subject': True} for b, k in (('<=1600', 'low'), ('1601-1799', 'mid'), ('1800+', 'high'))] + ['notable']),
+    'roster': lambda ctx, **a: roster(ctx, **a),
+    'h2h': lambda ctx, **a: head_to_head(ctx, **a),
+    'matchups': lambda ctx, **a: matchup_table(ctx, **a),
 }
 
 

@@ -15,7 +15,7 @@ import paths
 SHARED = ['shared-core-review', 'quick-review-report', 'full-review-report', 'replay-review-prediction', 'sf6-replay-analysis',
           'sf6-review-dashboard', 'sf6-drive-efficiency', 'sf6-coach-shog', 'sf6-character-notes', 'sf6-fgc-glossary',
           'sf6-footsies-handbook-maj', 'sf6-coach-juzzy-sessions', 'sf6-coach-juzzy-tips', 'sf6-mr-band-coaching',
-          'pull-buckler-replays', 'batch-record-replays']
+          'pull-buckler-replays', 'batch-record-replays', 'shotokan-report']
 # Kept local (CLAUDE.md): creators' paid or session material, private hosts, non-SHOTOKAN skills.
 LOCAL = {'sf6-coach-coosco': 'Coosco material', 'sf6-coach-doctaafrikan': 'private coaching sessions',
          'sf6-coach-dualkevin': 'Dual Kevin material', 'highspeedwara-coaching': 'members-only note.com articles',

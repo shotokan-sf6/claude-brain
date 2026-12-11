@@ -1,12 +1,18 @@
 """Modular reports (2026-12-10): a report = a template (ordered sections) + a spec (subject + hand-written text).
 
   py cli.py report build SPEC.json       -> reports\\<out>.html (published by shotokan-publish to the Reports page)
-  py cli.py report sections               lists the data sections
+  py cli.py report rebuild [NAME]        rebuilds reports from reports\\specs\\*.json (every build saves its spec there)
+  py cli.py report sections               lists the data sections and formats
 
 Spec (JSON):
   {"template": "player", "player": "<name or CFN ID>", "char": "Elena", "out": "name-elena-report-2026-12-10.html",
    "date": "2026-12-10", "title": "...", "heading": "...", "byline": "...", "players": "...", "summary": "...",
-   "intro": [blocks], "sections": {"<section title>": [blocks]}}
+   "intro": [blocks], "sections": {"<section title>": [blocks]},
+   optional: "columns": [groups] (the comparison columns of every data table; see sections.py), "date_from" / "date_to"
+   (limits the sets table; "self_before" compares with the player's sets before date_from), "opponent" (head-to-head)}
+
+Templates (formats): player, mr-band, character, head-to-head, progress, session, matchups, free. Hand-written sections
+with no blocks in the spec are dropped. How to write each format: the shotokan-report skill.
 
 Each template section has default data blocks (["section", key, {args}] filled from sf6.db through the metrics registry);
 the spec's blocks for that title follow them. A spec title not in the template is added before the last section.
@@ -16,7 +22,12 @@ import json, os, sqlite3
 
 from . import render, sections
 
+# Report formats (2026-12-10). Each is described for writers in the shotokan-report skill (skill-refs\shotokan-report\formats.md):
+# what it answers, which sections are hand-written and the checks. Data sections take the spec's "columns" (comparison groups).
+_GROUPS = [('Neutral and footsies', 'Neutral'), ('Offense and oki', 'Offense'), ('Defense', 'Defense'), ('Economy of buttons', 'Button economy'),
+           ('Damage, Drive and lethals', 'Drive')]
 TEMPLATES = {
+    # one player on one character, against comparison groups (default: notable / 1,900+ peers and all notables)
     'player': [
         ('Top 3 things to practice', []),
         ('These sets', [['section', 'subject'], ['section', 'sets']]),
@@ -27,9 +38,50 @@ TEMPLATES = {
         ('Defense', [['section', 'metrics', {'group': 'Defense'}]]),
         ('Economy of buttons', [['section', 'metrics', {'group': 'Button economy'}]]),
         ('Damage, Drive and lethals', [['section', 'metrics', {'group': 'Drive'}]]),
+        ("What's working: keep it", []),
         ('Practice plan', []),
     ],
-    'free': [],   # no default sections: the spec's sections in its own order
+    # a player against the MR bands (sf6-mr-band-coaching): what takes them to the next band
+    'mr-band': [
+        ('Top 3 things for a higher MR', []),
+        ('These sets', [['section', 'subject'], ['section', 'sets']]),
+        ('What separates the MR bands', [['section', 'bands']]),
+        ('The same, on {char} only', [['section', 'bands', {'same_char': True}]]),
+    ] + [(t, [['section', 'metrics', {'group': g}]]) for t, g in _GROUPS] + [("What's working: keep it", []), ('Practice plan', [])],
+    # the players of one character (no subject): who they are, how they compare, what they share
+    'character': [
+        ('At a glance', [['section', 'roster']]),
+        ('How they compare', [['section', 'glance']]),
+        ('What they share', []),
+        ('What a {char} player can take from each', []),
+    ],
+    # two players: their sets against each other and side by side
+    'head-to-head': [
+        ('The short version', []),
+        ('Results', [['section', 'h2h']]),
+        ('Side by side', [['section', 'glance']]),
+    ] + [(t, [['section', 'metrics', {'group': g}]]) for t, g in _GROUPS] + [('Practice plan', [])],
+    # the same player over time: columns are date windows ({"player": "@", "date_from": ...})
+    'progress': [
+        ('This stretch', [['section', 'subject'], ['section', 'sets']]),
+        ("The last report's feedback, point by point", []),
+        ('At a glance', [['section', 'glance']]),
+    ] + [(t, [['section', 'metrics', {'group': g}]]) for t, g in _GROUPS] + [("What's working: keep it", []), ('Practice plan', [])],
+    # one session or day of sets against the player's own baseline (columns: the session vs self_before)
+    'session': [
+        ('The short version', []),
+        ('These sets', [['section', 'sets']]),
+        ('Against the usual', [['section', 'glance']]),
+        ('What cost the most', []),
+        ('What worked', []),
+        ('Next session', []),
+    ],
+    # a player's matchups on one character
+    'matchups': [
+        ('Across all matchups', [['section', 'matchups']]),
+        ('Patterns', []),
+    ],
+    'free': [],   # a topic study: no default sections, the spec's sections in its own order
 }
 
 
@@ -42,13 +94,16 @@ def _player(con, who):
     return r
 
 
-def build(spec, db=None, out_dir=None):
+def build(spec, db=None, out_dir=None, keep_spec=True):
     import paths
     if isinstance(spec, str):
         spec = json.load(open(spec, encoding='utf-8'))
     con = sqlite3.connect(f"file:{db or paths.DB}?mode=ro", uri=True)
     pid, name = _player(con, spec['player']) if spec.get('player') else (None, None)
-    ctx = dict(con=con, player_id=pid, name=name, char=spec.get('char'))
+    cols = spec.get('columns')
+    if cols:   # "@" in a group's player means the report's player
+        cols = [dict(c, player=pid if c.get('player') == '@' else c.get('player')) if isinstance(c, dict) else c for c in cols]
+    ctx = dict(con=con, player_id=pid, name=name, char=spec.get('char'), columns=cols, date_from=spec.get('date_from'), date_to=spec.get('date_to'), opponent=spec.get('opponent'))
     fill = lambda s: s.format(char=sections.CHAR_NAME.get(ctx['char'] or '', ctx['char'] or ''), player=name or '')
     tmpl = [(fill(a), list(b)) for a, b in TEMPLATES[spec.get('template', 'player')]]
     extra = dict(spec.get('sections') or {})
@@ -64,4 +119,8 @@ def build(spec, db=None, out_dir=None):
     con.close()
     out = os.path.join(out_dir or os.path.join(paths.HOME, 'reports'), spec['out'])
     open(out, 'w', encoding='utf-8', newline='\n').write(doc)
+    if keep_spec and not out_dir:   # reports\specs\<name>.json so `report rebuild` can redo it after a data fix (publish reads only *.html)
+        sd = os.path.join(paths.HOME, 'reports', 'specs'); os.makedirs(sd, exist_ok=True)
+        with open(os.path.join(sd, spec['out'].rsplit('.', 1)[0] + '.json'), 'w', encoding='utf-8') as f:
+            json.dump(spec, f, ensure_ascii=False, indent=1)
     return out, len(doc)

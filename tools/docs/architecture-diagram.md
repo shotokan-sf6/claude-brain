@@ -41,7 +41,8 @@ flowchart LR
 
   DB --> PB["publish.py<br/>snapshot + indexes + metric_defs"]
   PB --> WEB["Site + MCP<br/>shotokan.hogberg.dev"]
-  DB --> RPT["cli.py report build<br/>templates + data sections"]
+  DB --> RPT["cli.py report build / rebuild<br/>formats + data sections + groups"]
+  RSK["shotokan-report skill<br/>format guides"] -.-> SPEC["reports/specs/*.json"] --> RPT
   RPT --> RD["reports/*.html"] --> PB
   DB --> SK["skills and recounts<br/>mr_band_gaps, history, ..."]
   BRK["Buckler rankings pull<br/>rankings_hourly.ps1, every 12 h"] -- "rankings.json<br/>(not in the snapshot)" --> WEB

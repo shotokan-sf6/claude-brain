@@ -450,6 +450,75 @@ def tstr(rnd, timer):
     return f'R{rnd} @{timer}'
 
 
+
+
+def _same_move(a, b):
+    """True when action b is a later part of move a (its landing or recovery), not a new move: SPA_SYORYU_START -> SPA_SYORYU_END.
+    Before 2026-12-10 a block punish window ended at that change, so a DP's landing (where punishes hit) fell outside it."""
+    if not a or not b or a == b: return False
+    parts = {'START', 'END', 'LOOP', 'LAND', 'LANDING', 'RECOVERY', 'FALL'}
+    split = lambda n: [t for t in n.split('_') if t not in parts and not t.isdigit()]
+    sa, sb = split(a), split(b)
+    # SPA_SYORYU_START_OD -> SPA_SYORYU_END_OD; a variant can land into the plain landing: SPA_SYORYU_START_FUNJIN_OD -> SPA_SYORYU_END_OD
+    return sa[:2] == sb[:2] and set(sb) <= set(sa) and any(t in parts for t in b.split('_'))
+
+
+def block_punish_windows(fr, names, side_name, side_char, other, rid):
+    # ---- block punish windows: each time a player leaves blockstun while the attacker is still recovering from the move
+    # they blocked, by 5 frames or more (frames measured from the capture: blockstun end -> attacker free / new action).
+    # A move restarted before the blockstun ended (5MK into 5MK, chained jabs) is a frame trap, not a window. Range is the
+    # distance between the players when the defender is free: 'close' is in reach of a 4-5f button, 'mid' needs a long
+    # button, 'far' (fireballs, spaced limbs) isn't a block punish at all. frame_data/<char>.json (move label -> wiki block
+    # advantage, filled during Full reviews) confirms the measured value when it has the move.
+    punish_windows = []
+    FREE_ST = MOVE_STATES | JUMP_STATES | {'PARRY', 'DEF'}
+    for side in ('p1', 'p2'):
+        o = other[side]; s0 = None
+        for k in range(1, len(fr)):
+            if fr[k].get('fight_st') != 4: s0 = None; continue
+            b0, b1 = fr[k - 1][side].get('blockstun') or 0, fr[k][side].get('blockstun') or 0
+            if b1 > 0 and b0 == 0: s0 = k
+            if not (b0 > 0 and b1 == 0) or s0 is None or fr[k][side].get('act_st_name') == 'DAMAGE': continue
+            x = fr[k][o]; aid = x.get('action_id'); ost = x.get('act_st_name')
+            if ost in FREE_ST or ost in ('DAMAGE', 'HOLD', 'GETUP', 'DOWN') or ost in JUMP_STATES: continue
+            if any(fr[j][o].get('action_id') != aid or (fr[j][o].get('action_frame') or 0) < (fr[j - 1][o].get('action_frame') or 0) for j in range(s0 + 1, k + 1)):
+                continue   # cancelled or restarted during the blockstun
+            e = None; hit = False; cur = aid
+            for j in range(k, min(len(fr), k + 150)):
+                y = fr[j][o]; st = y.get('act_st_name')
+                if st == 'DAMAGE' or (y.get('hitstun') or 0) > 0: e = j; hit = True; break
+                if (fr[j][side].get('blockstun') or 0) > 0: break   # blocked something again (a projectile, a second hit)
+                if st not in FREE_ST and y.get('action_id') != cur and _same_move(mname(names, o, cur), mname(names, o, y.get('action_id'))):
+                    cur = y.get('action_id'); continue   # the move's own landing / recovery part (SPA_SYORYU_START -> SPA_SYORYU_END, 2026-12-10)
+                if st in FREE_ST or y.get('action_id') != cur or (j > k and (y.get('action_frame') or 0) < (fr[j - 1][o].get('action_frame') or 0)):
+                    e = j; break
+            if e is None: continue
+            adv = None if hit else -(e - k)
+            if adv is not None and adv > -5: continue
+            res, act = ('punished', None) if hit else (None, None)
+            if not hit:
+                for j in range(k, e + 1):
+                    st = fr[j][side].get('act_st_name')
+                    if st == 'DAMAGE': res = 'got hit'; break
+                    if st in ('ATCK', 'SPECIAL', 'SUPER', 'THROW'):
+                        res = 'pressed, no hit'; act = pretty(mname(names, side, fr[j][side].get('action_id')), side_char[side]); break
+                    if st == 'PARRY': res = 'drive parry'; break
+                    if st in JUMP_STATES: res = 'jumped'; break
+                    if st in ('DASH', 'KDASH'): res = 'dashed'; break
+                res = res or 'held / walked'
+            dist = abs((fr[k][side].get('posX') or 0) - (x.get('posX') or 0))
+            move = pretty(mname(names, o, aid), side_char[o]); wiki = block_adv(side_char[o], move)
+            if wiki is None: check = 'unverified'
+            elif adv is None: check = 'wiki %+d' % wiki
+            # multi-hit / late-blocked moves (DPs, OD specials) measure less minus than the wiki's first-hit value; the window is still real
+            else: check = ('ok' if abs(wiki - adv) <= 3 else 'later hit blocked' if wiki < adv else 'wiki disagrees') + ' (wiki %+d)' % wiki
+            if hit and wiki is not None and wiki > -5: continue
+            punish_windows.append(dict(game_id=rid, round=fr[k]['round'] + 1, round_timer=fr[k]['round_timer'], defender=side_name[side], attacker=side_name[o],
+                                       move=move, adv=adv, distance=round(dist, 2), range=('close' if dist <= PUNISH_CLOSE else 'mid' if dist <= PUNISH_MID else 'far'),
+                                       result=res, action=act, wiki_adv=wiki, check=check))
+    return punish_windows
+
+
 def load_capture(path):
     """A capture file, plain (.json) or gzip-compressed (.json.gz)."""
     if path.endswith('.gz'):
@@ -1243,56 +1312,7 @@ def analyze(path, game_no, focus):
                                     regained=round(regain / 10000, 2), net=round((regain - cost) / 10000, 2), perfect=perfect, next=nxt))
             k += 1
 
-    # ---- block punish windows: each time a player leaves blockstun while the attacker is still recovering from the move
-    # they blocked, by 5 frames or more (frames measured from the capture: blockstun end -> attacker free / new action).
-    # A move restarted before the blockstun ended (5MK into 5MK, chained jabs) is a frame trap, not a window. Range is the
-    # distance between the players when the defender is free: 'close' is in reach of a 4-5f button, 'mid' needs a long
-    # button, 'far' (fireballs, spaced limbs) isn't a block punish at all. frame_data/<char>.json (move label -> wiki block
-    # advantage, filled during Full reviews) confirms the measured value when it has the move.
-    punish_windows = []
-    FREE_ST = MOVE_STATES | JUMP_STATES | {'PARRY', 'DEF'}
-    for side in ('p1', 'p2'):
-        o = other[side]; s0 = None
-        for k in range(1, len(fr)):
-            if fr[k].get('fight_st') != 4: s0 = None; continue
-            b0, b1 = fr[k - 1][side].get('blockstun') or 0, fr[k][side].get('blockstun') or 0
-            if b1 > 0 and b0 == 0: s0 = k
-            if not (b0 > 0 and b1 == 0) or s0 is None or fr[k][side].get('act_st_name') == 'DAMAGE': continue
-            x = fr[k][o]; aid = x.get('action_id'); ost = x.get('act_st_name')
-            if ost in FREE_ST or ost in ('DAMAGE', 'HOLD', 'GETUP', 'DOWN') or ost in JUMP_STATES: continue
-            if any(fr[j][o].get('action_id') != aid or (fr[j][o].get('action_frame') or 0) < (fr[j - 1][o].get('action_frame') or 0) for j in range(s0 + 1, k + 1)):
-                continue   # cancelled or restarted during the blockstun
-            e = None; hit = False
-            for j in range(k, min(len(fr), k + 150)):
-                y = fr[j][o]; st = y.get('act_st_name')
-                if st == 'DAMAGE' or (y.get('hitstun') or 0) > 0: e = j; hit = True; break
-                if (fr[j][side].get('blockstun') or 0) > 0: break   # blocked something again (a projectile, a second hit)
-                if st in FREE_ST or y.get('action_id') != aid or (j > k and (y.get('action_frame') or 0) < (fr[j - 1][o].get('action_frame') or 0)):
-                    e = j; break
-            if e is None: continue
-            adv = None if hit else -(e - k)
-            if adv is not None and adv > -5: continue
-            res, act = ('punished', None) if hit else (None, None)
-            if not hit:
-                for j in range(k, e + 1):
-                    st = fr[j][side].get('act_st_name')
-                    if st == 'DAMAGE': res = 'got hit'; break
-                    if st in ('ATCK', 'SPECIAL', 'SUPER', 'THROW'):
-                        res = 'pressed, no hit'; act = pretty(mname(names, side, fr[j][side].get('action_id')), side_char[side]); break
-                    if st == 'PARRY': res = 'drive parry'; break
-                    if st in JUMP_STATES: res = 'jumped'; break
-                    if st in ('DASH', 'KDASH'): res = 'dashed'; break
-                res = res or 'held / walked'
-            dist = abs((fr[k][side].get('posX') or 0) - (x.get('posX') or 0))
-            move = pretty(mname(names, o, aid), side_char[o]); wiki = block_adv(side_char[o], move)
-            if wiki is None: check = 'unverified'
-            elif adv is None: check = 'wiki %+d' % wiki
-            # multi-hit / late-blocked moves (DPs, OD specials) measure less minus than the wiki's first-hit value; the window is still real
-            else: check = ('ok' if abs(wiki - adv) <= 3 else 'later hit blocked' if wiki < adv else 'wiki disagrees') + ' (wiki %+d)' % wiki
-            if hit and wiki is not None and wiki > -5: continue
-            punish_windows.append(dict(game_id=rid, round=fr[k]['round'] + 1, round_timer=fr[k]['round_timer'], defender=side_name[side], attacker=side_name[o],
-                                       move=move, adv=adv, distance=round(dist, 2), range=('close' if dist <= PUNISH_CLOSE else 'mid' if dist <= PUNISH_MID else 'far'),
-                                       result=res, action=act, wiki_adv=wiki, check=check))
+    punish_windows = block_punish_windows(fr, names, side_name, side_char, other, rid)
 
     # ---- whiff-punish windows (shared_core_whiffs.py): whiffed ground normals and throws, their recovery window
     # (wiki startup + active, frame_data "frames") and whether the other player punished them, in reach and >= 15 frames

@@ -28,7 +28,8 @@ Database and outputs
   db export-review [OUT]                  hand-written data -> history\\review-export (ingest does this per set)
   db restore-review SRC [--replace]       load an export back into sf6.db (missing rows only by default)
   report build SPEC.json                  modular report -> reports\\<out>.html (template + data sections + your text)
-  report sections                         list the data sections a spec can use
+  report rebuild [NAME...]                rebuild reports from reports\\specs\\*.json (after a data fix; all, or names containing NAME)
+  report sections                         list the data sections and formats (templates) a spec can use
   recount bands [args...]                 MR-band gaps (mr_band_gaps.py)
   skills check | export [--dry]           shared skills vs the tools / claude-brain repo copies (anonymized)
   docs                                    regenerate docs\\metrics.md and docs\\data-model.md from the registry
@@ -162,6 +163,10 @@ def main(argv=None):
         if sub == 'build':
             for sp in rest:
                 print('wrote %s (%d bytes)' % reports.build(sp))
+        elif sub == 'rebuild':
+            import glob
+            for sp in sorted(glob.glob(os.path.join(paths.HOME, 'reports', 'specs', '*.json'))):
+                if not rest or any(r in sp for r in rest): print('wrote %s (%d bytes)' % reports.build(sp, keep_spec=False))
         elif sub == 'sections':
             from shotokan.reports import sections as SC
             for k, f in SC.SECTIONS.items(): print(k)

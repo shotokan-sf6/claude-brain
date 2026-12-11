@@ -2,6 +2,10 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.2.80 (2026-12-10, punish windows, report formats)
+- New skill `shotokan-report`: reusable report formats (player, mr-band, character, head-to-head, progress, session, matchups, free) built from a JSON spec; references `specs.md` and `formats.md`.
+- Bundled tools: report formats, comparison groups and the `bands` / `roster` / `h2h` / `matchups` sections in `shotokan/reports`; `cli.py report rebuild`; the analyzer's block punish windows now follow a move into its landing (punishes on a DP's landing count); `punish_backfill.py`; ARCHITECTURE.md and diagram.
+
 ## 0.2.79 (2026-12-10, rankings feed in the docs)
 - Bundled ARCHITECTURE.md and diagram show the Buckler rankings feed and the `buckler_rankings` MCP tool.
 

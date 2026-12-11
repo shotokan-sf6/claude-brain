@@ -7,7 +7,7 @@ Diagrams (Mermaid, render on GitHub): [architecture-diagram.md](architecture-dia
 ## The flow
 
 ```
- capture PC(s)                         main PC (%SHOTOKAN_HOME%)
+ capture PC(s)                         main PC (D:\SF6-Claude-Coaching)
  ─────────────                         ─────────────────────────────────────────────────────────────────────────
  batch_record.py ─► <ID>.json(.gz)     inbox import ─► replays\  (+ captures table: machine, times, bundle)
                     <ID>.meta.json  ──►                    │
@@ -41,7 +41,7 @@ registry (`metrics.py`, copied into sf6.db `metric_defs` and the site snapshot),
 | `tools\shotokan\review\folder.py` | one review folder: manifest, predict, analyze, meta.json + grade, ingest, digest, Full review |
 | `tools\shotokan\review\ingest.py` | the ingest pipeline (`STEPS`): the only way a set gets into sf6.db |
 | `tools\shotokan\review\queue.py` | batches: group captures into sets, Quick-review them one at a time |
-| `tools\shotokan\reports\` | modular reports: `TEMPLATES`, data `sections.py`, `render.py`, shared `style.css` |
+| `tools\shotokan\reports\` | modular reports: `TEMPLATES` (formats: player, mr-band, character, head-to-head, progress, session, matchups, free), data `sections.py` (sections and comparison groups), `render.py`, shared `style.css`; how to write each format: the `shotokan-report` skill |
 | `tools\shotokan\skills.py` | which skills are shared (`SHARED`) or local-only (`LOCAL`), anonymized export to the tools repo and claude-brain, and the drift / leak check |
 | `tools\shotokan\docs.py` | generates `docs\metrics.md` and `docs\data-model.md` |
 | `tools\*.py` | the analyzer (`shared_core_analyze.py` + `shared_core_*` helpers), the steps the pipeline calls (`shared_core_db.py`, `lethal_check.py`, `spectra_backfill.py`, `player_baseline.py`, `capture_extras.py`, `player_archetype.py`), recounts (`mr_band_gaps.py`, `character_baselines.py`, ...), and older backfills (`*_backfill.py`, kept for rebuilding old sets) |
@@ -49,7 +49,7 @@ registry (`metrics.py`, copied into sf6.db `metric_defs` and the site snapshot),
 | `history\sf6.db` | the database; `history\review-export\` the review layer as files |
 | `replays\` | captures, sidecars, videos |
 | `reviews\` | one folder per reviewed set |
-| `reports\` | report HTML (published to the site's Reports page) |
+| `reports\` | report HTML (published to the site's Reports page); `reports\specs\` the spec each one was built from (`report rebuild` redoes them after a data fix; publish reads only `*.html`) |
 | `work\` | one-off analyses; nothing in the pipeline depends on it |
 | `Docker\SF6-SHOTOKAN-WEB` | the site: `publish\publish.py` builds the snapshot (copies `metric_defs` + `schema_tables`), `api\app\metrics.py` reads it |
 
@@ -114,6 +114,13 @@ migration fills old sets), `py tools\cli.py db migrate`, `py tools\cli.py docs`.
 **Add a report section:** a function `(ctx, **args) -> blocks` in `reports\sections.py`, registered in `SECTIONS`;
 use it in a template (`reports\__init__.py TEMPLATES`) or a spec (`["section", "key", {args}]`).
 `py tools\cli.py report build spec.json` writes `reports\<out>.html`.
+
+**Add a report format:** a template in `TEMPLATES` (ordered `(title, default blocks)`; hand-written sections start empty)
+and its entry in `skill-refs\shotokan-report\formats.md` (what it answers, sections, what to write, checks), then
+`skills export`. A comparison column is a group (`sections.select`): a preset (`player`, `peers`, `notable`,
+`self_before`) or a dict of filters (player, char, band, MR range, dates, ranked, opponent); add a new filter there,
+not in a one-off script. Every report is built from a spec, never hand-built HTML; after an analyzer or data fix,
+`py tools\cli.py report rebuild`.
 
 **Add or change a skill:** edit `.claude\skills\<name>\SKILL.md` (references in `skill-refs\<name>\`); a new one goes
 into `skills.py` `SHARED` or `LOCAL`; then `py tools\cli.py skills export` and `skills check`, and add a row to the tools
