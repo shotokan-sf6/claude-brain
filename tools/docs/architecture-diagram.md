@@ -1,0 +1,90 @@
+# SHOTOKAN architecture diagram
+
+Hand-maintained with ARCHITECTURE.md (rule 9: a structural change updates both). Mermaid renders on GitHub; edit the
+text, not an image. Last updated 2026-12-10.
+
+## Pipeline: capture to site
+
+```mermaid
+flowchart LR
+  subgraph CAP["Capture PCs (any number)"]
+    BK["Buckler battle log<br/>buckler_replays.py"] --> BR["batch_record.py<br/>SF6 + REFramework + OBS"]
+    BR --> F["ID.json capture<br/>ID.meta.json sidecar<br/>ID.mp4 video"]
+    F --> BX["cli.py bundle export"]
+  end
+  BX -- "bundle zip" --> IN["cli.py inbox import<br/>hash check, gzip, file"]
+  F -. "same PC" .-> RP
+  IN --> RP[("replays/<br/>captures + sidecars + videos")]
+  IN --> CT["captures table"]
+
+  subgraph REV["Review one set (review/folder.py)"]
+    MF["manifest<br/>first game only"] --> PR["predict<br/>stored before analysis"]
+    PR --> AN["analyze<br/>shared_core_analyze.py"]
+    AN --> MT["meta.json<br/>+ graded prediction"]
+    MT --> FR["full review (Full sets)<br/>hand-written review_docs"]
+  end
+  RP --> MF
+  Q["cli.py queue plan / run<br/>(batches, Quick)"] -.-> REV
+
+  subgraph ING["Ingest pipeline (review/ingest.py STEPS)"]
+    direction TB
+    S1["set: sets, games, facts, set_stats"] --> S2["MR changes"] --> S3["prediction link"] --> S4["lethal check"]
+    S4 --> S5["spectra"] --> S6["player baseline"] --> S7["capture extras"] --> S8["player archetypes"] --> S9["export review layer"]
+  end
+  MT --> S1
+  FR --> S1
+
+  DB[("history/sf6.db")]
+  ING --> DB
+  S9 --> RX["history/review-export/<br/>files"]
+  CT --> DB
+
+  DB --> PB["publish.py<br/>snapshot + indexes + metric_defs"]
+  PB --> WEB["Site + MCP<br/>shotokan.hogberg.dev"]
+  DB --> RPT["cli.py report build<br/>templates + data sections"]
+  RPT --> RD["reports/*.html"] --> PB
+  DB --> SK["skills and recounts<br/>mr_band_gaps, history, ..."]
+```
+
+## Package: what defines what
+
+```mermaid
+flowchart TB
+  subgraph PKG["tools/shotokan"]
+    SC["store/schema.sql<br/>every table, view, index"]
+    LY["store/layers.py<br/>layer, writer, rebuild source"]
+    MG["store/migrations/<br/>NNNN data fixes, user_version"]
+    MX["metrics.py<br/>every stat, defined once"]
+    EXP["store/export.py<br/>review layer as files"]
+    INT["intake/captures.py<br/>sidecars, bundles, played order"]
+    RV["review/<br/>folder, ingest, queue"]
+    RE["reports/<br/>templates, sections, render"]
+    DOC["docs.py<br/>generates metrics.md, data-model.md"]
+    CLI["cli.py<br/>one entry point"]
+  end
+  SC -- "store.ensure()" --> DB[("sf6.db")]
+  MG --> DB
+  LY -- "schema_tables" --> DB
+  MX -- "metric_defs" --> DB
+  DB -- "snapshot copy" --> API["web api/app/metrics.py"]
+  MX --> RE
+  MX --> MBG["mr_band_gaps.py"]
+  SC --> DOC
+  LY --> DOC
+  MX --> DOC
+  CLI --> INT
+  CLI --> RV
+  CLI --> RE
+  CLI --> EXP
+```
+
+## sf6.db layers
+
+| Layer | Holds | Rebuilt from |
+|---|---|---|
+| meta | schema_tables, metric_defs | layers.py, metrics.py |
+| identity | players, names, flags, settings | captures (flags are hand-set and exported with the review layer) |
+| record | sets, games, captures | re-ingesting meta.json + captures |
+| review | review_docs, predictions, matchup notes, archetype overrides | **not rebuildable**: history/review-export/ |
+| facts | hits, events, timings, windows, combo routes | captures |
+| aggregates | set_stats, spectra, baselines, archetypes | facts |

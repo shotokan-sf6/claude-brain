@@ -2,6 +2,11 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.2.77 (2026-12-10, architecture docs)
+- Bundled `tools/docs/architecture-diagram.md` (Mermaid diagrams) and the updated ARCHITECTURE.md (rule 9: docs and diagram change with every addition).
+- `scripts/sync_bundled.sh` now copies `tools/shotokan/` and `tools/docs/` (it copied only top-level scripts, so a sync would have dropped the package).
+- README points to the architecture docs and `cli.py`.
+
 ## 0.2.76 (2026-12-10, one shotokan package)
 - Bundled tools gain the `shotokan` package and one command line, `tools/cli.py` (`py tools/cli.py help`); how the parts fit: `tools/docs/ARCHITECTURE.md`.
 - One schema (`shotokan/store/schema.sql`) with table layers and numbered migrations (0001: stored per-set `rounds` counter); scripts call `store.ensure()` instead of creating tables.

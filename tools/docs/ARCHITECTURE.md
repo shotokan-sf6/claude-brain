@@ -2,6 +2,7 @@
 
 How replays become reviews, stats, the site and reports, and the rules that keep the parts working as one system.
 Hand-written; `metrics.md` and `data-model.md` next to it are generated (`py tools\cli.py docs`). Started 2026-12-10.
+Diagrams (Mermaid, render on GitHub): [architecture-diagram.md](architecture-diagram.md).
 
 ## The flow
 
@@ -76,8 +77,10 @@ registry (`metrics.py`, copied into sf6.db `metric_defs` and the site snapshot),
 7. **Back up before writing.** `store.backup(db, label)` -> `sf6.db.bak-<date>-<label>`; check no `-journal` is left.
 8. **One-offs graduate.** Work in `work\` is fine; the second time a script is copied to a new session folder, move it
    into the package and give it a CLI command.
-9. **Document as you change.** New metric -> registry + `cli.py docs`. New table -> schema.sql + layers.py + docs. New
-   step, command or rule -> this file.
+9. **Document as you change, in the same piece of work.** New metric -> registry + `cli.py docs`. New table ->
+   schema.sql + layers.py + docs. New step, command, component or rule -> this file and `architecture-diagram.md`.
+   A change the site sees (snapshot tables, API scaling) -> the web repo's `docs/` too. Then sync the tools repo and
+   claude-brain (bump its version) with CHANGELOG entries.
 
 ## How to
 

@@ -26,6 +26,7 @@ SF6 replay reviews from your own capture files. Watch a replay in SF6 with the b
 ## Bundled
 - `tools/`: the analyzer, history database, decision presses, blind manifest and other tools from github.com/shotokan-sf6/tools.
 - `mods/`: the REFramework capture and move-export scripts and move-name data from github.com/shotokan-sf6/mods.
+- How the bundled tools fit together and the rules for changing them: `tools/docs/ARCHITECTURE.md` and `tools/docs/architecture-diagram.md`; the command line is `tools/cli.py` (`py tools/cli.py help`).
 - Refresh both with `scripts/sync_bundled.sh <tools checkout> <mods checkout>`; don't edit the bundled copies here.
 
 ## Not included
