@@ -244,6 +244,24 @@ def main():
         progress(results, total, t0, timed)
     command("idle")
     log("done: " + ", ".join(f"{k} {v}" for k, v in results.items()))
+    sync_queue()
+
+def sync_queue():
+    """Update sf6.db's capture queue (cli.py wanted) from this run: recorded / failed / expired. Skipped where there's no
+    sf6.db (a capture-only PC: its captures are marked when the bundle is imported and the queue synced on the main PC)."""
+    try:
+        here = Path(__file__).resolve().parent
+        for p in (here.parent, here.parent / "tools"):   # batch\ inside tools\, or next to it (tools repo layout)
+            if (p / "paths.py").exists():
+                sys.path.insert(0, str(p)); break
+        import paths
+        if not os.path.exists(paths.DB):
+            return
+        from shotokan.intake import wanted
+        r = wanted.sync()
+        log(f"capture queue synced: {dict(r) or 'no changes'}")
+    except Exception as e:   # the queue is bookkeeping; never fail a recording run over it
+        log(f"capture queue not synced ({e})")
 
 
 if __name__ == "__main__":

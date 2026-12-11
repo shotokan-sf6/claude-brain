@@ -42,6 +42,18 @@ CREATE TABLE IF NOT EXISTS captures (         -- every capture file and where it
   bundle_id TEXT, capture_version TEXT, video TEXT,
   imported_at TEXT, note TEXT);
 CREATE INDEX IF NOT EXISTS ix_captures_bundle ON captures(bundle_id);
+CREATE TABLE IF NOT EXISTS capture_queue (   -- replays wanted for capture, from IDs files (2026-12-11; cli.py wanted)
+  replay_id TEXT PRIMARY KEY,
+  list TEXT,                                  -- the IDs file it came from (file name)
+  pos INTEGER,                                -- position in that file (record order)
+  player TEXT,                                -- whose battle log the list is (most common name in the file)
+  uploaded_at TEXT, battle_type TEXT,         -- from the IDs file comment ('YYYY-MM-DD HH:MM', ranked / casual ...)
+  note TEXT,                                  -- the IDs file comment (players and characters; never results)
+  priority INTEGER DEFAULT 5,                 -- lower is sooner
+  status TEXT DEFAULT 'wanted',               -- wanted | recorded | failed | expired | dropped
+  attempts INTEGER DEFAULT 0, last_error TEXT,  -- failed recorder attempts (batch_record.log)
+  added_at TEXT, updated_at TEXT);
+CREATE INDEX IF NOT EXISTS ix_capture_queue_status ON capture_queue(status, priority, list, pos);
 
 CREATE TABLE IF NOT EXISTS dashboard_sets (   -- stable "Set N" numbering per dashboard
   dashboard TEXT, set_key TEXT, set_no INTEGER, PRIMARY KEY (dashboard, set_key));
@@ -81,7 +93,7 @@ CREATE TABLE IF NOT EXISTS review_docs (      -- hand-written Full-review conten
 
 CREATE TABLE IF NOT EXISTS capture_extras_done (replay_id TEXT PRIMARY KEY, version INTEGER, presses INTEGER, rushes INTEGER, done_at TEXT);
 
-CREATE TABLE IF NOT EXISTS combo_routes (   -- 2026-11-30: one row per combo (hits row): the route in the player's notation (DR / DRC), resources and life around it
+CREATE TABLE IF NOT EXISTS combo_routes (   -- 2026-11-30: one row per combo (hits row): the route in Sean's notation (DR / DRC), resources and life around it
   hit_id INTEGER PRIMARY KEY REFERENCES hits ON DELETE CASCADE, set_key TEXT, replay_id TEXT, attacker_id INTEGER, attacker_char TEXT,
   route TEXT, drive_before REAL, super_before REAL, victim_hp_before INTEGER, victim_hp_after INTEGER, killed INTEGER, corner_dist_start REAL, dist_start REAL, stocks_before INTEGER, attacker_hp_before INTEGER, back_dist_start REAL, back_dist_end REAL, carry REAL, side_switch INTEGER, install INTEGER, stun INTEGER);
 CREATE INDEX IF NOT EXISTS ix_routes_char ON combo_routes(attacker_char);

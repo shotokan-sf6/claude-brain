@@ -7,6 +7,10 @@ Capture intake
   bundle export --out DIR [--since DATE] [--ids A,B] [--videos]     on the capture PC: zip captures + sidecars
   captures backfill                       captures-table rows for captures recorded before sidecars
   captures order ID [ID ...]              played order (Buckler time, else recording time)
+  wanted add IDS_FILE [--priority N]      queue an IDs file for capture (the capture queue: replays still to record)
+  wanted status                           what's waiting, by list (syncs first: recorded / failed / expired)
+  wanted next N [--list NAME] [--out F]   the next N wanted IDs -> an IDs file for batch_record.py --file
+  wanted sync | wanted drop LIST|ID ...   refresh statuses from replays\\ + batch_record.log | stop wanting a list or IDs
 
 One set (in this order; see docs\\ARCHITECTURE.md "Review a set")
   review folder DATE KIND OPPONENT        create reviews\\<YYYY-MM>\\<date>_<kind>_<opponent> and print it
@@ -130,6 +134,26 @@ def main(argv=None):
             SK.export(dry='--dry' in rest)
         else:
             sys.exit('skills check | export [--dry]')
+        return
+
+    if cmd == 'wanted':
+        from shotokan.intake import wanted as W
+        if sub == 'add':
+            ap = argparse.ArgumentParser(prog='wanted add'); ap.add_argument('files', nargs='+'); ap.add_argument('--priority', type=int, default=5)
+            a = ap.parse_args(rest)
+            for f in a.files:
+                W.add(f, a.priority)
+        elif sub == 'status':
+            W.status()
+        elif sub == 'next':
+            ap = argparse.ArgumentParser(prog='wanted next'); ap.add_argument('n', type=int); ap.add_argument('--list'); ap.add_argument('--out')
+            a = ap.parse_args(rest); W.next_ids(a.n, a.out, a.list)
+        elif sub == 'sync':
+            print(dict(W.sync()) or 'no changes')
+        elif sub == 'drop':
+            W.drop(rest)
+        else:
+            sys.exit(__doc__)
         return
 
     if cmd == 'queue':

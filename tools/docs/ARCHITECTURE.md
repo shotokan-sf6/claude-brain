@@ -9,6 +9,7 @@ Diagrams (Mermaid, render on GitHub): [architecture-diagram.md](architecture-dia
 ```
  capture PC(s)                         main PC (%SHOTOKAN_HOME%)
  ─────────────                         ─────────────────────────────────────────────────────────────────────────
+ wanted next N ─► IDs file              wanted add <IDs file> ─► capture_queue (wanted / recorded / failed / expired)
  batch_record.py ─► <ID>.json(.gz)     inbox import ─► replays\  (+ captures table: machine, times, bundle)
                     <ID>.meta.json  ──►                    │
                     <ID>.mp4          bundle zip           ▼
@@ -38,6 +39,7 @@ registry (`metrics.py`, copied into sf6.db `metric_defs` and the site snapshot),
 | `tools\shotokan\store\` | `schema.sql` (every table, view, index), `layers.py` (each table's layer, writer, rebuild source), `migrations\` (numbered data fixes), `export.py` (review layer as files), `ensure()` / `check()` / `backup()` |
 | `tools\shotokan\metrics.py` | the metrics registry: every number shown anywhere, with label, group, numerator / denominator and scaling |
 | `tools\shotokan\intake\captures.py` | sidecars, bundle export / inbox import, the `captures` table, played order |
+| `tools\shotokan\intake\wanted.py` | the capture queue (`capture_queue`, `cli.py wanted`): which replays are still to record, from the IDs files added to it; synced from `replays\` and `batch_record.log`, and by `batch_record.py` at the end of each run |
 | `tools\shotokan\review\folder.py` | one review folder: manifest, predict, analyze, meta.json + grade, ingest, digest, Full review |
 | `tools\shotokan\review\ingest.py` | the ingest pipeline (`STEPS`): the only way a set gets into sf6.db |
 | `tools\shotokan\review\queue.py` | batches: group captures into sets, Quick-review them one at a time |
@@ -107,6 +109,12 @@ py tools\cli.py review full DIR full.json                         # Full review:
 (add `--videos` to carry the mp4s); move the zip; on the main PC, `py tools\cli.py inbox import <zip>`. The import
 checks hashes, gzips, files the captures and records machine / times / bundle in `captures`. Set `SHOTOKAN_MACHINE` on
 each PC to name it (default: the computer name).
+
+**Queue replays for capture (2026-12-11):** `py tools\cli.py wanted add tools\batch\ids_<...>.txt` puts a pulled list in
+the capture queue; `wanted next 40` writes the next 40 still wanted to `tools\batch\ids_next_<date>.txt` for
+`batch_record.py --file`; `wanted status` shows what's left per list. Only lists added are queued (not every Buckler
+pull is meant to be recorded); failures from the game being on the wrong screen leave a replay wanted, "No such
+replays" marks it expired.
 
 **Add a metric:** add it to `metrics.py` (and its stored counter in `shared_core_db.set_stats` if new; re-ingest or a
 migration fills old sets), `py tools\cli.py db migrate`, `py tools\cli.py docs`. The site picks it up at the next publish.

@@ -39,20 +39,21 @@ The player needs to have:
 If the script exits with "No status from batch_replays.lua", SF6 isn't running with the Lua script loaded, or `REFRAMEWORK_DATA` in `.env` is wrong: tell the player, don't retry.
 
 ## Steps
-1. Get the IDs: an IDs file from pull-buckler-replays (`%SHOTOKAN_HOME%\tools\batch\ids_<CFN ID>.txt`), or IDs the player gives.
+1. Get the IDs. Usually from the capture queue (2026-12-11): `py tools\cli.py wanted status` shows what's still to record per list, and `py tools\cli.py wanted next 40 [--list <name>]` writes the next 40 to `tools\batch\ids_next_<date>.txt` ("record the next 40" means this). A new list goes in with `wanted add <IDs file>`. Otherwise an IDs file from pull-buckler-replays (`%SHOTOKAN_HOME%\tools\batch\ids_<CFN ID>.txt`), or IDs the player gives.
 2. Run from `%SHOTOKAN_HOME%\tools\batch`, in the background (each replay takes a few minutes):
    ```powershell
    py batch_record.py --file ids_<CFN ID>.txt
    py batch_record.py ID1 ID2            # IDs directly
    py batch_record.py --no-obs ID1       # capture only, no video
    ```
-3. When it finishes, read the last `done:` line of the output: each ID is `ok`, `skipped` or `failed: <reason>`.
+3. When it finishes, read the last `done:` line of the output (the run then syncs the capture queue: recorded, failed, or expired on "No such replays"; failures from the game being on the wrong screen leave the replay wanted): each ID is `ok`, `skipped` or `failed: <reason>`.
 4. Check the replays folder has `<ID>.mp4` and `<ID>.json` for each ok ID. A `WARNING no capture json` line means the video recorded but capture_replay.lua didn't write a capture.
    Each recorded capture also gets `<ID>.meta.json` (2026-12-10): the machine (`SHOTOKAN_MACHINE`, else the computer name), recording time, and the Buckler time and battle type from the IDs file comment. On a second PC, carry captures to the main PC with `py tools\cli.py bundle export --out <folder> --since <date>` and import them there with `py tools\cli.py inbox import <zip>`.
 5. Report in a few lines (per ID: recorded / skipped / failed and why), without results. Offer the next step: review with `/sf6-replay-analysis` (shared-core-review gzips and files the captures).
 
 ## If something goes wrong
 - `ConnectionRefusedError [WinError 10061]` from `obsws_python` at startup: OBS isn't open or its WebSocket server is off. Nothing was played or recorded. Ask the player to open OBS (or use `--no-obs`), then run again.
+- **Many failures in a row, seconds apart** (e.g. `don't know how to reach Search by Replay ID from app.UIStartMenu`): the game fell back to its start menu, often after going offline. Stop the run (the rest would fail the same way); the replays stay wanted in the capture queue. Ask the player to put the game back on Keyword Search.
 - `search failed: <dialog text>`: the game's dialog, e.g. "No such replays found" (the ID is wrong, or the replay expired: replays stay playable by ID until a game patch, even after they drop off Buckler's list of a player's last 100).
 - `timed out waiting for the replay to start`: the game was on an unexpected screen or the pointer moved the menu cursor. Ask the player to put the game back on Keyword Search and run again (recorded IDs are skipped).
 - Menu steps misbehaving: `py batch_record.py --probe` prints screen changes while the player navigates by hand; sequences can be overridden in `reframework\data\sf6_batch\config.json` (see the README).

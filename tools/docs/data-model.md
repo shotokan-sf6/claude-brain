@@ -13,7 +13,7 @@ One SQLite file, `history\sf6.db`, defined by `tools/shotokan/store/schema.sql` 
 | facts | what the analyzer saw in each capture; rebuilt from replays\ |
 | aggregates | numbers computed from the facts; rebuilt from facts |
 
-Precious (hand-written, never dropped or rebuilt): `predictions`, `review_docs`, `matchup_notes`, `player_archetype_override`, `player_flags`.
+Precious (hand-written, never dropped or rebuilt): `capture_queue`, `predictions`, `review_docs`, `matchup_notes`, `player_archetype_override`, `player_flags`.
 
 ## meta
 
@@ -44,6 +44,7 @@ Precious (hand-written, never dropped or rebuilt): `predictions`, `review_docs`,
 
 | Table | Written by | Rebuilt from | What | Columns |
 |---|---|---|---|---|
+| `capture_queue` | cli.py wanted (add / sync / drop) | - | replays wanted for capture: list, priority, status (wanted, recorded, failed, expired, dropped) | replay_id, list, pos, player, uploaded_at, battle_type, note, priority, status, attempts, last_error, added_at, updated_at |
 | `predictions` | shared_core_db predict | - | blind pre-set predictions, stored before the analyzer runs | prediction_id, replay_ids, set_key, written_at, stored_at, manifest, body, grade, graded_at |
 | `review_docs` | ingest (meta.json review_docs) | meta.json | hand-written review content per set | set_key, dataset, rows, updated |
 | `matchup_notes` | by hand | - | character / player matchup notes | note_id, scope, my_char, opp_char, opp_player_id, kind, note, seen_in, status, created, updated |

@@ -8,7 +8,9 @@ text, not an image. Last updated 2026-12-10.
 ```mermaid
 flowchart LR
   subgraph CAP["Capture PCs (any number)"]
-    BK["Buckler battle log<br/>buckler_replays.py"] --> BR["batch_record.py<br/>SF6 + REFramework + OBS"]
+    BK["Buckler battle log<br/>buckler_replays.py"] --> WQ["cli.py wanted add / next<br/>capture_queue"]
+    WQ --> BR["batch_record.py<br/>SF6 + REFramework + OBS"]
+    BR -. "sync at end of run" .-> WQ
     BR --> F["ID.json capture<br/>ID.meta.json sidecar<br/>ID.mp4 video"]
     F --> BX["cli.py bundle export"]
   end
@@ -61,6 +63,7 @@ flowchart TB
     MX["metrics.py<br/>every stat, defined once"]
     EXP["store/export.py<br/>review layer as files"]
     INT["intake/captures.py<br/>sidecars, bundles, played order"]
+    WNT["intake/wanted.py<br/>capture queue"]
     RV["review/<br/>folder, ingest, queue"]
     RE["reports/<br/>templates, sections, render"]
     DOC["docs.py<br/>generates metrics.md, data-model.md"]
@@ -92,6 +95,6 @@ flowchart TB
 | meta | schema_tables, metric_defs | layers.py, metrics.py |
 | identity | players, names, flags, settings | captures (flags are hand-set and exported with the review layer) |
 | record | sets, games, captures | re-ingesting meta.json + captures |
-| review | review_docs, predictions, matchup notes, archetype overrides | **not rebuildable**: history/review-export/ |
+| review | review_docs, predictions, matchup notes, archetype overrides, capture_queue | **not rebuildable**: history/review-export/ |
 | facts | hits, events, timings, windows, combo routes | captures |
 | aggregates | set_stats, spectra, baselines, archetypes | facts |

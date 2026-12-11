@@ -31,6 +31,7 @@ TABLES = {
     'player_names': ('identity', 'ingest', 'captures', 'every name a player was seen with'),
     'player_flags': ('identity', 'flag_ranked_notables / by hand', None, 'notable, pro, merged players'),
     'captures': ('record', 'intake (cli.py inbox import / batch_record sidecars)', 'sidecars <ID>.meta.json', 'every capture file: where and when it was recorded, Buckler time, source bundle'),
+    'capture_queue': ('review', 'cli.py wanted (add / sync / drop)', None, 'replays wanted for capture: list, priority, status (wanted, recorded, failed, expired, dropped)'),
     'sets': ('record', 'ingest', 'meta.json + captures', 'one row per set'),
     'games': ('record', 'ingest', 'captures', 'one row per game: rounds, MR, LP'),
     'dashboard_sets': ('record', 'ingest', 'meta.json', 'stable "Set N" numbering per dashboard'),

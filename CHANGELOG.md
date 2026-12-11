@@ -2,6 +2,10 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.2.84 (2026-12-11, capture queue)
+- Bundled tools: capture queue (`capture_queue` table, `cli.py wanted add | status | next | sync | drop`); `batch_record.py` syncs it after each run.
+- pull-buckler-replays, batch-record-replays: queue lists and record from the queue.
+
 ## 0.2.83 (2026-12-10, Drive Impact metrics)
 - Bundled tools: Drive Impact metrics (pressed, landed %, got-hit %, net damage per Drive Impact, reactions), migration `0003_drive_impact`, full move usage in the analyzer report, report group filters `exclude_player` / `notable: false`.
 - sf6-mr-band-coaching: anti-air consistency and the won vs lost section.
