@@ -410,15 +410,18 @@ def mr_changes(con, set_key):
             warn.append(f'{set_key} game {row[1]} ({rid}): MR moved {obs[0]:+d} / {obs[1]:+d}, formula {calc[0]:+d} / {calc[1]:+d} (games out of order?)')
         con.execute('UPDATE games SET p1_mr_change=?, p2_mr_change=?, mr_change_source=? WHERE replay_id=?', (ch[0], ch[1], src, rid))
     first = g[0] if g else None; last = g[-1] if g else None
+    if first:   # MR at the start of the set from game 1, for every set (ranked or not; the MR bands use it). Before
+        # 2026-12-10 only ranked sets got opp_mr_start here, so a re-ingest erased it on custom-room and casual sets.
+        o0, f0 = mr_of(first, opid), mr_of(first, fpid)
+        con.execute('UPDATE sets SET opp_mr_start=?, focus_mr_start=COALESCE(NULLIF(focus_mr_start, 0), ?) WHERE set_key=?',
+                    (o0 if o0 and o0 > 0 else None, f0 if f0 and f0 > 0 else None, set_key))
     ends = {}
     if first and last and rk:
         lc = con.execute('SELECT p1_mr_change, p2_mr_change FROM games WHERE replay_id=?', (last[0],)).fetchone()
         for pid in (fpid, opid):
             m = mr_of(last, pid); d = lc[0] if last[2] == pid else lc[1]
             ends[pid] = m + d if m and m > 0 and d is not None else None
-        o0 = mr_of(first, opid)
-        con.execute('UPDATE sets SET opp_mr_start=?, focus_mr_end=?, opp_mr_end=? WHERE set_key=?',
-                    (o0 if o0 and o0 > 0 else None, ends.get(fpid), ends.get(opid), set_key))
+        con.execute('UPDATE sets SET focus_mr_end=?, opp_mr_end=? WHERE set_key=?', (ends.get(fpid), ends.get(opid), set_key))
     return warn
 
 

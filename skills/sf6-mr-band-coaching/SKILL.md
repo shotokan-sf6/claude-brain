@@ -12,7 +12,7 @@ Two views, built from what sf6.db shows separates the bands:
 Either way, run the advice through the player's character and matchup (section *Character and matchup*) before giving it. This is a living skill: the numbers come from `tools\mr_band_gaps.py`, and the advice changes when a recount changes them (2026-12-07). The player's own rules in `sf6-coach-shog` still override anything here.
 
 ## Data behind it
-- Current numbers: `skill-refs\sf6-mr-band-coaching\band-gaps-2026-12-07.md` (view 1) and `band-gaps-high-2026-12-07.md` (view 2). Read the file before quoting a number; quote its date.
+- Current numbers: `skill-refs\sf6-mr-band-coaching\band-gaps-2026-12-10.md` (view 1) and `band-gaps-high-2026-12-10.md` (view 2); the priorities below were written from the 2026-12-07 files, the numbers in item 1 updated 2026-12-10. Read the file before quoting a number; quote its date.
 - Groups (MR at the start of the set; excluded sets left out): ≤1600, 1601-1799, 1800+ (notables kept out), Notables (flagged `notable`, any MR). On 2026-12-07: 140 / 267 / 366 / 72 players; 1,327 / 3,248 / 3,055 / 6,566 rounds.
 - Two kinds of evidence, and the advice uses both:
   - **Band gap:** the lower band's rate differs from the higher band's.
@@ -23,7 +23,7 @@ Either way, run the advice through the player's character and matchup (section *
 Each has the evidence, what to tell the player, and a drill. Pick the two or three a player is furthest behind on, not all of them.
 
 1. **Punish what's free.** Biggest band gap.
-   - Whiffed buttons punished (15f+ windows): ≤1600 27%, 1800+ 41%, notables 53%. Close block punishes: 43%, 51%, 56%. Punish counters a round: 0.32, 0.54, 0.64.
+   - Whiffed buttons punished (15f+ windows): ≤1600 26%, 1601-1799 39%, 1800+ 41%, notables 47%. Close block punishes: 66%, 71%, 80%, 76% (2026-12-10 recount, after the punish fix in obs-0068; most blocked DPs do get punished, so the bigger gap is how much the punish does). Punish counters a round: 0.64, 0.65, 0.75, 0.73.
    - Tell them: learn one punish for -4 to -6 and one for -7 or worse, and the two or three unsafe moves of their most common opponents. In neutral, wait for the whiff instead of pressing into it.
    - Drill: dummy records the opponent character's most common unsafe moves on block, random; punish each with the stock answer (`sf6-beating-unstable-players-exdojo`). Whiff punish: dummy walks in and out pressing a medium, punish the recovery with a medium or heavy (`sf6-footsies-101-exdojo`).
 2. **Jump less, anti-air more.**
@@ -106,7 +106,7 @@ In a Full review, add the band check for each player (view by MR): which two or 
 **Metrics registry (2026-12-10):** `mr_band_gaps.py` reads its stats from the metrics registry (`tools\shotokan\metrics.py`, `tools\docs\metrics.md`) and the stored per-set `rounds` counter. The numbers didn't change (checked against the 2026-12-09 output); some labels did (e.g. "Jumps in" is now "Own jumps at the opponent"; `jump_ins_*` are jumps faced, `jumps_in_*` the player's own). `py tools\cli.py recount bands ...` runs it.
 
 ## Change log
-- 2026-12-10: the analyzer had missed punishes that hit on a DP's landing (obs-0068). Close block punish rates in the 2026-12-07 and 2026-12-09 files are too low (all players: 52% before the fix, 71% after; set winners 74% against losers' 68%). Don't quote the band split of the close punish rate until the next recount. A recount on 2026-12-10 came out wrong (≤1600: 18 players and 2 decided low-vs-low sets, against 179 and 87 the day before), likely a band or player-counting problem in `mr_band_gaps.py` after the metrics-registry change; it wasn't saved. Fix that before the next recount.
+- 2026-12-10: recount (`band-gaps-2026-12-10.md`, `band-gaps-high-2026-12-10.md`; ≤1600 241 players / 2,868 rounds, 1601-1799 4,811, 1800+ 2,985, notables 254 players / 10,917; 121 low-vs-low and 947 high decided sets). Two changes behind the numbers: (1) the punish fix (obs-0068): close block punishes are now 66 / 71 / 80 / 76%, not 43-56%; (2) notables now include the Buckler top 500 / top 20 per character (254 players, was 74), which moves many players out of 1800+. Priorities hold: damage per decision press is the strongest low-level set-winner (89% of 121), whiff punishes climb 26 / 39 / 41 / 47%, cornering 74% of 121. Also fixed: a re-ingest had erased the opponent's MR on custom-room and casual sets since 2026-12-09 (migration 0002 refilled it from game 1), which had emptied the ≤1600 band in a first recount that day.
 - 2026-12-09: recount (`band-gaps-2026-12-09.md`; ≤1600 179 players / 1,614 rounds, 1601-1799 4,096, 1800+ 3,618, notables 7,517; 87 low-vs-low decided sets). Priorities hold. Lethal conversion is counted more strictly since 2026-12-08: ≤1600 63%, 1601-1799 74%, 1800+ 83%, notables 81%, now the steadiest climb between bands (the numbers in View 1 item 4 are from the old count). Close block punishes 43 / 49 / 54%, whiff punishes 27 / 43 / 41%, jumps 2.03 / 1.43 / 1.06 a round, Drive Impact 0.38 / 0.15 / 0.11. Damage per decision press is the strongest low-level set-winner (86% of 87 sets).
 - 2026-12-07: Drive Rush advice must come from the character's route library (A.K.I. 2MK correction, the player).
 - 2026-12-07: view 2 (1800+ to notables) and the character and matchup step added; ≤1400 and below Master checked, not split yet.

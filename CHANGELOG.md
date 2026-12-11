@@ -2,6 +2,10 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.2.82 (2026-12-10, set start MR fix)
+- Bundled tools: `shared_core_db.mr_changes` fills the opponent's start MR for every set; migration `0002_set_start_mr` refills it.
+- sf6-mr-band-coaching: 2026-12-10 recount and numbers.
+
 ## 0.2.81 (2026-12-10, band note)
 - sf6-mr-band-coaching: close punish rates before the punish fix are too low; band recount pending.
 
