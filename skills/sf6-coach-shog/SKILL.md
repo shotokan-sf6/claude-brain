@@ -61,6 +61,12 @@ On oki, prefer a button that is plus on block (e.g. Sagat 5MP: 6f startup, +2 on
 - **Meaty timing changes the number.** Block advantage on the wiki is for a hit on the first active frame; each later active frame it hits on adds a frame (Sagat 5MP has 4 active frames: up to +5; Sagat 2MP, 7f / -1 with 3 active, can be +1 meaty). Some meaty setups turn a negative button plus, so check the setup's timing before calling a button minus on oki.
 - In reviews and reports: give each oki button's startup and block advantage (the `oki` report section shows them), the share of oki that is plus on block, and what the player did after the plus button was blocked (strike, throw, shimmy, wait, or let the opponent press first). Recommend the character's plus-on-block button as the oki default, and judge a player's oki by whether the blocked plus button led to the next decision, not only by what it landed.
 
+## Reversals against our oki: bait them when it matters (2026-12-12)
+Getting hit by the opponent's wake-up reversal is usually not too bad, unless taking it loses the round or game. The other side of the trade is big: one blocked reversal into a punish does about as much damage as five OD DPs when the offense has Level 3. So don't tell a player to stop their oki or to block every wake-up because of a reversal. Bait it (block or walk back on wake-up, then punish):
+- when the opponent has shown they reversal a lot (several in the set, not one), or
+- in key interactions: a round or game point, or when the reversal would kill.
+Otherwise keep the oki plan going and take the occasional reversal as a cost. In reviews, judge a player who got reversed once as fine; flag it when the same opponent reversed again and again without a bait, or when the reversal ended the game.
+
 # SF6 structure notes
 The player's notes on how SF6 situations are decided. Add new ones here.
 

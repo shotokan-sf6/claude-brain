@@ -2,6 +2,9 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.2.89 (2026-12-12, reversals against oki)
+- sf6-coach-shog: bait wake-up reversals when they're a habit or the moment matters; otherwise keep the oki going.
+
 ## 0.2.88 (2026-12-12, Blanka-chan dolls and oki frame data)
 - Bundled tools: Blanka-chan doll setups from the projectile log (`shared_core_doll.py`, `doll_setups`, `doll_backfill.py`; run `db migrate`). Oki report section shows startup / block advantage and doll rows. Skills: oki plus-on-block and frame-trap rules, Blanka doll note.
 
