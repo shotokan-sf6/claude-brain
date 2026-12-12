@@ -25,7 +25,7 @@ skip (an air Yoga Teleport) isn't a jump-in either (2026-12-01).
 `pressed` notes an attack the defender started after reacting (an anti-air attempt that didn't land, or that traded).
 """
 import re
-# Neutral skips (Sean, 2026-12-01): specials that cover the distance in one move and skip footsies, so they aren't
+# Neutral skips (shog, 2026-12-01): specials that cover the distance in one move and skip footsies, so they aren't
 # anti-air chances (a jump that turns into an air teleport isn't a jump-in). shared_core_analyze.py gives hits they set up
 # the lens 'Neutral skip' and lists every use in report.md. Matched against the analyzer's move labels; edit to add moves.
 NEUTRAL_SKIP = re.compile(r'^(Yoga Teleport|YOGATELEPORT|Dragonlash Kick|SA1 Dragonlash|Quick Spin Knuckle|Hooligan|'

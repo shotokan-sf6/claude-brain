@@ -3,8 +3,7 @@ player's details replaced. `py tools\\cli.py code changed` lists files whose con
 (line endings ignored, after anonymizing); `code sync [FILES...]` writes the anonymized copies to both repos (all changed
 files when none are named). Skills go through `skills export` instead. Commit only when asked.
 
-Anonymizing (the same rules the earlier hand syncs used): "(<real name>, DATE)" -> "(DATE)", "<real name> DATE" -> "the player
-DATE", other mentions of the real name -> "the player", the player's CFN name -> <player>, the CFN ID -> {{PLAYER_CFN_ID}},
+Anonymizing: the real name -> "shog" (2026-12-12), the player's CFN name -> <player>, the CFN ID -> {{PLAYER_CFN_ID}},
 the Windows user -> <user>. Run `code check` before committing: it greps the repo copies for any private string left.
 """
 import os, re
@@ -21,11 +20,8 @@ SKIP_DIRS = ('__pycache__', 'batch', 'frame_data')   # batch: own README / env; 
 def anon(s):
     real, cfn, cid, user, home = _who()
     s = s.replace('\r\n', '\n')
-    if real:
-        s = re.sub(rf' ?\({real}, (\d{{4}}-\d\d-\d\d)\)', r' (\1)', s)
-        s = re.sub(rf'{real}, (\d{{4}}-\d\d-\d\d)', r'\1', s)
-        s = re.sub(rf'\b{real} (\d{{4}}-\d\d-\d\d)', r'the player \1', s)
-        s = s.replace(f"{real}'s", "the player's").replace(real, 'the player')
+    if real:   # the real name becomes "shog" in the public copies (shog, 2026-12-12)
+        s = re.sub(rf'\b{real}\b', 'shog', s)
     if cfn:
         s = s.replace(f'coach {cfn}', 'coach <player>').replace(cfn, '<player>')
     if cid: s = s.replace(cid, '{{PLAYER_CFN_ID}}')

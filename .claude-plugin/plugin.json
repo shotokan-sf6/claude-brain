@@ -1,9 +1,9 @@
 {
   "name": "shotokan",
-  "version": "0.2.90",
+  "version": "0.2.91",
   "description": "SF6 replay reviews from your own capture files: analysis, blind predictions, full reviews, player comparisons and a history database.",
   "author": {
-    "name": "Sean (.shog)"
+    "name": "shog"
   },
   "homepage": "https://github.com/shotokan-sf6",
   "keywords": [

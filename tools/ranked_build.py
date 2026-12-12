@@ -327,7 +327,7 @@ def load_sets():
     rows = [dict(zip(['id', 'time', 'opp', 'result', 'mr', 'video'], l.rstrip('\n').split('\t'))) for l in list(open(f'{ROOT}/log.tsv'))[1:] if l.strip()]
     for r in rows:
         r['mr'] = int(r['mr']); r['date'] = '11/16/2026'
-    rows.reverse()  # log.tsv follows Sean's list, newest first
+    rows.reverse()  # log.tsv follows shog's list, newest first
     sets, cur = [], []
     for r in rows:
         if cur and (r['opp'] != cur[-1]['opp'] or len([x for x in cur if x['result'] == 'W']) >= 2 or len([x for x in cur if x['result'] == 'L']) >= 2):

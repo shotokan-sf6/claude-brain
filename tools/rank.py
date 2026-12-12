@@ -1,4 +1,4 @@
-"""Player rank labels from a capture's LP and MR (Sean, 2026-11-18):
+"""Player rank labels from a capture's LP and MR (shog, 2026-11-18):
 - below Master: the league name only ("Diamond", not "Diamond 3");
 - Master with an MR: "<MR> MR";  Master without one: "MR unknown";
 - no LP in the capture (older capture scripts): fall back to the MR if there is one, else None.

@@ -2,6 +2,9 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.2.91 (2026-12-12, name scrub)
+- Replaced the player's real name with "shog" everywhere in the repo (comments, docs, changelog).
+
 ## 0.2.90 (2026-12-12, code sync command)
 - Bundled tools: `cli.py code changed | sync | check` for copying tool code to the repos anonymized.
 
@@ -131,7 +134,7 @@ Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its
 - buckler_replays.py: --type custom_room and --type battle_hub read Buckler's Custom Room and Battle Hub tabs (each keeps its own last 100), like --type ranked.
 
 ## 2026-12-04 (0.2.58: movement spectra, style labels)
-- Movement spectra (Sean, 2026-12-04): shared_core_movement.py counts neutral movement in each capture (steps, direction changes, long stretches, forward / back walking, crouching, forward and back dashes, raw Drive Rushes, space gained); behavior.py adds the counts to beh_cache.json (keys mv_*). spectra.py adds five movement spectra (Footwork rhythm: Stutter-stepper / Glider; Direction: Advancer / Retreater; Neutral posture: Crouched / Upright; Gap-closing: Walks in / Dashes or rushes in; Escape: Holds ground / Back-dasher; 15+ s of neutral needed) and Press value (damage per decision press). Initiative now counts only the share of neutral exchanges started (forward walking moved to Direction). All calibrated against character averages; every set re-scored.
+- Movement spectra (shog, 2026-12-04): shared_core_movement.py counts neutral movement in each capture (steps, direction changes, long stretches, forward / back walking, crouching, forward and back dashes, raw Drive Rushes, space gained); behavior.py adds the counts to beh_cache.json (keys mv_*). spectra.py adds five movement spectra (Footwork rhythm: Stutter-stepper / Glider; Direction: Advancer / Retreater; Neutral posture: Crouched / Upright; Gap-closing: Walks in / Dashes or rushes in; Escape: Holds ground / Back-dasher; 15+ s of neutral needed) and Press value (damage per decision press). Initiative now counts only the share of neutral exchanges started (forward walking moved to Direction). All calibrated against character averages; every set re-scored.
 - Style labels: spectra.style_labels() names pairs of spectra when both lean clearly (1-2 or 4-5): Converter / Leaky spender / Banker / Hoarder, Bully / Spammer / Observer-sniper / Passive, Gambler / Grinder / Reversal gambler / Gun-shy, Parry-masher / Masher / Reader / Holder, Throw-looper / Shimmy player / Plus-frame presser / Stagger player, Herder / Walks into trouble / Controller / Pushed, Neutral skipper / Air-skipper / Rusher / Footsie player, Slippery / Fencer / Bailer / Planted; Balanced with the strongest lean when none; the tell "Rarely crouches" at Neutral posture 5. Player reads carry them as style_labels.
 - shared_core_analyze.py: removed the hand-entered base-damage table (base_damage.json has the full roster and replaced it anyway); a missing base_damage.json now prints a warning, since counter hits can't be detected without it.
 - shared-core-player-spectra.md: the new spectra, the Initiative change, style labels and the new reviewer-override keys.

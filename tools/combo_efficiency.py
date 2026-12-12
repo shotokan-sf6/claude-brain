@@ -20,7 +20,7 @@ Start condition of each combo (what made the route possible):
   DR/meaty   raw Drive Rush starter (+4 on hit) or a hit in oki (likely meaty)     jump-in  starter is a jump attack
 Route requirement: the weakest condition the route has been seen to work from (natural needs 2+ natural uses and 10%+ of
 its uses), raised by the first link's frame data (link_need: wiki hit advantage vs the next button's startup) and REQUIRES
-(known links, from Sean). standing_only: a move in the route whiffs on crouching opponents and nothing before it forces
+(known links, from shog). standing_only: a move in the route whiffs on crouching opponents and nothing before it forces
 stand (wiki Notes, frame_data "stand").
 Utility the score doesn't measure is flagged instead: side_switch (% of uses where the players swapped sides: a corner escape,
 or giving the corner up) and low_starter (2LK / 2MK / 2HK, which hit players who stand or walk back).
@@ -34,9 +34,9 @@ import bisect, collections as C, json, os, re, sqlite3, statistics as S, sys
 CORNERED = 1.5; CORNER = 2.5; STAGE = 15.3   # stage width (2 x STAGE_EDGE in the analyzer)
 MIN_USES = 3   # uses before a route is ranked (character_combos.py lowers it and flags the small samples)
 K_DRIVE, K_SUPER = 150, 30   # per-character Drive / super values: combos before the character's own fit counts half
-MIN_HITS = 3   # route table: combos of 3+ hits (DR / DRC steps don't count); 2-hit routes are often dropped combos (Sean, 2026-12-01)
+MIN_HITS = 3   # route table: combos of 3+ hits (DR / DRC steps don't count); 2-hit routes are often dropped combos (shog, 2026-12-01)
 COND_ORDER = ['natural', 'CH', 'PC', 'DR/meaty']
-# known links (Sean, 2026-12-01): route prefixes that need more than a clean hit, whatever the data shows
+# known links (shog, 2026-12-01): route prefixes that need more than a clean hit, whatever the data shows
 FRAME_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'frame_data')
 _HIT = {}
 
@@ -78,7 +78,7 @@ def step_input(ch, step):
 
 def standing_only(ch, route):
     """True when the route has a move that whiffs on a crouching opponent (wiki Notes, frame_data "stand") with nothing earlier
-    in the route that forces stand (Sean, 2026-12-02: Mai 4HK > H Ryuuenbu and Cammy 2HP > 4HK work on crouchers)."""
+    in the route that forces stand (shog, 2026-12-02: Mai 4HK > H Ryuuenbu and Cammy 2HP > 4HK work on crouchers)."""
     sd = frame_file(ch).get('stand')
     if not sd: return False
     ws, fs = set(sd.get('whiffs_crouch', [])), set(sd.get('forces_stand', []))
@@ -91,7 +91,7 @@ def standing_only(ch, route):
 
 
 def link_need(ch, route):
-    """What the route's first link needs, from wiki frame data (Sean, 2026-12-01): a normal into a normal links when the
+    """What the route's first link needs, from wiki frame data (shog, 2026-12-01): a normal into a normal links when the
     first one's hit advantage is at least the second's startup; 1-2 frames short needs a counter hit (+2), 3-4 a punish
     counter or Drive Rush (+4). Chains (lights), target combos and cancels into specials or supers are natural. Later
     links can't use the starter's counter hit, so only the first link is checked. None when the data can't tell."""
@@ -116,7 +116,7 @@ def link_need(ch, route):
 REQUIRES = {'Cammy': [(r'^2HP > 4HK', 'CH'),      # 2HP is +7 on hit, 4HK starts on frame 9: needs +2 (CH), +4 (PC) or Drive Rush
                       (r'^5LP > 2MP', 'CH')],     # on a clean 5LP: 5LP > 5LP > 5LK or similar instead
             'Mai': [(r'^2MP > 5HP', 'PC')]}       # 2MP is +5 on hit: 5HP only links on a punish counter, meaty or Drive Rush 2MP
-LOW = re.compile(r'^2(LK|MK|HK)\b')   # low starters: utility the score doesn't measure (they hit players who stand or walk back; Sean, 2026-12-01)
+LOW = re.compile(r'^2(LK|MK|HK)\b')   # low starters: utility the score doesn't measure (they hit players who stand or walk back; shog, 2026-12-01)
 X = "COALESCE(s.excluded,'')=''"
 
 
@@ -175,7 +175,7 @@ def calibrate(con):
         if det <= 0: return None
         return (s1y * s22 - s2y * s12) / det, (s2y * s11 - s1y * s12) / det, sum(abs(a) > .5 for a in X1), sum(abs(b) > .3 for b in X2)
     DRIVE_BAR, SUPER_BAR, *_ = fit(list(g))
-    # per character (2026-12-02, Sean: characters convert Drive differently): the character's own fit, blended toward the
+    # per character (2026-12-02, shog: characters convert Drive differently): the character's own fit, blended toward the
     # overall value by how many combos varied in Drive (K_DRIVE) or super (K_SUPER) spent, so a thin sample can't swing it
     PER = {}
     for ch in {k[0] for k in g}:

@@ -47,7 +47,7 @@ Movement spectra (2026-12-04, shared_core_movement.py counts in beh_cache.json; 
 - Gap-closing: Walks in (1) <-> Dashes / rushes in (5). Forward dashes plus raw Drive Rushes per round.
 - Escape: Holds ground (1) <-> Back-dasher (5). Back dashes per round.
 
-Combination labels (2026-12-04, Sean): style_labels() names pairs of spectra (1-2 = one end, 4-5 = the other; no label
+Combination labels (2026-12-04, shog): style_labels() names pairs of spectra (1-2 = one end, 4-5 = the other; no label
 when either is 3). See PAIRS and work/proposals/movement-and-combination-labels.md. The site computes the same labels in
 web/src/lib/styleLabels.ts: keep the two in step.
 
@@ -388,7 +388,7 @@ def spectra(player, games, hits, tim, ev, use, char=None):
     return out
 
 
-# Combination labels (Sean, 2026-12-04): (axis A, axis B, {(end of A, end of B): label}). An end counts at 1-2 (left) or
+# Combination labels (shog, 2026-12-04): (axis A, axis B, {(end of A, end of B): label}). An end counts at 1-2 (left) or
 # 4-5 (right); a 3 on either axis gives no label. Keep web/src/lib/styleLabels.ts in step.
 PAIRS = [
     ('resources', 'cashin', {('Spendthrift', 'Cashes in'): 'Converter', ('Spendthrift', 'Speculative'): 'Loose spender',

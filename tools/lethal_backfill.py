@@ -1,4 +1,4 @@
-"""Backfill: a burnout that starts inside the player's own combo that kills is a 'lethal burnout', not a burnout (Sean, 2026-11-22).
+"""Backfill: a burnout that starts inside the player's own combo that kills is a 'lethal burnout', not a burnout (shog, 2026-11-22).
 Re-reads each game that has burnout events with the analyzer and relabels the matching events; fixes resources.burnouts and set_stats.
 usage: lethal_backfill.py WORK_DB LOG.json [FOCUS_PLAYER]"""
 import json, os, sqlite3, sys, collections as C
