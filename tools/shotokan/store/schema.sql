@@ -93,7 +93,7 @@ CREATE TABLE IF NOT EXISTS review_docs (      -- hand-written Full-review conten
 
 CREATE TABLE IF NOT EXISTS capture_extras_done (replay_id TEXT PRIMARY KEY, version INTEGER, presses INTEGER, rushes INTEGER, done_at TEXT);
 
-CREATE TABLE IF NOT EXISTS combo_routes (   -- 2026-11-30: one row per combo (hits row): the route in Sean's notation (DR / DRC), resources and life around it
+CREATE TABLE IF NOT EXISTS combo_routes (   -- 2026-11-30: one row per combo (hits row): the route in the player's notation (DR / DRC), resources and life around it
   hit_id INTEGER PRIMARY KEY REFERENCES hits ON DELETE CASCADE, set_key TEXT, replay_id TEXT, attacker_id INTEGER, attacker_char TEXT,
   route TEXT, drive_before REAL, super_before REAL, victim_hp_before INTEGER, victim_hp_after INTEGER, killed INTEGER, corner_dist_start REAL, dist_start REAL, stocks_before INTEGER, attacker_hp_before INTEGER, back_dist_start REAL, back_dist_end REAL, carry REAL, side_switch INTEGER, install INTEGER, stun INTEGER);
 CREATE INDEX IF NOT EXISTS ix_routes_char ON combo_routes(attacker_char);
@@ -160,7 +160,8 @@ CREATE TABLE IF NOT EXISTS usage (            -- move usage per game and player,
 
 CREATE TABLE IF NOT EXISTS whiff_windows (        -- whiffed ground normals / throws and whether the other player punished them
   set_key TEXT REFERENCES sets ON DELETE CASCADE, replay_id TEXT, round INTEGER, round_timer INTEGER, whiffer_id INTEGER, punisher_id INTEGER,
-  move TEXT, window INTEGER, distance REAL, punisher_state TEXT, result TEXT, why TEXT, punish TEXT, pressed TEXT, best TEXT, chance INTEGER, in_reach INTEGER);
+  move TEXT, window INTEGER, distance REAL, punisher_state TEXT, result TEXT, why TEXT, punish TEXT, pressed TEXT, best TEXT, chance INTEGER, in_reach INTEGER,
+  throw_kind TEXT);   -- move LPLK only (2026-12-12): 'tech' = a throw tech attempt (pressed out of blockstun or on wake-up), 'throw' = an offensive throw
 
 -- ===== aggregates: numbers computed from the facts; rebuilt from facts
 

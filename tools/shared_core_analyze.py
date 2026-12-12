@@ -41,7 +41,7 @@ def base_damage(char, label):
     return _BD_NORM.get(_CHAR_ALIAS.get(c, c), {}).get(label)
 JUMP_STATES = {'JUMP', 'JUMP_NORM', 'SJUMP', 'SJUMP_NORM', 'WJUMP', 'WSJUMP', 'TJUMP', 'FALL', 'JDEF'}
 MOVE_STATES = {'FOOTWORK', 'WALK', 'DASH', 'KDASH', 'DUCK_WALK', 'STAND', 'SIT', 'SITD', 'STAND_TURN', 'SIT_TURN'}
-# damage lens for a hit on a player who was moving or standing in neutral, by their movement just before it (2026-12-04, Sean):
+# damage lens for a hit on a player who was moving or standing in neutral, by their movement just before it (2026-12-04, the player):
 # 'Walked in' only when walking or dashing forward; throws get their own lenses (a walk-forward throw is likely a mistimed shimmy or walk-up)
 WALK_LENS = {'strike': {'forward': 'Walked in', 'back': 'Hit walking back', 'still': 'Hit standing still'},
              'throw': {'forward': 'Thrown walking forward', 'back': 'Thrown walking back', 'still': 'Thrown standing still'}}
@@ -53,7 +53,7 @@ PUNISH_CLOSE, PUNISH_MID = 1.6, 2.6
 
 
 def sq(d):
-    """A capture distance as training-room squares (Sean, 2026-12-05: 1.5 units = 0.75 squares, so 2 units a square)."""
+    """A capture distance as training-room squares (2026-12-05: 1.5 units = 0.75 squares, so 2 units a square)."""
     return '?' if d is None else f'{d / 2:.2f} sq'
 _FD = {}
 
@@ -541,7 +541,7 @@ def analyze(path, game_no, focus):
     # sf6_moves files are available (env SF6_MOVES=dir), pick each side's character by
     # which move list covers the most of its action ids, and re-attach the move names.
     mdir = os.environ.get('SF6_MOVES')
-    # names Sean typed into Move Export v4 for characters the game doesn't name (sf6_moves/char_names.json: {"33": "Yasmine"})
+    # names the player typed into Move Export v4 for characters the game doesn't name (sf6_moves/char_names.json: {"33": "Yasmine"})
     cnames = {}
     if mdir and os.path.exists(os.path.join(mdir, 'char_names.json')):
         cnames = json.load(open(os.path.join(mdir, 'char_names.json')))
@@ -885,7 +885,7 @@ def analyze(path, game_no, focus):
         if shared_core_antiair.is_neutral_skip(label): skip_by = label
         # what the victim was doing
         def v_motion():
-            # the victim's movement just before the hit (2026-12-04, Sean): the last free-state frame before it, within 20 frames
+            # the victim's movement just before the hit (2026-12-04, the player): the last free-state frame before it, within 20 frames
             # for a strike; a throw's damage lands well after the grab, so look back up to 150 frames to the frame before the grab
             for x in reversed(lookback(h['frame'], v, 150 if is_throw else 20)):
                 if x.get('act_st_name') in MOVE_STATES:
@@ -1314,7 +1314,7 @@ def analyze(path, game_no, focus):
 
     punish_windows = block_punish_windows(fr, names, side_name, side_char, other, rid)
 
-    # ---- whiff-punish windows (shared_core_whiffs.py): whiffed ground normals and throws, their recovery window
+    # ---- whiff-punish windows (shared_core_whiffs.py): whiffed ground normals and throws (throws tagged tech / throw, counted apart since 2026-12-12), their recovery window
     # (wiki startup + active, frame_data "frames") and whether the other player punished them, in reach and >= 15 frames
     import shared_core_whiffs
     whiffs = shared_core_whiffs.whiff_windows(fr, names, side_name, side_char, other, frame_data, mname, pretty, rid)
@@ -1470,14 +1470,17 @@ def main():
             L.append(f"  {x['game_id'][:3]} R{x['round']} @{x['round_timer']} {x['defender']} blocked {x['attacker']}'s {x['move']}: "
                      f"{'hit before recovering' if x['adv'] is None else '%d' % x['adv']} at {sq(x['distance'])} ({x['range']}) -> {x['result']}{' ' + x['action'] if x['action'] else ''} [{x['check']}]")
     import shared_core_whiffs as WH
-    L.append('# Whiff punishes (whiffed ground normals / throws; a chance = recovery window >= %d frames, punisher free and in reach, likely; edge = in reach after a %.2f-square step)' % (WH.MIN_WINDOW, WH.EDGE / 2))
+    L.append('# Whiff punishes (whiffed ground normals; whiffed throws and throw techs counted apart; a chance = recovery window >= %d frames, punisher free and in reach, likely; edge = in reach after a %.2f-square step)' % (WH.MIN_WINDOW, WH.EDGE / 2))
     for p in sorted(set(x['punisher'] for x in whf)):
-        xs = [x for x in whf if x['punisher'] == p]; ch = [x for x in xs if x['chance']]
+        xs = [x for x in whf if x['punisher'] == p and x['move'] != 'LPLK']; ch = [x for x in xs if x['chance']]
+        th = [x for x in whf if x['punisher'] == p and x['move'] == 'LPLK']
+        L.append(f"  {p}: whiffed throw techs punished {sum(x['result'] == 'punished' for x in th if x.get('throw_kind') == 'tech')} of {sum(1 for x in th if x.get('throw_kind') == 'tech')}, "
+                 f"whiffed throws punished {sum(x['result'] == 'punished' for x in th if x.get('throw_kind') != 'tech')} of {sum(1 for x in th if x.get('throw_kind') != 'tech')} (counted apart from the buttons below)")
         L.append(f"  {p}: {len(ch)} chances, punished {sum(x['result'] == 'punished' for x in ch)}, missed {sum(x['result'] == 'missed' for x in ch)}, "
                  f"pressed without a hit {sum(x['result'] == 'pressed' for x in ch)}; also punished outside a chance {sum(x['result'] == 'punished' and not x['chance'] for x in xs)}; not chances {dict(C.Counter(x['why'] for x in xs if not x['chance']))}")
     for x in whf:
         if x['chance'] or x['why'] == 'edge of reach' or x['result'] == 'punished':
-            L.append(f"  {x['game_id'][:3]} R{x['round']} @{x['round_timer']} {x['whiffer']} whiffed {x['move']} ({x['window']}f) at {sq(x['distance'])}: {x['punisher']} "
+            L.append(f"  {x['game_id'][:3]} R{x['round']} @{x['round_timer']} {x['whiffer']} whiffed {('a throw tech' if x.get('throw_kind') == 'tech' else 'a throw') if x['move'] == 'LPLK' else x['move']} ({x['window']}f) at {sq(x['distance'])}: {x['punisher']} "
                      f"{x['result'] if x['chance'] else 'punished (' + x['why'] + ')' if x['result'] == 'punished' else 'edge of reach (a step forward needed)'}{' with ' + x['punish'] if x['punish'] else ''}{' (' + x['pressed'] + ')' if x['pressed'] else ''}"
                      f"{'; fastest in reach ' + x['best'] if x['best'] and x['result'] != 'punished' else ''} [was {x['punisher_state']}]")
     import shared_core_antiair as AA

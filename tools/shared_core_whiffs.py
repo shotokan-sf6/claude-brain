@@ -1,4 +1,4 @@
-"""Whiff-punish windows for shared_core_analyze.py: every ground normal or throw that whiffed, how long its user was stuck
+"""Whiff-punish windows for shared_core_analyze.py: every ground normal or throw that whiffed (throws tagged throw_kind tech / throw, 2026-12-12), how long its user was stuck
 in recovery, how far apart the players were, and whether the other player punished it.
 
 A move whiffed when the other player never went into hitstun, blockstun, a Drive Parry or guard while it was out, and it
@@ -157,6 +157,11 @@ def whiff_windows(fr, names, side_name, side_char, other, frame_data, mname, pre
             else:
                 in_reach = any(reach_of(fdp, b) is not None and reach_of(fdp, b) >= dx for b in (fdp.get('frames') or {}) if b != 'LPLK')
             chance = win >= MIN_WINDOW and free and best is not None
+            throw_kind = None
+            if key == 'LPLK':   # a throw pressed while defending (blockstun in the last 25 frames, or getting up) is a throw tech attempt (2026-12-12)
+                back = fr[max(0, i - 30):i]
+                tech = any((x[w].get('blockstun') or 0) > 0 for x in back[-25:]) or any(x[w].get('act_st_name') == 'GETUP' for x in back)
+                throw_kind = 'tech' if tech else 'throw'
             if hit: res = 'punished'
             elif chance: res = 'pressed' if tried else 'missed'
             else:
@@ -170,6 +175,7 @@ def whiff_windows(fr, names, side_name, side_char, other, frame_data, mname, pre
             out.append(dict(game_id=rid, round=f['round'] + 1, round_timer=f['round_timer'], whiffer=side_name[w], punisher=side_name[p],
                             move=key, window=win, distance=round(dx, 2), punisher_state=pst, result=res, why=why,
                             punish=pretty(hit, side_char[p]) if hit else None, pressed=pretty(tried, side_char[p]) if (tried and not hit) else None,
-                            best=best[0] if best else None, best_startup=best[1] if best else None, chance=bool(chance), in_reach=bool(in_reach)))
+                            best=best[0] if best else None, best_startup=best[1] if best else None, chance=bool(chance), in_reach=bool(in_reach),
+                            throw_kind=throw_kind))
             i = j + 1
     return out

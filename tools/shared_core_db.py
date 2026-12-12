@@ -76,10 +76,20 @@ def defense_metrics(whf, jin, name):
     """Whiff-punish (shared_core_whiffs.py) and jump-in (shared_core_antiair.py) totals for one player; {} when not analysed."""
     m = {}
     if whf is not None:   # chances (>= 15f, free, in reach) and how many were punished; own whiffs and how many got punished
+        # whiffed throws are kept apart (2026-12-12): a whiffed throw tech punished is a shimmy, a whiffed offensive throw punished
+        # its own thing; neither counts as a whiff punish of a button
+        thr = [x for x in whf if x['move'] == 'LPLK']; whf = [x for x in whf if x['move'] != 'LPLK']
         ws = [x for x in whf if x['punisher'] == name and x['chance']]
         m['whiff_chances'] = len(ws); m['whiff_punishes'] = sum(x['result'] == 'punished' for x in ws)
         m['whiffs'] = sum(x['whiffer'] == name for x in whf)
         m['whiffs_punished'] = sum(x['whiffer'] == name and x['result'] == 'punished' for x in whf)
+        for kind, pre in (('tech', 'tech_whiff'), ('throw', 'throw_whiff')):
+            th = [x for x in thr if (x.get('throw_kind') or 'throw') == kind]
+            m[pre + '_chances'] = sum(x['punisher'] == name and x['chance'] for x in th)
+            m[pre + '_punishes'] = sum(x['punisher'] == name and x['result'] == 'punished' for x in th)
+            m[pre + '_chance_punishes'] = sum(x['punisher'] == name and x['chance'] and x['result'] == 'punished' for x in th)
+            m['own_' + pre + 's'] = sum(x['whiffer'] == name for x in th)
+            m['own_' + pre + 's_punished'] = sum(x['whiffer'] == name and x['result'] == 'punished' for x in th)
         # the opponent's short whiffs (under 15 frames of recovery) in reach of this player, and how many they punished (2026-11-28):
         # not reactable, so these are spacing traps and pre-pressed buttons
         sh = [x for x in whf if x['punisher'] == name and (x['window'] or 0) < 15 and x.get('in_reach')]
@@ -298,9 +308,9 @@ def ingest_set(con, outdir, meta):
     cur.execute('DELETE FROM whiff_windows WHERE set_key=?', (k,))
     whf = L('whiffs') if os.path.exists(f'{outdir}/whiffs.json') else None
     if whf:
-        cur.executemany('INSERT INTO whiff_windows VALUES (' + ','.join('?' * 17) + ')', [(k, x['game_id'], x['round'], x['round_timer'], names[x['whiffer']], names[x['punisher']], x['move'], x['window'],
+        cur.executemany('INSERT INTO whiff_windows VALUES (' + ','.join('?' * 18) + ')', [(k, x['game_id'], x['round'], x['round_timer'], names[x['whiffer']], names[x['punisher']], x['move'], x['window'],
                                                                                          x['distance'], x['punisher_state'], x['result'], x['why'], x['punish'], x['pressed'], x['best'], int(x['chance']),
-                                                                                         None if x.get('in_reach') is None else int(x['in_reach'])) for x in whf])
+                                                                                         None if x.get('in_reach') is None else int(x['in_reach']), x.get('throw_kind')) for x in whf])
     cur.execute('DELETE FROM jump_ins WHERE set_key=?', (k,))
     jin = L('jump_ins') if os.path.exists(f'{outdir}/jump_ins.json') else None
     if jin:

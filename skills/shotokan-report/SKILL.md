@@ -1,6 +1,6 @@
 ---
 name: "shotokan-report"
-description: "Build a SHOTOKAN report for the site's Reports page from a reusable format: a JSON spec (format + subject + comparison groups + hand-written text) that tools\\shotokan\\reports fills from sf6.db and renders. Formats: player (one player on one character vs peers), mr-band (a player against the MR bands), character (the players of one character), head-to-head (two players), progress (one player over time), session (one day's sets vs the usual), matchups (by opponent character), free (a topic study). Use whenever the player asks for a report, write-up, comparison or overview of players, characters or a stretch of sets, or to rebuild reports after a data fix."
+description: "Build a SHOTOKAN report for the site's Reports page from a reusable format: a JSON spec (format + subject + comparison groups + hand-written text) that tools\\shotokan\\reports fills from sf6.db and renders. Formats: player (one player on one character vs peers), mr-band (MR band coaching: next MR step, neutral distances, oki, hardest matchups), character (the players of one character), head-to-head (two players), progress (one player over time), session (one day's sets vs the usual), matchups (by opponent character), free (a topic study). Use whenever the player asks for a report, write-up, comparison or overview of players, characters or a stretch of sets, or to rebuild reports after a data fix."
 ---
 
 # SHOTOKAN reports
@@ -13,7 +13,7 @@ A report is a **spec** (`reports\specs\<name>.json`) built by `py tools\cli.py r
 | Ask | Format | Subject | Default columns |
 |---|---|---|---|
 | "a report for <player>" (training partner, coaching) | `player` | player + character | player, notable / 1,900+ peers of the character, all notables |
-| "what gets <player> to a higher MR" | `mr-band` | player + character | player, ≤1600, 1601-1799, 1800+, notables (all characters and the same character) |
+| "what gets <player> to a higher MR", MR band coaching | `mr-band` | player + character | player, the three MR groups just above them (e.g. 1,201-1,400 / 1,401-1,600 / 1,601-1,800 for a sub-1,600 player), the character at the target band; plus neutral distances, oki structure and the three hardest matchups (formats.md) |
 | "the top <character> players", "how notables play <character>" | `character` | character | one column per player named, then peers |
 | "<A> vs <B>", "how does <A> compare with <B>" | `head-to-head` | player + `opponent` | one column per player |
 | "how has <player> changed", a follow-up to an earlier report | `progress` | player + character + date windows | before, after, peers |

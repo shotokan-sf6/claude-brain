@@ -18,7 +18,7 @@ import collections as C, statistics as S
 
 from .. import metrics as M
 
-GLANCE = ['counter_hits', 'punish_counters', 'throws', 'jumps_in', 'raw_drive_rush', 'pressure_drive_rush_cancel', 'combo_drive_rush_cancel',
+GLANCE = ['counter_hits', 'punish_counters', 'throws', 'tech_whiff_punishes', 'jumps_in', 'raw_drive_rush', 'pressure_drive_rush_cancel', 'combo_drive_rush_cancel',
           'burnouts', 'perfect_parries', 'damage_per_press', 'anti_air_pct', 'whiff_punish_pct', 'close_punish_pct', 'wake_up_attack_pct',
           'after_block_attack_pct', 'lethal_pct', 'cornering_pct', 'damage_taken']
 CHAR_NAME = {'M Bison': 'M. Bison', 'E Honda': 'E. Honda', 'C.Viper': 'C. Viper'}
@@ -250,3 +250,8 @@ def run(key, ctx, **args):
     if key not in SECTIONS:
         raise KeyError(f'unknown report section {key!r}; known: {", ".join(SECTIONS)}')
     return SECTIONS[key](ctx, **args)
+
+
+# Coaching sections for the mr-band format (neutral distances, oki, hardest matchups, one matchup): reports/coaching.py
+from . import coaching as _coaching  # noqa: E402  (imports this module)
+SECTIONS.update(_coaching.SECTIONS)

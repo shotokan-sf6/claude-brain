@@ -29,7 +29,11 @@ Easy to confuse: `jump_ins_*` are jumps the player **faced** (anti-air numbers);
 | `punish_windows_close` | Close block-punish windows | base | punish_windows_close | - | Blocked moves at -5 or worse within close range. |
 | `punish_windows_mid` | Mid block-punish windows | base | punish_windows_mid | - | Blocked moves at -5 or worse at mid range. |
 | `whiff_chances` | Whiff-punish chances | base | whiff_chances | - | Opponent whiffs with a window of 15+ frames, the player free and in reach. |
-| `whiffs` | Own whiffs | base | whiffs | - | The player's whiffed ground normals and throws. |
+| `whiffs` | Own whiffs | base | whiffs | - | The player's whiffed ground normals (throws counted apart since 2026-12-12). |
+| `tech_whiff_chances` | Whiffed throw techs to punish | base | tech_whiff_chances | - | Opponent throw tech attempts that whiffed (out of blockstun or on wake-up), window 15+ frames, the player free and in reach. |
+| `throw_whiff_chances` | Whiffed throws to punish | base | throw_whiff_chances | - | Opponent offensive throws that whiffed, window 15+ frames, the player free and in reach. |
+| `own_tech_whiffs` | Own whiffed throw techs | base | own_tech_whiffs | - | The player's throw tech attempts that whiffed. |
+| `own_throw_whiffs` | Own whiffed throws | base | own_throw_whiffs | - | The player's offensive throws that whiffed. |
 | `lethal_chances` | Lethal chances | base | lethal_chances | - | Hits after which a library route would have killed. |
 | `active_frames` | Active frames | base | active_frames | - | Frames of play counted for corner time. |
 | `drive_impact_hits` | Drive Impact hits | base | drive_impact_hits | - | Combos started by the player's Drive Impact. |
@@ -55,6 +59,10 @@ Easy to confuse: `jump_ins_*` are jumps the player **faced** (anti-air numbers);
 | `counter_hits` | Counter hits | count per round | counter_hits | higher |  |
 | `punish_counters` | Punish counters | count per round | punish_counters | higher |  |
 | `throws` | Throws landed | count per round | throws | higher | Throws that connected (offensive throws; not throw techs). |
+| `tech_whiff_punishes` | Throw techs punished | count per round | tech_whiff_punishes | higher | The opponent's whiffed throw tech attempts the player punished (shimmy punishes; any window). |
+| `throw_tech_punish_pct` | Throw techs punished, when free to (%) | rate | tech_whiff_chance_punishes / tech_whiff_chances | higher |  |
+| `throw_whiff_punishes` | Whiffed throws punished | count per round | throw_whiff_punishes | higher | The opponent's whiffed offensive throws the player punished. |
+| `throw_whiff_punish_pct` | Whiffed throws punished, when free to (%) | rate | throw_whiff_chance_punishes / throw_whiff_chances | higher |  |
 | `combo_drive_rush_cancel` | Combo Drive Rush cancels (on hit) | count per round | combo_drive_rush_cancel | higher | Drive Rush cancels inside a combo (3 bars). |
 | `lethal_pct` (was `lethal_rate`) | Lethal chances converted (%) | rate | lethals_converted / lethal_chances | higher |  |
 | `dealt_neutral` | Damage dealt in neutral (%) | value | - | - | Share of damage dealt from hits in the neutral situation (hits.situation). Source: mr_bands. |
@@ -90,6 +98,8 @@ Easy to confuse: `jump_ins_*` are jumps the player **faced** (anti-air numbers);
 | `damage_taken` (was `damage_taken_pr`) | Damage taken | count per round | damage_taken | lower |  |
 | `anti_airs` | Anti-airs | count per round | anti_airs | higher | Hits flagged anti-air by the analyzer. |
 | `throw_techs` | Throw techs | count per round | throw_techs | higher | Defensive throw presses that broke a throw. |
+| `own_tech_whiffs_punished` | Own throw techs punished | count per round | own_tech_whiffs_punished | lower | The player's whiffed throw tech attempts that got punished (shimmied). |
+| `own_tech_punished_pct` | Own whiffed throw techs punished (%) | rate | own_tech_whiffs_punished / own_tech_whiffs | lower |  |
 | `perfect_parries` | Perfect parries | count per round | perfect_parries | higher |  |
 | `jump_ins_hit` | Jump-ins that hit while free to anti-air | count per round | jump_ins_hit | lower |  |
 | `jump_ins_blocked` | Jump-ins blocked while free to anti-air | count per round | jump_ins_blocked | - |  |
@@ -114,7 +124,7 @@ Easy to confuse: `jump_ins_*` are jumps the player **faced** (anti-air numbers);
 |---|---|---|---|---|---|
 | `jumps_in` | Own jumps at the opponent | count per round | jumps_in | - | This player's forward / neutral jumps at the opponent (not jumps faced). |
 | `own_jumps_anti_aired_pct` | Own jumps that got anti-aired (%) | rate | jumps_in_anti_aired / jumps_in | lower |  |
-| `whiff_punish_pct` (was `whiff_punish_rate`) | Whiff-punish chances converted (%) | rate | whiff_punishes / whiff_chances | higher |  |
+| `whiff_punish_pct` (was `whiff_punish_rate`) | Whiff-punish chances converted (%) | rate | whiff_punishes / whiff_chances | higher | Whiffed ground normals only; whiffed throws and throw techs are counted apart since 2026-12-12 (Throw techs punished, Whiffed throws punished). |
 | `whiffs_punished` | Own whiffs punished | count per round | whiffs_punished | lower |  |
 | `own_whiffs_punished_pct` | Own whiffs punished (%) | rate | whiffs_punished / whiffs | lower |  |
 

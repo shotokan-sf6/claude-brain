@@ -34,6 +34,7 @@ Database and outputs
   report build SPEC.json                  modular report -> reports\\<out>.html (template + data sections + your text)
   report rebuild [NAME...]                rebuild reports from reports\\specs\\*.json (after a data fix; all, or names containing NAME)
   report sections                         list the data sections and formats (templates) a spec can use
+  report evidence CFN CHAR [--from D --to D --ranked --vs C ...]  coaching evidence (neutral distances, oki, hardest matchups, matchups vs higher MR) as text
   recount bands [args...]                 MR-band gaps (mr_band_gaps.py)
   skills check | export [--dry]           shared skills vs the tools / claude-brain repo copies (anonymized)
   docs                                    regenerate docs\\metrics.md and docs\\data-model.md from the registry
@@ -191,6 +192,14 @@ def main(argv=None):
             import glob
             for sp in sorted(glob.glob(os.path.join(paths.HOME, 'reports', 'specs', '*.json'))):
                 if not rest or any(r in sp for r in rest): print('wrote %s (%d bytes)' % reports.build(sp, keep_spec=False))
+        elif sub == 'evidence':   # coaching evidence for the mr-band format: report evidence CFN CHAR [--from D] [--to D] [--ranked] [--vs C ...]
+            import argparse
+            ap = argparse.ArgumentParser(prog='cli.py report evidence')
+            ap.add_argument('player'); ap.add_argument('char'); ap.add_argument('--from', dest='date_from'); ap.add_argument('--to', dest='date_to')
+            ap.add_argument('--ranked', action='store_true', default=None); ap.add_argument('--vs', nargs='*', default=[])
+            ap.add_argument('--only', help='comma list of sections (default neutral,oki,hardest_matchups)')
+            a = ap.parse_args(rest)
+            print(reports.evidence(a.player, a.char, a.date_from, a.date_to, a.ranked, a.vs, tuple(a.only.split(',')) if a.only else ('neutral', 'oki', 'hardest_matchups')))
         elif sub == 'sections':
             from shotokan.reports import sections as SC
             for k, f in SC.SECTIONS.items(): print(k)

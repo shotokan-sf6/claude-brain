@@ -83,7 +83,11 @@ ALL = [
     B('punish_windows_close', 'Close block-punish windows', 'Blocked moves at -5 or worse within close range.'),
     B('punish_windows_mid', 'Mid block-punish windows', 'Blocked moves at -5 or worse at mid range.'),
     B('whiff_chances', 'Whiff-punish chances', 'Opponent whiffs with a window of 15+ frames, the player free and in reach.'),
-    B('whiffs', 'Own whiffs', "The player's whiffed ground normals and throws."),
+    B('whiffs', 'Own whiffs', "The player's whiffed ground normals (throws counted apart since 2026-12-12)."),
+    B('tech_whiff_chances', 'Whiffed throw techs to punish', "Opponent throw tech attempts that whiffed (out of blockstun or on wake-up), window 15+ frames, the player free and in reach."),
+    B('throw_whiff_chances', 'Whiffed throws to punish', 'Opponent offensive throws that whiffed, window 15+ frames, the player free and in reach.'),
+    B('own_tech_whiffs', 'Own whiffed throw techs', "The player's throw tech attempts that whiffed."),
+    B('own_throw_whiffs', 'Own whiffed throws', "The player's offensive throws that whiffed."),
     B('lethal_chances', 'Lethal chances', 'Hits after which a library route would have killed.'),
     B('active_frames', 'Active frames', 'Frames of play counted for corner time.'),
 
@@ -101,6 +105,10 @@ ALL = [
     C('counter_hits', 'Counter hits', 'Offense', 'higher'),
     C('punish_counters', 'Punish counters', 'Offense', 'higher'),
     C('throws', 'Throws landed', 'Offense', 'higher', 'Throws that connected (offensive throws; not throw techs).'),
+    C('tech_whiff_punishes', 'Throw techs punished', 'Offense', 'higher', "The opponent's whiffed throw tech attempts the player punished (shimmy punishes; any window).", since='2026-12-12'),
+    R('throw_tech_punish_pct', 'tech_whiff_chance_punishes', 'tech_whiff_chances', 'Throw techs punished, when free to (%)', 'Offense', 'higher', since='2026-12-12'),
+    C('throw_whiff_punishes', 'Whiffed throws punished', 'Offense', 'higher', "The opponent's whiffed offensive throws the player punished.", since='2026-12-12'),
+    R('throw_whiff_punish_pct', 'throw_whiff_chance_punishes', 'throw_whiff_chances', 'Whiffed throws punished, when free to (%)', 'Offense', 'higher', since='2026-12-12'),
     C('combo_drive_rush_cancel', 'Combo Drive Rush cancels (on hit)', 'Offense', 'higher', 'Drive Rush cancels inside a combo (3 bars).'),
     R('lethal_pct', 'lethals_converted', 'lethal_chances', 'Lethal chances converted (%)', 'Offense', 'higher', aliases=('lethal_rate',)),
 
@@ -129,6 +137,8 @@ ALL = [
     # ---- defense
     C('anti_airs', 'Anti-airs', 'Defense', 'higher', 'Hits flagged anti-air by the analyzer.'),
     C('throw_techs', 'Throw techs', 'Defense', 'higher', 'Defensive throw presses that broke a throw.'),
+    C('own_tech_whiffs_punished', 'Own throw techs punished', 'Defense', 'lower', "The player's whiffed throw tech attempts that got punished (shimmied).", since='2026-12-12'),
+    R('own_tech_punished_pct', 'own_tech_whiffs_punished', 'own_tech_whiffs', 'Own whiffed throw techs punished (%)', 'Defense', 'lower', since='2026-12-12'),
     C('perfect_parries', 'Perfect parries', 'Defense', 'higher'),
     C('jump_ins_hit', 'Jump-ins that hit while free to anti-air', 'Defense', 'lower'),
     C('jump_ins_blocked', 'Jump-ins blocked while free to anti-air', 'Defense'),
@@ -152,7 +162,8 @@ for ev, base, word in (('after_block', 'after_block_n', 'after blocking a string
     ]
 ALL += [
     # ---- neutral
-    R('whiff_punish_pct', 'whiff_punishes', 'whiff_chances', 'Whiff-punish chances converted (%)', 'Neutral', 'higher', aliases=('whiff_punish_rate',)),
+    R('whiff_punish_pct', 'whiff_punishes', 'whiff_chances', 'Whiff-punish chances converted (%)', 'Neutral', 'higher', aliases=('whiff_punish_rate',),
+      meaning='Whiffed ground normals only; whiffed throws and throw techs are counted apart since 2026-12-12 (Throw techs punished, Whiffed throws punished).'),
     C('whiffs_punished', 'Own whiffs punished', 'Neutral', 'lower'),
     R('own_whiffs_punished_pct', 'whiffs_punished', 'whiffs', 'Own whiffs punished (%)', 'Neutral', 'lower'),
     # ---- position

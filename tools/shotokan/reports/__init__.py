@@ -124,3 +124,34 @@ def build(spec, db=None, out_dir=None, keep_spec=True):
         with open(os.path.join(sd, spec['out'].rsplit('.', 1)[0] + '.json'), 'w', encoding='utf-8') as f:
             json.dump(spec, f, ensure_ascii=False, indent=1)
     return out, len(doc)
+
+
+def _text(blocks):
+    """Report blocks as plain text (tables as aligned columns), for `report evidence`."""
+    out = []
+    for b in blocks:
+        if b[0] == 'table':
+            rows = [b[1]] + [[str(x) for x in r] for r in b[2]]
+            w = [max(len(str(r[i])) for r in rows if i < len(r)) for i in range(len(b[1]))]
+            out += ['  '.join(str(c).ljust(w[i]) for i, c in enumerate(r)) for r in rows] + ['']
+        elif b[0] in ('p', 'note', 'h3'):
+            out += [str(b[1]), '']
+    return '\n'.join(out)
+
+
+def evidence(player, char, date_from=None, date_to=None, ranked=None, vs=(), what=('neutral', 'oki', 'hardest_matchups'), db=None):
+    """Print the coaching evidence for a player (the mr-band report format): neutral, oki, hardest matchups, and each `vs` matchup."""
+    import paths
+    con = sqlite3.connect(f"file:{db or paths.DB}?mode=ro", uri=True)
+    pid, name = _player(con, player)
+    subj = {'label': name, 'player': pid, 'char': char}
+    for k, v in (('date_from', date_from), ('date_to', date_to), ('ranked', ranked)):
+        if v is not None: subj[k] = v
+    ctx = dict(con=con, player_id=pid, name=name, char=char, columns=[subj], date_from=date_from, date_to=date_to)
+    parts = []
+    for w in what:
+        parts.append(f'## {w}\n' + _text(sections.run(w, ctx)))
+    for v in vs:
+        parts.append(f'## matchup: {v}\n' + _text(sections.run('matchup', ctx, vs=v) + sections.run('matchup_buttons', ctx, vs=v)))
+    con.close()
+    return '\n'.join(parts)

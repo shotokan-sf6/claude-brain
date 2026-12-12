@@ -43,7 +43,7 @@ flowchart LR
 
   DB --> PB["publish.py<br/>snapshot + indexes + metric_defs"]
   PB --> WEB["Site + MCP<br/>shotokan.hogberg.dev"]
-  DB --> RPT["cli.py report build / rebuild<br/>formats + data sections + groups"]
+  DB --> RPT["cli.py report build / rebuild / evidence<br/>formats + data sections + groups"]
   RSK["shotokan-report skill<br/>format guides"] -.-> SPEC["reports/specs/*.json"] --> RPT
   RPT --> RD["reports/*.html"] --> PB
   DB --> SK["skills and recounts<br/>mr_band_gaps, history, ..."]
@@ -65,7 +65,7 @@ flowchart TB
     INT["intake/captures.py<br/>sidecars, bundles, played order"]
     WNT["intake/wanted.py<br/>capture queue"]
     RV["review/<br/>folder, ingest, queue"]
-    RE["reports/<br/>templates, sections, render"]
+    RE["reports/<br/>templates, sections, coaching, render"]
     DOC["docs.py<br/>generates metrics.md, data-model.md"]
     SKL["skills.py<br/>shared vs local skills, export, check"]
     CLI["cli.py<br/>one entry point"]

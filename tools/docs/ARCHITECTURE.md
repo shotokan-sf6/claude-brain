@@ -7,7 +7,7 @@ Diagrams (Mermaid, render on GitHub): [architecture-diagram.md](architecture-dia
 ## The flow
 
 ```
- capture PC(s)                         main PC (%SHOTOKAN_HOME%)
+ capture PC(s)                         main PC (D:\SF6-Claude-Coaching)
  ─────────────                         ─────────────────────────────────────────────────────────────────────────
  wanted next N ─► IDs file              wanted add <IDs file> ─► capture_queue (wanted / recorded / failed / expired)
  batch_record.py ─► <ID>.json(.gz)     inbox import ─► replays\  (+ captures table: machine, times, bundle)
@@ -43,7 +43,7 @@ registry (`metrics.py`, copied into sf6.db `metric_defs` and the site snapshot),
 | `tools\shotokan\review\folder.py` | one review folder: manifest, predict, analyze, meta.json + grade, ingest, digest, Full review |
 | `tools\shotokan\review\ingest.py` | the ingest pipeline (`STEPS`): the only way a set gets into sf6.db |
 | `tools\shotokan\review\queue.py` | batches: group captures into sets, Quick-review them one at a time |
-| `tools\shotokan\reports\` | modular reports: `TEMPLATES` (formats: player, mr-band, character, head-to-head, progress, session, matchups, free), data `sections.py` (sections and comparison groups), `render.py`, shared `style.css`; how to write each format: the `shotokan-report` skill |
+| `tools\shotokan\reports\` | modular reports: `TEMPLATES` (formats: player, mr-band, character, head-to-head, progress, session, matchups, free), data `sections.py` (sections and comparison groups), `coaching.py` (2026-12-12: the mr-band coaching sections `neutral`, `oki`, `hardest_matchups`, `matchup`, `matchup_buttons`, also printed as text by `cli.py report evidence`), `render.py`, shared `style.css`; how to write each format: the `shotokan-report` skill |
 | `tools\shotokan\skills.py` | which skills are shared (`SHARED`) or local-only (`LOCAL`), anonymized export to the tools repo and claude-brain, and the drift / leak check |
 | `tools\shotokan\docs.py` | generates `docs\metrics.md` and `docs\data-model.md` |
 | `tools\*.py` | the analyzer (`shared_core_analyze.py` + `shared_core_*` helpers), the steps the pipeline calls (`shared_core_db.py`, `lethal_check.py`, `spectra_backfill.py`, `player_baseline.py`, `capture_extras.py`, `player_archetype.py`), recounts (`mr_band_gaps.py`, `character_baselines.py`, ...), and older backfills (`*_backfill.py`, kept for rebuilding old sets) |
@@ -129,7 +129,9 @@ same functions; `metrics.py` group Drive has the count, landed %, got-hit %, net
 
 **Add a report section:** a function `(ctx, **args) -> blocks` in `reports\sections.py`, registered in `SECTIONS`;
 use it in a template (`reports\__init__.py TEMPLATES`) or a spec (`["section", "key", {args}]`).
-`py tools\cli.py report build spec.json` writes `reports\<out>.html`.
+`py tools\cli.py report build spec.json` writes `reports\<out>.html`. Evidence a report's hand-written text needs goes into the
+package the same way (sections that return blocks, printable with `report evidence`), not into scripts in `work\` (2026-12-12: the
+neutral / oki / matchup scripts of the first mr-band coaching reports became `reports\coaching.py`).
 
 **Add a report format:** a template in `TEMPLATES` (ordered `(title, default blocks)`; hand-written sections start empty)
 and its entry in `skill-refs\shotokan-report\formats.md` (what it answers, sections, what to write, checks), then
@@ -137,6 +139,8 @@ and its entry in `skill-refs\shotokan-report\formats.md` (what it answers, secti
 `self_before`) or a dict of filters (player, char, band, MR range, dates, ranked, opponent); add a new filter there,
 not in a one-off script. Every report is built from a spec, never hand-built HTML; after an analyzer or data fix,
 `py tools\cli.py report rebuild`.
+
+**Change how whiff windows or jump-ins are counted:** edit `shared_core_whiffs.py` / `shared_core_antiair.py` and `defense_metrics` in `shared_core_db.py`, register any new stat in `metrics.py`, then `py tools\defense_backfill.py history\sf6.db` (backup first) rebuilds `whiff_windows`, `jump_ins` and their stats from the captures without a full re-ingest (about 15 minutes for every set). Example (2026-12-12): whiffed throws got `throw_kind` (tech / throw) and left the whiff-punish stats for their own throw-group stats.
 
 **Add or change a skill:** edit `.claude\skills\<name>\SKILL.md` (references in `skill-refs\<name>\`); a new one goes
 into `skills.py` `SHARED` or `LOCAL`; then `py tools\cli.py skills export` and `skills check`, and add a row to the tools

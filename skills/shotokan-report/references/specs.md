@@ -34,6 +34,11 @@ Code: `tools\shotokan\reports\` (`__init__.py` formats and build, `sections.py` 
 | `roster` | `char`, `notable_only`, `min_sets` (5), `keys`, `limit` (20) | The players of a character: sets, MR median, archetype, a few metrics |
 | `h2h` | `a`, `b` (default the subject and `opponent`) | Every set between two players, with set winners |
 | `matchups` | `min_sets` (2) | The subject's sets by opponent character: sets, games won-lost, damage per press both ways |
+| `neutral` | `who` (default the first column), `groups` (default the character at 1,401-1,600 / 1,601-1,800 / 1,801+ and its notables), `top` (8), `min_rounds` (20) | Neutral presses by distance in squares (share, net per press) and the subject's top buttons (a round, median distance, landed / got hit, net) with each group's rate (`reports\coaching.py`) |
+| `oki` | `who`, `groups` (default the character at 1,201-1,600 / 1,601-1,800 / 1800+ or notable), `top` (6) | Knockdowns, the oki mix (mediums and heavies, lights, throws, specials...), net per oki press, the defenders' wake-up choices, the top oki buttons |
+| `hardest_matchups` | `n` (3), `min_sets` (2), `min_games` (4), `ranked` (true) | The subject's ranked record by opponent character, hardest first (most games lost net, then win rate, then damage taken), the n hardest marked |
+| `matchup` | `vs` (opponent character) | The subject's ranked sets against `vs` next to the character at 1,601+ or notable and every character at 1,201-1,600 / 1,601-1,800 / 1800+ against `vs`: metrics, the opponent's top starters, how its free jump-ins ended |
+| `matchup_buttons` | `vs` | The subject's neutral buttons against `vs` next to the character at 1,601+ or notable |
 
 Metric keys are the registry's (`tools\docs\metrics.md`). Counts are per round, rates pooled over every chance.
 

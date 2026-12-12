@@ -2,6 +2,9 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.2.87 (2026-12-12, whiff punishes without throws)
+- Skills and bundled tools: whiff punishes count ground normals only; whiffed throw techs punished (shimmies) and whiffed throws punished are their own stats next to the throw stats (`throw_kind`, run `db migrate` then `defense_backfill.py`). mr-band report format and coaching sections (`report evidence`). New band-gaps files.
+
 ## 0.2.86 (2026-12-11, CFN-first lookups)
 - Skills and bundled tools: opponents are looked up by CFN ID first; `history` reports `opp_lookup`. ARCHITECTURE.md rule 7. quick-review-report path fix.
 
