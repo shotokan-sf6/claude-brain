@@ -37,6 +37,7 @@ Database and outputs
   report evidence CFN CHAR [--from D --to D --ranked --vs C ...]  coaching evidence (neutral distances, oki, hardest matchups, matchups vs higher MR) as text
   recount bands [args...]                 MR-band gaps (mr_band_gaps.py)
   skills check | export [--dry]           shared skills vs the tools / claude-brain repo copies (anonymized)
+  code changed | sync [FILES] | check    tool code vs the repo copies: list, write anonymized copies, scan for private strings
   docs                                    regenerate docs\\metrics.md and docs\\data-model.md from the registry
   publish [args...]                       the web repo's publish.py (dry run unless --upload / --target given)
 """
@@ -135,6 +136,18 @@ def main(argv=None):
             SK.export(dry='--dry' in rest)
         else:
             sys.exit('skills check | export [--dry]')
+        return
+
+    if cmd == 'code':   # tool code to the tools / claude-brain repo copies, anonymized (2026-12-12)
+        from shotokan import codesync as CS
+        if sub == 'changed':
+            print(chr(10).join(CS.changed()) or 'code copies in step')
+        elif sub == 'sync':
+            CS.sync([r for r in rest if not r.startswith('-')] or None)
+        elif sub == 'check':
+            sys.exit(1 if CS.check() else 0)
+        else:
+            sys.exit('code changed | sync [FILES...] | check')
         return
 
     if cmd == 'wanted':

@@ -2,6 +2,9 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.2.90 (2026-12-12, code sync command)
+- Bundled tools: `cli.py code changed | sync | check` for copying tool code to the repos anonymized.
+
 ## 0.2.89 (2026-12-12, reversals against oki)
 - sf6-coach-shog: bait wake-up reversals when they're a habit or the moment matters; otherwise keep the oki going.
 

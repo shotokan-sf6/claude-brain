@@ -93,6 +93,8 @@ registry (`metrics.py`, copied into sf6.db `metric_defs` and the site snapshot),
    After editing a shared skill, `py tools\cli.py skills export` writes both repos' anonymized copies (private names,
    CFN, paths and the Windows user come from `shotokan.json`: `player_name`, `cfn_id`, `export`); `skills check` must say
    `skills in step` before a commit (it flags unlisted, missing, behind, local-only-in-repo and leaked text).
+   Tool code goes the same way (2026-12-12): `py tools\cli.py code changed` lists files that differ from the tools repo copy,
+   `code sync [FILES]` writes anonymized copies to both repos (`shotokan\codesync.py`), `code check` scans them for private strings.
 
 ## How to
 
