@@ -1,6 +1,6 @@
 # SHOTOKAN architecture diagram
 
-Hand-maintained with ARCHITECTURE.md (rule 9: a structural change updates both). Mermaid renders on GitHub; edit the
+Hand-maintained with ARCHITECTURE.md (rule 10: a structural change updates both). Mermaid renders on GitHub; edit the
 text, not an image. Last updated 2026-12-10.
 
 ## Pipeline: capture to site

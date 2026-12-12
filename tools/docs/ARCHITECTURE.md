@@ -77,14 +77,18 @@ registry (`metrics.py`, copied into sf6.db `metric_defs` and the site snapshot),
 6. **Blind first.** Nothing that shows a result (round results, later MR, analyzer output) is read before a set's
    prediction is stored. Sidecars carry times and battle type only. The queue builds each manifest right before its
    own prediction.
-7. **Back up before writing.** `store.backup(db, label)` -> `sf6.db.bak-<date>-<label>`; check no `-journal` is left.
-8. **One-offs graduate.** Work in `work\` is fine; the second time a script is copied to a new session folder, move it
+7. **Players are their CFN ID.** `players.cfn_id` is the identity; names change (ingest renames a player to the newest name,
+   earlier names go to `player_names`). Every lookup of a player, history for a prediction included, uses the CFN ID first
+   (from the blind manifest); a name only when no CFN ID exists. `shared_core_db.py history` reports `opp_lookup`
+   (`cfn_id` / `name` / `not found`).
+8. **Back up before writing.** `store.backup(db, label)` -> `sf6.db.bak-<date>-<label>`; check no `-journal` is left.
+9. **One-offs graduate.** Work in `work\` is fine; the second time a script is copied to a new session folder, move it
    into the package and give it a CLI command.
-9. **Document as you change, in the same piece of work.** New metric -> registry + `cli.py docs`. New table ->
+10. **Document as you change, in the same piece of work.** New metric -> registry + `cli.py docs`. New table ->
    schema.sql + layers.py + docs. New step, command, component or rule -> this file and `architecture-diagram.md`.
    A change the site sees (snapshot tables, API scaling) -> the web repo's `docs/` too. Then sync the tools repo and
    claude-brain (bump its version) with CHANGELOG entries.
-10. **Skills are classified and exported, never copied by hand.** Every skill in `.claude\skills` is in `skills.py`
+11. **Skills are classified and exported, never copied by hand.** Every skill in `.claude\skills` is in `skills.py`
    `SHARED` or `LOCAL` (E.X. Dojo, Coosco, DoctaAfrikan, Dual Kevin, members-only and private-host skills stay local).
    After editing a shared skill, `py tools\cli.py skills export` writes both repos' anonymized copies (private names,
    CFN, paths and the Windows user come from `shotokan.json`: `player_name`, `cfn_id`, `export`); `skills check` must say

@@ -42,7 +42,7 @@ Before opening any capture, analyzer output or video of a set, write the pre-set
    - **Several sets: one manifest at a time.** Build each set's manifest right before writing its prediction, never a batch for the whole session: each manifest carries the player's MR before that set, so a later set's manifest gives away the result of every set before it (2026-11-24 ranked session). Process the sets in played order: manifest, prediction stored, analyzer, ingest, then the next set.
    - The number of games in a set is itself a hint (an FT2 that went 2 games was a sweep); say so in the prediction's `seen_before_writing`.
    - If a result was seen before the prediction anyway, still write it, mark `predicted` with "(known: ...)" so accuracy counts leave it out.
-2. `python tools\shared_core_db.py history DB --opp NAME|CFN --opp-char C --my-char C --before <first game's time>` for pre-set history (only earlier sets).
+2. `python tools\shared_core_db.py history DB --opp CFN --opp-char C --my-char C --before <first game's time>` for pre-set history (only earlier sets). **Always the opponent's CFN ID from the manifest first**, not the name (players rename; the output's `opp_lookup` must say `cfn_id`); a name only when no CFN ID exists.
 3. Write prediction.json and store it with `python tools\shared_core_db.py predict DB prediction.json` before the analyzer runs. It can't be changed once the set is ingested.
 
 **One command per step (2026-12-10):** `py tools\cli.py review folder|manifest|predict|analyze|meta|ingest|digest DIR ...` runs these steps in order (`tools\docs\ARCHITECTURE.md`, "Review one set"). For a batch of Quick reviews: `py tools\cli.py queue plan OUT --zip|--ids-file|--ids ...` then `py tools\cli.py queue run OUT\sets.json` (one manifest at a time, prediction stored before the analyzer, ranked sets needing a split stop for a human).
@@ -50,7 +50,7 @@ Before opening any capture, analyzer output or video of a set, write the pre-set
 ## 5. Analyze and decide the depth
 - Run `python3 tools/shared_core_analyze.py OUTDIR <focus player> <FT2|FT3|FT5> <game1> <game2> ...` with the games in played order. It writes `sets/games/hits/events/timings/resources/parries/presses.json` and `report.md`.
 - **Depth:** what the player asked for; otherwise **Quick for sets the player won, Full for sets they lost** (from that player's side when reviewing someone else). Say which each set got. Tournament is the level above Full (tournament sets, or when asked).
-- Before reviewing, query sf6.db for earlier sets against the same opponent (by CFN ID, else name) and the same character matchup, and say what changed.
+- Before reviewing, query sf6.db for earlier sets against the same opponent (by CFN ID first; the name only when there's no CFN ID, since players rename) and the same character matchup, and say what changed.
 
 ## 6. Ingest
 Work on a `$HOME` copy of sf6.db (SQLite on the device mount fails), then copy it back and check no `-journal` file is left. Back up first: `sf6.db.bak-<date>-<label>`.

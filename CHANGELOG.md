@@ -2,6 +2,9 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.2.86 (2026-12-11, CFN-first lookups)
+- Skills and bundled tools: opponents are looked up by CFN ID first; `history` reports `opp_lookup`. ARCHITECTURE.md rule 7. quick-review-report path fix.
+
 ## 0.2.85 (2026-12-11, punish windows fix)
 - Bundled tools: block punish windows follow a move into mixed-case recovery parts (Guile's Flash Kick) and a super's `MISS` recovery; rerun `punish_backfill.py` on existing sets.
 

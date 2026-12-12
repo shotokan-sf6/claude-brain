@@ -513,6 +513,10 @@ def history(con, opp=None, opp_char=None, player=None, my_char=None, before=None
                                    'focus_games, opp_games, winner_player_id FROM sets WHERE excluded IS NULL ORDER BY played_date') if earlier(r[0], r[1], r[2])]
     sets.sort(key=lambda r: (r[1], started(r[0], r[1], r[2])))   # same-day sets in played order
     out = {'before': before, 'vs_player': [], 'char_matchup': [], 'opp_reads': [], 'opp_habits': [], 'my_recent_habits': []}
+    # how the opponent was found (2026-12-11): players rename, so look up by the CFN ID from the blind manifest; a name only
+    # finds sets played under that name (or a recorded alias in player_names)
+    by_cfn = bool(opp) and str(opp).isdigit() and op is not None and con.execute('SELECT 1 FROM players WHERE player_id=? AND cfn_id=?', (op, str(opp))).fetchone() is not None
+    out['opp_lookup'] = ('not found' if op is None else 'cfn_id' if by_cfn else 'name') + ('' if by_cfn else ': pass the CFN ID from the blind manifest; players rename')
     name = lambda p: (con.execute('SELECT name FROM players WHERE player_id=?', (p,)).fetchone() or ['?'])[0]
     for sk, d, _, fmt, rk, f, o, fc, oc, fg, og, w in sets:
         pids = {f: fc, o: oc}

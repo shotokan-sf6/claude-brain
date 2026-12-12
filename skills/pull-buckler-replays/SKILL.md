@@ -16,7 +16,7 @@ Gets a player's newest replay IDs from Buckler's Battle Log (streetfighter.com/6
 - Buckler needs the player's logged-in session cookie, kept in `BUCKLER_COOKIE` in `tools\batch\.env` (or a file passed with `--cookie-file`). Never ask for, read, print, copy or store the cookie, and never open `.env`. If the script reports a missing or expired cookie, tell the player how to refresh it: sign in to streetfighter.com/6/buckler in their browser, DevTools > Network > any Buckler request > copy the `cookie` request header > paste it after `BUCKLER_COOKIE=` in `tools\batch\.env`.
 - Claude's shells usually can't reach streetfighter.com. If the run fails on the network (name resolution, connection refused, a proxy 403 that isn't Buckler's), don't retry another way: give the player the PowerShell command to run and wait for their output.
 - Don't hammer Buckler: one run per request, no loops over many players without the player asking; on a rate limit, stop and say to wait.
-- Ask for the CFN ID (Buckler short_id, e.g. The player's CFN ID) if the player gives only a name; check sf6.db's `players` table for the name first.
+- Ask for the CFN ID (Buckler short_id, e.g. The player's CFN ID) if the player gives only a name; check sf6.db's `players` table (and `player_names`, earlier names) for it first. Players are identified by CFN ID everywhere: a name match is only a hint, because players rename.
 
 ## Steps
 1. Work out the inputs: CFN ID, how many (default 100, max 100), battle types if the player names any (`--type ranked`, repeatable), and whether they want details (`--json <file>`).
