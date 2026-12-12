@@ -158,6 +158,10 @@ CREATE TABLE IF NOT EXISTS usage (            -- move usage per game and player,
   set_key TEXT REFERENCES sets ON DELETE CASCADE, replay_id TEXT, player_id INTEGER, move TEXT, n INTEGER,
   PRIMARY KEY (replay_id, player_id, move));
 
+CREATE TABLE IF NOT EXISTS doll_setups (          -- Blanka-chan dolls (2026-12-12, shared_core_doll.py): where each went out, what both players did, the outcome
+  set_key TEXT REFERENCES sets ON DELETE CASCADE, replay_id TEXT, round INTEGER, round_timer INTEGER, owner_id INTEGER, opponent_id INTEGER,
+  placed_on TEXT, trigger TEXT, doll_end TEXT, opp_wake TEXT, owner_next TEXT, result TEXT, damage INTEGER, damage_taken INTEGER, frames INTEGER, strength TEXT, actions TEXT);
+CREATE INDEX IF NOT EXISTS ix_doll_setups_set ON doll_setups(set_key);
 CREATE TABLE IF NOT EXISTS whiff_windows (        -- whiffed ground normals / throws and whether the other player punished them
   set_key TEXT REFERENCES sets ON DELETE CASCADE, replay_id TEXT, round INTEGER, round_timer INTEGER, whiffer_id INTEGER, punisher_id INTEGER,
   move TEXT, window INTEGER, distance REAL, punisher_state TEXT, result TEXT, why TEXT, punish TEXT, pressed TEXT, best TEXT, chance INTEGER, in_reach INTEGER,

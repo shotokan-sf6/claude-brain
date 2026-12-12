@@ -61,6 +61,11 @@ Easy to confuse: `jump_ins_*` are jumps the player **faced** (anti-air numbers);
 | `throws` | Throws landed | count per round | throws | higher | Throws that connected (offensive throws; not throw techs). |
 | `tech_whiff_punishes` | Throw techs punished | count per round | tech_whiff_punishes | higher | The opponent's whiffed throw tech attempts the player punished (shimmy punishes; any window). |
 | `throw_tech_punish_pct` | Throw techs punished, when free to (%) | rate | tech_whiff_chance_punishes / tech_whiff_chances | higher |  |
+| `dolls` | Blanka-chan dolls | count per round | dolls | - | Dolls put out (Blanka; from the projectile log). |
+| `doll_oki` | Doll oki setups | count per round | doll_oki | higher | Dolls put out while the opponent was knocked down. |
+| `doll_oki_hit_pct` | Doll oki setups that hit (%) | rate | doll_oki_hit / doll_oki | higher | The opponent lost health (not chip while blocking) before the Blanka did, while the doll was out or within 30 frames of it ending. |
+| `doll_oki_got_hit_pct` | Doll oki setups where the Blanka got hit first (%) | rate | doll_oki_got_hit / doll_oki | lower |  |
+| `doll_oki_net_per` | Net damage per doll oki setup | ratio | doll_oki_net / doll_oki | higher |  |
 | `throw_whiff_punishes` | Whiffed throws punished | count per round | throw_whiff_punishes | higher | The opponent's whiffed offensive throws the player punished. |
 | `throw_whiff_punish_pct` | Whiffed throws punished, when free to (%) | rate | throw_whiff_chance_punishes / throw_whiff_chances | higher |  |
 | `combo_drive_rush_cancel` | Combo Drive Rush cancels (on hit) | count per round | combo_drive_rush_cancel | higher | Drive Rush cancels inside a combo (3 bars). |

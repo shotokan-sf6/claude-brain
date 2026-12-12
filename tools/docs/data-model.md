@@ -62,6 +62,7 @@ Precious (hand-written, never dropped or rebuilt): `capture_queue`, `predictions
 | `parries` | ingest | captures | each Drive Parry | set_key, replay_id, round, round_timer, player_id, frames, drive_before, cost, hits_parried, regained, net, perfect, next |
 | `punish_windows` | ingest | captures | block punish windows | set_key, replay_id, round, round_timer, defender_id, attacker_id, move, adv, distance, range, result, action, wiki_adv, check_note |
 | `whiff_windows` | ingest | captures | whiffs and whether they were punished | set_key, replay_id, round, round_timer, whiffer_id, punisher_id, move, window, distance, punisher_state, result, why, punish, pressed, best, chance, in_reach, throw_kind |
+| `doll_setups` | ingest | captures | Blanka-chan dolls: where each went out, what both players did, the outcome (2026-12-12) | set_key, replay_id, round, round_timer, owner_id, opponent_id, placed_on, trigger, doll_end, opp_wake, owner_next, result, damage, damage_taken, frames, strength, actions |
 | `jump_ins` | ingest | captures | jumps at the defender and how they ended | set_key, replay_id, round, round_timer, jumper_id, defender_id, direction, jump_attack, result, defender_free, pressed, anti_air_with, opened, distance, land_distance |
 | `usage` | ingest | captures | move usage per game | set_key, replay_id, player_id, move, n |
 | `press_outcomes` | capture_extras | captures | decision presses and what they led to | set_key, replay_id, player_id, character, round, round_timer, ctx, move, opp, dist, outcome, damage |

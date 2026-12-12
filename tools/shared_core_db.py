@@ -76,7 +76,7 @@ def defense_metrics(whf, jin, name):
     """Whiff-punish (shared_core_whiffs.py) and jump-in (shared_core_antiair.py) totals for one player; {} when not analysed."""
     m = {}
     if whf is not None:   # chances (>= 15f, free, in reach) and how many were punished; own whiffs and how many got punished
-        # whiffed throws are kept apart (2026-12-12): a whiffed throw tech punished is a shimmy, a whiffed offensive throw punished
+        # whiffed throws are kept apart (2026-12-12, the player): a whiffed throw tech punished is a shimmy, a whiffed offensive throw punished
         # its own thing; neither counts as a whiff punish of a button
         thr = [x for x in whf if x['move'] == 'LPLK']; whf = [x for x in whf if x['move'] != 'LPLK']
         ws = [x for x in whf if x['punisher'] == name and x['chance']]
@@ -316,18 +316,25 @@ def ingest_set(con, outdir, meta):
     if jin:
         cur.executemany('INSERT INTO jump_ins VALUES (' + ','.join('?' * 15) + ')', [(k, x['game_id'], x['round'], x['round_timer'], names[x['jumper']], names[x['defender']], x['direction'], x['jump_attack'],
                                                                                     x['result'], int(x['defender_free']), x['pressed'], x['anti_air_with'], None if x['opened'] is None else int(x['opened']), x['distance'], x['land_distance']) for x in jin])
+    cur.execute('DELETE FROM doll_setups WHERE set_key=?', (k,))
+    dol = L('dolls') if os.path.exists(f'{outdir}/dolls.json') else []
+    cur.executemany('INSERT INTO doll_setups VALUES (' + ','.join('?' * 17) + ')', [(k, x['game_id'], x['round'], x['round_timer'], names[x['owner']], names[x['opponent']], x['placed_on'],
+                    x['trigger'], x['end'], x['opp_wake'], x['owner_next'], x['result'], x['damage'], x['damage_taken'], x['frames'], x.get('strength'), x['actions']) for x in dol])
     if os.path.exists(f'{outdir}/corner.json'):   # time cornered per round (tools/corner_time.py); totals go into set_stats / game_stats below
         import corner_time
         crn = L('corner')
         for g in games:
             corner_time.store(con, k, g['game_id'], [r for r in crn if r['game_id'] == g['game_id']], names)
+    import shared_core_doll
     for pid, m in set_stats(hits, events, timings, games, names, presses, pwin, whf, jin).items():
+        m.update(shared_core_doll.doll_metrics(dol, next((n for n, i in names.items() if i == pid), None)))
         cur.executemany('INSERT INTO set_stats VALUES (?,?,?,?)', [(k, pid, a, b) for a, b in m.items()])
     cur.execute('DELETE FROM game_stats WHERE set_key=?', (k,))
     for g in games:   # per game too, so a player's stats can be split by character (and a mid-set character switch is split correctly)
         gid = g['game_id']; only = lambda rows: [x for x in rows if x.get('game_id') == gid]
         for name, pid in names.items():
             m = set_stats(only(hits), only(events), only(timings), [g], {name: pid}, only(presses) if presses else None, only(pwin), only(whf) if whf is not None else None, only(jin) if jin is not None else None)[pid]
+            m.update(shared_core_doll.doll_metrics(only(dol), name))
             cur.executemany('INSERT OR REPLACE INTO game_stats VALUES (?,?,?,?,?,?)', [(k, gid, pid, charof.get((gid, name)), a, b) for a, b in m.items()])
     if os.path.exists(f'{outdir}/corner.json'):
         corner_time.write_stats(con, k, crn, names, per_game={g['game_id']: [r for r in crn if r['game_id'] == g['game_id']] for g in games})

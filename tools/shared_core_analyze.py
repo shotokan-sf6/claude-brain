@@ -1322,6 +1322,8 @@ def analyze(path, game_no, focus):
     # blocked, empty...) and whether the defender was free to anti-air it
     pass   # shared_core_antiair is imported at the top (2026-12-01)
     jumpins = shared_core_antiair.jump_ins(fr, names, side_name, side_char, other, mname, pretty, rid)
+    import shared_core_doll   # Blanka-chan dolls from the projectile log (2026-12-12)
+    dolls = shared_core_doll.dolls(fr, names, side_name, other, mname, rid, d.get('projectiles'))
     skips = shared_core_antiair.neutral_skips(fr, names, side_name, side_char, other, mname, pretty, rid)   # neutral skips (2026-12-01)
 
     # button economy (Theory #4): new attack / special / super / throw states per player per round. A press is a
@@ -1395,14 +1397,14 @@ def analyze(path, game_no, focus):
                                   move=mv, ctx=ctx, dist=round(dist, 2), opp=opp_doing, outcome=out_, damage=dmg))
     import corner_time   # time each player spends cornered, per round (corner.json)
     corner = [dict(r, game_id=rid, set_id='Set 1') for r in corner_time.corner_rows(fr, side_name)]
-    return dict(decisions=decisions, info=info, rows=rows, events=events, winners=winners, timings=timings, usage=usage, side_name=side_name, side_char=side_char, resources=resources, parries=parries, presses=presses, punish_windows=punish_windows, whiffs=whiffs, jump_ins=jumpins, neutral_skips=skips, corner=corner)
+    return dict(decisions=decisions, info=info, rows=rows, events=events, winners=winners, timings=timings, usage=usage, side_name=side_name, side_char=side_char, resources=resources, parries=parries, presses=presses, punish_windows=punish_windows, whiffs=whiffs, jump_ins=jumpins, neutral_skips=skips, corner=corner, dolls=dolls)
 
 
 def main():
     out, focus, fmt, paths = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4:]
     os.makedirs(out, exist_ok=True)
     games, hits, events, timings, report, resources, parries, presses, pwin, corner, whf, jin = [], [], [], [], [], [], [], [], [], [], [], []
-    skp = []
+    skp = []; dol = []
     score = C.Counter(); opp = None
     for g, p in enumerate(paths, 1):
         A = analyze(p, g, focus)
@@ -1412,7 +1414,7 @@ def main():
         games.append(dict(game_id=A['info']['replay_id'], set_id='Set 1', game_no=g, winner=winner,
                           round_score=f"{rs[focus]}-{rs[opp]}", round_winners=', '.join(A['winners']),
                           set_score_after=f"{score[focus]}-{score[opp]}"))
-        hits += A['rows']; events += A['events']; timings += A['timings']; resources += [dict(r, set_id='Set 1') for r in A['resources']]; parries += [dict(x, set_id='Set 1') for x in A['parries']]; presses += [dict(x, set_id='Set 1') for x in A['presses']]; pwin += [dict(x, set_id='Set 1') for x in A['punish_windows']]; whf += A['whiffs']; jin += A['jump_ins']; skp += A['neutral_skips']; corner += A['corner']
+        hits += A['rows']; events += A['events']; timings += A['timings']; resources += [dict(r, set_id='Set 1') for r in A['resources']]; parries += [dict(x, set_id='Set 1') for x in A['parries']]; presses += [dict(x, set_id='Set 1') for x in A['presses']]; pwin += [dict(x, set_id='Set 1') for x in A['punish_windows']]; whf += A['whiffs']; jin += A['jump_ins']; skp += A['neutral_skips']; corner += A['corner']; dol += A.get('dolls', [])
         report.append((A, g))
     key = lambda n: re.sub(r'[^a-z0-9]', '', n.lower())
     winner = max(score, key=score.get)
@@ -1420,7 +1422,7 @@ def main():
                  **{key(focus) + '_games': score[focus], key(opp) + '_games': score[opp]}, winner=winner,
                  progression=', '.join(x['set_score_after'] for x in games), max_deficit_overcome=None, note=None)]
     for i, e in enumerate(events, 1): e['event_id'] = f'E{i:02d}'; e['set_id'] = 'Set 1'
-    for n, obj in (('sets', sets), ('games', games), ('hits', hits), ('events', events), ('timings', timings), ('resources', resources), ('parries', parries), ('presses', presses), ('punish_windows', pwin), ('whiffs', whf), ('jump_ins', jin), ('neutral_skips', skp), ('corner', corner)):
+    for n, obj in (('sets', sets), ('games', games), ('hits', hits), ('events', events), ('timings', timings), ('resources', resources), ('parries', parries), ('presses', presses), ('punish_windows', pwin), ('whiffs', whf), ('jump_ins', jin), ('neutral_skips', skp), ('corner', corner), ('dolls', dol)):
         json.dump(obj, open(f'{out}/{n}.json', 'w'), indent=1, ensure_ascii=False)
     # ---- report for writing the story
     L = []

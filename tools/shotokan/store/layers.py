@@ -47,6 +47,7 @@ TABLES = {
     'parries': ('facts', 'ingest', 'captures', 'each Drive Parry'),
     'punish_windows': ('facts', 'ingest', 'captures', 'block punish windows'),
     'whiff_windows': ('facts', 'ingest', 'captures', 'whiffs and whether they were punished'),
+    'doll_setups': ('facts', 'ingest', 'captures', 'Blanka-chan dolls: where each went out, what both players did, the outcome (2026-12-12)'),
     'jump_ins': ('facts', 'ingest', 'captures', 'jumps at the defender and how they ended'),
     'usage': ('facts', 'ingest', 'captures', 'move usage per game'),
     'press_outcomes': ('facts', 'capture_extras', 'captures', 'decision presses and what they led to'),

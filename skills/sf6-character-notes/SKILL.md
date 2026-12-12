@@ -193,6 +193,7 @@ Added 2026-11-26 from 20 Broski sets (about 2,000 MR) and 15 Zastorial sets (abo
 ### Dhalsim
 - (suggested) Back jumps and floating are part of their zoning (about 4 back jumps a round). High special counts are normal.
 ### Blanka
+- **Blanka-chan doll oki (2026-12-12; tracked from 2026-12-12):** much of Blanka's oki is the doll (Blanka-chan Bomb), placed on a knockdown, and it never shows up as an oki press. sf6.db `doll_setups` (shared_core_doll.py, 373 dolls in 188 sets): 70% of dolls go out on a knockdown. Doll oki netted about +400 to +900 damage per setup across groups (opponent hit first in 44-50%, Blanka hit first in 33-39%), against about -100 to -70 per oki button press for the same players. The 1800+ and notable Blankas put a doll out on about 1 knockdown in 14. Judge Blanka oki as presses plus dolls. The specific doll setups and mixups haven't been taught to SHOTOKAN yet (the player to add); until then, count them and their outcomes, don't judge them.
 - (suggested) Blanka Balls are unsafe at many spacings. Back jumps are higher than most. (Until 2026-12-09 the analyzer labelled the roll's backward bounce "Backstep Rolling"; it was Vertical Rolling. Fixed and all Blanka sets re-ingested.)
 
 Button and special notes from Merlin (Blanka player, 2026-12-09), fact-checked against sf6.db: 188 Blanka games, only 8 from a notable player (big mo dilly), so the check uses all Blanka players; block advantage from `tools\frame_data\blanka.json` (wiki). **Data:** marks what the captures say; "not measurable" means the analyzer can't split it.

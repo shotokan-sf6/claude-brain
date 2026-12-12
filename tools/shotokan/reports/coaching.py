@@ -109,6 +109,27 @@ def _oki_class(m):
     return 'specials'
 
 
+_FD = {}
+
+
+def _frames(char, move):
+    """(startup, block advantage) for a ground normal from tools/frame_data/<char>.json (wiki), or (None, None)."""
+    import json, os, re
+    c = re.sub(r'[^a-z0-9]', '', (char or '').lower())
+    if c not in _FD:
+        p = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), 'frame_data', c + '.json')
+        try: _FD[c] = json.load(open(p, encoding='utf-8'))
+        except (OSError, ValueError): _FD[c] = {}
+    fd = _FD[c]; fr = (fd.get('frames') or {}).get(move)
+    return (fr[0] if fr else None), (fd.get('block_adv') or {}).get(move)
+
+
+def _onblock(char, move):
+    s, b = _frames(char, move)
+    if b is None or not isinstance(b, (int, float)): return '-'
+    return f"{s}f / {b:+d}" if s else f"{b:+d}"
+
+
 OKI_CLASSES = ['mediums and heavies', 'lights', 'throws', 'specials', 'Drive Rush', 'OD, super or Drive Impact']
 
 
@@ -138,21 +159,34 @@ def oki(ctx, who=None, groups=None, top=6, min_rounds=20):
     for k in OKI_CLASSES:
         if any(c['mix'][k] for c in cols):
             rows.append([f'  {k}'] + [f"{100 * c['mix'][k] / (len(c['L']) or 1):.0f}%" for c in cols])
+    def _plus(L):
+        k = [x for x in L if isinstance(_frames(ctx.get('char'), x[0])[1], (int, float))]
+        return f"{100 * sum(_frames(ctx.get('char'), x[0])[1] >= 0 for x in k) / len(k):.0f}%" if k else '-'
+    rows.append(['  plus on block (wiki, normals with frame data)'] + [_plus(c['L']) for c in cols])
     rows += [['Net damage per oki press'] + [_net(c['L']) for c in cols],
              ['Defender pressed a button (any time on wake-up)'] + [S.fmt(M.get('wake_up_attack_pct'), M.compute(M.get('wake_up_attack_pct'), c['W'])) for c in cols],
              ['Defender pressed at reversal timing'] + [S.fmt(M.get('wake_up_reversal_timing_pct'), M.compute(M.get('wake_up_reversal_timing_pct'), c['W'])) for c in cols],
              ['When the defender pressed: got hit / net'] + [f"{_rate(c['pr'], lambda x: _got(x[2]))} / {_net(c['pr'])} (n={len(c['pr'])})" for c in cols]]
+    if ctx.get('char') == 'Blanka':   # Blanka-chan doll setups (shared_core_doll.py, 2026-12-12): a doll placed on a knockdown never counts as an oki press
+        for c, (g, pairs) in zip(cols, G):
+            D_ = [r for x in pairs for r in con.execute("select result, damage - damage_taken from doll_setups where set_key=? and owner_id=? and placed_on='knockdown'", x)]
+            c['doll'] = D_
+        rows += [['Doll oki setups (doll out on a knockdown)'] + [f"{len(c['doll'])} ({len(c['doll']) / (c['kd'] or 1):.2f} a knockdown)" for c in cols],
+                 ['  opponent hit first / Blanka hit first'] + [f"{100 * sum(r[0] == 'hit' for r in c['doll']) / len(c['doll']):.0f}% / {100 * sum(r[0] == 'got hit' for r in c['doll']) / len(c['doll']):.0f}%" if c['doll'] else '-' for c in cols],
+                 ['  net damage per doll oki setup'] + [f"{sum(r[1] for r in c['doll']) / len(c['doll']):+,.0f}" if c['doll'] else '-' for c in cols]]
     t1 = ['table', ['Oki'] + H, rows]
     mv = C.defaultdict(list)
     for x in cols[0]['L']: mv[x[0]].append(x)
     n0 = len(cols[0]['L']) or 1
     others = [C.Counter(x[0] for x in c['L']) for c in cols[1:]]
-    rows2 = [[m, f'{100 * len(L) / n0:.0f}%', f"{_rate(L, lambda x: _landed(x[2]))} / {_rate(L, lambda x: _got(x[2]))}", _net(L)]
+    rows2 = [[m, _onblock(ctx.get('char'), m), f'{100 * len(L) / n0:.0f}%', f"{_rate(L, lambda x: _landed(x[2]))} / {_rate(L, lambda x: _got(x[2]))}", _net(L)]
              + [f"{100 * o[m] / (len(c['L']) or 1):.0f}%" for o, c in zip(others, cols[1:])]
              for m, L in sorted(mv.items(), key=lambda kv: -len(kv[1]))[:top]]
-    t2 = ['table', ['Oki button', f'{H[0].split(" (")[0]}: share', 'Landed / got hit', 'Net per press'] + [f'{h.split(" (")[0]}: share' for h in H[1:]], rows2]
+    t2 = ['table', ['Oki button', 'Startup / on block (wiki)', f'{H[0].split(" (")[0]}: share', 'Landed / got hit', 'Net per press'] + [f'{h.split(" (")[0]}: share' for h in H[1:]], rows2]
     note = ['note', "The analyzer counts a press as oki when it's the attacker's first button timed for the opponent's wake-up; about 1 in 10 knockdowns gets one, "
-                    "so compare the mix, not the totals. 'Defender pressed' rows are the opponents' wake-up choices in these sets (all wake-ups)."]
+                    "so compare the mix, not the totals. 'Defender pressed' rows are the opponents' wake-up choices in these sets (all wake-ups). "
+                    "On block is the wiki value for a button hitting on its first active frame; a meaty that hits on a later active frame is that many frames more plus. "
+                    + ("Doll rows: dolls are read from the capture's projectile log; outcomes are what happened to the players while the doll was out (likely, not checked in training mode)." if ctx.get('char') == 'Blanka' else '')]
     return [t1, t2, note]
 
 

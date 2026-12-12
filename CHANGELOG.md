@@ -2,6 +2,9 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.2.88 (2026-12-12, Blanka-chan dolls and oki frame data)
+- Bundled tools: Blanka-chan doll setups from the projectile log (`shared_core_doll.py`, `doll_setups`, `doll_backfill.py`; run `db migrate`). Oki report section shows startup / block advantage and doll rows. Skills: oki plus-on-block and frame-trap rules, Blanka doll note.
+
 ## 0.2.87 (2026-12-12, whiff punishes without throws)
 - Skills and bundled tools: whiff punishes count ground normals only; whiffed throw techs punished (shimmies) and whiffed throws punished are their own stats next to the throw stats (`throw_kind`, run `db migrate` then `defense_backfill.py`). mr-band report format and coaching sections (`report evidence`). New band-gaps files.
 

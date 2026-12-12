@@ -142,6 +142,8 @@ not in a one-off script. Every report is built from a spec, never hand-built HTM
 
 **Change how whiff windows or jump-ins are counted:** edit `shared_core_whiffs.py` / `shared_core_antiair.py` and `defense_metrics` in `shared_core_db.py`, register any new stat in `metrics.py`, then `py tools\defense_backfill.py history\sf6.db` (backup first) rebuilds `whiff_windows`, `jump_ins` and their stats from the captures without a full re-ingest (about 15 minutes for every set). Example (2026-12-12): whiffed throws got `throw_kind` (tech / throw) and left the whiff-punish stats for their own throw-group stats.
 
+**Character objects from the projectile log (Blanka-chan dolls, 2026-12-12):** `shared_core_doll.py` reads the capture's experimental `projectiles` log (game work slots), finds the doll by its `mMasterActId` (935 / 936 / 937) and writes one `doll_setups` row per doll (placed on a knockdown or not, trigger, what both players did, outcome while it was out). The analyzer runs it per game (`dolls.json`), ingest stores it with `doll_*` metrics, and `py tools\doll_backfill.py history\sf6.db` rebuilds Blanka games from the captures. Another character's set-play object (a stock, a trap) follows the same pattern: a module, a table in schema.sql and layers.py, metrics, a backfill.
+
 **Add or change a skill:** edit `.claude\skills\<name>\SKILL.md` (references in `skill-refs\<name>\`); a new one goes
 into `skills.py` `SHARED` or `LOCAL`; then `py tools\cli.py skills export` and `skills check`, and add a row to the tools
 repo's `skills/README.md` when it's shared.
