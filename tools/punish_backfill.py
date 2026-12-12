@@ -6,6 +6,9 @@ set_stats / game_stats totals (punish_windows_close / _mid, punishes_landed_clos
 Why (2026-12-10): a window used to end when the attacker's action changed, so a DP's landing (SPA_SYORYU_START ->
 SPA_SYORYU_END) closed it and punishes that hit the landing weren't counted: close blocked DPs showed as 1% punished.
 shared_core_analyze.block_punish_windows now follows the move into its own landing / recovery part (_same_move).
+2026-12-11: _same_move matched the move parts case-sensitively, so Guile's SPA_SOMERSAULT_Start -> _End (Flash Kick) and
+supers' _MISS recovery still closed the window early; 49 close punishes across the database were logged as misses. Fixed
+(case-insensitive, MISS added) and rerun on every set.
 Players are matched to the capture by side (games.p1_player_id / p2_player_id).
 """
 import os, sqlite3, sys

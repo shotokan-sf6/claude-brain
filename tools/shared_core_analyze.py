@@ -456,11 +456,11 @@ def _same_move(a, b):
     """True when action b is a later part of move a (its landing or recovery), not a new move: SPA_SYORYU_START -> SPA_SYORYU_END.
     Before 2026-12-10 a block punish window ended at that change, so a DP's landing (where punishes hit) fell outside it."""
     if not a or not b or a == b: return False
-    parts = {'START', 'END', 'LOOP', 'LAND', 'LANDING', 'RECOVERY', 'FALL'}
-    split = lambda n: [t for t in n.split('_') if t not in parts and not t.isdigit()]
+    parts = {'START', 'END', 'LOOP', 'LAND', 'LANDING', 'RECOVERY', 'FALL', 'MISS'}   # MISS: a super's blocked / whiffed recovery (Guile SA3, 2026-12-11)
+    split = lambda n: [t.upper() for t in n.split('_') if t.upper() not in parts and not t.isdigit()]   # case-insensitive: Guile's SPA_SOMERSAULT_Start -> _End (2026-12-11)
     sa, sb = split(a), split(b)
     # SPA_SYORYU_START_OD -> SPA_SYORYU_END_OD; a variant can land into the plain landing: SPA_SYORYU_START_FUNJIN_OD -> SPA_SYORYU_END_OD
-    return sa[:2] == sb[:2] and set(sb) <= set(sa) and any(t in parts for t in b.split('_'))
+    return sa[:2] == sb[:2] and set(sb) <= set(sa) and any(t.upper() in parts for t in b.split('_'))
 
 
 def block_punish_windows(fr, names, side_name, side_char, other, rid):
