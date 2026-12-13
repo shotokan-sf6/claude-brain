@@ -36,6 +36,10 @@ Easy to confuse: `jump_ins_*` are jumps the player **faced** (anti-air numbers);
 | `own_throw_whiffs` | Own whiffed throws | base | own_throw_whiffs | - | The player's offensive throws that whiffed. |
 | `lethal_chances` | Lethal chances | base | lethal_chances | - | Hits after which a library route would have killed. |
 | `active_frames` | Active frames | base | active_frames | - | Frames of play counted for corner time. |
+| `oki_followups` | Oki follow-up presses | base | oki_followups | - | Presses after the first in an oki string (the string ends on a non-plus button or the third light; 2026-12-13). |
+| `oki_strings` | Oki strings | base | oki_strings | - | Wake-ups where the player pressed a button within the oki window (40f before to 30f after the wake-up). |
+| `blocks_vs_plus` | Blocked a plus move | base | blocks_vs_plus | - | Exits from blockstun where the attacker was plus (measured, else wiki; a chain or cancel counts as plus). |
+| `blocks_vs_minus` | Blocked a minus move | base | blocks_vs_minus | - | Exits from blockstun where the attacker was minus. |
 | `drive_impact_hits` | Drive Impact hits | base | drive_impact_hits | - | Combos started by the player's Drive Impact. |
 | `drive_impact_beaten` | Drive Impacts beaten | base | drive_impact_beaten | - | Hits taken while the player was in a Drive Impact. |
 | `drive_impact_damage` | Drive Impact damage | base | drive_impact_damage | - | Damage of combos started by the player's Drive Impact. |
@@ -70,6 +74,12 @@ Easy to confuse: `jump_ins_*` are jumps the player **faced** (anti-air numbers);
 | `throw_whiff_punish_pct` | Whiffed throws punished, when free to (%) | rate | throw_whiff_chance_punishes / throw_whiff_chances | higher |  |
 | `combo_drive_rush_cancel` | Combo Drive Rush cancels (on hit) | count per round | combo_drive_rush_cancel | higher | Drive Rush cancels inside a combo (3 bars). |
 | `lethal_pct` (was `lethal_rate`) | Lethal chances converted (%) | rate | lethals_converted / lethal_chances | higher |  |
+| `lethal_super_unspent` | Missed lethals: super left unspent | count per round | lethal_super_unspent | lower | Missed lethals whose killing route spends a super while the route taken spent none (may be a missed super input). |
+| `lethal_missed_burnout` | Missed lethals that burned out | count per round | lethal_missed_burnout | lower | Missed lethals whose route taken burned the player out. |
+| `oki_frame_trap_pct` | Oki follow-ups that frame trap (%) | rate | oki_frame_traps / oki_followups | higher | Follow-up presses in an oki string that beat or trade with a 4f button (startup <= 4 + block advantage) or came as a blockstring. |
+| `oki_gapped_pct` | Oki follow-ups with a gap (%) | rate | oki_gapped / oki_followups | - | Follow-up presses a 4f button beats. Not always a mistake: a deliberate gap baits a press. |
+| `oki_frame_trap_hit_pct` | Oki frame traps that hit (%) | rate | oki_frame_trap_hits / oki_frame_traps | higher |  |
+| `oki_string_damage_per` | Net damage per oki string | ratio | oki_string_damage / oki_strings | higher |  |
 | `dealt_neutral` | Damage dealt in neutral (%) | value | - | - | Share of damage dealt from hits in the neutral situation (hits.situation). Source: mr_bands. |
 | `dealt_pressure` | Damage dealt in pressure (%) | value | - | - | Share of damage dealt from hits in the pressure situation (hits.situation). Source: mr_bands. |
 | `dealt_oki` | Damage dealt in oki (%) | value | - | - | Share of damage dealt from hits in the oki situation (hits.situation). Source: mr_bands. |
@@ -103,6 +113,10 @@ Easy to confuse: `jump_ins_*` are jumps the player **faced** (anti-air numbers);
 | `damage_taken` (was `damage_taken_pr`) | Damage taken | count per round | damage_taken | lower |  |
 | `anti_airs` | Anti-airs | count per round | anti_airs | higher | Hits flagged anti-air by the analyzer. |
 | `throw_techs` | Throw techs | count per round | throw_techs | higher | Defensive throw presses that broke a throw. |
+| `press_into_plus_pct` | Pressed after blocking a plus move (%) | rate | presses_into_plus / blocks_vs_plus | lower | Structure note #4: after a plus move the attacker keeps the turn, so a button is a challenge (a read). |
+| `press_into_plus_hit_pct` | Presses into plus that got hit (%) | rate | presses_into_plus_hit / presses_into_plus | lower |  |
+| `press_after_minus_pct` | Pressed after blocking a minus move (%) | rate | presses_after_minus / blocks_vs_minus | higher | Structure note #4: after a minus move it is the defender's turn; a fast button there is turn-taking. |
+| `press_after_minus_won_pct` | Presses after minus that hit first (%) | rate | presses_after_minus_won / presses_after_minus | higher |  |
 | `own_tech_whiffs_punished` | Own throw techs punished | count per round | own_tech_whiffs_punished | lower | The player's whiffed throw tech attempts that got punished (shimmied). |
 | `own_tech_punished_pct` | Own whiffed throw techs punished (%) | rate | own_tech_whiffs_punished / own_tech_whiffs | lower |  |
 | `perfect_parries` | Perfect parries | count per round | perfect_parries | higher |  |

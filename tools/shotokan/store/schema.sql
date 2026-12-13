@@ -93,7 +93,7 @@ CREATE TABLE IF NOT EXISTS review_docs (      -- hand-written Full-review conten
 
 CREATE TABLE IF NOT EXISTS capture_extras_done (replay_id TEXT PRIMARY KEY, version INTEGER, presses INTEGER, rushes INTEGER, done_at TEXT);
 
-CREATE TABLE IF NOT EXISTS combo_routes (   -- 2026-11-30: one row per combo (hits row): the route in the player's notation (DR / DRC), resources and life around it
+CREATE TABLE IF NOT EXISTS combo_routes (   -- 2026-11-30: one row per combo (hits row): the route in shog's notation (DR / DRC), resources and life around it
   hit_id INTEGER PRIMARY KEY REFERENCES hits ON DELETE CASCADE, set_key TEXT, replay_id TEXT, attacker_id INTEGER, attacker_char TEXT,
   route TEXT, drive_before REAL, super_before REAL, victim_hp_before INTEGER, victim_hp_after INTEGER, killed INTEGER, corner_dist_start REAL, dist_start REAL, stocks_before INTEGER, attacker_hp_before INTEGER, back_dist_start REAL, back_dist_end REAL, carry REAL, side_switch INTEGER, install INTEGER, stun INTEGER);
 CREATE INDEX IF NOT EXISTS ix_routes_char ON combo_routes(attacker_char);
@@ -128,7 +128,8 @@ CREATE TABLE IF NOT EXISTS jump_ins (             -- forward / neutral jumps at 
 CREATE TABLE IF NOT EXISTS lethal_chances (
   hit_id INTEGER PRIMARY KEY REFERENCES hits ON DELETE CASCADE, set_key TEXT, replay_id TEXT, attacker_id INTEGER, victim_id INTEGER,
   round INTEGER, round_timer INTEGER, starter TEXT, hit_kind TEXT, victim_hp INTEGER, drive_before REAL, super_before REAL, position TEXT,
-  converted INTEGER, damage INTEGER, route_taken TEXT, lethal_route TEXT, lethal_route_damage INTEGER, confidence TEXT, lethal_route_oki INTEGER, miss_kind TEXT);
+  converted INTEGER, damage INTEGER, route_taken TEXT, lethal_route TEXT, lethal_route_damage INTEGER, confidence TEXT, lethal_route_oki INTEGER, miss_kind TEXT,
+  super_unspent INTEGER);   -- missed lethal whose killing route spends a super while the route taken spent none (2026-12-13)
 
 CREATE TABLE IF NOT EXISTS parries (              -- each Drive Parry: cost, hits parried, Drive regained, perfect, what happened next
   set_key TEXT REFERENCES sets ON DELETE CASCADE, replay_id TEXT, round INTEGER, round_timer INTEGER, player_id INTEGER,
@@ -162,6 +163,21 @@ CREATE TABLE IF NOT EXISTS doll_setups (          -- Blanka-chan dolls (2026-12-
   set_key TEXT REFERENCES sets ON DELETE CASCADE, replay_id TEXT, round INTEGER, round_timer INTEGER, owner_id INTEGER, opponent_id INTEGER,
   placed_on TEXT, trigger TEXT, doll_end TEXT, opp_wake TEXT, owner_next TEXT, result TEXT, damage INTEGER, damage_taken INTEGER, frames INTEGER, strength TEXT, actions TEXT);
 CREATE INDEX IF NOT EXISTS ix_doll_setups_set ON doll_setups(set_key);
+CREATE TABLE IF NOT EXISTS oki_strings (          -- the attacker's whole string on the defender's wake-up, press by press (2026-12-13, shared_core_turns.py)
+  set_key TEXT REFERENCES sets ON DELETE CASCADE, replay_id TEXT, round INTEGER, round_timer INTEGER, attacker_id INTEGER, defender_id INTEGER,
+  string_no INTEGER, idx INTEGER, move TEXT, startup INTEGER, wiki_adv INTEGER, measured_adv INTEGER,
+  kind TEXT,          -- against the press before: meaty (first press), blockstring, frame trap (gap <= 0), gapped, throw, unknown startup
+  gap INTEGER,        -- frames between this press becoming active and a 4f button pressed on the defender's first free frame (<= 0 beats or trades)
+  result TEXT, hit_kind TEXT, damage INTEGER, ends_turn INTEGER,
+  end_reason TEXT,    -- not plus, 3 lights, no follow-up, hit, got hit, throw, whiff
+  follow TEXT);       -- what the attacker did right after this press: blockstring, frame trap, gapped, throw, shimmy, walk forward, jump, drive rush, block / nothing, end
+CREATE INDEX IF NOT EXISTS ix_oki_strings_set ON oki_strings(set_key);
+CREATE TABLE IF NOT EXISTS after_block (          -- every exit from blockstun: the move blocked, its advantage, what the defender did (Structure note #4; 2026-12-13)
+  set_key TEXT REFERENCES sets ON DELETE CASCADE, replay_id TEXT, round INTEGER, round_timer INTEGER, defender_id INTEGER, attacker_id INTEGER,
+  move TEXT, wiki_adv INTEGER, measured_adv INTEGER, attacker_continued INTEGER,
+  adv_sign TEXT,      -- plus / minus / even: attacker continued -> plus, else measured, else wiki
+  action TEXT, action_move TEXT, frames_until INTEGER, result TEXT);
+CREATE INDEX IF NOT EXISTS ix_after_block_set ON after_block(set_key);
 CREATE TABLE IF NOT EXISTS whiff_windows (        -- whiffed ground normals / throws and whether the other player punished them
   set_key TEXT REFERENCES sets ON DELETE CASCADE, replay_id TEXT, round INTEGER, round_timer INTEGER, whiffer_id INTEGER, punisher_id INTEGER,
   move TEXT, window INTEGER, distance REAL, punisher_state TEXT, result TEXT, why TEXT, punish TEXT, pressed TEXT, best TEXT, chance INTEGER, in_reach INTEGER,

@@ -90,6 +90,10 @@ ALL = [
     B('own_throw_whiffs', 'Own whiffed throws', "The player's offensive throws that whiffed."),
     B('lethal_chances', 'Lethal chances', 'Hits after which a library route would have killed.'),
     B('active_frames', 'Active frames', 'Frames of play counted for corner time.'),
+    B('oki_followups', 'Oki follow-up presses', 'Presses after the first in an oki string (the string ends on a non-plus button or the third light; 2026-12-13).'),
+    B('oki_strings', 'Oki strings', 'Wake-ups where the player pressed a button within the oki window (40f before to 30f after the wake-up).'),
+    B('blocks_vs_plus', 'Blocked a plus move', 'Exits from blockstun where the attacker was plus (measured, else wiki; a chain or cancel counts as plus).'),
+    B('blocks_vs_minus', 'Blocked a minus move', 'Exits from blockstun where the attacker was minus.'),
 
     # ---- button economy
     C('decision_presses', 'Decision presses', 'Button economy', None,
@@ -117,6 +121,14 @@ ALL = [
     R('throw_whiff_punish_pct', 'throw_whiff_chance_punishes', 'throw_whiff_chances', 'Whiffed throws punished, when free to (%)', 'Offense', 'higher', since='2026-12-12'),
     C('combo_drive_rush_cancel', 'Combo Drive Rush cancels (on hit)', 'Offense', 'higher', 'Drive Rush cancels inside a combo (3 bars).'),
     R('lethal_pct', 'lethals_converted', 'lethal_chances', 'Lethal chances converted (%)', 'Offense', 'higher', aliases=('lethal_rate',)),
+    C('lethal_super_unspent', 'Missed lethals: super left unspent', 'Offense', 'lower', 'Missed lethals whose killing route spends a super while the route taken spent none (may be a missed super input).', since='2026-12-13'),
+    C('lethal_missed_burnout', 'Missed lethals that burned out', 'Offense', 'lower', 'Missed lethals whose route taken burned the player out.', since='2026-12-13'),
+    R('oki_frame_trap_pct', 'oki_frame_traps', 'oki_followups', 'Oki follow-ups that frame trap (%)', 'Offense', 'higher', since='2026-12-13',
+      meaning='Follow-up presses in an oki string that beat or trade with a 4f button (startup <= 4 + block advantage) or came as a blockstring.'),
+    R('oki_gapped_pct', 'oki_gapped', 'oki_followups', 'Oki follow-ups with a gap (%)', 'Offense', None, since='2026-12-13',
+      meaning='Follow-up presses a 4f button beats. Not always a mistake: a deliberate gap baits a press.'),
+    R('oki_frame_trap_hit_pct', 'oki_frame_trap_hits', 'oki_frame_traps', 'Oki frame traps that hit (%)', 'Offense', 'higher', since='2026-12-13'),
+    Metric('oki_string_damage_per', 'Net damage per oki string', 'Offense', 'ratio', num='oki_string_damage', den='oki_strings', better='higher', since='2026-12-13'),
 
     # ---- drive
     C('raw_drive_rush', 'Raw Drive Rushes', 'Drive', None, 'From neutral, 1 bar (Drive Parry > Drive Rush counts as raw).'),
@@ -143,6 +155,12 @@ ALL = [
     # ---- defense
     C('anti_airs', 'Anti-airs', 'Defense', 'higher', 'Hits flagged anti-air by the analyzer.'),
     C('throw_techs', 'Throw techs', 'Defense', 'higher', 'Defensive throw presses that broke a throw.'),
+    R('press_into_plus_pct', 'presses_into_plus', 'blocks_vs_plus', 'Pressed after blocking a plus move (%)', 'Defense', 'lower', since='2026-12-13',
+      meaning='Structure note #4: after a plus move the attacker keeps the turn, so a button is a challenge (a read).'),
+    R('press_into_plus_hit_pct', 'presses_into_plus_hit', 'presses_into_plus', 'Presses into plus that got hit (%)', 'Defense', 'lower', since='2026-12-13'),
+    R('press_after_minus_pct', 'presses_after_minus', 'blocks_vs_minus', 'Pressed after blocking a minus move (%)', 'Defense', 'higher', since='2026-12-13',
+      meaning="Structure note #4: after a minus move it is the defender's turn; a fast button there is turn-taking."),
+    R('press_after_minus_won_pct', 'presses_after_minus_won', 'presses_after_minus', 'Presses after minus that hit first (%)', 'Defense', 'higher', since='2026-12-13'),
     C('own_tech_whiffs_punished', 'Own throw techs punished', 'Defense', 'lower', "The player's whiffed throw tech attempts that got punished (shimmied).", since='2026-12-12'),
     R('own_tech_punished_pct', 'own_tech_whiffs_punished', 'own_tech_whiffs', 'Own whiffed throw techs punished (%)', 'Defense', 'lower', since='2026-12-12'),
     C('perfect_parries', 'Perfect parries', 'Defense', 'higher'),

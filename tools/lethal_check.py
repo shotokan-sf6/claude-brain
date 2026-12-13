@@ -19,8 +19,8 @@ For each combo (a hits row with a combo_routes row; throws and reversals left ou
     jump-in as a clean hit. E.g. Cammy 5LP > 5HP needs a punish counter (5LP +5, 5HP 8f startup), so a counter-hit 5LP
     doesn't get it, however the library labelled the one time it was landed.
 A lone cancelable 2MK (the combo was the 2MK alone) is never a missed lethal: its cancel can't be hit-confirmed, it has to be
-buffered blind (the 2MK hit-confirm coaching rule). The same goes for a lone light (5LP, 2LP, 5LK, 2LK, j.LP, j.LK), a lone fireball and a lone Drive Impact (2026-12-08).
-Two kinds of missed lethal (miss_kind, the player 2026-12-08): 'missed confirm' when the combo was one other move alone (2MP, 5HP...:
+buffered blind (the 2MK hit-confirm coaching rule). The same goes for a lone light (5LP, 2LP, 5LK, 2LK, j.LP, j.LK), a lone fireball and a lone Drive Impact (shog, 2026-12-08).
+Two kinds of missed lethal (miss_kind, shog 2026-12-08): 'missed confirm' when the combo was one other move alone (2MP, 5HP...:
 it hit and nothing followed), 'wrong route' when the player did combo but a different route would have killed.
 A combo is a lethal chance when such a route exists or the combo killed. Converted = it killed. A missed lethal stores the cheapest
 route that kills (least super, then least Drive, then the most often seen). Confidence: 'seen killing' when that route has killed in the database,
@@ -29,7 +29,12 @@ else 'likely'; one-off library damage (n = 1) is marked 'likely' too.
 lethal_route_oki: the frame advantage the suggested route usually leaves when it doesn't kill (the library's oki.adv), for
 comparing it with what the route taken left (hits.kd_adv) (2026-11-30).
 
-Writes table lethal_chances and set_stats lethal_chances / lethals_converted / lethal_missed_confirm / lethal_wrong_route per player.
+super_unspent (2026-12-13, shog): a missed lethal whose killing route spends a super while the route taken spent none, e.g. a
+double Drive Rush route that burned out where 2MP > SA3 killed. It can be a missed super input as well as a choice; the capture
+can't tell them apart. lethal_missed_burnout counts missed lethals whose route taken burned the player out.
+
+Writes table lethal_chances and set_stats lethal_chances / lethals_converted / lethal_missed_confirm / lethal_wrong_route /
+lethal_super_unspent / lethal_missed_burnout per player.
 
 usage: lethal_check.py DB [--set SET_KEY ...] [--all]
 """
@@ -51,11 +56,17 @@ from full_review_fireball_drive_rush import is_fb   # noqa: E402  ground firebal
 
 
 def lone_ok(route, char):
-    """A lone hit that can't be confirmed, so never a missed lethal: a light, 2MK, a fireball or a Drive Impact (2026-12-08)."""
+    """A lone hit that can't be confirmed, so never a missed lethal: a light, 2MK, a fireball or a Drive Impact (shog, 2026-12-08)."""
     r = (route or '').strip()
     if not r or ' > ' in r: return False
     return bool(LONE_OK.match(r)) or r.startswith('Drive Impact') or '(fireball)' in r or is_fb(r, char)
-METRICS = ('lethal_chances', 'lethals_converted', 'lethal_missed_confirm', 'lethal_wrong_route')
+METRICS = ('lethal_chances', 'lethals_converted', 'lethal_missed_confirm', 'lethal_wrong_route', 'lethal_super_unspent', 'lethal_missed_burnout')
+SUPER_RE = re.compile(r'(SA[123]|Super|Critical Art|CA)')   # a route step that spends super bars
+
+
+def super_unspent(route_taken, lethal_route, lethal_super):
+    """A missed lethal whose killing route spends a super while the route taken spent none (2026-12-13)."""
+    return bool(lethal_super) and not SUPER_RE.search(route_taken or '')
 
 
 def library(char):
@@ -125,8 +136,6 @@ def best_lethal(char, starter, kind, pos, drive, sup, hp, dist, stocks=None, att
 
 def check(con, set_keys):
     STORE.ensure(con)
-    if 'miss_kind' not in [r[1] for r in con.execute('PRAGMA table_info(lethal_chances)')]:
-        con.execute('ALTER TABLE lethal_chances ADD COLUMN miss_kind TEXT')
     out = C.Counter()
     for sk in set_keys:
         con.execute('DELETE FROM lethal_chances WHERE set_key=?', (sk,))
@@ -148,13 +157,16 @@ def check(con, set_keys):
             if b: conf = 'seen killing' if (b[0].get('killed') and b[2] > 1) else 'likely'
             miss = b and not killed
             mk = ('wrong route' if ' > ' in (route or '') else 'missed confirm') if miss else None
-            con.execute('INSERT INTO lethal_chances VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+            su = int(super_unspent(route, b[0]['route'], b[0].get('super'))) if miss else None
+            con.execute('INSERT INTO lethal_chances VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
                         (hid, sk, rid, a, v, rnd, timer, starter, kind, hp, drive, sup, pos, int(bool(killed)), dmg, route,
                          b[0]['route'] if miss else None, b[1] if miss else None, None if killed else conf,
-                         (b[0].get('oki') or {}).get('adv') if miss else None, mk))
+                         (b[0].get('oki') or {}).get('adv') if miss else None, mk, su))
             per[(a, 'lethal_chances')] += 1
             per[(a, 'lethals_converted')] += int(bool(killed))
             if mk: per[(a, 'lethal_missed_confirm' if mk == 'missed confirm' else 'lethal_wrong_route')] += 1; out[mk] += 1
+            if su: per[(a, 'lethal_super_unspent')] += 1; out['super unspent'] += 1
+            if miss and '(burnout)' in (route or ''): per[(a, 'lethal_missed_burnout')] += 1
             out['chances'] += 1; out['converted'] += int(bool(killed))
         con.execute(f"DELETE FROM set_stats WHERE set_key=? AND metric IN ({','.join('?' * len(METRICS))})", (sk, *METRICS))
         players = [r[0] for r in con.execute('SELECT DISTINCT player_id FROM set_stats WHERE set_key=?', (sk,))]
@@ -172,7 +184,7 @@ def main():
     else: keys = [sys.argv[i + 1] for i, a in enumerate(sys.argv) if a == '--set']
     n = check(con, keys)
     print(f"{len(keys)} sets: {n['chances']} lethal chances, {n['converted']} converted, {n['chances'] - n['converted']} missed "
-          f"({n['missed confirm']} missed confirms, {n['wrong route']} wrong routes)")
+          f"({n['missed confirm']} missed confirms, {n['wrong route']} wrong routes; super unspent {n['super unspent']})")
 
 
 if __name__ == '__main__':

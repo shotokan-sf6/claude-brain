@@ -2,6 +2,11 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.2.93 (2026-12-13, oki strings, frame-aware defense, super unspent)
+- New `shared_core_turns.py`: oki strings (the attacker's whole string on each wake-up, press by press; the turn ends on a blocked non-plus button or the third light; each follow-up judged as frame trap / blockstring / gapped / throw, with what came after) and after-block decisions (every exit from blockstun: the move blocked, measured and wiki advantage, plus / minus, the defender's action and result; Structure note #4). Tables `oki_strings`, `after_block`; metrics `oki_frame_trap_pct`, `oki_gapped_pct`, `oki_frame_trap_hit_pct`, `oki_string_damage_per`, `press_into_plus_pct`, `press_into_plus_hit_pct`, `press_after_minus_pct`, `press_after_minus_won_pct`. Backfill: `turns_backfill.py`.
+- `lethal_check.py`: `lethal_chances.super_unspent` (the killing route spends a super, the route taken spent none) and metrics `lethal_super_unspent`, `lethal_missed_burnout`.
+- sf6-coach-shog: the oki string definition; Structure note #4 points at the new stats. ARCHITECTURE.md, the diagram, metrics.md and data-model.md updated.
+
 ## 0.2.92 (2026-12-12, cli fix)
 - cli.py: removed a local `import argparse` in `report evidence` that made `review meta` and other argparse commands fail with UnboundLocalError.
 

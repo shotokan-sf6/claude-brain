@@ -62,6 +62,8 @@ Precious (hand-written, never dropped or rebuilt): `capture_queue`, `predictions
 | `parries` | ingest | captures | each Drive Parry | set_key, replay_id, round, round_timer, player_id, frames, drive_before, cost, hits_parried, regained, net, perfect, next |
 | `punish_windows` | ingest | captures | block punish windows | set_key, replay_id, round, round_timer, defender_id, attacker_id, move, adv, distance, range, result, action, wiki_adv, check_note |
 | `whiff_windows` | ingest | captures | whiffs and whether they were punished | set_key, replay_id, round, round_timer, whiffer_id, punisher_id, move, window, distance, punisher_state, result, why, punish, pressed, best, chance, in_reach, throw_kind |
+| `oki_strings` | ingest | captures | The attacker's string on each wake-up, press by press: frame trap / gapped / throw follow-ups (2026-12-13) | set_key, replay_id, round, round_timer, attacker_id, defender_id, string_no, idx, move, startup, wiki_adv, measured_adv, kind, gap, result, hit_kind, damage, ends_turn, end_reason, follow |
+| `after_block` | ingest | captures | Every exit from blockstun: the move blocked, its advantage and the defender's choice (Structure note #4, 2026-12-13) | set_key, replay_id, round, round_timer, defender_id, attacker_id, move, wiki_adv, measured_adv, attacker_continued, adv_sign, action, action_move, frames_until, result |
 | `doll_setups` | ingest | captures | Blanka-chan dolls: where each went out, what both players did, the outcome (2026-12-12) | set_key, replay_id, round, round_timer, owner_id, opponent_id, placed_on, trigger, doll_end, opp_wake, owner_next, result, damage, damage_taken, frames, strength, actions |
 | `jump_ins` | ingest | captures | jumps at the defender and how they ended | set_key, replay_id, round, round_timer, jumper_id, defender_id, direction, jump_attack, result, defender_free, pressed, anti_air_with, opened, distance, land_distance |
 | `usage` | ingest | captures | move usage per game | set_key, replay_id, player_id, move, n |
@@ -69,7 +71,7 @@ Precious (hand-written, never dropped or rebuilt): `capture_queue`, `predictions
 | `fireball_rushes` | capture_extras | captures | fireball > Drive Rush sequences | set_key, replay_id, player_id, character, kind, round, round_timer, fireball, od, state, follow, follow_move, contact, guard, mix, mix_move, mix_result, dealt, taken, net, first, drive_bars, won_round |
 | `capture_extras_done` | capture_extras | captures | which captures capture_extras has processed | replay_id, version, presses, rushes, done_at |
 | `corner_time` | corner_time | captures | corner frames per round | set_key, replay_id, round, player_id, active_frames, cornered_frames, cornered_entries, longest_cornered |
-| `lethal_chances` | lethal_check | facts | kill chances and the route that would have killed | hit_id, set_key, replay_id, attacker_id, victim_id, round, round_timer, starter, hit_kind, victim_hp, drive_before, super_before, position, converted, damage, route_taken, lethal_route, lethal_route_damage, confidence, lethal_route_oki, miss_kind |
+| `lethal_chances` | lethal_check | facts | kill chances and the route that would have killed | hit_id, set_key, replay_id, attacker_id, victim_id, round, round_timer, starter, hit_kind, victim_hp, drive_before, super_before, position, converted, damage, route_taken, lethal_route, lethal_route_damage, confidence, lethal_route_oki, miss_kind, super_unspent |
 
 ## aggregates
 

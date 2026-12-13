@@ -41,7 +41,7 @@ def base_damage(char, label):
     return _BD_NORM.get(_CHAR_ALIAS.get(c, c), {}).get(label)
 JUMP_STATES = {'JUMP', 'JUMP_NORM', 'SJUMP', 'SJUMP_NORM', 'WJUMP', 'WSJUMP', 'TJUMP', 'FALL', 'JDEF'}
 MOVE_STATES = {'FOOTWORK', 'WALK', 'DASH', 'KDASH', 'DUCK_WALK', 'STAND', 'SIT', 'SITD', 'STAND_TURN', 'SIT_TURN'}
-# damage lens for a hit on a player who was moving or standing in neutral, by their movement just before it (2026-12-04, the player):
+# damage lens for a hit on a player who was moving or standing in neutral, by their movement just before it (2026-12-04, shog):
 # 'Walked in' only when walking or dashing forward; throws get their own lenses (a walk-forward throw is likely a mistimed shimmy or walk-up)
 WALK_LENS = {'strike': {'forward': 'Walked in', 'back': 'Hit walking back', 'still': 'Hit standing still'},
              'throw': {'forward': 'Thrown walking forward', 'back': 'Thrown walking back', 'still': 'Thrown standing still'}}
@@ -53,7 +53,7 @@ PUNISH_CLOSE, PUNISH_MID = 1.6, 2.6
 
 
 def sq(d):
-    """A capture distance as training-room squares (2026-12-05: 1.5 units = 0.75 squares, so 2 units a square)."""
+    """A capture distance as training-room squares (shog, 2026-12-05: 1.5 units = 0.75 squares, so 2 units a square)."""
     return '?' if d is None else f'{d / 2:.2f} sq'
 _FD = {}
 
@@ -541,7 +541,7 @@ def analyze(path, game_no, focus):
     # sf6_moves files are available (env SF6_MOVES=dir), pick each side's character by
     # which move list covers the most of its action ids, and re-attach the move names.
     mdir = os.environ.get('SF6_MOVES')
-    # names the player typed into Move Export v4 for characters the game doesn't name (sf6_moves/char_names.json: {"33": "Yasmine"})
+    # names shog typed into Move Export v4 for characters the game doesn't name (sf6_moves/char_names.json: {"33": "Yasmine"})
     cnames = {}
     if mdir and os.path.exists(os.path.join(mdir, 'char_names.json')):
         cnames = json.load(open(os.path.join(mdir, 'char_names.json')))
@@ -885,7 +885,7 @@ def analyze(path, game_no, focus):
         if shared_core_antiair.is_neutral_skip(label): skip_by = label
         # what the victim was doing
         def v_motion():
-            # the victim's movement just before the hit (2026-12-04, the player): the last free-state frame before it, within 20 frames
+            # the victim's movement just before the hit (2026-12-04, shog): the last free-state frame before it, within 20 frames
             # for a strike; a throw's damage lands well after the grab, so look back up to 150 frames to the frame before the grab
             for x in reversed(lookback(h['frame'], v, 150 if is_throw else 20)):
                 if x.get('act_st_name') in MOVE_STATES:
@@ -1324,6 +1324,9 @@ def analyze(path, game_no, focus):
     jumpins = shared_core_antiair.jump_ins(fr, names, side_name, side_char, other, mname, pretty, rid)
     import shared_core_doll   # Blanka-chan dolls from the projectile log (2026-12-12)
     dolls = shared_core_doll.dolls(fr, names, side_name, other, mname, rid, d.get('projectiles'))
+    import shared_core_turns   # oki strings and after-block decisions (2026-12-13)
+    oki_strings = shared_core_turns.oki_strings(fr, names, side_name, side_char, other, mname, pretty, rid, rows, frame_data, _same_move, block_adv)
+    after_block = shared_core_turns.after_block(fr, names, side_name, side_char, other, mname, pretty, rid, rows, _same_move, block_adv)
     skips = shared_core_antiair.neutral_skips(fr, names, side_name, side_char, other, mname, pretty, rid)   # neutral skips (2026-12-01)
 
     # button economy (Theory #4): new attack / special / super / throw states per player per round. A press is a
@@ -1397,14 +1400,14 @@ def analyze(path, game_no, focus):
                                   move=mv, ctx=ctx, dist=round(dist, 2), opp=opp_doing, outcome=out_, damage=dmg))
     import corner_time   # time each player spends cornered, per round (corner.json)
     corner = [dict(r, game_id=rid, set_id='Set 1') for r in corner_time.corner_rows(fr, side_name)]
-    return dict(decisions=decisions, info=info, rows=rows, events=events, winners=winners, timings=timings, usage=usage, side_name=side_name, side_char=side_char, resources=resources, parries=parries, presses=presses, punish_windows=punish_windows, whiffs=whiffs, jump_ins=jumpins, neutral_skips=skips, corner=corner, dolls=dolls)
+    return dict(decisions=decisions, info=info, rows=rows, events=events, winners=winners, timings=timings, usage=usage, side_name=side_name, side_char=side_char, resources=resources, parries=parries, presses=presses, punish_windows=punish_windows, whiffs=whiffs, jump_ins=jumpins, neutral_skips=skips, corner=corner, dolls=dolls, oki_strings=oki_strings, after_block=after_block)
 
 
 def main():
     out, focus, fmt, paths = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4:]
     os.makedirs(out, exist_ok=True)
     games, hits, events, timings, report, resources, parries, presses, pwin, corner, whf, jin = [], [], [], [], [], [], [], [], [], [], [], []
-    skp = []; dol = []
+    skp = []; dol = []; oks = []; abl = []
     score = C.Counter(); opp = None
     for g, p in enumerate(paths, 1):
         A = analyze(p, g, focus)
@@ -1414,7 +1417,7 @@ def main():
         games.append(dict(game_id=A['info']['replay_id'], set_id='Set 1', game_no=g, winner=winner,
                           round_score=f"{rs[focus]}-{rs[opp]}", round_winners=', '.join(A['winners']),
                           set_score_after=f"{score[focus]}-{score[opp]}"))
-        hits += A['rows']; events += A['events']; timings += A['timings']; resources += [dict(r, set_id='Set 1') for r in A['resources']]; parries += [dict(x, set_id='Set 1') for x in A['parries']]; presses += [dict(x, set_id='Set 1') for x in A['presses']]; pwin += [dict(x, set_id='Set 1') for x in A['punish_windows']]; whf += A['whiffs']; jin += A['jump_ins']; skp += A['neutral_skips']; corner += A['corner']; dol += A.get('dolls', [])
+        hits += A['rows']; events += A['events']; timings += A['timings']; resources += [dict(r, set_id='Set 1') for r in A['resources']]; parries += [dict(x, set_id='Set 1') for x in A['parries']]; presses += [dict(x, set_id='Set 1') for x in A['presses']]; pwin += [dict(x, set_id='Set 1') for x in A['punish_windows']]; whf += A['whiffs']; jin += A['jump_ins']; skp += A['neutral_skips']; corner += A['corner']; dol += A.get('dolls', []); oks += A.get('oki_strings', []); abl += A.get('after_block', [])
         report.append((A, g))
     key = lambda n: re.sub(r'[^a-z0-9]', '', n.lower())
     winner = max(score, key=score.get)
@@ -1422,7 +1425,7 @@ def main():
                  **{key(focus) + '_games': score[focus], key(opp) + '_games': score[opp]}, winner=winner,
                  progression=', '.join(x['set_score_after'] for x in games), max_deficit_overcome=None, note=None)]
     for i, e in enumerate(events, 1): e['event_id'] = f'E{i:02d}'; e['set_id'] = 'Set 1'
-    for n, obj in (('sets', sets), ('games', games), ('hits', hits), ('events', events), ('timings', timings), ('resources', resources), ('parries', parries), ('presses', presses), ('punish_windows', pwin), ('whiffs', whf), ('jump_ins', jin), ('neutral_skips', skp), ('corner', corner), ('dolls', dol)):
+    for n, obj in (('sets', sets), ('games', games), ('hits', hits), ('events', events), ('timings', timings), ('resources', resources), ('parries', parries), ('presses', presses), ('punish_windows', pwin), ('whiffs', whf), ('jump_ins', jin), ('neutral_skips', skp), ('corner', corner), ('dolls', dol), ('oki_strings', oks), ('after_block', abl)):
         json.dump(obj, open(f'{out}/{n}.json', 'w'), indent=1, ensure_ascii=False)
     # ---- report for writing the story
     L = []

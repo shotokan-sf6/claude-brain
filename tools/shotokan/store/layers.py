@@ -47,6 +47,8 @@ TABLES = {
     'parries': ('facts', 'ingest', 'captures', 'each Drive Parry'),
     'punish_windows': ('facts', 'ingest', 'captures', 'block punish windows'),
     'whiff_windows': ('facts', 'ingest', 'captures', 'whiffs and whether they were punished'),
+    'oki_strings': ('facts', 'ingest', 'captures', "The attacker's string on each wake-up, press by press: frame trap / gapped / throw follow-ups (2026-12-13)"),
+    'after_block': ('facts', 'ingest', 'captures', "Every exit from blockstun: the move blocked, its advantage and the defender's choice (Structure note #4, 2026-12-13)"),
     'doll_setups': ('facts', 'ingest', 'captures', 'Blanka-chan dolls: where each went out, what both players did, the outcome (2026-12-12)'),
     'jump_ins': ('facts', 'ingest', 'captures', 'jumps at the defender and how they ended'),
     'usage': ('facts', 'ingest', 'captures', 'move usage per game'),
