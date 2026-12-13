@@ -1,4 +1,4 @@
-"""Fill oki strings, pressure strings and after-block decisions (shared_core_turns.py, 2026-12-13) for sets already in sf6.db, straight from
+"""Fill oki strings, pressure strings, pokes and after-block decisions (shared_core_turns.py, 2026-12-13) for sets already in sf6.db, straight from
 their captures, plus their set_stats / game_stats totals (shared_core_turns.metrics). Nothing else in a set changes.
 
   python turns_backfill.py DB [--set KEY] [--workers N]
@@ -25,13 +25,15 @@ def game_rows(job):
             x['measured_adv'], x['kind'], x['gap'], x['result'], x['hit_kind'], x['damage'], x['ends_turn'], x['end_reason'], x['follow']) for x in r['oki_strings']]
     prs = [(k, rid, x['round'], x['round_timer'], P(x['attacker']), P(x['defender']), x['string_no'], x['idx'], x['move'], x['startup'], x['wiki_adv'],
             x['measured_adv'], x['kind'], x['gap'], x['result'], x['hit_kind'], x['damage'], x['ends_turn'], x['end_reason'], x['follow']) for x in r['pressure_strings']]
+    pks = [(k, rid, x['round'], x['round_timer'], P(x['attacker']), P(x['defender']), x['move'], x['startup'], x['distance'], x['result'], x['reward'],
+            x['follow'], x['next_move']) for x in r['pokes']]
     abl = [(k, rid, x['round'], x['round_timer'], P(x['defender']), P(x['attacker']), x['move'], x['wiki_adv'], x['measured_adv'], x['attacker_continued'],
             x['adv_sign'], x['action'], x['action_move'], x['frames_until'], x['result']) for x in r['after_block']]
     m = {}
     for s in ('p1', 'p2'):
         nm = r['side_name'][s]
-        m[pid[s]] = T.metrics(r['oki_strings'], r['after_block'], nm, r['pressure_strings'])
-    return k, rid, (oks, abl, prs), m, None
+        m[pid[s]] = T.metrics(r['oki_strings'], r['after_block'], nm, r['pressure_strings'], r['pokes'])
+    return k, rid, (oks, abl, prs, pks), m, None
 
 
 def backfill(db, only=None, workers=None):
@@ -48,11 +50,12 @@ def backfill(db, only=None, workers=None):
         for k, rid, rows, m, err in ex.map(game_rows, jobs, chunksize=4):
             if rows is None:
                 print('skip', rid, err); miss += 1; continue
-            oks, abl, prs = rows
-            con.execute('DELETE FROM oki_strings WHERE replay_id=?', (rid,)); con.execute('DELETE FROM after_block WHERE replay_id=?', (rid,)); con.execute('DELETE FROM pressure_strings WHERE replay_id=?', (rid,))
+            oks, abl, prs, pks = rows
+            con.execute('DELETE FROM oki_strings WHERE replay_id=?', (rid,)); con.execute('DELETE FROM after_block WHERE replay_id=?', (rid,)); con.execute('DELETE FROM pressure_strings WHERE replay_id=?', (rid,)); con.execute('DELETE FROM pokes WHERE replay_id=?', (rid,))
             con.executemany('INSERT INTO oki_strings VALUES (' + ','.join('?' * 20) + ')', oks)
             con.executemany('INSERT INTO after_block VALUES (' + ','.join('?' * 15) + ')', abl)
             con.executemany('INSERT INTO pressure_strings VALUES (' + ','.join('?' * 20) + ')', prs)
+            con.executemany('INSERT INTO pokes VALUES (' + ','.join('?' * 13) + ')', pks)
             for p, mm in m.items():
                 for key, v in mm.items():
                     con.execute('INSERT OR REPLACE INTO game_stats VALUES (?,?,?,?,?,?)', (k, rid, p, charof.get((rid, p)), key, v))

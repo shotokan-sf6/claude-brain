@@ -325,6 +325,10 @@ def ingest_set(con, outdir, meta):
     abl = L('after_block') if os.path.exists(f'{outdir}/after_block.json') else []
     prs = L('pressure_strings') if os.path.exists(f'{outdir}/pressure_strings.json') else []
     cur.execute('DELETE FROM pressure_strings WHERE set_key=?', (k,))
+    pks = L('pokes') if os.path.exists(f'{outdir}/pokes.json') else []
+    cur.execute('DELETE FROM pokes WHERE set_key=?', (k,))
+    cur.executemany('INSERT INTO pokes VALUES (' + ','.join('?' * 13) + ')', [(k, x['game_id'], x['round'], x['round_timer'], names[x['attacker']], names[x['defender']],
+                    x['move'], x['startup'], x['distance'], x['result'], x['reward'], x['follow'], x['next_move']) for x in pks])
     cur.executemany('INSERT INTO pressure_strings VALUES (' + ','.join('?' * 20) + ')', [(k, x['game_id'], x['round'], x['round_timer'], names[x['attacker']], names[x['defender']],
                     x['string_no'], x['idx'], x['move'], x['startup'], x['wiki_adv'], x['measured_adv'], x['kind'], x['gap'], x['result'], x['hit_kind'], x['damage'],
                     x['ends_turn'], x['end_reason'], x['follow']) for x in prs])
@@ -341,7 +345,7 @@ def ingest_set(con, outdir, meta):
     import shared_core_doll, shared_core_turns
     for pid, m in set_stats(hits, events, timings, games, names, presses, pwin, whf, jin).items():
         m.update(shared_core_doll.doll_metrics(dol, next((n for n, i in names.items() if i == pid), None)))
-        m.update(shared_core_turns.metrics(oks, abl, next((n for n, i in names.items() if i == pid), None), prs))
+        m.update(shared_core_turns.metrics(oks, abl, next((n for n, i in names.items() if i == pid), None), prs, pks))
         cur.executemany('INSERT INTO set_stats VALUES (?,?,?,?)', [(k, pid, a, b) for a, b in m.items()])
     cur.execute('DELETE FROM game_stats WHERE set_key=?', (k,))
     for g in games:   # per game too, so a player's stats can be split by character (and a mid-set character switch is split correctly)
@@ -349,7 +353,7 @@ def ingest_set(con, outdir, meta):
         for name, pid in names.items():
             m = set_stats(only(hits), only(events), only(timings), [g], {name: pid}, only(presses) if presses else None, only(pwin), only(whf) if whf is not None else None, only(jin) if jin is not None else None)[pid]
             m.update(shared_core_doll.doll_metrics(only(dol), name))
-            m.update(shared_core_turns.metrics(only(oks), only(abl), name, only(prs)))
+            m.update(shared_core_turns.metrics(only(oks), only(abl), name, only(prs), only(pks)))
             cur.executemany('INSERT OR REPLACE INTO game_stats VALUES (?,?,?,?,?,?)', [(k, gid, pid, charof.get((gid, name)), a, b) for a, b in m.items()])
     if os.path.exists(f'{outdir}/corner.json'):
         corner_time.write_stats(con, k, crn, names, per_game={g['game_id']: [r for r in crn if r['game_id'] == g['game_id']] for g in games})

@@ -94,6 +94,7 @@ ALL = [
     B('oki_strings', 'Oki strings', 'Wake-ups where the player pressed a button within the oki window (40f before to 30f after the wake-up).'),
     B('pressure_followups', 'Pressure follow-up presses', 'Presses after the opener in a pressure string (a string from a button blocked in neutral; 2026-12-13).'),
     B('pressure_strings', 'Pressure strings', 'Strings that started from a button the defender blocked while free (not on wake-up).'),
+    B('pokes', 'Pokes', 'Ground normals pressed in neutral, not part of an oki or pressure string (2026-12-13).'),
     B('blocks_vs_plus', 'Blocked a plus move', 'Exits from blockstun where the attacker was plus (measured, else wiki; a chain or cancel counts as plus).'),
     B('blocks_vs_minus', 'Blocked a minus move', 'Exits from blockstun where the attacker was minus.'),
 
@@ -131,6 +132,10 @@ ALL = [
       meaning='Follow-up presses a 4f button beats. Not always a mistake: a deliberate gap baits a press.'),
     R('oki_frame_trap_hit_pct', 'oki_frame_trap_hits', 'oki_frame_traps', 'Oki frame traps that hit (%)', 'Offense', 'higher', since='2026-12-13'),
     Metric('oki_string_damage_per', 'Net damage per oki string', 'Offense', 'ratio', num='oki_string_damage', den='oki_strings', better='higher', since='2026-12-13'),
+    R('poke_hit_pct', 'poke_hits', 'pokes', 'Pokes that hit (%)', 'Neutral', 'higher', since='2026-12-13'),
+    R('poke_got_hit_pct', 'poke_got_hit', 'pokes', 'Pokes that got hit (%)', 'Neutral', 'lower', since='2026-12-13'),
+    R('poke_whiff_pct', 'poke_whiffs', 'pokes', 'Pokes that whiffed (%)', 'Neutral', None, since='2026-12-13', meaning='Not always a mistake: a whiffed light at range is often a feint.'),
+    Metric('poke_reward_per', 'Net damage per poke (2 s)', 'Neutral', 'ratio', num='poke_reward', den='pokes', better='higher', since='2026-12-13'),
     R('pressure_frame_trap_pct', 'pressure_frame_traps', 'pressure_followups', 'Pressure follow-ups that frame trap (%)', 'Offense', 'higher', since='2026-12-13',
       meaning='Follow-up presses in a pressure string that beat or trade with a 4f button, or came as a blockstring.'),
     R('pressure_gapped_pct', 'pressure_gapped', 'pressure_followups', 'Pressure follow-ups with a gap (%)', 'Offense', None, since='2026-12-13',

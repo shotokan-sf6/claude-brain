@@ -220,16 +220,27 @@ def oki_strings(fr, names, side_name, side_char, other, mname, pretty, rid, rows
 
 
 NOT_FREE = {'DAMAGE', 'GETUP', 'DOWN', 'HOLD', 'NOKI'}   # defender states that aren't neutral (hit, knocked down, thrown)
+MEDIUM_REACH_DEFAULT = 2.8   # capture units (1.4 squares) when a character has no measured medium reach
+
+
+def medium_reach(fd):
+    """The attacker's longest medium (5MP, 2MP, 5MK, 2MK) reach in capture units, centre to centre, from frame_data reach
+    (whiff_reach.py: p90 of contact distances). Pressure needs a medium follow-up to reach after the opener (shog, 2026-12-13)."""
+    import shared_core_whiffs as W
+    r = [W.reach_of(fd or {}, b) for b in ('5MP', '2MP', '5MK', '2MK')]
+    r = [x for x in r if x]
+    return max(r) if r else MEDIUM_REACH_DEFAULT
 
 
 def pressure_strings(fr, names, side_name, side_char, other, mname, pretty, rid, rows, fd_of, same_move, block_adv, taken=None):
     """Pressure: the same press-by-press strings as oki (2026-12-13), but starting from a button the defender blocks while
-    free (not in blockstun, not on wake-up or in hitstun), or from the Drive Rush / dash right before it. Presses already in
-    an oki string (taken) are skipped."""
+    free (not in blockstun, not on wake-up or in hitstun), or from the Drive Rush / dash right before it, and only when the
+    attacker's longest medium would reach when the defender leaves blockstun (otherwise it's a blocked neutral poke).
+    Presses already in an oki string (taken) are skipped."""
     hits = _hits_by_frame(rows)
-    out = []; sid = 0; taken = taken or {}
+    out = []; sid = 0; taken = {} if taken is None else taken
     for o in ('p1', 'p2'):
-        side = other[o]; fd = fd_of(side_char[side])
+        side = other[o]; fd = fd_of(side_char[side]); reach = medium_reach(fd)
         label_of = lambda k, s=side: pretty(mname(names, s, fr[k][s].get('action_id')), side_char[s])
         allp = _presses(fr, side, 1, len(fr), names, mname, same_move)
         used = set(taken.get(side, ()))
@@ -240,6 +251,11 @@ def pressure_strings(fr, names, side_name, side_char, other, mname, pretty, rid,
             nxt = allp[i + 1] if i + 1 < len(allp) else None
             res = _outcome(fr, side, o, p, (nxt if nxt else p + 90), hits, side_name)
             if res[0] != 'blocked': continue
+            # a blocked poke is pressure only if a medium follow-up would reach when the defender gets out of blockstun;
+            # otherwise it stays a neutral poke (shog, 2026-12-13)
+            kf = _block_end(fr, o, res[1]); kk = kf if kf is not None else min(len(fr) - 1, p + 30)
+            dx = abs((fr[kk][side].get('posX') or 0) - (fr[kk][o].get('posX') or 0))
+            if dx > reach: continue
             start = p
             if i > 0 and allp[i - 1] not in used and p - allp[i - 1] < 60 and APPROACH.match(label_of(allp[i - 1]))                     and fr[allp[i - 1]]['round'] == fr[p]['round']:
                 start = allp[i - 1]
@@ -247,6 +263,54 @@ def pressure_strings(fr, names, side_name, side_char, other, mname, pretty, rid,
             sid += 1
             rows_, used_ = _walk(fr, side, o, ps, start, sid, 'opener', rid, side_name, side_char, fd, label_of, hits, block_adv, names, mname, same_move)
             out += rows_; used.update(used_)
+        taken[side] = used   # so pokes() skips presses already in an oki or pressure string
+    return out
+
+
+POKE_REWARD = 120   # frames after a poke whose damage counts as its reward (2 s: the combo or the opponent's answer)
+
+
+def pokes(fr, names, side_name, side_char, other, mname, pretty, rid, rows, fd_of, same_move, taken=None):
+    """Pokes (shog, 2026-12-13): ground normals pressed in neutral, while the defender is free and the press isn't part of an
+    oki or pressure string (a blocked button in medium reach is a pressure opener, not a poke). One row per poke: result,
+    distance (capture units), the net damage in the next 2 s (reward: dealt minus taken), and what the attacker did next."""
+    hits = _hits_by_frame(rows)
+    out = []; taken = {} if taken is None else taken
+    for o in ('p1', 'p2'):
+        side = other[o]; fd = fd_of(side_char[side])
+        label_of = lambda k, s=side: pretty(mname(names, s, fr[k][s].get('action_id')), side_char[s])
+        allp = _presses(fr, side, 1, len(fr), names, mname, same_move)
+        used = taken.get(side, set())
+        for i, p in enumerate(allp):
+            if p in used or fr[p][side].get('act_st_name') != 'ATCK': continue
+            d = fr[p][o]
+            if (d.get('blockstun') or 0) > 0 or d.get('act_st_name') in NOT_FREE: continue
+            lab = label_of(p)
+            if not re.match(r'^[1-9][LMH][PK]', lab): continue   # ground normals only (no jump attacks, throws, target combos)
+            nxt = allp[i + 1] if i + 1 < len(allp) else None
+            res = _outcome(fr, side, o, p, (nxt if nxt else p + 90), hits, side_name)
+            kind = res[0]; hk = res[1].get('hit_kind') if kind in ('hit', 'got hit') else None
+            if kind == 'hit' and hk in ('counter hit', 'punish counter'): kind = hk
+            if kind == 'got hit' and hk in ('counter hit', 'punish counter'): kind = 'got ' + hk
+            reward = 0
+            for j in range(p, min(len(fr), p + POKE_REWARD)):
+                if fr[j]['round'] != fr[p]['round']: break
+                for r in hits.get(fr[j]['i'], []):
+                    reward += (r['damage'] or 0) * (1 if r['attacker'] == side_name[side] else -1)
+            # what the attacker did once free again (only when the poke didn't start a combo or get hit)
+            follow, nmove = None, None
+            if res[0] in ('blocked', 'whiff', 'parried'):
+                kf = next((j for j in range(p + 1, min(len(fr), p + 90)) if fr[j][side].get('act_st_name') in FREE), None)
+                if kf is not None:
+                    if nxt is not None and nxt < kf + NEXT:
+                        nmove = label_of(nxt)
+                        follow = 'throw' if nmove.startswith('Throw') else 'special' if fr[nxt][side].get('act_st_name') == 'SPECIAL' else 'button'
+                    else:
+                        follow = _follow(fr, side, o, kf, None, names, mname, label_of)
+                        follow = {'shimmy': 'walk back'}.get(follow, follow)
+            dx = abs((fr[p][side].get('posX') or 0) - (fr[p][o].get('posX') or 0))
+            out.append(dict(game_id=rid, round=fr[p]['round'] + 1, round_timer=fr[p]['round_timer'], attacker=side_name[side], defender=side_name[o],
+                            move=lab, startup=startup(fd, lab), distance=round(dx, 2), result=kind, reward=reward, follow=follow, next_move=nmove))
     return out
 
 
@@ -309,10 +373,17 @@ def _string_counts(rows, name, pre):
     return m
 
 
-def metrics(oki, ab, name, pressure=()):
+def metrics(oki, ab, name, pressure=(), pokes=()):
     """Per-player totals for set_stats / game_stats."""
     m = {}
     m.update(_string_counts(pressure, name, 'pressure'))
+    pk = [r for r in pokes if r['attacker'] == name]
+    m['pokes'] = len(pk)
+    m['poke_hits'] = sum(r['result'] in ('hit', 'counter hit', 'punish counter') for r in pk)
+    m['poke_blocked'] = sum(r['result'] == 'blocked' for r in pk)
+    m['poke_whiffs'] = sum(r['result'] == 'whiff' for r in pk)
+    m['poke_got_hit'] = sum(r['result'].startswith('got') for r in pk)
+    m['poke_reward'] = sum(r['reward'] or 0 for r in pk)
     mine = [r for r in oki if r['attacker'] == name]
     strings = {(r['game_id'], r['string_no']) for r in mine}
     m['oki_strings'] = len(strings)
@@ -339,4 +410,4 @@ def metrics(oki, ab, name, pressure=()):
 KEYS = ('oki_strings', 'oki_string_presses', 'oki_followups', 'oki_frame_traps', 'oki_gapped', 'oki_followup_throws', 'oki_frame_trap_hits',
         'oki_string_damage', 'blocks_vs_plus', 'presses_into_plus', 'presses_into_plus_hit', 'blocks_vs_minus', 'presses_after_minus', 'presses_after_minus_won',
         'pressure_strings', 'pressure_string_presses', 'pressure_followups', 'pressure_frame_traps', 'pressure_gapped', 'pressure_followup_throws',
-        'pressure_frame_trap_hits', 'pressure_string_damage')
+        'pressure_frame_trap_hits', 'pressure_string_damage', 'pokes', 'poke_hits', 'poke_blocked', 'poke_whiffs', 'poke_got_hit', 'poke_reward')

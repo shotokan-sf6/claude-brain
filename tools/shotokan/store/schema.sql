@@ -178,6 +178,15 @@ CREATE TABLE IF NOT EXISTS pressure_strings (     -- the attacker's string from 
   kind TEXT,          -- opener (the first blocked button), approach (Drive Rush / dash into it), blockstring, frame trap, gapped, throw, unknown startup
   gap INTEGER, result TEXT, hit_kind TEXT, damage INTEGER, ends_turn INTEGER, end_reason TEXT, follow TEXT);
 CREATE INDEX IF NOT EXISTS ix_pressure_strings_set ON pressure_strings(set_key);
+CREATE TABLE IF NOT EXISTS pokes (                -- ground normals pressed in neutral, not part of an oki or pressure string (2026-12-13, shared_core_turns.py)
+  set_key TEXT REFERENCES sets ON DELETE CASCADE, replay_id TEXT, round INTEGER, round_timer INTEGER, attacker_id INTEGER, defender_id INTEGER,
+  move TEXT, startup INTEGER,
+  distance REAL,      -- centre to centre at the press, capture units (squares = units / 2)
+  result TEXT,        -- hit, counter hit, punish counter, blocked (out of medium reach), whiff, parried, got hit, got counter hit, got punish counter, throw
+  reward INTEGER,     -- net damage in the next 2 s: dealt minus taken
+  follow TEXT,        -- after a blocked / whiffed / parried poke: button, special, throw, walk forward, walk back, jump, drive rush, block / nothing
+  next_move TEXT);
+CREATE INDEX IF NOT EXISTS ix_pokes_set ON pokes(set_key);
 CREATE TABLE IF NOT EXISTS after_block (          -- every exit from blockstun: the move blocked, its advantage, what the defender did (Structure note #4; 2026-12-13)
   set_key TEXT REFERENCES sets ON DELETE CASCADE, replay_id TEXT, round INTEGER, round_timer INTEGER, defender_id INTEGER, attacker_id INTEGER,
   move TEXT, wiki_adv INTEGER, measured_adv INTEGER, attacker_continued INTEGER,

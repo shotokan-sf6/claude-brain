@@ -2,6 +2,11 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.2.95 (2026-12-13, pokes, pressure in medium reach, situations doc)
+- Pokes: `shared_core_turns.pokes` records every ground normal pressed in neutral outside an oki or pressure string, with result, distance, reward (net damage in the next 2 s) and the follow-up after a blocked / whiffed poke. Table `pokes`; metrics `poke_hit_pct`, `poke_got_hit_pct`, `poke_whiff_pct`, `poke_reward_per`; `turns_backfill.py` fills it.
+- Pressure strings only start when the attacker's longest medium (5MP / 2MP / 5MK / 2MK reach from `frame_data`) would reach as the defender leaves blockstun; further out, the blocked button is a neutral poke.
+- New `docs/situations.md`: definitions and Mermaid diagrams of neutral, pokes, pressure and oki, the string rules and the hit situation label; linked from ARCHITECTURE.md, the diagram, sf6-coach-shog and the capture-data reference. metrics.md and data-model.md regenerated.
+
 ## 0.2.94 (2026-12-13, pressure strings, oki approach fix)
 - Pressure strings: `shared_core_turns.pressure_strings` walks the attacker's string from a button blocked in neutral (or the Drive Rush / dash into it), press by press, with the same turn-end rules as oki (shared helper `_walk`). Table `pressure_strings`; metrics `pressure_frame_trap_pct`, `pressure_gapped_pct`, `pressure_frame_trap_hit_pct`, `pressure_string_damage_per`; `turns_backfill.py` fills it.
 - Oki strings: a Drive Rush or dash into the next press is an `approach` row instead of ending the string; a button after a Drive Rush gets +4 and, after a Drive Rush cancel, is judged against the blocked press before it.

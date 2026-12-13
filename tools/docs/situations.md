@@ -1,0 +1,127 @@
+# Situations: neutral, pokes, pressure and oki
+
+How SHOTOKAN splits a round into situations, and the exact rules the analyzer uses for each. Hand-maintained with
+ARCHITECTURE.md (rule 10). Defined by shog, 2026-12-13; the code is `tools\shared_core_turns.py` (strings) and
+`tools\shared_core_analyze.py` (the situation on each hit). Distances are in training-room squares (capture units / 2).
+
+## The four situations
+
+| Situation | Starts when | Measured in |
+|---|---|---|
+| **Neutral** | Neither player has a turn: nobody is plus, nobody is waking up, and no string is running. | Decision presses, whiff windows, jump-ins, round openers; hits with `situation = 'neutral'` |
+| **Poke** | A ground normal pressed in neutral while the defender is free, that isn't part of an oki or pressure string: it hit, whiffed, got hit, or was blocked out of medium reach (a blocked button in medium reach opens pressure instead). A poke is a neutral action, not a turn. | `pokes`, one row per poke: result, distance, reward (net damage in the next 2 s) and the follow-up; `poke_*` stats |
+| **Pressure** | A button is blocked while the defender was free (not in blockstun, hitstun, a throw or a knockdown) **and** the attacker's longest medium **would reach** when the defender leaves blockstun. A Drive Rush or dash straight into that button starts the string. | `pressure_strings`, one row per press; `pressure_*` stats |
+| **Oki** | The defender wakes up from a knockdown (`GETUP` ends) and the attacker presses within 40 frames before to 30 frames after. A Drive Rush or dash into the first button is part of it. | `oki_strings`, one row per press; `oki_*` stats |
+
+"Longest medium" is the farthest of the attacker's 5MP, 2MP, 5MK and 2MK, centre to centre, measured from the
+captures (`frame_data\<char>.json` `reach`, p90 of contact distances; `whiff_reach.py`). Without data it's 1.4 squares.
+Examples (2026-12-13): Cammy 0.82 squares, Ken 0.85.
+
+```mermaid
+flowchart TD
+  A["A button starts"] --> W{"Defender just woke up?<br/>(GETUP ended 40f before to 30f after)"}
+  W -- yes --> OKI["OKI string"]
+  W -- no --> F{"Defender free?<br/>(no blockstun, hitstun,<br/>throw or knockdown)"}
+  F -- no --> CONT["Part of a running string or combo"]
+  F -- yes --> B{"Blocked?"}
+  B -- "no: hit, whiff, got hit" --> N{"Ground normal?"}
+  N -- yes --> POKE
+  N -- "no (special, jump, throw)" --> NEU["Neutral action<br/>(fireball, jump-in, throw...)"]
+  B -- yes --> R{"Longest medium reaches<br/>when the defender is free?"}
+  R -- no --> POKE["POKE<br/>(neutral; result, reward, follow-up)"]
+  R -- yes --> PR["PRESSURE string"]
+```
+
+## Pokes
+
+One row per poke in `pokes` (`shared_core_turns.pokes`, 2026-12-13):
+- **result:** hit, counter hit, punish counter, blocked (out of medium reach), whiff, parried, got hit, got counter hit,
+  got punish counter.
+- **distance:** centre to centre at the press (stored in capture units; squares = units / 2).
+- **reward:** net damage in the next 2 seconds, dealt minus taken, so a hit's combo counts for the poke and so does the
+  opponent's whiff punish of it.
+- **follow:** after a blocked, whiffed or parried poke, what the attacker did once free (within 30 frames): another button
+  (`next_move`), a special, a throw, walk forward, walk back, jump, Drive Rush, or block / nothing.
+Stats: `poke_hit_pct`, `poke_got_hit_pct`, `poke_whiff_pct`, `poke_reward_per`. A whiffed light at range is often a feint
+(shog's rule), so the whiff rate isn't judged on its own: read it with the reward.
+
+```mermaid
+flowchart LR
+  P["Poke"] --> R1{"Result"}
+  R1 -- hit / counter hit --> C["Combo or single hit<br/>reward = its damage"]
+  R1 -- got hit --> L["Opponent's whiff punish<br/>or counter hit: reward < 0"]
+  R1 -- blocked / whiff / parried --> FU["Follow-up within 30f:<br/>button, special, throw,<br/>walk forward / back, jump,<br/>Drive Rush, nothing"]
+  FU --> RW["reward = net damage<br/>over the 2 s window"]
+```
+
+## A string, press by press
+
+Oki and pressure strings follow the same rules (`shared_core_turns._walk`); only the start differs.
+
+- **First row:** `meaty` (oki) or `opener` (pressure). A Drive Rush or dash (Quick Dash, run) that leads into the next press
+  within 60 frames is an `approach` row before it; the button after a Drive Rush gets +4 on block.
+- **Each later press** is judged against the last blocked press:
+  - pressed before the defender left blockstun: `blockstring`;
+  - otherwise the gap = (press frame + startup - 1) - (defender's first free frame + 3): the frames past a 4-frame button the
+    defender pressed on the first free frame. Gap <= 0 is a `frame trap` (beats or trades with a 4f button; shog's rule:
+    startup <= 4 + block advantage); gap > 0 is `gapped` (a 4f button wins; can be a deliberate stagger);
+  - a throw is `throw`.
+  - After a Drive Rush cancel the button is still judged against the blocked press before it, with +4.
+- **The turn ends** (provisional, shog 2026-12-13) on:
+  - a blocked press that isn't plus on block (wiki Block Adv <= 0, else the measured advantage), unless it's a light and
+    fewer than three lights have been pressed;
+  - the third light (lights chain, so two minus lights keep the turn);
+  - a press that isn't blocked (hit, got hit, throw, whiff), or no press within 30 frames of the defender getting free.
+- **`follow`** says what the attacker did right after each press: blockstring, frame trap, gapped, throw, shimmy, walk
+  forward, jump, drive rush, block / nothing.
+
+```mermaid
+stateDiagram-v2
+  [*] --> First: wake-up (oki) or blocked opener in medium reach (pressure)
+  First --> Next: blocked and plus, or a light (fewer than 3)
+  First --> End: blocked and not plus / hit / whiff / throw
+  Next --> Next: blocked and plus, or a light (fewer than 3)
+  Next --> End: blocked and not plus / 3rd light / hit / whiff / throw / no press in 30f
+  End --> [*]: back to neutral
+  note right of Next
+    each press: blockstring, frame trap (gap <= 0),
+    gapped (gap > 0) or throw
+  end note
+```
+
+### Example (CNQ12.EX vs <player>, 2026-12-13)
+
+```mermaid
+timeline
+  title Ken pressure string, read row by row
+  5LK : opener, blocked (Ken's 2MK would reach)
+  Drive Rush : approach (cancel from the blocked 5LK)
+  5MP : blockstring (pressed before <player> was free), +4 after the rush, keeps the turn
+  2LK : hit, string ends
+```
+
+## The situation on each hit
+
+Every hit in `hits` also carries a `situation`, decided from the frames before it (`shared_core_analyze.py`). This is a
+label for damage tables; the strings above are the press-by-press view.
+
+| `situation` | Rule |
+|---|---|
+| `defense` | The hit was a reversal (invincible move or super out of blockstun or on wake-up). |
+| `oki` | The victim was in `GETUP` in the last 40 frames. |
+| `pressure` | The victim was in blockstun in the last 25 frames. |
+| `punish` | A counter hit on a move the victim started right after leaving blockstun, or a punish counter in neutral. |
+| `neutral` | Anything else. |
+
+The hit label's `pressure` is broader than a pressure string: any hit within 25 frames of blockstun counts, including
+the follow-up to a blocked poke. Use `pressure_strings` when the question is about turns.
+
+## Other neutral tools
+
+- **Neutral skips:** one move that skips footsies (teleport, Dragonlash Kick, Spin Knuckle, Hooligan...;
+  `shared_core_antiair.NEUTRAL_SKIP`), tracked on their own, not as jump-ins.
+- **Jump-ins:** forward / neutral jumps at the defender (`jump_ins`), split by whether the defender was free to anti-air.
+- **Whiff windows:** whiffed ground normals with a recovery window of 15+ frames while the opponent was free and in
+  reach (`whiff_windows`).
+- **After block:** every exit from blockstun (`after_block`): the move blocked, plus or minus, and what the defender did
+  (Structure note #4).
