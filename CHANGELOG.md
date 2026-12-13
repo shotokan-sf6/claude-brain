@@ -2,6 +2,11 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.2.96 (2026-12-13, lights and cancellable normals split from pokes)
+- Neutral presses split by class (`pokes.class`): pokes are mediums and heavies that can't be cancelled; lights and cancellable normals are their own classes, with metric families `neutral_light_*` and `neutral_cancellable_*`.
+- `cancel_measure.py`: measures which normals each character cancels from combo routes (Drive Rush cancel, special or super after the button) into `frame_data/<char>.json` `cancel`; `shared_core_turns.cancellable()` reads it (10+ cancels, 5%+ of follow-ups).
+- situations.md, ARCHITECTURE.md, sf6-coach-shog and the capture-data reference updated; metrics.md and data-model.md regenerated.
+
 ## 0.2.95 (2026-12-13, pokes, pressure in medium reach, situations doc)
 - Pokes: `shared_core_turns.pokes` records every ground normal pressed in neutral outside an oki or pressure string, with result, distance, reward (net damage in the next 2 s) and the follow-up after a blocked / whiffed poke. Table `pokes`; metrics `poke_hit_pct`, `poke_got_hit_pct`, `poke_whiff_pct`, `poke_reward_per`; `turns_backfill.py` fills it.
 - Pressure strings only start when the attacker's longest medium (5MP / 2MP / 5MK / 2MK reach from `frame_data`) would reach as the defender leaves blockstun; further out, the blocked button is a neutral poke.

@@ -327,8 +327,8 @@ def ingest_set(con, outdir, meta):
     cur.execute('DELETE FROM pressure_strings WHERE set_key=?', (k,))
     pks = L('pokes') if os.path.exists(f'{outdir}/pokes.json') else []
     cur.execute('DELETE FROM pokes WHERE set_key=?', (k,))
-    cur.executemany('INSERT INTO pokes VALUES (' + ','.join('?' * 13) + ')', [(k, x['game_id'], x['round'], x['round_timer'], names[x['attacker']], names[x['defender']],
-                    x['move'], x['startup'], x['distance'], x['result'], x['reward'], x['follow'], x['next_move']) for x in pks])
+    cur.executemany('INSERT INTO pokes VALUES (' + ','.join('?' * 14) + ')', [(k, x['game_id'], x['round'], x['round_timer'], names[x['attacker']], names[x['defender']],
+                    x['move'], x['startup'], x['distance'], x['result'], x['reward'], x['follow'], x['next_move'], x.get('cls')) for x in pks])
     cur.executemany('INSERT INTO pressure_strings VALUES (' + ','.join('?' * 20) + ')', [(k, x['game_id'], x['round'], x['round_timer'], names[x['attacker']], names[x['defender']],
                     x['string_no'], x['idx'], x['move'], x['startup'], x['wiki_adv'], x['measured_adv'], x['kind'], x['gap'], x['result'], x['hit_kind'], x['damage'],
                     x['ends_turn'], x['end_reason'], x['follow']) for x in prs])

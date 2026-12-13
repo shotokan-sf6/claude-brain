@@ -391,11 +391,81 @@
  },
  "hit_note": "hit: wiki Startup / Hit Adv / Cancel for ground normals and target combos, pulled 2026-12-01: [startup (first number), hit advantage (first number; null on a knockdown), knockdown, cancel column]. combo_efficiency.py uses it to find links that need a counter hit (+2), punish counter or Drive Rush (+4).",
  "stand": {
-  "whiffs_crouch": [],
+  "whiffs_crouch": [
+   "5HK",
+   "5MK"
+  ],
   "whiffs_crouch_partly": [],
   "forces_stand": [
    "2HP"
   ]
  },
- "stand_note": "stand: from the wiki Notes column, pulled 2026-12-02. whiffs_crouch: the move whiffs on crouching opponents (unless they extend a vertical hurtbox); whiffs_crouch_partly: only some active frames or a later hit whiff on crouchers (timing, not standing only); forces_stand: puts a crouching opponent into standing hitstun, so moves after it that whiff on crouchers connect (e.g. Mai 4HK > H Ryuuenbu, Cammy 2HP > 4HK). Inputs as the wiki writes them."
+ "stand_note": "stand: from the wiki Notes column, pulled 2026-12-02. whiffs_crouch: the move whiffs on crouching opponents (unless they extend a vertical hurtbox); whiffs_crouch_partly: only some active frames or a later hit whiff on crouchers (timing, not standing only); forces_stand: puts a crouching opponent into standing hitstun, so moves after it that whiff on crouchers connect (e.g. Mai 4HK > H Ryuuenbu, Cammy 2HP > 4HK). Inputs as the wiki writes them. 5MK and 5HK added to whiffs_crouch from shog (2026-12-04).",
+ "cancel": {
+  "2HP": [
+   219,
+   217
+  ],
+  "2LK": [
+   45,
+   5
+  ],
+  "2LP": [
+   95,
+   32
+  ],
+  "2MK": [
+   329,
+   327
+  ],
+  "2MP": [
+   202,
+   202
+  ],
+  "3HP": [
+   11,
+   0
+  ],
+  "4HP": [
+   379,
+   373
+  ],
+  "5HK": [
+   75,
+   75
+  ],
+  "5HP": [
+   70,
+   61
+  ],
+  "5LK": [
+   20,
+   20
+  ],
+  "5LP": [
+   336,
+   113
+  ],
+  "5MK": [
+   5,
+   2
+  ],
+  "5MP": [
+   270,
+   3
+  ],
+  "6HK": [
+   15,
+   4
+  ],
+  "6MP": [
+   130,
+   126
+  ],
+  "9HK": [
+   20,
+   0
+  ]
+ },
+ "cancel_note": "cancel: [times something followed the button in a combo route, times it was a Drive Rush cancel, special or super] from sf6.db combo_routes (cancel_measure.py, 2026-12-13)"
 }

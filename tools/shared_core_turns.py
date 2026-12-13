@@ -267,6 +267,21 @@ def pressure_strings(fr, names, side_name, side_char, other, mname, pretty, rid,
     return out
 
 
+CANCEL_MIN, CANCEL_SHARE = 10, 0.05   # cancel_measure.py counts: a button is cancellable with 10+ cancels making 5%+ of its follow-ups
+
+
+def cancellable(fd, b):
+    """True when the button was cancelled (Drive Rush cancel, special, super) often enough in combo routes (frame_data 'cancel')."""
+    f, k = ((fd or {}).get('cancel') or {}).get(b, (0, 0))
+    return k >= CANCEL_MIN and f and k / f >= CANCEL_SHARE
+
+
+def poke_class(fd, lab):
+    """light (any light normal), cancellable (a medium or heavy that cancels) or poke (a medium or heavy that doesn't): shog, 2026-12-13."""
+    b = re.match(r'^[1-9][LMH][PK]', lab).group(0)
+    return 'light' if b[1] == 'L' else 'cancellable' if cancellable(fd, b) else 'poke'
+
+
 POKE_REWARD = 120   # frames after a poke whose damage counts as its reward (2 s: the combo or the opponent's answer)
 
 
@@ -310,7 +325,8 @@ def pokes(fr, names, side_name, side_char, other, mname, pretty, rid, rows, fd_o
                         follow = {'shimmy': 'walk back'}.get(follow, follow)
             dx = abs((fr[p][side].get('posX') or 0) - (fr[p][o].get('posX') or 0))
             out.append(dict(game_id=rid, round=fr[p]['round'] + 1, round_timer=fr[p]['round_timer'], attacker=side_name[side], defender=side_name[o],
-                            move=lab, startup=startup(fd, lab), distance=round(dx, 2), result=kind, reward=reward, follow=follow, next_move=nmove))
+                            move=lab, startup=startup(fd, lab), distance=round(dx, 2), result=kind, reward=reward, follow=follow, next_move=nmove,
+                            cls=poke_class(fd, lab)))
     return out
 
 
@@ -377,13 +393,14 @@ def metrics(oki, ab, name, pressure=(), pokes=()):
     """Per-player totals for set_stats / game_stats."""
     m = {}
     m.update(_string_counts(pressure, name, 'pressure'))
-    pk = [r for r in pokes if r['attacker'] == name]
-    m['pokes'] = len(pk)
-    m['poke_hits'] = sum(r['result'] in ('hit', 'counter hit', 'punish counter') for r in pk)
-    m['poke_blocked'] = sum(r['result'] == 'blocked' for r in pk)
-    m['poke_whiffs'] = sum(r['result'] == 'whiff' for r in pk)
-    m['poke_got_hit'] = sum(r['result'].startswith('got') for r in pk)
-    m['poke_reward'] = sum(r['reward'] or 0 for r in pk)
+    for cls, c, pre in (('poke', 'pokes', 'poke'), ('light', 'neutral_lights', 'neutral_light'), ('cancellable', 'neutral_cancellables', 'neutral_cancellable')):
+        pk = [r for r in pokes if r['attacker'] == name and r.get('cls', 'poke') == cls]
+        m[c] = len(pk)
+        m[pre + '_hits'] = sum(r['result'] in ('hit', 'counter hit', 'punish counter') for r in pk)
+        m[pre + '_blocked'] = sum(r['result'] == 'blocked' for r in pk)
+        m[pre + '_whiffs'] = sum(r['result'] == 'whiff' for r in pk)
+        m[pre + '_got_hit'] = sum(r['result'].startswith('got') for r in pk)
+        m[pre + '_reward'] = sum(r['reward'] or 0 for r in pk)
     mine = [r for r in oki if r['attacker'] == name]
     strings = {(r['game_id'], r['string_no']) for r in mine}
     m['oki_strings'] = len(strings)
@@ -411,3 +428,4 @@ KEYS = ('oki_strings', 'oki_string_presses', 'oki_followups', 'oki_frame_traps',
         'oki_string_damage', 'blocks_vs_plus', 'presses_into_plus', 'presses_into_plus_hit', 'blocks_vs_minus', 'presses_after_minus', 'presses_after_minus_won',
         'pressure_strings', 'pressure_string_presses', 'pressure_followups', 'pressure_frame_traps', 'pressure_gapped', 'pressure_followup_throws',
         'pressure_frame_trap_hits', 'pressure_string_damage', 'pokes', 'poke_hits', 'poke_blocked', 'poke_whiffs', 'poke_got_hit', 'poke_reward')
+KEYS += tuple(f'{p}{s}' for p in ('neutral_light', 'neutral_cancellable') for s in ('_hits', '_blocked', '_whiffs', '_got_hit', '_reward')) + ('neutral_lights', 'neutral_cancellables')

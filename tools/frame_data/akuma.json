@@ -436,5 +436,68 @@
    "2HP"
   ]
  },
- "stand_note": "stand: from the wiki Notes column, pulled 2026-12-02. whiffs_crouch: the move whiffs on crouching opponents (unless they extend a vertical hurtbox); whiffs_crouch_partly: only some active frames or a later hit whiff on crouchers (timing, not standing only); forces_stand: puts a crouching opponent into standing hitstun, so moves after it that whiff on crouchers connect (e.g. Mai 4HK > H Ryuuenbu, Cammy 2HP > 4HK). Inputs as the wiki writes them."
+ "stand_note": "stand: from the wiki Notes column, pulled 2026-12-02. whiffs_crouch: the move whiffs on crouching opponents (unless they extend a vertical hurtbox); whiffs_crouch_partly: only some active frames or a later hit whiff on crouchers (timing, not standing only); forces_stand: puts a crouching opponent into standing hitstun, so moves after it that whiff on crouchers connect (e.g. Mai 4HK > H Ryuuenbu, Cammy 2HP > 4HK). Inputs as the wiki writes them.",
+ "cancel": {
+  "2HP": [
+   849,
+   834
+  ],
+  "2LK": [
+   88,
+   0
+  ],
+  "2LP": [
+   480,
+   154
+  ],
+  "2MK": [
+   385,
+   384
+  ],
+  "2MP": [
+   811,
+   457
+  ],
+  "4HK": [
+   71,
+   71
+  ],
+  "5HK": [
+   138,
+   15
+  ],
+  "5HP": [
+   242,
+   219
+  ],
+  "5LK": [
+   253,
+   253
+  ],
+  "5LP": [
+   92,
+   23
+  ],
+  "5MK": [
+   80,
+   51
+  ],
+  "5MP": [
+   271,
+   8
+  ],
+  "6HP": [
+   385,
+   3
+  ],
+  "6MK": [
+   6,
+   0
+  ],
+  "6MP": [
+   34,
+   0
+  ]
+ },
+ "cancel_note": "cancel: [times something followed the button in a combo route, times it was a Drive Rush cancel, special or super] from sf6.db combo_routes (cancel_measure.py, 2026-12-13)"
 }

@@ -40,7 +40,9 @@ Easy to confuse: `jump_ins_*` are jumps the player **faced** (anti-air numbers);
 | `oki_strings` | Oki strings | base | oki_strings | - | Wake-ups where the player pressed a button within the oki window (40f before to 30f after the wake-up). |
 | `pressure_followups` | Pressure follow-up presses | base | pressure_followups | - | Presses after the opener in a pressure string (a string from a button blocked in neutral; 2026-12-13). |
 | `pressure_strings` | Pressure strings | base | pressure_strings | - | Strings that started from a button the defender blocked while free (not on wake-up). |
-| `pokes` | Pokes | base | pokes | - | Ground normals pressed in neutral, not part of an oki or pressure string (2026-12-13). |
+| `pokes` | Pokes | base | pokes | - | Medium and heavy normals that can't be cancelled, pressed in neutral outside an oki or pressure string (2026-12-13). |
+| `neutral_lights` | Lights in neutral | base | neutral_lights | - | Light normals pressed in neutral outside an oki or pressure string (2026-12-13). |
+| `neutral_cancellables` | Cancellable normals in neutral | base | neutral_cancellables | - | Medium and heavy normals that can be cancelled (cancel_measure.py), pressed in neutral outside an oki or pressure string (2026-12-13). |
 | `blocks_vs_plus` | Blocked a plus move | base | blocks_vs_plus | - | Exits from blockstun where the attacker was plus (measured, else wiki; a chain or cancel counts as plus). |
 | `blocks_vs_minus` | Blocked a minus move | base | blocks_vs_minus | - | Exits from blockstun where the attacker was minus. |
 | `drive_impact_hits` | Drive Impact hits | base | drive_impact_hits | - | Combos started by the player's Drive Impact. |
@@ -151,7 +153,15 @@ Easy to confuse: `jump_ins_*` are jumps the player **faced** (anti-air numbers);
 | `jumps_in` | Own jumps at the opponent | count per round | jumps_in | - | This player's forward / neutral jumps at the opponent (not jumps faced). |
 | `poke_hit_pct` | Pokes that hit (%) | rate | poke_hits / pokes | higher |  |
 | `poke_got_hit_pct` | Pokes that got hit (%) | rate | poke_got_hit / pokes | lower |  |
-| `poke_whiff_pct` | Pokes that whiffed (%) | rate | poke_whiffs / pokes | - | Not always a mistake: a whiffed light at range is often a feint. |
+| `poke_whiff_pct` | Pokes that whiffed (%) | rate | poke_whiffs / pokes | - |  |
+| `neutral_light_hit_pct` | Lights in neutral that hit (%) | rate | neutral_light_hits / neutral_lights | higher |  |
+| `neutral_light_got_hit_pct` | Lights in neutral that got hit (%) | rate | neutral_light_got_hit / neutral_lights | lower |  |
+| `neutral_light_whiff_pct` | Lights in neutral that whiffed (%) | rate | neutral_light_whiffs / neutral_lights | - |  |
+| `neutral_light_reward_per` | Net damage per light in neutral (2 s) | ratio | neutral_light_reward / neutral_lights | higher |  |
+| `neutral_cancellable_hit_pct` | Cancellable normals in neutral that hit (%) | rate | neutral_cancellable_hits / neutral_cancellables | higher |  |
+| `neutral_cancellable_got_hit_pct` | Cancellable normals in neutral that got hit (%) | rate | neutral_cancellable_got_hit / neutral_cancellables | lower |  |
+| `neutral_cancellable_whiff_pct` | Cancellable normals in neutral that whiffed (%) | rate | neutral_cancellable_whiffs / neutral_cancellables | - |  |
+| `neutral_cancellable_reward_per` | Net damage per cancellable normal in neutral (2 s) | ratio | neutral_cancellable_reward / neutral_cancellables | higher |  |
 | `poke_reward_per` | Net damage per poke (2 s) | ratio | poke_reward / pokes | higher |  |
 | `own_jumps_anti_aired_pct` | Own jumps that got anti-aired (%) | rate | jumps_in_anti_aired / jumps_in | lower |  |
 | `whiff_punish_pct` (was `whiff_punish_rate`) | Whiff-punish chances converted (%) | rate | whiff_punishes / whiff_chances | higher | Whiffed ground normals only; whiffed throws and throw techs are counted apart since 2026-12-12 (Throw techs punished, Whiffed throws punished). |

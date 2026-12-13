@@ -9,7 +9,7 @@ ARCHITECTURE.md (rule 10). Defined by shog, 2026-12-13; the code is `tools\share
 | Situation | Starts when | Measured in |
 |---|---|---|
 | **Neutral** | Neither player has a turn: nobody is plus, nobody is waking up, and no string is running. | Decision presses, whiff windows, jump-ins, round openers; hits with `situation = 'neutral'` |
-| **Poke** | A ground normal pressed in neutral while the defender is free, that isn't part of an oki or pressure string: it hit, whiffed, got hit, or was blocked out of medium reach (a blocked button in medium reach opens pressure instead). A poke is a neutral action, not a turn. | `pokes`, one row per poke: result, distance, reward (net damage in the next 2 s) and the follow-up; `poke_*` stats |
+| **Poke, light or cancellable** | A ground normal pressed in neutral while the defender is free, that isn't part of an oki or pressure string: it hit, whiffed, got hit, or was blocked out of medium reach (a blocked button in medium reach opens pressure instead). Split three ways (shog, 2026-12-13, may be revised): a **poke** is a medium or heavy that can't be cancelled; a **light** is any light normal; a **cancellable** normal is a medium or heavy that cancels into a special, super or Drive Rush. A neutral action, not a turn. | `pokes` (column `class`: poke / light / cancellable), one row per press: result, distance, reward (net damage in the next 2 s) and the follow-up; `poke_*`, `neutral_light_*`, `neutral_cancellable_*` stats |
 | **Pressure** | A button is blocked while the defender was free (not in blockstun, hitstun, a throw or a knockdown) **and** the attacker's longest medium **would reach** when the defender leaves blockstun. A Drive Rush or dash straight into that button starts the string. | `pressure_strings`, one row per press; `pressure_*` stats |
 | **Oki** | The defender wakes up from a knockdown (`GETUP` ends) and the attacker presses within 40 frames before to 30 frames after. A Drive Rush or dash into the first button is part of it. | `oki_strings`, one row per press; `oki_*` stats |
 
@@ -25,16 +25,27 @@ flowchart TD
   F -- no --> CONT["Part of a running string or combo"]
   F -- yes --> B{"Blocked?"}
   B -- "no: hit, whiff, got hit" --> N{"Ground normal?"}
-  N -- yes --> POKE
+  N -- yes --> CL{"Light?<br/>Cancellable?"}
+  CL -- light --> LT["LIGHT in neutral"]
+  CL -- "medium / heavy, cancels" --> CN["CANCELLABLE normal"]
+  CL -- "medium / heavy, no cancel" --> POKE
   N -- "no (special, jump, throw)" --> NEU["Neutral action<br/>(fireball, jump-in, throw...)"]
   B -- yes --> R{"Longest medium reaches<br/>when the defender is free?"}
-  R -- no --> POKE["POKE<br/>(neutral; result, reward, follow-up)"]
+  R -- no --> N
   R -- yes --> PR["PRESSURE string"]
 ```
 
-## Pokes
+## Pokes, lights and cancellable normals
 
-One row per poke in `pokes` (`shared_core_turns.pokes`, 2026-12-13):
+One row per press in `pokes` (`shared_core_turns.pokes`, 2026-12-13), with its `class`:
+- **poke:** a medium or heavy normal that can't be cancelled (e.g. Cammy's 5MK, 5MP, 2HP);
+- **light:** any light normal (5LP, 2LP, 5LK, 2LK);
+- **cancellable:** a medium or heavy that cancels into a special, super or Drive Rush (e.g. Cammy's 2MK, 2MP, 4MP, 5HP).
+
+Whether a button cancels is measured, not read from the wiki: `cancel_measure.py` counts how often each character's
+button was followed in a combo route by a Drive Rush cancel, a special or a super (`frame_data\<char>.json` `cancel`),
+and a button is cancellable with 10+ cancels making 5%+ of its follow-ups. A cancellable button rarely cancelled in
+combos can be missed (Cammy's 5MP: likely cancellable on the wiki, 6 cancels measured). Each row records:
 - **result:** hit, counter hit, punish counter, blocked (out of medium reach), whiff, parried, got hit, got counter hit,
   got punish counter.
 - **distance:** centre to centre at the press (stored in capture units; squares = units / 2).
@@ -42,7 +53,7 @@ One row per poke in `pokes` (`shared_core_turns.pokes`, 2026-12-13):
   opponent's whiff punish of it.
 - **follow:** after a blocked, whiffed or parried poke, what the attacker did once free (within 30 frames): another button
   (`next_move`), a special, a throw, walk forward, walk back, jump, Drive Rush, or block / nothing.
-Stats: `poke_hit_pct`, `poke_got_hit_pct`, `poke_whiff_pct`, `poke_reward_per`. A whiffed light at range is often a feint
+Stats, one family per class: `poke_*`, `neutral_light_*`, `neutral_cancellable_*` (hit, got hit and whiff shares, net damage per press). A whiffed light at range is often a feint
 (shog's rule), so the whiff rate isn't judged on its own: read it with the reward.
 
 ```mermaid

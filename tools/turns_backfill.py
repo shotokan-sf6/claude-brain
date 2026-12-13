@@ -26,7 +26,7 @@ def game_rows(job):
     prs = [(k, rid, x['round'], x['round_timer'], P(x['attacker']), P(x['defender']), x['string_no'], x['idx'], x['move'], x['startup'], x['wiki_adv'],
             x['measured_adv'], x['kind'], x['gap'], x['result'], x['hit_kind'], x['damage'], x['ends_turn'], x['end_reason'], x['follow']) for x in r['pressure_strings']]
     pks = [(k, rid, x['round'], x['round_timer'], P(x['attacker']), P(x['defender']), x['move'], x['startup'], x['distance'], x['result'], x['reward'],
-            x['follow'], x['next_move']) for x in r['pokes']]
+            x['follow'], x['next_move'], x.get('cls')) for x in r['pokes']]
     abl = [(k, rid, x['round'], x['round_timer'], P(x['defender']), P(x['attacker']), x['move'], x['wiki_adv'], x['measured_adv'], x['attacker_continued'],
             x['adv_sign'], x['action'], x['action_move'], x['frames_until'], x['result']) for x in r['after_block']]
     m = {}
@@ -55,7 +55,7 @@ def backfill(db, only=None, workers=None):
             con.executemany('INSERT INTO oki_strings VALUES (' + ','.join('?' * 20) + ')', oks)
             con.executemany('INSERT INTO after_block VALUES (' + ','.join('?' * 15) + ')', abl)
             con.executemany('INSERT INTO pressure_strings VALUES (' + ','.join('?' * 20) + ')', prs)
-            con.executemany('INSERT INTO pokes VALUES (' + ','.join('?' * 13) + ')', pks)
+            con.executemany('INSERT INTO pokes VALUES (' + ','.join('?' * 14) + ')', pks)
             for p, mm in m.items():
                 for key, v in mm.items():
                     con.execute('INSERT OR REPLACE INTO game_stats VALUES (?,?,?,?,?,?)', (k, rid, p, charof.get((rid, p)), key, v))
