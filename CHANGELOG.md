@@ -2,6 +2,9 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.2.92 (2026-12-12, cli fix)
+- cli.py: removed a local `import argparse` in `report evidence` that made `review meta` and other argparse commands fail with UnboundLocalError.
+
 ## 0.2.91 (2026-12-12, name scrub)
 - Replaced the player's real name with "shog" everywhere in the repo (comments, docs, changelog).
 

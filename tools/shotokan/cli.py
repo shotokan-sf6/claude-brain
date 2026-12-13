@@ -206,7 +206,6 @@ def main(argv=None):
             for sp in sorted(glob.glob(os.path.join(paths.HOME, 'reports', 'specs', '*.json'))):
                 if not rest or any(r in sp for r in rest): print('wrote %s (%d bytes)' % reports.build(sp, keep_spec=False))
         elif sub == 'evidence':   # coaching evidence for the mr-band format: report evidence CFN CHAR [--from D] [--to D] [--ranked] [--vs C ...]
-            import argparse
             ap = argparse.ArgumentParser(prog='cli.py report evidence')
             ap.add_argument('player'); ap.add_argument('char'); ap.add_argument('--from', dest='date_from'); ap.add_argument('--to', dest='date_to')
             ap.add_argument('--ranked', action='store_true', default=None); ap.add_argument('--vs', nargs='*', default=[])
