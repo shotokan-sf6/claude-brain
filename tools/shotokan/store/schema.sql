@@ -186,7 +186,7 @@ CREATE TABLE IF NOT EXISTS pokes (                -- ground normals pressed in n
   reward INTEGER,     -- net damage in the next 2 s: dealt minus taken
   follow TEXT,        -- after a blocked / whiffed / parried poke: button, special, throw, walk forward, walk back, jump, drive rush, block / nothing
   next_move TEXT,
-  class TEXT);        -- light (any light normal), cancellable (medium / heavy that cancels, frame_data 'cancel' from cancel_measure.py), poke (medium / heavy that doesn't); shog 2026-12-13
+  class TEXT);        -- light (any light normal), cancellable (medium / heavy that cancels, frame_data 'cancel' from cancel_measure.py), poke (medium / heavy that doesn't), other (fits the poke rule but isn't used to poke); frame_data 'poke_class' overrides by hand; shog 2026-12-13
 CREATE INDEX IF NOT EXISTS ix_pokes_set ON pokes(set_key);
 CREATE TABLE IF NOT EXISTS after_block (          -- every exit from blockstun: the move blocked, its advantage, what the defender did (Structure note #4; 2026-12-13)
   set_key TEXT REFERENCES sets ON DELETE CASCADE, replay_id TEXT, round INTEGER, round_timer INTEGER, defender_id INTEGER, attacker_id INTEGER,

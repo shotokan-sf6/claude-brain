@@ -2,6 +2,11 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.2.97 (2026-12-13, pokes safe on block, hand-set pokes)
+- Pokes must be safe on block: a sweep (2HK) or an uncancellable medium / heavy at -10 or worse on block (wiki) is class `other`, not a poke (`shared_core_turns.UNSAFE_POKE`).
+- Hand overrides per character in `frame_data/<char>.json` `poke_class` win over the rule: Cammy 5MP / 5MK / 5HK poke, 2HP other; Ken 5HK / 5MK poke. sf6-character-notes lists their pokes.
+- situations.md (diagram and definitions), ARCHITECTURE.md and sf6-coach-shog updated.
+
 ## 0.2.96 (2026-12-13, lights and cancellable normals split from pokes)
 - Neutral presses split by class (`pokes.class`): pokes are mediums and heavies that can't be cancelled; lights and cancellable normals are their own classes, with metric families `neutral_light_*` and `neutral_cancellable_*`.
 - `cancel_measure.py`: measures which normals each character cancels from combo routes (Drive Rush cancel, special or super after the button) into `frame_data/<char>.json` `cancel`; `shared_core_turns.cancellable()` reads it (10+ cancels, 5%+ of follow-ups).

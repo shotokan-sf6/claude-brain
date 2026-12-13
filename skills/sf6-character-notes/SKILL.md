@@ -65,7 +65,8 @@ Across the database (without the player), players average about 1.14 forward jum
 - **Buttons by use case (2026-12-04):**
   - **Oki and pressure:** 2HP is plus on block and leads to big reward, but it's slow and not cancelable, so it's better in oki and pressure than in neutral. 4MP is cancelable but short range, so it's mostly a pressure button.
   - **2HP frame advantage decides the follow-up (2026-12-10):** +1 on block normally, about +4 when it hits very meaty, +5 from Drive Rush. At +1 it frame traps with 5LP; at +4 it frame traps with 2MK or trades with a 4-frame button using 5HP, both worth far more than the light. More plus also opens shimmies (walk back, back dash, jump shimmy) and Drive Rush oki that baits a reversal. When judging Cammy oki, check how meaty the 2HP was before judging the follow-up.
-  - **Range control (long pokes):** 5MK and 5HK. They don't get much damage reward, but they let Cammy dictate space.
+  - **Pokes (2026-12-13):** 5MP, 5MK and 5HK are her pokes; 2HP fits the poke rule (can't be cancelled) but isn't used that way. SHOTOKAN's `pokes` uses this split (`frame_data\cammy.json` `poke_class`).
+- **Range control (long pokes):** 5MK and 5HK. They don't get much damage reward, but they let Cammy dictate space.
   - **Defensive / whiff punish:** 2MP keeps people from walking in, and its long reach makes it a whiff punish.
   - **Offense starter:** 2MK starts pressure through pressure Drive Rush cancels and catches people standing or walking.
   - **Counter-hit checks and offense:** 5LP and 2LP counter-hit the opponent's slower buttons and are used in oki, pressure and offense.
@@ -273,6 +274,7 @@ Button and special notes from Merlin (Blanka player, 2026-12-09), fact-checked a
 - 3HP on block or whiff: a punish window for the opponent.
 
 ### Ken
+- **Pokes (2026-12-13):** standing HK (5HK) and standing MK (5MK). SHOTOKAN's `pokes` uses this split (`frame_data\ken.json` `poke_class`).
 - **Aggressive by design:** Ken has a strong fireball Drive Rush (an OD fireball with a Drive Rush behind it starts offense safely) and a good raw Drive Rush (Drive Rush jab is a frequent tool). A high Drive Rush rate (about 2.8 a round) is normal for them; judge whether the rushes are checked.
 - Their Drive Impact rate in the data (about 0.4 a round, among the highest) is more likely the habits of the few Ken players reviewed than something about the character. Don't treat it as a Ken norm.
 ### JP

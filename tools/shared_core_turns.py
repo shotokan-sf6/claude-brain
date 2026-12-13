@@ -267,6 +267,7 @@ def pressure_strings(fr, names, side_name, side_char, other, mname, pretty, rid,
     return out
 
 
+UNSAFE_POKE = -10   # wiki block advantage at which an uncancellable medium / heavy is too unsafe to be a poke, even spaced
 CANCEL_MIN, CANCEL_SHARE = 10, 0.05   # cancel_measure.py counts: a button is cancellable with 10+ cancels making 5%+ of its follow-ups
 
 
@@ -277,9 +278,18 @@ def cancellable(fd, b):
 
 
 def poke_class(fd, lab):
-    """light (any light normal), cancellable (a medium or heavy that cancels) or poke (a medium or heavy that doesn't): shog, 2026-12-13."""
+    """light (any light normal), cancellable (a medium or heavy that cancels) or poke (a medium or heavy that doesn't): shog, 2026-12-13.
+    other: a sweep (2HK), or an uncancellable medium / heavy at UNSAFE_POKE or worse on block (wiki), or set by hand.
+    frame_data 'poke_class' overrides per button (e.g. Cammy 2HP other: safe enough, but it's an oki / pressure button, not a poke)."""
     b = re.match(r'^[1-9][LMH][PK]', lab).group(0)
-    return 'light' if b[1] == 'L' else 'cancellable' if cancellable(fd, b) else 'poke'
+    hand = ((fd or {}).get('poke_class') or {}).get(b)   # frame_data 'poke_class', set by hand per character: wins over the rule
+    if hand: return hand
+    if b[1] == 'L': return 'light'
+    if cancellable(fd, b): return 'cancellable'
+    # a poke has to be safe on block, at least when spaced (shog, 2026-12-13): sweeps and anything at UNSAFE_POKE or worse aren't pokes
+    ba = ((fd or {}).get('block_adv') or {}).get(b)
+    if b == '2HK' or (isinstance(ba, (int, float)) and ba <= UNSAFE_POKE): return 'other'
+    return 'poke'
 
 
 POKE_REWARD = 120   # frames after a poke whose damage counts as its reward (2 s: the combo or the opponent's answer)

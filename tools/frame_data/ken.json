@@ -462,5 +462,10 @@
    111
   ]
  },
- "cancel_note": "cancel: [times something followed the button in a combo route, times it was a Drive Rush cancel, special or super] from sf6.db combo_routes (cancel_measure.py, 2026-12-13)"
+ "cancel_note": "cancel: [times something followed the button in a combo route, times it was a Drive Rush cancel, special or super] from sf6.db combo_routes (cancel_measure.py, 2026-12-13)",
+ "poke_class": {
+  "5HK": "poke",
+  "5MK": "poke"
+ },
+ "poke_class_note": "poke_class: set by hand (shog, 2026-12-13), wins over the measured cancel rule in shared_core_turns.poke_class: poke = a button used to poke in neutral; other = a medium or heavy that fits the poke rule but isn't used that way (not shown as a poke)"
 }

@@ -9,7 +9,7 @@ ARCHITECTURE.md (rule 10). Defined by shog, 2026-12-13; the code is `tools\share
 | Situation | Starts when | Measured in |
 |---|---|---|
 | **Neutral** | Neither player has a turn: nobody is plus, nobody is waking up, and no string is running. | Decision presses, whiff windows, jump-ins, round openers; hits with `situation = 'neutral'` |
-| **Poke, light or cancellable** | A ground normal pressed in neutral while the defender is free, that isn't part of an oki or pressure string: it hit, whiffed, got hit, or was blocked out of medium reach (a blocked button in medium reach opens pressure instead). Split three ways (shog, 2026-12-13, may be revised): a **poke** is a medium or heavy that can't be cancelled; a **light** is any light normal; a **cancellable** normal is a medium or heavy that cancels into a special, super or Drive Rush. A neutral action, not a turn. | `pokes` (column `class`: poke / light / cancellable), one row per press: result, distance, reward (net damage in the next 2 s) and the follow-up; `poke_*`, `neutral_light_*`, `neutral_cancellable_*` stats |
+| **Poke, light or cancellable** | A ground normal pressed in neutral while the defender is free, that isn't part of an oki or pressure string: it hit, whiffed, got hit, or was blocked out of medium reach (a blocked button in medium reach opens pressure instead). Split three ways (shog, 2026-12-13, may be revised): a **poke** is a medium or heavy that can't be cancelled; a **light** is any light normal; a **cancellable** normal is a medium or heavy that cancels into a special, super or Drive Rush. A neutral action, not a turn. | `pokes` (column `class`: poke / light / cancellable / other), one row per press: result, distance, reward (net damage in the next 2 s) and the follow-up; `poke_*`, `neutral_light_*`, `neutral_cancellable_*` stats |
 | **Pressure** | A button is blocked while the defender was free (not in blockstun, hitstun, a throw or a knockdown) **and** the attacker's longest medium **would reach** when the defender leaves blockstun. A Drive Rush or dash straight into that button starts the string. | `pressure_strings`, one row per press; `pressure_*` stats |
 | **Oki** | The defender wakes up from a knockdown (`GETUP` ends) and the attacker presses within 40 frames before to 30 frames after. A Drive Rush or dash into the first button is part of it. | `oki_strings`, one row per press; `oki_*` stats |
 
@@ -28,7 +28,9 @@ flowchart TD
   N -- yes --> CL{"Light?<br/>Cancellable?"}
   CL -- light --> LT["LIGHT in neutral"]
   CL -- "medium / heavy, cancels" --> CN["CANCELLABLE normal"]
-  CL -- "medium / heavy, no cancel" --> POKE
+  CL -- "medium / heavy, no cancel" --> SAFE{"Safe on block?<br/>(not a sweep, better than -10)"}
+  SAFE -- yes --> POKE
+  SAFE -- no --> OTH["OTHER<br/>(not shown)"]
   N -- "no (special, jump, throw)" --> NEU["Neutral action<br/>(fireball, jump-in, throw...)"]
   B -- yes --> R{"Longest medium reaches<br/>when the defender is free?"}
   R -- no --> N
@@ -38,14 +40,17 @@ flowchart TD
 ## Pokes, lights and cancellable normals
 
 One row per press in `pokes` (`shared_core_turns.pokes`, 2026-12-13), with its `class`:
-- **poke:** a medium or heavy normal that can't be cancelled (e.g. Cammy's 5MK, 5MP, 2HP);
+- **poke:** a medium or heavy normal that can't be cancelled and is safe on block, at least when spaced (Cammy: 5MP, 5MK, 5HK; Ken: 5HK, 5MK). Sweeps (2HK) and anything at -10 or worse on block (wiki block advantage) are **other**, not pokes (shog, 2026-12-13);
 - **light:** any light normal (5LP, 2LP, 5LK, 2LK);
 - **cancellable:** a medium or heavy that cancels into a special, super or Drive Rush (e.g. Cammy's 2MK, 2MP, 4MP, 5HP).
 
 Whether a button cancels is measured, not read from the wiki: `cancel_measure.py` counts how often each character's
 button was followed in a combo route by a Drive Rush cancel, a special or a super (`frame_data\<char>.json` `cancel`),
 and a button is cancellable with 10+ cancels making 5%+ of its follow-ups. A cancellable button rarely cancelled in
-combos can be missed (Cammy's 5MP: likely cancellable on the wiki, 6 cancels measured). Each row records:
+combos can be missed, and a button can fit the rule without being used that way. So the rule can be overridden by hand
+per character (`frame_data\<char>.json` `poke_class`, shog 2026-12-13): Cammy's 5MP, 5MK and 5HK are pokes and her
+2HP is **other** (can't be cancelled and safe enough, but it's an oki and pressure button, not a poke). Other rows aren't shown in any section;
+Ken's 5HK and 5MK are pokes. Add characters as their pokes are agreed. Each row records:
 - **result:** hit, counter hit, punish counter, blocked (out of medium reach), whiff, parried, got hit, got counter hit,
   got punish counter.
 - **distance:** centre to centre at the press (stored in capture units; squares = units / 2).
