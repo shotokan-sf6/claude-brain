@@ -172,6 +172,12 @@ CREATE TABLE IF NOT EXISTS oki_strings (          -- the attacker's whole string
   end_reason TEXT,    -- not plus, 3 lights, no follow-up, hit, got hit, throw, whiff
   follow TEXT);       -- what the attacker did right after this press: blockstring, frame trap, gapped, throw, shimmy, walk forward, jump, drive rush, block / nothing, end
 CREATE INDEX IF NOT EXISTS ix_oki_strings_set ON oki_strings(set_key);
+CREATE TABLE IF NOT EXISTS pressure_strings (     -- the attacker's string from a button blocked in neutral, press by press (same columns as oki_strings; 2026-12-13)
+  set_key TEXT REFERENCES sets ON DELETE CASCADE, replay_id TEXT, round INTEGER, round_timer INTEGER, attacker_id INTEGER, defender_id INTEGER,
+  string_no INTEGER, idx INTEGER, move TEXT, startup INTEGER, wiki_adv INTEGER, measured_adv INTEGER,
+  kind TEXT,          -- opener (the first blocked button), approach (Drive Rush / dash into it), blockstring, frame trap, gapped, throw, unknown startup
+  gap INTEGER, result TEXT, hit_kind TEXT, damage INTEGER, ends_turn INTEGER, end_reason TEXT, follow TEXT);
+CREATE INDEX IF NOT EXISTS ix_pressure_strings_set ON pressure_strings(set_key);
 CREATE TABLE IF NOT EXISTS after_block (          -- every exit from blockstun: the move blocked, its advantage, what the defender did (Structure note #4; 2026-12-13)
   set_key TEXT REFERENCES sets ON DELETE CASCADE, replay_id TEXT, round INTEGER, round_timer INTEGER, defender_id INTEGER, attacker_id INTEGER,
   move TEXT, wiki_adv INTEGER, measured_adv INTEGER, attacker_continued INTEGER,

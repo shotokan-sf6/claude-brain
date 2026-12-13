@@ -92,6 +92,8 @@ ALL = [
     B('active_frames', 'Active frames', 'Frames of play counted for corner time.'),
     B('oki_followups', 'Oki follow-up presses', 'Presses after the first in an oki string (the string ends on a non-plus button or the third light; 2026-12-13).'),
     B('oki_strings', 'Oki strings', 'Wake-ups where the player pressed a button within the oki window (40f before to 30f after the wake-up).'),
+    B('pressure_followups', 'Pressure follow-up presses', 'Presses after the opener in a pressure string (a string from a button blocked in neutral; 2026-12-13).'),
+    B('pressure_strings', 'Pressure strings', 'Strings that started from a button the defender blocked while free (not on wake-up).'),
     B('blocks_vs_plus', 'Blocked a plus move', 'Exits from blockstun where the attacker was plus (measured, else wiki; a chain or cancel counts as plus).'),
     B('blocks_vs_minus', 'Blocked a minus move', 'Exits from blockstun where the attacker was minus.'),
 
@@ -129,6 +131,12 @@ ALL = [
       meaning='Follow-up presses a 4f button beats. Not always a mistake: a deliberate gap baits a press.'),
     R('oki_frame_trap_hit_pct', 'oki_frame_trap_hits', 'oki_frame_traps', 'Oki frame traps that hit (%)', 'Offense', 'higher', since='2026-12-13'),
     Metric('oki_string_damage_per', 'Net damage per oki string', 'Offense', 'ratio', num='oki_string_damage', den='oki_strings', better='higher', since='2026-12-13'),
+    R('pressure_frame_trap_pct', 'pressure_frame_traps', 'pressure_followups', 'Pressure follow-ups that frame trap (%)', 'Offense', 'higher', since='2026-12-13',
+      meaning='Follow-up presses in a pressure string that beat or trade with a 4f button, or came as a blockstring.'),
+    R('pressure_gapped_pct', 'pressure_gapped', 'pressure_followups', 'Pressure follow-ups with a gap (%)', 'Offense', None, since='2026-12-13',
+      meaning='Follow-up presses a 4f button beats. A deliberate gap can bait a press.'),
+    R('pressure_frame_trap_hit_pct', 'pressure_frame_trap_hits', 'pressure_frame_traps', 'Pressure frame traps that hit (%)', 'Offense', 'higher', since='2026-12-13'),
+    Metric('pressure_string_damage_per', 'Net damage per pressure string', 'Offense', 'ratio', num='pressure_string_damage', den='pressure_strings', better='higher', since='2026-12-13'),
 
     # ---- drive
     C('raw_drive_rush', 'Raw Drive Rushes', 'Drive', None, 'From neutral, 1 bar (Drive Parry > Drive Rush counts as raw).'),

@@ -21,7 +21,7 @@ flowchart LR
 
   subgraph REV["Review one set (review/folder.py)"]
     MF["manifest<br/>first game only"] --> PR["predict<br/>stored before analysis"]
-    PR --> AN["analyze<br/>shared_core_analyze.py<br/>+ shared_core_* passes: whiffs, anti-air,<br/>dolls, oki strings / after-block"]
+    PR --> AN["analyze<br/>shared_core_analyze.py<br/>+ shared_core_* passes: whiffs, anti-air,<br/>dolls, oki / pressure strings, after-block"]
     AN --> MT["meta.json<br/>+ graded prediction"]
     MT --> FR["full review (Full sets)<br/>hand-written review_docs"]
   end

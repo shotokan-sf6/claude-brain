@@ -31,6 +31,7 @@ ACT = ('ATCK', 'SPECIAL', 'SUPER', 'THROW')
 JUMP = {'JUMP', 'JUMP_NORM', 'SJUMP', 'SJUMP_NORM', 'WJUMP', 'WSJUMP', 'TJUMP', 'FALL', 'JDEF'}
 MOVE = {'FOOTWORK', 'WALK', 'DASH', 'KDASH', 'DUCK_WALK', 'STAND', 'SIT', 'SITD', 'STAND_TURN', 'SIT_TURN'}
 FREE = MOVE | JUMP | {'PARRY', 'DEF'}
+APPROACH = re.compile(r'^(Drive Rush|Quick Dash|Forward Dash|Dash|Run|Sprint)\b')   # moves that close in for the next press (2026-12-13)
 LIGHT = re.compile(r'^[25]?L[PK]$')
 BEFORE, AFTER, NEXT = 40, 30, 30
 
@@ -135,9 +136,72 @@ def _follow(fr, side, o, k_free, k_next, names, mname, label_of):
     return 'block / nothing'
 
 
-def oki_strings(fr, names, side_name, side_char, other, mname, pretty, rid, rows, fd_of, same_move, block_adv):
+def _walk(fr, side, o, ps, w, sid, first_kind, rid, side_name, side_char, fd, label_of, hits, block_adv, names, mname, same_move):
+    """One attacker string from the presses ps (wake-up oki or pressure): one row per press, ends on a blocked press that
+    isn't plus, the third light, or a press that isn't blocked. A Drive Rush / dash into the next press is an approach.
+    Returns (rows, presses used)."""
+    out, used = [], []
+    idx = 0; lights = 0; prev_free = None; prev_start = None; after_approach = False
+    for n_, p in enumerate(ps):
+        if prev_start is not None and p <= prev_start: continue
+        lab = label_of(p); idx += 1
+        su = startup(fd, lab); wiki = block_adv(side_char[side], lab)
+        # judge against the press before
+        gap, kind = None, None
+        rush_bonus = 0
+        if after_approach:   # a button after Drive Rush gets +4 on block and hit
+            rush_bonus = 4 if after_approach == 'rush' else 0; after_approach = False
+            if wiki is not None: wiki += rush_bonus
+            if prev_free is None: kind = first_kind   # the approach opened the string: this button is the meaty / opener
+        if kind is None and idx > 1:   # judged against the last blocked press (also through a Drive Rush cancel)
+            if prev_free is None: kind = 'blockstring'
+            elif p < prev_free: kind = 'blockstring'
+            elif su is not None:
+                gap = (p + su - 1) - (prev_free + 3); kind = 'frame trap' if gap <= 0 else 'gapped'
+            else: kind = 'unknown startup'
+            if lab.startswith('Throw'): kind = 'throw'
+        nxt = ps[n_ + 1] if n_ + 1 < len(ps) else None
+        res = _outcome(fr, side, o, p, (nxt if nxt else p + 90), hits, side_name)
+        rec = dict(game_id=rid, round=fr[p]['round'] + 1, round_timer=fr[w]['round_timer'], attacker=side_name[side],
+                   defender=side_name[o], string_no=sid, idx=idx, move=lab, startup=su, wiki_adv=wiki, measured_adv=None,
+                   kind=kind or first_kind, gap=gap, result=res[0], hit_kind=None, damage=0, ends_turn=1, end_reason=None, follow=None)
+        if res[0] == 'whiff' and APPROACH.match(lab) and nxt is not None and nxt - p < 60:
+            rec.update(kind='approach', result='approach', ends_turn=0, follow='next press'); out.append(rec); used.append(p)
+            after_approach = 'rush' if lab.startswith('Drive Rush') else 'dash'; prev_start = p; continue
+        if res[0] in ('hit', 'got hit'):
+            rec['hit_kind'] = res[1]['hit_kind']; rec['damage'] = res[1]['damage'] * (1 if res[0] == 'hit' else -1)
+            rec['end_reason'] = res[0]; rec['follow'] = 'end'; out.append(rec); used.append(p); return out, used
+        if res[0] != 'blocked':
+            rec['end_reason'] = res[0]; rec['follow'] = 'end' if res[0] == 'throw' else None
+            if res[0] == 'whiff':
+                rec['follow'] = _follow(fr, side, o, min(len(fr) - 1, p + 20), nxt if nxt and nxt - p < 60 else None, names, mname, label_of) or ('next press' if nxt else None)
+            out.append(rec); used.append(p); return out, used
+        s0 = res[1]; kf = _block_end(fr, o, s0)
+        af, how = _att_free(fr, side, s0, p, names, mname, same_move)
+        if kf is not None and af is not None and (how == 'free' or af >= kf): rec['measured_adv'] = kf - af
+        plus = (wiki > 0) if wiki is not None else (rec['measured_adv'] is not None and rec['measured_adv'] > 0)
+        if LIGHT.match(lab): lights += 1
+        keeps = plus or (LIGHT.match(lab) and lights < 3)
+        in_reach = nxt is not None and kf is not None and nxt < kf + NEXT
+        rec['follow'] = (_follow(fr, side, o, kf, nxt if in_reach else None, names, mname, label_of) if kf is not None else None)
+        if rec['follow'] is None and in_reach:
+            nl = label_of(nxt); ns = startup(fd, nl)
+            if nxt < kf: rec['follow'] = 'blockstring'
+            elif nl.startswith('Throw'): rec['follow'] = 'throw'
+            elif ns is not None: g = (nxt + ns - 1) - (kf + 3); rec['follow'] = 'frame trap' if g <= 0 else 'gapped'
+            else: rec['follow'] = 'next press'
+        if not keeps or not in_reach or kf is None:
+            rec['end_reason'] = 'not plus' if not plus and not (LIGHT.match(lab) and lights < 3) else ('3 lights' if LIGHT.match(lab) and lights >= 3 else 'no follow-up')
+            out.append(rec); used.append(p); return out, used
+        rec['ends_turn'] = 0; out.append(rec); used.append(p)
+        prev_free, prev_start = kf, p
+    return out, used
+
+
+def oki_strings(fr, names, side_name, side_char, other, mname, pretty, rid, rows, fd_of, same_move, block_adv, taken=None):
+    """taken: {side: set of press frames} filled with the presses used, so pressure_strings skips them."""
     hits = _hits_by_frame(rows)
-    out = []; sid = 0
+    out = []; sid = 0; taken = {} if taken is None else taken
     for o in ('p1', 'p2'):
         side = other[o]; fd = fd_of(side_char[side])
         label_of = lambda k, s=side: pretty(mname(names, s, fr[k][s].get('action_id')), side_char[s])
@@ -149,52 +213,40 @@ def oki_strings(fr, names, side_name, side_char, other, mname, pretty, rid, rows
             ps = [p for p in _presses(fr, side, w - BEFORE, w + 400, names, mname, same_move) if p >= w - BEFORE]
             if not ps or ps[0] > w + AFTER: continue
             # the attacker mustn't be in a combo / their own wake-up: the first press must start after the knockdown began
-            sid += 1; idx = 0; lights = 0; prev_free = None; prev_start = None
-            for n_, p in enumerate(ps):
-                if prev_start is not None and p <= prev_start: continue
-                lab = label_of(p); idx += 1
-                su = startup(fd, lab); wiki = block_adv(side_char[side], lab)
-                # judge against the press before
-                gap, kind = None, None
-                if idx > 1:
-                    if prev_free is None: kind = 'blockstring'
-                    elif p < prev_free: kind = 'blockstring'
-                    elif su is not None:
-                        gap = (p + su - 1) - (prev_free + 3); kind = 'frame trap' if gap <= 0 else 'gapped'
-                    else: kind = 'unknown startup'
-                    if lab.startswith('Throw'): kind = 'throw'
-                nxt = ps[n_ + 1] if n_ + 1 < len(ps) else None
-                res = _outcome(fr, side, o, p, (nxt if nxt else p + 90), hits, side_name)
-                rec = dict(game_id=rid, round=fr[p]['round'] + 1, round_timer=fr[w]['round_timer'], attacker=side_name[side],
-                           defender=side_name[o], string_no=sid, idx=idx, move=lab, startup=su, wiki_adv=wiki, measured_adv=None,
-                           kind=kind or 'meaty', gap=gap, result=res[0], hit_kind=None, damage=0, ends_turn=1, end_reason=None, follow=None)
-                if res[0] in ('hit', 'got hit'):
-                    rec['hit_kind'] = res[1]['hit_kind']; rec['damage'] = res[1]['damage'] * (1 if res[0] == 'hit' else -1)
-                    rec['end_reason'] = res[0]; rec['follow'] = 'end'; out.append(rec); break
-                if res[0] != 'blocked':
-                    rec['end_reason'] = res[0]; rec['follow'] = 'end' if res[0] == 'throw' else None
-                    if res[0] == 'whiff':
-                        rec['follow'] = _follow(fr, side, o, min(len(fr) - 1, p + 20), nxt if nxt and nxt - p < 60 else None, names, mname, label_of) or ('next press' if nxt else None)
-                    out.append(rec); break
-                s0 = res[1]; kf = _block_end(fr, o, s0)
-                af, how = _att_free(fr, side, s0, p, names, mname, same_move)
-                if kf is not None and af is not None and (how == 'free' or af >= kf): rec['measured_adv'] = kf - af
-                plus = (wiki > 0) if wiki is not None else (rec['measured_adv'] is not None and rec['measured_adv'] > 0)
-                if LIGHT.match(lab): lights += 1
-                keeps = plus or (LIGHT.match(lab) and lights < 3)
-                in_reach = nxt is not None and kf is not None and nxt < kf + NEXT
-                rec['follow'] = (_follow(fr, side, o, kf, nxt if in_reach else None, names, mname, label_of) if kf is not None else None)
-                if rec['follow'] is None and in_reach:
-                    nl = label_of(nxt); ns = startup(fd, nl)
-                    if nxt < kf: rec['follow'] = 'blockstring'
-                    elif nl.startswith('Throw'): rec['follow'] = 'throw'
-                    elif ns is not None: g = (nxt + ns - 1) - (kf + 3); rec['follow'] = 'frame trap' if g <= 0 else 'gapped'
-                    else: rec['follow'] = 'next press'
-                if not keeps or not in_reach or kf is None:
-                    rec['end_reason'] = 'not plus' if not plus and not (LIGHT.match(lab) and lights < 3) else ('3 lights' if LIGHT.match(lab) and lights >= 3 else 'no follow-up')
-                    out.append(rec); break
-                rec['ends_turn'] = 0; out.append(rec)
-                prev_free, prev_start = kf, p
+            sid += 1
+            rows_, used_ = _walk(fr, side, o, ps, w, sid, 'meaty', rid, side_name, side_char, fd, label_of, hits, block_adv, names, mname, same_move)
+            out += rows_; taken.setdefault(side, set()).update(used_)
+    return out
+
+
+NOT_FREE = {'DAMAGE', 'GETUP', 'DOWN', 'HOLD', 'NOKI'}   # defender states that aren't neutral (hit, knocked down, thrown)
+
+
+def pressure_strings(fr, names, side_name, side_char, other, mname, pretty, rid, rows, fd_of, same_move, block_adv, taken=None):
+    """Pressure: the same press-by-press strings as oki (2026-12-13), but starting from a button the defender blocks while
+    free (not in blockstun, not on wake-up or in hitstun), or from the Drive Rush / dash right before it. Presses already in
+    an oki string (taken) are skipped."""
+    hits = _hits_by_frame(rows)
+    out = []; sid = 0; taken = taken or {}
+    for o in ('p1', 'p2'):
+        side = other[o]; fd = fd_of(side_char[side])
+        label_of = lambda k, s=side: pretty(mname(names, s, fr[k][s].get('action_id')), side_char[s])
+        allp = _presses(fr, side, 1, len(fr), names, mname, same_move)
+        used = set(taken.get(side, ()))
+        for i, p in enumerate(allp):
+            if p in used: continue
+            d = fr[p][o]
+            if (d.get('blockstun') or 0) > 0 or d.get('act_st_name') in NOT_FREE: continue
+            nxt = allp[i + 1] if i + 1 < len(allp) else None
+            res = _outcome(fr, side, o, p, (nxt if nxt else p + 90), hits, side_name)
+            if res[0] != 'blocked': continue
+            start = p
+            if i > 0 and allp[i - 1] not in used and p - allp[i - 1] < 60 and APPROACH.match(label_of(allp[i - 1]))                     and fr[allp[i - 1]]['round'] == fr[p]['round']:
+                start = allp[i - 1]
+            ps = [q for q in allp if start <= q < start + 400 and q not in used and fr[q]['round'] == fr[start]['round']]
+            sid += 1
+            rows_, used_ = _walk(fr, side, o, ps, start, sid, 'opener', rid, side_name, side_char, fd, label_of, hits, block_adv, names, mname, same_move)
+            out += rows_; used.update(used_)
     return out
 
 
@@ -242,14 +294,30 @@ def after_block(fr, names, side_name, side_char, other, mname, pretty, rid, rows
     return out
 
 
-def metrics(oki, ab, name):
+def _string_counts(rows, name, pre):
+    m = {}
+    mine = [r for r in rows if r['attacker'] == name]
+    m[pre + '_strings'] = len({(r['game_id'], r['string_no']) for r in mine})
+    m[pre + '_string_presses'] = sum(r['kind'] != 'approach' for r in mine)
+    fol = [r for r in mine if r['idx'] > 1 and r['kind'] not in ('approach', 'meaty', 'opener')]
+    m[pre + '_followups'] = len(fol)
+    m[pre + '_frame_traps'] = sum(r['kind'] in ('frame trap', 'blockstring') for r in fol)
+    m[pre + '_gapped'] = sum(r['kind'] == 'gapped' for r in fol)
+    m[pre + '_followup_throws'] = sum(r['kind'] == 'throw' for r in fol)
+    m[pre + '_frame_trap_hits'] = sum(r['kind'] in ('frame trap', 'blockstring') and r['result'] == 'hit' for r in fol)
+    m[pre + '_string_damage'] = sum(r['damage'] or 0 for r in mine)
+    return m
+
+
+def metrics(oki, ab, name, pressure=()):
     """Per-player totals for set_stats / game_stats."""
     m = {}
+    m.update(_string_counts(pressure, name, 'pressure'))
     mine = [r for r in oki if r['attacker'] == name]
     strings = {(r['game_id'], r['string_no']) for r in mine}
     m['oki_strings'] = len(strings)
-    m['oki_string_presses'] = len(mine)
-    fol = [r for r in mine if r['idx'] > 1]
+    m['oki_string_presses'] = sum(r['kind'] != 'approach' for r in mine)
+    fol = [r for r in mine if r['idx'] > 1 and r['kind'] not in ('approach', 'meaty')]   # follow-ups judged against a blocked press
     m['oki_followups'] = len(fol)
     m['oki_frame_traps'] = sum(r['kind'] in ('frame trap', 'blockstring') for r in fol)
     m['oki_gapped'] = sum(r['kind'] == 'gapped' for r in fol)
@@ -269,4 +337,6 @@ def metrics(oki, ab, name):
 
 
 KEYS = ('oki_strings', 'oki_string_presses', 'oki_followups', 'oki_frame_traps', 'oki_gapped', 'oki_followup_throws', 'oki_frame_trap_hits',
-        'oki_string_damage', 'blocks_vs_plus', 'presses_into_plus', 'presses_into_plus_hit', 'blocks_vs_minus', 'presses_after_minus', 'presses_after_minus_won')
+        'oki_string_damage', 'blocks_vs_plus', 'presses_into_plus', 'presses_into_plus_hit', 'blocks_vs_minus', 'presses_after_minus', 'presses_after_minus_won',
+        'pressure_strings', 'pressure_string_presses', 'pressure_followups', 'pressure_frame_traps', 'pressure_gapped', 'pressure_followup_throws',
+        'pressure_frame_trap_hits', 'pressure_string_damage')

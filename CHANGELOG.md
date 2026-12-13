@@ -2,6 +2,11 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.2.94 (2026-12-13, pressure strings, oki approach fix)
+- Pressure strings: `shared_core_turns.pressure_strings` walks the attacker's string from a button blocked in neutral (or the Drive Rush / dash into it), press by press, with the same turn-end rules as oki (shared helper `_walk`). Table `pressure_strings`; metrics `pressure_frame_trap_pct`, `pressure_gapped_pct`, `pressure_frame_trap_hit_pct`, `pressure_string_damage_per`; `turns_backfill.py` fills it.
+- Oki strings: a Drive Rush or dash into the next press is an `approach` row instead of ending the string; a button after a Drive Rush gets +4 and, after a Drive Rush cancel, is judged against the blocked press before it.
+- sf6-coach-shog: pressure strings and the approach rule. ARCHITECTURE.md, the diagram, metrics.md and data-model.md updated.
+
 ## 0.2.93 (2026-12-13, oki strings, frame-aware defense, super unspent)
 - New `shared_core_turns.py`: oki strings (the attacker's whole string on each wake-up, press by press; the turn ends on a blocked non-plus button or the third light; each follow-up judged as frame trap / blockstring / gapped / throw, with what came after) and after-block decisions (every exit from blockstun: the move blocked, measured and wiki advantage, plus / minus, the defender's action and result; Structure note #4). Tables `oki_strings`, `after_block`; metrics `oki_frame_trap_pct`, `oki_gapped_pct`, `oki_frame_trap_hit_pct`, `oki_string_damage_per`, `press_into_plus_pct`, `press_into_plus_hit_pct`, `press_after_minus_pct`, `press_after_minus_won_pct`. Backfill: `turns_backfill.py`.
 - `lethal_check.py`: `lethal_chances.super_unspent` (the killing route spends a super, the route taken spent none) and metrics `lethal_super_unspent`, `lethal_missed_burnout`.

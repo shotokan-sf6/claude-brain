@@ -38,6 +38,8 @@ Easy to confuse: `jump_ins_*` are jumps the player **faced** (anti-air numbers);
 | `active_frames` | Active frames | base | active_frames | - | Frames of play counted for corner time. |
 | `oki_followups` | Oki follow-up presses | base | oki_followups | - | Presses after the first in an oki string (the string ends on a non-plus button or the third light; 2026-12-13). |
 | `oki_strings` | Oki strings | base | oki_strings | - | Wake-ups where the player pressed a button within the oki window (40f before to 30f after the wake-up). |
+| `pressure_followups` | Pressure follow-up presses | base | pressure_followups | - | Presses after the opener in a pressure string (a string from a button blocked in neutral; 2026-12-13). |
+| `pressure_strings` | Pressure strings | base | pressure_strings | - | Strings that started from a button the defender blocked while free (not on wake-up). |
 | `blocks_vs_plus` | Blocked a plus move | base | blocks_vs_plus | - | Exits from blockstun where the attacker was plus (measured, else wiki; a chain or cancel counts as plus). |
 | `blocks_vs_minus` | Blocked a minus move | base | blocks_vs_minus | - | Exits from blockstun where the attacker was minus. |
 | `drive_impact_hits` | Drive Impact hits | base | drive_impact_hits | - | Combos started by the player's Drive Impact. |
@@ -80,6 +82,10 @@ Easy to confuse: `jump_ins_*` are jumps the player **faced** (anti-air numbers);
 | `oki_gapped_pct` | Oki follow-ups with a gap (%) | rate | oki_gapped / oki_followups | - | Follow-up presses a 4f button beats. Not always a mistake: a deliberate gap baits a press. |
 | `oki_frame_trap_hit_pct` | Oki frame traps that hit (%) | rate | oki_frame_trap_hits / oki_frame_traps | higher |  |
 | `oki_string_damage_per` | Net damage per oki string | ratio | oki_string_damage / oki_strings | higher |  |
+| `pressure_frame_trap_pct` | Pressure follow-ups that frame trap (%) | rate | pressure_frame_traps / pressure_followups | higher | Follow-up presses in a pressure string that beat or trade with a 4f button, or came as a blockstring. |
+| `pressure_gapped_pct` | Pressure follow-ups with a gap (%) | rate | pressure_gapped / pressure_followups | - | Follow-up presses a 4f button beats. A deliberate gap can bait a press. |
+| `pressure_frame_trap_hit_pct` | Pressure frame traps that hit (%) | rate | pressure_frame_trap_hits / pressure_frame_traps | higher |  |
+| `pressure_string_damage_per` | Net damage per pressure string | ratio | pressure_string_damage / pressure_strings | higher |  |
 | `dealt_neutral` | Damage dealt in neutral (%) | value | - | - | Share of damage dealt from hits in the neutral situation (hits.situation). Source: mr_bands. |
 | `dealt_pressure` | Damage dealt in pressure (%) | value | - | - | Share of damage dealt from hits in the pressure situation (hits.situation). Source: mr_bands. |
 | `dealt_oki` | Damage dealt in oki (%) | value | - | - | Share of damage dealt from hits in the oki situation (hits.situation). Source: mr_bands. |
