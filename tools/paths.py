@@ -1,7 +1,7 @@
 """Where SHOTOKAN's local data lives. Set environment variables (or put them in tools/.env) instead of editing code.
 
   SHOTOKAN_HOME          the coaching folder (replays, history, reviews). Default: the folder above tools/,
-                         which is right when tools/ sits inside the coaching folder (e.g. D:\\SF6-Claude-Coaching\\tools).
+                         which is right when tools/ sits inside the coaching folder (e.g. <coaching folder>\\tools).
   SHOTOKAN_REPLAYS       capture files and videos. Default: $SHOTOKAN_HOME/replays
   SHOTOKAN_DB            the history database. Default: $SHOTOKAN_HOME/history/sf6.db
   SHOTOKAN_CAPTURE_DIRS  extra folders to search for captures, separated by os.pathsep (';' on Windows, ':' elsewhere).
@@ -10,7 +10,7 @@
   SHOTOKAN_CFN_ID        their CFN ID. Default: cfn_id in shotokan.json.
 
 shotokan.json (written by the plugin's setup, or by hand):
-  {"player_name": ".shog", "other_names": ["shog"], "cfn_id": "1307078698", "main_character": "Cammy", "control": "Classic"}
+  {"player_name": "<player>", "other_names": ["shog"], "cfn_id": "{{PLAYER_CFN_ID}}", "main_character": "Cammy", "control": "Classic"}
 
 A tools/.env file (KEY=value per line, # comments) is read first; real environment variables win over it.
 """

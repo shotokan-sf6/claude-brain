@@ -40,6 +40,12 @@ Easy to confuse: `jump_ins_*` are jumps the player **faced** (anti-air numbers);
 | `oki_strings` | Oki strings | base | oki_strings | - | Wake-ups where the player pressed a button within the oki window (40f before to 30f after the wake-up). |
 | `pressure_followups` | Pressure follow-up presses | base | pressure_followups | - | Presses after the opener in a pressure string (a string from a button blocked in neutral; 2026-12-13). |
 | `pressure_strings` | Pressure strings | base | pressure_strings | - | Strings that started from a button the defender blocked while free (not on wake-up). |
+| `sc_p_early_n` | Pressure strings, first third of the set | base | sc_p_early_n | - | Strings counted for structure and conditioning (sets with 6+ pressure strings; 2026-12-13). |
+| `sc_p_late_n` | Pressure strings, last third of the set | base | sc_p_late_n | - | Strings counted for structure and conditioning (sets with 6+ pressure strings; 2026-12-13). |
+| `sc_o_early_n` | Oki strings, first third of the set | base | sc_o_early_n | - | Strings counted for structure and conditioning (sets with 6+ oki strings; 2026-12-13). |
+| `sc_o_late_n` | Oki strings, last third of the set | base | sc_o_late_n | - | Strings counted for structure and conditioning (sets with 6+ oki strings; 2026-12-13). |
+| `sc_cond_n` | Second-half oki strings after 2+ early oki throws | base | sc_cond_n | - | Oki strings in the second half of sets where 2+ oki throws landed in the first half (2026-12-13). |
+| `sc_nocond_n` | Second-half oki strings, no early oki throw | base | sc_nocond_n | - | Oki strings in the second half of sets where no oki throw landed in the first half (2026-12-13). |
 | `pokes` | Pokes | base | pokes | - | Medium and heavy normals that can't be cancelled, pressed in neutral outside an oki or pressure string (2026-12-13). |
 | `neutral_lights` | Lights in neutral | base | neutral_lights | - | Light normals pressed in neutral outside an oki or pressure string (2026-12-13). |
 | `neutral_cancellables` | Cancellable normals in neutral | base | neutral_cancellables | - | Medium and heavy normals that can be cancelled (cancel_measure.py), pressed in neutral outside an oki or pressure string (2026-12-13). |
@@ -84,6 +90,22 @@ Easy to confuse: `jump_ins_*` are jumps the player **faced** (anti-air numbers);
 | `oki_frame_trap_pct` | Oki follow-ups that frame trap (%) | rate | oki_frame_traps / oki_followups | higher | Follow-up presses in an oki string that beat or trade with a 4f button (startup <= 4 + block advantage) or came as a blockstring. |
 | `oki_gapped_pct` | Oki follow-ups with a gap (%) | rate | oki_gapped / oki_followups | - | Follow-up presses a 4f button beats. Not always a mistake: a deliberate gap baits a press. |
 | `oki_frame_trap_hit_pct` | Oki frame traps that hit (%) | rate | oki_frame_trap_hits / oki_frame_traps | higher |  |
+| `sc_pressure_shimmy_early_pct` | Structure: pressure shimmies, first third of the set (%) | rate | sc_p_early_shimmy / sc_p_early_n | - | Pressure strings in the first third of the set that the attacker ended by walking back (shimmy). |
+| `sc_pressure_shimmy_late_pct` | Structure: pressure shimmies, last third of the set (%) | rate | sc_p_late_shimmy / sc_p_late_n | - |  |
+| `sc_pressure_throw_early_pct` | Structure: throws inside pressure strings, first third (%) | rate | sc_p_early_throw / sc_p_early_n | - | Pressure strings in the first third of the set with a throw after the first press. |
+| `sc_pressure_throw_late_pct` | Structure: throws inside pressure strings, last third (%) | rate | sc_p_late_throw / sc_p_late_n | - |  |
+| `sc_pressure_landed_early_pct` | Structure: pressure strings that landed, first third (%) | rate | sc_p_early_landed / sc_p_early_n | higher |  |
+| `sc_pressure_landed_late_pct` | Structure: pressure strings that landed, last third (%) | rate | sc_p_late_landed / sc_p_late_n | higher |  |
+| `sc_oki_throw_early_pct` | Structure: oki strings opened with a throw, first third (%) | rate | sc_o_early_throw / sc_o_early_n | - |  |
+| `sc_oki_throw_late_pct` | Structure: oki strings opened with a throw, last third (%) | rate | sc_o_late_throw / sc_o_late_n | - |  |
+| `sc_oki_shimmy_early_pct` | Structure: oki shimmies, first third (%) | rate | sc_o_early_shimmy / sc_o_early_n | - |  |
+| `sc_oki_shimmy_late_pct` | Structure: oki shimmies, last third (%) | rate | sc_o_late_shimmy / sc_o_late_n | - |  |
+| `sc_oki_landed_early_pct` | Structure: oki strings that landed, first third (%) | rate | sc_o_early_landed / sc_o_early_n | higher |  |
+| `sc_oki_landed_late_pct` | Structure: oki strings that landed, last third (%) | rate | sc_o_late_landed / sc_o_late_n | higher |  |
+| `sc_conditioned_oki_landed_pct` | Conditioning: second-half oki landed after 2+ early oki throws (%) | rate | sc_cond_landed / sc_cond_n | higher | Oki strings in the second half of sets where 2+ oki throws landed in the first half, that landed (strike or throw). |
+| `sc_unconditioned_oki_landed_pct` | Conditioning: second-half oki landed, no early oki throw (%) | rate | sc_nocond_landed / sc_nocond_n | higher |  |
+| `sc_conditioned_oki_damage_per` | Conditioning: second-half damage per oki string after 2+ early oki throws | ratio | sc_cond_damage / sc_cond_n | higher |  |
+| `sc_unconditioned_oki_damage_per` | Conditioning: second-half damage per oki string, no early oki throw | ratio | sc_nocond_damage / sc_nocond_n | higher |  |
 | `oki_string_damage_per` | Net damage per oki string | ratio | oki_string_damage / oki_strings | higher |  |
 | `pressure_frame_trap_pct` | Pressure follow-ups that frame trap (%) | rate | pressure_frame_traps / pressure_followups | higher | Follow-up presses in a pressure string that beat or trade with a 4f button, or came as a blockstring. |
 | `pressure_gapped_pct` | Pressure follow-ups with a gap (%) | rate | pressure_gapped / pressure_followups | - | Follow-up presses a 4f button beats. A deliberate gap can bait a press. |

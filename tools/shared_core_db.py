@@ -1,6 +1,6 @@
 """SF6 review history database (SQLite).
 
-One file (D:\\SF6-Claude-Coaching\\history\\sf6.db) holding every reviewed set: players (CFN ID + names),
+One file (history\\sf6.db in the coaching folder) holding every reviewed set: players (CFN ID + names),
 sets, games, the analyzer's hits / events / timings, per-set stats, player reads, habits and matchup notes.
 
   python shared_core_db.py init  DB

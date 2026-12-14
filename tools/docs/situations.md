@@ -76,6 +76,12 @@ Oki and pressure strings follow the same rules (`shared_core_turns._walk`); only
 
 - **First row:** `meaty` (oki) or `opener` (pressure). A Drive Rush or dash (Quick Dash, run) that leads into the next press
   within 60 frames is an `approach` row before it; the button after a Drive Rush gets +4 on block.
+- **One move, one press:** a move's landing or recovery part, and a special's next state under the same name (Cammy's
+  dive kick switches action ID near the ground, Cannon Spike runs through 2-3 IDs), belong to the press that started it
+  (fixed 2026-12-13; before that a dive kick showed as `Cannon Strike > Cannon Strike (whiff)`).
+- **Frame kill** (oki, shog 2026-12-13): a button that whiffs while the defender is still down, with another press within
+  60 frames, is a `frame kill` row (whiffed to time the meaty). It doesn't end the string or count as a press; the next press
+  is the meaty.
 - **Each later press** is judged against the last blocked press:
   - pressed before the defender left blockstun: `blockstring`;
   - otherwise the gap = (press frame + startup - 1) - (defender's first free frame + 3): the frames past a 4-frame button the
@@ -84,19 +90,24 @@ Oki and pressure strings follow the same rules (`shared_core_turns._walk`); only
   - a throw is `throw`.
   - After a Drive Rush cancel the button is still judged against the blocked press before it, with +4.
 - **The turn ends** (provisional, shog 2026-12-13) on:
-  - a blocked press that isn't plus on block (wiki Block Adv <= 0, else the measured advantage), unless it's a light and
-    fewer than three lights have been pressed;
+  - a blocked press that isn't plus on block (wiki Block Adv <= 0, else the measured advantage; on a meaty the measured
+    advantage wins, since a meaty hits on later active frames), unless it's a light and fewer than three lights have been
+    pressed, or the next press came before the defender left blockstun (a chain, special cancel or Drive Rush cancel keeps
+    the turn whatever the button's block advantage; fixed 2026-12-13, before that these strings were cut at the minus button),
+    or the next press is a frame trap (beats a 4f button pressed on the first free frame; e.g. an H dive kick that was 0 on block
+    at that height; fixed 2026-12-13, about 520 strings had been cut there);
   - the third light (lights chain, so two minus lights keep the turn);
-  - a press that isn't blocked (hit, got hit, throw, whiff), or no press within 30 frames of the defender getting free.
+  - a press that isn't blocked (hit, got hit, throw, whiff), or no press within 30 frames of the defender getting free. A landed throw is always result `throw` (before 2026-12-13 some were `hit` with hit kind `throw`).
 - **`follow`** says what the attacker did right after each press: blockstring, frame trap, gapped, throw, shimmy, walk
   forward, jump, drive rush, block / nothing.
 
 ```mermaid
 stateDiagram-v2
   [*] --> First: wake-up (oki) or blocked opener in medium reach (pressure)
-  First --> Next: blocked and plus, or a light (fewer than 3)
+  First --> First: frame kill (whiffed before wake-up)
+  First --> Next: blocked and plus, a light (fewer than 3), cancelled / chained before the defender is free, or a frame trap next
   First --> End: blocked and not plus / hit / whiff / throw
-  Next --> Next: blocked and plus, or a light (fewer than 3)
+  Next --> Next: blocked and plus, a light (fewer than 3), cancelled / chained before the defender is free, or a frame trap next
   Next --> End: blocked and not plus / 3rd light / hit / whiff / throw / no press in 30f
   End --> [*]: back to neutral
   note right of Next

@@ -1,6 +1,6 @@
 """Measure each character's ground-normal reach from the captures, for the whiff-punish step (shared_core_whiffs.py).
 
-  python whiff_reach.py [REPLAYS_DIR]   (default: ./replays)
+  python whiff_reach.py [REPLAYS_DIR]
 
 For every ground normal (ATK_<numpad><button>) that made contact (the opponent went into hitstun or blockstun while it was
 out), the distance between the two players (posX, centre to centre) on the contact frame. Stored per character in
@@ -60,4 +60,5 @@ def main(rep):
 
 
 if __name__ == '__main__':
-    main(sys.argv[1] if len(sys.argv) > 1 else 'replays')
+    import paths
+    main(sys.argv[1] if len(sys.argv) > 1 else paths.REPLAYS)

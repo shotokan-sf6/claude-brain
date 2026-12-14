@@ -58,7 +58,7 @@ def hurt_front(lib, aid, af):
 
 EDGE = 0.3            # about 6 frames of walking forward (Mai walks 0.05 a frame)
 REACT = 15            # frames from the whiffed move's start before a reaction press can come out (box test; Structure note #2)
-MIN_WINDOW = 15       # frames: a whiffed button recovering faster than this is not a reaction whiff punish (2026-11-27)
+MIN_WINDOW = 15       # frames: a whiffed button recovering faster than this is not a reaction whiff punish (shog, 2026-11-27)
 FREE = {'FOOTWORK', 'WALK', 'DASH', 'STAND', 'SIT', 'SITD', 'STAND_TURN', 'SIT_TURN', 'DUCK_WALK'}
 CONTACT = ('DAMAGE', 'DEF', 'GUARD', 'PARRY', 'HOLD')
 ACT = ('ATCK', 'SPECIAL', 'SUPER', 'THROW', 'CATCH')

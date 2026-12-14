@@ -1,4 +1,4 @@
-"""Blanka-chan doll setups (2026-12-12): every doll a Blanka puts out, what the opponent was doing when it went out
+"""Blanka-chan doll setups (shog, 2026-12-12): every doll a Blanka puts out, what the opponent was doing when it went out
 (knocked down = oki), what both players did next, whether it was set off, and what happened while it was out.
 
 The doll isn't a player action, so it never shows up as a press or in the hits list's move names. It lives in the capture's

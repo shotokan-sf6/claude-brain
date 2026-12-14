@@ -2,12 +2,14 @@
 
 oki_strings: the attacker's whole string on the defender's wake-up, press by press.
   - Start: the defender comes out of GETUP (wake-up frame w); the string is the attacker's presses from the first one that
-    starts within 40 frames before w to 30 frames after it (a meaty is pressed before the defender is up).
+    starts within 40 frames before w to 30 frames after it (a meaty is pressed before the defender is up). A press that
+    whiffs while the defender is still down, with another press right after, is a 'frame kill' (whiffed to time the meaty) and doesn't end the string.
   - A press: the attacker enters an attack / special / super / throw state, or starts a new move while still in one (a chain
     or cancel; a move's own landing / recovery part isn't a new press).
   - The turn is over (shog, 2026-12-13, provisional until the oki sequence is defined further) when a blocked press is not
-    plus on block (wiki Block Adv <= 0, measured advantage when the wiki has no value), or on the third light (lights chain,
-    so up to three keep the turn), or when the press didn't end up blocked (it hit, threw, whiffed, was parried, or the
+    plus on block (wiki Block Adv <= 0, measured advantage when the wiki has no value or the press was a meaty), or on the third light (lights chain,
+    so up to three keep the turn), unless the next press came before the defender left blockstun (a chain, cancel or Drive
+    Rush cancel keeps the turn, 2026-12-13), or when the press didn't end up blocked (it hit, threw, whiffed, was parried, or the
     defender hit first). The press that ends the turn is tracked too, and so is what the attacker did right after it (`follow`).
   - Each press is judged against the press before it: `gap` = (this press's first active frame) - (the frame a 4-frame
     button pressed on the defender's first free frame would be active). gap <= 0 beats or trades with a 4f button: a frame
@@ -53,6 +55,14 @@ def startup(fd, label):
     return v[0] if isinstance(v, (list, tuple)) and v and isinstance(v[0], (int, float)) else None
 
 
+def _part_of(names, side, mname, same_move, prev_id, aid, st):
+    """True when action aid continues the move prev_id rather than starting a new one: its landing / recovery part, or a
+    special's next state under the same name (Cammy's dive kick switches to a second SPA_CANNONSTRIKE_H_START id near the
+    ground, Cannon Spike runs through 2-3 SPA_CANNONSPIKE_H ids; before 2026-12-13 each switch counted as a new press)."""
+    a, b = mname(names, side, prev_id), mname(names, side, aid)
+    return same_move(a, b) or (a == b and st in ('SPECIAL', 'SUPER'))
+
+
 def _presses(fr, side, k0, k1, names, mname, same_move):
     """Frames in [k0, k1) where `side` starts a press (new attack state, or a new move while attacking)."""
     out = []
@@ -62,7 +72,7 @@ def _presses(fr, side, k0, k1, names, mname, same_move):
         if fr[k]['round'] != fr[k - 1]['round'] or st not in ACT: continue
         if pst not in ACT: out.append(k); continue
         ai, bi = a.get('action_id'), b.get('action_id')
-        if ai != bi and not same_move(mname(names, side, bi), mname(names, side, ai)): out.append(k)
+        if ai != bi and not _part_of(names, side, mname, same_move, bi, ai, st): out.append(k)
         elif ai == bi and (a.get('action_frame') or 0) < (b.get('action_frame') or 0): out.append(k)   # the same button again
     return out
 
@@ -105,7 +115,7 @@ def _att_free(fr, side, s0, start_k, names, mname, same_move):
         if aid != cur and ('RUSH' in n or 'CTA_DASH' in n): return j, 'rush'
         if st in FREE: return j, 'free'
         if aid != cur:
-            if st in ACT and same_move(mname(names, side, cur), n): cur = aid; continue
+            if st in ACT and _part_of(names, side, mname, same_move, cur, aid, st): cur = aid; continue
             return j, 'press'
     return None, None
 
@@ -168,9 +178,15 @@ def _walk(fr, side, o, ps, w, sid, first_kind, rid, side_name, side_char, fd, la
         if res[0] == 'whiff' and APPROACH.match(lab) and nxt is not None and nxt - p < 60:
             rec.update(kind='approach', result='approach', ends_turn=0, follow='next press'); out.append(rec); used.append(p)
             after_approach = 'rush' if lab.startswith('Drive Rush') else 'dash'; prev_start = p; continue
+        # oki: a button that whiffs because it came out while the defender was still down, with another press right after,
+        # is a frame kill (whiffed to time the meaty, shog 2026-12-13); the string goes on (2026-12-13: 14,116 oki strings had stopped there)
+        if res[0] == 'whiff' and first_kind == 'meaty' and p < w and nxt is not None and nxt - p < 60:
+            rec.update(kind='frame kill', ends_turn=0, follow='next press'); out.append(rec); used.append(p)
+            after_approach = 'frame kill'; prev_start = p; continue   # the next press is the real meaty
         if res[0] in ('hit', 'got hit'):
             rec['hit_kind'] = res[1]['hit_kind']; rec['damage'] = res[1]['damage'] * (1 if res[0] == 'hit' else -1)
-            rec['end_reason'] = res[0]; rec['follow'] = 'end'; out.append(rec); used.append(p); return out, used
+            if res[0] == 'hit' and rec['hit_kind'] == 'throw': rec['result'] = 'throw'   # one label for a landed throw (2026-12-13)
+            rec['end_reason'] = rec['result']; rec['follow'] = 'end'; out.append(rec); used.append(p); return out, used
         if res[0] != 'blocked':
             rec['end_reason'] = res[0]; rec['follow'] = 'end' if res[0] == 'throw' else None
             if res[0] == 'whiff':
@@ -179,10 +195,13 @@ def _walk(fr, side, o, ps, w, sid, first_kind, rid, side_name, side_char, fd, la
         s0 = res[1]; kf = _block_end(fr, o, s0)
         af, how = _att_free(fr, side, s0, p, names, mname, same_move)
         if kf is not None and af is not None and (how == 'free' or af >= kf): rec['measured_adv'] = kf - af
-        plus = (wiki > 0) if wiki is not None else (rec['measured_adv'] is not None and rec['measured_adv'] > 0)
+        # a meaty hits on its later active frames, so it is more plus than the wiki's value: there the measured advantage wins (2026-12-13)
+        if rec['kind'] == 'meaty' and rec['measured_adv'] is not None: plus = rec['measured_adv'] > 0
+        else: plus = (wiki > 0) if wiki is not None else (rec['measured_adv'] is not None and rec['measured_adv'] > 0)
         if LIGHT.match(lab): lights += 1
-        keeps = plus or (LIGHT.match(lab) and lights < 3)
         in_reach = nxt is not None and kf is not None and nxt < kf + NEXT
+        # a chain, cancel or Drive Rush cancel (next press before the defender is out of blockstun) keeps the turn whatever
+        # this button's block advantage (2026-12-13: 21,215 pressure and 7,154 oki strings had been cut there as 'not plus')
         rec['follow'] = (_follow(fr, side, o, kf, nxt if in_reach else None, names, mname, label_of) if kf is not None else None)
         if rec['follow'] is None and in_reach:
             nl = label_of(nxt); ns = startup(fd, nl)
@@ -190,6 +209,9 @@ def _walk(fr, side, o, ps, w, sid, first_kind, rid, side_name, side_char, fd, la
             elif nl.startswith('Throw'): rec['follow'] = 'throw'
             elif ns is not None: g = (nxt + ns - 1) - (kf + 3); rec['follow'] = 'frame trap' if g <= 0 else 'gapped'
             else: rec['follow'] = 'next press'
+        # a follow-up that frame traps (beats a 4f button) keeps the turn even after an even or minus button, e.g. an H dive kick
+        # that was 0 on block at that height (2026-12-13: about 520 strings had been cut there)
+        keeps = plus or (LIGHT.match(lab) and lights < 3) or (in_reach and nxt < kf) or (in_reach and rec['follow'] == 'frame trap')
         if not keeps or not in_reach or kf is None:
             rec['end_reason'] = 'not plus' if not plus and not (LIGHT.match(lab) and lights < 3) else ('3 lights' if LIGHT.match(lab) and lights >= 3 else 'no follow-up')
             out.append(rec); used.append(p); return out, used
@@ -388,8 +410,8 @@ def _string_counts(rows, name, pre):
     m = {}
     mine = [r for r in rows if r['attacker'] == name]
     m[pre + '_strings'] = len({(r['game_id'], r['string_no']) for r in mine})
-    m[pre + '_string_presses'] = sum(r['kind'] != 'approach' for r in mine)
-    fol = [r for r in mine if r['idx'] > 1 and r['kind'] not in ('approach', 'meaty', 'opener')]
+    m[pre + '_string_presses'] = sum(r['kind'] not in ('approach', 'frame kill') for r in mine)
+    fol = [r for r in mine if r['idx'] > 1 and r['kind'] not in ('approach', 'frame kill', 'meaty', 'opener')]
     m[pre + '_followups'] = len(fol)
     m[pre + '_frame_traps'] = sum(r['kind'] in ('frame trap', 'blockstring') for r in fol)
     m[pre + '_gapped'] = sum(r['kind'] == 'gapped' for r in fol)
@@ -414,8 +436,8 @@ def metrics(oki, ab, name, pressure=(), pokes=()):
     mine = [r for r in oki if r['attacker'] == name]
     strings = {(r['game_id'], r['string_no']) for r in mine}
     m['oki_strings'] = len(strings)
-    m['oki_string_presses'] = sum(r['kind'] != 'approach' for r in mine)
-    fol = [r for r in mine if r['idx'] > 1 and r['kind'] not in ('approach', 'meaty')]   # follow-ups judged against a blocked press
+    m['oki_string_presses'] = sum(r['kind'] not in ('approach', 'frame kill') for r in mine)
+    fol = [r for r in mine if r['idx'] > 1 and r['kind'] not in ('approach', 'frame kill', 'meaty')]   # follow-ups judged against a blocked press
     m['oki_followups'] = len(fol)
     m['oki_frame_traps'] = sum(r['kind'] in ('frame trap', 'blockstring') for r in fol)
     m['oki_gapped'] = sum(r['kind'] == 'gapped' for r in fol)

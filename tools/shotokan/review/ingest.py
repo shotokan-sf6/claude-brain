@@ -37,6 +37,12 @@ def _lethal(ctx):
     return f"lethal check: {n['chances']} chances, {n['converted']} converted"
 
 
+def _structure(ctx):
+    import shared_core_structure
+    n = shared_core_structure.store(ctx['con'], ctx['key'])
+    return f'structure and conditioning: {n} players'
+
+
 def _commit(ctx):
     ctx['con'].commit(); ctx['con'].close(); ctx['con'] = None
     return None
@@ -80,6 +86,7 @@ STEPS = [
     ('mr', _mr, True, 'games MR changes'),
     ('prediction', _prediction, True, 'predictions.set_key / grade'),
     ('lethal', _lethal, False, 'lethal_chances'),
+    ('structure', _structure, False, 'set_stats sc_* (structure and conditioning: early vs late strings)'),
     ('commit', _commit, True, None),
     ('spectra', _spectra, False, 'spectra, spectra_raw'),
     ('baseline', _baseline, False, 'player_baseline'),

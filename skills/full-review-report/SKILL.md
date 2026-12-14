@@ -41,7 +41,7 @@ WebFetch is blocked by the wiki's bot check. Use the built-in browser (load the 
 - **Chess** decisions have a stock best answer (the optimal punish, spending everything when it kills, the combo route, the on-paper answer in a rare spot): give the answer and say plainly when it was missed.
 - **Poker** decisions (neutral spacing, oki, defensive guesses) have several options that beat each other. Give the options and what each beats and loses to, which one the opponent's tendencies favoured (with evidence), and the risk/reward (Defense Equation modifiers: HP, Drive, super, position, score). Judge the decision, not the outcome.
 - Say which kind each decision is.
-- Apply `sf6-coach-shog`'s rules (2MK confirms, wake-up options, when taking a throw is correct, read vs react, risk vs skill gap). In every Full review include the conditioning check (Structure note #3) and the Plant and Harvest read (Theory #2) in the gameplan.
+- Apply `sf6-coach-shog`'s rules (2MK confirms, wake-up options, when taking a throw is correct, read vs react, risk vs skill gap). In every Full review include the conditioning check (Structure note #3) and the Structure and Conditioning read (Theory #2, with the set's structure and conditioning numbers) in the gameplan.
 
 ## 5. Write the review (review_docs)
 Pass these in META `review_docs`, then re-ingest with `shared_core_db.py ingest` (this replaces the Quick draft's reads and habits with the hand-written ones):
@@ -54,7 +54,7 @@ Pass these in META `review_docs`, then re-ingest with `shared_core_db.py ingest`
 | `story_games` | one per game | Result, set score after, summary, turning point |
 | `habits` | about 8 | Kind (Strength / Leak / Pattern), area, habit, where seen, times, fix, origin, confidence |
 | `archetypes` | one per player | Archetype, lean, confidence, evidence, risk tolerance and temperament (DoctaAfrikan's), how to counter, adaptation; `spectra_override` keyed by internal key when the computed spectrum is wrong (`shared-core-player-spectra.md`) |
-| `set_gameplan` | one per player | Plan, mid-set adjustments, what worked, what would have been better (conditioning and Plant and Harvest go here) |
+| `set_gameplan` | one per player | Plan, mid-set adjustments, what worked, what would have been better (Structure and Conditioning goes here) |
 | `fixes` | 3 | Ranked fixes, each with a drill and why |
 | `training` | 3 | Blocks with focus, drills and minutes |
 | `prediction` | 1 | The graded prediction (from shared-core-review) |
@@ -67,7 +67,7 @@ Start with the result (rounds won and lost, how each round ended) and the predic
 - **Opponent's habits** (pressure enders, throw vs shimmy, wake-up choices, neutral pokes, Drive and super spending) with references, and how to exploit each using their frame data.
 - **What went well:** 1-2 things to keep doing.
 - **Resources:** burnouts and what the other player did with them; the three Drive Rush classes; Drive Impact and Parry; super left unspent; the Drive economy (Drive lost blocking and to punish counters / Drive Impact) and the Drive efficiency part from `sf6-drive-efficiency`.
-- **Gameplan:** each player's plan, adjustments, conditioning and Plant and Harvest.
+- **Gameplan:** each player's plan, adjustments, Structure and Conditioning.
 - **Matchup notes** for the opponent's character, from the wiki and this replay.
 - **Fixes and training.**
 - **Event log** at the end, grouped by round, so the player can scrub to each moment.
