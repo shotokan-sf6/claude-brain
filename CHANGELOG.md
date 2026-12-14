@@ -2,6 +2,14 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.3.2 (2026-12-14, backups and storage)
+- Backups: `store.backup` writes a consistent copy with `VACUUM INTO`, gzipped (`<db>.bak-<date>-<label>.gz`, about a fifth of the database; safe in WAL mode). New `cli.py db restore-backup FILE` puts a backup (`.gz` or plain) back after backing up the current database and checking integrity.
+- Retention: `cli.py db prune-backups [--apply]` (`store.prune_backups`) keeps every backup from the last 3 days, the last one of each day for the 7 days before that, then the last one of each week; `cli.py publish` applies it.
+- `cli.py db delete-set SET_KEY` (`store.delete_set`): removes a set from every table that has a set key (e.g. a ranked set grouped wrong, to be re-ingested with other games). Backs up first; its blind prediction stays, unlinked.
+- WAL mode recommended for the database (readers aren't blocked while an ingest writes); docs say `-wal` / `-shm` files are normal and the database should never be copied as a plain file.
+- `findings recount`: blind prediction accuracy leaves out sets with no winner.
+- Docs: ARCHITECTURE.md rule 8; shared-core-review (backups, WAL).
+
 ## 0.3.1 (2026-12-14, batch recorder)
 - `batch_record.py`: a replay CFN reports as "No such replays found" is skipped right away and added to `batch/not_found.txt`, which later runs read and skip; such replays count with the skipped. A gzipped capture counts as already recorded, and with `--no-obs` a capture alone does. Errors from an earlier job's sequence number are ignored. The replay-close wait restarts while the Lua script is waiting out a restarted replay, and a capture saved before the close times out is kept (with a warning). The run stops after 3 IDs in a row fail to reach Search by Replay ID, instead of failing every remaining ID. `MATCH_TIMEOUT` stays at 900 s.
 - Capture queue (`shotokan/intake/wanted.py`): `sync()` marks IDs in `not_found.txt` expired.

@@ -48,13 +48,47 @@ def latest_version():
 
 
 def backup(db, label):
+    """A consistent copy of db (VACUUM INTO, safe while another connection has it open in WAL mode), gzipped:
+    <db>.bak-<date>-<label>.gz, about a fifth of the database (2026-12-14; older backups are plain copies).
+    Restore with `py tools/cli.py db restore-backup FILE`."""
+    import gzip
     stamp = datetime.date.today().isoformat()
     dst = f'{db}.bak-{stamp}-{label}'
     n = 1
-    while os.path.exists(dst):
+    while os.path.exists(dst) or os.path.exists(dst + '.gz'):
         n += 1; dst = f'{db}.bak-{stamp}-{label}{n}'
-    shutil.copy2(db, dst)
-    return dst
+    tmp = dst + '.tmp'
+    if os.path.exists(tmp): os.remove(tmp)
+    con = sqlite3.connect(db)
+    try:
+        con.execute('VACUUM INTO ?', (tmp,))
+    finally:
+        con.close()
+    with open(tmp, 'rb') as src, gzip.open(dst + '.gz', 'wb', compresslevel=3) as out:
+        shutil.copyfileobj(src, out, 1 << 22)
+    os.remove(tmp)
+    return dst + '.gz'
+
+
+def restore_backup(db, src):
+    """Put a backup (plain or .gz) back as db, after backing up the current db. Returns the safety backup's path."""
+    import gzip
+    safety = backup(db, 'before-restore') if os.path.exists(db) else None
+    tmp = db + '.restore'
+    opener = gzip.open if src.endswith('.gz') else open
+    with opener(src, 'rb') as f, open(tmp, 'wb') as out:
+        shutil.copyfileobj(f, out, 1 << 22)
+    c = sqlite3.connect(tmp)
+    try:
+        ok = c.execute('PRAGMA integrity_check').fetchone()[0]
+    finally:
+        c.close()
+    if ok != 'ok':
+        os.remove(tmp); raise SystemExit(f'{src} fails the integrity check ({ok}); nothing restored')
+    for ext in ('-wal', '-shm'):
+        if os.path.exists(db + ext): os.remove(db + ext)
+    os.replace(tmp, db)
+    return safety
 
 
 def backup_recent(db, label, max_age_h=2):
@@ -65,6 +99,52 @@ def backup_recent(db, label, max_age_h=2):
     if have and time.time() - os.path.getmtime(have[-1]) < max_age_h * 3600:
         return have[-1]
     return backup(db, label)
+
+
+def prune_backups(db, keep_days=3, daily_days=7, apply=False, today=None):
+    """Retention for sf6.db backups (shog, 2026-12-14): every backup from the last keep_days days, the last one of each day
+    for the daily_days days before that, then the last one of each ISO week. Dates come from the file name
+    (<db>.bak-<YYYY-MM-DD>-<label>). Returns (keep, drop) lists; deletes the drop list only with apply=True."""
+    import glob
+    today = today or datetime.date.today()
+    fs = sorted(glob.glob(f'{db}.bak-*'), key=os.path.getmtime)
+    keep, last_of = [], {}
+    for f in fs:
+        m = re.search(r'\.bak-(\d{4}-\d\d-\d\d)', f)
+        if not m:
+            keep.append(f); continue   # not a dated backup: leave it alone
+        d = datetime.date.fromisoformat(m.group(1)); age = (today - d).days
+        if age < keep_days:
+            keep.append(f)
+        else:
+            k = ('day', d) if age < keep_days + daily_days else ('week',) + tuple(d.isocalendar()[:2])
+            last_of[k] = f   # files are in time order: the last one wins
+    keep += list(last_of.values())
+    drop = [f for f in fs if f not in set(keep)]
+    if apply:
+        for f in drop:
+            os.remove(f)
+    return keep, drop
+
+
+def delete_set(con, set_key, db=None):
+    """Remove a set from every table that has a set_key (e.g. a set grouped wrong, to be re-ingested with other games;
+    2026-12-14). Backs up first. Its blind prediction is kept but unlinked (set_key and grade cleared): predictions are
+    the review layer. Returns {table: rows removed}."""
+    path = db or con.execute('PRAGMA database_list').fetchone()[2]
+    if path and os.path.exists(path):
+        backup_recent(path, 'delete-set')
+    out = {}
+    tabs = [t for (t,) in con.execute("SELECT name FROM sqlite_master WHERE type='table'")
+            if 'set_key' in [r[1] for r in con.execute(f'PRAGMA table_info("{t}")')]]
+    for t in tabs:
+        if t == 'predictions':
+            n = con.execute('UPDATE predictions SET set_key=NULL, grade=NULL, graded_at=NULL WHERE set_key=?', (set_key,)).rowcount
+        else:
+            n = con.execute(f'DELETE FROM "{t}" WHERE set_key=?', (set_key,)).rowcount
+        if n: out[t] = n
+    con.commit()
+    return out
 
 
 def backup_cli(argv, label):

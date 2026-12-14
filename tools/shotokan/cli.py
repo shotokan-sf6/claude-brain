@@ -28,6 +28,9 @@ Batches
   queue run SETS.json [FIRST [LAST]]      Quick-review each set in order
 
 Database and outputs
+  db delete-set SET_KEY                   remove a set from every table (backup first; its prediction kept, unlinked)
+  db restore-backup FILE                  put a backup (.gz or plain) back as sf6.db (backs up the current one first)
+  db prune-backups [--apply]              backup retention: all from the last 3 days, last per day for 7 more, then last per week (dry run without --apply)
   db check | db migrate | db backup LABEL | db sql "SELECT ..."
   db export-review [OUT]                  hand-written data -> history\\review-export (ingest does this per set)
   db restore-review SRC [--replace]       load an export back into sf6.db (missing rows only by default)
@@ -66,6 +69,14 @@ def main(argv=None):
             con = store.connect(readonly=True); d = store.check(con); print(json.dumps(d, indent=1) if d else 'in step')
         elif sub == 'migrate':
             con = store.connect(); print(f'user_version {con.execute("PRAGMA user_version").fetchone()[0]}'); print(store.check(con) or 'in step')
+        elif sub == 'delete-set':
+            con = store.connect(); print(json.dumps(store.delete_set(con, rest[0], store.default_db()))); con.close()
+        elif sub == 'restore-backup':
+            print('safety backup:', store.restore_backup(store.default_db(), rest[0]), '; restored', rest[0])
+        elif sub == 'prune-backups':
+            keep, drop = store.prune_backups(store.default_db(), apply='--apply' in rest)
+            gb = lambda fs: sum(os.path.getsize(f) for f in fs if os.path.exists(f)) / 1e9
+            print(f"keep {len(keep)} backups ({gb(keep):.1f} GB); {'deleted' if '--apply' in rest else 'would delete'} {len(drop)}" + ('' if '--apply' in rest else f' ({gb(drop):.1f} GB); --apply to delete'))
         elif sub == 'backup':
             print(store.backup(store.default_db(), rest[0] if rest else 'manual'))
         elif sub == 'export-review':
@@ -246,6 +257,8 @@ def main(argv=None):
             a += ['--source', paths.DB]
             from shotokan import store; con = store.connect(paths.DB); ch = store.ensure(con, paths.DB); con.close()   # metric_defs current before the snapshot copies it
             if ch: print('store:', '; '.join(ch))
+            k, d = store.prune_backups(paths.DB, apply=True)   # retention (2026-12-14)
+            if d: print(f'backups: deleted {len(d)} outside the retention rule, {len(k)} kept')
         sys.exit(subprocess.call([sys.executable, os.path.join(web, 'publish', 'publish.py')] + a, env=dict(os.environ, PYTHONUTF8='1')))
     sys.exit(__doc__)
 

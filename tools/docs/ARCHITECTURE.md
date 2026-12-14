@@ -86,10 +86,15 @@ registry (`metrics.py`, copied into sf6.db `metric_defs` and the site snapshot),
    earlier names go to `player_names`). Every lookup of a player, history for a prediction included, uses the CFN ID first
    (from the blind manifest); a name only when no CFN ID exists. `shared_core_db.py history` reports `opp_lookup`
    (`cfn_id` / `name` / `not found`). The player in focus: `paths.player_id(con)` (shotokan.json `cfn_id` first).
-8. **Back up before writing.** `store.backup(db, label)` -> `sf6.db.bak-<date>-<label>`; check no `-journal` is left.
+8. **Back up before writing.** `store.backup(db, label)` -> `sf6.db.bak-<date>-<label>.gz` (2026-12-14: `VACUUM INTO` + gzip, about
+   170 MB against 850 MB; restore with `cli.py db restore-backup FILE`, which backs up the current database first).
+   sf6.db runs in WAL mode (2026-12-14): readers aren't blocked while an ingest writes; `sf6.db-wal` / `sf6.db-shm` next to it
+   are normal (never copy sf6.db as a plain file; use `store.backup`). A set grouped wrong: `cli.py db delete-set KEY`.
    Every script that writes sf6.db calls `store.backup_cli(sys.argv, label)` in its `__main__` (skipped with `--dry` /
    `--dry-run` / `--no-backup`), and the ingest calls `store.backup_recent(db, 'ingest')`. Both reuse a backup under
    2 hours old (sf6.db is ~800 MB; a queue ingests many sets).
+   Retention (shog, 2026-12-14): every backup from the last 3 days, the last one of each day for the 7 days before that,
+   then the last one of each week; `py tools\cli.py db prune-backups [--apply]` (`store.prune_backups`), run by `cli.py publish`.
 9. **One-offs graduate.** Work in `work\` is fine; the second time a script is copied to a new session folder, move it
    into the package and give it a CLI command.
 10. **Document as you change, in the same piece of work.** New metric -> registry + `cli.py docs`. New table ->

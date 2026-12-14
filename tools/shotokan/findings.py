@@ -85,7 +85,7 @@ def recount(con, min_sets=5):
         except Exception: continue
         for r in rows_g if isinstance(rows_g, list) else [rows_g]:
             pr, v = str(r.get('predicted', '')), str(r.get('verdict', '')).lower()
-            if '(known' in pr or 'not blind' in v or 'excluded' in v or not v: continue   # seen before writing: left out
+            if '(known' in pr or 'not blind' in v or 'excluded' in v or not v or v.startswith('no winner'): continue   # seen before writing, or no winner: left out
             n += 1; right += v.startswith('right winner') or v.startswith('right result')
     out.append(f'- Graded blind predictions: right winner in {right:,} of {n:,} ({100 * right / n:.0f}%).' if n else '- No graded blind predictions.')
     # 4. notables vs everyone else
