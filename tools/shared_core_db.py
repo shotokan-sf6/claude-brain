@@ -589,6 +589,7 @@ def load_info(path):
 
 
 if __name__ == '__main__':
+    from shotokan import store as _store; _store.backup_cli(__import__('sys').argv, 'shared_core_db')   # Rule 8: back up before writing (2026-12-13)
     cmd, db = sys.argv[1], sys.argv[2]
     con = connect(db)
     if cmd == 'ingest':   # the ingest pipeline lives in shotokan/review/ingest.py (2026-12-10); this command runs it

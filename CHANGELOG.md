@@ -2,6 +2,18 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.3.0 (2026-12-14, architecture audit)
+- Audit of every script, report format and the site's API against ARCHITECTURE.md; every gap fixed:
+  - Registry: `cornered_entries`, `jump_ins_blocked_opened`, `jump_ins_busy`, `lethal_missed_confirm`, `lethal_wrong_route`, `whiff_short_chances` and the rate `whiff_short_punish_pct` registered (the site showed them without entries); `whiffs` is a count. `db check` now flags a `metric_defs` table older than `metrics.py`, and `cli.py publish` refreshes it before building (the sc_* metrics had never reached the snapshot's definitions).
+  - Ingest: new step `combos` rebuilds `character_combos` for the characters in the set (about 3 s; `character_combos.build()`), so combo sheets no longer wait for a publish. The ingest backs sf6.db up first (`store.backup_recent`, reusing a backup under 2 hours old).
+  - Backups: every script that writes sf6.db calls `store.backup_cli(sys.argv, label)` in its `__main__` (skipped with `--dry` / `--dry-run` / `--no-backup`).
+  - Players by CFN ID: `paths.player_id(con)` (CFN ID first, then name, then earlier names) in `overview_from_db.py`, `sf6db_export.py` and `quick_review_reads.py`.
+  - Reports: data section `strings` (`shotokan/reports/strings.py`): pressure / oki string profile, opening sequences, first third against last third, the next string after each outcome, and the second half after early throws, per comparison group, with the same rules as the sc_* metrics.
+  - `cli.py findings recount` (`shotokan/findings.py`): winners vs losers on every registry metric, spectra, higher-MR win rate, blind prediction accuracy, notables vs everyone else and per-notable consistency, for each publish's findings (replaces one-off scripts).
+  - `cli.py queue plan --focus-char CHAR`: focus on whoever plays a character, for batches of many players.
+  - Removed one-off leftovers (`check_page.py` and others).
+- Docs: ARCHITECTURE.md (rules 3, 4, 7, 8, new modules), architecture-diagram.md (combos step), metrics.md / data-model.md regenerated; shotokan-report specs reference (strings section), shared-core-review (ingest steps).
+
 ## 0.2.99 (2026-12-13, structure and conditioning, string fixes)
 - **Structure and Conditioning** (the coaching theory (Theory #2); first called Plant and Harvest, renamed everywhere): new `shared_core_structure.py` reads a set's pressure and oki strings and writes per-player `set_stats` counters for the first third of the set's strings against the last third (shimmies, throws inside pressure strings, oki strings opened with a throw, landed; sets with 6+ strings of that kind) and the second half after 2+ oki throws landed in the first half (or none). 16 Offense metrics `sc_*` in the registry; ingest step `structure`; backfill `py tools/shared_core_structure.py DB`. Set-level only (no game_stats). Notable Cammys: pressure shimmies 34% to 29%, throws in strings 8% to 12%; second-half oki lands 48% after early throws against 41%.
 - Strings (`shared_core_turns.py`): one move = one press (a special's or super's later states aren't new presses); a chain, special cancel or Drive Rush cancel before the defender is free keeps the turn; frame kills (a whiff while the defender is still down, then another press within 60 frames) are kind `frame kill` and don't end oki strings; meaties use the measured block advantage; a follow-up that frame traps keeps the turn even after an even or minus button (about 520 strings had been cut there, mostly H dive kicks 0 on block at that height); a landed throw is always result `throw`. Pokes, lights and cancellables name the next move as the follow-up. Every set recomputed.

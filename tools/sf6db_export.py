@@ -44,7 +44,8 @@ def pct(v):
 def export(db):
     con = sqlite3.connect(db)
     me_name = q(con, "SELECT value FROM settings WHERE key='me'")[0]['value']
-    me = q(con, 'SELECT player_id FROM players WHERE name=?', me_name)[0]['player_id']
+    import paths
+    me = paths.player_id(con, None if me_name == paths.PLAYER else me_name)   # CFN ID first (players rename)
     sets = q(con, '''SELECT s.*, v.played_at, o.name AS opponent, o.cfn_id AS opp_cfn
                      FROM sets s JOIN v_sets v USING(set_key) JOIN players o ON o.player_id = s.opp_player_id
                      WHERE s.focus_player_id = ? ORDER BY v.played_at, s.set_key''', me)

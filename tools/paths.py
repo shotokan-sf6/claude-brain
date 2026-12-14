@@ -52,6 +52,23 @@ PLAYER_NAMES = [n for n in [PLAYER] + list(CONFIG.get('other_names') or []) if n
 PLAYER_CFN = os.environ.get('SHOTOKAN_CFN_ID') or (str(CONFIG['cfn_id']) if CONFIG.get('cfn_id') else None)
 
 
+def player_id(con, name=None):
+    """The player in focus's players.player_id: by CFN ID first (shotokan.json cfn_id / SHOTOKAN_CFN_ID; players rename),
+    then by name, then by an earlier name (player_names). None when not found."""
+    if PLAYER_CFN and not name:
+        r = con.execute('SELECT player_id FROM players WHERE cfn_id = ?', (PLAYER_CFN,)).fetchone()
+        if r: return r[0]
+    name = name or PLAYER
+    if not name: return None
+    r = con.execute('SELECT player_id FROM players WHERE name = ? ORDER BY cfn_id IS NULL LIMIT 1', (name,)).fetchone()
+    if r: return r[0]
+    try:
+        r = con.execute('SELECT player_id FROM player_names WHERE name = ? LIMIT 1', (name,)).fetchone()
+    except Exception:
+        r = None
+    return r[0] if r else None
+
+
 def require_player(given=None):
     """The player in focus: `given` if passed, else SHOTOKAN_PLAYER / shotokan.json. Stops with a clear message if neither is set."""
     who = given or PLAYER

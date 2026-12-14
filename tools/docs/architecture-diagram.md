@@ -33,7 +33,7 @@ flowchart LR
   subgraph ING["Ingest pipeline (review/ingest.py STEPS)"]
     direction TB
     S1["set: sets, games, facts, set_stats"] --> S2["MR changes"] --> S3["prediction link"] --> S4["lethal check"] --> S4b["structure and conditioning (set_stats sc_*)"]
-    S4b --> S5["spectra"] --> S6["player baseline"] --> S7["capture extras"] --> S8["player archetypes"] --> S9["export review layer"]
+    S4b --> S5["spectra"] --> S6["player baseline"] --> S7["capture extras"] --> S7b["combo sheets (character_combos, the set's characters)"] --> S8["player archetypes"] --> S9["export review layer"]
   end
   MT --> S1
   FR --> S1

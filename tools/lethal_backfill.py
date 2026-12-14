@@ -6,6 +6,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import shared_core_analyze as A, paths
 db, logp = sys.argv[1], sys.argv[2]
 FOCUS = sys.argv[3] if len(sys.argv) > 3 else ''
+from shotokan import store as _store; _store.backup_cli(sys.argv, 'lethal_backfill')   # Rule 8: back up before writing (2026-12-13)
 con = sqlite3.connect(db); con.row_factory = sqlite3.Row
 done = json.load(open(logp)) if os.path.exists(logp) else {}
 games = con.execute("SELECT DISTINCT e.set_key, e.replay_id, g.game_no FROM events e JOIN games g ON g.replay_id=e.replay_id AND g.set_key=e.set_key WHERE e.type='burnout'").fetchall()

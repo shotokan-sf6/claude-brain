@@ -29,7 +29,6 @@ Easy to confuse: `jump_ins_*` are jumps the player **faced** (anti-air numbers);
 | `punish_windows_close` | Close block-punish windows | base | punish_windows_close | - | Blocked moves at -5 or worse within close range. |
 | `punish_windows_mid` | Mid block-punish windows | base | punish_windows_mid | - | Blocked moves at -5 or worse at mid range. |
 | `whiff_chances` | Whiff-punish chances | base | whiff_chances | - | Opponent whiffs with a window of 15+ frames, the player free and in reach. |
-| `whiffs` | Own whiffs | base | whiffs | - | The player's whiffed ground normals (throws counted apart since 2026-12-12). |
 | `tech_whiff_chances` | Whiffed throw techs to punish | base | tech_whiff_chances | - | Opponent throw tech attempts that whiffed (out of blockstun or on wake-up), window 15+ frames, the player free and in reach. |
 | `throw_whiff_chances` | Whiffed throws to punish | base | throw_whiff_chances | - | Opponent offensive throws that whiffed, window 15+ frames, the player free and in reach. |
 | `own_tech_whiffs` | Own whiffed throw techs | base | own_tech_whiffs | - | The player's throw tech attempts that whiffed. |
@@ -87,6 +86,8 @@ Easy to confuse: `jump_ins_*` are jumps the player **faced** (anti-air numbers);
 | `lethal_pct` (was `lethal_rate`) | Lethal chances converted (%) | rate | lethals_converted / lethal_chances | higher |  |
 | `lethal_super_unspent` | Missed lethals: super left unspent | count per round | lethal_super_unspent | lower | Missed lethals whose killing route spends a super while the route taken spent none (may be a missed super input). |
 | `lethal_missed_burnout` | Missed lethals that burned out | count per round | lethal_missed_burnout | lower | Missed lethals whose route taken burned the player out. |
+| `lethal_missed_confirm` | Missed lethals: no confirm | count per round | lethal_missed_confirm | lower | Missed lethals where the hit was not confirmed into a combo (lethal_check.py miss_kind). |
+| `lethal_wrong_route` | Missed lethals: wrong route | count per round | lethal_wrong_route | lower | Missed lethals where a combo was done but a library route would have killed. |
 | `oki_frame_trap_pct` | Oki follow-ups that frame trap (%) | rate | oki_frame_traps / oki_followups | higher | Follow-up presses in an oki string that beat or trade with a 4f button (startup <= 4 + block advantage) or came as a blockstring. |
 | `oki_gapped_pct` | Oki follow-ups with a gap (%) | rate | oki_gapped / oki_followups | - | Follow-up presses a 4f button beats. Not always a mistake: a deliberate gap baits a press. |
 | `oki_frame_trap_hit_pct` | Oki frame traps that hit (%) | rate | oki_frame_trap_hits / oki_frame_traps | higher |  |
@@ -153,6 +154,8 @@ Easy to confuse: `jump_ins_*` are jumps the player **faced** (anti-air numbers);
 | `perfect_parries` | Perfect parries | count per round | perfect_parries | higher |  |
 | `jump_ins_hit` | Jump-ins that hit while free to anti-air | count per round | jump_ins_hit | lower |  |
 | `jump_ins_blocked` | Jump-ins blocked while free to anti-air | count per round | jump_ins_blocked | - |  |
+| `jump_ins_blocked_opened` | Jump-ins blocked, then opened up | count per round | jump_ins_blocked_opened | lower | Blocked jump-ins (free to anti-air) after which the defender was hit within 2 s. |
+| `jump_ins_busy` | Jump-ins faced while busy | count per round | jump_ins_busy | - | Jumps at the player while they were in a move, blockstun, hitstun or a knockdown (not a failure to anti-air). |
 | `anti_air_pct` (was `anti_air_rate`, `jump_ins_anti_aired`) | Jump-ins anti-aired, when free to (%) | rate | jump_ins_anti_aired / jump_ins_free | higher | Opponent jumps this player anti-aired, out of the jumps they were free to anti-air. Not the same as jumps_in_anti_aired (own jumps that got anti-aired). |
 | `jump_in_stopped_pct` (was `jump_in_stopped`, `jump_ins_stopped`) | Jump-ins stopped (anti-air, parry or landing punish), when free to (%) | rate | jump_ins_stopped / jump_ins_free | higher |  |
 | `close_punish_pct` (was `punish_close`) | Close punish windows punished (%) | rate | punishes_landed_close / punish_windows_close | higher |  |
@@ -172,6 +175,7 @@ Easy to confuse: `jump_ins_*` are jumps the player **faced** (anti-air numbers);
 
 | Key | Label | Kind | From | Better | Meaning |
 |---|---|---|---|---|---|
+| `whiffs` | Own whiffs | count per round | whiffs | lower | The player's whiffed ground normals (throws counted apart since 2026-12-12). |
 | `jumps_in` | Own jumps at the opponent | count per round | jumps_in | - | This player's forward / neutral jumps at the opponent (not jumps faced). |
 | `poke_hit_pct` | Pokes that hit (%) | rate | poke_hits / pokes | higher |  |
 | `poke_got_hit_pct` | Pokes that got hit (%) | rate | poke_got_hit / pokes | lower |  |
@@ -201,6 +205,8 @@ Easy to confuse: `jump_ins_*` are jumps the player **faced** (anti-air numbers);
 | `fireball_faced_reward_per` | Net damage per fireball faced (2 s) | ratio | fireballs_faced_reward / fireballs_faced | higher |  |
 | `own_jumps_anti_aired_pct` | Own jumps that got anti-aired (%) | rate | jumps_in_anti_aired / jumps_in | lower |  |
 | `whiff_punish_pct` (was `whiff_punish_rate`) | Whiff-punish chances converted (%) | rate | whiff_punishes / whiff_chances | higher | Whiffed ground normals only; whiffed throws and throw techs are counted apart since 2026-12-12 (Throw techs punished, Whiffed throws punished). |
+| `whiff_short_chances` | Short whiffs in range | count per round | whiff_short_chances | - | Opponent whiffs recovering in under 15 frames, the player free and in reach: only a spacing trap converts these. |
+| `whiff_short_punish_pct` | Short whiffs (<15f) converted (%) | rate | whiff_short_punishes / whiff_short_chances | higher |  |
 | `whiffs_punished` | Own whiffs punished | count per round | whiffs_punished | lower |  |
 | `own_whiffs_punished_pct` | Own whiffs punished (%) | rate | whiffs_punished / whiffs | lower |  |
 
@@ -239,4 +245,5 @@ Easy to confuse: `jump_ins_*` are jumps the player **faced** (anti-air numbers);
 |---|---|---|---|---|---|
 | `cornering_pct` | Time cornering the opponent (%) | rate | cornering_frames / active_frames | higher |  |
 | `cornered_pct` | Time cornered (%) | rate | cornered_frames / active_frames | lower |  |
+| `cornered_entries` | Times cornered | count per round | cornered_entries | lower | Stints cornered (within 1.5 of the wall, opponent on the inner side; corner_time.py). |
 

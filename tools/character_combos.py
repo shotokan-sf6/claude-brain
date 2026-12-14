@@ -534,15 +534,16 @@ def lethal_source(con):
     return out
 
 
-def main():
-    db = sys.argv[1]
-    arg = lambda k: sys.argv[sys.argv.index(k) + 1] if k in sys.argv else None
-    con = sqlite3.connect(db)
+def build(con, chars=None, dry_run=False, quiet=False):
+    """Build the combo sheets for chars (default: every character with combos) and, unless dry_run, write them into
+    character_combos (only those characters' rows are replaced when chars is given). Returns the sheets.
+    The ingest step `combos` calls this for the set's characters (2026-12-13); the efficiency calibration stays global."""
     E.MIN_USES = USES_TIERS[-1]
     cal, rows, table = E.build(con)
     learn_drc_links(rows)
     lr = lethal_source(con)
-    chars = [arg('--char')] if arg('--char') else sorted({r['char'] for r in rows if r['char']})
+    every = sorted({r['char'] for r in rows if r['char']})
+    chars = [c for c in chars if c in every] if chars else every
     built = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='seconds')
     out = []
     for ch in chars:
@@ -552,18 +553,32 @@ def main():
         d['calibration'] = dict(drive_bar=pc.get('drive_bar', round(cal['drive_bar'])), super_bar=pc.get('super_bar', round(cal['super_bar'])),
                                 all_drive_bar=round(cal['drive_bar']), all_super_bar=round(cal['super_bar']))
         out.append(d)
-        n = lambda p, k: len(d['efficient'][p][k])
-        print(f"{ch}: {len(d['starters'])} starters, efficient rows mid {sum(n('midscreen', k) for k, *_ in CELLS)} corner "
-              f"{sum(n('corner', k) for k, *_ in CELLS)}, side switch {len(d['utility']['side_switch'])}, lethal classes "
-              f"{len(d['lethal']['midscreen'])}/{len(d['lethal']['corner'])}")
-    if '--dry-run' in sys.argv:
-        if arg('--json'): json.dump(out, open(arg('--json'), 'w', encoding='utf-8'), indent=1, ensure_ascii=False)
-        return
+        if not quiet:
+            n = lambda p, k: len(d['efficient'][p][k])
+            print(f"{ch}: {len(d['starters'])} starters, efficient rows mid {sum(n('midscreen', k) for k, *_ in CELLS)} corner "
+                  f"{sum(n('corner', k) for k, *_ in CELLS)}, side switch {len(d['utility']['side_switch'])}, lethal classes "
+                  f"{len(d['lethal']['midscreen'])}/{len(d['lethal']['corner'])}")
+    if dry_run:
+        return out
     STORE.ensure(con)
-    if not arg('--char'): con.execute('DELETE FROM character_combos')
+    if chars == every: con.execute('DELETE FROM character_combos')
     con.executemany('INSERT OR REPLACE INTO character_combos VALUES (?,?,?,?,?)',
                     [(d['char'], d['slug'], built, d['combos'], json.dumps(d, ensure_ascii=False)) for d in out])
     con.commit()
+    return out
+
+
+def main():
+    db = sys.argv[1]
+    arg = lambda k: sys.argv[sys.argv.index(k) + 1] if k in sys.argv else None
+    con = sqlite3.connect(db)
+    dry = '--dry-run' in sys.argv
+    if not dry:
+        STORE.backup(db, 'combos')
+    out = build(con, [arg('--char')] if arg('--char') else None, dry_run=dry)
+    if dry:
+        if arg('--json'): json.dump(out, open(arg('--json'), 'w', encoding='utf-8'), indent=1, ensure_ascii=False)
+        return
     print(f'wrote {len(out)} characters to character_combos')
 
 

@@ -255,3 +255,7 @@ def run(key, ctx, **args):
 # Coaching sections for the mr-band format (neutral distances, oki, hardest matchups, one matchup): reports/coaching.py
 from . import coaching as _coaching  # noqa: E402  (imports this module)
 SECTIONS.update(_coaching.SECTIONS)
+
+# Pressure / oki string tables (profile, openings, early vs late, after each outcome, structure and conditioning): reports/strings.py
+from . import strings as _strings  # noqa: E402
+SECTIONS.update(_strings.SECTIONS)

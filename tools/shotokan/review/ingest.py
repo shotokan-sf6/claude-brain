@@ -66,6 +66,14 @@ def _extras(ctx):
     return f'capture extras: {n} games, {sk} skipped'
 
 
+def _combos(ctx):
+    import sqlite3, character_combos
+    con = sqlite3.connect(ctx['db'])
+    chars = sorted({c for r in con.execute('SELECT p1_char, p2_char FROM games WHERE set_key = ?', (ctx['key'],)) for c in r if c})
+    out = character_combos.build(con, chars, quiet=True); con.close()
+    return f"combo sheets: {', '.join(d['char'] for d in out) or 'none'}"
+
+
 def _archetypes(ctx):
     import player_archetype
     player_archetype.update(ctx['db'])
@@ -91,6 +99,7 @@ STEPS = [
     ('spectra', _spectra, False, 'spectra, spectra_raw'),
     ('baseline', _baseline, False, 'player_baseline'),
     ('extras', _extras, False, 'press_outcomes, fireball_rushes'),
+    ('combos', _combos, False, 'character_combos (the characters in the set)'),
     ('archetypes', _archetypes, False, 'player_archetypes'),
     ('export', _export, False, r'history\review-export\sets (file copy of the review layer for this set)'),
 ]
@@ -101,6 +110,7 @@ def ingest(outdir, meta, db=None, skip=(), quiet=False):
     db = db or store.default_db()
     if isinstance(meta, str):
         meta = json.load(open(meta, encoding='utf-8'))
+    store.backup_recent(db, 'ingest')   # Rule 8 (2026-12-13): one backup per 2 hours, so a queue doesn't copy 800 MB per set
     ctx = dict(db=db, outdir=outdir, meta=meta, con=store.connect(db))
     for name, fn, required, _ in STEPS:
         if name in skip:

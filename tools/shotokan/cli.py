@@ -24,7 +24,7 @@ One set (in this order; see docs\\ARCHITECTURE.md "Review a set")
   review full DIR SPEC.json               hand-written Full review (story, turns, habits, arch, plan, fixes, training)
 
 Batches
-  queue plan OUT (--ids-file F | --ids A,B | --zip Z | --since DATE) [--focus CFN|NAME] [--before "YYYY-MM-DD HH:MM"]
+  queue plan OUT (--ids-file F | --ids A,B | --zip Z | --since DATE) [--focus CFN|NAME | --focus-char CHAR] [--before "YYYY-MM-DD HH:MM"]
   queue run SETS.json [FIRST [LAST]]      Quick-review each set in order
 
 Database and outputs
@@ -34,6 +34,7 @@ Database and outputs
   report build SPEC.json                  modular report -> reports\\<out>.html (template + data sections + your text)
   report rebuild [NAME...]                rebuild reports from reports\\specs\\*.json (after a data fix; all, or names containing NAME)
   report sections                         list the data sections and formats (templates) a spec can use
+  findings recount [--out FILE] [--min-sets 5]  winners vs losers, spectra, higher MR, notables vs others, per notable (publish stage 1b)
   report evidence CFN CHAR [--from D --to D --ranked --vs C ...]  coaching evidence (neutral distances, oki, hardest matchups, matchups vs higher MR) as text
   recount bands [args...]                 MR-band gaps (mr_band_gaps.py)
   skills check | export [--dry]           shared skills vs the tools / claude-brain repo copies (anonymized)
@@ -174,6 +175,7 @@ def main(argv=None):
         from shotokan.review import queue as Q
         if sub == 'plan':
             ap = argparse.ArgumentParser(prog='queue plan'); ap.add_argument('out'); ap.add_argument('--ids-file'); ap.add_argument('--ids')
+            ap.add_argument('--focus-char')   # 2026-12-14: focus = whoever plays this character (a batch of many players)
             ap.add_argument('--zip'); ap.add_argument('--since'); ap.add_argument('--focus'); ap.add_argument('--before'); a = ap.parse_args(rest)
             ids = _ids(a.ids)
             if a.ids_file:
@@ -189,7 +191,7 @@ def main(argv=None):
                 for p in glob.glob(os.path.join(paths.REPLAYS, '*.json')) + glob.glob(os.path.join(paths.REPLAYS, '*.json.gz')):
                     if not p.endswith('.meta.json') and datetime.datetime.fromtimestamp(os.path.getmtime(p)).date().isoformat() >= a.since:
                         ids.append(os.path.basename(p).split('.')[0])
-            Q.plan(list(dict.fromkeys(ids)), a.out, focus=a.focus, before=a.before)
+            Q.plan(list(dict.fromkeys(ids)), a.out, focus=a.focus, before=a.before, focus_char=a.focus_char)
         elif sub == 'run':
             Q.run(rest[0], int(rest[1]) if len(rest) > 1 else 1, int(rest[2]) if len(rest) > 2 else None)
         else:
@@ -225,6 +227,14 @@ def main(argv=None):
         from shotokan import docs
         for p in docs.write(): print('wrote', p)
         return
+    if cmd == 'findings':   # 2026-12-13: replaces the work\ meta scripts the publish skill ran
+        from shotokan import store, findings
+        ap = argparse.ArgumentParser(prog='cli.py findings recount'); ap.add_argument('--out'); ap.add_argument('--min-sets', type=int, default=5)
+        a = ap.parse_args(rest)
+        con = store.connect(readonly=True); txt = findings.recount(con, a.min_sets); con.close()
+        if a.out: open(a.out, 'w', encoding='utf-8').write(txt); print('wrote', a.out)
+        else: print(txt)
+        return
     if cmd == 'publish':
         web = os.environ.get('SHOTOKAN_WEB') or os.path.join(paths.HOME, 'Docker', 'SF6-SHOTOKAN-WEB')
         a = ([sub] if sub else []) + rest
@@ -234,6 +244,8 @@ def main(argv=None):
             a += ['--config', os.path.join(web, 'publish', 'publish.json')]
         if '--source' not in a and '--upload' not in a:
             a += ['--source', paths.DB]
+            from shotokan import store; con = store.connect(paths.DB); ch = store.ensure(con, paths.DB); con.close()   # metric_defs current before the snapshot copies it
+            if ch: print('store:', '; '.join(ch))
         sys.exit(subprocess.call([sys.executable, os.path.join(web, 'publish', 'publish.py')] + a, env=dict(os.environ, PYTHONUTF8='1')))
     sys.exit(__doc__)
 

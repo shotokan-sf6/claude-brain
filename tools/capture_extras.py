@@ -63,6 +63,7 @@ def process(db, set_keys=None, everything=False, limit=None, replays=None, quiet
 
 
 if __name__ == '__main__':
+    from shotokan import store as _store; _store.backup_cli(__import__('sys').argv, 'capture_extras')   # Rule 8: back up before writing (2026-12-13)
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('db'); ap.add_argument('--sets', nargs='*'); ap.add_argument('--all', action='store_true')
     ap.add_argument('--limit', type=int); ap.add_argument('--replays')

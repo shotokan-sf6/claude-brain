@@ -28,7 +28,7 @@ def main(db, out):
     paths.require_player(ME)
     con = sqlite3.connect(db); con.row_factory = sqlite3.Row
     q = lambda sql, *a: [dict(r) for r in con.execute(sql, a).fetchall()]
-    me = con.execute('SELECT player_id FROM players WHERE name=?', (ME,)).fetchone()[0]
+    me = paths.player_id(con)   # CFN ID first (players rename)
     S = json.load(open(f'{out}/stats.json'))
     sets = {s['set_id']: s for s in json.load(open(f'{out}/sets.json'))}
     keys = [s['set_key'] for s in S]

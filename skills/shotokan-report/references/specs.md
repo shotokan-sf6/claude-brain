@@ -39,6 +39,7 @@ Code: `tools\shotokan\reports\` (`__init__.py` formats and build, `sections.py` 
 | `hardest_matchups` | `n` (3), `min_sets` (2), `min_games` (4), `ranked` (true) | The subject's ranked record by opponent character, hardest first (most games lost net, then win rate, then damage taken), the n hardest marked |
 | `matchup` | `vs` (opponent character) | The subject's ranked sets against `vs` next to the character at 1,601+ or notable and every character at 1,201-1,600 / 1,601-1,800 / 1800+ against `vs`: metrics, the opponent's top starters, how its free jump-ins ended |
 | `matchup_buttons` | `vs` | The subject's neutral buttons against `vs` next to the character at 1,601+ or notable |
+| `strings` | `part` (profile, openings, phase, after, harvest), `kind` (pressure / oki), `columns`, `top` (5, openings) | Pressure or oki strings per column (2026-12-13, `reports\strings.py`, same string rules as the `sc_*` metrics): profile (presses, throws, shimmies, frame kills, landed, got hit, damage per string), the most common opening sequences, first third against last third of each set, the next string after each outcome, and the second half after 2+ throws landed in the first half (structure and conditioning) |
 
 Metric keys are the registry's (`tools\docs\metrics.md`). Counts are per round, rates pooled over every chance.
 

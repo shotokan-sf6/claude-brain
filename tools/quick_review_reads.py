@@ -608,7 +608,7 @@ def main(db, out, write_reads=False, only=None):
                 for k in ('sub', 'note', 'max_deficit_overcome'):
                     if old.get(k): d['sets'][0][k] = old[k]
         SP.attach(d['archetypes'], sid, D['games'], D['hits'], D['tim'], D['ev'], D['use'])
-        pids = {ME: D['s']['focus_player_id'] or con.execute('SELECT player_id FROM players WHERE name=?', (ME,)).fetchone()[0], D['opp']: D['s']['opp_player_id']}
+        pids = {ME: D['s']['focus_player_id'] or paths.player_id(con, None if ME == paths.PLAYER else ME), D['opp']: D['s']['opp_player_id']}
         for pid_ in list(pids.values()):   # names in the captures can be a renamed player's older ones
             for (nm_,) in con.execute('SELECT name FROM player_names WHERE player_id=?', (pid_,)): pids.setdefault(nm_, pid_)
         STORE.ensure(con)
@@ -638,5 +638,6 @@ def main(db, out, write_reads=False, only=None):
 
 
 if __name__ == '__main__':
+    from shotokan import store as _store; _store.backup_cli(__import__('sys').argv, 'quick_review_reads')   # Rule 8: back up before writing (2026-12-13)
     only = [sys.argv[i + 1] for i, x in enumerate(sys.argv) if x == '--set' and i + 1 < len(sys.argv)]
     main(sys.argv[1], sys.argv[2], '--write-reads' in sys.argv, only or None)

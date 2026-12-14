@@ -116,4 +116,5 @@ def main():
 
 
 if __name__ == '__main__':
+    from shotokan import store as _store; _store.backup_cli(__import__('sys').argv, 'burnout_backfill')   # Rule 8: back up before writing (2026-12-13)
     main()

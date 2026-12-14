@@ -65,17 +65,20 @@ def _info(rid):
     return json.load(gzip.open(p) if p.endswith('.gz') else open(p, encoding='utf-8'))['info']
 
 
-def plan(ids, out, focus=None, before=None, min_focus_games=30):
+def plan(ids, out, focus=None, before=None, min_focus_games=30, focus_char=None):
     """Group captures into sets: consecutive games (played order) with the same two players, characters and battle type;
     ranked sets hold at most 3 games. focus: a CFN ID or name; default = every player in min_focus_games+ of the games
-    (a player's batch), else the configured player. Captures already in sf6.db are left out. Writes <out>\\sets.json."""
+    (a player's batch), else the configured player. focus_char: whoever plays that character (a batch of many players;
+    in a mirror, the side listed first). Captures already in sf6.db are left out. Writes <out>\\sets.json."""
     con = sqlite3.connect(f'file:{paths.DB}?mode=ro', uri=True)
     have = {r[0] for r in con.execute('select replay_id from games')}; con.close()
     ids = K.played_order([i for i in ids if i not in have])
     games = [dict(id=r, i=_info(r)) for r in ids]
     if not games:
         print('nothing new: every capture given is already in sf6.db'); return []
-    if focus:
+    if focus_char:
+        F = {str(g['i'][f'{s}_cfn_id']) for g in games for s in ('p1', 'p2') if g['i'][f'{s}_char'] == focus_char}
+    elif focus:
         F = {str(g['i'][f'{s}_cfn_id']) for g in games for s in ('p1', 'p2') if focus in (str(g['i'][f'{s}_cfn_id']), g['i'][f'{s}_name'])}
     else:
         cnt = C.Counter(); [cnt.update([str(g['i']['p1_cfn_id']), str(g['i']['p2_cfn_id'])]) for g in games]

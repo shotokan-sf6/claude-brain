@@ -100,5 +100,6 @@ def calibrate(db, dry=False, rewrite=True):
 
 
 if __name__ == '__main__':
+    from shotokan import store as _store; _store.backup_cli(__import__('sys').argv, 'archetype_calibrate')   # Rule 8: back up before writing (2026-12-13)
     a = [x for x in sys.argv[1:] if not x.startswith('--')]
     calibrate(a[0], '--dry' in sys.argv, '--no-rewrite' not in sys.argv)

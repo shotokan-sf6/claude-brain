@@ -6,6 +6,7 @@ import ast, json, os, re, sqlite3, subprocess, sys, tempfile
 args = [a for a in sys.argv[1:] if not a.startswith('--')]; dry = '--dry' in sys.argv
 db, tools, reps, char, labs = args[:5]; keys = args[5:]
 amb = set(labs.split('|')); amb |= {a + ' (OD)' for a in amb}
+from shotokan import store as _store; _store.backup_cli(sys.argv, 'relabel_resolve')   # Rule 8: back up before writing (2026-12-13)
 con = sqlite3.connect(db); cur = con.cursor()
 name_of = dict(cur.execute('select player_id, name from players'))
 tot = {'hits': 0, 'victim': 0, 'timings': 0, 'unmatched': 0, 'usage_games': 0}

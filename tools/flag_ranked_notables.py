@@ -45,6 +45,7 @@ def update(db, rankings=None, dry=False):
 
 
 if __name__ == '__main__':
+    from shotokan import store as _store; _store.backup_cli(__import__('sys').argv, 'flag_ranked_notables')   # Rule 8: back up before writing (2026-12-13)
     a = [x for x in sys.argv[1:] if not x.startswith('--')]
     if not a: raise SystemExit(__doc__)
     for pid, name, note in update(a[0], a[1] if len(a) > 1 else None, '--dry' in sys.argv)[:10]:

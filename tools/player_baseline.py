@@ -91,5 +91,6 @@ def update(db, days=7):
 
 
 if __name__ == '__main__':
+    from shotokan import store as _store; _store.backup_cli(__import__('sys').argv, 'player_baseline')   # Rule 8: back up before writing (2026-12-13)
     d = int(sys.argv[sys.argv.index('--days') + 1]) if '--days' in sys.argv else 7
     update(sys.argv[1], d)

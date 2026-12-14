@@ -91,5 +91,6 @@ def backfill(db, only=None, overwrite=False, src=None):
 
 
 if __name__ == '__main__':
+    from shotokan import store as _store; _store.backup_cli(__import__('sys').argv, 'lens_backfill')   # Rule 8: back up before writing (2026-12-13)
     a = sys.argv[1:]
     backfill(a[0], a[a.index('--set') + 1] if '--set' in a else None, '--overwrite' in a, a[a.index('--from') + 1] if '--from' in a else None)

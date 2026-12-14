@@ -18,7 +18,7 @@ Diagrams (Mermaid, render on GitHub): [architecture-diagram.md](architecture-dia
                                                                                    │
                                                                                    ▼
                                        ingest pipeline (shotokan\review\ingest.py STEPS)
-                                         set ─► MR ─► prediction link ─► lethal ─► structure ─► spectra ─► baseline ─► extras ─► archetypes ─► export
+                                         set ─► MR ─► prediction link ─► lethal ─► structure ─► spectra ─► baseline ─► extras ─► combos ─► archetypes ─► export
                                                                                    │
                                                                                    ▼
                                        history\sf6.db  (layers: meta · identity · record · review · facts · aggregates)
@@ -41,9 +41,10 @@ registry (`metrics.py`, copied into sf6.db `metric_defs` and the site snapshot),
 | `tools\shotokan\intake\captures.py` | sidecars, bundle export / inbox import, the `captures` table, played order |
 | `tools\shotokan\intake\wanted.py` | the capture queue (`capture_queue`, `cli.py wanted`): which replays are still to record, from the IDs files added to it; synced from `replays\` and `batch_record.log`, and by `batch_record.py` at the end of each run |
 | `tools\shotokan\review\folder.py` | one review folder: manifest, predict, analyze, meta.json + grade, ingest, digest, Full review |
+| `tools\shotokan\findings.py` | `cli.py findings recount` (2026-12-13): the publish findings recount (winners vs losers, spectra, higher MR, predictions, notables, per notable) from the registry; replaced the work\ meta scripts |
 | `tools\shotokan\review\ingest.py` | the ingest pipeline (`STEPS`): the only way a set gets into sf6.db |
 | `tools\shotokan\review\queue.py` | batches: group captures into sets, Quick-review them one at a time |
-| `tools\shotokan\reports\` | modular reports: `TEMPLATES` (formats: player, mr-band, character, head-to-head, progress, session, matchups, free), data `sections.py` (sections and comparison groups), `coaching.py` (2026-12-12: the mr-band coaching sections `neutral`, `oki`, `hardest_matchups`, `matchup`, `matchup_buttons`, also printed as text by `cli.py report evidence`), `render.py`, shared `style.css`; how to write each format: the `shotokan-report` skill |
+| `tools\shotokan\reports\` | modular reports: `TEMPLATES` (formats: player, mr-band, character, head-to-head, progress, session, matchups, free), data `sections.py` (sections and comparison groups), `coaching.py` (2026-12-12: the mr-band coaching sections `neutral`, `oki`, `hardest_matchups`, `matchup`, `matchup_buttons`, also printed as text by `cli.py report evidence`), `strings.py` (2026-12-13: section `strings`, pressure / oki string tables by comparison group), `render.py`, shared `style.css`; how to write each format: the `shotokan-report` skill |
 | `tools\shotokan\skills.py` | which skills are shared (`SHARED`) or local-only (`LOCAL`), anonymized export to the tools repo and claude-brain, and the drift / leak check |
 | `tools\shotokan\docs.py` | generates `docs\metrics.md` and `docs\data-model.md` |
 | `tools\*.py` | the analyzer (`shared_core_analyze.py` + `shared_core_*` helpers), the steps the pipeline calls (`shared_core_db.py`, `lethal_check.py`, `shared_core_structure.py`, `spectra_backfill.py`, `player_baseline.py`, `capture_extras.py`, `player_archetype.py`), recounts (`mr_band_gaps.py`, `character_baselines.py`, ...), and older backfills (`*_backfill.py`, kept for rebuilding old sets) |
@@ -68,10 +69,14 @@ registry (`metrics.py`, copied into sf6.db `metric_defs` and the site snapshot),
 3. **Every number is a registry metric.** A stat shown on the site, in a report or in a skill is defined once in
    `metrics.py` (key, label, group, num / den, kind). Counts are **per round** (stored `rounds` counter); rates are pooled
    (100 x sum(num) / sum(den)), never a mean of per-set rates. Pages keep their API keys through `aliases`. Read labels
-   and scaling from the registry (`metric_defs` in the database / snapshot), not from local copies.
+   and scaling from the registry (`metric_defs` in the database / snapshot), not from local copies. A page or MCP tool may
+   pick which metrics to show (a curated list of keys), but kind, num / den and label come from `metric_defs` (2026-12-13:
+   the MCP pooled stats, MR bands and winning-traits rates read it; the demo snapshot carries a copy in `publish\demo\metric_defs.json`).
+   `db check` reports a `metric_defs` older than `metrics.py`, and `cli.py publish` refreshes it before building.
 4. **One ingest path.** `review\ingest.py STEPS` runs every derived step in a fixed order; `shared_core_db.py ingest`,
    `cli.py review ingest` and the queue all call it. A new derived table gets a step there (name, function, required,
-   tables written), not a separate script someone has to remember to run.
+   tables written), not a separate script someone has to remember to run. (2026-12-13: `character_combos` became the
+   `combos` step, rebuilding the set's characters; a full rebuild, `character_combos.py DB`, only after a combo-model change.)
 5. **Paths come from `paths.py`** (`SHOTOKAN_HOME`, `SHOTOKAN_REPLAYS`, `SHOTOKAN_DB`, `tools\.env`, `shotokan.json`).
    No hard-coded `D:\` in package code.
 6. **Blind first.** Nothing that shows a result (round results, later MR, analyzer output) is read before a set's
@@ -80,8 +85,11 @@ registry (`metrics.py`, copied into sf6.db `metric_defs` and the site snapshot),
 7. **Players are their CFN ID.** `players.cfn_id` is the identity; names change (ingest renames a player to the newest name,
    earlier names go to `player_names`). Every lookup of a player, history for a prediction included, uses the CFN ID first
    (from the blind manifest); a name only when no CFN ID exists. `shared_core_db.py history` reports `opp_lookup`
-   (`cfn_id` / `name` / `not found`).
+   (`cfn_id` / `name` / `not found`). The player in focus: `paths.player_id(con)` (shotokan.json `cfn_id` first).
 8. **Back up before writing.** `store.backup(db, label)` -> `sf6.db.bak-<date>-<label>`; check no `-journal` is left.
+   Every script that writes sf6.db calls `store.backup_cli(sys.argv, label)` in its `__main__` (skipped with `--dry` /
+   `--dry-run` / `--no-backup`), and the ingest calls `store.backup_recent(db, 'ingest')`. Both reuse a backup under
+   2 hours old (sf6.db is ~800 MB; a queue ingests many sets).
 9. **One-offs graduate.** Work in `work\` is fine; the second time a script is copied to a new session folder, move it
    into the package and give it a CLI command.
 10. **Document as you change, in the same piece of work.** New metric -> registry + `cli.py docs`. New table ->
@@ -133,7 +141,8 @@ same functions; `metrics.py` group Drive has the count, landed %, got-hit %, net
 use it in a template (`reports\__init__.py TEMPLATES`) or a spec (`["section", "key", {args}]`).
 `py tools\cli.py report build spec.json` writes `reports\<out>.html`. Evidence a report's hand-written text needs goes into the
 package the same way (sections that return blocks, printable with `report evidence`), not into scripts in `work\` (2026-12-12: the
-neutral / oki / matchup scripts of the first mr-band coaching reports became `reports\coaching.py`).
+neutral / oki / matchup scripts of the first mr-band coaching reports became `reports\coaching.py`; 2026-12-13: the pressure /
+oki string tables became `reports\strings.py`, section `strings` with parts profile, openings, phase, after, harvest).
 
 **Add a report format:** a template in `TEMPLATES` (ordered `(title, default blocks)`; hand-written sections start empty)
 and its entry in `skill-refs\shotokan-report\formats.md` (what it answers, sections, what to write, checks), then

@@ -246,6 +246,7 @@ def _pid(con, who):
 
 
 if __name__ == '__main__':
+    from shotokan import store as _store; _store.backup_cli(__import__('sys').argv, 'player_archetype')   # Rule 8: back up before writing (2026-12-13)
     a = sys.argv[1:]; db = a[0]
     if '--override' in a:
         i = a.index('--override'); who, ch = a[i + 1], a[i + 2]

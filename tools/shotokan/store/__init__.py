@@ -57,6 +57,26 @@ def backup(db, label):
     return dst
 
 
+def backup_recent(db, label, max_age_h=2):
+    """Back up db unless a backup of it is under max_age_h hours old (sf6.db is ~800 MB and a queue ingests many sets;
+    Rule 8, 2026-12-13). Returns the backup path used."""
+    import glob, time
+    have = sorted(glob.glob(f'{db}.bak-*'), key=os.path.getmtime)
+    if have and time.time() - os.path.getmtime(have[-1]) < max_age_h * 3600:
+        return have[-1]
+    return backup(db, label)
+
+
+def backup_cli(argv, label):
+    """For a script's __main__: back up the first .db argument before it writes, unless --dry / --dry-run / --no-backup."""
+    if any(x in argv for x in ('--dry', '--dry-run', '--no-backup')):
+        return None
+    db = next((x for x in argv[1:] if x.endswith('.db') and os.path.isfile(x)), None)
+    if db:
+        p = backup_recent(db, label); print(f'backup: {p}', file=sys.stderr); return p
+    return None
+
+
 def connect(db=None, readonly=False):
     db = db or default_db()
     if readonly:
@@ -111,13 +131,19 @@ def ensure(con, db=None, quiet=True):
     return changes
 
 
+def _meta_hash():
+    from . import layers
+    from .. import metrics
+    return hashlib.sha1(json.dumps([[(n, *v) for n, v in layers.TABLES.items()], [m.row() for m in metrics.ALL]]).encode()).hexdigest()
+
+
 def refresh_meta(con):
     """Rewrite schema_tables and metric_defs when layers.py / metrics.py changed (hash kept in settings)."""
     from . import layers
     from .. import metrics
     rows_t = [(n, *v) for n, v in layers.TABLES.items()]
     rows_m = [m.row() for m in metrics.ALL]
-    h = hashlib.sha1(json.dumps([rows_t, rows_m]).encode()).hexdigest()
+    h = _meta_hash()
     old = con.execute("SELECT value FROM settings WHERE key='meta_hash'").fetchone()
     if old and old[0] == h:
         return []
@@ -150,6 +176,8 @@ def check(con):
     v = con.execute('PRAGMA user_version').fetchone()[0]
     if v < latest_version():
         out.append(f'migrations pending: database at {v}, latest {latest_version()}')
+    if _meta_hash() != (con.execute("SELECT value FROM settings WHERE key='meta_hash'").fetchone() or [None])[0]:
+        out.append('metric_defs / schema_tables older than metrics.py / layers.py: run db migrate')   # 2026-12-13 audit
     return out
 
 
