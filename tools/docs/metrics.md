@@ -163,6 +163,20 @@ Easy to confuse: `jump_ins_*` are jumps the player **faced** (anti-air numbers);
 | `neutral_cancellable_whiff_pct` | Cancellable normals in neutral that whiffed (%) | rate | neutral_cancellable_whiffs / neutral_cancellables | - |  |
 | `neutral_cancellable_reward_per` | Net damage per cancellable normal in neutral (2 s) | ratio | neutral_cancellable_reward / neutral_cancellables | higher |  |
 | `poke_reward_per` | Net damage per poke (2 s) | ratio | poke_reward / pokes | higher |  |
+| `fireballs` | Fireballs thrown | count per round | fireballs | - | Travelling projectiles (not supers) thrown while the opponent was free, from the projectile log. |
+| `fireball_hit_pct` | Fireballs that hit (%) | rate | fireball_hits / fireballs | higher |  |
+| `fireball_blocked_pct` | Fireballs blocked (%) | rate | fireball_blocked / fireballs | - |  |
+| `fireball_parried_pct` | Fireballs parried (%) | rate | fireball_parried / fireballs | lower |  |
+| `fireball_jumped_pct` | Fireballs the opponent jumped at (%) | rate | fireball_jumped / fireballs | lower | The opponent's first response was a forward or neutral jump (from the throwing move's start until the fireball touched something). |
+| `fireball_got_hit_pct` | Fireballs answered with a hit (%) | rate | fireball_got_hit / fireballs | lower | The opponent hit the thrower first (outside blockstun) within 2 s of the fireball appearing. |
+| `fireball_reward_per` | Net damage per fireball (2 s) | ratio | fireball_reward / fireballs | higher | Damage dealt minus taken in the 2 s after the fireball appeared, chip included. |
+| `fireballs_faced` | Fireballs faced | count per round | fireballs_faced | - | The opponent's travelling projectiles (not supers) thrown while the player was free. |
+| `fireball_faced_hit_pct` | Fireballs faced that hit (%) | rate | fireballs_faced_hit / fireballs_faced | lower |  |
+| `fireball_faced_jump_pct` | Fireballs faced: jumped at (%) | rate | fireballs_faced_jumped / fireballs_faced | - |  |
+| `fireball_faced_punish_pct` | Fireballs faced: hit the thrower first (%) | rate | fireballs_faced_punished / fireballs_faced | higher | The player hit the thrower first (outside blockstun) within 2 s of the fireball appearing. |
+| `fireball_faced_parry_pct` | Fireballs faced: parried (%) | rate | fireballs_faced_parried / fireballs_faced | - |  |
+| `fireball_faced_di_pct` | Fireballs faced: Drive Impact (%) | rate | fireballs_faced_di / fireballs_faced | - |  |
+| `fireball_faced_reward_per` | Net damage per fireball faced (2 s) | ratio | fireballs_faced_reward / fireballs_faced | higher |  |
 | `own_jumps_anti_aired_pct` | Own jumps that got anti-aired (%) | rate | jumps_in_anti_aired / jumps_in | lower |  |
 | `whiff_punish_pct` (was `whiff_punish_rate`) | Whiff-punish chances converted (%) | rate | whiff_punishes / whiff_chances | higher | Whiffed ground normals only; whiffed throws and throw techs are counted apart since 2026-12-12 (Throw techs punished, Whiffed throws punished). |
 | `whiffs_punished` | Own whiffs punished | count per round | whiffs_punished | lower |  |

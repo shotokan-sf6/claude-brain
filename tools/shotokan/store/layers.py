@@ -52,6 +52,7 @@ TABLES = {
     'pokes': ('facts', 'ingest', 'captures', 'Ground normals pressed in neutral: result, distance, reward (net damage in 2 s) and the follow-up (2026-12-13)'),
     'after_block': ('facts', 'ingest', 'captures', "Every exit from blockstun: the move blocked, its advantage and the defender's choice (Structure note #4, 2026-12-13)"),
     'doll_setups': ('facts', 'ingest', 'captures', 'Blanka-chan dolls: where each went out, what both players did, the outcome (2026-12-12)'),
+    'projectiles': ('facts', 'ingest', 'captures', "Every projectile / object from the projectile log: move, kind, outcome, the defender's response, reward (2026-12-13)"),
     'jump_ins': ('facts', 'ingest', 'captures', 'jumps at the defender and how they ended'),
     'usage': ('facts', 'ingest', 'captures', 'move usage per game'),
     'press_outcomes': ('facts', 'capture_extras', 'captures', 'decision presses and what they led to'),

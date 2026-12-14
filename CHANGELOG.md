@@ -2,6 +2,15 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.2.98 (2026-12-13, projectiles and fireball metrics)
+- New analyzer pass `shared_core_projectiles.py`: every object in the capture's projectile log becomes one `projectiles` row: the throwing move (the object's `mMasterActId` is the owner's action ID on the frame it appears), kind (fireball / object / super / unknown), situation, distance, outcome from the object's own contact frame and `hit_st` (hit, blocked, parried, absorbed by Drive Impact / armor, clashed; jumped or whiffed without contact), the defender's first response and how early (`react_frames`, `react_gap`), the thrower's next action, who was hit first in 2 s and the net damage.
+- `projectile_speeds.py` fits flight per character and action ID from every capture (distance at contact = offset + speed x frames) into `frame_data/projectile_speeds.json`; it sorts travelling fireballs from placed / attached objects and supers (sibling IDs of one move share the kind; hand fixes in the file's `overrides`). Most fireball fits are within 0.03-0.08 squares. `--cache` / `--from-cache` refit without rereading captures.
+- 14 Neutral metrics: `fireballs`, `fireball_hit_pct`, `fireball_blocked_pct`, `fireball_parried_pct`, `fireball_jumped_pct`, `fireball_got_hit_pct`, `fireball_reward_per`, and the defender's side `fireballs_faced`, `fireball_faced_hit_pct` / `_jump_pct` / `_punish_pct` / `_parry_pct` / `_di_pct`, `fireball_faced_reward_per`. Only fireballs thrown while the defender was free, only games whose capture has a projectile log.
+- `projectile_backfill.py` rebuilds the table and stats from the captures (2026-12-13: 76,087 objects in 5,412 games).
+- Reads `projectile_pos` (capture v3.7, mods repo) for measured flight when present.
+- ARCHITECTURE.md, the architecture diagram, metrics.md, data-model.md and the shared-core capture-data reference updated.
+- Bundled `mods/autorun/capture_replay.lua` updated to v3.7 (projectile positions; empty work slots skipped, field names cached).
+
 ## 0.2.97 (2026-12-13, pokes safe on block, hand-set pokes)
 - Pokes must be safe on block: a sweep (2HK) or an uncancellable medium / heavy at -10 or worse on block (wiki) is class `other`, not a poke (`shared_core_turns.UNSAFE_POKE`).
 - Hand overrides per character in `frame_data/<char>.json` `poke_class` win over the rule: Cammy 5MP / 5MK / 5HK poke, 2HP other; Ken 5HK / 5MK poke. sf6-character-notes lists their pokes.

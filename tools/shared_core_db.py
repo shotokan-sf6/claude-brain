@@ -320,6 +320,11 @@ def ingest_set(con, outdir, meta):
     dol = L('dolls') if os.path.exists(f'{outdir}/dolls.json') else []
     cur.executemany('INSERT INTO doll_setups VALUES (' + ','.join('?' * 17) + ')', [(k, x['game_id'], x['round'], x['round_timer'], names[x['owner']], names[x['opponent']], x['placed_on'],
                     x['trigger'], x['end'], x['opp_wake'], x['owner_next'], x['result'], x['damage'], x['damage_taken'], x['frames'], x.get('strength'), x['actions']) for x in dol])
+    import shared_core_projectiles as PJ   # projectiles / objects (2026-12-13); fireball metrics only from games that had a projectile log
+    cur.execute('DELETE FROM projectiles WHERE set_key=?', (k,))
+    prj = L('projectiles') if os.path.exists(f'{outdir}/projectiles.json') else None
+    prj_games = {g['game_id'] for g in games if g.get('projectile_log')} if prj is not None else set()
+    if prj: cur.executemany('INSERT INTO projectiles VALUES (' + ','.join('?' * PJ.COLUMNS) + ')', [PJ.db_row(k, x, names.get) for x in prj])
     cur.execute('DELETE FROM oki_strings WHERE set_key=?', (k,)); cur.execute('DELETE FROM after_block WHERE set_key=?', (k,))
     oks = L('oki_strings') if os.path.exists(f'{outdir}/oki_strings.json') else []
     abl = L('after_block') if os.path.exists(f'{outdir}/after_block.json') else []
@@ -346,6 +351,7 @@ def ingest_set(con, outdir, meta):
     for pid, m in set_stats(hits, events, timings, games, names, presses, pwin, whf, jin).items():
         m.update(shared_core_doll.doll_metrics(dol, next((n for n, i in names.items() if i == pid), None)))
         m.update(shared_core_turns.metrics(oks, abl, next((n for n, i in names.items() if i == pid), None), prs, pks))
+        if prj_games: m.update(PJ.metrics([x for x in prj if x['game_id'] in prj_games], next((n for n, i in names.items() if i == pid), None)))
         cur.executemany('INSERT INTO set_stats VALUES (?,?,?,?)', [(k, pid, a, b) for a, b in m.items()])
     cur.execute('DELETE FROM game_stats WHERE set_key=?', (k,))
     for g in games:   # per game too, so a player's stats can be split by character (and a mid-set character switch is split correctly)
@@ -354,6 +360,7 @@ def ingest_set(con, outdir, meta):
             m = set_stats(only(hits), only(events), only(timings), [g], {name: pid}, only(presses) if presses else None, only(pwin), only(whf) if whf is not None else None, only(jin) if jin is not None else None)[pid]
             m.update(shared_core_doll.doll_metrics(only(dol), name))
             m.update(shared_core_turns.metrics(only(oks), only(abl), name, only(prs), only(pks)))
+            if gid in prj_games: m.update(PJ.metrics(only(prj), name))
             cur.executemany('INSERT OR REPLACE INTO game_stats VALUES (?,?,?,?,?,?)', [(k, gid, pid, charof.get((gid, name)), a, b) for a, b in m.items()])
     if os.path.exists(f'{outdir}/corner.json'):
         corner_time.write_stats(con, k, crn, names, per_game={g['game_id']: [r for r in crn if r['game_id'] == g['game_id']] for g in games})

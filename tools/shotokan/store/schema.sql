@@ -163,6 +163,26 @@ CREATE TABLE IF NOT EXISTS doll_setups (          -- Blanka-chan dolls (2026-12-
   set_key TEXT REFERENCES sets ON DELETE CASCADE, replay_id TEXT, round INTEGER, round_timer INTEGER, owner_id INTEGER, opponent_id INTEGER,
   placed_on TEXT, trigger TEXT, doll_end TEXT, opp_wake TEXT, owner_next TEXT, result TEXT, damage INTEGER, damage_taken INTEGER, frames INTEGER, strength TEXT, actions TEXT);
 CREATE INDEX IF NOT EXISTS ix_doll_setups_set ON doll_setups(set_key);
+CREATE TABLE IF NOT EXISTS projectiles (          -- every projectile / object from the capture's projectile log (2026-12-13, shared_core_projectiles.py)
+  set_key TEXT REFERENCES sets ON DELETE CASCADE, replay_id TEXT, round INTEGER, round_timer INTEGER, owner_id INTEGER, opponent_id INTEGER,
+  move TEXT,          -- the throwing move's label (the owner's action when the object appeared)
+  action_id INTEGER,  -- the game's action ID of that move (mMasterActId; key of frame_data\projectile_speeds.json)
+  kind TEXT,          -- fireball (moves across the screen), object (placed or attached), super, unknown (from projectile_speeds.json)
+  situation TEXT,     -- the defender when it appeared: neutral, combo (hitstun / thrown), blockstring, oki (knocked down / getting up)
+  spawn_distance REAL,     -- centre to centre when it appeared, capture units (squares = units / 2)
+  frames INTEGER,     -- from appearing to contact (or to its end when it touched nothing)
+  outcome TEXT,       -- hit, blocked, parried, absorbed (Drive Impact / armor), clashed (with a projectile), jumped (defender airborne as it passed), whiffed
+  contact_code INTEGER,    -- the object's hit_st on the contact frame (raw)
+  contact_distance REAL,   -- from where the thrower stood when it appeared to the defender at contact, units
+  defender_action TEXT,    -- first response from the throwing move's start: jump forward / neutral / back, drive impact, parry, drive rush, projectile, special, super, button, throw, dash forward / back, else walk forward / walk back / stayed (neutral) or none (not free)
+  react_frames INTEGER,    -- frames from the object appearing to that response (negative: on the throwing move's startup)
+  react_gap REAL,     -- estimated distance the object still had to travel to reach the defender at that response, units (fitted flight only)
+  owner_next TEXT,    -- the thrower's first action after the throwing move, before contact (60 frames at most): drive rush, walk forward, projectile, button, jump ..., got hit, stayed
+  first_hit TEXT,     -- who lost health first (outside blockstun) in the 2 s after it appeared: owner (the thrower hit), opponent, NULL
+  reward INTEGER,     -- the thrower's net damage over those 2 s (dealt minus taken, chip included)
+  speed REAL,         -- units per frame: measured (capture v3.7) or fitted
+  flight TEXT);       -- measured, estimated (fit within 0.4 units), NULL
+CREATE INDEX IF NOT EXISTS ix_projectiles_set ON projectiles(set_key);
 CREATE TABLE IF NOT EXISTS oki_strings (          -- the attacker's whole string on the defender's wake-up, press by press (2026-12-13, shared_core_turns.py)
   set_key TEXT REFERENCES sets ON DELETE CASCADE, replay_id TEXT, round INTEGER, round_timer INTEGER, attacker_id INTEGER, defender_id INTEGER,
   string_no INTEGER, idx INTEGER, move TEXT, startup INTEGER, wiki_adv INTEGER, measured_adv INTEGER,

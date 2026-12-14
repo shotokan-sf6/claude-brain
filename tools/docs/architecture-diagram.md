@@ -21,11 +21,13 @@ flowchart LR
 
   subgraph REV["Review one set (review/folder.py)"]
     MF["manifest<br/>first game only"] --> PR["predict<br/>stored before analysis"]
-    PR --> AN["analyze<br/>shared_core_analyze.py<br/>+ shared_core_* passes: whiffs, anti-air,<br/>dolls, oki / pressure strings, after-block"]
+    PR --> AN["analyze<br/>shared_core_analyze.py<br/>+ shared_core_* passes: whiffs, anti-air,<br/>dolls, projectiles, oki / pressure strings, after-block"]
     AN --> MT["meta.json<br/>+ graded prediction"]
     MT --> FR["full review (Full sets)<br/>hand-written review_docs"]
   end
   RP --> MF
+  RP -. "all captures" .-> PS["projectile_speeds.py<br/>flight fit per move -> frame_data/projectile_speeds.json"]
+  PS -.-> AN
   Q["cli.py queue plan / run<br/>(batches, Quick)"] -.-> REV
 
   subgraph ING["Ingest pipeline (review/ingest.py STEPS)"]
