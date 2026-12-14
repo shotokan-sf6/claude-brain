@@ -74,7 +74,21 @@ def command(action, replay_id=None):
     return _seq
 
 
-def wait_for(pred, timeout, what, poll=0.25):
+NOT_FOUND_TEXT = "No such replays found"
+NOT_FOUND_FILE = Path(__file__).with_name("not_found.txt")
+
+
+class NotFound(RuntimeError):
+    """CFN says the replay ID does not exist. Not a game problem: record it and move on."""
+
+
+def load_not_found():
+    if not NOT_FOUND_FILE.exists():
+        return set()
+    return {l.split("#")[0].strip().upper() for l in NOT_FOUND_FILE.read_text(encoding="utf-8").splitlines() if l.split("#")[0].strip()}
+
+
+def wait_for(pred, timeout, what, poll=0.25, seq=None):
     t0, last = time.time(), None
     while time.time() - t0 < timeout:
         s = status()
@@ -83,10 +97,14 @@ def wait_for(pred, timeout, what, poll=0.25):
             extra = f" dialog={s.get('msg')}" if s.get("msg") else ""
             log(f"  phase={s.get('phase')} screen={s.get('top_flow')} fight_st={s.get('fight_st')} note={s.get('note')}{extra}")
             last = key
-        if s.get("phase") == "error":
+        if NOT_FOUND_TEXT in str(s.get("msg") or "") or NOT_FOUND_TEXT in str(s.get("note") or ""):
+            raise NotFound(NOT_FOUND_TEXT)
+        if s.get("phase") == "error" and (seq is None or s.get("seq") == seq):   # ignore an old job's error
             raise RuntimeError(s.get("note"))
         if pred(s):
             return s
+        if str(s.get("note", "")).startswith("waiting"):
+            t0 = time.time()   # the Lua is waiting out a replay that restarted (it has its own 15 min limit)
         time.sleep(poll)
     raise TimeoutError(f"timed out waiting for {what}")
 
@@ -139,11 +157,12 @@ def write_sidecar(rid, cap):
 
 def record_one(rid, obs):
     vid, cap = REPLAYS / f"{rid}.mp4", REPLAYS / f"{rid}.json"
-    if vid.exists() and cap.exists():
+    gz = REPLAYS / f"{rid}.json.gz"   # gzipped after a bundle export: still captured
+    if (cap.exists() or gz.exists()) and (vid.exists() or not obs):   # with --no-obs a capture alone counts as done
         log(f"{rid}: already in replays, skipped"); return "skipped"
     seq = command("play", rid)
     log(f"{rid}: searching")
-    wait_for(lambda s: s.get("seq") == seq and s.get("phase") == "playing", START_TIMEOUT, "the replay to start")
+    wait_for(lambda s: s.get("seq") == seq and s.get("phase") == "playing", START_TIMEOUT, "the replay to start", seq=seq)
     if obs:
         obs.start(); log(f"{rid}: recording")
     try:
@@ -151,11 +170,16 @@ def record_one(rid, obs):
     finally:
         out = obs.stop() if obs else None
     log(f"{rid}: match over")
-    wait_for(lambda s: s.get("phase") == "done", END_TIMEOUT, "the replay to close")
+    src = DATA / f"{rid}.json"
+    try:
+        wait_for(lambda s: s.get("phase") == "done", END_TIMEOUT, "the replay to close")
+    except TimeoutError:
+        if not src.exists():
+            raise
+        log(f"{rid}: WARNING the replay menu did not close, but the capture was saved; keeping it")
     REPLAYS.mkdir(parents=True, exist_ok=True)
     if out and not vid.exists():
         move_when_free(out, vid); log(f"{rid}: video -> {vid}")
-    src = DATA / f"{rid}.json"
     if src.exists() and not cap.exists():
         move_when_free(src, cap); log(f"{rid}: capture -> {cap}")
         try:
@@ -171,7 +195,7 @@ def progress(results, total, t0, timed):
     """One line: bar, done/total, ok/skipped/failed counts, ETA from the average time of recorded (not skipped) replays."""
     done = len(results)
     ok = sum(1 for v in results.values() if v == "ok")
-    sk = sum(1 for v in results.values() if v == "skipped")
+    sk = sum(1 for v in results.values() if v in ("skipped", "not_found"))
     fl = done - ok - sk
     width = 30
     fill = int(width * done / total) if total else width
@@ -223,10 +247,15 @@ def main():
             if len(c) >= 16 and c[4] == "-":   # "# 2026-11-22 02:49 ranked: P1 (char) vs P2 (char)"
                 SIDE[rid] = (c[:16], c[17:].split(":")[0].strip() or None, len(ids))
     ids = [i.upper() for i in ids if i]
+    known_missing = load_not_found()
+    skipped_nf = [i for i in ids if i in known_missing]
+    ids = [i for i in ids if i not in known_missing]
+    if skipped_nf:
+        log(f"not on CFN (from {NOT_FOUND_FILE.name}), not tried: {', '.join(skipped_nf)}")
     if not ids:
-        sys.exit("No replay IDs given.")
+        sys.exit("No replay IDs left to record.")
     obs = None if a.no_obs else Obs()
-    results, timed, t0 = {}, [], time.time()
+    results, timed, t0, stuck = {}, [], time.time(), 0
     total = len(ids)
     log(f"queue: {total} replays")
     for n, rid in enumerate(ids, 1):
@@ -235,6 +264,13 @@ def main():
         for attempt in range(a.retries + 1):
             try:
                 results[rid] = record_one(rid, obs); break
+            except NotFound:
+                log(f"{rid}: not on CFN (\"{NOT_FOUND_TEXT}\"), skipping")
+                results[rid] = "not_found"
+                with NOT_FOUND_FILE.open("a", encoding="utf-8") as f:
+                    f.write(rid + "\n")
+                command("idle"); time.sleep(3)
+                break
             except Exception as e:
                 log(f"{rid}: FAILED ({e}){' - retrying' if attempt < a.retries else ''}")
                 results[rid] = f"failed: {e}"
@@ -242,9 +278,20 @@ def main():
         if results.get(rid) != "skipped":
             timed.append(time.time() - t1)
         progress(results, total, t0, timed)
+        # the game is lost (title screen, communication error, a menu the script can't navigate):
+        # stop instead of failing every remaining ID in 10 s each
+        r = str(results.get(rid, ""))
+        lost = r.startswith("failed") and ("don't know how to reach" in r or "timed out" in r or "too long" in r or "45 minutes" in r)
+        stuck = stuck + 1 if lost else 0
+        if stuck >= 3:
+            log(f"STOPPED: 3 IDs in a row could not reach Search by Replay ID (last screen in the error above). "
+                f"Put the game on CFN > Replays > Search by Replay ID and run the same command again "
+                f"({total - n} IDs not tried; captured ones are skipped).")
+            break
     command("idle")
     log("done: " + ", ".join(f"{k} {v}" for k, v in results.items()))
     sync_queue()
+
 
 def sync_queue():
     """Update sf6.db's capture queue (cli.py wanted) from this run: recorded / failed / expired. Skipped where there's no

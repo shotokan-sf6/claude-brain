@@ -2,6 +2,11 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.3.1 (2026-12-14, batch recorder)
+- `batch_record.py`: a replay CFN reports as "No such replays found" is skipped right away and added to `batch/not_found.txt`, which later runs read and skip; such replays count with the skipped. A gzipped capture counts as already recorded, and with `--no-obs` a capture alone does. Errors from an earlier job's sequence number are ignored. The replay-close wait restarts while the Lua script is waiting out a restarted replay, and a capture saved before the close times out is kept (with a warning). The run stops after 3 IDs in a row fail to reach Search by Replay ID, instead of failing every remaining ID. `MATCH_TIMEOUT` stays at 900 s.
+- Capture queue (`shotokan/intake/wanted.py`): `sync()` marks IDs in `not_found.txt` expired.
+- batch-record-replays skill: the two new messages and what to do about them.
+
 ## 0.3.0 (2026-12-14, architecture audit)
 - Audit of every script, report format and the site's API against ARCHITECTURE.md; every gap fixed:
   - Registry: `cornered_entries`, `jump_ins_blocked_opened`, `jump_ins_busy`, `lethal_missed_confirm`, `lethal_wrong_route`, `whiff_short_chances` and the rate `whiff_short_punish_pct` registered (the site showed them without entries); `whiffs` is a count. `db check` now flags a `metric_defs` table older than `metrics.py`, and `cli.py publish` refreshes it before building (the sc_* metrics had never reached the snapshot's definitions).

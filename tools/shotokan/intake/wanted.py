@@ -98,6 +98,12 @@ def sync(con=None, log=LOG):
             m = FAILED.match(line.rstrip('\n'))
             if m and m.group(1) in open_ids and m.group(1) not in have:
                 fails[m.group(1)].append(m.group(2))
+    nf = os.path.join(os.path.dirname(log), 'not_found.txt')   # batch_record.py (2026-12-14): IDs CFN said don't exist
+    if os.path.exists(nf):
+        for line in open(nf, encoding='utf-8', errors='replace'):
+            rid = line.split('#')[0].strip().upper()
+            if rid in open_ids and rid not in have:
+                fails[rid].append('No such replays found (not_found.txt)')
     for rid, errs in fails.items():
         real = [e for e in errs if not any(s in e for s in SCREEN)]
         last = errs[-1]
