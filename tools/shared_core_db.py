@@ -331,6 +331,7 @@ def ingest_set(con, outdir, meta):
     prs = L('pressure_strings') if os.path.exists(f'{outdir}/pressure_strings.json') else []
     cur.execute('DELETE FROM pressure_strings WHERE set_key=?', (k,))
     pks = L('pokes') if os.path.exists(f'{outdir}/pokes.json') else []
+    wku = L('wake_ups') if os.path.exists(f'{outdir}/wake_ups.json') else None   # every wake-up, for the after-a-reversal counts (2026-12-14)
     cur.execute('DELETE FROM pokes WHERE set_key=?', (k,))
     cur.executemany('INSERT INTO pokes VALUES (' + ','.join('?' * 14) + ')', [(k, x['game_id'], x['round'], x['round_timer'], names[x['attacker']], names[x['defender']],
                     x['move'], x['startup'], x['distance'], x['result'], x['reward'], x['follow'], x['next_move'], x.get('cls')) for x in pks])
@@ -350,7 +351,7 @@ def ingest_set(con, outdir, meta):
     import shared_core_doll, shared_core_turns
     for pid, m in set_stats(hits, events, timings, games, names, presses, pwin, whf, jin).items():
         m.update(shared_core_doll.doll_metrics(dol, next((n for n, i in names.items() if i == pid), None)))
-        m.update(shared_core_turns.metrics(oks, abl, next((n for n, i in names.items() if i == pid), None), prs, pks))
+        m.update(shared_core_turns.metrics(oks, abl, next((n for n, i in names.items() if i == pid), None), prs, pks, wku))
         if prj_games: m.update(PJ.metrics([x for x in prj if x['game_id'] in prj_games], next((n for n, i in names.items() if i == pid), None)))
         cur.executemany('INSERT INTO set_stats VALUES (?,?,?,?)', [(k, pid, a, b) for a, b in m.items()])
     cur.execute('DELETE FROM game_stats WHERE set_key=?', (k,))
@@ -359,7 +360,7 @@ def ingest_set(con, outdir, meta):
         for name, pid in names.items():
             m = set_stats(only(hits), only(events), only(timings), [g], {name: pid}, only(presses) if presses else None, only(pwin), only(whf) if whf is not None else None, only(jin) if jin is not None else None)[pid]
             m.update(shared_core_doll.doll_metrics(only(dol), name))
-            m.update(shared_core_turns.metrics(only(oks), only(abl), name, only(prs), only(pks)))
+            m.update(shared_core_turns.metrics(only(oks), only(abl), name, only(prs), only(pks), only(wku) if wku is not None else None))
             if gid in prj_games: m.update(PJ.metrics(only(prj), name))
             cur.executemany('INSERT OR REPLACE INTO game_stats VALUES (?,?,?,?,?,?)', [(k, gid, pid, charof.get((gid, name)), a, b) for a, b in m.items()])
     if os.path.exists(f'{outdir}/corner.json'):

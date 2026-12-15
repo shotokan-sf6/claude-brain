@@ -50,6 +50,8 @@ Easy to confuse: `jump_ins_*` are jumps the player **faced** (anti-air numbers);
 | `neutral_cancellables` | Cancellable normals in neutral | base | neutral_cancellables | - | Medium and heavy normals that can be cancelled (cancel_measure.py), pressed in neutral outside an oki or pressure string (2026-12-13). |
 | `blocks_vs_plus` | Blocked a plus move | base | blocks_vs_plus | - | Exits from blockstun where the attacker was plus (measured, else wiki; a chain or cancel counts as plus). |
 | `blocks_vs_minus` | Blocked a minus move | base | blocks_vs_minus | - | Exits from blockstun where the attacker was minus. |
+| `oki_wakeups` | Opponent wake-ups | base | oki_wakeups | - | Every time the opponent woke up from a knockdown, pressed on or not (2026-12-14). |
+| `oki_after_reversal` | Oki right after being reversaled | base | oki_after_reversal | - | The next opponent wake-up in the same game after an oki string of the player was beaten by an invincible reversal (respecting a reversal; shog, 2026-12-14). |
 | `drive_impact_hits` | Drive Impact hits | base | drive_impact_hits | - | Combos started by the player's Drive Impact. |
 | `drive_impact_beaten` | Drive Impacts beaten | base | drive_impact_beaten | - | Hits taken while the player was in a Drive Impact. |
 | `drive_impact_damage` | Drive Impact damage | base | drive_impact_damage | - | Damage of combos started by the player's Drive Impact. |
@@ -108,10 +110,44 @@ Easy to confuse: `jump_ins_*` are jumps the player **faced** (anti-air numbers);
 | `sc_conditioned_oki_damage_per` | Conditioning: second-half damage per oki string after 2+ early oki throws | ratio | sc_cond_damage / sc_cond_n | higher |  |
 | `sc_unconditioned_oki_damage_per` | Conditioning: second-half damage per oki string, no early oki throw | ratio | sc_nocond_damage / sc_nocond_n | higher |  |
 | `oki_string_damage_per` | Net damage per oki string | ratio | oki_string_damage / oki_strings | higher |  |
+| `oki_held` | Wake-ups not pressed on | count per round | oki_held | - | Opponent wake-ups with no press in the oki window (40f before to 30f after): held, walked, or a setup that is not a button. |
+| `oki_held_pct` | Wake-ups not pressed on (%) | rate | oki_held / oki_wakeups | - | The baseline for the after-a-reversal held rate. |
+| `oki_after_reversal_held` | After a reversal: held | count per round | oki_after_reversal_held | - | The next oki after being reversaled had no press in the oki window. |
+| `oki_after_reversal_baited` | After a reversal: baited | count per round | oki_after_reversal_baited | - | The next oki after being reversaled opened with a press that whiffed (a bait, safe-jump or frame kill), or a blocked press followed by walking back or blocking. |
+| `oki_after_reversal_beaten_again` | After a reversal: beaten again | count per round | oki_after_reversal_beaten_again | lower | The reversal beat the next oki string too. |
+| `oki_after_reversal_pressed` | After a reversal: pressed again | count per round | oki_after_reversal_pressed | - | The next oki after being reversaled was pressed on as usual and the reversal did not come. |
+| `oki_after_reversal_respect_pct` | Respected a reversal (%) | rate | oki_after_reversal_respect / oki_after_reversal | higher | Share of the oki right after being reversaled that was held or baited (held + baited). Compare with the held baseline: a player who respects the reversal holds or baits more than usual. |
+| `oki_after_reversal_beaten_again_pct` | Reversaled again on the next oki (%) | rate | oki_after_reversal_beaten_again / oki_after_reversal | lower |  |
+| `oki_landed` | Oki strings that landed | count per round | oki_landed | higher | Strings that landed a strike or throw on any press, or a hit right after the string ended in a shimmy (2026-12-14). |
+| `oki_landed_first` | Oki strings landed by the first press | count per round | oki_landed_first | - | The meaty: the first real press of the string hit (approach and frame-kill presses skipped). |
+| `oki_landed_followup` | Oki strings landed by a later strike | count per round | oki_landed_followup | - | A strike after the first press hit: a frame trap, a blockstring that connected, or a gapped button that won. |
+| `oki_landed_throw` | Oki strings landed by a throw | count per round | oki_landed_throw | - | A throw in the string landed (on any press). |
+| `oki_landed_shimmy` | Oki strings landed after a shimmy | count per round | oki_landed_shimmy | - | The string ended walking back and the attacker hit within 45 frames after the walk-back window, before the defender hit (shimmy punish). |
+| `oki_reversal_beaten` | Oki presses beaten by a reversal | count per round | oki_reversal_beaten | lower | Presses in the string hit by an invincible reversal (DP, super, Drive Reversal; hit kind reversal). Counted apart from frame-trap failures (shog, 2026-12-14). |
+| `oki_got_hit` | Oki presses that got hit (not by a reversal) | count per round | oki_got_hit | lower | Presses in the string the defender hit first with a normal hit, counter hit, punish counter or throw; reversals counted apart. |
+| `oki_landed_pct` | Oki strings that landed (%) | rate | oki_landed / oki_strings | higher |  |
+| `oki_reversal_beaten_pct` | Oki strings beaten by a reversal (%) | rate | oki_reversal_beaten / oki_strings | lower |  |
+| `oki_got_hit_pct` | Oki strings that got hit, reversals left out (%) | rate | oki_got_hit / oki_strings | lower |  |
+| `oki_damage_dealt_per` | Damage dealt per oki string | ratio | oki_damage_dealt / oki_strings | higher |  |
+| `oki_damage_taken_per` | Damage taken per oki string | ratio | oki_damage_taken / oki_strings | lower |  |
+| `oki_damage_per_landed` | Damage per landed oki string | ratio | oki_damage_dealt / oki_landed | higher | Damage dealt per string that landed: how much each landed string converted into. |
 | `pressure_frame_trap_pct` | Pressure follow-ups that frame trap (%) | rate | pressure_frame_traps / pressure_followups | higher | Follow-up presses in a pressure string that beat or trade with a 4f button, or came as a blockstring. |
 | `pressure_gapped_pct` | Pressure follow-ups with a gap (%) | rate | pressure_gapped / pressure_followups | - | Follow-up presses a 4f button beats. A deliberate gap can bait a press. |
 | `pressure_frame_trap_hit_pct` | Pressure frame traps that hit (%) | rate | pressure_frame_trap_hits / pressure_frame_traps | higher |  |
 | `pressure_string_damage_per` | Net damage per pressure string | ratio | pressure_string_damage / pressure_strings | higher |  |
+| `pressure_landed` | Pressure strings that landed | count per round | pressure_landed | higher | Strings that landed a strike or throw on any press, or a hit right after the string ended in a shimmy (2026-12-14). |
+| `pressure_landed_first` | Pressure strings landed by the first press | count per round | pressure_landed_first | - | The opener: the first real press of the string hit (approach and frame-kill presses skipped). |
+| `pressure_landed_followup` | Pressure strings landed by a later strike | count per round | pressure_landed_followup | - | A strike after the first press hit: a frame trap, a blockstring that connected, or a gapped button that won. |
+| `pressure_landed_throw` | Pressure strings landed by a throw | count per round | pressure_landed_throw | - | A throw in the string landed (on any press). |
+| `pressure_landed_shimmy` | Pressure strings landed after a shimmy | count per round | pressure_landed_shimmy | - | The string ended walking back and the attacker hit within 45 frames after the walk-back window, before the defender hit (shimmy punish). |
+| `pressure_reversal_beaten` | Pressure presses beaten by a reversal | count per round | pressure_reversal_beaten | lower | Presses in the string hit by an invincible reversal (DP, super, Drive Reversal; hit kind reversal). Counted apart from frame-trap failures (shog, 2026-12-14). |
+| `pressure_got_hit` | Pressure presses that got hit (not by a reversal) | count per round | pressure_got_hit | lower | Presses in the string the defender hit first with a normal hit, counter hit, punish counter or throw; reversals counted apart. |
+| `pressure_landed_pct` | Pressure strings that landed (%) | rate | pressure_landed / pressure_strings | higher |  |
+| `pressure_reversal_beaten_pct` | Pressure strings beaten by a reversal (%) | rate | pressure_reversal_beaten / pressure_strings | lower |  |
+| `pressure_got_hit_pct` | Pressure strings that got hit, reversals left out (%) | rate | pressure_got_hit / pressure_strings | lower |  |
+| `pressure_damage_dealt_per` | Damage dealt per pressure string | ratio | pressure_damage_dealt / pressure_strings | higher |  |
+| `pressure_damage_taken_per` | Damage taken per pressure string | ratio | pressure_damage_taken / pressure_strings | lower |  |
+| `pressure_damage_per_landed` | Damage per landed pressure string | ratio | pressure_damage_dealt / pressure_landed | higher | Damage dealt per string that landed: how much each landed string converted into. |
 | `dealt_neutral` | Damage dealt in neutral (%) | value | - | - | Share of damage dealt from hits in the neutral situation (hits.situation). Source: mr_bands. |
 | `dealt_pressure` | Damage dealt in pressure (%) | value | - | - | Share of damage dealt from hits in the pressure situation (hits.situation). Source: mr_bands. |
 | `dealt_oki` | Damage dealt in oki (%) | value | - | - | Share of damage dealt from hits in the oki situation (hits.situation). Source: mr_bands. |

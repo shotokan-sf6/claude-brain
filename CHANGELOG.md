@@ -2,6 +2,12 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.3.3 (2026-12-14, how strings turn out; respecting a reversal)
+- Pressure and oki strings (Sean's rule): per attacker, which press landed the string (`*_landed_first`: the meaty or opener; `_landed_followup`: a later strike; `_landed_throw`; `_landed_shimmy`: a hit within 45 frames after a string that ended walking back, recorded on the last row as `end_reason` `shimmy hit` with its damage), presses beaten by an invincible reversal counted apart (`*_reversal_beaten`) from other got-hits (`*_got_hit`), and damage dealt and taken beside the net (`*_damage_dealt`, `*_damage_taken`, `*_damage_per_landed`). 26 registry metrics, incl. `*_landed_pct`, `*_reversal_beaten_pct`, `*_got_hit_pct`, `*_damage_dealt_per`, `*_damage_taken_per`.
+- Respecting a reversal (sf6-coach-shog Structure note #10): the analyzer lists every opponent wake-up (`wake_ups.json`, metrics only) for `oki_wakeups`, `oki_held(_pct)` and the oki right after a reversal (`oki_after_reversal_held / _baited / _beaten_again / _pressed`, `oki_after_reversal_respect_pct`, `oki_after_reversal_beaten_again_pct`).
+- Review queue: the configured player's own sets get review folders named after the opponent; other players' batches stay named after the focus player.
+- Docs: ARCHITECTURE.md, architecture diagram, situations.md, metrics.md.
+
 ## 0.3.4 (2026-12-14, perfect parries of projectiles)
 - Perfect parries of projectiles get their own flag: `projectiles.perfect_parry` (1 when the parried contact had `hit_st` 0x00400000, 0 for any other contact, NULL without contact). The code is in every capture with a projectile log, not only v3.7: on 600 captures all 309 such contacts ticked the battle stats' ParryJust counter and none of the 944 regular parries did. A perfect parry keeps outcome `parried`.
 - New counters `fireball_perfect_parried` / `fireballs_faced_perfect_parried` (`shared_core_projectiles.metrics`) and registry rates `fireball_perfect_parried_pct`, `fireball_faced_perfect_parry_pct` and `fireball_parry_perfect_pct` (of a player's fireball parries, the share that were perfect).

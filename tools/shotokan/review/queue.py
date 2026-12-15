@@ -211,7 +211,10 @@ def run(sets_file, first=1, last=None, source=None):
         if seen:
             print(f"##### set {n}: already in sf6.db ({F} vs {s['opp']}), skipped", flush=True); continue
         day = (t0 or s['before'])[:10]; tag = t0[11:].replace(':', '') if t0 else f'q{n:03d}'
-        safe = ''.join(ch for ch in F if ch.isalnum() or ch in '_-') or s['focus_cfn']
+        # The configured player's own sets are named after the opponent (reviews\<month>\<date>_<type>_<opponent>), a
+        # batch of other players' sets after the focus player (2026-12-14).
+        own = paths.PLAYER_CFN and s['focus_cfn'] == str(paths.PLAYER_CFN)
+        safe = ''.join(ch for ch in (s['opp'] if own else F) if ch.isalnum() or ch in '_-') or (s['opp_cfn'] if own else s['focus_cfn'])
         D = os.path.join(paths.HOME, 'reviews', day[:7], f"{day}_{'ranked' if s['ranked'] else 'training'}_{safe}_{tag}")
         os.makedirs(D, exist_ok=True)
         print(f"##### set {n}: {t0 or 'untimed'} {F} {s['fc']} vs {s['opp']} ({s['oc']}) {len(s['ids'])} games", flush=True)

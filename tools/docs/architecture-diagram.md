@@ -1,7 +1,7 @@
 # SHOTOKAN architecture diagram
 
 Hand-maintained with ARCHITECTURE.md (rule 10: a structural change updates both). Mermaid renders on GitHub; edit the
-text, not an image. Last updated 2026-12-13. How a round is split into neutral, pokes, pressure and oki (with its own diagrams): situations.md.
+text, not an image. Last updated 2026-12-14. How a round is split into neutral, pokes, pressure and oki (with its own diagrams): situations.md.
 
 ## Pipeline: capture to site
 
@@ -21,7 +21,7 @@ flowchart LR
 
   subgraph REV["Review one set (review/folder.py)"]
     MF["manifest<br/>first game only"] --> PR["predict<br/>stored before analysis"]
-    PR --> AN["analyze<br/>shared_core_analyze.py<br/>+ shared_core_* passes: whiffs, anti-air,<br/>dolls, projectiles, oki / pressure strings, after-block"]
+    PR --> AN["analyze<br/>shared_core_analyze.py<br/>+ shared_core_* passes: whiffs, anti-air,<br/>dolls, projectiles, oki / pressure strings + wake-ups, after-block"]
     AN --> MT["meta.json<br/>+ graded prediction"]
     MT --> FR["full review (Full sets)<br/>hand-written review_docs"]
   end

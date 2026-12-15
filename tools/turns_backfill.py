@@ -32,7 +32,7 @@ def game_rows(job):
     m = {}
     for s in ('p1', 'p2'):
         nm = r['side_name'][s]
-        m[pid[s]] = T.metrics(r['oki_strings'], r['after_block'], nm, r['pressure_strings'], r['pokes'])
+        m[pid[s]] = T.metrics(r['oki_strings'], r['after_block'], nm, r['pressure_strings'], r['pokes'], r.get('wake_ups'))
     return k, rid, (oks, abl, prs, pks), m, None
 
 

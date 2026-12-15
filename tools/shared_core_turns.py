@@ -36,6 +36,7 @@ FREE = MOVE | JUMP | {'PARRY', 'DEF'}
 APPROACH = re.compile(r'^(Drive Rush|Quick Dash|Forward Dash|Dash|Run|Sprint)\b')   # moves that close in for the next press (2026-12-13)
 LIGHT = re.compile(r'^[25]?L[PK]$')
 BEFORE, AFTER, NEXT = 40, 30, 30
+SHIMMY_WAIT = 45   # frames after the walk-back window in which the attacker's hit counts as the shimmy's (2026-12-14)
 
 
 def startup(fd, label):
@@ -214,14 +215,24 @@ def _walk(fr, side, o, ps, w, sid, first_kind, rid, side_name, side_char, fd, la
         keeps = plus or (LIGHT.match(lab) and lights < 3) or (in_reach and nxt < kf) or (in_reach and rec['follow'] == 'frame trap')
         if not keeps or not in_reach or kf is None:
             rec['end_reason'] = 'not plus' if not plus and not (LIGHT.match(lab) and lights < 3) else ('3 lights' if LIGHT.match(lab) and lights >= 3 else 'no follow-up')
+            if rec['follow'] == 'shimmy' and kf is not None:   # the string ended walking back: did the shimmy catch a press? (shog, 2026-12-14)
+                for j in range(kf, min(len(fr), kf + NEXT + SHIMMY_WAIT)):
+                    if fr[j]['round'] != fr[kf]['round']: break
+                    r_ = next(iter(hits.get(fr[j]['i'], [])), None)
+                    if r_ is None: continue
+                    if r_['attacker'] == side_name[side]:
+                        rec.update(end_reason='shimmy hit', hit_kind=r_['hit_kind'], damage=r_['damage'] or 0)
+                    break
             out.append(rec); used.append(p); return out, used
         rec['ends_turn'] = 0; out.append(rec); used.append(p)
         prev_free, prev_start = kf, p
     return out, used
 
 
-def oki_strings(fr, names, side_name, side_char, other, mname, pretty, rid, rows, fd_of, same_move, block_adv, taken=None):
-    """taken: {side: set of press frames} filled with the presses used, so pressure_strings skips them."""
+def oki_strings(fr, names, side_name, side_char, other, mname, pretty, rid, rows, fd_of, same_move, block_adv, taken=None, wakes=None):
+    """taken: {side: set of press frames} filled with the presses used, so pressure_strings skips them.
+    wakes: a list filled with every wake-up in order, pressed on or not (game_id, round, round_timer, attacker, defender,
+    string_no or None; 2026-12-14, for the after-a-reversal counts)."""
     hits = _hits_by_frame(rows)
     out = []; sid = 0; taken = {} if taken is None else taken
     for o in ('p1', 'p2'):
@@ -233,9 +244,11 @@ def oki_strings(fr, names, side_name, side_char, other, mname, pretty, rid, rows
             if not (was == 'GETUP' and now != 'GETUP'): k += 1; continue
             w = k; k += 1
             ps = [p for p in _presses(fr, side, w - BEFORE, w + 400, names, mname, same_move) if p >= w - BEFORE]
+            wk = dict(game_id=rid, round=fr[w]['round'] + 1, round_timer=fr[w]['round_timer'], attacker=side_name[side], defender=side_name[o], string_no=None, frame=w)
+            if wakes is not None: wakes.append(wk)
             if not ps or ps[0] > w + AFTER: continue
             # the attacker mustn't be in a combo / their own wake-up: the first press must start after the knockdown began
-            sid += 1
+            sid += 1; wk['string_no'] = sid
             rows_, used_ = _walk(fr, side, o, ps, w, sid, 'meaty', rid, side_name, side_char, fd, label_of, hits, block_adv, names, mname, same_move)
             out += rows_; taken.setdefault(side, set()).update(used_)
     return out
@@ -407,23 +420,73 @@ def after_block(fr, names, side_name, side_char, other, mname, pretty, rid, rows
 
 
 def _string_counts(rows, name, pre):
+    """Per-attacker string totals. 2026-12-14 (shog): which press landed (first press, a later strike, a throw, a hit after the
+    string's shimmy), presses beaten by a reversal counted apart from other got-hits, and damage dealt and taken beside the net."""
     m = {}
     mine = [r for r in rows if r['attacker'] == name]
     m[pre + '_strings'] = len({(r['game_id'], r['string_no']) for r in mine})
     m[pre + '_string_presses'] = sum(r['kind'] not in ('approach', 'frame kill') for r in mine)
-    fol = [r for r in mine if r['idx'] > 1 and r['kind'] not in ('approach', 'frame kill', 'meaty', 'opener')]
+    fol = [r for r in mine if r['idx'] > 1 and r['kind'] not in ('approach', 'frame kill', 'meaty', 'opener')]   # judged against a blocked press
     m[pre + '_followups'] = len(fol)
     m[pre + '_frame_traps'] = sum(r['kind'] in ('frame trap', 'blockstring') for r in fol)
     m[pre + '_gapped'] = sum(r['kind'] == 'gapped' for r in fol)
     m[pre + '_followup_throws'] = sum(r['kind'] == 'throw' for r in fol)
     m[pre + '_frame_trap_hits'] = sum(r['kind'] in ('frame trap', 'blockstring') and r['result'] == 'hit' for r in fol)
     m[pre + '_string_damage'] = sum(r['damage'] or 0 for r in mine)
+    m[pre + '_damage_dealt'] = sum(r['damage'] for r in mine if (r['damage'] or 0) > 0)
+    m[pre + '_damage_taken'] = -sum(r['damage'] for r in mine if (r['damage'] or 0) < 0)
+    first = {}
+    for r in mine:
+        if r['kind'] in ('approach', 'frame kill'): continue
+        k = (r['game_id'], r['string_no'])
+        if k not in first or r['idx'] < first[k]: first[k] = r['idx']
+    m[pre + '_landed_first'] = m[pre + '_landed_followup'] = m[pre + '_landed_throw'] = m[pre + '_landed_shimmy'] = 0
+    m[pre + '_reversal_beaten'] = m[pre + '_got_hit'] = 0
+    for r in mine:
+        if r['result'] == 'throw': m[pre + '_landed_throw'] += 1
+        elif r['result'] == 'hit':
+            m[pre + ('_landed_first' if r['idx'] == first.get((r['game_id'], r['string_no'])) else '_landed_followup')] += 1
+        elif r['result'] == 'got hit':
+            m[pre + ('_reversal_beaten' if r['hit_kind'] == 'reversal' else '_got_hit')] += 1
+        elif r.get('end_reason') == 'shimmy hit': m[pre + '_landed_shimmy'] += 1
+    m[pre + '_landed'] = sum(m[pre + s] for s in ('_landed_first', '_landed_followup', '_landed_throw', '_landed_shimmy'))
     return m
 
 
-def metrics(oki, ab, name, pressure=(), pokes=()):
+def _after_reversal(oki, wakes, name):
+    """Respecting a reversal (concept scan, shog approved 2026-12-14): the oki right after the player's oki string was beaten by
+    an invincible reversal, on the same opponent in the same game. held = no press in the oki window; baited = the first real
+    press whiffed (a bait, safe-jump or frame kill) or the player walked back / blocked after it; beaten again = the reversal
+    beat this string too; pressed again = anything else. Also every wake-up, for the held baseline."""
+    m = {k: 0 for k in ('oki_wakeups', 'oki_held', 'oki_after_reversal', 'oki_after_reversal_held', 'oki_after_reversal_baited',
+                        'oki_after_reversal_beaten_again', 'oki_after_reversal_pressed')}
+    if wakes is None: return {}
+    by = {}
+    for r in oki:
+        if r['attacker'] == name: by.setdefault((r['game_id'], r['string_no']), []).append(r)
+    rev = lambda xs: any(x['result'] == 'got hit' and x['hit_kind'] == 'reversal' for x in xs)
+    prev = {}
+    for w in sorted((w for w in wakes if w['attacker'] == name), key=lambda w: (w['game_id'], w.get('frame', 0))):
+        m['oki_wakeups'] += 1
+        xs = sorted(by.get((w['game_id'], w['string_no']), []), key=lambda x: x['idx']) if w['string_no'] else []
+        if not xs: m['oki_held'] += 1
+        if prev.get(w['game_id']):
+            m['oki_after_reversal'] += 1
+            real = [x for x in xs if x['kind'] not in ('approach', 'frame kill')]
+            if not xs: m['oki_after_reversal_held'] += 1
+            elif rev(xs): m['oki_after_reversal_beaten_again'] += 1
+            elif real and (real[0]['result'] == 'whiff' or (real[0]['result'] == 'blocked' and real[0]['follow'] in ('shimmy', 'block / nothing'))):
+                m['oki_after_reversal_baited'] += 1
+            else: m['oki_after_reversal_pressed'] += 1
+        prev[w['game_id']] = bool(xs) and rev(xs)
+    m['oki_after_reversal_respect'] = m['oki_after_reversal_held'] + m['oki_after_reversal_baited']
+    return m
+
+
+def metrics(oki, ab, name, pressure=(), pokes=(), wakes=None):
     """Per-player totals for set_stats / game_stats."""
     m = {}
+    m.update(_after_reversal(oki, wakes, name))
     m.update(_string_counts(pressure, name, 'pressure'))
     for cls, c, pre in (('poke', 'pokes', 'poke'), ('light', 'neutral_lights', 'neutral_light'), ('cancellable', 'neutral_cancellables', 'neutral_cancellable')):
         pk = [r for r in pokes if r['attacker'] == name and r.get('cls', 'poke') == cls]
@@ -433,17 +496,7 @@ def metrics(oki, ab, name, pressure=(), pokes=()):
         m[pre + '_whiffs'] = sum(r['result'] == 'whiff' for r in pk)
         m[pre + '_got_hit'] = sum(r['result'].startswith('got') for r in pk)
         m[pre + '_reward'] = sum(r['reward'] or 0 for r in pk)
-    mine = [r for r in oki if r['attacker'] == name]
-    strings = {(r['game_id'], r['string_no']) for r in mine}
-    m['oki_strings'] = len(strings)
-    m['oki_string_presses'] = sum(r['kind'] not in ('approach', 'frame kill') for r in mine)
-    fol = [r for r in mine if r['idx'] > 1 and r['kind'] not in ('approach', 'frame kill', 'meaty')]   # follow-ups judged against a blocked press
-    m['oki_followups'] = len(fol)
-    m['oki_frame_traps'] = sum(r['kind'] in ('frame trap', 'blockstring') for r in fol)
-    m['oki_gapped'] = sum(r['kind'] == 'gapped' for r in fol)
-    m['oki_followup_throws'] = sum(r['kind'] == 'throw' for r in fol)
-    m['oki_frame_trap_hits'] = sum(r['kind'] in ('frame trap', 'blockstring') and r['result'] == 'hit' for r in fol)
-    m['oki_string_damage'] = sum(r['damage'] or 0 for r in mine)
+    m.update(_string_counts(oki, name, 'oki'))
     mine_ab = [r for r in ab if r['defender'] == name]
     plus = [r for r in mine_ab if r['adv_sign'] == 'plus']
     minus = [r for r in mine_ab if r['adv_sign'] == 'minus']
@@ -460,4 +513,8 @@ KEYS = ('oki_strings', 'oki_string_presses', 'oki_followups', 'oki_frame_traps',
         'oki_string_damage', 'blocks_vs_plus', 'presses_into_plus', 'presses_into_plus_hit', 'blocks_vs_minus', 'presses_after_minus', 'presses_after_minus_won',
         'pressure_strings', 'pressure_string_presses', 'pressure_followups', 'pressure_frame_traps', 'pressure_gapped', 'pressure_followup_throws',
         'pressure_frame_trap_hits', 'pressure_string_damage', 'pokes', 'poke_hits', 'poke_blocked', 'poke_whiffs', 'poke_got_hit', 'poke_reward')
+KEYS += tuple(f'{p}_{s}' for p in ('oki', 'pressure') for s in ('damage_dealt', 'damage_taken', 'landed', 'landed_first', 'landed_followup',
+                                                               'landed_throw', 'landed_shimmy', 'reversal_beaten', 'got_hit'))
+KEYS += ('oki_wakeups', 'oki_held', 'oki_after_reversal', 'oki_after_reversal_held', 'oki_after_reversal_baited', 'oki_after_reversal_beaten_again',
+         'oki_after_reversal_pressed', 'oki_after_reversal_respect')
 KEYS += tuple(f'{p}{s}' for p in ('neutral_light', 'neutral_cancellable') for s in ('_hits', '_blocked', '_whiffs', '_got_hit', '_reward')) + ('neutral_lights', 'neutral_cancellables')

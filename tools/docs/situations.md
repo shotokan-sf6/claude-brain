@@ -100,6 +100,22 @@ Oki and pressure strings follow the same rules (`shared_core_turns._walk`); only
   - a press that isn't blocked (hit, got hit, throw, whiff), or no press within 30 frames of the defender getting free. A landed throw is always result `throw` (before 2026-12-13 some were `hit` with hit kind `throw`).
 - **`follow`** says what the attacker did right after each press: blockstring, frame trap, gapped, throw, shimmy, walk
   forward, jump, drive rush, block / nothing.
+- **How a string turned out (shog, 2026-12-14).** Per attacker, `oki_*` and `pressure_*` in set_stats:
+  - **landed** (`_landed`, rate `_landed_pct`): the string landed, split by which press did it: the **first press**
+    (`_landed_first`: the meaty on oki, the opener in pressure; approach and frame-kill presses skipped), a **later strike**
+    (`_landed_followup`: a frame trap, a blockstring that connected or a gapped button that won), a **throw**
+    (`_landed_throw`), or **after a shimmy** (`_landed_shimmy`: the string ended walking back and the attacker hit within
+    45 frames after the walk-back window, before the defender hit; the last press's row gets `end_reason` `shimmy hit` and the hit's
+    damage).
+  - **beaten by a reversal** (`_reversal_beaten`, rate `_reversal_beaten_pct`): a press hit by an invincible reversal (DP, super,
+    Drive Reversal; `hit_kind` reversal). Counted apart from **got hit** (`_got_hit`, rate `_got_hit_pct`: normal hits,
+    counter hits, punish counters and throws on the attacker), because a meaty beaten by an invincible reversal isn't a frame trap that lost.
+  - **respecting a reversal** (oki only; Structure note #10): every opponent wake-up is listed (analyzer output `wake_ups`, not a
+    table), so `oki_wakeups` and `oki_held` (no press in the oki window) give the baseline. The wake-up right after an oki string
+    the reversal beat, same opponent and game, is `oki_after_reversal`, split into held, baited (first real press whiffed, or a
+    blocked press then walking back or blocking), beaten again, and pressed again; `oki_after_reversal_respect_pct` = held + baited.
+  - **damage:** dealt (`_damage_dealt`), taken (`_damage_taken`) and net (`_string_damage`, dealt minus taken), each per
+    string; plus damage per landed string (`_damage_per_landed`), how much each landed string converted into.
 
 ```mermaid
 stateDiagram-v2
