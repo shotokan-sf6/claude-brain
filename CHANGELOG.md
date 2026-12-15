@@ -2,6 +2,12 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.3.4 (2026-12-14, perfect parries of projectiles)
+- Perfect parries of projectiles get their own flag: `projectiles.perfect_parry` (1 when the parried contact had `hit_st` 0x00400000, 0 for any other contact, NULL without contact). The code is in every capture with a projectile log, not only v3.7: on 600 captures all 309 such contacts ticked the battle stats' ParryJust counter and none of the 944 regular parries did. A perfect parry keeps outcome `parried`.
+- New counters `fireball_perfect_parried` / `fireballs_faced_perfect_parried` (`shared_core_projectiles.metrics`) and registry rates `fireball_perfect_parried_pct`, `fireball_faced_perfect_parry_pct` and `fireball_parry_perfect_pct` (of a player's fireball parries, the share that were perfect).
+- Migration `0004_projectile_perfect_parry` fills the flag and counters for stored sets from `contact_code` (no capture reread).
+- Docs: ARCHITECTURE.md, metrics.md and data-model.md regenerated, shared-core-review capture-data reference.
+
 ## 0.3.3 (2026-12-14, capture v3.7 check, projectile fixes)
 - Capture v3.7 checked on its first 26 captures: measured fireball speeds match the contact fit within about 0.003 squares a frame (Chun-Li, Juri, Ken, Ryu, Rashid). Projectile contact codes pinned down against the battle stats and the hit log: 0x00200000 parried, 0x00400000 perfect parried, 0x00800000 counter hit, 0x01000000 punish counter (small samples; clash and armor still likely).
 - `shared_core_projectiles.measured_speed` skips still frames: an object freezes where it made contact, and some stop without one (Luke's light Sand Blast travels 5 frames, then stands), so the old median over every frame read a moving fireball as almost still. Returns 0.0 for an object that never moves.

@@ -181,7 +181,8 @@ CREATE TABLE IF NOT EXISTS projectiles (          -- every projectile / object f
   first_hit TEXT,     -- who lost health first (outside blockstun) in the 2 s after it appeared: owner (the thrower hit), opponent, NULL
   reward INTEGER,     -- the thrower's net damage over those 2 s (dealt minus taken, chip included)
   speed REAL,         -- units per frame: measured (capture v3.7) or fitted
-  flight TEXT);       -- measured, estimated (fit within 0.4 units), NULL
+  flight TEXT,        -- measured, estimated (fit within 0.4 units), NULL
+  perfect_parry INTEGER);  -- 1 when the parry was a perfect parry (contact_code 0x00400000, 2026-12-14), 0 for any other contact, NULL without contact
 CREATE INDEX IF NOT EXISTS ix_projectiles_set ON projectiles(set_key);
 CREATE TABLE IF NOT EXISTS oki_strings (          -- the attacker's whole string on the defender's wake-up, press by press (2026-12-13, shared_core_turns.py)
   set_key TEXT REFERENCES sets ON DELETE CASCADE, replay_id TEXT, round INTEGER, round_timer INTEGER, attacker_id INTEGER, defender_id INTEGER,

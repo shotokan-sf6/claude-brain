@@ -193,6 +193,7 @@ Easy to confuse: `jump_ins_*` are jumps the player **faced** (anti-air numbers);
 | `fireball_hit_pct` | Fireballs that hit (%) | rate | fireball_hits / fireballs | higher |  |
 | `fireball_blocked_pct` | Fireballs blocked (%) | rate | fireball_blocked / fireballs | - |  |
 | `fireball_parried_pct` | Fireballs parried (%) | rate | fireball_parried / fireballs | lower |  |
+| `fireball_perfect_parried_pct` | Fireballs perfect parried (%) | rate | fireball_perfect_parried / fireballs | lower | The opponent perfect parried the fireball (contact code 0x00400000; counted in Fireballs parried too). |
 | `fireball_jumped_pct` | Fireballs the opponent jumped at (%) | rate | fireball_jumped / fireballs | lower | The opponent's first response was a forward or neutral jump (from the throwing move's start until the fireball touched something). |
 | `fireball_got_hit_pct` | Fireballs answered with a hit (%) | rate | fireball_got_hit / fireballs | lower | The opponent hit the thrower first (outside blockstun) within 2 s of the fireball appearing. |
 | `fireball_reward_per` | Net damage per fireball (2 s) | ratio | fireball_reward / fireballs | higher | Damage dealt minus taken in the 2 s after the fireball appeared, chip included. |
@@ -201,6 +202,8 @@ Easy to confuse: `jump_ins_*` are jumps the player **faced** (anti-air numbers);
 | `fireball_faced_jump_pct` | Fireballs faced: jumped at (%) | rate | fireballs_faced_jumped / fireballs_faced | - |  |
 | `fireball_faced_punish_pct` | Fireballs faced: hit the thrower first (%) | rate | fireballs_faced_punished / fireballs_faced | higher | The player hit the thrower first (outside blockstun) within 2 s of the fireball appearing. |
 | `fireball_faced_parry_pct` | Fireballs faced: parried (%) | rate | fireballs_faced_parried / fireballs_faced | - |  |
+| `fireball_faced_perfect_parry_pct` | Fireballs faced: perfect parried (%) | rate | fireballs_faced_perfect_parried / fireballs_faced | higher | The player perfect parried the fireball (contact code 0x00400000; counted in Fireballs faced: parried too). |
+| `fireball_parry_perfect_pct` | Fireball parries that were perfect (%) | rate | fireballs_faced_perfect_parried / fireballs_faced_parried | higher | Of the player's parries of fireballs faced, the share that were perfect parries. |
 | `fireball_faced_di_pct` | Fireballs faced: Drive Impact (%) | rate | fireballs_faced_di / fireballs_faced | - |  |
 | `fireball_faced_reward_per` | Net damage per fireball faced (2 s) | ratio | fireballs_faced_reward / fireballs_faced | higher |  |
 | `own_jumps_anti_aired_pct` | Own jumps that got anti-aired (%) | rate | jumps_in_anti_aired / jumps_in | lower |  |

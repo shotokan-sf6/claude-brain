@@ -8,10 +8,11 @@ number / true-false fields, written only when one of them changes. Read from 3,6
 - hit_st on contact, read against the defender's state on that frame:
   0x02000000 clash with another projectile; 0x00200000 parried, 0x00400000 perfect parried; 0x00060000 absorbed by armor
   (Drive Impact, armored specials); 0x00040000 blocked; otherwise hit, with 0x00800000 a counter hit and 0x01000000 a punish
-  counter. Checked 2026-12-14 on the first 26 v3.7 captures against the battle stats and the hit log: 0x00200000 contacts
-  ticked the defender's Parry counter (4 of 5), 0x00400000 ticked ParryJust (2 of 2), 0x00800000 hits carried the hit log's
-  counter-hit flag (dm, 10 of 11) and 0x01000000 the punish-counter flag (fw, 3 of 3). Small samples: recount as captures come in.
-  Clash and armor are still likely, not checked.
+  counter. Checked 2026-12-14 against the battle stats and the hit log: on 600 random captures every parried contact with
+  0x00400000 ticked the defender's ParryJust counter (309 of 309) and none of the 944 with 0x00200000 did (852 ticked Parry);
+  on the first 26 v3.7 captures 0x00800000 hits carried the hit log's counter-hit flag (dm, 10 of 11) and 0x01000000 the
+  punish-counter flag (fw, 3 of 3). Clash and armor are still likely, not checked. A perfect parry stays outcome 'parried'
+  with its own flag, perfect_parry (shog, 2026-12-14).
 - No positions: they are nested values the field dump skips. Capture v3.7 adds `projectile_pos` ([frame, slot, x, y, vx] for
   each live slot, every frame). Older captures get their flight from frame_data/projectile_speeds.json, fitted by
   projectile_speeds.py: distance from the thrower (where it stood when the object appeared) to the defender at contact
@@ -26,7 +27,8 @@ defender was free ('neutral'); every object gets a row.
 
 One row per object: who threw it and with what move, the situation (the defender's state when it appeared), distance,
 how it ended (outcome), what the defender did about it and how early, what the thrower did next, who was hit first in the
-next 2 s and the net damage (reward) for the thrower. Distances are capture units (squares = units / 2).
+next 2 s and the net damage (reward) for the thrower, and whether a parry was a perfect parry (perfect_parry: 1, 0 for any
+other contact, None without contact). Distances are capture units (squares = units / 2).
 """
 import json, os
 
@@ -64,6 +66,14 @@ def contact_kind(code, st):
     if st == 'DAMAGE': return 'hit'
     if code & 0x00040000: return 'blocked'
     return 'hit'
+
+
+PERFECT_PARRY = 0x00400000
+
+
+def perfect_parry(outcome, code):
+    """1 for a perfect parry (a parried contact with hit_st 0x00400000), 0 for any other contact."""
+    return 1 if outcome == 'parried' and (code or 0) & PERFECT_PARRY else 0
 
 
 def _near(idx, f):
@@ -279,7 +289,8 @@ def projectiles(fr, names, side_name, side_char, other, mname, pretty, rid, proj
                          contact_distance=round(contact_d, 3) if contact_d is not None else None,
                          defender_action=resp, react_frames=(kr - k0) if kr is not None else None, react_gap=gap, owner_next=nxt,
                          first_hit=first, reward=reward, speed=round(speed, 4) if speed is not None else None,
-                         flight='measured' if ms is not None else ('estimated' if flight else None)))
+                         flight='measured' if ms is not None else ('estimated' if flight else None),
+                         perfect_parry=perfect_parry(outcome, x['code']) if kc is not None else None))
     return rows
 
 
@@ -297,6 +308,7 @@ def metrics(rows, name):
             'fireball_hits': sum(r['outcome'] == 'hit' for r in mine),
             'fireball_blocked': sum(r['outcome'] == 'blocked' for r in mine),
             'fireball_parried': sum(r['outcome'] == 'parried' for r in mine),
+            'fireball_perfect_parried': sum(bool(r.get('perfect_parry')) for r in mine),
             'fireball_jumped': sum(r['defender_action'] in FIREBALL_JUMPS for r in mine),
             'fireball_got_hit': sum(r['first_hit'] == 'opponent' for r in mine),
             'fireball_reward': sum(r['reward'] or 0 for r in mine),
@@ -305,6 +317,7 @@ def metrics(rows, name):
             'fireballs_faced_jumped': sum(r['defender_action'] in FIREBALL_JUMPS for r in faced),
             'fireballs_faced_punished': sum(r['first_hit'] == 'opponent' for r in faced),
             'fireballs_faced_parried': sum(r['outcome'] == 'parried' for r in faced),
+            'fireballs_faced_perfect_parried': sum(bool(r.get('perfect_parry')) for r in faced),
             'fireballs_faced_di': sum(r['defender_action'] == 'drive impact' for r in faced),
             'fireballs_faced_reward': -sum(r['reward'] or 0 for r in faced)}
 
@@ -316,7 +329,7 @@ def db_row(k, x, pid):
     """The projectiles table row for analyzer row x in set k; pid maps the owner / opponent names to player IDs."""
     return (k, x['game_id'], x['round'], x['round_timer'], pid(x['owner']), pid(x['opponent']), x['move'], x['action_id'], x['kind'],
             x['situation'], x['spawn_distance'], x['frames'], x['outcome'], x['contact_code'], x['contact_distance'], x['defender_action'],
-            x['react_frames'], x['react_gap'], x['owner_next'], x['first_hit'], x['reward'], x['speed'], x['flight'])
+            x['react_frames'], x['react_gap'], x['owner_next'], x['first_hit'], x['reward'], x['speed'], x['flight'], x.get('perfect_parry'))
 
 
-COLUMNS = 23
+COLUMNS = 24
