@@ -2,6 +2,14 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.3.3 (2026-12-14, capture v3.7 check, projectile fixes)
+- Capture v3.7 checked on its first 26 captures: measured fireball speeds match the contact fit within about 0.003 squares a frame (Chun-Li, Juri, Ken, Ryu, Rashid). Projectile contact codes pinned down against the battle stats and the hit log: 0x00200000 parried, 0x00400000 perfect parried, 0x00800000 counter hit, 0x01000000 punish counter (small samples; clash and armor still likely).
+- `shared_core_projectiles.measured_speed` skips still frames: an object freezes where it made contact, and some stop without one (Luke's light Sand Blast travels 5 frames, then stands), so the old median over every frame read a moving fireball as almost still. Returns 0.0 for an object that never moves.
+- `frame_data/projectile_speeds.json` refit on 5,991 captures. Rashid's Whirlwind Shot versions 911 / 922 / 923 are hand-set to fireball (a charged projectile; the contact fit had called them objects because the tornado hits several times). JP, M. Bison, Arjun and Ingrid moves with enough contacts now sort as object instead of unknown.
+- `cli.py queue plan --zip` skips a transfer bundle's own `bundle.json` (it was read as a capture).
+- `cli.py review meta` marks a ranked set that never reached 2 game wins incomplete (no winner, no grade), as `queue run` already did.
+- Docs: shared-core-review capture-data reference (contact codes, measured flight).
+
 ## 0.3.2 (2026-12-14, backups and storage)
 - Backups: `store.backup` writes a consistent copy with `VACUUM INTO`, gzipped (`<db>.bak-<date>-<label>.gz`, about a fifth of the database; safe in WAL mode). New `cli.py db restore-backup FILE` puts a backup (`.gz` or plain) back after backing up the current database and checking integrity.
 - Retention: `cli.py db prune-backups [--apply]` (`store.prune_backups`) keeps every backup from the last 3 days, the last one of each day for the 7 days before that, then the last one of each week; `cli.py publish` applies it.

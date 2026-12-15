@@ -193,7 +193,9 @@ def main(argv=None):
                 ids += [l.split('#')[0].strip().upper() for l in open(a.ids_file, encoding='utf-8-sig') if l.split('#')[0].strip()]
             if a.zip:
                 import zipfile
-                ents = [e for e in zipfile.ZipFile(a.zip).infolist() if e.filename.endswith(('.json', '.json.gz')) and not e.filename.endswith('.meta.json')]
+                # captures only: not the sidecars or a transfer bundle's own bundle.json (2026-12-14)
+                ents = [e for e in zipfile.ZipFile(a.zip).infolist() if e.filename.endswith(('.json', '.json.gz'))
+                        and not e.filename.endswith('.meta.json') and os.path.basename(e.filename) != 'bundle.json']
                 # newest entry first = played order for batch-recorded zips (the recorder plays newest first); sidecar or
                 # Buckler times, where every game has one, override it in plan()
                 ids += [os.path.basename(e.filename).split('.')[0] for e in sorted(ents, key=lambda e: e.date_time, reverse=True)]

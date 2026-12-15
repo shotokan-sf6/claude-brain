@@ -102,10 +102,17 @@ def write_meta(d, ids, times, focus, played_date, ranked, fmt, focus_mr, review=
     """meta.json for ingest, with the graded prediction. ids and times in played order."""
     pred = L(os.path.join(d, 'prediction.json'))
     win, games, rounds = result(d)
+    # a ranked FT2 that never reached 2 game wins (left at 1-0 / 1-1) is incomplete: no winner, no grade (2026-12-14;
+    # queue.run already did this, review meta gave a 1-game set a winner)
+    incomplete = bool(ranked) and max(games.values() or [0]) < 2
+    if incomplete:
+        win = None
     caps = {i: capture_path(i).replace('\\', '/') for i in ids}
     m = dict(set_key='_'.join(ids), focus=focus, played_date=played_date, ranked=int(ranked), review=review, format=fmt,
              focus_mr=[focus_mr] if not isinstance(focus_mr, list) else focus_mr, captures=caps, captures_local=caps,
              game_times=times, note=note, source=source, review_docs={'prediction': [grade(pred, win, games, rounds, happened, lessons)]})
+    if incomplete:
+        m['incomplete'] = True
     old = os.path.join(d, 'meta.json')
     if os.path.exists(old):   # keep hand-written review_docs from an earlier ingest
         for k, v in L(old).get('review_docs', {}).items():

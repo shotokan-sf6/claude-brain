@@ -5,9 +5,13 @@ number / true-false fields, written only when one of them changes. Read from 3,6
 - mMasterActId is the owner's action ID on the frame the object appears (every one of the 3,611): the move that threw it.
   pl_no is the owner (0 = p1), pl_type the owner's character ID, mActUniqueId changes with each new object in a slot.
 - routine_0: 1 flying, 2 contact, 3 gone. attack_cnt goes 0 -> 1 on the contact frame, and hit_st is set on that frame.
-- hit_st on contact, read against the defender's state on that frame (bit meanings are likely, not checked in training mode):
-  0x02000000 clash with another projectile; 0x00200000 / 0x00400000 parried (one of them is likely the perfect parry);
-  0x00060000 absorbed by armor (Drive Impact, armored specials); 0x00040000 blocked; otherwise hit.
+- hit_st on contact, read against the defender's state on that frame:
+  0x02000000 clash with another projectile; 0x00200000 parried, 0x00400000 perfect parried; 0x00060000 absorbed by armor
+  (Drive Impact, armored specials); 0x00040000 blocked; otherwise hit, with 0x00800000 a counter hit and 0x01000000 a punish
+  counter. Checked 2026-12-14 on the first 26 v3.7 captures against the battle stats and the hit log: 0x00200000 contacts
+  ticked the defender's Parry counter (4 of 5), 0x00400000 ticked ParryJust (2 of 2), 0x00800000 hits carried the hit log's
+  counter-hit flag (dm, 10 of 11) and 0x01000000 the punish-counter flag (fw, 3 of 3). Small samples: recount as captures come in.
+  Clash and armor are still likely, not checked.
 - No positions: they are nested values the field dump skips. Capture v3.7 adds `projectile_pos` ([frame, slot, x, y, vx] for
   each live slot, every frame). Older captures get their flight from frame_data/projectile_speeds.json, fitted by
   projectile_speeds.py: distance from the thrower (where it stood when the object appeared) to the defender at contact
@@ -113,10 +117,15 @@ def instances(proj, idx, pos=None):
 
 
 def measured_speed(x):
-    """Median per-frame travel of a tracked object before contact (units / frame), or None."""
+    """Median per-frame travel of a tracked object while it moves before contact (units / frame); 0.0 for an object that never
+    moves (placed or attached); None with too little track. Still frames are left out (2026-12-14, first v3.7 captures): an
+    object freezes where it made contact until it's removed, and some stop and linger without contact (Luke's light Sand Blast
+    travels 5 frames, then stands for 20), so a median over every frame read 0 for a moving fireball."""
     tr = [p for p in x.get('track') or [] if x['kc'] is None or p[0] <= x['kc']]
-    steps = sorted(abs(b[1] - a[1]) for a, b in zip(tr, tr[1:]) if b[0] == a[0] + 1)
-    return steps[len(steps) // 2] if len(steps) >= 3 else None
+    steps = [abs(b[1] - a[1]) for a, b in zip(tr, tr[1:]) if b[0] == a[0] + 1]
+    moving = sorted(v for v in steps if v > 0.001)
+    if len(moving) >= 3: return moving[len(moving) // 2]
+    return 0.0 if len(steps) >= 3 and not moving else None
 
 
 def _round_ends(fr):
