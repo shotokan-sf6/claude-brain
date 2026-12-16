@@ -123,7 +123,9 @@ CREATE INDEX IF NOT EXISTS ix_hits_victim ON hits(victim_id, lens);
 
 CREATE TABLE IF NOT EXISTS jump_ins (             -- forward / neutral jumps at the defender, how they ended, and whether the defender was free to anti-air
   set_key TEXT REFERENCES sets ON DELETE CASCADE, replay_id TEXT, round INTEGER, round_timer INTEGER, jumper_id INTEGER, defender_id INTEGER,
-  direction TEXT, jump_attack TEXT, result TEXT, defender_free INTEGER, pressed TEXT, anti_air_with TEXT, opened INTEGER, distance REAL, land_distance REAL);
+  direction TEXT, jump_attack TEXT, result TEXT, defender_free INTEGER, pressed TEXT, anti_air_with TEXT, opened INTEGER, distance REAL, land_distance REAL,
+  context TEXT, context_gap INTEGER, context_side TEXT);   -- what came right before the jump, frame-exact (2026-12-15; shared_core_antiair.jump_context):
+  -- out_of_pressure / own_pressure / knockdown / throw / neutral; gap = jump start - the frame out of that state (negative = still in it); side = jumper / defender / both
 
 CREATE TABLE IF NOT EXISTS lethal_chances (
   hit_id INTEGER PRIMARY KEY REFERENCES hits ON DELETE CASCADE, set_key TEXT, replay_id TEXT, attacker_id INTEGER, victim_id INTEGER,

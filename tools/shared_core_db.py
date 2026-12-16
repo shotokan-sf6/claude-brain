@@ -100,6 +100,7 @@ def defense_metrics(whf, jin, name):
         m.update(shared_core_antiair.summary(jin, name))
         m['jumps_in'] = sum(x['jumper'] == name for x in jin)
         m['jumps_in_anti_aired'] = sum(x['jumper'] == name and x['result'] in shared_core_antiair.ANTI_AIRED for x in jin)
+        m.update(shared_core_antiair.context_counts([x for x in jin if x['jumper'] == name], 'jumps_in'))   # own jumps by context (2026-12-15)
     return m
 
 
@@ -314,8 +315,9 @@ def ingest_set(con, outdir, meta):
     cur.execute('DELETE FROM jump_ins WHERE set_key=?', (k,))
     jin = L('jump_ins') if os.path.exists(f'{outdir}/jump_ins.json') else None
     if jin:
-        cur.executemany('INSERT INTO jump_ins VALUES (' + ','.join('?' * 15) + ')', [(k, x['game_id'], x['round'], x['round_timer'], names[x['jumper']], names[x['defender']], x['direction'], x['jump_attack'],
-                                                                                    x['result'], int(x['defender_free']), x['pressed'], x['anti_air_with'], None if x['opened'] is None else int(x['opened']), x['distance'], x['land_distance']) for x in jin])
+        cur.executemany('INSERT INTO jump_ins VALUES (' + ','.join('?' * 18) + ')', [(k, x['game_id'], x['round'], x['round_timer'], names[x['jumper']], names[x['defender']], x['direction'], x['jump_attack'],
+                                                                                    x['result'], int(x['defender_free']), x['pressed'], x['anti_air_with'], None if x['opened'] is None else int(x['opened']), x['distance'], x['land_distance'],
+                                                                                    x.get('context'), x.get('context_gap'), x.get('context_side')) for x in jin])
     cur.execute('DELETE FROM doll_setups WHERE set_key=?', (k,))
     dol = L('dolls') if os.path.exists(f'{outdir}/dolls.json') else []
     cur.executemany('INSERT INTO doll_setups VALUES (' + ','.join('?' * 17) + ')', [(k, x['game_id'], x['round'], x['round_timer'], names[x['owner']], names[x['opponent']], x['placed_on'],

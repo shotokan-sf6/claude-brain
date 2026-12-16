@@ -163,7 +163,7 @@ the follow-up to a blocked poke. Use `pressure_strings` when the question is abo
 
 - **Neutral skips:** one move that skips footsies (teleport, Dragonlash Kick, Spin Knuckle, Hooligan...;
   `shared_core_antiair.NEUTRAL_SKIP`), tracked on their own, not as jump-ins.
-- **Jump-ins:** forward / neutral jumps at the defender (`jump_ins`), split by whether the defender was free to anti-air.
+- **Jump-ins:** forward / neutral jumps at the defender (`jump_ins`), split by whether the defender was free to anti-air. Since 2026-12-15 each also has a context, frame-exact: out of pressure (the jumper had just left blockstun), own pressure (the defender had, or was still in it), knockdown, throw / throw tech, neutral (`jump_ins.context`; a release at most 12 frames before the jump).
 - **Whiff windows:** whiffed ground normals with a recovery window of 15+ frames while the opponent was free and in
   reach (`whiff_windows`).
 - **After block:** every exit from blockstun (`after_block`): the move blocked, plus or minus, and what the defender did

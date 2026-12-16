@@ -388,6 +388,31 @@ ALL = [
     R('mid_punish_pct', 'punishes_landed_mid', 'punish_windows_mid', 'Mid punish windows punished (%)', 'Defense', 'higher'),
     R('own_jumps_anti_aired_pct', 'jumps_in_anti_aired', 'jumps_in', "Own jumps that got anti-aired (%)", 'Neutral', 'lower'),
 ]
+# ---- jump-in context (2026-12-15, shog via Discord): what came right before each jump, frame-exact from the capture
+# (shared_core_antiair.jump_context; a release within 12 frames, the reaction time, before the jump started). Counters
+# jump_ins_<code>[_free|_aa] (jumps faced) and jumps_in_<code>[_free|_aa] (own jumps); <code>_ctx_n = jumps with a context.
+JUMP_CTX = (('outpress', "right out of the defender's pressure", "the jumper left blockstun from the defender's button at most 12 frames before jumping"),
+            ('inpress', "in the jumper's own pressure", "the defender left blockstun from the jumper's button at most 12 frames before the jump, or was still in it (jumper plus)"),
+            ('kd', 'around a knockdown', "the defender was still knocked down at the jump start (an oki jump), or either player got up at most 12 frames before it (a wake-up jump)"),
+            ('throw', 'after a throw or throw tech', "the same as a knockdown after a landed throw, or at most 12 frames after a throw tech"),
+            ('neutral', 'in neutral', 'none of the other contexts'))
+ALL += [
+    B('jump_ins_ctx_n', 'Jumps faced with a context', 'Jumps faced whose context is known (sets backfilled or analysed from 2026-12-15).'),
+    B('jumps_in_ctx_n', 'Own jumps with a context', 'Own jumps whose context is known (sets backfilled or analysed from 2026-12-15).'),
+]
+for _c, _w, _m in JUMP_CTX:
+    _who = {'outpress': "right out of the player's own pressure", 'inpress': "in the opponent's pressure"}.get(_c, _w)
+    _own = {'outpress': "right out of the opponent's pressure", 'inpress': "in the player's own pressure"}.get(_c, _w)
+    ALL += [
+        R(f'jump_faced_{_c}_pct', f'jump_ins_{_c}', 'jump_ins_ctx_n', f'Jumps faced {_who} (%)', 'Defense', None,
+          f'Share of the opponent jumps at this player that came {_w}: {_m}.', since='2026-12-15'),
+        R(f'anti_air_{_c}_pct', f'jump_ins_{_c}_aa', f'jump_ins_{_c}_free', f'Anti-aired when free, jumps {_who} (%)', 'Defense', 'higher',
+          f'Anti-air rate (anti-air, air-to-air, trade over the jumps the player was free to anti-air) for jumps {_w}: {_m}.', since='2026-12-15'),
+        R(f'own_jump_{_c}_pct', f'jumps_in_{_c}', 'jumps_in_ctx_n', f'Own jumps {_own} (%)', 'Neutral', None,
+          f"Share of this player's own jumps at the opponent that came {_w}: {_m}.", since='2026-12-15'),
+        R(f'own_jump_{_c}_aa_pct', f'jumps_in_{_c}_aa', f'jumps_in_{_c}_free', f'Own jumps anti-aired when the opponent was free, {_own} (%)', 'Neutral', 'lower',
+          f"Own jumps {_w} that got anti-aired, out of those the opponent was free to anti-air: {_m}.", since='2026-12-15'),
+    ]
 for ev, base, word in (('after_block', 'after_block_n', 'after blocking a string'), ('wake_up', 'wake_up_n', 'on wake-up')):
     ALL += [
         R(f'{ev}_hold_pct', f'{ev}_hold', base, f'Held block {word} (%)', 'Defense', None, aliases=(f'{ev}_hold',)),

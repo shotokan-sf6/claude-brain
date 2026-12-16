@@ -23,6 +23,19 @@ as free: pressing the anti-air isn't being busy). Stopped rate adds parried and 
 Jumps hit during their pre-jump frames never leave the ground and aren't counted. A jump whose first attack is a neutral
 skip (an air Yoga Teleport) isn't a jump-in either (2026-12-01).
 `pressed` notes an attack the defender started after reacting (an anti-air attempt that didn't land, or that traded).
+Context (2026-12-15, shog via Discord): what came right before the jump, from the frames (`jump_context`). Every jump-in
+gets one of
+  out_of_pressure  the jumper left blockstun (from the defender's button) at most CTX_WINDOW frames before the jump started
+  own_pressure     the defender left blockstun (from the jumper's button) at most CTX_WINDOW frames before the jump started,
+                   or was still in it (the jumper was plus); `context_gap` < 0 then
+  knockdown        the defender was still knocked down at the jump start (an oki jump), or one of the two got up (left
+                   GETUP) at most CTX_WINDOW frames before it (side 'defender': on their wake-up; 'jumper': a wake-up jump)
+  throw            the same after a landed throw's knockdown (HOLD before the getup) or a throw tech (both in UKEMI, side 'both')
+  neutral          none of these
+`context_gap` = jump start frame - the first frame out of that state (blockstun, GETUP, UKEMI); negative = still in it.
+A defender still in blockstun or knocked down at the jump start decides it; otherwise the most recent release wins.
+CTX_WINDOW = REACT: a jump started that soon after the release was decided before the jumper could react to anything
+after it (in 2,500 sampled games the jumps right after a release stand above the steady rate up to about 10 frames).
 """
 import re
 # Neutral skips (shog, 2026-12-01): specials that cover the distance in one move and skip footsies, so they aren't
@@ -106,15 +119,68 @@ def jump_ins(fr, names, side_name, side_char, other, mname, pretty, rid):
                 for x in range(at, max(s0, at - 30), -1):   # the defender's attack that connected (on a trade they're already in a damage state)
                     st_ = fr[x][d].get('act_st_name')
                     if st_ in ATTACKS: aa_by = mname(names, d, fr[x][d].get('action_id')); break
-            out.append(dict(game_id=rid, round=rnd + 1, round_timer=fr[s0]['round_timer'], jumper=side_name[j], defender=side_name[d],
+            ctx, gap, cside = jump_context(fr, j, d, s0)
+            out.append(dict(game_id=rid, round=rnd + 1, round_timer=fr[s0]['round_timer'], frame=s0, jumper=side_name[j], defender=side_name[d],
                             direction=dirn, jump_attack=pretty(jmove, side_char[j]) if jmove else None, result=res,
                             defender_free=free, pressed=pretty(pressed, side_char[d]) if pressed else None,
                             anti_air_with=pretty(aa_by, side_char[d]) if aa_by else None, opened=opened,
-                            distance=round(abs((fr[s0][j].get('posX') or 0) - (fr[s0][d].get('posX') or 0)), 2), land_distance=round(dx, 2)))
+                            distance=round(abs((fr[s0][j].get('posX') or 0) - (fr[s0][d].get('posX') or 0)), 2), land_distance=round(dx, 2),
+                            context=ctx, context_gap=gap, context_side=cside))
             k = land
     return out
 
 
+# ---- jump-in context (2026-12-15): see the module docstring
+CTX = ('out_of_pressure', 'own_pressure', 'knockdown', 'throw', 'neutral')
+CTX_WINDOW = REACT   # frames after a release in which a jump still belongs to it
+CTX_LOOK = 150       # frames looked back for a release
+KD_RUN = ('DAMAGE', 'HOLD', 'DOWN', 'NOKI', 'GETUP')   # hit, held, down, getting up: the run that ends in a wake-up
+
+
+def _bs(x, p): return (x[p].get('blockstun') or 0) > 0
+def _st(x, p): return x[p].get('act_st_name')
+
+
+def _kd_kind(fr, p, end, lo):
+    """'throw' when the knockdown run ending at frame `end` (inclusive) started with the player held, else 'knockdown'."""
+    r0 = end
+    while r0 > lo and _st(fr[r0 - 1], p) in KD_RUN: r0 -= 1
+    return 'throw' if any(_st(fr[y], p) == 'HOLD' for y in range(r0, end + 1)) else 'knockdown'
+
+
+def jump_context(fr, j, d, s0, window=CTX_WINDOW):
+    """(context, gap, side) for a jump by side j at side d starting on frame s0 (see the module docstring)."""
+    rnd = fr[s0]['round']; lo = max(1, s0 - CTX_LOOK)
+    same = lambda x: fr[x]['round'] == rnd
+    # the defender is still in blockstun or knocked down at the jump start: that decides it
+    if _bs(fr[s0], d):
+        e = next((x for x in range(s0, min(len(fr), s0 + 120)) if not _bs(fr[x], d) or not same(x)), s0)
+        return 'own_pressure', s0 - e, 'defender'
+    if _st(fr[s0], d) in KD_RUN:
+        e = s0
+        while e < len(fr) and e < s0 + 300 and same(e) and _st(fr[e], d) in KD_RUN: e += 1
+        if e > s0 and _st(fr[e - 1], d) == 'GETUP':
+            return _kd_kind(fr, d, e - 1, lo), s0 - e, 'defender'
+    cand = []   # (gap, order, context, side) for releases at most `window` frames before the jump
+    def last(pred):
+        for x in range(s0 - 1, lo - 1, -1):
+            if not same(x): return None
+            if pred(x): return x
+        return None
+    for order, (p, ctx) in enumerate(((j, 'out_of_pressure'), (d, 'own_pressure'))):
+        x = last(lambda y, p=p: _bs(fr[y], p))
+        if x is not None: cand.append((s0 - x - 1, order, ctx, 'jumper' if p == j else 'defender'))
+    for p in (j, d):
+        x = last(lambda y, p=p: _st(fr[y], p) == 'GETUP')
+        if x is not None:
+            k = _kd_kind(fr, p, x, lo)
+            cand.append((s0 - x - 1, 2 if k == 'throw' else 3, k, 'jumper' if p == j else 'defender'))
+    x = last(lambda y: _st(fr[y], j) == 'UKEMI' or _st(fr[y], d) == 'UKEMI')
+    if x is not None: cand.append((s0 - x - 1, 2, 'throw', 'both'))
+    cand = [c for c in cand if c[0] <= window]
+    if not cand: return 'neutral', None, None
+    g, _, ctx, side = min(cand)
+    return ctx, g, side
 
 
 SKIP_WINDOW = 90    # frames after a neutral skip starts in which its outcome is read
@@ -156,4 +222,19 @@ def summary(rows, name):
                 jump_ins_empty=sum(x['result'] == 'empty' for x in f_),
                 jump_ins_busy=len(xs) - len(f_), jump_ins_busy_hit=sum(x['result'] == 'hit' for x in xs if not x['defender_free']),
                 jump_ins_busy_blocked=sum(x['result'] == 'blocked' for x in xs if not x['defender_free']),
-                jump_ins_blocked_opened=sum(bool(x['opened']) for x in xs if x['result'] == 'blocked'))
+                jump_ins_blocked_opened=sum(bool(x['opened']) for x in xs if x['result'] == 'blocked'), **context_counts(xs, 'jump_ins'))
+
+
+CTX_CODE = dict(out_of_pressure='outpress', own_pressure='inpress', knockdown='kd', throw='throw', neutral='neutral')
+
+
+def context_counts(xs, pre):
+    """Per context: jumps, the ones the defender was free for, and the anti-aired ones among those (`pre`_<code>, _free, _aa),
+    plus `pre`_ctx_n, the jumps with a context (the share denominator).
+    {} when the rows carry no context (analyzer output from before 2026-12-15: unknown, not zero)."""
+    if not xs or any(x.get('context') is None for x in xs): return {}
+    m = {f'{pre}_ctx_n': len(xs)}
+    for ctx, c in CTX_CODE.items():
+        ys = [x for x in xs if x['context'] == ctx]; f_ = [x for x in ys if x['defender_free']]
+        m[f'{pre}_{c}'] = len(ys); m[f'{pre}_{c}_free'] = len(f_); m[f'{pre}_{c}_aa'] = sum(x['result'] in ANTI_AIRED for x in f_)
+    return m

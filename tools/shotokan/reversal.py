@@ -117,9 +117,9 @@ def facts_from_capture(path):
     import shared_core_analyze as A
     from corner_time import cornered as _cornered
     d = A.load_capture(path)
-    fr, mn, info = d['frames'], d.get('move_names') or {}, d['info']
+    char, mn = A.label_capture(d)   # the analyzer's move names: strength from inputs, OD (2026-12-15; was the raw move_names)
+    fr, info = d['frames'], d['info']
     other = {'p1': 'p2', 'p2': 'p1'}
-    char = {'p1': info.get('p1_char'), 'p2': info.get('p2_char')}
     nm = lambda s, k: (mn.get(s) or {}).get('%04d' % fr[k][s]['action_id'], '') if fr[k][s].get('action_id') is not None else ''
     # stat counter increments by frame (DrvRev, Super1/2/3/35)
     stat_at = C.defaultdict(list)   # side -> [(frame index, stat)]

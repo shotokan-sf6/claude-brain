@@ -151,6 +151,7 @@ KIT = {
     'Ryu': dict(aa='Shoryuken'), 'Ken': dict(aa='Shoryuken'), 'Akuma': dict(aa='Gou Shoryuken'), 'Luke': dict(aa='Rising Uppercut'),
     'Terry': dict(aa='Rising Tackle'), 'Guile': dict(aa='Flash Kick'), 'Dee Jay': dict(aa='Jackknife Maximum'),
     'Chun-Li': dict(aa='Tenshokyaku or 2HP'), 'Ed': dict(aa='Psycho Upper'), 'Mai': dict(aa='Ryuuenbu or Hissatsu Shinobibachi'),
+    'Juri': dict(aa='Tensenrin'),   # Juri's DP (shog, 2026-12-15)
 }
 
 

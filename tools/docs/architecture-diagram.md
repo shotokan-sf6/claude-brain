@@ -1,7 +1,7 @@
 # SHOTOKAN architecture diagram
 
 Hand-maintained with ARCHITECTURE.md (rule 10: a structural change updates both). Mermaid renders on GitHub; edit the
-text, not an image. Last updated 2026-12-15 (the manual; the Discord bot; the capture queue on the MCP; the hourly publish). How a round is split into neutral, pokes, pressure and oki (with its own diagrams): situations.md.
+text, not an image. Last updated 2026-12-15 (the manual; the Discord bot; the capture queue on the MCP; the hourly publish; jump-in context). How a round is split into neutral, pokes, pressure and oki (with its own diagrams): situations.md.
 
 ## Pipeline: capture to site
 
@@ -22,11 +22,13 @@ flowchart LR
 
   subgraph REV["Review one set (review/folder.py)"]
     MF["manifest<br/>first game only"] --> PR["predict<br/>stored before analysis"]
-    PR --> AN["analyze<br/>shared_core_analyze.py<br/>+ shared_core_* passes: whiffs, anti-air,<br/>dolls, projectiles, oki / pressure strings + wake-ups, after-block"]
+    PR --> AN["analyze<br/>shared_core_analyze.py<br/>label_capture: move names, OD, strength from inputs<br/>+ shared_core_* passes: whiffs, anti-air + jump context,<br/>dolls, projectiles, oki / pressure strings + wake-ups, after-block"]
     AN --> MT["meta.json<br/>+ graded prediction"]
     MT --> FR["full review (Full sets)<br/>hand-written review_docs"]
   end
   RP --> MF
+  RP -. "every capture" .-> DBF["defense_backfill.py [--jumps] [--workers N]<br/>whiff_windows, jump_ins + jump context (jump_context),<br/>their set / game counters; no full re-analysis"]
+  DBF --> DB
   RP -. "all captures" .-> PS["projectile_speeds.py<br/>flight fit per move -> frame_data/projectile_speeds.json"]
   PS -.-> AN
   Q["cli.py queue plan / run<br/>(batches, Quick)"] -.-> REV
@@ -133,6 +135,7 @@ flowchart TB
   CLI --> FOC
   CLI --> REC
   RV -- "ingest step reversal" --> REC
+  AN -. "label_capture (same move names;<br/>also defense_backfill.py)" .-> REC
   CLI --> TTE
   RV -- "ingest step tickthrow" --> TTE
   TTE -- "block_adv (throw_after_blocked)" --> FOC

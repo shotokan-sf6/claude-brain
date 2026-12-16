@@ -528,10 +528,15 @@ def load_capture(path):
     return json.load(open(path, encoding='utf-8'))
 
 
-def analyze(path, game_no, focus):
-    d = load_capture(path)
+def label_capture(d):
+    """The analyzer's naming pass over one loaded capture (2026-12-15: split out of analyze() so every reader of a capture
+    names moves the same way). Picks each side's move list (SF6_MOVES), marks OD specials from their Drive drain and takes
+    special strengths from the input bitmask (special-strength rule, 2026-12-09), remapping action ids in d['frames'] and
+    d['hits'] in place. Returns (side_char, names): names[side] maps '%04d' action ids to the labelled game names.
+    Before 2026-12-15 defense_backfill.py and reversal.py read the capture's raw move_names, so jump_ins / whiff_windows
+    rebuilt by the backfill lost strengths and OD labels (21 of one Juri player's 33 Tensenrin anti-airs read plain)."""
     info, fr, names = d['info'], d['frames'], d.get('move_names', {})
-    side_name = {'p1': info['p1_name'], 'p2': info['p2_name']}
+    d['move_names'] = names
     side_char = {'p1': info['p1_char'], 'p2': info['p2_char']}
     # per-replay fixes for captures with stale labels (made before capture v3.1), e.g. {"6GNK8JVHX": {"p1": "Cammy", "p2": "Luke"}}
     ov = json.loads(os.environ.get('SF6_CHAR_OVERRIDE') or '{}').get(info.get('replay_id'), {})
@@ -671,6 +676,14 @@ def analyze(path, game_no, focus):
                 r = remap.get((s, h.get('frame'))) if h.get(role) == s else None
                 if r and h.get(role + '_action_id') == r[0]: h[role + '_action_id'] = r[1]
         names[s] = nm
+    return side_char, names
+
+
+def analyze(path, game_no, focus):
+    d = load_capture(path)
+    side_char, names = label_capture(d)
+    info, fr = d['info'], d['frames']
+    side_name = {'p1': info['p1_name'], 'p2': info['p2_name']}
     fidx = {f['i']: k for k, f in enumerate(fr)}
     rid = info['replay_id']
 
@@ -1511,10 +1524,21 @@ def main():
         rate = lambda a, b: f"{a}/{b} ({100 * a / b:.0f}%)" if b else '0/0'
         L.append(f"  {p}: faced {m['jump_ins']}, free for {m['jump_ins_free']}: anti-aired {rate(m['jump_ins_anti_aired'], m['jump_ins_free'])}, stopped {rate(m['jump_ins_stopped'], m['jump_ins_free'])}; "
                  f"hit {m['jump_ins_hit']}, blocked {m['jump_ins_blocked']} (opened afterwards {m['jump_ins_blocked_opened']}), empty {m['jump_ins_empty']}; busy {m['jump_ins_busy']} (hit {m['jump_ins_busy_hit']}, blocked {m['jump_ins_busy_blocked']})")
+        if 'jump_ins_ctx_n' in m:   # by context (2026-12-15): what came right before the jump (jumper's view)
+            L.append('    by context: ' + '; '.join(f"{lab} {m['jump_ins_' + c]} (anti-aired {rate(m['jump_ins_' + c + '_aa'], m['jump_ins_' + c + '_free'])} when free)"
+                                                   for c, lab in (('outpress', 'out of their pressure'), ('inpress', "in the jumper's pressure"), ('kd', 'knockdown'), ('throw', 'throw / tech'), ('neutral', 'neutral'))
+                                                   if m['jump_ins_' + c]))
+    CTXW = dict(out_of_pressure='out of pressure', own_pressure='own pressure', knockdown='knockdown', throw='throw / tech')
+
+    def ctx_note(x):   # ", own pressure -3f" / ", knockdown -40f (defender)"; nothing for neutral or rows without a context
+        if x.get('context') not in CTXW: return ''
+        gap = '' if x.get('context_gap') is None else f" {x['context_gap']:+d}f"
+        side = '' if x.get('context_side') in (None, 'both') else f" ({x['context_side']})"
+        return f", {CTXW[x['context']]}{gap}{side}"
     for x in jin:
         L.append(f"  {x['game_id'][:3]} R{x['round']} @{x['round_timer']} {x['jumper']} {x['direction']} jump{' ' + x['jump_attack'] if x['jump_attack'] else ''} at {x['defender']}: {x['result']}"
                  f"{' with ' + x['anti_air_with'] if x['anti_air_with'] else ''}{' (pressed ' + x['pressed'] + ')' if x['pressed'] and not x['anti_air_with'] else ''}"
-                 f"{', opened up after' if x['opened'] else ''} [{'free' if x['defender_free'] else 'busy'}, from {sq(x['distance'])}]")
+                 f"{', opened up after' if x['opened'] else ''} [{'free' if x['defender_free'] else 'busy'}, from {sq(x['distance'])}{ctx_note(x)}]")
     L.append('# Neutral skips (teleport, Dragonlash Kick, Spin Knuckle, Hooligan...: one move that skips footsies; not counted as jump-ins)')
     for p in sorted(set(x['user'] for x in skp)):
         xs = [x for x in skp if x['user'] == p]
