@@ -67,6 +67,7 @@ registry (`metrics.py`, copied into sf6.db `metric_defs` and the site snapshot),
 | `manual\` | the site manual's version store (2026-12-15; `paths.MANUAL`, `SHOTOKAN_MANUAL`): `versions.json` (at most one manifest a day: date, note, milestone, file -> sha256, what changed), `blobs\<sha256>.gz` (each file body once), `timeline.json` (the repos' CHANGELOG entries); anonymized text, outside the repos, not rebuildable (it is history), copied into every snapshot |
 | `work\` | one-off analyses; nothing in the pipeline depends on it |
 | `Docker\SF6-SHOTOKAN-WEB` | the site (`paths.WEB`, `SHOTOKAN_WEB`): `publish\publish.py` builds the snapshot (copies `metric_defs` + `schema_tables`; since schema 1.9 the manual store from `publish.json` `manual_dir` into `manual_*` tables), `api\app\metrics.py` reads it |
+| `Docker\SF6-SHOTOKAN-WEB\bot\` | the Discord bot (2026-12-15; web repo `docs/discord-bot.md`): container `shotokan-bot` on the EC2 box next to `shotokan`. A consumer of the MCP server, not of sf6.db or the snapshot: Claude (Anthropic Messages API, MCP connector) calls `/mcp` with the bot's own bearer token. Its state (daily limits, usage and cost log) is `bot.sqlite` in `/srv/shotokan/bot/state`; nothing in this folder feeds it |
 
 ## Rules
 
@@ -311,6 +312,19 @@ function in `QUERIES`, not a script. Add, retire or retarget items by editing `f
 fact behind it, and the skill or file each one was routed to (a skill's rule, `sf6-coach-shog`, a reference file, the
 analyzer). The coordinator writes it when shog corrects a review and makes the routed change; the reviewer reads it before
 writing a review; the checker checks new reviews against it, so a correction made once isn't needed twice.
+
+## Discord bot (2026-12-15)
+
+The bot answers questions in one Discord server. It sits after the MCP server and changes nothing upstream:
+sf6.db -> publish snapshot -> `/mcp` (read-only tools) -> Anthropic's MCP connector -> Claude -> `shotokan-bot` -> Discord.
+- It has no database access and no query code: a new metric or tool reaches it through the MCP server, like any invited
+  client, so rule 3 (every stat a registry metric) and the publish step cover it. Don't give the bot its own queries.
+- Access: one server, listed channels (and their threads), listed roles; per-user daily limit and an optional monthly
+  budget; a usage log of tokens and estimated cost. Thread history is in memory, append-only and capped (never trimmed).
+- Its system prompt carries the review wording rules (names not pronouns, squares, G1 R2 @77, throws vs throw techs,
+  won or lost with rounds apart, rank labels, likely / unclear) and the invite-only note. When those rules change in
+  CLAUDE.md or the skills, update `bot/shotokan_bot/prompt.py` too.
+- Revoking its MCP token (`deploy/mcp_token.py revoke discord-bot`) cuts it off at once.
 
 ## Database choice (2026-12-10)
 

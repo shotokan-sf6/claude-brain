@@ -2,6 +2,11 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.3.7 (2026-12-15, Discord bot docs, UTF-8 output)
+- Discord bot (docs): `docs/ARCHITECTURE.md` and `architecture-diagram.md` show the SHOTOKAN Discord bot as a consumer of the MCP server (no database access; keep its system prompt in step with the review wording rules).
+- `cli.py` switches stdout to UTF-8 once at the start of `main()` (errors replaced), so every command prints player names outside the console codepage (e.g. a full-width @) instead of crashing; the four per-command copies are gone.
+- quick-review-report: proposed tracked items stay general (a situation met against any opponent); opponent-specific patterns go in the set's lessons.
+
 ## 0.3.6 (2026-12-15, feedback loop, reversal economy, tick throws, throw fixes, agents, manual)
 - Feedback loop: `feedback/corrections.md` (every correction to a review and where it was routed) and `feedback/focus.json` (tracked coaching fixes with baseline and target); `shotokan/focus.py` and `cli.py focus [--set KEY] [--last N] [--since] [--player] [--char] [--json]` report each item for a set, the previous 5 sets, the baseline and a status. Quick and Full reviews read corrections first and report tracked items.
 - Reversal economy (`shotokan/reversal.py`, `wake_ups` table, ingest step `reversal`, `cli.py reversal backfill|calibrate|rescore|show`): every opponent wake-up valued from the attacker's side, weighting the defender's Drive and super spend (calibrated bar values in `reversal_calibration.json`, burnout cost, oki value) and the damage of baited or landed reversals. Metrics `reversal_economy`, `rev_covered_pct`, `rev_hit_pct`, `rev_bait_payoff_per`, `rev_round_costing`, `rev_after_shown_cover_pct`, `burnout_dps_*`, `live_dps_*`, `burnout_stuns`. Set winners have the better reversal economy per wake-up in 69% of 2,166 sets (obs-0076).

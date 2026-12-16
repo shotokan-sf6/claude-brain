@@ -72,6 +72,8 @@ def _ids(v):
 
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
+    if (sys.stdout.encoding or '').lower().replace('-', '') != 'utf8':
+        sys.stdout.reconfigure(encoding='utf-8', errors='replace')   # player names in any script (e.g. full-width @), Windows console / pipes
     if not argv or argv[0] in ('-h', '--help', 'help'):
         print(__doc__); return
     cmd, sub, rest = argv[0], (argv[1] if len(argv) > 1 else None), argv[2:]
@@ -277,8 +279,6 @@ def main(argv=None):
         ap = argparse.ArgumentParser(prog='cli.py focus'); ap.add_argument('--player'); ap.add_argument('--char'); ap.add_argument('--last', type=int)
         ap.add_argument('--since'); ap.add_argument('--set', dest='set_key'); ap.add_argument('--json', action='store_true'); ap.add_argument('--file')
         a = ap.parse_args(([sub] if sub else []) + rest)
-        if (sys.stdout.encoding or '').lower().replace('-', '') != 'utf8':
-            sys.stdout.reconfigure(encoding='utf-8', errors='replace')   # opponent names in any script, piped on Windows
         con = store.connect(readonly=True)
         if a.set_key:
             c = FO.review_check(con, a.set_key, a.player, a.char, path=a.file)
@@ -289,8 +289,6 @@ def main(argv=None):
         return
     if cmd == 'reversal':   # 2026-12-15: reversal economy (shotokan/reversal.py): wake_ups, calibration, scores
         from shotokan import store, reversal as RV
-        if (sys.stdout.encoding or '').lower().replace('-', '') != 'utf8':
-            sys.stdout.reconfigure(encoding='utf-8', errors='replace')
         db = store.default_db()
         if sub == 'backfill':
             ap = argparse.ArgumentParser(prog='cli.py reversal backfill'); ap.add_argument('--set'); ap.add_argument('--workers', type=int)
@@ -315,8 +313,6 @@ def main(argv=None):
         return
     if cmd == 'tickthrow':   # 2026-12-15: tick-throw economy (shotokan/tickthrow.py): set_stats tt_*, from the database
         from shotokan import store, tickthrow as TT
-        if (sys.stdout.encoding or '').lower().replace('-', '') != 'utf8':
-            sys.stdout.reconfigure(encoding='utf-8', errors='replace')
         db = store.default_db()
         if sub == 'backfill':
             ap = argparse.ArgumentParser(prog='cli.py tickthrow backfill'); ap.add_argument('--set'); a = ap.parse_args(rest)
@@ -330,8 +326,6 @@ def main(argv=None):
         return
     if cmd == 'manual':   # 2026-12-15: the site manual (shotokan/manual.py)
         from shotokan import manual as MN
-        if (sys.stdout.encoding or '').lower().replace('-', '') != 'utf8':
-            sys.stdout.reconfigure(encoding='utf-8', errors='replace')
         try:
             if sub == 'check':
                 sys.exit(1 if MN.check() else 0)

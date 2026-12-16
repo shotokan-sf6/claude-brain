@@ -1,7 +1,7 @@
 # SHOTOKAN architecture diagram
 
 Hand-maintained with ARCHITECTURE.md (rule 10: a structural change updates both). Mermaid renders on GitHub; edit the
-text, not an image. Last updated 2026-12-15 (the manual). How a round is split into neutral, pokes, pressure and oki (with its own diagrams): situations.md.
+text, not an image. Last updated 2026-12-15 (the manual; the Discord bot). How a round is split into neutral, pokes, pressure and oki (with its own diagrams): situations.md.
 
 ## Pipeline: capture to site
 
@@ -47,6 +47,8 @@ flowchart LR
 
   DB --> PB["publish.py<br/>snapshot + indexes + metric_defs"]
   PB --> WEB["Site + MCP<br/>shotokan.hogberg.dev"]
+  WEB -- "/mcp via Anthropic's MCP connector<br/>(bearer token discord-bot)" --> BOT["Discord bot<br/>shotokan-bot container<br/>(Claude, limits, usage log)"]
+  BOT --> DSC["Discord server<br/>allowed channels and roles"]
   DB --> RPT["cli.py report build / rebuild / evidence<br/>formats + data sections + groups"]
   RSK["shotokan-report skill<br/>format guides"] -.-> SPEC["reports/specs/*.json"] --> RPT
   RPT --> RD["reports/*.html"] --> PB
