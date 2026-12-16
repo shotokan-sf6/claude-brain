@@ -37,8 +37,10 @@ flowchart LR
     direction TB
     S1["set: sets, games, facts, set_stats"] --> S2["MR changes"] --> S3["prediction link"] --> S4["lethal check"] --> S4b["structure and conditioning (set_stats sc_*)"]
     S4b --> S4c["reversal economy (reversal.py: wake_ups, rev_*, burnout exposure)"]
-    S4c --> S4d["tick-throw economy (tickthrow.py: set_stats tt_*)"]
-    S4d --> S5["spectra"] --> S6["player baseline"] --> S7["capture extras"] --> S7r["round starts (roundstart.py: set_stats rs_*)"] --> S7b["combo sheets (character_combos, the set's characters)"] --> S8["player archetypes"] --> S9["export review layer"]
+    S4c --> S4d["tick-throw economy + throw share of turns (tickthrow.py: set_stats tt_* / ts_*)"]
+    S4d --> S4e["punish starters (punish.py: punish_windows verdict, set_stats pst_*)"]
+    S4e --> S4f["coaching spots (spots.py: set_stats glp_* / kr_* / mlt_*)"]
+    S4f --> S5["spectra"] --> S6["player baseline"] --> S7["capture extras"] --> S7r["round starts (roundstart.py: set_stats rs_*)"] --> S7b["combo sheets (character_combos, the set's characters)"] --> S8["player archetypes"] --> S9["export review layer"]
   end
   MT --> S1
   FR --> S1
@@ -96,7 +98,7 @@ flowchart TB
     INT["intake/captures.py<br/>sidecars, bundles, played order"]
     WNT["intake/wanted.py<br/>capture queue"]
     RV["review/<br/>folder, ingest, queue"]
-    RE["reports/<br/>templates, sections, coaching, render"]
+    RE["reports/<br/>templates, sections, coaching, strings,<br/>winrate (won vs MR expected), render"]
     DOC["docs.py<br/>generates metrics.md, data-model.md"]
     SKL["skills.py<br/>shared vs local skills, export, check"]
     AGT["agents.py<br/>shotokan agents, export, check"]
@@ -104,7 +106,9 @@ flowchart TB
     FOC["focus.py<br/>focus tracker (feedback/focus.json)"]
     RST["roundstart.py<br/>round starts: first hit, opening exchange,<br/>carry (victim cornered), opener repeats"]
     REC["reversal.py<br/>wake_ups, reversal economy, calibration"]
-    TTE["tickthrow.py<br/>tick-throw economy: plant and harvest"]
+    TTE["tickthrow.py<br/>tick-throw economy: plant and harvest;<br/>throw share of turns"]
+    PUN["punish.py<br/>punish starter chosen vs best available:<br/>capture facts backfill, startup calibration, verdicts"]
+    SPT["spots.py<br/>coaching spots: gapped light pairs,<br/>keypoint reversal cover, minus-light throws"]
     PUBL["publishing.py<br/>publish prepare, fingerprint,<br/>hourly publish, build retention"]
     CLI["cli.py<br/>one entry point"]
   end
@@ -142,7 +146,15 @@ flowchart TB
   MX -- "ratio items mirror registry num / den" --> FOC
   RE -- "reports/strings.load" --> FOC
   RV -- "ingest step roundstart" --> RST
+  CLI --> PUN
+  RV -- "ingest step punish" --> PUN
+  AN -. "block_punish_windows, capture_combos,<br/>link_punish_windows (punish backfill)" .-> PUN
+  PUN -. "frame_data/startup_measured.json;<br/>reads combos/<char>.json via lethal_check" .-> FDJ["frame_data, combo libraries"]
   RST -- "rs_* counters (registry metrics)" --> FOC
+  CLI --> SPT
+  RV -- "ingest step spots" --> SPT
+  REC -- "wake_ups (keypoint cover)" --> SPT
+  SPT -- "glp_* / kr_* / mlt_* counters (registry metrics)" --> FOC
   CLI --> RST
   RE -- "sections peers group (--peers)" --> FOC
   SKL -- "anonymized copies" --> RPOS["tools repo skills/<br/>claude-brain skills/"]

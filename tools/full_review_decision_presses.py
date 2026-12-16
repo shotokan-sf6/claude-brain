@@ -87,7 +87,7 @@ def main():
         a.player.insert(0, ','.join(paths.PLAYER_NAMES))
     if not a.player: ap.error('no players: pass --player NAME or set player_name in shotokan.json')
     D = collect(a.db, a.player, a.char, a.replays)
-    if a.out: json.dump(D, open(a.out, 'w'))
+    if a.out: json.dump(D, open(a.out, 'w', encoding='utf-8'))
     summary(D, [p.split(',')[0] for p in a.player])
 
 

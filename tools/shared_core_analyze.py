@@ -15,7 +15,7 @@ def _norm(c):
     return re.sub(r'[^a-z0-9]', '', (c or '').lower())
 _CHAR_ALIAS = {'char33': 'yasmine'}  # capture labels for characters missing from the game's enum export
 try:
-    _bd = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'base_damage.json')))
+    _bd = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'base_damage.json'), encoding='utf-8'))
     for _k, _v in _bd.items():
         if not _k.startswith('_'):
             BASE_DAMAGE[_k] = _v
@@ -50,6 +50,7 @@ ATTACK_STATES = {'ATCK', 'SPECIAL', 'SUPER', 'CATCH', 'ATCK_LAND'}
 # on 2026-11-24 ranked sets, where point-blank DP / Tiger Uppercut / Flash Kick blocks were 0.9-1.6 apart and spaced
 # -5/-6 pokes 1.8-3.8 apart. Tune as character reach data comes in.
 PUNISH_CLOSE, PUNISH_MID = 1.6, 2.6
+REACH_FRAMES = 90   # punish windows: frames of reach_dist kept (a -90 window is a whiffed super's; 2026-12-16)
 
 
 def sq(d):
@@ -470,6 +471,18 @@ def block_punish_windows(fr, names, side_name, side_char, other, rid):
     # distance between the players when the defender is free: 'close' is in reach of a 4-5f button, 'mid' needs a long
     # button, 'far' (fireballs, spaced limbs) isn't a block punish at all. frame_data/<char>.json (move label -> wiki block
     # advantage, filled during Full reviews) confirms the measured value when it has the move.
+    # 2026-12-16 (punish starter chosen vs best available, shog): a punished window's advantage is measured too. The punish
+    # cuts the attacker's recovery short, so the frame they would have been free is never seen; the capture's margin_frame
+    # (the action frame at which the current action lets go) minus action_frame gives the frames left. A move in parts (a DP
+    # rising, then its landing) shows margin_frame == end_frame on the parts that run into the next one, so the count is taken
+    # on the first frame from the window start where the attacker is in a part with margin_frame < end_frame (the last part):
+    # frames left = (that frame - window start) + (margin_frame - action_frame). On 248 completed windows in 150 captures this
+    # equals the measured advantage in 236 (95%); on punished windows it finds the last part in 194 of 196. No such frame before
+    # the hit -> adv stays None (the punish step falls back to the wiki's). adv_src: 'recovery' (seen recovering), 'margin'
+    # (from margin_frame), None. reach_dist: per frame from the window start, the centre distance from the defender (where they
+    # stood when free) to the attacker, None while the attacker is airborne; up to the hit for a punished window (the punish
+    # moves the attacker after that), capped at REACH_FRAMES. hit_frame: the capture frame ('i') of the punish's first hit,
+    # for linking the window to its combo (the hits row whose first hit is that frame).
     punish_windows = []
     FREE_ST = MOVE_STATES | JUMP_STATES | {'PARRY', 'DEF'}
     for side in ('p1', 'p2'):
@@ -495,6 +508,17 @@ def block_punish_windows(fr, names, side_name, side_char, other, rid):
             if e is None: continue
             adv = None if hit else -(e - k)
             if adv is not None and adv > -5: continue
+            adv_src = None if hit else 'recovery'
+            adv_m = None
+            if hit:   # frames the attacker had left, from margin_frame on the move's last part (2026-12-16)
+                for j in range(k, e):
+                    y = fr[j][o]; mf, ef, af = y.get('margin_frame'), y.get('end_frame'), y.get('action_frame')
+                    if mf is None or ef is None or af is None: break
+                    if mf < ef: adv_m = -((j - k) + (mf - af)); break
+            rd = []
+            for j in range(k, min(len(fr), k + REACH_FRAMES, e + 1 if hit else k + REACH_FRAMES)):
+                y = fr[j][o]
+                rd.append(None if (y.get('posY') or 0) > 0.3 else round(abs((fr[k][side].get('posX') or 0) - (y.get('posX') or 0)), 2))
             res, act = ('punished', None) if hit else (None, None)
             if not hit:
                 for j in range(k, e + 1):
@@ -513,10 +537,29 @@ def block_punish_windows(fr, names, side_name, side_char, other, rid):
             # multi-hit / late-blocked moves (DPs, OD specials) measure less minus than the wiki's first-hit value; the window is still real
             else: check = ('ok' if abs(wiki - adv) <= 3 else 'later hit blocked' if wiki < adv else 'wiki disagrees') + ' (wiki %+d)' % wiki
             if hit and wiki is not None and wiki > -5: continue
+            if hit and adv_m is not None: adv, adv_src = adv_m, 'margin'   # after `check`, which judges the seen recovery only
             punish_windows.append(dict(game_id=rid, round=fr[k]['round'] + 1, round_timer=fr[k]['round_timer'], defender=side_name[side], attacker=side_name[o],
                                        move=move, adv=adv, distance=round(dist, 2), range=('close' if dist <= PUNISH_CLOSE else 'mid' if dist <= PUNISH_MID else 'far'),
-                                       result=res, action=act, wiki_adv=wiki, check=check))
+                                       result=res, action=act, wiki_adv=wiki, check=check, adv_src=adv_src, reach_dist=rd,
+                                       attacker_char=side_char[o], defender_char=side_char[side], hit_frame=fr[e]['i'] if hit else None))
     return punish_windows
+
+
+LINK_SLACK = 3   # frames: a combo's first hit may be logged a frame or two from the frame the victim shows hitstun
+
+
+def link_punish_windows(pw, starts, fidx):
+    """Pair each punished block punish window with the combo that punished it (2026-12-16). starts: (capture frame 'i' of a
+    combo's first hit, attacker name, payload) for every combo of the game. A window pairs with the defender's combo whose
+    first hit is nearest its hit_frame, within LINK_SLACK frames. Yields (window, payload)."""
+    by = {}
+    for f, att, pay in starts:
+        if f in fidx: by.setdefault(att, []).append((fidx[f], pay))
+    for w in pw:
+        if w.get('hit_frame') is None or w['hit_frame'] not in fidx: continue
+        ke = fidx[w['hit_frame']]
+        c = [(abs(kk - ke), n, pay) for n, (kk, pay) in enumerate(by.get(w['defender'], ())) if abs(kk - ke) <= LINK_SLACK]
+        if c: yield w, min(c, key=lambda t: t[:2])[2]
 
 
 def load_capture(path):
@@ -549,7 +592,7 @@ def label_capture(d):
     # names shog typed into Move Export v4 for characters the game doesn't name (sf6_moves/char_names.json: {"33": "Yasmine"})
     cnames = {}
     if mdir and os.path.exists(os.path.join(mdir, 'char_names.json')):
-        cnames = json.load(open(os.path.join(mdir, 'char_names.json')))
+        cnames = json.load(open(os.path.join(mdir, 'char_names.json'), encoding='utf-8'))
     for s_ in ('p1', 'p2'):
         m_ = re.match(r'char_(\d+)$', side_char[s_] or '')
         if m_ and m_.group(1) in cnames:
@@ -559,7 +602,7 @@ def label_capture(d):
         for fn in os.listdir(mdir):
             m = re.match(r'(\d+)_(.+)\.json$', fn)
             if m:
-                mv = json.load(open(os.path.join(mdir, fn))).get('moves', {})
+                mv = json.load(open(os.path.join(mdir, fn), encoding='utf-8')).get('moves', {})
                 lists[m.group(2)] = mv
                 for alt in (m.group(2).replace('_', ' '), m.group(2).replace('_', '. ')):   # Dee_Jay -> Dee Jay, C_Viper -> C. Viper
                     lists.setdefault(alt, mv)
@@ -679,32 +722,12 @@ def label_capture(d):
     return side_char, names
 
 
-def analyze(path, game_no, focus):
-    d = load_capture(path)
-    side_char, names = label_capture(d)
-    info, fr = d['info'], d['frames']
-    side_name = {'p1': info['p1_name'], 'p2': info['p2_name']}
-    fidx = {f['i']: k for k, f in enumerate(fr)}
-    rid = info['replay_id']
-
-    def frame(i):
-        return fr[fidx[i]] if i in fidx else None
-
-    def lookback(i, side, n):
-        k = fidx.get(i, 0)
-        return [fr[j][side] for j in range(max(0, k - n), k)]
-
-    def roll_origin(i, side, nm):
-        """Blanka: a roll loop / bounce / landing (SPA_ROLLING_B_Loop...) -> the roll that started it (its _START), so the hit is
-        credited to Vertical Rolling or Blanka Ball rather than to the loop (2026-12-09)"""
-        if side_char.get(side) != 'Blanka' or not nm or not nm.startswith('SPA_ROLLING') or 'START' in nm:
-            return nm
-        for x in reversed(lookback(i, side, 150)):
-            raw = mname(names, side, x.get('action_id')) or ''
-            if raw.startswith(('SPA_ROLLING', 'SPA_BST_ROLLING')) and 'START' in raw:
-                return raw
-        return nm
-
+def capture_combos(d, fr, fidx, names):
+    """The game's combos from one labelled capture (2026-12-16: split out of analyze() so the punish backfill links block
+    punish windows to the same combos the hits rows came from). Each combo: attacker / victim side, round (0-based), first
+    hit (its capture frame 'i' in ['first']['frame']), hits, damage, recoverable, white_cashed; landed throws found from
+    the Throw stat are added; sorted by first frame, so the n-th combo is the n-th hits row of the game (hit_id order).
+    Also returns the stat events analyze() reads: throw_frames, tech_events, perfect_events, dr_events, throw_parry_frames."""
     # ---- combos from hits (first hit starts a combo)
     hits = sorted(d['hits'], key=lambda h: h['frame'])
     combos = []
@@ -780,6 +803,38 @@ def analyze(path, game_no, focus):
                            'damage': dmg if (dmg or rec) else hp0 - hp1, 'recoverable': rec, 'white_cashed': cashed,
                            'vs_parry': any(abs(t - x) <= 2 for x in throw_parry_frames)})
     combos.sort(key=lambda c: c['first']['frame'])
+    return combos, dict(throw_frames=throw_frames, tech_events=tech_events, perfect_events=perfect_events, dr_events=dr_events,
+                        throw_parry_frames=throw_parry_frames)
+
+
+def analyze(path, game_no, focus):
+    d = load_capture(path)
+    side_char, names = label_capture(d)
+    info, fr = d['info'], d['frames']
+    side_name = {'p1': info['p1_name'], 'p2': info['p2_name']}
+    fidx = {f['i']: k for k, f in enumerate(fr)}
+    rid = info['replay_id']
+
+    def frame(i):
+        return fr[fidx[i]] if i in fidx else None
+
+    def lookback(i, side, n):
+        k = fidx.get(i, 0)
+        return [fr[j][side] for j in range(max(0, k - n), k)]
+
+    def roll_origin(i, side, nm):
+        """Blanka: a roll loop / bounce / landing (SPA_ROLLING_B_Loop...) -> the roll that started it (its _START), so the hit is
+        credited to Vertical Rolling or Blanka Ball rather than to the loop (2026-12-09)"""
+        if side_char.get(side) != 'Blanka' or not nm or not nm.startswith('SPA_ROLLING') or 'START' in nm:
+            return nm
+        for x in reversed(lookback(i, side, 150)):
+            raw = mname(names, side, x.get('action_id')) or ''
+            if raw.startswith(('SPA_ROLLING', 'SPA_BST_ROLLING')) and 'START' in raw:
+                return raw
+        return nm
+
+    combos, _ev = capture_combos(d, fr, fidx, names)
+    throw_frames, tech_events, perfect_events, dr_events, throw_parry_frames = (_ev[k] for k in ('throw_frames', 'tech_events', 'perfect_events', 'dr_events', 'throw_parry_frames'))
 
     BASIC_STATE = [('JUMP', 'jumping / landing'), ('FORWARD', 'walking forward'), ('BACKWARD', 'walking back'), ('DASH_F', 'dashing forward'),
                    ('DASH_B', 'back dashing'), ('CRH', 'crouching'), ('STD', 'standing'), ('TECH', 'getting up'), ('DN_', 'getting up')]
@@ -1336,6 +1391,9 @@ def analyze(path, game_no, focus):
             k += 1
 
     punish_windows = block_punish_windows(fr, names, side_name, side_char, other, rid)
+    # each punished window -> the combo that punished it (frame-exact: the combo's first hit on the frame the attacker was hit, 2026-12-16)
+    for w, r in link_punish_windows(punish_windows, [(r['frame'], r['attacker'], r) for r in rows], fidx):
+        w['punish_hit'], w['punish_frame'], w['punish_starter'], w['punish_damage'] = r['hit_id'], r['frame'], r['starter'], r['damage']
 
     # ---- whiff-punish windows (shared_core_whiffs.py): whiffed ground normals and throws (throws tagged tech / throw, counted apart since 2026-12-12), their recovery window
     # (wiki startup + active, frame_data "frames") and whether the other player punished them, in reach and >= 15 frames
@@ -1455,7 +1513,7 @@ def main():
                  progression=', '.join(x['set_score_after'] for x in games), max_deficit_overcome=None, note=None)]
     for i, e in enumerate(events, 1): e['event_id'] = f'E{i:02d}'; e['set_id'] = 'Set 1'
     for n, obj in (('sets', sets), ('games', games), ('hits', hits), ('events', events), ('timings', timings), ('resources', resources), ('parries', parries), ('presses', presses), ('punish_windows', pwin), ('whiffs', whf), ('jump_ins', jin), ('neutral_skips', skp), ('corner', corner), ('dolls', dol), ('oki_strings', oks), ('wake_ups', wku), ('pressure_strings', prs), ('pokes', pks), ('after_block', abl), ('projectiles', prj)):
-        json.dump(obj, open(f'{out}/{n}.json', 'w'), indent=1, ensure_ascii=False)
+        json.dump(obj, open(f'{out}/{n}.json', 'w', encoding='utf-8'), indent=1, ensure_ascii=False)
     # ---- report for writing the story
     L = []
     for A, g in report:
@@ -1501,8 +1559,9 @@ def main():
             if ys: L.append(f"  {p} {rg}: {len(ys)} windows, punished {sum(x['result'] == 'punished' for x in ys)}, missed {sum(x['result'] != 'punished' for x in ys)} ({dict(C.Counter(x['result'] for x in ys if x['result'] != 'punished'))})")
     for x in pwin:
         if x['range'] != 'far':
-            L.append(f"  {x['game_id'][:3]} R{x['round']} @{x['round_timer']} {x['defender']} blocked {x['attacker']}'s {x['move']}: "
-                     f"{'hit before recovering' if x['adv'] is None else '%d' % x['adv']} at {sq(x['distance'])} ({x['range']}) -> {x['result']}{' ' + x['action'] if x['action'] else ''} [{x['check']}]")
+            pun = (f" with {x.get('defender_char')} {x['punish_starter']} ({x['punish_damage']})" if x.get('punish_starter') else '')
+            L.append(f"  {x['game_id'][:3]} R{x['round']} @{x['round_timer']} {x['defender']} blocked {x['attacker']}'s {x.get('attacker_char') or ''} {x['move']}: "
+                     f"{'hit before recovering' if x['adv'] is None else '%d' % x['adv'] + (' (from margin_frame)' if x.get('adv_src') == 'margin' else '')} at {sq(x['distance'])} ({x['range']}) -> {x['result']}{pun}{' ' + x['action'] if x['action'] else ''} [{x['check']}]")
     import shared_core_whiffs as WH
     L.append('# Whiff punishes (whiffed ground normals; whiffed throws and throw techs counted apart; a chance = recovery window >= %d frames, punisher free and in reach, likely; edge = in reach after a %.2f-square step)' % (WH.MIN_WINDOW, WH.EDGE / 2))
     for p in sorted(set(x['punisher'] for x in whf)):
@@ -1553,7 +1612,7 @@ def main():
             waits = sorted(t['frames_until'] for t in xs if t['frames_until'] is not None and not t['action'].startswith('blocked'))
             L.append(f"  {p} {ev}: n={len(xs)} actions={dict(acts)} frames={waits}")
             L.append('     detail: ' + '; '.join(f"{t['game_id'][:3]} R{t['round']}@{t['round_timer']} {t['action']} ({t['frames_until']})" for t in xs[:60]))
-    open(f'{out}/report.md', 'w').write('\n'.join(L))
+    open(f'{out}/report.md', 'w', encoding='utf-8').write('\n'.join(L))
     print('\n'.join(L[:400]))
 
 

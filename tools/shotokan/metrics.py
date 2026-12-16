@@ -222,7 +222,7 @@ ALL = [
       meaning='Round-start adjustment (Elastic vs Inelastic on defense): of the rounds where the opponent tried an opener that had already landed first on the player in the set, the share where it landed again in the first 5 s.'),
     B('rs_carry_n', 'Own opening hits with a known position', 'Rounds where the player landed the first hit in the first 5 s and the exchange end position is known (combo_routes; 2026-12-15).'),
     R('round_start_carry_pct', 'rs_carry', 'rs_carry_n', 'Round starts: own opening hit left the opponent cornered (%)', 'Position', 'higher', since='2026-12-15',
-      meaning='Cornered = the player\'s last hit in the opening exchange left the opponent within 0.75 squares (1.5 units) of the wall behind them and the opponent landed nothing after it. The opening hitter wins 73.5% of rounds when it does, 51.3% when not (2026-12-15).'),
+      meaning='Cornered = the player\'s last hit in the opening exchange left the opponent within 0.75 squares (1.5 units) of the wall behind them and the opponent landed nothing after it. The opening hitter wins 74.0% of rounds when it does, 52.2% when not (11,647 rounds, 2026-12-16, obs-0077).'),
     B('rs_opp_carry_n', "Opponent's opening hits with a known position", 'Rounds where the opponent landed the first hit in the first 5 s and the exchange end position is known (2026-12-15).'),
     R('round_start_cornered_pct', 'rs_opp_carry', 'rs_opp_carry_n', "Round starts: opponent's opening hit left the player cornered (%)", 'Position', 'lower', since='2026-12-15',
       meaning='The mirror of round_start_carry_pct: the opponent landed the first hit and the player ended cornered after the exchange.'),
@@ -388,6 +388,63 @@ ALL = [
     R('mid_punish_pct', 'punishes_landed_mid', 'punish_windows_mid', 'Mid punish windows punished (%)', 'Defense', 'higher'),
     R('own_jumps_anti_aired_pct', 'jumps_in_anti_aired', 'jumps_in', "Own jumps that got anti-aired (%)", 'Neutral', 'lower'),
 ]
+# ---- punish starter chosen vs best available (2026-12-16, shog via Discord; shotokan/punish.py, ingest step 'punish'):
+# per punished block punish window, the starter used against the highest-value library route the punisher could start
+# (startup <= the window, reaches, the Drive / super the player spent). Counters per defender, set-level (set_stats pst_*).
+ALL += [
+    B('pst_n', 'Punishes judged for the starter', "Punished block-punish windows with a starter verdict (optimal or suboptimal): the advantage known, the punish linked frame-exact to its combo, and a library route that reaches (2026-12-16)."),
+    B('pst_unknown', 'Punishes the starter check could not judge', "Punished block-punish windows left unknown: advantage, link, route row or library missing, or only a starter whose reach or startup is unknown would have done clearly better (2026-12-16)."),
+    R('punish_starter_optimal_pct', 'pst_opt', 'pst_n', 'Punishes with the best starter available (%)', 'Defense', 'higher', since='2026-12-16',
+      meaning="Of the judged block punishes, those where no starter that started within the window and reached would have done clearly more (by 15% of its value and 300 damage) than the starter used, at the Drive / super the player spent. Starter values are library route medians (punish counter, else counter hit, else clean hit, 2+ uses)."),
+    Metric('punish_damage_gap', 'Damage left per punish (vs the best starter available)', 'Defense', 'ratio', num='pst_gap', den='pst_n', better='lower', since='2026-12-16',
+           meaning="Per judged block punish: the best available library route's value minus the damage dealt, 0 when the punish did as well. Starter choice and execution together."),
+]
+# ---- coaching spots (shog approved 2026-12-16, from a Full review; shotokan/spots.py, ingest step 'spots'): gapped light >
+# non-light pairs in the player's strings, covering wake-ups at a round / game point while the opponent has a reversal ready,
+# and throws taken right after the opponent's light at -1 or worse (where a jab beats the throw). Set-level counters only.
+ALL += [
+    B('glp_n', 'Light > non-light follow-ups judged', "Pairs of adjacent presses in the player's oki and pressure strings: a blocked light (5LP, 2LP, 5LK, 2LK) then a strike that is not a light (no throw, Drive Rush, frame kill, jump or press of unknown startup), judged against the light (chained / cancelled, frame trap or gapped). Gaps of 16+ frames are left out (likely deliberate delays, not links; 2026-12-16)."),
+    R('gapped_light_pairs_pct', 'glp_gapped', 'glp_n', 'Light > non-light follow-ups gapped (%)', 'Offense', 'lower', since='2026-12-16',
+      meaning="Of the light > non-light pairs (e.g. 5LP > 2MP, 2LP > 2MK), those with a gap of 1-15 frames: a 4-frame button pressed on the defender's first free frame is active first. Gaps of 16+ frames are left out of both counts (likely deliberate delays); a shorter deliberate delay still counts as gapped."),
+    B('kr_n', 'Keypoint wake-ups with a reversal ready', "The opponent's wake-ups (the player attacking) at the player's round point (this round wins the game, from games.round_winners) or game point (this game wins an FTn set, from the games won) while the opponent had 3 super bars or 2+ Drive and wasn't burnt out; or where a reversal the opponent could afford would kill the player (life <= its likely damage: the median damage of that character's wake-up reversals of that level, else of every character's; only levels the character has used as a wake-up reversal). 2026-12-16; lethal added the same day."),
+    R('keypoint_rev_cover_pct', 'kr_covered', 'kr_n', 'Keypoint wake-ups covered with a reversal ready (%)', 'Offense', None, since='2026-12-16',
+      meaning="Of kr_n, the wake-ups the player covered (bait, block, walk back or held: wake_ups.covered). sf6-coach-shog: bait the reversal in key interactions such as a round or game point; neither end is better by itself (covering every time gives up the oki)."),
+    R('keypoint_rev_hit_pct', 'kr_rev_hit', 'kr_n', "Keypoint wake-ups where the opponent's reversal hit (%)", 'Offense', 'lower', since='2026-12-16',
+      meaning='Of kr_n, the wake-ups where the opponent reversed with Drive or super (Drive Reversal, OD, super) and it hit or traded.'),
+    B('mlt_n', "Opponent's blocked lights at -1 or worse", "Times the player left blockstun from the opponent's light (5LP, 2LP, 5LK, 2LK), not chained or cancelled, measured at -1 or worse for the opponent (a jab beats a throw there; rows without a measured value or with a mismeasure are left out; 2026-12-16)."),
+    B('mlt_throws', "Opponent's throws right after a light at -1 or worse", "Of mlt_n, the opponent went for a normal throw: it landed (within 45 frames), was teched, was hit by the player, or whiffed (2026-12-16)."),
+    R('minus_light_throw_taken_pct', 'mlt_taken', 'mlt_throws', "Throws taken right after the opponent's light at -1 or worse (%)", 'Defense', 'lower', since='2026-12-16',
+      meaning="Of the opponent's throws right after their blocked light at -1 or worse, those that landed on the player. A jab beats the throw there (a throw is 5 frames and wins no tie). Taking a throw is often the right call elsewhere (sf6-coach-shog); this is the spot where it isn't."),
+    C('minus_light_throws_taken', "Throws taken right after the opponent's light at -1 or worse", 'Defense', 'lower', num='mlt_taken', since='2026-12-16',
+      meaning='The count of minus_light_throw_taken_pct, per round.'),
+]
+# ---- throw share of turns (2026-12-16, the throw-aversion report; shotokan/tickthrow.py turn_share, ingest step 'tickthrow'):
+# throws per opportunity (per opponent wake-up and per own pressure string), not per round, so more knockdowns don't read as
+# heavier throwing. Normal throws only; command grabs counted apart. Set-level counters only.
+ALL += [
+    B('ts_turns', 'Turns (opponent wake-ups + own pressure strings)', "Every opponent wake-up (wake_ups, the player attacking, pressed on or not) plus every pressure string by the player (2026-12-16)."),
+    B('ts_wk', 'Opponent wake-ups (wake_ups rows)', "Every wake-up of the opponent from the player's knockdowns, from the reversal step's wake_ups table (2026-12-16)."),
+    B('ts_prs', 'Own pressure strings', "The player's pressure strings (pressure_strings, one per string; 2026-12-16)."),
+    R('throw_turn_share_pct', 'ts_throw_turns', 'ts_turns', 'Throw share of turns (%)', 'Offense', None, since='2026-12-16',
+      meaning="Wake-ups where the player's oki choice was a normal throw (the first real press of the oki string; a throw set up with a whiffed button or a Drive Rush first counts) plus pressure strings with a normal throw on any press, over all opponent wake-ups and own pressure strings. Per opportunity, so more knockdowns don't read as heavier throwing. Command grabs are counted apart (cmd_grab_turn_share_pct). Read against MR-expected results in the throw-aversion report (2026-12-16)."),
+    R('oki_throw_share_pct', 'ts_wk_throw', 'ts_wk', 'Wake-ups with a throw as the oki choice (%)', 'Offense', None, since='2026-12-16',
+      meaning="The oki half of the throw share of turns: opponent wake-ups where the first real press of the player's oki string was a normal throw (command grabs apart)."),
+    R('pressure_throw_share_pct', 'ts_prs_throw', 'ts_prs', 'Pressure strings with a throw (%)', 'Offense', None, since='2026-12-16',
+      meaning="The pressure half of the throw share of turns: the player's pressure strings with a normal throw on any press."),
+    R('cmd_grab_turn_share_pct', 'ts_cg_turns', 'ts_turns', 'Command-grab share of turns (%)', 'Offense', None, since='2026-12-16',
+      meaning="Turns with a landed command grab and no normal throw: wake-ups whose first real oki press was a command grab that landed, plus pressure strings with a landed command grab and no normal throw. A whiffed command grab isn't seen (no common name), so this is a floor."),
+    C('knockdowns_scored', 'Knockdowns scored (opponent wake-ups)', 'Offense', 'higher', num='ts_wk', since='2026-12-16',
+      meaning="Opponent wake-ups from the player's knockdowns (throws included: every landed throw is a knockdown), per round."),
+    R('throw_connected_landed_pct', 'ts_thr_landed', 'ts_thr_connected', 'Throws landed of those that connected (%)', 'Offense', None, since='2026-12-16',
+      meaning="Normal throws landed over landed + teched by the opponent (the opponent's throw techs). Whiffed throws and throws hit by a strike are left out."),
+]
+PUNISH_BANDS = (('46', '-4 to -6'), ('710', '-7 to -10'), ('11', '-11 or worse'))
+for _c, _w in PUNISH_BANDS:
+    ALL += [
+        B(f'pst_n_{_c}', f'Punishes judged for the starter, windows {_w}', f'pst_n for windows of {_w} (the measured advantage, else the wiki block advantage; 2026-12-16).'),
+        R(f'punish_starter_optimal_{_c}_pct', f'pst_opt_{_c}', f'pst_n_{_c}', f'Punishes with the best starter available, windows {_w} (%)', 'Defense', 'higher', since='2026-12-16'),
+        Metric(f'punish_damage_gap_{_c}', f'Damage left per punish, windows {_w}', 'Defense', 'ratio', num=f'pst_gap_{_c}', den=f'pst_n_{_c}', better='lower', since='2026-12-16'),
+    ]
 # ---- jump-in context (2026-12-15, shog via Discord): what came right before each jump, frame-exact from the capture
 # (shared_core_antiair.jump_context; a release within 12 frames, the reaction time, before the jump started). Counters
 # jump_ins_<code>[_free|_aa] (jumps faced) and jumps_in_<code>[_free|_aa] (own jumps); <code>_ctx_n = jumps with a context.

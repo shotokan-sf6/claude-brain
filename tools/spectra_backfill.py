@@ -32,7 +32,7 @@ def ensure_behavior(con, key, local=None):
         if not path: print('no capture for', rid, '(spectra from behaviour counts will be missing)', file=sys.stderr); continue
         SP.BEH[rid] = behavior.counts(path); added += 1
     if added:
-        json.dump(SP.BEH, open(SP._CACHE, 'w'))
+        json.dump(SP.BEH, open(SP._CACHE, 'w', encoding='utf-8'))
     return added
 
 

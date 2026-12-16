@@ -31,7 +31,19 @@ the whole set, so nothing goes into game_stats.
             per trap / delayed press after the first tick throw - before it) x the presses after; 0 when either side has no
             press in the set (most sets: the samples are small). Registry: tick_throw_economy = tt_econ / tt_n (per tick throw).
 
+  turns     throw share of turns (2026-12-16, the throw-aversion report; shotokan-coaching): per opportunity, so a player with
+            more knockdowns doesn't look like a heavier thrower. A turn is an opponent wake-up (wake_ups, the player
+            attacking, pressed on or not) or one of the player's pressure strings. Throw turns: wake-ups whose oki choice
+            was a throw (wake_ups.choice 'throw') with a normal throw as the first real press of the oki string, plus
+            pressure strings with a normal throw ('Throw attempt') on any press. Command grabs are counted apart (ts_cg_*:
+            a wake-up whose first real press was a landed command grab, a pressure string with a landed command grab and
+            no normal throw); a whiffed command grab has no common name and isn't seen. Counters ts_wk, ts_wk_throw,
+            ts_wk_cg, ts_prs, ts_prs_throw, ts_prs_cg, ts_turns, ts_throw_turns, ts_cg_turns, and for the landed share of
+            connected throws ts_thr_landed (normal throws landed, hits starter 'Throw') and ts_thr_connected (+ the
+            opponent's throw techs, set_stats throw_techs). Written for both players of every set (0 = none, not unknown).
+
   compute(con, set_key)   -> {player_id: {counter: value}}
+  turn_share(con, set_key) -> {player_id: {ts_* counter: value}} (part of compute)
   show(con, set_key)      -> text: the set's tick throws and trap / delayed presses with their exchange values
   store(con, set_key)     -> writes set_stats (replaces this module's counters for the set); the ingest step 'tickthrow'
   backfill(db, only=None) -> every set from the database (cli.py tickthrow backfill; backs up first)
@@ -54,6 +66,9 @@ KEYS = ('tt_lights', 'tt_light_throws', 'tt_n', 'tt_landed', 'tt_got_hit', 'tt_t
              for s in stats) + ('tt_uplift', 'tt_econ') + \
        tuple(f'tt_{ph}_{w}_{s}' for ph in ('ctl_early', 'ctl_late') for w, stats in (('opp', ('n', 'press')), ('trap', ('n', 'hit', 'value')))
              for s in stats)
+TS_KEYS = ('ts_wk', 'ts_wk_throw', 'ts_wk_cg', 'ts_prs', 'ts_prs_throw', 'ts_prs_cg', 'ts_turns', 'ts_throw_turns', 'ts_cg_turns',
+           'ts_thr_landed', 'ts_thr_connected')
+KEYS = KEYS + TS_KEYS
 
 
 def block_adv(measured, wiki):
@@ -204,6 +219,49 @@ def compute(con, set_key):
             m['tt_uplift'] = round((m['tt_post_trap_value'] / m['tt_post_trap_n'] - m['tt_pre_trap_value'] / m['tt_pre_trap_n']) * m['tt_post_trap_n'])
         m['tt_econ'] = m['tt_value'] + m['tt_uplift'] if tk else 0
         out[pid] = m
+    for pid, ts in turn_share(con, set_key).items():
+        out.setdefault(pid, {}).update(ts)   # a player with no string gets only the ts_* counters
+    return out
+
+
+def _normal_throw(move):
+    return (move or '').startswith('Throw')
+
+
+def turn_share(con, set_key):
+    """ts_* counters per player (see the module doc, "turns"): wake-ups and pressure strings, and how many had a throw."""
+    row = con.execute('SELECT focus_player_id, opp_player_id FROM sets WHERE set_key = ?', (set_key,)).fetchone()
+    pids = [p for p in (row or ()) if p is not None]
+    out = {p: dict.fromkeys(TS_KEYS, 0) for p in pids}
+    first = {}   # (replay, attacker, string_no) -> the oki string's first real press (move, result)
+    for rid, a, no, mv, kd, res in con.execute("""SELECT replay_id, attacker_id, string_no, move, kind, result FROM oki_strings
+                                                 WHERE set_key = ? ORDER BY replay_id, attacker_id, string_no, idx""", (set_key,)):
+        if kd not in NOT_PRESS: first.setdefault((rid, a, no), (mv or '', res))
+    for rid, a, no, ch in con.execute('SELECT replay_id, attacker_id, string_no, choice FROM wake_ups WHERE set_key = ?', (set_key,)):
+        if a not in out: continue
+        m = out[a]; m['ts_wk'] += 1
+        if ch == 'throw':
+            mv, res = first.get((rid, a, no), ('', None))
+            if _normal_throw(mv): m['ts_wk_throw'] += 1
+            elif res == 'throw': m['ts_wk_cg'] += 1
+    prs = C.defaultdict(lambda: [False, False])
+    for rid, a, no, mv, res in con.execute('SELECT replay_id, attacker_id, string_no, move, result FROM pressure_strings WHERE set_key = ?', (set_key,)):
+        s = prs[(rid, a, no)]
+        if _normal_throw(mv): s[0] = True
+        elif res == 'throw': s[1] = True
+    for (rid, a, no), (thr, cg) in prs.items():
+        if a not in out: continue
+        m = out[a]; m['ts_prs'] += 1; m['ts_prs_throw'] += int(thr); m['ts_prs_cg'] += int(cg and not thr)
+    for a, n in con.execute("""SELECT attacker_id, count(*) FROM hits WHERE set_key = ? AND hit_kind = 'throw'
+                               AND starter IN ('Throw', 'Throw attempt') GROUP BY attacker_id""", (set_key,)):
+        if a in out: out[a]['ts_thr_landed'] = n
+    techs = dict(con.execute("SELECT player_id, value FROM set_stats WHERE set_key = ? AND metric = 'throw_techs'", (set_key,)))
+    for p, m in out.items():
+        m['ts_turns'] = m['ts_wk'] + m['ts_prs']
+        m['ts_throw_turns'] = m['ts_wk_throw'] + m['ts_prs_throw']
+        m['ts_cg_turns'] = m['ts_wk_cg'] + m['ts_prs_cg']
+        opp = [q for q in pids if q != p]
+        m['ts_thr_connected'] = m['ts_thr_landed'] + sum(techs.get(q) or 0 for q in opp)
     return out
 
 

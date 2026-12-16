@@ -345,6 +345,8 @@ def build_rows(con, set_key, facts):
             if cands:
                 cands.sort(key=lambda x: x[0]); _, sno, srows = cands[0]; used.add(sno)
             choice = _choice(srows, w['att_state'], w['distance'])
+            if choice == 'bait' and w['reversal'] and w['rev_result'] in ('hit', 'traded'):
+                choice = 'meaty'   # the press 'whiffed' through the reversal's invincibility: beaten, not a bait (2026-12-16)
             r = dict(set_key=set_key, replay_id=rid, round=w['round'], round_timer=w['round_timer'], frame=w['frame'],
                      attacker_id=att, defender_id=dfn, attacker_char=chs[w['side_att']], defender_char=chs[w['side_def']],
                      distance=w['distance'], def_cornered=w['def_cornered'], def_drive=w['def_drive'], def_super=w['def_super'],

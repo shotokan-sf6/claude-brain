@@ -53,7 +53,21 @@ def _reversal(ctx):
 def _tickthrow(ctx):
     from .. import tickthrow
     m = tickthrow.store(ctx['con'], ctx['key'])
-    return f"tick-throw economy: {sum(d['tt_n'] for d in m.values())} tick throws"
+    return (f"tick-throw economy: {sum(d.get('tt_n', 0) for d in m.values())} tick throws; "
+            f"throw share of turns: {sum(d.get('ts_throw_turns', 0) for d in m.values())} of {sum(d.get('ts_turns', 0) for d in m.values())} turns")
+
+
+def _punish(ctx):
+    from .. import punish
+    m = punish.store(ctx['con'], ctx['key'])
+    return 'punish starters: ' + ', '.join(f"{d['pst_opt']}/{d['pst_n']} optimal" for d in m.values())
+
+
+def _spots(ctx):
+    from .. import spots
+    m = spots.store(ctx['con'], ctx['key'])
+    return 'coaching spots: ' + ', '.join(f"gapped {d['glp_gapped']}/{d['glp_n']}, keypoint covered {d['kr_covered']}/{d['kr_n']}, "
+                                          f"minus-light throws taken {d['mlt_taken']}/{d['mlt_throws']}" for d in m.values())
 
 
 def _commit(ctx):
@@ -120,7 +134,9 @@ STEPS = [
     ('lethal', _lethal, False, 'lethal_chances'),
     ('structure', _structure, False, 'set_stats sc_* (structure and conditioning: early vs late strings)'),
     ('reversal', _reversal, False, 'wake_ups, set_stats / game_stats rev_* (reversal economy) and burnout exposure (2026-12-15)'),
-    ('tickthrow', _tickthrow, False, 'set_stats tt_* (tick-throw economy: plant and harvest; 2026-12-15)'),
+    ('tickthrow', _tickthrow, False, 'set_stats tt_* (tick-throw economy: plant and harvest; 2026-12-15), ts_* (throw share of turns; 2026-12-16)'),
+    ('punish', _punish, False, 'punish_windows verdict columns, set_stats pst_* (punish starter chosen vs best available; 2026-12-16)'),
+    ('spots', _spots, False, 'set_stats glp_* / kr_* / mlt_* (coaching spots: gapped light pairs, keypoint reversal cover, minus-light throws taken; needs wake_ups; 2026-12-16)'),
     ('commit', _commit, True, None),
     ('spectra', _spectra, False, 'spectra, spectra_raw'),
     ('baseline', _baseline, False, 'player_baseline'),

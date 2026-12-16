@@ -45,7 +45,7 @@ TABLES = {
     'timings': ('facts', 'ingest', 'captures', 'first action after block / on wake-up'),
     'resources': ('facts', 'ingest', 'captures', 'Drive / super spent per round'),
     'parries': ('facts', 'ingest', 'captures', 'each Drive Parry'),
-    'punish_windows': ('facts', 'ingest', 'captures', 'block punish windows'),
+    'punish_windows': ('facts', 'ingest + punish step', 'captures', 'block punish windows; the punish combo and the best starter available (2026-12-16)'),
     'whiff_windows': ('facts', 'ingest', 'captures', 'whiffs and whether they were punished'),
     'oki_strings': ('facts', 'ingest', 'captures', "The attacker's string on each wake-up, press by press: frame trap / gapped / throw follow-ups (2026-12-13)"),
     'pressure_strings': ('facts', 'ingest', 'captures', "The attacker's string from a button blocked in neutral, press by press, judged like oki strings (2026-12-13)"),

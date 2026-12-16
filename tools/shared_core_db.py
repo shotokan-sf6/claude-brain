@@ -34,6 +34,20 @@ SCHEMA = STORE.schema_sql()   # kept for scripts that still read it
 DR_TYPES = ('raw drive rush', 'pressure drive rush cancel', 'combo drive rush cancel', 'whiff drive rush cancel')
 
 
+
+PW_COLS = ('set_key', 'replay_id', 'round', 'round_timer', 'defender_id', 'attacker_id', 'move', 'adv', 'distance', 'range', 'result', 'action',
+           'wiki_adv', 'check_note', 'attacker_char', 'defender_char', 'adv_src', 'reach_dist', 'punish_hit_id', 'punish_starter', 'punish_damage')
+PW_INSERT = f"INSERT INTO punish_windows ({', '.join(PW_COLS)}) VALUES ({','.join('?' * len(PW_COLS))})"
+
+
+def pw_row(k, x, defender_id, attacker_id, defender_char, attacker_char, hit_id):
+    """One punish_windows row (PW_COLS) from an analyzer punish window (2026-12-16: names the columns, so added columns don't
+    shift; analyzer output from before 2026-12-16 has no characters, reach profile or punish link: NULL)."""
+    rd = x.get('reach_dist')
+    return (k, x['game_id'], x['round'], x['round_timer'], defender_id, attacker_id, x['move'], x['adv'], x['distance'], x['range'], x['result'],
+            x['action'], x['wiki_adv'], x['check'], attacker_char, defender_char, x.get('adv_src'), json.dumps(rd) if rd is not None else None,
+            hit_id, x.get('punish_starter'), x.get('punish_damage'))
+
 def connect(db):
     """Open sf6.db for writing; store.ensure() brings its schema up to date first (tables, columns, migrations)."""
     return STORE.connect(db)
@@ -213,11 +227,22 @@ def battle_versions(ids):
     return out
 
 
+def read_json(path):
+    """A JSON file as UTF-8 (2026-12-16: a bare open() used the Windows code page and failed on Japanese names unless
+    PYTHONUTF8=1). Falls back to the locale code page for an analyzer output written before the analyzer wrote UTF-8."""
+    raw = open(path, 'rb').read()
+    try:
+        return json.loads(raw.decode('utf-8-sig'))
+    except UnicodeDecodeError:
+        import locale
+        return json.loads(raw.decode(locale.getpreferredencoding(False)))
+
+
 def ingest_set(con, outdir, meta):
     """meta: set_key, focus (name), played_date, ranked, review ('Full'/'Quick'), format, note, dashboard,
     games_missing, game_times [..], focus_mr [..] (per game, optional), reads [rows], habits [rows] (default: review_docs archetypes / habits), source (reads/habits origin),
     review_docs {dataset: rows} (hand-written Full-review content, kept across re-ingests), dash {"dashboard": "quick-dashboard", "set_no": N} (stable Set N)."""
-    L = lambda n: json.load(open(os.path.join(outdir, n + '.json')))
+    L = lambda n: read_json(os.path.join(outdir, n + '.json'))
     hits, events, timings, games = L('hits'), L('events'), L('timings'), L('games')
     presses = L('presses') if os.path.exists(os.path.join(outdir, 'presses.json')) else None
     infos = {}
@@ -304,8 +329,12 @@ def ingest_set(con, outdir, meta):
                                                                                 x['hits_parried'], x['regained'], x['net'], int(bool(x['perfect'])), x['next']) for x in L('parries')])
     cur.execute('DELETE FROM punish_windows WHERE set_key=?', (k,))
     pwin = L('punish_windows') if os.path.exists(f'{outdir}/punish_windows.json') else []
-    cur.executemany('INSERT INTO punish_windows VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)', [(k, x['game_id'], x['round'], x['round_timer'], names[x['defender']], names[x['attacker']], x['move'], x['adv'],
-                                                                                    x['distance'], x['range'], x['result'], x['action'], x['wiki_adv'], x['check']) for x in pwin])
+    # 2026-12-16: the characters, where the advantage came from, the reach profile and the punish combo (frame-exact link:
+    # the hits row whose first hit is the window's hit_frame, from the analyzer's punish_hit); the punish step fills the verdict
+    hit_of = {(h['game_id'], h.get('frame')): i for i, h in zip(hid, hits)}
+    cur.executemany(PW_INSERT, [pw_row(k, x, names[x['defender']], names[x['attacker']], x.get('defender_char') or charof.get((x['game_id'], x['defender'])),
+                                       x.get('attacker_char') or charof.get((x['game_id'], x['attacker'])),
+                                       hit_of.get((x['game_id'], x.get('punish_frame'))) if x.get('punish_hit') else None) for x in pwin])
     cur.execute('DELETE FROM whiff_windows WHERE set_key=?', (k,))
     whf = L('whiffs') if os.path.exists(f'{outdir}/whiffs.json') else None
     if whf:

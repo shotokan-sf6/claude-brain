@@ -4,6 +4,8 @@
   run(sets_file, first=1, last=None)        per set, in order: blind manifest (first game only) + pre-set history ->
                                             prediction stored -> analyzer -> generated note + grade -> meta.json ->
                                             ingest (Quick) -> quick_review_reads -> gzip captures
+                                            A set counts as done only when its games are in sf6.db; a rerun after a
+                                            failed ingest reuses the blind prediction already stored (2026-12-16).
 
 Rules it keeps (shared-core-review): one manifest at a time, right before that set's prediction; nothing about a set's
 result is read before its prediction is stored; ranked sets that need splitting stop for a human; incomplete sets stay
@@ -107,8 +109,29 @@ def plan(ids, out, focus=None, before=None, min_focus_games=30, focus_char=None)
     return sets
 
 
+def _reuse_prediction(s, D, F):
+    """A blind prediction already stored for exactly these replays (a rerun after a failed ingest; 2026-12-16): reuse it,
+    never replace it. It was stored before the analyzer ran, so it is still blind. None when there is none."""
+    old = FD.stored_prediction(s['ids'])
+    if not old:
+        return None
+    pid, pred = old
+    m = pred.get('manifest') or FD.manifest(D, s['ids'][0])   # the manifest is blind (first game header only)
+    pred['manifest'] = m
+    if not os.path.exists(os.path.join(D, 'manifest.json')):
+        FD.W(os.path.join(D, 'manifest.json'), m)
+    if not os.path.exists(os.path.join(D, 'prediction.json')):
+        FD.W(os.path.join(D, 'prediction.json'), pred)
+    opp = next(p['name'] for p in m['players'] if p['name'] != F)
+    print(f"  reusing stored blind prediction {pid} ({pred.get('written_at')}): {pred.get('winner')} {pred.get('score')} ({pred.get('confidence')})", flush=True)
+    return pred, opp
+
+
 def _predict(s, D, F):
     import shared_core_db as DB
+    old = _reuse_prediction(s, D, F)
+    if old:
+        return old
     m = FD.manifest(D, s['ids'][0]); pl = {p['name']: p for p in m['players']}
     opp = next(k for k in pl if k != F); fm, om = pl[F]['mr'], pl[opp]['mr']
     con = sqlite3.connect(f'file:{paths.DB}?mode=ro', uri=True)
@@ -196,11 +219,31 @@ def _note_and_grade(s, D, pred, opp, F):
     note = f"{head} Damage {fmt_n(dmg[F])} to {fmt_n(dmg[opp])}. {F}'s top starters: {top(F)}; {opp}'s: {top(opp)}." + (f' Biggest leaks: {lt}.' if lt else '') + (f" {'; '.join(extra)}." if extra else '')
     note = note.replace(' 1 times', ' once').replace(' 2 times', ' twice')
     grade = dict(set_id='Set 1', written_at=pred['written_at'], predicted=f"{pred['winner']} {pred['score']} ({pred['confidence']})", actual=actual, verdict=verdict,
-                 predicted_path=next(p['path'] for p in pred['players'] if p['player'] == pred['winner']), what_happened=f'{gl}. ' + note[len(head) + 1:], lessons=lessons)
+                 predicted_path=next((p.get('path', '') for p in pred.get('players', []) if p.get('player') == pred['winner']), ''),
+                 what_happened=f'{gl}. ' + note[len(head) + 1:], lessons=lessons)
     return note, grade, done, actual, verdict
 
 
 def run(sets_file, first=1, last=None, source=None):
+    """Quick-review a batch. Child steps (quick_review_reads) run as separate processes, so the run holds a session
+    writer lock and passes it to them through SHOTOKAN_SESSION (2026-12-16); a session the caller already holds is reused."""
+    from ..store import lock
+    if os.environ.get(lock.SESSION_ENV):
+        return _run(sets_file, first, last, source)
+    label = f'queue-run-{os.getpid()}'
+    lock.acquire(label, kind='session', hours=12, session=label, bind_pid=True)
+    os.environ[lock.SESSION_ENV] = label
+    try:
+        return _run(sets_file, first, last, source)
+    finally:
+        os.environ.pop(lock.SESSION_ENV, None)
+        try:
+            lock.release(session=label)
+        except lock.Locked:
+            pass
+
+
+def _run(sets_file, first=1, last=None, source=None):
     from .ingest import ingest
     sets = L(sets_file); last = last or len(sets)
     source = source or f"Quick review, Claude Code session {T.date.today().isoformat()} (queue {os.path.basename(os.path.dirname(os.path.abspath(sets_file)))})"
@@ -218,8 +261,10 @@ def run(sets_file, first=1, last=None, source=None):
         D = os.path.join(paths.HOME, 'reviews', day[:7], f"{day}_{'ranked' if s['ranked'] else 'training'}_{safe}_{tag}")
         os.makedirs(D, exist_ok=True)
         print(f"##### set {n}: {t0 or 'untimed'} {F} {s['fc']} vs {s['opp']} ({s['oc']}) {len(s['ids'])} games", flush=True)
+        # "already ingested" comes from sf6.db (above), never from meta.json: a set whose ingest failed left meta.json behind
+        # and was skipped on the rerun with nothing in sf6.db (2026-12-16).
         if os.path.exists(os.path.join(D, 'meta.json')):
-            print('  already ingested, skipped'); continue
+            print('  meta.json from an earlier run, set not in sf6.db: running it again', flush=True)
         pred, opp = _predict(s, D, F)
         FD.analyze(D, F, 'FT2' if s['ranked'] else f"Custom room ({len(s['ids'])} games)", s['ids'])
         try:
@@ -237,7 +282,10 @@ def run(sets_file, first=1, last=None, source=None):
             meta['incomplete'] = True
         if not s['times']:
             meta['note'] += f" Played on or before {s['before'][:10]} (no battle log covers it; no game times)."
-        json.dump(meta, open(os.path.join(D, 'meta.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+        tmp = os.path.join(D, 'meta.json.tmp')   # written whole or not at all; kept for a manual `review ingest` if the ingest fails
+        with open(tmp, 'w', encoding='utf-8') as fh:
+            json.dump(meta, fh, ensure_ascii=False, indent=1)
+        os.replace(tmp, os.path.join(D, 'meta.json'))
         ingest(os.path.join(D, 'review'), meta, quiet=True)
         r = subprocess.run([sys.executable, os.path.join(TOOLS, 'quick_review_reads.py'), paths.DB, os.path.join(D, 'quick'), '--write-reads', '--set', meta['set_key']],
                            capture_output=True, text=True, encoding='utf-8', errors='replace', env=dict(os.environ, PYTHONUTF8='1'))

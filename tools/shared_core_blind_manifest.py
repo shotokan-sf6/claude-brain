@@ -49,5 +49,5 @@ if __name__ == '__main__':
     if '--out' in args:
         i = args.index('--out'); out = args[i + 1]; del args[i:i + 2]
     m = manifest(args)
-    if out: json.dump(m, open(out, 'w'), indent=1)
+    if out: json.dump(m, open(out, 'w', encoding='utf-8'), indent=1)
     print(json.dumps(m, indent=1, ensure_ascii=False))

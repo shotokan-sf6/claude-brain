@@ -79,6 +79,8 @@ def is_live(info):
     if not info:
         return False
     if info.get('kind') == 'session':
+        if info.get('bind_pid') and info.get('host') == socket.gethostname() and not pid_alive(info['bind_pid']):
+            return False   # a session tied to a process (queue run) whose process has died
         try:
             return _now() < datetime.datetime.fromisoformat(info['expires'])
         except (KeyError, ValueError):
@@ -114,7 +116,7 @@ def _write_new(p, info):
         json.dump(info, f)
 
 
-def acquire(owner, db=None, kind='process', hours=None, session=None):
+def acquire(owner, db=None, kind='process', hours=None, session=None, bind_pid=False):
     """Take the lock or raise Locked. Returns the lock info this call works under."""
     p = path(db)
     sess = session or os.environ.get(SESSION_ENV) or None
@@ -143,6 +145,8 @@ def acquire(owner, db=None, kind='process', hours=None, session=None):
                         host=socket.gethostname(), started=_now().isoformat())
             if kind == 'session':
                 info['expires'] = (_now() + datetime.timedelta(hours=hours or SESSION_HOURS)).isoformat()
+                if bind_pid:
+                    info['bind_pid'] = os.getpid()   # the lock dies with this process too, not only at expiry
             try:
                 _write_new(p, info)
             except FileExistsError:

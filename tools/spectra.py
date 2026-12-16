@@ -181,7 +181,7 @@ for _a in AXES:
     WORDS.setdefault(_a['key'], [f"Very {_a['left'].lower()}", f"Leans {_a['left'].lower()}", 'In between', f"Leans {_a['right'].lower()}", f"Very {_a['right'].lower()}"])
 import os as _os
 _CACHE = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), 'beh_cache.json')
-BEH = json.load(open(_CACHE)) if _os.path.exists(_CACHE) else {}
+BEH = json.load(open(_CACHE, encoding='utf-8')) if _os.path.exists(_CACHE) else {}
 PRESS = ('atck', 'special', 'super', 'parry', 'jump')
 LIGHTS = {'5LP', '2LP', '5LK', '2LK', 'j.LP', 'j.LK'}   # jabs are tools, not commitments to drop
 SKIP_MOVES = ('Throw', 'Getting up', 'Walking', 'BAS_', 'DRD', 'GRD', 'NOKI', 'FC_HOLD')

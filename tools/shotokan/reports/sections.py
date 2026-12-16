@@ -259,3 +259,7 @@ SECTIONS.update(_coaching.SECTIONS)
 # Pressure / oki string tables (profile, openings, early vs late, after each outcome, structure and conditioning): reports/strings.py
 from . import strings as _strings  # noqa: E402
 SECTIONS.update(_strings.SECTIONS)
+
+# Actual win rate vs MR-expected win rate, binned by any registry metric (2026-12-16, the throw-aversion report): reports/winrate.py
+from . import winrate as _winrate  # noqa: E402
+SECTIONS.update(_winrate.SECTIONS)

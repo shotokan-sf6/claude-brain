@@ -270,7 +270,7 @@ def main():
             print(f"{t['cond']:<8} {t['position']:<9} {t['route'][:64]:<64} n={t['n']:<3} dmg {t['damage']:>5.0f} carry {t['carry']:>5.2f} "
                   f"kd {t['kd_adv']:>+4.0f} net {t['net']:>5.0f} eff {t['spend_eff']} req {t['requires']}{' standing' if t['standing_only'] else ''}")
     if arg('--json'):
-        json.dump(dict(calibration=cal, routes=table), open(arg('--json'), 'w'), indent=1)
+        json.dump(dict(calibration=cal, routes=table), open(arg('--json'), 'w', encoding='utf-8'), indent=1)
 
 
 if __name__ == '__main__':

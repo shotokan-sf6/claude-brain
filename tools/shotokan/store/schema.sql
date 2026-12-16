@@ -144,7 +144,22 @@ CREATE INDEX IF NOT EXISTS press_outcomes_rid ON press_outcomes (replay_id);
 
 CREATE TABLE IF NOT EXISTS punish_windows (       -- defender left blockstun with the attacker still recovering by 5+ frames
   set_key TEXT REFERENCES sets ON DELETE CASCADE, replay_id TEXT, round INTEGER, round_timer INTEGER, defender_id INTEGER, attacker_id INTEGER,
-  move TEXT, adv INTEGER, distance REAL, range TEXT, result TEXT, action TEXT, wiki_adv INTEGER, check_note TEXT);
+  move TEXT, adv INTEGER, distance REAL, range TEXT, result TEXT, action TEXT, wiki_adv INTEGER, check_note TEXT,
+  -- 2026-12-16 (punish starter chosen vs best available; shotokan\punish.py). From the capture (analyzer / cli.py punish backfill):
+  attacker_char TEXT, defender_char TEXT,   -- whose move was blocked (attacker) and who punished (defender): "Ryu 3HP (-18)", "Cammy 2HP"
+  adv_src TEXT,       -- where adv came from: 'recovery' (the attacker was seen recovering), 'margin' (punished: margin_frame - action_frame on the move's last part), NULL
+  reach_dist TEXT,    -- JSON list: per frame from the window start, centre distance defender (where they stood) -> attacker (units; NULL = attacker airborne); up to the hit when punished
+  punish_hit_id INTEGER,   -- the hits row that punished it (frame-exact: its first hit is the frame the attacker was hit)
+  punish_starter TEXT, punish_damage INTEGER,   -- that combo's starter and damage
+  -- from the database by the ingest step 'punish' (cli.py punish rescore): the best starter the punisher had
+  adv_used INTEGER,   -- adv, else wiki_adv; NULL = unknown
+  adv_band TEXT,      -- '4-6', '7-10', '11+' (|adv_used|); NULL when unknown or under 4
+  best_starter TEXT, best_route TEXT, best_damage INTEGER,   -- highest-value library route the punisher could start (startup <= |adv|, reaches, resources they had)
+  best_meterless_starter TEXT, best_meterless_damage INTEGER,   -- the same with no Drive and no super
+  used_damage INTEGER,   -- the best library route value from the starter actually used (same resources), NULL when the library hasn't that starter
+  damage_gap INTEGER,    -- max(0, best_damage - punish_damage) on judged punishes
+  starter_verdict TEXT,  -- optimal / suboptimal / unknown (punished windows only)
+  verdict_note TEXT);    -- why unknown, or what decided it
 
 CREATE TABLE IF NOT EXISTS resources (            -- Drive / super spent per player per round, by category (bars; 1 bar = 10,000)
   set_key TEXT REFERENCES sets ON DELETE CASCADE, replay_id TEXT, round INTEGER, player_id INTEGER,

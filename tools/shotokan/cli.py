@@ -51,8 +51,13 @@ Database and outputs
   reversal calibrate [--dry]              bar / burnout / insurance / oki values from sf6.db -> tools\\reversal_calibration.json
   reversal rescore                        recompute wake-up scores and rev_* counters with the current calibration (DB only)
   reversal show SET_KEY [--player NAME]   one set's scored wake-ups from the attacker's side (examples for a review)
-  tickthrow backfill [--set KEY]          tick-throw economy counters (set_stats tt_*) from the database (backs up first; after turns_backfill.py)
+  tickthrow backfill [--set KEY]          tick-throw economy and throw share of turns counters (set_stats tt_*, ts_*) from the database (backs up first; after turns_backfill.py)
   tickthrow show SET_KEY [--player NAME]  one set's tick throws, frame traps / delayed buttons and their exchange values (for a review)
+  punish backfill [--set KEY] [--workers N]  punish windows from the captures (measured advantage, reach, frame-exact punish link), startup calibration, then rescore (backs up first)
+  punish rescore [--set KEY]              punish starter verdicts and set_stats pst_* from the database (after a combo library or frame data change; backs up first)
+  punish show SET_KEY [--player NAME]     one set's punishes: whose move, the advantage, the starter used vs the best available, the damage gap
+  spots backfill [--set KEY]              coaching-spot counters (set_stats glp_* gapped light pairs, kr_* keypoint reversal cover, mlt_* minus-light throws taken) from the database (backs up first; after reversal backfill / turns_backfill.py)
+  spots show SET_KEY [--player NAME]      one set's gapped light pairs, keypoint wake-ups and minus-light throws (for a review)
   roundstart backfill [--set KEY]         round-start counters (set_stats rs_*: first hit, opening exchange, carry, opener repeats; backs up first)
   roundstart show SET_KEY [--player NAME] one set's round starts round by round (first hit, opener, exchange, cornered, repeats)
   skills check | export [--dry]           shared skills vs the tools / claude-brain repo copies (anonymized)
@@ -365,6 +370,36 @@ def _main(argv=None):
             con = store.connect(readonly=True); print(TT.show(con, a.set_key, a.player)); con.close()
         else:
             sys.exit('tickthrow backfill [--set KEY] | show SET_KEY [--player NAME|CFN]')
+        return
+    if cmd == 'punish':   # 2026-12-16: punish starter chosen vs best available (shotokan/punish.py)
+        from shotokan import store, punish as PU
+        db = store.default_db()
+        if sub == 'backfill':
+            ap = argparse.ArgumentParser(prog='cli.py punish backfill'); ap.add_argument('--set'); ap.add_argument('--workers', type=int); a = ap.parse_args(rest)
+            print('backup:', store.backup_recent(db, 'punish-backfill'))
+            print(PU.backfill(db, a.set, a.workers))
+        elif sub == 'rescore':
+            ap = argparse.ArgumentParser(prog='cli.py punish rescore'); ap.add_argument('--set'); a = ap.parse_args(rest)
+            print('backup:', store.backup_recent(db, 'punish-rescore'))
+            print(PU.rescore(db, a.set))
+        elif sub == 'show':
+            ap = argparse.ArgumentParser(prog='cli.py punish show'); ap.add_argument('set_key'); ap.add_argument('--player'); a = ap.parse_args(rest)
+            con = store.connect(readonly=True); print(PU.show(con, a.set_key, a.player)); con.close()
+        else:
+            sys.exit('punish backfill [--set KEY] [--workers N] | rescore [--set KEY] | show SET_KEY [--player NAME|CFN]')
+        return
+    if cmd == 'spots':   # 2026-12-16: coaching spots (shotokan/spots.py): set_stats glp_* / kr_* / mlt_*, from the database
+        from shotokan import store, spots as SP
+        db = store.default_db()
+        if sub == 'backfill':
+            ap = argparse.ArgumentParser(prog='cli.py spots backfill'); ap.add_argument('--set'); a = ap.parse_args(rest)
+            print('backup:', store.backup_recent(db, 'spots-backfill'))
+            print(SP.backfill(db, a.set))
+        elif sub == 'show':
+            ap = argparse.ArgumentParser(prog='cli.py spots show'); ap.add_argument('set_key'); ap.add_argument('--player'); a = ap.parse_args(rest)
+            con = store.connect(readonly=True); print(SP.show(con, a.set_key, a.player)); con.close()
+        else:
+            sys.exit('spots backfill [--set KEY] | show SET_KEY [--player NAME|CFN]')
         return
     if cmd == 'roundstart':   # 2026-12-15: round starts (shotokan/roundstart.py): set_stats rs_*, from the database
         from shotokan import store, roundstart as RS

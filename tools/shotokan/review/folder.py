@@ -2,7 +2,7 @@
 
 reviews\\<YYYY-MM>\\<date>_<type>_<opponent>\\
   manifest.json     blind pre-set facts (first game header only)          manifest()
-  prediction.json   the blind prediction, stored in sf6.db before analysis  predict()
+  prediction.json   the blind prediction, stored in sf6.db before analysis  predict(); stored_prediction() finds it again
   review\\           analyzer output (report.md, hits.json, ...)            analyze()
   meta.json         what the set is + review_docs (graded prediction, the hand-written review)   write_meta(), full_review()
 
@@ -56,6 +56,27 @@ def predict(d, prediction, db=None):
     pid = D.store_prediction(con, p)
     con.close()
     return pid
+
+
+def stored_prediction(ids, db=None):
+    """(prediction_id, body) of the blind prediction already stored for exactly these replay IDs, or None (read-only).
+    A rerun after a failed ingest reuses it (2026-12-16): it was stored before the analyzer ran, so it is still blind,
+    and it is never replaced. Refuses once any of the games is in sf6.db (the result is known)."""
+    import shared_core_db as D
+    con = sqlite3.connect(f'file:{db or paths.DB}?mode=ro', uri=True)
+    try:
+        up = [i.strip().upper() for i in ids]
+        if con.execute(f"SELECT COUNT(*) FROM games WHERE replay_id IN ({','.join('?' * len(up))})", up).fetchone()[0]:
+            raise SystemExit(f"refused: {', '.join(ids)} already ingested, so the result is known")
+        row = con.execute('SELECT prediction_id, body, manifest FROM predictions WHERE replay_ids=?', (D._ids_key(ids),)).fetchone()
+    finally:
+        con.close()
+    if not row:
+        return None
+    body = json.loads(row[1])
+    if 'manifest' not in body and row[2]:
+        body['manifest'] = json.loads(row[2])
+    return row[0], body
 
 
 def analyze(d, focus, fmt, ids):

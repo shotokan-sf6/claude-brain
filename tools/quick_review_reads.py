@@ -121,7 +121,7 @@ def ats(rows, k=6):
 def usage(report):
     """per game: {player: Counter(move)} from the analyzer's 'usage' lines"""
     games, cur = [], None
-    for line in open(report):
+    for line in open(report, encoding='utf-8', errors='replace'):
         if line.startswith('# Game'):
             cur = {}; games.append(cur)
         m = re.match(r'\s+usage (.+?): (\[.*\])$', line)
@@ -633,8 +633,8 @@ def main(db, out, write_reads=False, only=None):
         allS.append(stt)
     con.commit()
     for k, v in allD.items():
-        json.dump(v, open(f'{out}/{k}.json', 'w'), indent=1, ensure_ascii=False)
-    json.dump(allS, open(f'{out}/stats.json', 'w'), indent=1, default=dict)
+        json.dump(v, open(f'{out}/{k}.json', 'w', encoding='utf-8'), indent=1, ensure_ascii=False)
+    json.dump(allS, open(f'{out}/stats.json', 'w', encoding='utf-8'), indent=1, default=dict)
     print(len(allS), 'sets built ->', out)
 
 
