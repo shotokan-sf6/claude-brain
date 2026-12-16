@@ -239,7 +239,13 @@ def inbox_import(src, db=None, keep_json=False):
         sc.setdefault('source', os.path.basename(src))
         json.dump(sc, open(sidecar_path(rid), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
         register(con, rid, paths.find_capture(rid), sc, bid)
-    con.commit(); con.close()
+    con.commit()
+    try:   # capture queue (2026-12-15): another PC's captures are recorded now, not at the next publish (covered by the backup above)
+        from . import wanted
+        print(f"capture queue synced: {dict(wanted.sync(con)) or 'no changes'}")
+    except Exception as e:   # bookkeeping, as in batch_record.py: never fail an import over it
+        print(f'capture queue not synced ({e})')
+    con.close()
     if tmp and not n['conflict']:
         shutil.rmtree(tmp, ignore_errors=True)
     print(f"{bid}: {n['imported']} imported, {n['same']} already here, {n['conflict']} conflicts")

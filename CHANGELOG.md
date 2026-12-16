@@ -2,6 +2,9 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.3.9 (2026-12-15, capture queue sync)
+- `cli.py publish` and `inbox import` sync the capture queue, so replays recorded on another PC show as recorded; ARCHITECTURE.md and diagram updated.
+
 ## 0.3.8 (2026-12-15, hourly publish)
 - `cli.py publish auto`, an hourly data-only publish (`shotokan/publishing.py`: a fingerprint of the snapshot's inputs, defers while sf6.db is being written, notables on new sets, build + validate + upload, healthz, one log line per run, single-instance lock; `--check`, `--force`, `--combos`) and `cli.py publish prune [--dry]` (publish/out keeps the newest 3 builds plus the newest of each of the last 7 days; `cli.py publish` prunes too). Manual uploads through `cli.py publish --upload` record their fingerprint so the hourly run doesn't resend them.
 - Docs: ARCHITECTURE.md (Hourly publish), architecture diagram.

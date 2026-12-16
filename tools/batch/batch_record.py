@@ -295,7 +295,8 @@ def main():
 
 def sync_queue():
     """Update sf6.db's capture queue (cli.py wanted) from this run: recorded / failed / expired. Skipped where there's no
-    sf6.db (a capture-only PC: its captures are marked when the bundle is imported and the queue synced on the main PC)."""
+    sf6.db (a capture-only PC: `inbox import` syncs the queue on the main PC when its bundle comes in, and `cli.py publish`
+    syncs it again)."""
     try:
         here = Path(__file__).resolve().parent
         for p in (here.parent, here.parent / "tools"):   # batch\ inside tools\, or next to it (tools repo layout)
