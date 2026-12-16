@@ -11,6 +11,7 @@ from concurrent.futures import ProcessPoolExecutor
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import paths   # loads tools\.env (SF6_MOVES) before the analyzer reads it
 import shared_core_analyze as A, shared_core_turns as T
+from shared_core_db import AFTER_BLOCK_COLS, STRING_COLS, POKE_COLS
 
 
 def game_rows(job):
@@ -28,7 +29,7 @@ def game_rows(job):
     pks = [(k, rid, x['round'], x['round_timer'], P(x['attacker']), P(x['defender']), x['move'], x['startup'], x['distance'], x['result'], x['reward'],
             x['follow'], x['next_move'], x.get('cls')) for x in r['pokes']]
     abl = [(k, rid, x['round'], x['round_timer'], P(x['defender']), P(x['attacker']), x['move'], x['wiki_adv'], x['measured_adv'], x['attacker_continued'],
-            x['adv_sign'], x['action'], x['action_move'], x['frames_until'], x['result']) for x in r['after_block']]
+            x['adv_sign'], x['action'], x['action_move'], x['frames_until'], x['result'], x.get('recovery'), x.get('throw_inv')) for x in r['after_block']]
     m = {}
     for s in ('p1', 'p2'):
         nm = r['side_name'][s]
@@ -52,10 +53,10 @@ def backfill(db, only=None, workers=None):
                 print('skip', rid, err); miss += 1; continue
             oks, abl, prs, pks = rows
             con.execute('DELETE FROM oki_strings WHERE replay_id=?', (rid,)); con.execute('DELETE FROM after_block WHERE replay_id=?', (rid,)); con.execute('DELETE FROM pressure_strings WHERE replay_id=?', (rid,)); con.execute('DELETE FROM pokes WHERE replay_id=?', (rid,))
-            con.executemany('INSERT INTO oki_strings VALUES (' + ','.join('?' * 20) + ')', oks)
-            con.executemany('INSERT INTO after_block VALUES (' + ','.join('?' * 15) + ')', abl)
-            con.executemany('INSERT INTO pressure_strings VALUES (' + ','.join('?' * 20) + ')', prs)
-            con.executemany('INSERT INTO pokes VALUES (' + ','.join('?' * 14) + ')', pks)
+            con.executemany(f'INSERT INTO oki_strings ({STRING_COLS}) VALUES (' + ','.join('?' * 20) + ')', oks)
+            con.executemany(f'INSERT INTO after_block ({AFTER_BLOCK_COLS}) VALUES (' + ','.join('?' * 17) + ')', abl)
+            con.executemany(f'INSERT INTO pressure_strings ({STRING_COLS}) VALUES (' + ','.join('?' * 20) + ')', prs)
+            con.executemany(f'INSERT INTO pokes ({POKE_COLS}) VALUES (' + ','.join('?' * 14) + ')', pks)
             for p, mm in m.items():
                 for key, v in mm.items():
                     con.execute('INSERT OR REPLACE INTO game_stats VALUES (?,?,?,?,?,?)', (k, rid, p, charof.get((rid, p)), key, v))

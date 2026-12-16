@@ -111,6 +111,11 @@ def defense_metrics(whf, jin, name):
             m['whiff_short_chances'] = len(sh); m['whiff_short_punishes'] = sum(x['result'] == 'punished' for x in sh)
     if jin is not None:   # jump-ins faced: anti-aired / stopped over the ones they were free for; own jump-ins and how many got anti-aired
         import shared_core_antiair
+        # super jump cancels (C. Viper's High Jump out of a normal or special) aren't jump-ins (2026-12-16); their own counters
+        sjc = [x for x in jin if x['jumper'] == name and not shared_core_antiair.counted(x)]
+        m['super_jump_cancels'] = len(sjc)
+        m['super_jumps_raw'] = sum(x['jumper'] == name and x.get('jump_type') == 'super jump' and shared_core_antiair.counted(x) for x in jin)
+        jin = [x for x in jin if shared_core_antiair.counted(x)]
         m.update(shared_core_antiair.summary(jin, name))
         m['jumps_in'] = sum(x['jumper'] == name for x in jin)
         m['jumps_in_anti_aired'] = sum(x['jumper'] == name and x['result'] in shared_core_antiair.ANTI_AIRED for x in jin)
@@ -160,6 +165,14 @@ def drive_impact_counts(con, k):
         con.execute('INSERT OR REPLACE INTO set_stats VALUES (?,?,?,?)', (k, p, 'drive_impacts', tot.get(p, 0)))
 
 
+# the string / poke tables by column name (2026-12-16): their `install` column is filled by the install step afterwards, so a
+# bare 'INSERT ... VALUES' with 20 / 14 values broke once schema.sql added it
+STRING_COLS = ('set_key, replay_id, round, round_timer, attacker_id, defender_id, string_no, idx, move, startup, wiki_adv, measured_adv, kind, gap, '
+               'result, hit_kind, damage, ends_turn, end_reason, follow')
+POKE_COLS = 'set_key, replay_id, round, round_timer, attacker_id, defender_id, move, startup, distance, result, reward, follow, next_move, class'
+AFTER_BLOCK_COLS = ('set_key, replay_id, round, round_timer, defender_id, attacker_id, move, wiki_adv, measured_adv, attacker_continued, '
+                    'adv_sign, action, action_move, frames_until, result, recovery, throw_inv')
+
 def set_stats(hits, events, timings, games, pids, presses=None, pwin=None, whf=None, jin=None):
     """Per-player metrics for trend tracking (ints and shares)."""
     out = {}
@@ -185,15 +198,10 @@ def set_stats(hits, events, timings, games, pids, presses=None, pwin=None, whf=N
         m.update(defense_metrics(whf, jin, name))
         for t in DR_TYPES:
             m[t.replace(' ', '_')] = sum(e['player'] == name and e['type'] == t for e in events)
-        for ev in ('after block', 'wake-up'):
-            ts = [t for t in timings if t['player'] == name and t['event'] == ev]
-            k = ev.replace(' ', '_').replace('-', '_')
-            m[f'{k}_n'] = len(ts)
-            m[f'{k}_attack'] = sum(t['action'].split(':')[0] in ('atck', 'special', 'super') for t in ts)
-            m[f'{k}_attack_f0'] = sum(t['action'].split(':')[0] in ('atck', 'special', 'super') and (t['frames_until'] or 0) <= 1 for t in ts)
-            m[f'{k}_hold'] = sum(t['action'].startswith('nothing') for t in ts)
-            m[f'{k}_jump'] = sum(t['action'].startswith('jump') for t in ts)
-            m[f'{k}_parry'] = sum(t['action'].startswith('parry') for t in ts)
+        # after-block / wake-up choices (2026-12-16: + backdash and the air options; shotokan/wakeup.timing_counters, which the
+        # wake-up backfill shares)
+        from shotokan import wakeup as _W
+        m.update(_W.timing_counters([t for t in timings if t['player'] == name]))
         lens = C.Counter()
         sit = C.Counter()
         for h in took:
@@ -210,7 +218,8 @@ def resource_row(k, r, names):
     return (k, r['game_id'], r['round'], names[r['player']], b.get('Drive Rush'), b.get('Drive Parry'), b.get('Drive Impact'), b.get('Drive Reversal'),
             b.get('OD specials'), b.get('other'), r['drive_total_bars'], r['super_bars'], json.dumps(r['supers']), r['burnouts'],
             round((r['drive_end'] or 0) / 10000, 2), round((r['super_end'] or 0) / 10000, 2),
-            r.get('gain_hit'), r.get('gain_block'), r.get('parry_regain'), r.get('loss_block'), r.get('loss_hit'), r.get('loss_hit_drive_impact'), r.get('loss_hit_punish_counter'), r.get('drive_rush_cancel_bars'))
+            r.get('gain_hit'), r.get('gain_block'), r.get('parry_regain'), r.get('loss_block'), r.get('loss_hit'), r.get('loss_hit_drive_impact'), r.get('loss_hit_punish_counter'), r.get('drive_rush_cancel_bars'),
+            b.get('Super Jump'))
 
 
 def battle_versions(ids):
@@ -318,11 +327,12 @@ def ingest_set(con, outdir, meta):
                      for i, h in zip(hid, hits) if h.get('route') is not None])
     cur.executemany('INSERT INTO events (set_key, replay_id, round, round_timer, player_id, type, note) VALUES (?,?,?,?,?,?,?)',
                     [(k, e['game_id'], e['round'], e.get('round_timer'), names[e['player']], e['type'], e.get('note')) for e in events])
-    cur.executemany('INSERT INTO timings (set_key, replay_id, round, round_timer, player_id, event, action, frames_until) VALUES (?,?,?,?,?,?,?,?)',
-                    [(k, t['game_id'], t['round'], t['round_timer'], names[t['player']], t['event'], t['action'], t['frames_until']) for t in timings])
+    cur.executemany('INSERT INTO timings (set_key, replay_id, round, round_timer, player_id, event, action, frames_until, recovery, throw_inv, air_delay) VALUES (?,?,?,?,?,?,?,?,?,?,?)',
+                    [(k, t['game_id'], t['round'], t['round_timer'], names[t['player']], t['event'], t['action'], t['frames_until'],
+                      t.get('recovery'), t.get('throw_inv'), t.get('air_delay')) for t in timings])
     if os.path.exists(f'{outdir}/resources.json'):
         cur.execute('DELETE FROM resources WHERE set_key=?', (k,))
-        cur.executemany('INSERT OR REPLACE INTO resources VALUES (' + ','.join('?' * 24) + ')', [resource_row(k, r, names) for r in L('resources')])
+        cur.executemany('INSERT OR REPLACE INTO resources VALUES (' + ','.join('?' * 25) + ')', [resource_row(k, r, names) for r in L('resources')])
     cur.execute('DELETE FROM parries WHERE set_key=?', (k,))
     if os.path.exists(f'{outdir}/parries.json'):
         cur.executemany('INSERT INTO parries VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)', [(k, x['game_id'], x['round'], x['round_timer'], names[x['player']], x['frames'], x['drive_before'], x['cost'],
@@ -344,9 +354,9 @@ def ingest_set(con, outdir, meta):
     cur.execute('DELETE FROM jump_ins WHERE set_key=?', (k,))
     jin = L('jump_ins') if os.path.exists(f'{outdir}/jump_ins.json') else None
     if jin:
-        cur.executemany('INSERT INTO jump_ins VALUES (' + ','.join('?' * 18) + ')', [(k, x['game_id'], x['round'], x['round_timer'], names[x['jumper']], names[x['defender']], x['direction'], x['jump_attack'],
+        cur.executemany('INSERT INTO jump_ins VALUES (' + ','.join('?' * 20) + ')', [(k, x['game_id'], x['round'], x['round_timer'], names[x['jumper']], names[x['defender']], x['direction'], x['jump_attack'],
                                                                                     x['result'], int(x['defender_free']), x['pressed'], x['anti_air_with'], None if x['opened'] is None else int(x['opened']), x['distance'], x['land_distance'],
-                                                                                    x.get('context'), x.get('context_gap'), x.get('context_side')) for x in jin])
+                                                                                    x.get('context'), x.get('context_gap'), x.get('context_side'), x.get('jump_type'), x.get('cancel_from')) for x in jin])
     cur.execute('DELETE FROM doll_setups WHERE set_key=?', (k,))
     dol = L('dolls') if os.path.exists(f'{outdir}/dolls.json') else []
     cur.executemany('INSERT INTO doll_setups VALUES (' + ','.join('?' * 17) + ')', [(k, x['game_id'], x['round'], x['round_timer'], names[x['owner']], names[x['opponent']], x['placed_on'],
@@ -364,16 +374,17 @@ def ingest_set(con, outdir, meta):
     pks = L('pokes') if os.path.exists(f'{outdir}/pokes.json') else []
     wku = L('wake_ups') if os.path.exists(f'{outdir}/wake_ups.json') else None   # every wake-up, for the after-a-reversal counts (2026-12-14)
     cur.execute('DELETE FROM pokes WHERE set_key=?', (k,))
-    cur.executemany('INSERT INTO pokes VALUES (' + ','.join('?' * 14) + ')', [(k, x['game_id'], x['round'], x['round_timer'], names[x['attacker']], names[x['defender']],
+    cur.executemany(f'INSERT INTO pokes ({POKE_COLS}) VALUES (' + ','.join('?' * 14) + ')', [(k, x['game_id'], x['round'], x['round_timer'], names[x['attacker']], names[x['defender']],
                     x['move'], x['startup'], x['distance'], x['result'], x['reward'], x['follow'], x['next_move'], x.get('cls')) for x in pks])
-    cur.executemany('INSERT INTO pressure_strings VALUES (' + ','.join('?' * 20) + ')', [(k, x['game_id'], x['round'], x['round_timer'], names[x['attacker']], names[x['defender']],
+    cur.executemany(f'INSERT INTO pressure_strings ({STRING_COLS}) VALUES (' + ','.join('?' * 20) + ')', [(k, x['game_id'], x['round'], x['round_timer'], names[x['attacker']], names[x['defender']],
                     x['string_no'], x['idx'], x['move'], x['startup'], x['wiki_adv'], x['measured_adv'], x['kind'], x['gap'], x['result'], x['hit_kind'], x['damage'],
                     x['ends_turn'], x['end_reason'], x['follow']) for x in prs])
-    cur.executemany('INSERT INTO oki_strings VALUES (' + ','.join('?' * 20) + ')', [(k, x['game_id'], x['round'], x['round_timer'], names[x['attacker']], names[x['defender']],
+    cur.executemany(f'INSERT INTO oki_strings ({STRING_COLS}) VALUES (' + ','.join('?' * 20) + ')', [(k, x['game_id'], x['round'], x['round_timer'], names[x['attacker']], names[x['defender']],
                     x['string_no'], x['idx'], x['move'], x['startup'], x['wiki_adv'], x['measured_adv'], x['kind'], x['gap'], x['result'], x['hit_kind'], x['damage'],
                     x['ends_turn'], x['end_reason'], x['follow']) for x in oks])
-    cur.executemany('INSERT INTO after_block VALUES (' + ','.join('?' * 15) + ')', [(k, x['game_id'], x['round'], x['round_timer'], names[x['defender']], names[x['attacker']],
-                    x['move'], x['wiki_adv'], x['measured_adv'], x['attacker_continued'], x['adv_sign'], x['action'], x['action_move'], x['frames_until'], x['result']) for x in abl])
+    cur.executemany(f'INSERT INTO after_block ({AFTER_BLOCK_COLS}) VALUES (' + ','.join('?' * 17) + ')', [(k, x['game_id'], x['round'], x['round_timer'], names[x['defender']], names[x['attacker']],
+                    x['move'], x['wiki_adv'], x['measured_adv'], x['attacker_continued'], x['adv_sign'], x['action'], x['action_move'], x['frames_until'], x['result'],
+                    x.get('recovery'), x.get('throw_inv')) for x in abl])
     if os.path.exists(f'{outdir}/corner.json'):   # time cornered per round (tools/corner_time.py); totals go into set_stats / game_stats below
         import corner_time
         crn = L('corner')

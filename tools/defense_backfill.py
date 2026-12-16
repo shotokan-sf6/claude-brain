@@ -67,9 +67,9 @@ def backfill(db, only=None, jumps_only=False, workers=1):
             con.execute('DELETE FROM whiff_windows WHERE replay_id=?', (rid,))
             con.executemany('INSERT INTO whiff_windows VALUES (' + ','.join('?' * 18) + ')', [(k, rid, x['round'], x['round_timer'], pid[x['whiffer']], pid[x['punisher']], x['move'], x['window'], x['distance'],
                             x['punisher_state'], x['result'], x['why'], x['punish'], x['pressed'], x['best'], int(x['chance']), int(x['in_reach']), x.get('throw_kind')) for x in whf])
-        con.executemany('INSERT INTO jump_ins VALUES (' + ','.join('?' * 18) + ')', [(k, rid, x['round'], x['round_timer'], pid[x['jumper']], pid[x['defender']], x['direction'], x['jump_attack'], x['result'],
+        con.executemany('INSERT INTO jump_ins VALUES (' + ','.join('?' * 20) + ')', [(k, rid, x['round'], x['round_timer'], pid[x['jumper']], pid[x['defender']], x['direction'], x['jump_attack'], x['result'],
                         int(x['defender_free']), x['pressed'], x['anti_air_with'], None if x['opened'] is None else int(x['opened']), x['distance'], x['land_distance'],
-                        x.get('context'), x.get('context_gap'), x.get('context_side')) for x in jin])
+                        x.get('context'), x.get('context_gap'), x.get('context_side'), x.get('jump_type'), x.get('cancel_from')) for x in jin])
         # per game: each side's metrics under its player id
         char = {p1: c1, p2: c2}
         for side in ('p1', 'p2'):

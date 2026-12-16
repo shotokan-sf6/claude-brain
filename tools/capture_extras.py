@@ -45,7 +45,8 @@ def process(db, set_keys=None, everything=False, limit=None, replays=None, quiet
             skipped += 1; continue
         pid = {'p1': p1, 'p2': p2}; ch = {'p1': c1, 'p2': c2}
         con.execute('delete from press_outcomes where replay_id=?', (rid,)); con.execute('delete from fireball_rushes where replay_id=?', (rid,))
-        con.executemany('insert into press_outcomes values (?,?,?,?,?,?,?,?,?,?,?,?)',
+        con.executemany('insert into press_outcomes (set_key, replay_id, player_id, character, round, round_timer, ctx, move, opp, dist, outcome, damage) '
+                        'values (?,?,?,?,?,?,?,?,?,?,?,?)',   # by name: the install column is the install step's (2026-12-16)
                         [(sk, rid, pid[x['side']], ch[x['side']], x['round'], x['round_timer'], x['ctx'], x['move'], x.get('opp'), x.get('dist'), x['outcome'], x['damage'])
                          for x in d['decisions']])
         con.executemany('insert into fireball_rushes values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',

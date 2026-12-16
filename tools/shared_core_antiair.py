@@ -58,6 +58,13 @@ ATTACKS = ('ATCK', 'SPECIAL', 'SUPER', 'THROW', 'CATCH')
 GROUND_Y = 0.05
 ANTI_AIRED = ('anti-air', 'air-to-air', 'trade')
 ANSWERED = ANTI_AIRED + ('parried', 'landing punished')   # stopped: the jump-in got nothing
+SUPER_JUMP = 'BAS_Hi_JUMP'   # C. Viper's High Jump (shared_core_analyze.SUPER_JUMP)
+
+
+def counted(x):
+    """A jump-in the counters use: every jump except a super jump cancel (cancel_from set: a combo or blockstring extension,
+    not a jump at the defender from neutral; 2026-12-16). Rows without the field (older analyzer output) all count."""
+    return not x.get('cancel_from')
 
 
 def _dir(name):
@@ -76,6 +83,10 @@ def jump_ins(fr, names, side_name, side_char, other, mname, pretty, rid):
             if fr[k].get('fight_st') != 4 or not ('JUMP_' in nm and nm.endswith('_START')) or pn == nm:
                 k += 1; continue
             dirn = _dir(nm); s0 = k; rnd = fr[k]['round']
+            # super jump (C. Viper's High Jump, 2026-12-16): its own jump type; a super jump cancel (SJC) when it came straight out
+            # of a normal or special (the frame before was in an attack state), else a super jump from neutral
+            sj = nm.startswith(SUPER_JUMP)
+            cancel_from = (pretty(pn, side_char[j]) if sj and pn and fr[k - 1][j].get('act_st_name') in ATTACKS else None)
             # airborne span: first frame off the ground, then back on it
             up = next((x for x in range(s0, min(len(fr), s0 + 20)) if (fr[x][j].get('posY') or 0) > GROUND_Y), None)
             if up is None: k += 1; continue
@@ -125,7 +136,8 @@ def jump_ins(fr, names, side_name, side_char, other, mname, pretty, rid):
                             defender_free=free, pressed=pretty(pressed, side_char[d]) if pressed else None,
                             anti_air_with=pretty(aa_by, side_char[d]) if aa_by else None, opened=opened,
                             distance=round(abs((fr[s0][j].get('posX') or 0) - (fr[s0][d].get('posX') or 0)), 2), land_distance=round(dx, 2),
-                            context=ctx, context_gap=gap, context_side=cside))
+                            context=ctx, context_gap=gap, context_side=cside,
+                            jump_type='super jump' if sj else 'jump', cancel_from=cancel_from))
             k = land
     return out
 

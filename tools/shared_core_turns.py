@@ -26,7 +26,8 @@ after_block: every time a player leaves blockstun (Structure note #4, frame-awar
   - measured adv > 0 = the attacker was free first (plus). Only measured when the move simply recovered; when the attacker
     chained, cancelled or Drive Rushed before the defender was free, `attacker_continued` = 1 and adv_sign = 'plus'. Otherwise
     adv_sign comes from the measured value, else the wiki's.
-  - action: 'press' (with the move and frames waited), 'throw tech', 'jump', 'parry', 'drive rush', 'held'.
+  - action: 'press' (with the move and frames waited), 'throw tech', 'jump', 'parry', 'drive rush', 'backdash' (2026-12-16, with
+    recovery and throw_inv), 'held'.
   - result (next 45 frames): 'hit first' (the defender's hit landed), 'got hit' / 'got counter hit' / 'got punish counter',
     'blocked again', 'thrown' (the attacker's throw landed), 'teched' (the defender teched it; 2026-12-15, 'thrown' before), 'nothing'.
 """
@@ -36,7 +37,15 @@ ACT = ('ATCK', 'SPECIAL', 'SUPER', 'THROW')
 JUMP = {'JUMP', 'JUMP_NORM', 'SJUMP', 'SJUMP_NORM', 'WJUMP', 'WSJUMP', 'TJUMP', 'FALL', 'JDEF'}
 MOVE = {'FOOTWORK', 'WALK', 'DASH', 'KDASH', 'DUCK_WALK', 'STAND', 'SIT', 'SITD', 'STAND_TURN', 'SIT_TURN'}
 FREE = MOVE | JUMP | {'PARRY', 'DEF'}
-APPROACH = re.compile(r'^(Drive Rush|Quick Dash|Forward Dash|Dash|Run|Sprint)\b')   # moves that close in for the next press (2026-12-13)
+APPROACH = re.compile(r'^(Drive Rush|Quick Dash|Forward Dash|Dash|Run|Sprint|SJC)\b')   # moves that close in for the next press (2026-12-13)
+# C. Viper's super jump cancel (High Jump out of a normal or special; 2026-12-16): a cancel step in the string, row move 'SJC',
+# kind / result 'approach' like a Drive Rush cancel (no +4). A super jump from neutral isn't a press, like any jump.
+SUPER_JUMP = 'BAS_Hi_JUMP'
+
+
+def _sjc_start(names, side, mname, a, b):
+    """True on the first frame of a super jump cancelled out of an attack (a in SJUMP, the frame before in an attack state)."""
+    return a.get('act_st_name') == 'SJUMP' and b.get('act_st_name') in ACT and (mname(names, side, a.get('action_id')) or '').startswith(SUPER_JUMP)
 LIGHT = re.compile(r'^[25]?L[PK]$')
 BEFORE, AFTER, NEXT = 40, 30, 30
 SHIMMY_WAIT = 45   # frames after the walk-back window in which the attacker's hit counts as the shimmy's (2026-12-14)
@@ -74,7 +83,10 @@ def _presses(fr, side, k0, k1, names, mname, same_move):
     for k in range(max(1, k0), min(len(fr), k1)):
         a, b = fr[k][side], fr[k - 1][side]
         st, pst = a.get('act_st_name'), b.get('act_st_name')
-        if fr[k]['round'] != fr[k - 1]['round'] or st not in ACT: continue
+        if fr[k]['round'] != fr[k - 1]['round']: continue
+        if st not in ACT:
+            if _sjc_start(names, side, mname, a, b): out.append(k)   # a super jump cancel is a step of the string (2026-12-16)
+            continue
         if pst not in ACT: out.append(k); continue
         ai, bi = a.get('action_id'), b.get('action_id')
         if ai != bi and not _part_of(names, side, mname, same_move, bi, ai, st): out.append(k)
@@ -133,6 +145,7 @@ def _att_free(fr, side, s0, start_k, names, mname, same_move):
         y = fr[j][side]; st = y.get('act_st_name'); aid = y.get('action_id')
         n = mname(names, side, aid)
         if aid != cur and ('RUSH' in n or 'CTA_DASH' in n): return j, 'rush'
+        if aid != cur and n.startswith(SUPER_JUMP) and st == 'SJUMP': return j, 'press'   # a super jump cancel continues the string (2026-12-16)
         if st in FREE: return j, 'free'
         if aid != cur:
             if st in ACT and _part_of(names, side, mname, same_move, cur, aid, st): cur = aid; continue
@@ -175,6 +188,7 @@ def _walk(fr, side, o, ps, w, sid, first_kind, rid, side_name, side_char, fd, la
     for n_, p in enumerate(ps):
         if prev_start is not None and p <= prev_start: continue
         lab = label_of(p); idx += 1
+        if lab.startswith(SUPER_JUMP): lab = 'SJC'   # only cancels are presses (_presses)
         su = startup(fd, lab); wiki = block_adv(side_char[side], lab)
         # judge against the press before
         gap, kind = None, None
@@ -197,7 +211,7 @@ def _walk(fr, side, o, ps, w, sid, first_kind, rid, side_name, side_char, fd, la
                    kind=kind or first_kind, gap=gap, result=res[0], hit_kind=None, damage=0, ends_turn=1, end_reason=None, follow=None)
         if res[0] == 'whiff' and APPROACH.match(lab) and nxt is not None and nxt - p < 60:
             rec.update(kind='approach', result='approach', ends_turn=0, follow='next press'); out.append(rec); used.append(p)
-            after_approach = 'rush' if lab.startswith('Drive Rush') else 'dash'; prev_start = p; continue
+            after_approach = 'rush' if lab.startswith('Drive Rush') else 'sjc' if lab == 'SJC' else 'dash'; prev_start = p; continue
         # oki: a button that whiffs because it came out while the defender was still down, with another press right after,
         # is a frame kill (whiffed to time the meaty, shog 2026-12-13); the string goes on (2026-12-13: 14,116 oki strings had stopped there)
         if res[0] == 'whiff' and first_kind == 'meaty' and p < w and nxt is not None and nxt - p < 60:
@@ -383,7 +397,9 @@ def pokes(fr, names, side_name, side_char, other, mname, pretty, rid, rows, fd_o
                 if kf is not None:
                     if nxt is not None and nxt < kf + NEXT:
                         nmove = label_of(nxt)
-                        follow = 'throw' if nmove.startswith('Throw') else 'special' if fr[nxt][side].get('act_st_name') == 'SPECIAL' else 'button'
+                        if nmove.startswith(SUPER_JUMP): nmove = 'SJC'   # C. Viper's super jump cancel (2026-12-16)
+                        follow = ('throw' if nmove.startswith('Throw') else 'special' if fr[nxt][side].get('act_st_name') == 'SPECIAL' or nmove == 'SJC'
+                                  else 'button')
                     else:
                         follow = _follow(fr, side, o, kf, None, names, mname, label_of)
                         follow = {'shimmy': 'walk back'}.get(follow, follow)
@@ -394,9 +410,9 @@ def pokes(fr, names, side_name, side_char, other, mname, pretty, rid, rows, fd_o
     return out
 
 
-def after_block(fr, names, side_name, side_char, other, mname, pretty, rid, rows, same_move, block_adv):
-    hits = _hits_by_frame(rows)
-    out = []
+def _exits(fr, names, side_char, other, mname, pretty):
+    """Every exit from blockstun after_block times: (defender, attacker, k = first frame out, s0 = the blocked move's frame,
+    move label), in the order after_block writes its rows (defender p1 then p2, frame order)."""
     for o in ('p1', 'p2'):   # o = the defender
         side = other[o]; s0 = None
         for k in range(1, len(fr)):
@@ -406,40 +422,69 @@ def after_block(fr, names, side_name, side_char, other, mname, pretty, rid, rows
             if not (b0 > 0 and b1 == 0) or s0 is None or fr[k][o].get('act_st_name') == 'DAMAGE': continue
             move = pretty(mname(names, side, fr[s0][side].get('action_id')), side_char[side])
             if fr[s0][side].get('act_st_name') not in ACT: s0 = None; continue   # projectiles, etc.: no attacker move to time
-            af, how = _att_free(fr, side, s0, s0, names, mname, same_move)
-            adv = (k - af) if af is not None and (how == 'free' or af >= k) else None   # a press on the first free frame times the recovery too
-            cont = how in ('press', 'rush') and af < k
-            wiki = block_adv(side_char[side], move)
-            act, mv, wait = 'held', None, None
-            for j in range(k, min(len(fr), k + 30)):
-                y = fr[j][o]; st = y.get('act_st_name')
-                if (y.get('blockstun') or 0) > 0 or st == 'DAMAGE' or st == 'HOLD': break
-                n = mname(names, o, y.get('action_id'))
-                if st in ACT:
-                    mv = pretty(n, side_char[o]); wait = j - k
-                    act = 'throw tech' if mv.startswith('Throw') else 'press'; break
-                if st in JUMP: act, wait = 'jump', j - k; break
-                if st == 'PARRY': act, wait = 'parry', j - k; break
-                if 'RUSH' in n: act, wait = 'drive rush', j - k; break
-            res = 'nothing'
-            for j in range(k, min(len(fr), k + 45)):
-                if fr[j]['round'] != fr[k]['round']: break
-                hit = None
-                for r in hits.get(fr[j]['i'], []):
-                    if r['attacker'] == side_name[o]: res = 'hit first'; hit = r; break
-                    if r['attacker'] == side_name[side]:
-                        hk = r['hit_kind']; res = 'thrown' if hk == 'throw' else ('got ' + hk if hk in ('counter hit', 'punish counter') else 'got hit'); hit = r; break
-                if hit: break
-                if fr[j][o].get('act_st_name') == 'HOLD':   # held: thrown only when the throw's hit lands, else teched (2026-12-15)
-                    h = _held(fr, side, o, j, hits, side_name)
-                    if h[0] == 'teched': res = 'teched'
-                    else:
-                        hk = h[1]['hit_kind']; res = 'thrown' if hk == 'throw' else ('got ' + hk if hk in ('counter hit', 'punish counter') else 'got hit')
-                    break
-                if j > k and (fr[j][o].get('blockstun') or 0) > 0 and (fr[j - 1][o].get('blockstun') or 0) == 0: res = 'blocked again'; break
-            out.append(dict(game_id=rid, round=fr[k]['round'] + 1, round_timer=fr[k]['round_timer'], defender=side_name[o], attacker=side_name[side],
-                            move=move, wiki_adv=wiki, measured_adv=adv, attacker_continued=int(cont), adv_sign=_sign(adv, wiki, cont), action=act, action_move=mv, frames_until=wait, result=res))
+            yield o, side, k, s0, move
             s0 = None
+
+
+def _defender_action(fr, o, k, names, side_char, mname, pretty):
+    """The defender's first action after leaving blockstun at k: (action, action_move, frames_until, recovery, throw_inv).
+    2026-12-16 (shog): a backdash (state NOKI, BAS_DASH_B) is 'backdash' with its recovery (margin_frame) and the
+    throw-invulnerable frames the capture shows; before, it fell through to 'held' (or to an action after it)."""
+    from shotokan import wakeup as W
+    for j in range(k, min(len(fr), k + 30)):
+        y = fr[j][o]; st = y.get('act_st_name')
+        if (y.get('blockstun') or 0) > 0 or st == 'DAMAGE' or st == 'HOLD': break
+        n = mname(names, o, y.get('action_id'))
+        if st in ACT:
+            mv = pretty(n, side_char[o])
+            return ('throw tech' if mv.startswith('Throw') else 'press'), mv, j - k, None, None
+        if W.is_backdash(st, n):
+            rec, ti = W.backdash_info(fr, o, j)
+            return 'backdash', 'Backdash', j - k, rec, ti
+        if st in JUMP: return 'jump', None, j - k, None, None
+        if st == 'PARRY': return 'parry', None, j - k, None, None
+        if 'RUSH' in n: return 'drive rush', None, j - k, None, None
+    return 'held', None, None, None, None
+
+
+def after_block_exits(fr, names, side_char, other, mname, pretty):
+    """For the wake-up backfill (shotokan/wakeup.py): [(defender side, round, round_timer, action, action_move, frames_until,
+    recovery, throw_inv)] per exit, in after_block's row order, without the hits the result needs."""
+    out = []
+    for o, side, k, s0, move in _exits(fr, names, side_char, other, mname, pretty):
+        act, mv, wait, rec, ti = _defender_action(fr, o, k, names, side_char, mname, pretty)
+        out.append((o, fr[k]['round'] + 1, fr[k]['round_timer'], act, mv, wait, rec, ti))
+    return out
+
+
+def after_block(fr, names, side_name, side_char, other, mname, pretty, rid, rows, same_move, block_adv):
+    hits = _hits_by_frame(rows)
+    out = []
+    for o, side, k, s0, move in _exits(fr, names, side_char, other, mname, pretty):
+        af, how = _att_free(fr, side, s0, s0, names, mname, same_move)
+        adv = (k - af) if af is not None and (how == 'free' or af >= k) else None   # a press on the first free frame times the recovery too
+        cont = how in ('press', 'rush') and af < k
+        wiki = block_adv(side_char[side], move)
+        act, mv, wait, rec, ti = _defender_action(fr, o, k, names, side_char, mname, pretty)
+        res = 'nothing'
+        for j in range(k, min(len(fr), k + 45)):
+            if fr[j]['round'] != fr[k]['round']: break
+            hit = None
+            for r in hits.get(fr[j]['i'], []):
+                if r['attacker'] == side_name[o]: res = 'hit first'; hit = r; break
+                if r['attacker'] == side_name[side]:
+                    hk = r['hit_kind']; res = 'thrown' if hk == 'throw' else ('got ' + hk if hk in ('counter hit', 'punish counter') else 'got hit'); hit = r; break
+            if hit: break
+            if fr[j][o].get('act_st_name') == 'HOLD':   # held: thrown only when the throw's hit lands, else teched (2026-12-15)
+                h = _held(fr, side, o, j, hits, side_name)
+                if h[0] == 'teched': res = 'teched'
+                else:
+                    hk = h[1]['hit_kind']; res = 'thrown' if hk == 'throw' else ('got ' + hk if hk in ('counter hit', 'punish counter') else 'got hit')
+                break
+            if j > k and (fr[j][o].get('blockstun') or 0) > 0 and (fr[j - 1][o].get('blockstun') or 0) == 0: res = 'blocked again'; break
+        out.append(dict(game_id=rid, round=fr[k]['round'] + 1, round_timer=fr[k]['round_timer'], defender=side_name[o], attacker=side_name[side],
+                        move=move, wiki_adv=wiki, measured_adv=adv, attacker_continued=int(cont), adv_sign=_sign(adv, wiki, cont), action=act, action_move=mv, frames_until=wait, result=res,
+                        recovery=rec, throw_inv=ti))
     return out
 
 
@@ -507,6 +552,22 @@ def _after_reversal(oki, wakes, name):
     return m
 
 
+AB_KEYS = ('blocks_vs_plus', 'presses_into_plus', 'presses_into_plus_hit', 'blocks_vs_minus', 'presses_after_minus', 'presses_after_minus_won')
+
+
+def ab_counters(mine_ab):
+    """One defender's after-block counters from their after_block rows (dicts with adv_sign, action, result); split out
+    2026-12-16 so the wake-up backfill recomputes them from the database after backdash rows change."""
+    plus = [r for r in mine_ab if r['adv_sign'] == 'plus']
+    minus = [r for r in mine_ab if r['adv_sign'] == 'minus']
+    return dict(blocks_vs_plus=len(plus),
+                presses_into_plus=sum(r['action'] == 'press' for r in plus),
+                presses_into_plus_hit=sum(r['action'] == 'press' and (r['result'] or '').startswith('got') for r in plus),
+                blocks_vs_minus=len(minus),
+                presses_after_minus=sum(r['action'] == 'press' for r in minus),
+                presses_after_minus_won=sum(r['action'] == 'press' and r['result'] == 'hit first' for r in minus))
+
+
 def metrics(oki, ab, name, pressure=(), pokes=(), wakes=None):
     """Per-player totals for set_stats / game_stats."""
     m = {}
@@ -521,15 +582,7 @@ def metrics(oki, ab, name, pressure=(), pokes=(), wakes=None):
         m[pre + '_got_hit'] = sum(r['result'].startswith('got') for r in pk)
         m[pre + '_reward'] = sum(r['reward'] or 0 for r in pk)
     m.update(_string_counts(oki, name, 'oki'))
-    mine_ab = [r for r in ab if r['defender'] == name]
-    plus = [r for r in mine_ab if r['adv_sign'] == 'plus']
-    minus = [r for r in mine_ab if r['adv_sign'] == 'minus']
-    m['blocks_vs_plus'] = len(plus)
-    m['presses_into_plus'] = sum(r['action'] == 'press' for r in plus)
-    m['presses_into_plus_hit'] = sum(r['action'] == 'press' and r['result'].startswith('got') for r in plus)
-    m['blocks_vs_minus'] = len(minus)
-    m['presses_after_minus'] = sum(r['action'] == 'press' for r in minus)
-    m['presses_after_minus_won'] = sum(r['action'] == 'press' and r['result'] == 'hit first' for r in minus)
+    m.update(ab_counters([r for r in ab if r['defender'] == name]))
     return m
 
 

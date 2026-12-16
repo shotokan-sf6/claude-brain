@@ -43,7 +43,7 @@ def super_level(step):
 
 def needs(route):
     steps = route.split(' > ')
-    drive = sum(3 if s.startswith('DRC') else 1 if s == 'DR' else 2 if '(OD)' in s or ' OD ' in f' {s} ' else 0 for s in steps)
+    drive = sum(3 if s.startswith('DRC') else 1 if s in ('DR', 'SJC') else 2 if '(OD)' in s or ' OD ' in f' {s} ' else 0 for s in steps)   # SJC: C. Viper's 1-bar super jump cancel
     sup = max([super_level(s) for s in steps] or [0])
     return min(drive, 6), sup
 

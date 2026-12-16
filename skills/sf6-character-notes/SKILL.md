@@ -16,7 +16,7 @@ The player adds and corrects notes here by hand. Claude suggests new ones when a
 4. When a review shows a new character-specific pattern, suggest a note for this file.
 
 ## Baselines from sf6.db (2026-12-10, without the player)
-Per round, every player of that character in the database **except the configured player **, so a character they play isn't described by their own habits: 19,890 rounds. Recompute with `tools\character_baselines.py DB` (`--include-player` to include them). **Caveats:** characters with under about 300 rounds or 25 players (Lily, Dhalsim, JP, Zangief) are a hint, not a norm; E. Honda, Rashid and Marisa are dominated by one notable player each (Hamad, JBJB, Lazyboredom; overnight queue 2026-12-10). Throw presses include throw techs and whiffed throws. *C.Viper and Chun-Li: Drive Rush isn't labelled for them yet (0.00), and C.Viper's jumps are mostly super jumps (not counted), so those cells are unreliable.
+Per round, every player of that character in the database **except the configured player **, so a character they play isn't described by their own habits: 19,890 rounds. Recompute with `tools\character_baselines.py DB` (`--include-player` to include them). **Caveats:** characters with under about 300 rounds or 25 players (Lily, Dhalsim, JP, Zangief) are a hint, not a norm; E. Honda, Rashid and Marisa are dominated by one notable player each (Hamad, JBJB, Lazyboredom; overnight queue 2026-12-10). Throw presses include throw techs and whiffed throws. C.Viper and Chun-Li rows updated 2026-12-16 (super-jump build): Drive Rush is now counted for both; C.Viper's jumps exclude super jumps, which are listed separately under C. Viper.
 
 | Character | Rounds | Players | Forward jumps | Neutral jumps | Back jumps | Drive Rush | Drive Impact | Drive Parry | Throw presses |
 |---|---|---|---|---|---|---|---|---|---|
@@ -28,13 +28,13 @@ Per round, every player of that character in the database **except the configure
 | Arjun | 970 | 63 | 1.12 | 0.29 | 0.27 | 2.05 | 0.21 | 2.40 | 0.75 |
 | Terry | 909 | 49 | 0.87 | 0.31 | 0.17 | 2.70 | 0.15 | 2.30 | 1.58 |
 | AKI | 893 | 33 | 0.98 | 0.41 | 0.17 | 2.89 | 0.25 | 3.43 | 1.43 |
-| C.Viper* | 874 | 55 | 1.43 | 0.39 | 0.13 | 0.00* | 0.13 | 1.84 | 1.47 |
+| C.Viper | 1,156 | 75 | 1.54 | 0.43 | 0.14 | 0.96 | 0.12 | 1.82 | 1.43 |
 | Blanka | 862 | 29 | 0.95 | 0.41 | 1.08 | 2.09 | 0.21 | 2.24 | 1.53 |
 | Mai | 796 | 42 | 0.95 | 0.34 | 0.27 | 2.13 | 0.12 | 2.43 | 1.48 |
 | Kimberly | 685 | 37 | 1.46 | 0.40 | 0.15 | 2.51 | 0.10 | 1.83 | 1.68 |
 | Elena | 659 | 31 | 0.86 | 0.31 | 0.14 | 2.10 | 0.20 | 2.18 | 1.23 |
 | Ken | 589 | 63 | 0.79 | 0.38 | 0.15 | 2.60 | 0.23 | 2.43 | 1.54 |
-| Chun-Li* | 542 | 29 | 1.01 | 0.30 | 0.00 | 0.00* | 0.23 | 1.53 | 1.48 |
+| Chun-Li | 542 | 29 | 1.01 | 0.30 | 0.00† | 2.19 | 0.23 | 1.53 | 1.48 |
 | Alex | 534 | 41 | 0.77 | 0.24 | 0.12 | 2.33 | 0.18 | 2.29 | 0.59 |
 | Sagat | 510 | 33 | 0.71 | 0.40 | 0.16 | 2.95 | 0.14 | 2.97 | 1.34 |
 | Yasmine | 471 | 36 | 0.54 | 0.31 | 0.16 | 2.67 | 0.20 | 2.61 | 1.66 |
@@ -54,6 +54,8 @@ Per round, every player of that character in the database **except the configure
 | Lily | 187 | 24 | 0.98 | 0.83 | 0.22 | 1.71 | 0.23 | 2.33 | 1.33 |
 
 Characters with fewer than 9 rounds aren't listed (the newest character, char_33, isn't named in the analyzer yet).
+
+†Chun-Li back jumps read 0.00: likely a usage-labelling gap (found 2026-12-16), not a real habit.
 
 Across the database (without the player), players average about 1.14 forward jumps, 2.2 Drive Rushes and 2.3 Drive Parries a round; Cammy (2.1) and Jamie (2.5) players jump about twice as often as average, Dhalsim back-jumps about 4 times a round.
 
@@ -120,6 +122,7 @@ Across the database (without the player), players average about 1.14 forward jum
 - **Juri, to a lesser degree:** with a stocked Fuhajin she can start offense behind the fireball, but she usually walks behind it rather than Drive Rushing.
 
 ### A.K.I.
+- **Safe jumps need +44 (the player, confirmed 2026-12-16),** not the usual +42 (`sf6-coach-shog`, "Safe jumps").
 Added 2026-11-26 from 20 Broski sets (about 2,000 MR) and 15 Zastorial sets (about 1,530 MR). Marked (suggested) until the player confirms.
 - **Move names (checked against SuperCombo inputs, 2026-11-26):**
     - 2PP Sinister Slide (the analyzer's old "Snake Step (Akidako)"), with these follow-ups: ~P Venomous Fang (fireball skip), ~K Heel Strike (kicks), ~LPLK Entrapment (command grab). She can also cancel the stance without a follow-up (2026-11-27).
@@ -150,7 +153,9 @@ Added 2026-11-26 from 20 Broski sets (about 2,000 MR) and 15 Zastorial sets (abo
 - (suggested) **Baselines per round** (Broski / Zastorial): raw Drive Rush 3.2 / 2.4, Drive Parry 4.0 / 3.1, Drive Impact 0.17 / 0.40, counter hits 1.65 / 2.12, anti-airs 0.8 / 0.8, burnouts 0.20 / 0.13, super bars spent 0.79 / 0.46.
 
 ### C. Viper
-- **Aerial character, like Cammy:** her Burn Kick gives her a strong air game, so frequent jumps are part of her game plan rather than a leak by themselves. Judge the jumps by what they were meant to land on and how the Burn Kicks were spaced. (Baseline: too few rounds in the database so far.)
+- **Aerial character, like Cammy:** her Burn Kick gives her a strong air game, so frequent jumps are part of her game plan rather than a leak by themselves. Judge the jumps by what they were meant to land on and how the Burn Kicks were spaced.
+- **Super jump (High Jump) is her Drive spend, not Drive Rush (2026-12-16, sf6.db 1,156 rounds, 75 players, without the player).** It costs 1 Drive bar: about 2.96 bars a round go to super jumps, against 0.70 to Drive Rush and 0.26 to Drive Rush cancels. Super jump cancels (1.23 a round) take the place of Drive Rush cancels in her combos and pressure: her pressure Drive Rush cancels are 0.03 a round and combo cancels 0.05, against 0.39 and 0.49 for everyone. So a low Drive Rush count is normal for her; count super jump cancels instead. Super jump starts: 1.95 forward and 1.30 neutral a round; 0.25 super jumps from neutral (not cancels).
+- **Her jumps get anti-aired less:** opponents anti-air 29% of her free jump-ins (440 of 1,510), against 36% for everyone. Her own anti-air rate is normal (35% vs 36%). Super jump cancels are left out of the jump-in counts.
 
 ### Terry
 - (suggested) Few jumps (about 0.6 forward a round): Terry players stay grounded.
@@ -170,6 +175,7 @@ Added 2026-11-26 from 20 Broski sets (about 2,000 MR) and 15 Zastorial sets (abo
 - (suggested) Rising Tackle (charge) is their invincible reversal; Buster Wolf is a super reversal option.
 
 ### Chun-Li
+- **Safe jumps need +46 (satorha, confirmed by the player 2026-12-16),** not the usual +42: longer active jump time (`sf6-coach-shog`, "Safe jumps").
 - **Buttons by use case (2026-12-04; evidence from wiki frame data, reach measured in captures and Haitani's presses):**
   - **Counter-hit checks, oki and pressure:** 5LP (4f, -3; unusually long jab, up to about 1.5, so it doubles as a poke), 2LP (4f, -2), 2LK (4f low).
   - **Pressure and frame traps:** 5MP (5f, +1 on block, very short range), 4HP (8f, -1, +5 on hit, cancelable).
@@ -195,6 +201,7 @@ Added 2026-11-26 from 20 Broski sets (about 2,000 MR) and 15 Zastorial sets (abo
 - (suggested) Neutral and back jumps are high (about 1.8 and 1.2 a round) because they keep charge; they are not a leak by themselves. Forward jumps are low.
 - (suggested) Special counts are naturally high (Sonic Booms). Judge boom spacing and recovery, not count.
 ### Dhalsim
+- **No standard safe-jump number (satorha, confirmed by the player 2026-12-16):** Dhalsim's safe jumps come from specific setups, not general frame data; judge them per setup (`sf6-coach-shog`, "Safe jumps").
 - (suggested) Back jumps and floating are part of their zoning (about 4 back jumps a round). High special counts are normal.
 ### Blanka
 - **Blanka-chan doll oki (2026-12-12; tracked from 2026-12-12):** much of Blanka's oki is the doll (Blanka-chan Bomb), placed on a knockdown, and it never shows up as an oki press. sf6.db `doll_setups` (shared_core_doll.py, 373 dolls in 188 sets): 70% of dolls go out on a knockdown. Doll oki netted about +400 to +900 damage per setup across groups (opponent hit first in 44-50%, Blanka hit first in 33-39%), against about -100 to -70 per oki button press for the same players. The 1800+ and notable Blankas put a doll out on about 1 knockdown in 14. Judge Blanka oki as presses plus dolls. The specific doll setups and mixups haven't been taught to SHOTOKAN yet (the player to add); until then, count them and their outcomes, don't judge them.
@@ -312,6 +319,7 @@ Button and special notes from Merlin (Blanka player, 2026-12-09), fact-checked a
 - Scissor Kicks are about -3 to -5 on block depending on spacing, but the Bison player usually knows the spacing better than the defender (coach the player Theory #3).
 
 ### Grapplers (Zangief, Manon, Lily)
+- **Zangief's safe jumps need +43 (satorha, confirmed by the player 2026-12-16):** one frame longer jump squat (`sf6-coach-shog`, "Safe jumps").
 - (suggested) Their threat is the command grab; count command grabs separately from normal throws when judging throw habits.
 
 ### E. Honda
@@ -330,3 +338,7 @@ Button and special notes from Merlin (Blanka player, 2026-12-09), fact-checked a
 - **Anti-airs:** Scratch Wheel and 2HP (both hit 83% against jumps); 5HP against jumps +2,478 (7 uses); air-to-air j.MP common (11 of 60 free jump-ins faced).
 - **Combo ender:** Rhino Horn almost always, sometimes > Scratch Wheel; Drive Rush cancel routes off 5MK and 5HK.
 - Analyzer labels 5MP_MP and 2MK_HK are likely the 5MP > MP and 2MK > HK target combos.
+
+### Ed
+- **Safe jumps off +42** (the general rule, `sf6-coach-shog` "Safe jumps: +42 for every character", the player 2026-12-16): +42 is Ed's common knockdown (138 in sf6.db on 2026-12-16), so Ed gets the safe jump often when in range. Nothing Ed-specific about the number.
+- **How Eds use it (2026-12-16, all Ed sets, by hand, not frame-checked):** after +42, notables jump in on the wake-up 28% of the time (102 knockdowns), non-notables 50% (36). LeShar jumps in 31% of 42 (empty jump 21%, no oki press logged 45%). On Ed knockdowns of +30 or more, LeShar jumps in only 9% of 190 (other notable Eds 8%, non-notables 20%), almost all of it off +42: notables mostly take ground oki and save the safe jump. Whether a given jump was frame-perfect isn't in the data yet (jump timing vs the defender's wake-up frame), so say "likely safe jump".

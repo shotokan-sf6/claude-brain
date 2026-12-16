@@ -1,7 +1,7 @@
 # SHOTOKAN architecture diagram
 
 Hand-maintained with ARCHITECTURE.md (rule 10: a structural change updates both). Mermaid renders on GitHub; edit the
-text, not an image. Last updated 2026-12-15 (the manual; the Discord bot; the capture queue on the MCP; the hourly publish; jump-in context). How a round is split into neutral, pokes, pressure and oki (with its own diagrams): situations.md.
+text, not an image. Last updated 2026-12-16 (sweeps and C. Viper's super jumps; safe jumps on oki; install tracking; burnout events and the shared game state; earlier: the manual; the Discord bot; the capture queue on the MCP; the hourly publish; jump-in context). How a round is split into neutral, pokes, pressure and oki (with its own diagrams): situations.md.
 
 ## Pipeline: capture to site
 
@@ -29,6 +29,14 @@ flowchart LR
   RP --> MF
   RP -. "every capture" .-> DBF["defense_backfill.py [--jumps] [--workers N]<br/>whiff_windows, jump_ins + jump context (jump_context),<br/>their set / game counters; no full re-analysis"]
   DBF --> DB
+  RP -. "every capture" .-> BOB["cli.py burnout backfill [--workers N]<br/>burnout_events + bo_* counters; no re-analysis"]
+  BOB --> DB
+  RP -. "install characters' captures" .-> INB["cli.py install backfill [--workers N]<br/>install_activations, install flag on strings / pokes /<br/>press_outcomes, inst_* counters; no re-analysis"]
+  INB --> DB
+  RP -. "every capture" .-> SJB["cli.py safejump backfill [--workers N]<br/>knockdowns + sj_* / sjd_* counters, remeasures<br/>safejump_calibration.json; no re-analysis"]
+  SJB --> DB
+  RP -. "C. Viper + Chun-Li captures" .-> SJX["cli.py superjump backfill [--workers N]<br/>analyzer pass on 723 games: resources Drive (super jump),<br/>usage Drive Rush, SJC route steps; then their sets' strings,<br/>wake-ups, burnouts, safe jumps, extras, jump_ins ..."]
+  SJX --> DB
   RP -. "all captures" .-> PS["projectile_speeds.py<br/>flight fit per move -> frame_data/projectile_speeds.json"]
   PS -.-> AN
   Q["cli.py queue plan / run<br/>(batches, Quick)"] -.-> REV
@@ -36,11 +44,13 @@ flowchart LR
   subgraph ING["Ingest pipeline (review/ingest.py STEPS)"]
     direction TB
     S1["set: sets, games, facts, set_stats"] --> S2["MR changes"] --> S3["prediction link"] --> S4["lethal check"] --> S4b["structure and conditioning (set_stats sc_*)"]
-    S4b --> S4c["reversal economy (reversal.py: wake_ups, rev_*, burnout exposure)"]
-    S4c --> S4d["tick-throw economy + throw share of turns (tickthrow.py: set_stats tt_* / ts_*)"]
+    S4b --> S4c["reversal economy + wake-up options and EV (reversal.py + wakeup.py: wake_ups def_* / ev_*, rev_*, wev_*, burnout exposure)"]
+    S4c --> S4bo["burnout events (burnout.py + gamestate.state_at: burnout_events, set_stats / game_stats bo_*)"]
+    S4bo --> S4sj["safe jumps on oki (safejump.py + gamestate.state_at: knockdowns, set_stats / game_stats sj_* / sjd_*; joins wake_ups)"]
+    S4sj --> S4d["tick-throw economy + throw share of turns (tickthrow.py: set_stats tt_* / ts_*)"]
     S4d --> S4e["punish starters (punish.py: punish_windows verdict, set_stats pst_*)"]
     S4e --> S4f["coaching spots (spots.py: set_stats glp_* / kr_* / mlt_*)"]
-    S4f --> S5["spectra"] --> S6["player baseline"] --> S7["capture extras"] --> S7r["round starts (roundstart.py: set_stats rs_*)"] --> S7b["combo sheets (character_combos, the set's characters)"] --> S8["player archetypes"] --> S9["export review layer"]
+    S4f --> S5["spectra"] --> S6["player baseline"] --> S7["capture extras"] --> S7r["round starts (roundstart.py: set_stats rs_*)"] --> S7i["install tracking (install.py + gamestate.state_at: install_activations, install flag, set_stats / game_stats inst_*)"] --> S7s["sweeps (sweeps.py: set_stats / game_stats wp_hits / wp_sweep / wp_slide)"] --> S7b["combo sheets (character_combos, the set's characters)"] --> S8["player archetypes"] --> S9["export review layer"]
   end
   MT --> S1
   FR --> S1
@@ -106,8 +116,16 @@ flowchart TB
     FOC["focus.py<br/>focus tracker (feedback/focus.json)"]
     RST["roundstart.py<br/>round starts: first hit, opening exchange,<br/>carry (victim cornered), opener repeats"]
     REC["reversal.py<br/>wake_ups, reversal economy, calibration"]
+    WKE["wakeup.py<br/>wake-up options (backdash, air options),<br/>option x oki choice EV, wev_* counters, backfill"]
+    INV["invuln.py<br/>move invincibility from frame data<br/>(FAT / SuperCombo notes)"]
+    BOE["burnout.py<br/>burnout events: cause, state at the burnout,<br/>recovery, damage / chip / Drive Impact stuns, round result"]
+    INS["install.py<br/>install tracking: Juri / Guile / Blanka / Jamie / Yasmine SA2,<br/>C.Viper SA1: activations, context, start / end frames,<br/>install flag, relabel (migration 0011)"]
+    SJM["safejump.py<br/>safe-jump check: every knockdown's advantage vs the jumper's number<br/>(Chun-Li 46, Zangief 43, A.K.I. 44, others 42, Dhalsim setup),<br/>first oki choice, oki jump class, perfect vs regular parry,<br/>landing advantage, Drive lost, exceptions (Lily wind DP)"]
+    GST["gamestate.py<br/>state_at(frames, i): health + white health, Drive,<br/>burnout, super, wall distance, cornered, timer<br/>(shared with the future game-state timeline)"]
     TTE["tickthrow.py<br/>tick-throw economy: plant and harvest;<br/>throw share of turns"]
     PUN["punish.py<br/>punish starter chosen vs best available:<br/>capture facts backfill, startup calibration, verdicts"]
+    SWP["sweeps.py<br/>sweep marks in frame_data (2HK + approved extras, slides),<br/>sweep share of whiff punishes (wp_*), migration 0013"]
+    SJP["superjump.py<br/>C. Viper super jumps (SJUMP state, SJC steps,<br/>jump_ins jump_type / cancel_from, Drive 'Super Jump'),<br/>targeted backfill, migration 0014"]
     SPT["spots.py<br/>coaching spots: gapped light pairs,<br/>keypoint reversal cover, minus-light throws"]
     PUBL["publishing.py<br/>publish prepare, fingerprint,<br/>hourly publish, build retention"]
     CLI["cli.py<br/>one entry point"]
@@ -141,6 +159,20 @@ flowchart TB
   RV -- "ingest step reversal" --> REC
   AN -. "label_capture (same move names;<br/>also defense_backfill.py)" .-> REC
   CLI --> TTE
+  CLI --> BOE
+  RV -- "ingest step burnout" --> BOE
+  CLI --> INS
+  RV -- "ingest step install (after extras)" --> INS
+  INS -- "state_at, health_lead" --> GST
+  AN -. "label_capture, shared_core_turns._string_counts<br/>(same move names, same string counts)" .-> INS
+  MG -- "0011: install.relabel()" --> INS
+  BOE -- "state_at, health_lead" --> GST
+  CLI --> SJM
+  RV -- "ingest step safejump (after burnout)" --> SJM
+  SJM -- "state_at (corner at the wake-up)" --> GST
+  SJM -- "wake_ups def_option / def_move / ev_*" --> REC
+  AN -. "label_capture, shared_core_turns._presses<br/>(same move names, same press rule)" .-> SJM
+  AN -. "label_capture, lethal_burnout_at<br/>(same move names, same lethal rule as events)" .-> BOE
   RV -- "ingest step tickthrow" --> TTE
   TTE -- "block_adv (throw_after_blocked)" --> FOC
   MX -- "ratio items mirror registry num / den" --> FOC
@@ -153,7 +185,20 @@ flowchart TB
   RST -- "rs_* counters (registry metrics)" --> FOC
   CLI --> SPT
   RV -- "ingest step spots" --> SPT
+  CLI --> SWP
+  RV -- "ingest step sweeps" --> SWP
+  SWP -. "sweep / sweep_note" .-> FDJ
+  MG -- "0013: sweeps.store" --> SWP
+  CLI --> SJP
+  MG -- "0014: jump_type, drive_super_jump" --> SJP
+  AN -. "mark_super_jumps, drive_cat 'Super Jump', SJC route step" .-> SJP
   REC -- "wake_ups (keypoint cover)" --> SPT
+  CLI --> WKE
+  CLI --> INV
+  REC -- "defender_option, score, write_counters" --> WKE
+  WKE -- "reversal_class (invincible / armor / none)" --> INV
+  INV -. "frame_data/<char>.json invuln, invuln_moves" .-> FDJ
+  AN -. "capture_timings, after_block_exits<br/>(wakeup backfill: backdash / air rows)" .-> WKE
   SPT -- "glp_* / kr_* / mlt_* counters (registry metrics)" --> FOC
   CLI --> RST
   RE -- "sections peers group (--peers)" --> FOC

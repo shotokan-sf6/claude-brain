@@ -100,6 +100,7 @@ def link_need(ch, route):
     if len(steps) < 2 or not H: return None
     a, b = steps[0], steps[1]
     if a not in H or b.startswith(('DR', 'Drive Rush')): return None
+    if b == 'SJC': return 'natural'   # C. Viper's super jump cancel: from any grounded normal (but sweep, overhead, 6HK) on hit or block
     tc = re.search(r'\(([1-9][A-Z]+)~', b)   # "Target combo (5HP~HK)": continues from 5HP
     if tc:
         if tc.group(1) == a: return 'natural'
@@ -127,7 +128,7 @@ def position(bs, dst):   # corner: the victim's back to the wall; own corner: th
 
 
 def route_hits(route):
-    return sum(1 for s in route.split(' > ') if not s.startswith(('DR', 'Drive Rush')))
+    return sum(1 for s in route.split(' > ') if not s.startswith(('DR', 'Drive Rush', 'SJC')))
 
 
 def pos_bucket(d):

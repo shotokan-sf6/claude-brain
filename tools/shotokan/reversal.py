@@ -26,6 +26,9 @@ the defender could reversal are scored:
       bars x the super bar value; + the burnout cost when the spend put the defender into burnout; + the insurance value
       when the defender spent an invincible super while burnt out (left 0 and flagged where the invincible supers are unknown).
 
+Each row also carries the defender's wake-up option and its 3 s net (def_*, air_*, ev_*; shotokan/wakeup.py, 2026-12-16), scored
+with the same calibration, and the set's wev_* counters per defender.
+
 Also, per player and game, the burnout exposure the calibration reads (game_stats / set_stats counters, registry group Drive):
 seconds and damage taken while burnt out vs not, cornered vs midscreen, burnout seconds / damage / stuns by super bars held,
 and rounds with a burnout (by super bars at its start) and how many were lost.
@@ -74,7 +77,12 @@ COLS = ('set_key', 'replay_id', 'round', 'round_timer', 'frame', 'attacker_id', 
         'distance', 'def_cornered', 'def_drive', 'def_super', 'def_burnout', 'att_hp', 'def_hp', 'eligible', 'eligible_why',
         'choice', 'covered', 'string_no', 'reversal', 'reversal_move', 'rev_level', 'rev_drive', 'rev_super', 'rev_result',
         'rev_damage', 'punish', 'burnout_after', 'insurance', 'oki_damage', 'oki_expected', 'resource_value', 'score',
-        'scored', 'round_costing', 'after_shown')
+        'scored', 'round_costing', 'after_shown',
+        # the defender's wake-up option and its EV (2026-12-16, shotokan/wakeup.py)
+        'def_option', 'def_move', 'def_frames', 'air_delay', 'air_result', 'def_recovery', 'def_throw_inv',
+        'ev_dealt', 'ev_taken', 'ev_drive', 'ev_super', 'ev_burnout', 'ev_cost', 'ev_net')
+OPT_COLS = ('def_option', 'def_move', 'def_frames', 'air_delay', 'air_result', 'def_recovery', 'def_throw_inv',
+            'ev_dealt', 'ev_taken', 'ev_drive', 'ev_super', 'ev_burnout')
 
 
 # ---------------------------------------------------------------- calibration file and frame data
@@ -111,13 +119,18 @@ def _min_invincible_bars(char):
 
 # ---------------------------------------------------------------- capture pass (one game)
 
-def facts_from_capture(path):
+def facts_from_capture(path, loaded=None):
     """One game's capture -> (wakes, exposure). wakes: a dict per defender wake-up (side names 'p1' / 'p2'); exposure:
-    {side: {counter: value}} for BURN_KEYS. Nothing here reads the database."""
+    {side: {counter: value}} for BURN_KEYS. Nothing here reads the database. loaded: (d, char, names) when the caller has
+    already loaded and labelled the capture (the wake-up backfill)."""
     import shared_core_analyze as A
     from corner_time import cornered as _cornered
-    d = A.load_capture(path)
-    char, mn = A.label_capture(d)   # the analyzer's move names: strength from inputs, OD (2026-12-15; was the raw move_names)
+    from . import wakeup as W
+    if loaded:
+        d, char, mn = loaded
+    else:
+        d = A.load_capture(path)
+        char, mn = A.label_capture(d)   # the analyzer's move names: strength from inputs, OD (2026-12-15; was the raw move_names)
     fr, info = d['frames'], d['info']
     other = {'p1': 'p2', 'p2': 'p1'}
     nm = lambda s, k: (mn.get(s) or {}).get('%04d' % fr[k][s]['action_id'], '') if fr[k][s].get('action_id') is not None else ''
@@ -157,7 +170,7 @@ def facts_from_capture(path):
             st = [(fr[k][a].get('act_st_name'), nm(a, k)) for k in range(max(0, w - 10), min(len(fr), w + 11)) if same(k)]
             wk['att_state'] = ('block' if any(x == 'DEF' for x, _ in st) else
                                'walk back' if any('BACKWARD' in n or n.startswith('BAS_DASH_B') for _, n in st) else
-                               'jump' if any((x or '').startswith('JUMP') for x, _ in st) else 'held')
+                               'jump' if any((x or '').startswith(('JUMP', 'SJUMP')) for x, _ in st) else 'held')
             # the defender's first action
             k0 = None
             for k in range(w, min(len(fr), w + REV_WINDOW + 1)):
@@ -166,7 +179,7 @@ def facts_from_capture(path):
                     k0 = k; break
                 # jumped, dashed / backdashed, parried, got hit or thrown: no reversal. The wake-up animation can run on as
                 # FOOTWORK (BAS_TECH_*) and a buffered input can show a frame of walking before the reversal (Akuma's SA2 at +2)
-                if stn in ('JUMP', 'JUMP_NORM', 'DASH', 'PARRY', 'DAMAGE', 'HOLD', 'CATCH', 'NOKI') or                         (stn == 'FOOTWORK' and not nm(o, k).startswith('BAS_TECH')):
+                if stn in ('JUMP', 'JUMP_NORM', 'SJUMP', 'DASH', 'PARRY', 'DAMAGE', 'HOLD', 'CATCH', 'NOKI') or                         (stn == 'FOOTWORK' and not nm(o, k).startswith('BAS_TECH')):
                     break
             kind = level = move = None; dd = sd = 0.0; burn_after = 0
             if k0 is not None:
@@ -213,6 +226,9 @@ def facts_from_capture(path):
             wk.update(rev_result=res, hit_frame=hf, hit_timer=fr[hf]['round_timer'] if hf is not None else None,
                       punish_frame=pf, punish_timer=fr[pf]['round_timer'] if pf is not None else None,
                       hit_raw=_combo_raw(raw_hits[o], hf), punish_raw=_combo_raw(raw_hits[a], pf))
+            # the defender's wake-up option (first action within 12 frames), backdash / air option details and the 3 s net
+            # damage with the option's spend (2026-12-16, shotokan/wakeup.py)
+            wk.update(W.defender_option(fr, o, a, w, nm, char[o], A.pretty, wk, raw_hits, other))
             wakes.append(wk)
 
     # burnout exposure per side
@@ -353,7 +369,8 @@ def build_rows(con, set_key, facts):
                      def_burnout=w['def_burnout'], att_hp=w['att_hp'], def_hp=w['def_hp'], choice=choice,
                      covered=int(choice in COVER), string_no=sno, reversal=w['reversal'], reversal_move=w['reversal_move'],
                      rev_level=w['rev_level'], rev_drive=w['rev_drive'], rev_super=w['rev_super'], rev_result=w['rev_result'],
-                     burnout_after=w['burnout_after'], oki_damage=sum(x['damage'] for x in srows) if srows else 0)
+                     burnout_after=w['burnout_after'], oki_damage=sum(x['damage'] for x in srows) if srows else 0,
+                     **{c: w.get(c) for c in OPT_COLS})
             r['rev_damage'] = r['punish'] = None
             if w['reversal']:
                 if w['rev_result'] in ('hit', 'traded'):
@@ -453,6 +470,9 @@ def score_rows(rows, cal=None, losers=None):
         if r['scored'] and shown.get(key):
             r['after_shown'] = 1; shown[key] = False
         if r['scored'] and r['reversal'] in RESOURCE_REV: shown[key] = True
+    from . import wakeup as W
+    for r in rows:   # the wake-up option EV: its spend valued with the same calibration (2026-12-16)
+        W.score(r, cal, _val)
     return rows
 
 
@@ -499,6 +519,9 @@ def _write(con, set_key, rows, exposure, charof, keys):
     for p in players:
         con.execute(f"DELETE FROM set_stats WHERE set_key = ? AND player_id = ? AND metric IN ({','.join('?' * len(keys))})", (set_key, p, *keys))
         con.executemany('INSERT INTO set_stats VALUES (?,?,?,?)', [(set_key, p, k, round(tot[p].get(k, 0), 3)) for k in keys])
+    if rows is not None:   # the defender's wake-up option EV counters (set-level, sparse; shotokan/wakeup.py, 2026-12-16)
+        from . import wakeup as W
+        W.write_counters(con, set_key, rows)
 
 
 def store(con, set_key, extra_dirs=(), cal=None, facts=None):

@@ -65,6 +65,62 @@ def B(key, label, meaning=''):
     return Metric(key, label, 'Base', 'base', num=key, meaning=meaning)
 
 
+# Install tracking (2026-12-16, shotokan/install.py, table install_activations; shog approved via Discord). Counters inst_* exist only
+# for the six install characters' games, so the rates are theirs; per-round counts read 0 for everyone else.
+INSTALLS_NAMED = ("Juri SA2 Feng Shui Engine, Guile SA2 Solid Puncher, Blanka SA2 Lightning Beast, C.Viper SA1 Limit Decoupler, "
+                  "Jamie SA2 The Devil's Song, Yasmine SA2 Nakatagong Lakas")
+_INST_CTX = (('combo', 'in a combo', 'cancelled from the player\'s own move on hit'),
+             ('knockdown', 'on a knockdown', 'the opponent knocked down or falling into a knockdown, the player free (oki)'),
+             ('wakeup', 'on wake-up', 'the player got up in the 20 frames before'),
+             ('after_block', 'after blocking', 'the player left blockstun in the 20 frames before'),
+             ('blocked_string', 'after a blocked string', "the opponent was blocking in the 20 frames before (the player's own string)"),
+             ('after_hit', 'after a hit', 'the opponent was hit just before and no combo or knockdown followed'),
+             ('neutral', 'in neutral', 'none of the above'))
+INSTALL_METRICS = [
+    C('install_activations', 'Install activations', 'Offense', None, num='inst_n', since='2026-12-16',
+      meaning=f'Activations of the character\'s install super ({INSTALLS_NAMED}), from the capture\'s install timer. Per round.'),
+] + [C(f'install_{_k}', f'Install activations {_lab}', 'Offense', None, num=f'inst_ctx_{_k}', since='2026-12-16',
+       meaning=f'Install activations ({INSTALLS_NAMED}) {_lab}: {_what}. Per round.') for _k, _lab, _what in _INST_CTX] + [
+    B('inst_decided', 'Install activations in decided rounds', 'Activations that started an install, in rounds with a winner: the base of Rounds won after an install.'),
+    B('inst_ps_followups', 'Pressure follow-ups while installed', 'Follow-up presses in pressure strings that started during the install.'),
+    B('inst_oki_followups', 'Oki follow-ups while installed', 'Follow-up presses in oki strings that started during the install.'),
+    R('install_failed_pct', 'inst_failed', 'inst_n', 'Install supers that never started the install (%)', 'Offense', 'lower', since='2026-12-16',
+      meaning=f'Of the install supers ({INSTALLS_NAMED}) started, the share whose install timer never ran: hit out of it, or Jamie at drink level 4 (no timer).'),
+    C('install_secs', 'Seconds installed', 'Offense', None, num='inst_secs', since='2026-12-16',
+      meaning="Seconds with the install running (capture frames; the game's install timer freezes in hitstop), per round."),
+    Metric('install_secs_per', 'Seconds per install', 'Offense', 'ratio', num='inst_secs', den='inst_n', since='2026-12-16',
+           meaning='Seconds installed per activation (from the timer start to its end, the round end or a refresh).'),
+    Metric('install_dmg_dealt_per', 'Damage dealt per install', 'Offense', 'ratio', num='inst_dmg_dealt', den='inst_n', better='higher', since='2026-12-16',
+           meaning="The opponent's life lost during the install (recoverable damage included), per activation."),
+    Metric('install_dmg_taken_per', 'Damage taken per install', 'Offense', 'ratio', num='inst_dmg_taken', den='inst_n', better='lower', since='2026-12-16',
+           meaning="The player's life lost during the install, per activation."),
+    Metric('install_dps', 'Damage dealt per second installed', 'Offense', 'ratio', num='inst_dmg_dealt', den='inst_secs', better='higher', since='2026-12-16'),
+    Metric('install_combos_per', 'Combos landed per install', 'Offense', 'ratio', num='inst_combos', den='inst_n', better='higher', since='2026-12-16',
+           meaning='Combos the player started (first hits) during the install, per activation.'),
+    R('install_round_won_pct', 'inst_won', 'inst_decided', 'Rounds won after an install (%)', 'Offense', 'higher', since='2026-12-16',
+      meaning='Per activation that started an install, in a round with a winner: the player won the round.'),
+    Metric('install_pressure_strings_per', 'Pressure strings per install', 'Offense', 'ratio', num='inst_ps_strings', den='inst_n', since='2026-12-16',
+           meaning='Pressure strings (from a button blocked in neutral) that started during the install, per activation.'),
+    R('install_pressure_frame_trap_pct', 'inst_ps_frame_traps', 'inst_ps_followups', 'Pressure follow-ups that frame trap, installed (%)', 'Offense', 'higher', since='2026-12-16',
+      meaning='As Pressure follow-ups that frame trap, for strings that started during the install.'),
+    R('install_pressure_gapped_pct', 'inst_ps_gapped', 'inst_ps_followups', 'Pressure follow-ups with a gap, installed (%)', 'Offense', None, since='2026-12-16'),
+    R('install_pressure_throw_pct', 'inst_ps_throws', 'inst_ps_followups', 'Pressure follow-ups that throw, installed (%)', 'Offense', None, since='2026-12-16',
+      meaning='Throws after a blocked press, in pressure strings that started during the install.'),
+    R('install_pressure_frame_trap_hit_pct', 'inst_ps_ft_hits', 'inst_ps_frame_traps', 'Pressure frame traps that hit, installed (%)', 'Offense', 'higher', since='2026-12-16'),
+    R('install_pressure_landed_pct', 'inst_ps_landed', 'inst_ps_strings', 'Pressure strings that landed, installed (%)', 'Offense', 'higher', since='2026-12-16',
+      meaning='Pressure strings started during the install that landed a strike, a throw or a hit after a shimmy (as Pressure strings that landed).'),
+    Metric('install_oki_strings_per', 'Oki strings per install', 'Offense', 'ratio', num='inst_oki_strings', den='inst_n', since='2026-12-16'),
+    R('install_oki_frame_trap_pct', 'inst_oki_frame_traps', 'inst_oki_followups', 'Oki follow-ups that frame trap, installed (%)', 'Offense', 'higher', since='2026-12-16'),
+    R('install_oki_throw_pct', 'inst_oki_throws', 'inst_oki_followups', 'Oki follow-ups that throw, installed (%)', 'Offense', None, since='2026-12-16'),
+    Metric('install_pokes_per', 'Pokes per install', 'Offense', 'ratio', num='inst_pokes', den='inst_n', since='2026-12-16',
+           meaning='Ground normals pressed in neutral (any class) during the install, per activation.'),
+    R('install_poke_hit_pct', 'inst_poke_hits', 'inst_pokes', 'Pokes that hit, installed (%)', 'Offense', 'higher', since='2026-12-16'),
+    R('install_poke_got_hit_pct', 'inst_poke_got_hit', 'inst_pokes', 'Pokes that got hit, installed (%)', 'Offense', 'lower', since='2026-12-16'),
+    Metric('install_presses_per_sec', 'Decision presses per second installed', 'Offense', 'ratio', num='inst_presses', den='inst_secs', since='2026-12-16',
+           meaning='Decision presses (the opponent not hit, knocked down or getting up) during the install, per second installed.'),
+    R('install_press_landed_pct', 'inst_press_hits', 'inst_presses', 'Decision presses that landed, installed (%)', 'Offense', 'higher', since='2026-12-16'),
+]
+
 LENSES = ["Counter-hit at mid range", "Walked in", "Hit walking back", "Hit standing still", "Thrown walking forward",
           "Thrown walking back", "Thrown standing still", "Jumped in on (no anti-air)", "Jumped", "Blocking, opened up",
           "Challenging okizeme", "Challenging pressure", "Pressed after turn ended", "Own offense beaten by a reversal",
@@ -109,7 +165,12 @@ ALL = [
     # ---- button economy
     C('decision_presses', 'Decision presses', 'Button economy', None,
       'Button presses while the opponent was not being hit or knocked down (Theory #4).', aliases=('decision_presses_pr', 'decision_presses_per_round')),
-    C('jumps_in', 'Own jumps at the opponent', 'Neutral', None, "This player's forward / neutral jumps at the opponent (not jumps faced)."),
+    C('jumps_in', 'Own jumps at the opponent', 'Neutral', None, "This player's forward / neutral jumps at the opponent (not jumps faced). Since 2026-12-16 C. Viper's super jump cancels are left out (her super jumps from neutral count)."),
+    C('super_jump_cancels', 'Super jump cancels', 'Neutral', None, since='2026-12-16',
+      meaning="C. Viper's High Jump (super jump, 1 Drive bar) cancelled out of a normal or Seismic Hammer that left the ground: combo and "
+              "blockstring extensions, not jump-ins (jump_ins.cancel_from). 0 for every other character (no super jump in the game's move lists)."),
+    C('super_jumps_raw', 'Super jumps from neutral', 'Neutral', None, since='2026-12-16',
+      meaning="C. Viper's super jumps at the opponent that weren't a cancel (counted in Own jumps at the opponent too)."),
     Metric('damage_per_press', 'Damage per decision press', 'Button economy', 'ratio', num='damage_dealt', den='decision_presses',
            better='higher', meaning='Damage dealt divided by decision presses.', aliases=('dmg_per_press',)),
     C('damage_dealt', 'Damage dealt', 'Button economy', 'higher', aliases=('damage_dealt_pr',)),
@@ -362,6 +423,44 @@ ALL = [
      for s in ('live', 'burnout') for q in ('secs', 'dmg') for p in ('corner', 'mid')] + \
     [B(f'burnout_{q}_s{b}', f"Burnt out with {b}{'+' if b == 3 else ''} super bars: {dict(secs='seconds', dmg='damage taken', stuns='stuns')[q]}") for q in ('secs', 'dmg', 'stuns') for b in range(4)] + \
     [B(f'burnout_rounds{x}_s{b}', f"Rounds with a burnout{' lost' if x else ''}, {b}{'+' if b == 3 else ''} super bars at its start") for x in ('', '_lost') for b in range(4)] + [
+    # Burnout events (2026-12-16, shotokan/burnout.py, table burnout_events): each burnout's cause from the Drive drop that emptied the
+    # gauge, the round result and what happened during it; lethal burnouts (Drive spent on a combo that kills) left out, as in Burnouts
+    B('bo_n', 'Burnouts (burnout events)', 'Burnouts from burnout_events, lethal ones left out; equals the Burnouts counter (events).'),
+    C('burnouts_block', 'Burnouts from blocking', 'Drive', 'lower', num='bo_block', since='2026-12-16',
+      meaning='Burnouts whose emptying Drive drop came while the player was blocking (chip on Drive from blocked moves, a blocked Drive Impact).'),
+    C('burnouts_spend', 'Burnouts from own spending', 'Drive', 'lower', num='bo_spend', since='2026-12-16',
+      meaning="Burnouts whose emptying Drive drop was the player's own Drive Rush, OD, Drive Parry, Drive Reversal or Drive Impact."),
+    C('burnouts_hit', 'Burnouts from being hit', 'Drive', 'lower', num='bo_hit', since='2026-12-16',
+      meaning='Burnouts whose emptying Drive drop came from a hit: a Drive Impact, a punish-counter combo, a throw or another hit.'),
+] + [C(f'burnouts_spend_{_k}', f'Burnouts from own spending: {_lab}', 'Drive', 'lower', num=f'bo_spend_{_k}', since='2026-12-16',
+       meaning=f"Burnouts whose emptying Drive drop was the player's own {_lab}.")
+     for _k, _lab in (('rush', 'Drive Rush'), ('od', 'OD special'), ('parry', 'Drive Parry'), ('drev', 'Drive Reversal'), ('di', 'Drive Impact'),
+                      ('sjump', "super jump (C. Viper's High Jump, 1 bar; 2026-12-16)"))] + [
+    C(f'burnouts_hit_{_k}', f'Burnouts from being hit: {_lab}', 'Drive', 'lower', num=f'bo_hit_{_k}', since='2026-12-16',
+       meaning=f'Burnouts whose emptying Drive drop came from {_what}.')
+     for _k, _lab, _what in (('di', 'Drive Impact', 'a Drive Impact hit (or a combo it started)'),
+                             ('pc', 'punish counter', 'a punish-counter combo (counter flags from capture v3.6 on; older captures read "other")'),
+                             ('throw', 'throw', 'a throw'))] + [
+    B('bo_decided', 'Burnouts in decided rounds', 'Burnouts (lethal left out) in rounds with a winner: the base of Rounds lost after a burnout.'),
+    B('bo_lead', 'Burnouts with a health lead', 'Burnouts (lethal left out, decided rounds) with a health lead of 5+ percentage points at the burnout.'),
+    R('burnout_round_lost_pct', 'bo_lost', 'bo_decided', 'Rounds lost after a burnout (%)', 'Drive', 'lower', since='2026-12-16',
+      meaning='Per burnout (lethal left out, decided rounds): the burnt-out player lost the round.'),
+    R('burnout_lead_lost_pct', 'bo_lead_lost', 'bo_lead', 'Rounds lost after burning out with a health lead (%)', 'Drive', 'lower', since='2026-12-16',
+      meaning="Per burnout with a health lead of 5+ percentage points at its start (own share of max health minus the opponent's; "
+              'lethal left out, decided rounds): the burnt-out player lost the round anyway.'),
+    Metric('burnout_dmg_taken', 'Damage taken per burnout', 'Drive', 'ratio', num='bo_dmg_taken', den='bo_n', better='lower', since='2026-12-16',
+           meaning='Life lost from the burnout frame to recovery (or the round end), recoverable damage included, per burnout (lethal left out).'),
+    Metric('burnout_dmg_dealt', 'Damage dealt per burnout', 'Drive', 'ratio', num='bo_dmg_dealt', den='bo_n', better='higher', since='2026-12-16',
+           meaning='Damage the burnt-out player dealt from the burnout frame to recovery, per burnout (lethal left out).'),
+    Metric('burnout_chip_per', 'Chip damage taken per burnout', 'Drive', 'ratio', num='bo_chip', den='bo_n', better='lower', since='2026-12-16',
+           meaning='Life lost while blocking (not hit) during the burnout, per burnout.'),
+    C('burnout_chip_kos', 'Chip KOs while burnt out', 'Drive', 'lower', num='bo_chip_ko', since='2026-12-16',
+      meaning="Rounds lost to chip damage while burnt out (the player's life reached 0 on a blocked hit)."),
+    C('burnout_di_stuns', 'Drive Impact stuns while burnt out', 'Drive', 'lower', num='bo_di_stun', since='2026-12-16',
+      meaning="Wall splats and crumples from the opponent's Drive Impact during a burnout (the capture's stun flag; older captures: a guard crush)."),
+    Metric('burnout_secs_per', 'Seconds per burnout', 'Drive', 'ratio', num='bo_secs', den='bo_n', better='lower', since='2026-12-16',
+           meaning='Seconds from the burnout to recovery (or to the round end when it ended first), per burnout.'),
+] + INSTALL_METRICS + [
 
     # ---- defense
     C('anti_airs', 'Anti-airs', 'Defense', 'higher', 'Hits flagged anti-air by the analyzer.'),
@@ -398,6 +497,10 @@ ALL += [
       meaning="Of the judged block punishes, those where no starter that started within the window and reached would have done clearly more (by 15% of its value and 300 damage) than the starter used, at the Drive / super the player spent. Starter values are library route medians (punish counter, else counter hit, else clean hit, 2+ uses)."),
     Metric('punish_damage_gap', 'Damage left per punish (vs the best starter available)', 'Defense', 'ratio', num='pst_gap', den='pst_n', better='lower', since='2026-12-16',
            meaning="Per judged block punish: the best available library route's value minus the damage dealt, 0 when the punish did as well. Starter choice and execution together."),
+]
+# ---- sweeps (shog approved 2026-12-16; shotokan/sweeps.py, ingest step 'sweeps'): the base of the sweep share of whiff punishes
+ALL += [
+    B('wp_hits', 'Whiff-punish hits', "The player's hits with the damage lens 'Whiff punished' (the opponent hit while recovering from a whiffed move, or a mid-range counter-hit that was a punish counter): the base of the sweep share (2026-12-16)."),
 ]
 # ---- coaching spots (shog approved 2026-12-16, from a Full review; shotokan/spots.py, ingest step 'spots'): gapped light >
 # non-light pairs in the player's strings, covering wake-ups at a round / game point while the opponent has a reversal ready,
@@ -478,11 +581,139 @@ for ev, base, word in (('after_block', 'after_block_n', 'after blocking a string
           'An attack, special or super within 1 frame of being free (frames_until <= 1).', aliases=(f'{ev}_attack_f0',)),
         R(f'{ev}_parry_pct', f'{ev}_parry', base, f'Drive Parry {word} (%)', 'Defense'),
         R(f'{ev}_jump_pct', f'{ev}_jump', base, f'Jumped {word} (%)', 'Defense', aliases=(f'{ev}_jump',)),
+        R(f'{ev}_backdash_pct', f'{ev}_backdash', base, f'Backdashed {word} (%)', 'Defense', None,
+          'A backdash (capture state NOKI, BAS_DASH_B) as the first action; missed before 2026-12-16, when it read as the next action or as holding.',
+          since='2026-12-16'),
     ]
+ALL += [
+    R('wake_up_air_pct', 'wake_up_air', 'wake_up_n', 'Air option on wake-up (%)', 'Defense', None,
+      "A wake-up jump into one of the approved air options (Juri Shiku-sen, Chun-Li air Hundred Lightning Kicks, Cammy Cannon Strike, "
+      "C. Viper air Burn Kick; shotokan/wakeup.py), counted apart from jumps.", since='2026-12-16'),
+]
+# ---- wake-up option EV (2026-12-16, shog; shotokan/wakeup.py): the defender's option on each wake-up x the attacker's oki choice,
+# net damage over 3 s with the option's Drive / super spend valued (set_stats wev_*, set-level, sparse)
+WAKEUP_OPTIONS = (   # (code, label, what it is); shotokan/wakeup.py classifies them and reads its labels from here
+    ('block', 'Block', 'nothing (blocked, or was hit or thrown before acting)'),
+    ('tech', 'Throw tech', 'a throw (a throw tech attempt)'),
+    ('invrev', 'Invincible reversal', 'a special or super frame data marks fully or strike invincible from frame 1'),
+    ('armrev', 'Armor / counter reversal', 'a special or super with armor or a counter from frame 1 (not invincible)'),
+    ('nonrev', 'Special / super (not invincible)', 'a special or super frame data says is not invincible from frame 1'),
+    ('unkrev', 'Reversal (invincibility unknown)', 'a special or super frame data does not have'),
+    ('drev', 'Drive Reversal', 'a Drive Reversal'),
+    ('parry', 'Drive Parry', 'a Drive Parry'),
+    ('di', 'Drive Impact', 'a Drive Impact'),
+    ('backdash', 'Backdash', 'a backdash'),
+    ('dash', 'Forward dash', 'a forward dash'),
+    ('fjump', 'Forward jump', 'a forward jump (not into an air option)'),
+    ('njump', 'Neutral jump', 'a neutral jump (not into an air option)'),
+    ('bjump', 'Back jump', 'a back jump (not into an air option)'),
+    ('iair', 'Instant air option', 'a jump into an approved air option within 10 frames of leaving the ground'),
+    ('dair', 'Delayed air option', 'a jump into an approved air option later than 10 frames after leaving the ground'),
+    ('normal', 'Wake-up normal', 'a normal button (not a throw or Drive Impact)'),
+    ('other', 'Other', 'anything else'),
+)
+_WOPT = WAKEUP_OPTIONS
+ALL += [
+    B('wev_n', 'Wake-ups with an option and an oki choice', 'Own wake-ups whose option is known and where the opponent made an oki choice '
+      '(not far): the base of the wake-up option shares and EV (2026-12-16).'),
+    Metric('wakeup_ev', 'Wake-up net per wake-up', 'Defense', 'ratio', num='wev_net', den='wev_n', better='higher', since='2026-12-16',
+           meaning='Over own wake-ups (not far): damage dealt - damage taken in the 3 s from waking up, minus the Drive / super the wake-up '
+                   'option spent (reversal_calibration.json bar values, + the burnout cost when it burnt the player out).'),
+]
+for _o, _lab, _what in _WOPT:
+    ALL += [
+        R(f'wakeup_opt_{_o}_pct', f'wev_{_o}_n', 'wev_n', f'Wake-up option: {_lab} (%)', 'Defense', None,
+          f'Share of own wake-ups (not far) where the first action within 12 frames was {_what}.', since='2026-12-16'),
+        Metric(f'wakeup_ev_{_o}', f'Wake-up EV: {_lab}', 'Defense', 'ratio', num=f'wev_{_o}_net', den=f'wev_{_o}_n', better='higher', since='2026-12-16',
+               meaning=f'Net per wake-up when the option was {_what}: damage dealt - taken over 3 s - the spend (damage-equivalents), any oki choice.'),
+        Metric(f'wakeup_ev_{_o}_vs_meaty', f'Wake-up EV: {_lab} vs a meaty', 'Defense', 'ratio', num=f'wev_{_o}_meaty_net', den=f'wev_{_o}_meaty_n',
+               better='higher', since='2026-12-16', meaning=f'As Wake-up EV: {_lab}, when the opponent pressed a meaty strike.'),
+        Metric(f'wakeup_ev_{_o}_vs_throw', f'Wake-up EV: {_lab} vs a throw', 'Defense', 'ratio', num=f'wev_{_o}_throw_net', den=f'wev_{_o}_throw_n',
+               better='higher', since='2026-12-16', meaning=f'As Wake-up EV: {_lab}, when the opponent went for a throw.'),
+        Metric(f'wakeup_ev_{_o}_vs_cov', f'Wake-up EV: {_lab} vs a covered wake-up', 'Defense', 'ratio', num=f'wev_{_o}_cov_net', den=f'wev_{_o}_cov_n',
+               better='higher', since='2026-12-16', meaning=f'As Wake-up EV: {_lab}, when the opponent covered (bait, block, walk back, held).'),
+    ]
+# Safe jumps on oki (2026-12-16, shotokan/safejump.py, table knockdowns; shog approved via Discord). Safe-jump knockdown
+# advantage by the jumping character: Chun-Li +46, Zangief +43, A.K.I. +44, everyone else +42; Dhalsim's oki jumps are
+# 'setup jump' (no number). Counters sj_* are the attacker's, sjd_* the defender's.
+_SJ = '2026-12-16'
+SJ_CHOICES = (
+    ('safe', 'Safe jump', 'a safe jump: the air attack active on the wake-up frame and the jump started at least the character\'s safe-jump number of frames before it'),
+    ('meaty', 'Meaty jump (not safe)', 'a meaty air attack on the wake-up frame from a jump started too late to land in time to block a 4-frame reversal'),
+    ('late', 'Late jump', 'a jump whose air attack was active only after the wake-up (or an empty jump landing 10+ frames after it)'),
+    ('empty', 'Empty jump', 'an oki jump with no air attack (or one that was over before the wake-up)'),
+    ('setup', 'Setup jump (Dhalsim)', "a Dhalsim oki jump (no safe-jump number; recorded, not judged)"),
+    ('jump', 'Oki jump, class unknown', 'an oki jump whose air attack made no contact and has no measured active window'),
+    ('gmeaty', 'Ground meaty', 'a ground strike on the wake-up'),
+    ('throw', 'Throw', 'a throw or command grab on the wake-up'),
+    ('fkill', 'Frame kill only', 'a whiffed button to time the oki and nothing after it'),
+    ('walkback', 'Walk back', 'walked or dashed back from outside throw range'),
+    ('shimmy', 'Shimmy', 'walked back from throw range'),
+    ('wait', 'Wait', 'stayed within 3 squares without pressing'),
+    ('ended', 'Round ended', 'the round ended before the wake-up'),
+    ('nothing', 'Nothing', 'far away (3+ squares) or never free before the wake-up'),
+)
+SJ_RES = (('blocked', 'blocked'), ('hit', 'hit'), ('pparry', 'perfect parried'), ('parry', 'parried (regular)'),
+          ('revblocked', 'reversal blocked'), ('beaten', 'beaten (the jumper was hit)'), ('other', 'other (whiffed: backdash, jump, ...)'))
+ALL += [
+    B('sj_kd', 'Knockdowns (oki choice base)', 'Knockdowns the player scored (including rounds that ended first): the base of the oki-choice shares (2026-12-16).'),
+    B('sj_avail', 'Knockdowns with a safe jump available', "Knockdowns at or above the player's safe-jump number (Chun-Li +46, Zangief +43, A.K.I. +44, "
+      'others +42; none for Dhalsim) with the defender within oki-jump reach after walking forward in the spare frames (2026-12-16).'),
+    B('sjd_safe', 'Safe jumps faced', "The opponent's safe jumps on the player's wake-up (2026-12-16)."),
+    B('sjd_empty', 'Empty oki jumps faced', "The opponent's empty jumps on the player's wake-up (2026-12-16)."),
+    R('safe_jump_available_pct', 'sj_avail_safe', 'sj_avail', 'Safe jumps when available (%)', 'Offense', None, since=_SJ,
+      meaning="Knockdowns with a safe jump available (at or above the character's number, in range) where the player safe-jumped."),
+    R('oki_jump_available_pct', 'sj_avail_jump', 'sj_avail', 'Oki jumps when a safe jump was available (%)', 'Offense', None, since=_SJ,
+      meaning='Knockdowns with a safe jump available where the player jumped at all (safe, meaty, late, empty or unknown).'),
+    C('safe_jumps', 'Safe jumps', 'Offense', None, num='sj_kd_safe', since=_SJ,
+      meaning="Safe jumps on the opponent's wake-up (the air attack active on the wake-up frame, the jump started at least the "
+              "character's safe-jump number of frames before it)."),
+] + [R(f'oki_choice_{_c}_pct', f'sj_kd_{_c}', 'sj_kd', f'Oki choice: {_lab} (%)', 'Offense', None, since=_SJ,
+       meaning=f"Share of the player's knockdowns where the first oki choice was {_what} (knockdowns table).")
+     for _c, _lab, _what in SJ_CHOICES] + [
+    R(f'safe_jump_{_r}_pct', f'sj_safe_{_r}', 'sj_kd_safe', f'Safe jumps {_lab} (%)', 'Offense', None, since=_SJ,
+      meaning=f"Share of the player's safe jumps that were {_lab}: the safe-jump outcome mix.")
+    for _r, _lab in SJ_RES] + [
+    Metric('safe_jump_land_adv', 'Frame advantage after a blocked safe jump', 'Offense', 'ratio', num='sj_safe_adv', den='sj_safe_adv_n',
+           better='higher', since=_SJ, meaning="Blocked or parried safe jumps: the defender's first free frame minus the player's first actionable frame after landing."),
+    Metric('safe_jump_drive_taken', 'Opponent Drive lost per blocked safe jump', 'Offense', 'ratio', num='sj_safe_drive', den='sj_safe_blocked',
+           better='higher', since=_SJ, meaning='Bars of Drive the defender lost blocking the safe jump (to the end of its hitstop).'),
+    Metric('safe_jump_net', 'Net damage per safe jump', 'Offense', 'ratio', num='sj_safe_net', den='sj_safe_net_n', better='higher', since=_SJ,
+           meaning='Damage dealt minus damage taken in the 3 s from the wake-up (wake_ups ev_*), per safe jump.'),
+    R('meaty_jump_beaten_pct', 'sj_meaty_beaten', 'sj_kd_meaty', 'Meaty (not safe) jumps beaten (%)', 'Offense', 'lower', since=_SJ,
+      meaning='Meaty jumps that were not safe where the jumper was hit (anti-aired, traded or hit by a reversal).'),
+    R('empty_jump_bait_pct', 'sj_empty_baited', 'sj_kd_empty', 'Empty oki jumps that baited a parry (%)', 'Offense', 'higher', since=_SJ,
+      meaning="The player's empty oki jumps where the defender Drive Parried in the 30 frames from waking up (a baited parry)."),
+    R('empty_jump_bait_paid_pct', 'sj_empty_bait_paid', 'sj_empty_baited', 'Baited parries punished (%)', 'Offense', 'higher', since=_SJ,
+      meaning="After an empty oki jump baited a parry, the player's next press within 60 frames of landing hit, punish countered or threw."),
+    R('empty_jump_throw_pct', 'sj_empty_throw', 'sj_kd_empty', 'Empty oki jumps into a throw (%)', 'Offense', None, since=_SJ,
+      meaning="The player's empty oki jumps whose next press after landing was a throw."),
+    Metric('empty_jump_net', 'Net damage per empty oki jump', 'Offense', 'ratio', num='sj_empty_net', den='sj_empty_net_n', better='higher', since=_SJ,
+           meaning='Damage dealt minus damage taken in the 3 s from the wake-up (wake_ups ev_*), per empty oki jump.'),
+    R('safe_jump_faced_pparry_pct', 'sjd_safe_pparry', 'sjd_safe', 'Safe jumps faced: perfect parried (%)', 'Defense', 'higher', since=_SJ,
+      meaning="The opponent's safe jumps the player perfect parried (the capture's ParryJust stat on the contact)."),
+    R('safe_jump_faced_parry_pct', 'sjd_safe_parry', 'sjd_safe', 'Safe jumps faced: parried, not perfect (%)', 'Defense', None, since=_SJ),
+    R('safe_jump_faced_block_pct', 'sjd_safe_block', 'sjd_safe', 'Safe jumps faced: blocked (%)', 'Defense', None, since=_SJ,
+      meaning='Blocking a safe jump costs Drive and leaves the attacker plus (shog, 2026-12-16).'),
+    R('safe_jump_faced_hit_pct', 'sjd_safe_hit', 'sjd_safe', 'Safe jumps faced: got hit (%)', 'Defense', 'lower', since=_SJ),
+    R('safe_jump_faced_rev_pct', 'sjd_safe_rev', 'sjd_safe', 'Safe jumps faced: reversal attempted (%)', 'Defense', 'lower', since=_SJ,
+      meaning="The player reversaled into the opponent's safe jump (wake_ups def_option: invincible, armored, other special / super, Drive Reversal)."),
+    R('safe_jump_faced_beat_pct', 'sjd_safe_beat', 'sjd_safe', 'Safe jumps faced: beaten (%)', 'Defense', 'higher', since=_SJ,
+      meaning="The player hit the jumper (a listed exception such as Lily Tomahawk Buster with a Condor Wind stock, an anti-air, or a mistimed jump)."),
+    R('empty_jump_faced_parried_pct', 'sjd_empty_parried', 'sjd_empty', 'Empty oki jumps faced: parried (baited) (%)', 'Defense', 'lower', since=_SJ,
+      meaning="The opponent's empty oki jumps where the player Drive Parried (baited)."),
+    R('empty_jump_faced_punished_pct', 'sjd_empty_punished', 'sjd_empty', 'Empty oki jumps faced: baited and punished (%)', 'Defense', 'lower', since=_SJ,
+      meaning="The opponent's empty oki jumps where the player parried and the opponent's next press hit, punish countered or threw."),
+]
 ALL += [
     # ---- neutral
     R('whiff_punish_pct', 'whiff_punishes', 'whiff_chances', 'Whiff-punish chances converted (%)', 'Neutral', 'higher', aliases=('whiff_punish_rate',),
       meaning='Whiffed ground normals only; whiffed throws and throw techs are counted apart since 2026-12-12 (Throw techs punished, Whiffed throws punished).'),
+    R('whiff_punish_sweep_pct', 'wp_sweep', 'wp_hits', 'Whiff punishes landed with a sweep (%)', 'Neutral', None, since='2026-12-16',
+      meaning="Of the player's whiff-punish hits (hits with the damage lens 'Whiff punished'), the share whose starter is one of the "
+              "character's sweeps: every 2HK but A.K.I.'s and Ed's, plus A.K.I. 2HP, Arjun 2MP, Blanka 3HP (slide), Dee Jay 2MK, Dhalsim "
+              "1HK and 2HK (slide), Ed 2HP, Elena 3HK (slide), JP 3HP, M. Bison 3HK (slide), Manon 3HK (slide) (frame_data `sweep`, "
+              "shotokan/sweeps.py; shog, 2026-12-16)."),
     C('whiff_short_chances', 'Short whiffs in range', 'Neutral', None, 'Opponent whiffs recovering in under 15 frames, the player free and in reach: only a spacing trap converts these.', since='2026-12-13'),
     R('whiff_short_punish_pct', 'whiff_short_punishes', 'whiff_short_chances', 'Short whiffs (<15f) converted (%)', 'Neutral', 'higher', since='2026-12-13'),
     C('whiffs_punished', 'Own whiffs punished', 'Neutral', 'lower'),

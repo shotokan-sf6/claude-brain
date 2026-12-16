@@ -51,6 +51,25 @@ Database and outputs
   reversal calibrate [--dry]              bar / burnout / insurance / oki values from sf6.db -> tools\\reversal_calibration.json
   reversal rescore                        recompute wake-up scores and rev_* counters with the current calibration (DB only)
   reversal show SET_KEY [--player NAME]   one set's scored wake-ups from the attacker's side (examples for a review)
+  wakeup backfill [--set KEY] [--workers N]  wake-up options + EV (wake_ups def_* / ev_*, set_stats wev_*), backdash and air-option rows in
+                                          timings / after_block and their counters, from the captures without a re-analysis (backs up first)
+  wakeup show SET_KEY [--player NAME]     one set's wake-ups from the defender's side: option, the attacker's choice, the 3 s net
+  wakeup table [--player CFN|NAME] [--char C] [--min N]  defender option x attacker oki choice -> net per wake-up (all sets, or one player)
+  burnout backfill [--set KEY] [--workers N]  burnout_events + bo_* counters from the captures without a re-analysis (backs up first)
+  burnout show SET_KEY [--player NAME]    one set's burnouts: cause, both players' state, recovery, damage / chip / stuns, round result
+  burnout table [--player CFN|NAME] [--char C] [--control] [--workers N]  round loss after a burnout by health lead (+ causes);
+                                          --control adds the not-burnt-out health leaders from every capture (reads captures)
+  safejump backfill [--set KEY] [--workers N]  knockdowns + sj_* / sjd_* counters from the captures, no re-analysis; all sets also
+                                          remeasure tools\\safejump_calibration.json (air-attack windows, oki-jump reach, walk speed) (backs up first)
+  safejump rescore [--set KEY]            reclassify stored knockdowns with the current calibration and rewrite the counters (DB only; backs up first)
+  safejump show SET_KEY [--player NAME]   one set's knockdowns: advantage vs the safe-jump number, oki choice, jump frames, contact, defender's answer
+  safejump table [--player CFN|NAME] [--char C] [--vs C] [--notable | --others]  oki choices, safe jumps when available, outcome mix, empty-jump baits
+  install backfill [--set KEY] [--workers N]  install_activations, the install flag (pressure_strings, oki_strings, pokes, press_outcomes) and
+                                          inst_* counters from the captures of the six install characters, no re-analysis (backs up first)
+  install show SET_KEY [--player NAME]    one set's install activations: context, the super's result, time installed, damage, pressure
+  install table [--char C] [--notable | --others]  activations by context, and pressure / pokes / presses in vs out of the install
+  install relabel                         name the generic install supers in the stored rows (Blanka SA2, C.Viper SA1, Jamie SA2; migration 0011 runs it)
+  invuln build FAT_JSON [--dry] | show CHAR  move invincibility into frame_data\\<char>.json (invuln, invuln_moves) from the wiki notes
   tickthrow backfill [--set KEY]          tick-throw economy and throw share of turns counters (set_stats tt_*, ts_*) from the database (backs up first; after turns_backfill.py)
   tickthrow show SET_KEY [--player NAME]  one set's tick throws, frame traps / delayed buttons and their exchange values (for a review)
   punish backfill [--set KEY] [--workers N]  punish windows from the captures (measured advantage, reach, frame-exact punish link), startup calibration, then rescore (backs up first)
@@ -58,6 +77,14 @@ Database and outputs
   punish show SET_KEY [--player NAME]     one set's punishes: whose move, the advantage, the starter used vs the best available, the damage gap
   spots backfill [--set KEY]              coaching-spot counters (set_stats glp_* gapped light pairs, kr_* keypoint reversal cover, mlt_* minus-light throws taken) from the database (backs up first; after reversal backfill / turns_backfill.py)
   spots show SET_KEY [--player NAME]      one set's gapped light pairs, keypoint wake-ups and minus-light throws (for a review)
+  sweeps mark [--dry] | backfill [--set KEY] | table  sweeps: write the sweep marks into frame_data\\<char>.json (and list the
+                                          approved ones that don't knock down), the wp_* counters from the database (backs up first),
+                                          the sweep share of whiff punishes by MR band
+  superjump backfill [--workers N] [--steps a,b]  C. Viper's super jumps and the bare DRIVE_RUSH (Chun-Li, C. Viper): analyzer pass on
+                                          their games only (resources Drive, usage Drive Rush, SJC route steps), then their sets'
+                                          derived tables in rebuild order, jump_ins and reversal rescore (backs up first)
+  superjump show SET_KEY [--player NAME]  one set's super jumps, SJC routes and Drive by category
+  superjump table                         C. Viper's jumps, anti-airs and Drive per round (as and against her; for sf6-character-notes)
   roundstart backfill [--set KEY]         round-start counters (set_stats rs_*: first hit, opening exchange, carry, opener repeats; backs up first)
   roundstart show SET_KEY [--player NAME] one set's round starts round by round (first hit, opener, exchange, cornered, repeats)
   skills check | export [--dry]           shared skills vs the tools / claude-brain repo copies (anonymized)
@@ -358,6 +385,132 @@ def _main(argv=None):
         else:
             sys.exit('reversal backfill [--set KEY] [--workers N] | calibrate [--dry] | rescore | show SET_KEY [--player NAME] [--limit N]')
         return
+    if cmd == 'wakeup':   # 2026-12-16: wake-up options, backdash / air options, option EV (shotokan/wakeup.py)
+        from shotokan import store, wakeup as WK
+        db = store.default_db()
+        if sub == 'backfill':
+            ap = argparse.ArgumentParser(prog='cli.py wakeup backfill'); ap.add_argument('--set'); ap.add_argument('--workers', type=int)
+            a = ap.parse_args(rest)
+            print('backup:', store.backup_recent(db, 'wakeup-backfill'))
+            print(WK.backfill(db, a.set, a.workers))
+        elif sub == 'show':
+            ap = argparse.ArgumentParser(prog='cli.py wakeup show'); ap.add_argument('set_key'); ap.add_argument('--player')
+            a = ap.parse_args(rest)
+            con = store.connect(readonly=True); print(WK.show(con, a.set_key, a.player)); con.close()
+        elif sub == 'table':
+            ap = argparse.ArgumentParser(prog='cli.py wakeup table'); ap.add_argument('--player'); ap.add_argument('--char'); ap.add_argument('--min', type=int, default=1)
+            a = ap.parse_args(rest)
+            con = store.connect(readonly=True); where, args = '', []
+            if a.player:
+                r = con.execute('SELECT player_id FROM players WHERE cfn_id = ? OR name = ?', (a.player, a.player)).fetchone()
+                if not r: sys.exit(f'no player {a.player}')
+                where += ' AND w.defender_id = ?'; args.append(r[0])
+            if a.char:
+                where += ' AND w.defender_char = ?'; args.append(a.char)
+            print(WK.table(con, where, tuple(args), a.min)); con.close()
+        else:
+            sys.exit('wakeup backfill [--set KEY] [--workers N] | show SET_KEY [--player NAME] | table [--player CFN|NAME] [--char C] [--min N]')
+        return
+    if cmd == 'burnout':   # 2026-12-16: burnout events (shotokan/burnout.py, shared state in shotokan/gamestate.py)
+        from shotokan import store, burnout as BO
+        db = store.default_db()
+        if sub == 'backfill':
+            ap = argparse.ArgumentParser(prog='cli.py burnout backfill'); ap.add_argument('--set'); ap.add_argument('--workers', type=int)
+            a = ap.parse_args(rest)
+            print('backup:', store.backup_recent(db, 'burnout-backfill'))
+            print(BO.backfill(db, a.set, a.workers))
+        elif sub == 'show':
+            ap = argparse.ArgumentParser(prog='cli.py burnout show'); ap.add_argument('set_key'); ap.add_argument('--player')
+            a = ap.parse_args(rest)
+            con = store.connect(readonly=True); print(BO.show(con, a.set_key, a.player)); con.close()
+        elif sub == 'table':
+            ap = argparse.ArgumentParser(prog='cli.py burnout table'); ap.add_argument('--player'); ap.add_argument('--char')
+            ap.add_argument('--control', action='store_true'); ap.add_argument('--workers', type=int)
+            a = ap.parse_args(rest)
+            con = store.connect(readonly=True); where, args = '', []
+            if a.player:
+                r = con.execute('SELECT player_id FROM players WHERE cfn_id = ? OR name = ?', (a.player, a.player)).fetchone()
+                if not r: sys.exit(f'no player {a.player}')
+                where += ' AND b.player_id = ?'; args.append(r[0])
+            if a.char:
+                where += ' AND b.char = ?'; args.append(a.char)
+            ctl = None
+            if a.control:
+                ctl, n = BO.control(db, a.workers); print(f'control: {n:,} captures read')
+            print(BO.table(con, where, tuple(args), ctl)); print('Causes (non-lethal burnouts):'); print(BO.causes(con, where, tuple(args))); con.close()
+        else:
+            sys.exit('burnout backfill [--set KEY] [--workers N] | show SET_KEY [--player NAME] | table [--player CFN|NAME] [--char C] [--control] [--workers N]')
+        return
+    if cmd == 'safejump':   # 2026-12-16: safe-jump check on oki (shotokan/safejump.py)
+        from shotokan import store, safejump as SJ
+        db = store.default_db()
+        if sub == 'backfill':
+            ap = argparse.ArgumentParser(prog='cli.py safejump backfill'); ap.add_argument('--set'); ap.add_argument('--workers', type=int)
+            a = ap.parse_args(rest)
+            print('backup:', store.backup_recent(db, 'safejump-backfill'))
+            print(SJ.backfill(db, a.set, a.workers))
+        elif sub == 'rescore':
+            ap = argparse.ArgumentParser(prog='cli.py safejump rescore'); ap.add_argument('--set'); a = ap.parse_args(rest)
+            print('backup:', store.backup_recent(db, 'safejump-rescore'))
+            con = store.connect(db); print(SJ.rescore(con, [a.set] if a.set else None), 'sets rescored'); con.close()
+        elif sub == 'show':
+            ap = argparse.ArgumentParser(prog='cli.py safejump show'); ap.add_argument('set_key'); ap.add_argument('--player')
+            a = ap.parse_args(rest)
+            con = store.connect(readonly=True); print(SJ.show(con, a.set_key, a.player)); con.close()
+        elif sub == 'table':
+            ap = argparse.ArgumentParser(prog='cli.py safejump table'); ap.add_argument('--player'); ap.add_argument('--char')
+            ap.add_argument('--vs'); ap.add_argument('--notable', action='store_true'); ap.add_argument('--others', action='store_true')
+            a = ap.parse_args(rest)
+            con = store.connect(readonly=True); where, args = '', []
+            if a.player:
+                r = con.execute('SELECT player_id FROM players WHERE cfn_id = ? OR name = ?', (a.player, a.player)).fetchone()
+                if not r: sys.exit(f'no player {a.player}')
+                where += ' AND k.attacker_id = ?'; args.append(r[0])
+            if a.char:
+                where += ' AND k.attacker_char = ?'; args.append(a.char)
+            if a.vs:
+                where += ' AND k.defender_char = ?'; args.append(a.vs)
+            if a.notable or a.others:
+                where += f" AND {'' if a.notable else 'NOT '}EXISTS (SELECT 1 FROM player_flags f WHERE f.player_id = k.attacker_id AND f.flag = 'notable')"
+            print(SJ.table(con, where, tuple(args))); con.close()
+        else:
+            sys.exit('safejump backfill [--set KEY] [--workers N] | rescore [--set KEY] | show SET_KEY [--player NAME] | table [--player CFN|NAME] [--char C] [--vs C] [--notable | --others]')
+        return
+    if cmd == 'install':   # 2026-12-16: install tracking (shotokan/install.py)
+        from shotokan import store, install as IN
+        db = store.default_db()
+        if sub == 'backfill':
+            ap = argparse.ArgumentParser(prog='cli.py install backfill'); ap.add_argument('--set'); ap.add_argument('--workers', type=int)
+            a = ap.parse_args(rest)
+            print('backup:', store.backup_recent(db, 'install-backfill'))
+            print(IN.backfill(db, a.set, a.workers))
+        elif sub == 'show':
+            ap = argparse.ArgumentParser(prog='cli.py install show'); ap.add_argument('set_key'); ap.add_argument('--player')
+            a = ap.parse_args(rest)
+            con = store.connect(readonly=True); print(IN.show(con, a.set_key, a.player)); con.close()
+        elif sub == 'table':
+            ap = argparse.ArgumentParser(prog='cli.py install table'); ap.add_argument('--char')
+            ap.add_argument('--notable', action='store_true'); ap.add_argument('--others', action='store_true')
+            a = ap.parse_args(rest)
+            con = store.connect(readonly=True)
+            print(IN.table(con, a.char, True if a.notable else False if a.others else None)); con.close()
+        elif sub == 'relabel':
+            print('backup:', store.backup_recent(db, 'install-relabel'))
+            con = store.connect(db); print(IN.relabel(con)); con.commit(); con.close()
+        else:
+            sys.exit('install backfill [--set KEY] [--workers N] | show SET_KEY [--player NAME] | table [--char C] [--notable | --others] | relabel')
+        return
+    if cmd == 'invuln':   # 2026-12-16: move invincibility from frame data (shotokan/invuln.py)
+        from shotokan import invuln as IV
+        if sub == 'build' and rest:
+            s_ = IV.build(rest[0], dry='--dry' in rest)
+            for ch, v in s_.items():
+                print(ch, v if isinstance(v, str) else f"supers {v['levels']}, {v['moves']} moves, reversals: {', '.join(v['reversals'])}")
+        elif sub == 'show' and rest:
+            print(IV.show(' '.join(rest)))
+        else:
+            sys.exit('invuln build FAT_JSON [--dry] | show CHAR')
+        return
     if cmd == 'tickthrow':   # 2026-12-15: tick-throw economy (shotokan/tickthrow.py): set_stats tt_*, from the database
         from shotokan import store, tickthrow as TT
         db = store.default_db()
@@ -400,6 +553,44 @@ def _main(argv=None):
             con = store.connect(readonly=True); print(SP.show(con, a.set_key, a.player)); con.close()
         else:
             sys.exit('spots backfill [--set KEY] | show SET_KEY [--player NAME|CFN]')
+        return
+    if cmd == 'sweeps':   # 2026-12-16: sweep marks in frame_data and the sweep share of whiff punishes (shotokan/sweeps.py)
+        from shotokan import store, sweeps as SW
+        db = store.default_db()
+        if sub == 'mark':
+            dry = '--dry' in rest
+            m = SW.mark(dry=dry)
+            print(f"{'would mark' if dry else 'marked'}: {sum(len(v) for v in m.values())} sweeps in {len(m)} frame_data files")
+            for ch, mv, why in SW.non_knockdown(m): print(f'  not a knockdown: {ch} {mv} ({why})')
+        elif sub == 'backfill':
+            ap = argparse.ArgumentParser(prog='cli.py sweeps backfill'); ap.add_argument('--set'); a = ap.parse_args(rest)
+            print('backup:', store.backup_recent(db, 'sweeps-backfill'))
+            print(SW.backfill(db, a.set))
+        elif sub == 'table':
+            con = store.connect(readonly=True); print(SW.table(con)); con.close()
+        else:
+            sys.exit('sweeps mark [--dry] | backfill [--set KEY] | table')
+        return
+    if cmd == 'superjump':   # 2026-12-16: C. Viper's super jumps, DRIVE_RUSH in usage (shotokan/superjump.py)
+        from shotokan import store, superjump as SJ
+        db = store.default_db()
+        if sub == 'backfill':
+            ap = argparse.ArgumentParser(prog='cli.py superjump backfill'); ap.add_argument('--workers', type=int); ap.add_argument('--steps')
+            a = ap.parse_args(rest)
+            steps = tuple(a.steps.split(',')) if a.steps else None
+            if steps and set(steps) - set(SJ.STEPS): sys.exit(f'steps: {", ".join(SJ.STEPS)}')
+            print('backup:', store.backup_recent(db, 'superjump-backfill'))
+            for k, v in SJ.backfill(db, a.workers, steps).items(): print(f'{k}: {v}')
+        elif sub == 'show':
+            ap = argparse.ArgumentParser(prog='cli.py superjump show'); ap.add_argument('set_key'); ap.add_argument('--player'); a = ap.parse_args(rest)
+            con = store.connect(readonly=True); print(SJ.show(con, a.set_key, a.player)); con.close()
+        elif sub == 'table':
+            con = store.connect(readonly=True)
+            import paths
+            me = con.execute('SELECT player_id FROM players WHERE cfn_id = ?', (paths.PLAYER_CFN,)).fetchone() if paths.PLAYER_CFN else None
+            print(SJ.table(con, me[0] if me else None)); con.close()
+        else:
+            sys.exit('superjump backfill [--workers N] [--steps a,b] | show SET_KEY [--player NAME] | table')
         return
     if cmd == 'roundstart':   # 2026-12-15: round starts (shotokan/roundstart.py): set_stats rs_*, from the database
         from shotokan import store, roundstart as RS

@@ -50,6 +50,23 @@ def _reversal(ctx):
     return f"reversal economy: {len(rows)} wake-ups, {sum(r['scored'] for r in rows)} scored"
 
 
+def _burnout(ctx):
+    from .. import burnout
+    loc = ctx['meta'].get('captures_local')
+    rows = burnout.store(ctx['con'], ctx['key'], extra_dirs=[loc] if isinstance(loc, str) else ())
+    return f"burnout events: {len(rows)} burnouts, {sum(r['lethal'] for r in rows)} lethal"
+
+
+def _safejump(ctx):
+    from .. import safejump
+    loc = ctx['meta'].get('captures_local')
+    rows = safejump.store(ctx['con'], ctx['key'], extra_dirs=[loc] if isinstance(loc, str) else ())
+    by = {}
+    for r in rows: by[r['choice']] = by.get(r['choice'], 0) + 1
+    return (f"safe jumps: {len(rows)} knockdowns, {by.get('safe jump', 0)} safe jumps, {by.get('empty jump', 0)} empty, "
+            f"{sum(by.get(c, 0) for c in ('meaty jump', 'late jump', 'setup jump', 'jump'))} other oki jumps")
+
+
 def _tickthrow(ctx):
     from .. import tickthrow
     m = tickthrow.store(ctx['con'], ctx['key'])
@@ -68,6 +85,12 @@ def _spots(ctx):
     m = spots.store(ctx['con'], ctx['key'])
     return 'coaching spots: ' + ', '.join(f"gapped {d['glp_gapped']}/{d['glp_n']}, keypoint covered {d['kr_covered']}/{d['kr_n']}, "
                                           f"minus-light throws taken {d['mlt_taken']}/{d['mlt_throws']}" for d in m.values())
+
+
+def _sweeps(ctx):
+    from .. import sweeps
+    m = sweeps.store(ctx['con'], ctx['key'])
+    return 'sweeps: ' + ', '.join(f"{d['wp_sweep']}/{d['wp_hits']} whiff punishes with a sweep" for d in m.values())
 
 
 def _commit(ctx):
@@ -104,6 +127,18 @@ def _roundstart(ctx):
     return 'round starts: ' + ', '.join(f"{d['rs_first']} first hits" for d in m.values())
 
 
+def _install(ctx):
+    import sqlite3
+    from .. import install
+    loc = ctx['meta'].get('captures_local')
+    con = sqlite3.connect(ctx['db'])
+    try:
+        rows = install.store(con, ctx['key'], extra_dirs=[loc] if isinstance(loc, str) else ()); con.commit()
+    finally:
+        con.close()
+    return f"install tracking: {len(rows)} activations" + (f" ({', '.join(sorted({r['install'] for r in rows}))})" if rows else '')
+
+
 def _combos(ctx):
     import sqlite3, character_combos
     con = sqlite3.connect(ctx['db'])
@@ -134,14 +169,18 @@ STEPS = [
     ('lethal', _lethal, False, 'lethal_chances'),
     ('structure', _structure, False, 'set_stats sc_* (structure and conditioning: early vs late strings)'),
     ('reversal', _reversal, False, 'wake_ups, set_stats / game_stats rev_* (reversal economy) and burnout exposure (2026-12-15)'),
+    ('burnout', _burnout, False, "burnout_events, set_stats / game_stats bo_* (burnouts by cause, round loss after a burnout with a health lead, damage, chip, Drive Impact stuns; 2026-12-16)"),
+    ('safejump', _safejump, False, "knockdowns, set_stats / game_stats sj_* / sjd_* (knockdown advantage, first oki choice, safe / meaty / late / empty / setup jumps frame by frame, perfect vs regular parry, landing advantage, Drive taken, empty-jump baits; needs wake_ups; 2026-12-16)"),
     ('tickthrow', _tickthrow, False, 'set_stats tt_* (tick-throw economy: plant and harvest; 2026-12-15), ts_* (throw share of turns; 2026-12-16)'),
     ('punish', _punish, False, 'punish_windows verdict columns, set_stats pst_* (punish starter chosen vs best available; 2026-12-16)'),
     ('spots', _spots, False, 'set_stats glp_* / kr_* / mlt_* (coaching spots: gapped light pairs, keypoint reversal cover, minus-light throws taken; needs wake_ups; 2026-12-16)'),
+    ('sweeps', _sweeps, False, 'set_stats / game_stats wp_* (whiff-punish hits and the ones started with a sweep from frame_data `sweep`; 2026-12-16)'),
     ('commit', _commit, True, None),
     ('spectra', _spectra, False, 'spectra, spectra_raw'),
     ('baseline', _baseline, False, 'player_baseline'),
     ('extras', _extras, False, 'press_outcomes, fireball_rushes'),
     ('roundstart', _roundstart, False, 'set_stats rs_* (round starts: first hit, opening exchange, carry, opener repeats; needs press_outcomes; 2026-12-15)'),
+    ('install', _install, False, "install_activations, the install flag on pressure_strings / oki_strings / pokes / press_outcomes, set_stats / game_stats inst_* (Juri, Guile, Blanka, C.Viper, Jamie, Yasmine installs; needs press_outcomes; 2026-12-16)"),
     ('combos', _combos, False, 'character_combos (the characters in the set)'),
     ('archetypes', _archetypes, False, 'player_archetypes'),
     ('export', _export, False, r'history\review-export\sets (file copy of the review layer for this set)'),

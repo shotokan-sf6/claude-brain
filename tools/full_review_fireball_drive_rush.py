@@ -39,7 +39,7 @@ FIREBALLS = {
 }
 NOT_FB = ('follow-up', 'Zanku')
 LOW = re.compile(r'^2[LMH]K\b|low', re.I)
-RUSH = ('ATK_CTA_RUSH', 'ATK_CTA_DASH')
+RUSH = ('ATK_CTA_RUSH', 'ATK_CTA_DASH', 'DRIVE_RUSH')   # DRIVE_RUSH: Chun-Li and C. Viper (2026-12-16)
 STUN = ('DAMAGE', 'DEF', 'DOWN', 'HOLD', 'PASSIVE')
 
 

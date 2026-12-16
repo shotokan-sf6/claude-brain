@@ -225,7 +225,8 @@ CHAR_SUPERS = {
               ('SAA_SHINRA', 'SA3 Sip of Calamity'), ('SAD_SHINRA', 'SA3 Sip of Calamity'),
               ('CAA_SHINRA', 'Critical Art (Sip of Calamity)'), ('CAD_SHINRA', 'Critical Art (Sip of Calamity)'),
               ('SAA_KONGO_KOKURETSUZAN', 'Kongou-Kokuretsuzan (level 2 super)')],
-    'Blanka': [('SAA_1_SHOUT', 'SA1'), ('SAA_2_ROLLING_CANON', 'SA2'), ('SAA_3_CANON_BALL', 'SA3'), ('SAD_3_CANON_BALL', 'SA3'), ('CAA_CANON_BALL', 'Critical Art'), ('CAD_CANON_BALL', 'Critical Art')],
+    # SAA_2_ROLLING_CANON = SA2 Lightning Beast, Blanka's install (capture buff 1500; named 2026-12-16, shotokan/install.py)
+    'Blanka': [('SAA_1_SHOUT', 'SA1'), ('SAA_2_ROLLING_CANON', 'SA2 Lightning Beast'), ('SAA_3_CANON_BALL', 'SA3'), ('SAD_3_CANON_BALL', 'SA3'), ('CAA_CANON_BALL', 'Critical Art'), ('CAD_CANON_BALL', 'Critical Art')],
 }
 
 CHAR_NORMALS = {
@@ -247,7 +248,7 @@ CHAR_NORMALS = {
 # special names are the well-known ones for each code. Codes not listed stay raw (unnamed) until checked.
 for _c, _rows in {
     'Mai': [('SAA_1_POWERUP', 'SA1 (powered up)'), ('SAA_1', 'SA1'), ('SAA_2', 'SA2'), ('SA3_HIT', 'SA3'), ('START_HIT', 'SA3'), ('CA_HIT', 'Critical Art')],
-    'Jamie': [('SAA3_GETUGASAIHOU', 'SA3 Getsuga Saiho'), ('SAA_GETUGASAIHOU', 'SA3 Getsuga Saiho'), ('SAA2', 'SA2'), ('SAA1', 'SA1'), ('MASIN_MAX', 'SA2 (max)')],
+    'Jamie': [('SAA3_GETUGASAIHOU', 'SA3 Getsuga Saiho'), ('SAA_GETUGASAIHOU', 'SA3 Getsuga Saiho'), ('SAA2', "SA2 The Devil's Song"), ('SAA1', 'SA1'), ('MASIN_MAX', 'SA2 (max)')],   # SAA2 = the install (buff 900; named 2026-12-16)
     'Rashid': [('SAA1_G', 'SA1 Super Rashid Kick'), ('SAA1', 'SA1 Super Rashid Kick'), ('SAA2', 'SA2 Ysaar'), ('SAA3', 'SA3 Altair'), ('SA3', 'SA3 Altair')],
     'Dhalsim': [('SAA_YOGAINFERNO', 'SA1 Yoga Inferno'), ('SAA_YOGASUNBURST', 'SA2 Yoga Sunburst'), ('SAA_YOGAGAIA', 'SA3 Yoga Gaia')],
     'Kimberly': [('SAA_Lv1', 'SA1 Bushin Beats'), ('SAA_Lv2', 'SA2 Bushin Scramble'), ('SAA_Lv3', 'SA3 Bushin Ninjastar Cypher')],
@@ -278,7 +279,7 @@ for _c, _rows in {
 # 2026-11-26 (Zastorial / A.K.I. sets): super slots follow the SAA number; specials are the well-known names for each code.
 for _c, _rows in {
     'AKI': [('SAA_01', 'SA1'), ('SAA_02', 'SA2'), ('SAA_03', 'SA3')],
-    'C.Viper': [('SAA_02', 'SA2'), ('SAA_01', 'SA1'), ('SAA_03', 'SA3')],
+    'C.Viper': [('SAA_02', 'SA2'), ('SAA_01', 'SA1 Limit Decoupler'), ('SAA_03', 'SA3')],
     'Dhalsim': [('SAA_LV3', 'SA3 Yoga Gaia')],
     'Yasmine': [('SAA_SA1', 'SA1'), ('SA3_HIT', 'SA3'), ('SA3', 'SA3')],
     'Alex': [('SAA1', 'SA1'), ('SAA2', 'SA2'), ('SAA3', 'SA3')],
@@ -358,7 +359,7 @@ for _c, _rows in {
                 ('SAA_ONIMUSOU', 'SA2 Ultimate Killer Head Ram'), ('SAD_ONIMUSOU', 'SA2 Ultimate Killer Head Ram')],
     'Lily': [('SAA_RAGINGTYPHOON', 'SA3 Raging Typhoon'), ('SAD_RAGINGTYPHOON', 'SA3 Raging Typhoon'), ('CAA_RAGINGTYPHOON', 'Critical Art (Raging Typhoon)'),
              ('CAD_RAGINGTYPHOON', 'Critical Art (Raging Typhoon)'), ('SAA_THUNDERBIRD', 'SA2 Thunderbird'), ('SAD_THUNDERBIRD', 'SA2 Thunderbird'), ('SAA_BREATHING', 'SA1 Breezing Hawk')],
-    'C.Viper': [('SAA_1', 'SA1'), ('SAA_02', 'SA2'), ('SAD_02', 'SA2'), ('SA3_HIT', 'SA3'), ('CA_HIT', 'Critical Art')],
+    'C.Viper': [('SAA_1', 'SA1 Limit Decoupler'), ('SAA_02', 'SA2'), ('SAD_02', 'SA2'), ('SA3_HIT', 'SA3'), ('CA_HIT', 'Critical Art')],   # SAA_1 = the install (buff 700; named 2026-12-16)
     'Chun-Li': [('SAA_KIKOUSHOU', 'SA1 Kikosho'), ('SAA_HOUYOKUSEN', 'SA2 Hoyoku-sen'), ('SAA_SOUTENRANKA', 'SA3 Soten Ranka'),
                 ('SAD_SOUTENRANKA', 'SA3 Soten Ranka'), ('CAA_SOUTENRANKA', 'Critical Art (Soten Ranka)'), ('CAD_SOUTENRANKA', 'Critical Art (Soten Ranka)')],
     'Guile': [('SAA_SonicHurricane', 'SA1 Sonic Hurricane'), ('SAA_2_SonicBreak', 'SA2 Solid Puncher (Sonic Break)'), ('SAA_SolidPuncher', 'SA2 Solid Puncher'),
@@ -433,7 +434,7 @@ def pretty(n, char=None):
             return lab + (f" > {SUBMOVES.get(sub.group(1), sub.group(1).title())}" if sub else '') + extra + (f" ({'OD' if m.group(1) in ('EX', 'Ex') else m.group(1)})" if m else '')
     for k, lab in (('SAA_D-ASSAULT', 'SA3 Delta Red Assault'), ('CAA_D-ASSAULT', 'Critical Art (Delta Red Assault)'),
                    ('SAA_SPIN_DRIVE', 'SA1 Spin Drive Smasher'), ('SA1', 'SA1 Spin Drive Smasher'), ('SAA_KILLERBEE', 'SA2 Killer Bee Spin'),
-                   ('SA2_KILLERBEE', 'SA2 Killer Bee Spin'), ('SAA_1_SHOUT', 'SA1 Lightning Beast Ball'), ('SAA_2_ROLLING', 'SA2'),
+                   ('SA2_KILLERBEE', 'SA2 Killer Bee Spin'), ('SAA_1_SHOUT', 'SA1 Shout of Earth'), ('SAA_2_ROLLING', 'SA2 Lightning Beast'),
                    ('SAA_3_CANON', 'SA3 Ground Shave Cannonball'), ('CAA_CANON', 'Critical Art (Ground Shave Cannonball)')):
         if n.startswith(k): return lab
     m = re.match(r'ATK_8([LMH][PK])', n)
@@ -569,6 +570,22 @@ def load_capture(path):
         with gzip.open(path, 'rt', encoding='utf-8') as f:
             return json.load(f)
     return json.load(open(path, encoding='utf-8'))
+
+
+def lethal_burnout_at(fr, side, n):
+    """True when the burnout starting at frames[n] starts inside the player's own combo and that combo kills (the opponent is
+    in hitstun from the burnout until their HP hits 0, in the same round): spending everything for lethal isn't counted as a
+    burnout. Shared by analyze() (events 'lethal burnout') and shotokan/burnout.py (burnout_events.lethal), 2026-12-16."""
+    # (2026-11-30: a super's cinematic holds the victim in HOLD, not DAMAGE, and can run past 6 s, so HOLD counts as
+    #  still in the combo and the window is 15 s; combos ending in a super that killed were counted as burnouts before)
+    o = 'p2' if side == 'p1' else 'p1'
+    busy = ('DAMAGE', 'HOLD')
+    if not any(fr[j][o].get('act_st_name') in busy for j in range(n, min(len(fr), n + 10))): return False
+    for j in range(n, min(len(fr), n + 900)):
+        if fr[j]['round'] != fr[n]['round']: return False
+        if fr[j][o]['hp'] <= 0: return True
+        if j > n + 10 and fr[j][o].get('act_st_name') not in busy and fr[j][o]['hp'] > 0: return False
+    return False
 
 
 def label_capture(d):
@@ -719,7 +736,37 @@ def label_capture(d):
                 r = remap.get((s, h.get('frame'))) if h.get(role) == s else None
                 if r and h.get(role + '_action_id') == r[0]: h[role + '_action_id'] = r[1]
         names[s] = nm
+    mark_super_jumps(fr, names)
     return side_char, names
+
+
+# C. Viper's 1-bar follow-ups (FAT / SuperCombo: Tracer Combination 214P > 6PP, Knuckled Pursuit 236K > PP, Double Burn
+# 236K > KK; free during SA1 Limit Decoupler): a Drive drop on them is a Drive-enhanced special ('OD specials' in the resource
+# log; 'other' before 2026-12-16). The labels still read Thunder Knuckle / Burn Kick (not renamed yet).
+ONE_BAR = re.compile(r'^SPA_(THN_([LMH]_)?AD|Burning_[Pp]unch|Burning_Kick)')
+SUPER_JUMP = 'BAS_Hi_JUMP'   # C. Viper's High Jump (super jump), the only one in the game's move lists (2026-12-16: all 32 checked)
+
+
+def is_super_jump(name):
+    return bool(name) and name.startswith(SUPER_JUMP)
+
+
+def is_super_jump_start(name):
+    return is_super_jump(name) and name.endswith('_START')
+
+
+def mark_super_jumps(fr, names):
+    """C. Viper's High Jump runs in the game's SPECIAL state (it is special-cancelable on prejump frames 2-6 and costs a Drive
+    bar), so every reader took it for a special move: a press in strings, a wake-up 'reversal', the jump-in's 'jump attack',
+    'special: BAS_Hi_JUMP_F_START' in timings. From 2026-12-16 its frames read as the super-jump state SJUMP (in every
+    JUMP_STATES set) for every reader of a labelled capture; the name keeps it apart from a normal jump (BAS_JUMP_*)."""
+    for s in ('p1', 'p2'):
+        nm = names.get(s) or {}
+        ids = {int(k) for k, v in nm.items() if is_super_jump(v) and k.isdigit()}
+        if not ids: continue
+        for f in fr:
+            a = f.get(s)
+            if a and a.get('action_id') in ids and a.get('act_st_name') == 'SPECIAL': a['act_st_name'] = 'SJUMP'
 
 
 def capture_combos(d, fr, fidx, names):
@@ -805,6 +852,46 @@ def capture_combos(d, fr, fidx, names):
     combos.sort(key=lambda c: c['first']['frame'])
     return combos, dict(throw_frames=throw_frames, tech_events=tech_events, perfect_events=perfect_events, dr_events=dr_events,
                         throw_parry_frames=throw_parry_frames)
+
+
+def capture_timings(fr, names, side_char, side_name, rid):
+    """What each player does after blockstun ends and on wake-up: the first action within 30 frames and the frames until it.
+    2026-12-16 (shog): a backdash (state NOKI, BAS_DASH_B; it was missed before and read as the next action or 'nothing')
+    is 'dash: BAS_DASH_B' with its recovery (margin_frame) and the throw-invulnerable frames the capture shows; a wake-up
+    jump into one of the four approved air options (shotokan/wakeup.py AIR_OPTIONS) is 'air: <Character> <move>' with
+    air_delay (frames from leaving the ground to the air special). Split out of analyze() so the wake-up backfill reads
+    a capture the same way."""
+    from shotokan import wakeup as W
+    nm = lambda s, k: mname(names, s, fr[k][s].get('action_id'))
+    timings = []
+    for side in ('p1', 'p2'):
+        k = 1
+        while k < len(fr):
+            was, now = fr[k - 1][side], fr[k][side]
+            ev = None
+            if (was.get('blockstun') or 0) > 0 and (now.get('blockstun') or 0) == 0 and now.get('act_st_name') not in ('DAMAGE',): ev = 'after block'
+            elif was.get('act_st_name') == 'GETUP' and now.get('act_st_name') != 'GETUP': ev = 'wake-up'
+            if ev:
+                act, wait, extra = 'nothing (30f)', None, {}
+                for j in range(k, min(len(fr), k + 30)):
+                    st = fr[j][side].get('act_st_name')
+                    if (fr[j][side].get('blockstun') or 0) > 0 or st == 'DAMAGE':
+                        act, wait = 'blocked/hit again', j - k; break
+                    n = nm(side, j)
+                    if W.is_backdash(st, n):
+                        rec, ti = W.backdash_info(fr, side, j)
+                        act, wait, extra = 'dash: BAS_DASH_B', j - k, dict(recovery=rec, throw_inv=ti); break
+                    if st in ATTACK_STATES | JUMP_STATES | {'PARRY', 'DASH', 'KDASH'}:
+                        mv = pretty(n, side_char[side])
+                        act, wait = (('jump' if st == 'SJUMP' else st.lower()) + ': ' + mv), j - k   # a super jump: 'jump: BAS_Hi_JUMP_F_START' (2026-12-16)
+                        if ev == 'wake-up' and st in JUMP_STATES:
+                            ao = W.air_option(fr, side, j, nm, side_char[side], pretty)
+                            if ao: act, extra = 'air: ' + ao['move'], dict(air_delay=ao['delay'])
+                        break
+                timings.append(dict(game_id=rid, round=fr[k]['round'] + 1, round_timer=fr[k]['round_timer'], player=side_name[side],
+                                    event=ev, action=act, frames_until=wait, **extra))
+            k += 1
+    return timings
 
 
 def analyze(path, game_no, focus):
@@ -1014,18 +1101,7 @@ def analyze(path, game_no, focus):
     events = []
 
     def lethal_burnout(side, n):
-        """True when the burnout starts inside the player's own combo and that combo kills (the opponent is in hitstun from
-        the burnout until their HP hits 0, in the same round): spending everything for lethal isn't counted as a burnout."""
-        # (2026-11-30: a super's cinematic holds the victim in HOLD, not DAMAGE, and can run past 6 s, so HOLD counts as
-        #  still in the combo and the window is 15 s; combos ending in a super that killed were counted as burnouts before)
-        o = 'p2' if side == 'p1' else 'p1'
-        busy = ('DAMAGE', 'HOLD')
-        if not any(fr[j][o].get('act_st_name') in busy for j in range(n, min(len(fr), n + 10))): return False
-        for j in range(n, min(len(fr), n + 900)):
-            if fr[j]['round'] != fr[n]['round']: return False
-            if fr[j][o]['hp'] <= 0: return True
-            if j > n + 10 and fr[j][o].get('act_st_name') not in busy and fr[j][o]['hp'] > 0: return False
-        return False
+        return lethal_burnout_at(fr, side, n)   # module level since 2026-12-16 (shared with shotokan/burnout.py)
     for side in ('p1', 'p2'):
         start = None
         for n, f in enumerate(fr):
@@ -1087,26 +1163,7 @@ def analyze(path, game_no, focus):
         winners = [w for w in winners if w]
 
     # ---- timings: what each player does after blockstun ends and on wake-up (frames until first action)
-    timings = []
-    for side in ('p1', 'p2'):
-        k = 1
-        while k < len(fr):
-            was, now = fr[k - 1][side], fr[k][side]
-            ev = None
-            if (was.get('blockstun') or 0) > 0 and (now.get('blockstun') or 0) == 0 and now.get('act_st_name') not in ('DAMAGE',): ev = 'after block'
-            elif was.get('act_st_name') == 'GETUP' and now.get('act_st_name') != 'GETUP': ev = 'wake-up'
-            if ev:
-                act, wait = 'nothing (30f)', None
-                for j in range(k, min(len(fr), k + 30)):
-                    st = fr[j][side].get('act_st_name')
-                    if (fr[j][side].get('blockstun') or 0) > 0 or st == 'DAMAGE':
-                        act, wait = 'blocked/hit again', j - k; break
-                    if st in ATTACK_STATES | JUMP_STATES | {'PARRY', 'DASH', 'KDASH'}:
-                        mv = pretty(mname(names, side, fr[j][side].get('action_id')), side_char[side])
-                        act, wait = (st.lower() + ': ' + mv), j - k; break
-                timings.append(dict(game_id=rid, round=fr[k]['round'] + 1, round_timer=fr[k]['round_timer'], player=side_name[side],
-                                    event=ev, action=act, frames_until=wait))
-            k += 1
+    timings = capture_timings(fr, names, side_char, side_name, rid)
 
     # ---- move usage
     usage = {}
@@ -1122,7 +1179,8 @@ def analyze(path, game_no, focus):
                 # move table misnames (a held player read as a "Throw attempt", NGS)
                 if (f[side]['action_frame'] or 0) <= 1 and core != plab and f[side].get('act_st_name') not in ('HOLD', 'DAMAGE'):
                     n = mname(names, side, a)
-                    if n.startswith(('ATK_', 'SPA_', 'SA', 'CAA', 'NGS', 'DPA')) or 'JUMP_F_START' in n or 'JUMP_B_START' in n or 'JUMP_N' in n or any(n.startswith(k) for k, _ in CHAR_SPECIALS.get(side_char[side], [])):
+                    # DRIVE_RUSH: Chun-Li's and C. Viper's Drive Rush (no ATK_ prefix; not counted before 2026-12-16)
+                    if n.startswith(('ATK_', 'SPA_', 'SA', 'CAA', 'NGS', 'DPA', 'DRIVE_RUSH')) or 'JUMP_F_START' in n or 'JUMP_B_START' in n or 'JUMP_N' in n or any(n.startswith(k) for k, _ in CHAR_SPECIALS.get(side_char[side], [])):
                         cnt[lab] += 1
                 plab = core
             prev = a
@@ -1133,24 +1191,25 @@ def analyze(path, game_no, focus):
     #   super spends are each drop of the super gauge (1 bar = 10,000), labelled with the move being performed.
     resources = []
     STUN_ST = {'DAMAGE', 'DEF', 'GETUP', 'NOKI', 'UKEMI', 'HOLD', 'DOWN'}
-    def drive_cat(lab):
+    def drive_cat(lab, raw=''):
         for k in ('Drive Rush', 'Drive Parry', 'Drive Impact', 'Drive Reversal'):
             if lab.startswith(k): return k
-        if '(OD)' in lab or lab.endswith('_OD') or '_EX' in lab: return 'OD specials'
+        if is_super_jump(raw): return 'Super Jump'   # C. Viper's High Jump: 1 bar (2026-12-16; 'other' before)
+        if '(OD)' in lab or lab.endswith('_OD') or '_EX' in lab or ONE_BAR.match(raw or ''): return 'OD specials'
         return 'other'
     for side in ('p1', 'p2'):
         per = {}
         for k in range(1, len(fr)):
             a, pa = fr[k][side], fr[k - 1][side]
             rnd = fr[k]['round'] + 1
-            R = per.setdefault(rnd, dict(game_id=rid, round=rnd, player=side_name[side], drive={c: 0 for c in ('Drive Rush', 'Drive Parry', 'Drive Impact', 'Drive Reversal', 'OD specials', 'other')},
+            R = per.setdefault(rnd, dict(game_id=rid, round=rnd, player=side_name[side], drive={c: 0 for c in ('Drive Rush', 'Drive Parry', 'Drive Impact', 'Drive Reversal', 'OD specials', 'Super Jump', 'other')},
                                           supers=[], burnouts=0, drive_end=None, super_end=None, drc=0))
             st_ = a.get('act_st_name')
             stunned = st_ in STUN_ST or (a.get('blockstun') or 0) > 0 or (a.get('hitstun') or 0) > 0
             dd = (pa.get('drive') or 0) - (a.get('drive') or 0)
             if dd > 0 and not stunned and not pa.get('burnout'):   # (the drop that empties the gauge starts burnout on the same frame)
-                lab = pretty(mname(names, side, a.get('action_id')), side_char[side])
-                cat = drive_cat(lab)
+                raw_ = mname(names, side, a.get('action_id')); lab = pretty(raw_, side_char[side])
+                cat = drive_cat(lab, raw_)
                 if cat == 'other' and dd >= 15000: cat = 'OD specials'   # a 2-bar drop at once is an OD move
                 R['drive'][cat] += dd
                 if cat == 'Drive Rush' and dd >= 25000: R['drc'] += dd      # the 3-bar drop of a Drive Rush cancel
@@ -1212,7 +1271,8 @@ def analyze(path, game_no, focus):
 
     def combo_route(a, ks, ke_, starter, hit_ks=()):
         """Route steps between frames ks..ke_: move labels, DR (1-bar Drive Rush from a Drive Parry) / DRC (Drive Rush cancel,
-        3 bars; 'DRC (burnout)' when it drains the gauge), the Drive Parry tap dropped, repeats collapsed.
+        3 bars; 'DRC (burnout)' when it drains the gauge), SJC (C. Viper's super jump cancel, 1 bar; 2026-12-16), the Drive
+        Parry tap dropped, repeats collapsed.
         With hit_ks (frame indexes of the combo's hits), a move step is kept only if one of those hits lands between its start and
         the next step's start (2026-11-30: drops moves that whiffed inside the combo window); Drive Rush steps are always kept."""
         steps, prev, prev_raw = [], None, ''
@@ -1221,6 +1281,10 @@ def analyze(path, game_no, focus):
             if aid == prev or aid is None: continue
             prev = aid
             nm = mname(names, a, aid)
+            if is_super_jump_start(nm):   # C. Viper's super jump cancel (SJC, 1 bar; 2026-12-16: skipped as BAS_ before)
+                prev_raw = nm
+                if not (steps and steps[-1][1] == 'SJC'): steps.append((j, 'SJC'))
+                continue
             if not nm or ROUTE_SKIP.search(nm): continue
             if side_char[a] == 'Blanka' and nm.startswith('SPA_ROLLING') and 'START' not in nm:   # roll loop -> the roll that started it
                 for k_ in range(j - 1, max(-1, j - 150), -1):
@@ -1240,9 +1304,9 @@ def analyze(path, game_no, focus):
             kept = []
             for n_, (j, lab) in enumerate(steps):
                 end = steps[n_ + 1][0] if n_ + 1 < len(steps) else ke_ + 1
-                if lab.startswith(('DR', 'DRC')) or any(j <= h < end for h in hit_ks): kept.append(lab)
+                if lab.startswith(('DR', 'DRC', 'SJC')) or any(j <= h < end for h in hit_ks): kept.append(lab)
             out = [x for i, x in enumerate(kept) if not i or kept[i - 1] != x]
-            while out and out[-1].startswith(('DR', 'DRC')): out.pop()   # a rush after the last hit isn't part of the combo
+            while out and out[-1].startswith(('DR', 'DRC', 'SJC')): out.pop()   # a rush (or super jump) after the last hit isn't part of the combo
         else:
             out = [lab for _, lab in steps]
         idx = next((i for i, x in enumerate(out) if x == starter or x == starter + ' (Homura)'), None)

@@ -124,8 +124,10 @@ CREATE INDEX IF NOT EXISTS ix_hits_victim ON hits(victim_id, lens);
 CREATE TABLE IF NOT EXISTS jump_ins (             -- forward / neutral jumps at the defender, how they ended, and whether the defender was free to anti-air
   set_key TEXT REFERENCES sets ON DELETE CASCADE, replay_id TEXT, round INTEGER, round_timer INTEGER, jumper_id INTEGER, defender_id INTEGER,
   direction TEXT, jump_attack TEXT, result TEXT, defender_free INTEGER, pressed TEXT, anti_air_with TEXT, opened INTEGER, distance REAL, land_distance REAL,
-  context TEXT, context_gap INTEGER, context_side TEXT);   -- what came right before the jump, frame-exact (2026-12-15; shared_core_antiair.jump_context):
+  context TEXT, context_gap INTEGER, context_side TEXT,   -- what came right before the jump, frame-exact (2026-12-15; shared_core_antiair.jump_context):
   -- out_of_pressure / own_pressure / knockdown / throw / neutral; gap = jump start - the frame out of that state (negative = still in it); side = jumper / defender / both
+  jump_type TEXT, cancel_from TEXT);   -- 2026-12-16: 'jump' or 'super jump' (C. Viper's High Jump); cancel_from = the move a super jump was cancelled from
+  -- (a super jump cancel, SJC), NULL for a super jump from neutral; jump-in counters leave super jump cancels out
 
 CREATE TABLE IF NOT EXISTS lethal_chances (
   hit_id INTEGER PRIMARY KEY REFERENCES hits ON DELETE CASCADE, set_key TEXT, replay_id TEXT, attacker_id INTEGER, victim_id INTEGER,
@@ -138,7 +140,8 @@ CREATE TABLE IF NOT EXISTS parries (              -- each Drive Parry: cost, hit
   frames INTEGER, drive_before REAL, cost REAL, hits_parried INTEGER, regained REAL, net REAL, perfect INTEGER, next TEXT);
 
 CREATE TABLE IF NOT EXISTS press_outcomes (set_key TEXT, replay_id TEXT, player_id INTEGER, character TEXT, round INTEGER, round_timer INTEGER,
-  ctx TEXT, move TEXT, opp TEXT, dist REAL, outcome TEXT, damage INTEGER);
+  ctx TEXT, move TEXT, opp TEXT, dist REAL, outcome TEXT, damage INTEGER,
+  install INTEGER);   -- 1: the player's install was running (shotokan/install.py, 2026-12-16); 0; NULL = capture not read
 CREATE INDEX IF NOT EXISTS press_outcomes_pk ON press_outcomes (player_id, set_key);
 CREATE INDEX IF NOT EXISTS press_outcomes_rid ON press_outcomes (replay_id);
 
@@ -166,11 +169,15 @@ CREATE TABLE IF NOT EXISTS resources (            -- Drive / super spent per pla
   drive_rush REAL, drive_parry REAL, drive_impact REAL, drive_reversal REAL, od_specials REAL, drive_other REAL, drive_total REAL,
   super_bars REAL, supers TEXT, burnouts INTEGER, drive_end REAL, super_end REAL,
   gain_hit REAL, gain_block REAL, parry_regain REAL, loss_block REAL, loss_hit REAL, loss_hit_drive_impact REAL, loss_hit_punish_counter REAL, drive_rush_cancel REAL,
+  drive_super_jump REAL,   -- 2026-12-16: C. Viper's High Jump (super jump, 1 bar; in drive_other before); her 1-bar follow-ups moved to od_specials
   PRIMARY KEY (replay_id, round, player_id));
 
 CREATE TABLE IF NOT EXISTS timings (
   timing_id INTEGER PRIMARY KEY, set_key TEXT REFERENCES sets ON DELETE CASCADE, replay_id TEXT, round INTEGER, round_timer INTEGER,
-  player_id INTEGER, event TEXT, action TEXT, frames_until INTEGER);
+  player_id INTEGER, event TEXT, action TEXT, frames_until INTEGER,
+  recovery INTEGER,        -- backdash ('dash: BAS_DASH_B', 2026-12-16): first frame it can act (capture margin_frame)
+  throw_inv INTEGER,       -- backdash: frames from its start with the capture's throw_invuln counter above 0 (carried over from a wake-up / blockstun)
+  air_delay INTEGER);      -- wake-up air option ('air: <Character> <move>', 2026-12-16): frames from leaving the ground to the air special
 
 CREATE TABLE IF NOT EXISTS usage (            -- move usage per game and player, from the analyzer report
   set_key TEXT REFERENCES sets ON DELETE CASCADE, replay_id TEXT, player_id INTEGER, move TEXT, n INTEGER,
@@ -209,7 +216,8 @@ CREATE TABLE IF NOT EXISTS oki_strings (          -- the attacker's whole string
   result TEXT,        -- blocked, hit (a strike landed), throw (a throw / command grab landed: its hit landed while the defender was held; damage = the throw's), teched (held but no throw hit: the defender teched it; 2026-12-15, 'throw' before), got hit, whiff, approach
   hit_kind TEXT, damage INTEGER, ends_turn INTEGER,
   end_reason TEXT,    -- not plus, 3 lights, no follow-up, hit, got hit, throw, teched, whiff, shimmy hit
-  follow TEXT);       -- what the attacker did right after this press: blockstring, frame trap, gapped, throw, shimmy, walk forward, jump, drive rush, block / nothing, end (the round moved on: hit, knockdown, landed or teched throw)
+  follow TEXT,        -- what the attacker did right after this press: blockstring, frame trap, gapped, throw, shimmy, walk forward, jump, drive rush, block / nothing, end (the round moved on: hit, knockdown, landed or teched throw)
+  install INTEGER);   -- 1: the string started while the attacker's install was running (one value per string; shotokan/install.py, 2026-12-16)
 CREATE INDEX IF NOT EXISTS ix_oki_strings_set ON oki_strings(set_key);
 CREATE TABLE IF NOT EXISTS pressure_strings (     -- the attacker's string from a button blocked in neutral, press by press (same columns as oki_strings; 2026-12-13)
   set_key TEXT REFERENCES sets ON DELETE CASCADE, replay_id TEXT, round INTEGER, round_timer INTEGER, attacker_id INTEGER, defender_id INTEGER,
@@ -217,7 +225,8 @@ CREATE TABLE IF NOT EXISTS pressure_strings (     -- the attacker's string from 
   kind TEXT,          -- opener (the first blocked button), approach (Drive Rush / dash into it), blockstring, frame trap, gapped, throw, unknown startup
   gap INTEGER,
   result TEXT,        -- as oki_strings: blocked, hit, throw (landed), teched (held, no throw hit; 2026-12-15), got hit, whiff, approach
-  hit_kind TEXT, damage INTEGER, ends_turn INTEGER, end_reason TEXT, follow TEXT);
+  hit_kind TEXT, damage INTEGER, ends_turn INTEGER, end_reason TEXT, follow TEXT,
+  install INTEGER);   -- as oki_strings: the string started during the attacker's install (2026-12-16)
 CREATE INDEX IF NOT EXISTS ix_pressure_strings_set ON pressure_strings(set_key);
 CREATE TABLE IF NOT EXISTS pokes (                -- ground normals pressed in neutral, not part of an oki or pressure string: pokes, neutral lights and cancellable normals by class (2026-12-13, shared_core_turns.py)
   set_key TEXT REFERENCES sets ON DELETE CASCADE, replay_id TEXT, round INTEGER, round_timer INTEGER, attacker_id INTEGER, defender_id INTEGER,
@@ -227,15 +236,17 @@ CREATE TABLE IF NOT EXISTS pokes (                -- ground normals pressed in n
   reward INTEGER,     -- net damage in the next 2 s: dealt minus taken
   follow TEXT,        -- after a blocked / whiffed / parried poke: button, special, throw, walk forward, walk back, jump, drive rush, block / nothing
   next_move TEXT,
-  class TEXT);        -- light (any light normal), cancellable (medium / heavy that cancels, frame_data 'cancel' from cancel_measure.py), poke (medium / heavy that doesn't), other (fits the poke rule but isn't used to poke); frame_data 'poke_class' overrides by hand; shog 2026-12-13
+  class TEXT,         -- light (any light normal), cancellable (medium / heavy that cancels, frame_data 'cancel' from cancel_measure.py), poke (medium / heavy that doesn't), other (fits the poke rule but isn't used to poke); frame_data 'poke_class' overrides by hand; shog 2026-12-13
+  install INTEGER);   -- 1: pressed during the attacker's install (shotokan/install.py, 2026-12-16)
 CREATE INDEX IF NOT EXISTS ix_pokes_set ON pokes(set_key);
 CREATE TABLE IF NOT EXISTS after_block (          -- every exit from blockstun: the move blocked, its advantage, what the defender did (Structure note #4; 2026-12-13)
   set_key TEXT REFERENCES sets ON DELETE CASCADE, replay_id TEXT, round INTEGER, round_timer INTEGER, defender_id INTEGER, attacker_id INTEGER,
   move TEXT, wiki_adv INTEGER, measured_adv INTEGER, attacker_continued INTEGER,
   adv_sign TEXT,      -- plus / minus / even: attacker continued -> plus, else measured, else wiki
-  action TEXT,        -- press, throw tech, jump, parry, drive rush, held
+  action TEXT,        -- press, throw tech, jump, parry, drive rush, backdash (2026-12-16), held
   action_move TEXT, frames_until INTEGER,
-  result TEXT);       -- next 45 frames: hit first, got hit / got counter hit / got punish counter, blocked again, thrown (the attacker's throw hit landed), teched (held, no throw hit; 2026-12-15, 'thrown' before), nothing
+  result TEXT,        -- next 45 frames: hit first, got hit / got counter hit / got punish counter, blocked again, thrown (the attacker's throw hit landed), teched (held, no throw hit; 2026-12-15, 'thrown' before), nothing
+  recovery INTEGER, throw_inv INTEGER);   -- backdash: first frame it can act (margin_frame); frames with the capture's throw_invuln above 0 (2026-12-16)
 CREATE INDEX IF NOT EXISTS ix_after_block_set ON after_block(set_key);
 CREATE TABLE IF NOT EXISTS wake_ups (             -- every defender wake-up, from the attacker's side: gauges, choices, reversal and the reversal economy score (2026-12-15, shotokan/reversal.py)
   set_key TEXT REFERENCES sets ON DELETE CASCADE, replay_id TEXT, round INTEGER, round_timer INTEGER,
@@ -261,9 +272,102 @@ CREATE TABLE IF NOT EXISTS wake_ups (             -- every defender wake-up, fro
   resource_value INTEGER,  -- what the reversal's spend was worth (reversal_calibration.json), damage-equivalent
   score INTEGER,           -- the reversal economy score for the attacker, damage-equivalent (NULL when not scored)
   scored INTEGER, round_costing INTEGER,
-  after_shown INTEGER);    -- the next scored wake-up after the defender showed a Drive / super reversal in this game (bait discipline)
+  after_shown INTEGER,     -- the next scored wake-up after the defender showed a Drive / super reversal in this game (bait discipline)
+  -- the defender's wake-up option and its EV (2026-12-16, shotokan/wakeup.py; first action within 12 frames of waking up)
+  def_option TEXT,         -- block, tech, invrev, armrev, nonrev, unkrev, drev, parry, di, backdash, dash, fjump, njump, bjump, iair, dair, normal, other
+  def_move TEXT,           -- '<Character> <move>' for presses, reversals and air options (invincibility from frame data, shotokan/invuln.py)
+  def_frames INTEGER,      -- frames from waking up to the option
+  air_delay INTEGER, air_result TEXT,      -- air option: frames from leaving the ground to the air special (instant <= 10); hit, traded, blocked, anti-aired, whiffed
+  def_recovery INTEGER, def_throw_inv INTEGER,   -- backdash: first frame it can act; frames with the capture's throw_invuln above 0
+  ev_dealt INTEGER, ev_taken INTEGER,      -- damage the defender dealt / took in the 3 s from the wake-up (per-frame life drops)
+  ev_drive REAL, ev_super REAL, ev_burnout INTEGER,   -- bars the option spent; the spend burnt the defender out
+  ev_cost INTEGER,         -- that spend in damage-equivalents (reversal_calibration.json)
+  ev_net INTEGER);         -- ev_dealt - ev_taken - ev_cost: the option's net for the defender
 CREATE INDEX IF NOT EXISTS ix_wake_ups_set ON wake_ups(set_key);
 CREATE INDEX IF NOT EXISTS ix_wake_ups_att ON wake_ups(attacker_id, attacker_char);
+CREATE INDEX IF NOT EXISTS ix_wake_ups_def ON wake_ups(defender_id, defender_char);   -- wake-up option EV by defender (2026-12-16)
+CREATE TABLE IF NOT EXISTS burnout_events (       -- one row per burnout: cause, both players' state at its start, recovery, what happened during it (2026-12-16, shotokan/burnout.py)
+  set_key TEXT REFERENCES sets ON DELETE CASCADE, replay_id TEXT, round INTEGER, round_timer INTEGER,
+  frame INTEGER,           -- capture frame number ('i') where the burnout flag starts (the frame of the drop that emptied the gauge)
+  player_id INTEGER, opp_id INTEGER, char TEXT, opp_char TEXT,   -- player = the one who burnt out
+  lethal INTEGER,          -- 1: started inside the player's own combo and that combo killed (events 'lethal burnout'; not counted as a burnout)
+  cause TEXT,              -- block / spend / hit, from the Drive drop that emptied the gauge
+  cause_detail TEXT,       -- spend: Drive Rush, OD, Drive Parry, Drive Reversal, Drive Impact, other; hit: Drive Impact, punish counter, throw, other; block: Drive Impact, special, super, normal
+  cause_move TEXT,         -- the move, with its character ("Ryu Hadoken (H)"): the opponent's for hit / block, the player's own for spend
+  cause_drive REAL,        -- bars of the drop that emptied the gauge
+  own_hp INTEGER, own_hp_max INTEGER, own_hp_white INTEGER, own_super REAL, own_wall REAL, own_cornered INTEGER,   -- gamestate.state_at at the burnout frame (wall: units to the wall behind; squares = units / 2)
+  opp_hp INTEGER, opp_hp_max INTEGER, opp_hp_white INTEGER, opp_drive REAL, opp_burnout INTEGER, opp_super REAL, opp_wall REAL, opp_cornered INTEGER,
+  distance REAL,           -- centre to centre, units
+  health_lead REAL,        -- own minus opponent health, percentage points of each player's own maximum (gamestate.health_lead)
+  recovery_frame INTEGER,  -- capture frame the burnout flag clears in the same round; NULL when the round ended first
+  duration INTEGER,        -- frames burnt out (to recovery, or to the round's last burnt-out frame)
+  ended TEXT,              -- recovered / ko / time
+  dmg_taken INTEGER, dmg_dealt INTEGER,   -- life drops after the burnout frame until recovery (recoverable damage included)
+  chip INTEGER,            -- life lost while blocking (not hit) during the burnout
+  chip_ko INTEGER,         -- 1: the player's life reached 0 on a chip frame
+  di_stuns INTEGER,        -- the opponent's Drive Impacts during the burnout that stunned the player
+  di_stun_kind TEXT,       -- wall splat / crumple / both
+  round_won INTEGER);      -- 1 / 0 for the burnt-out player; NULL when the round has no winner
+CREATE INDEX IF NOT EXISTS ix_burnout_events_set ON burnout_events(set_key);
+CREATE INDEX IF NOT EXISTS ix_burnout_events_player ON burnout_events(player_id, char);
+CREATE TABLE IF NOT EXISTS install_activations (  -- one row per install activation: Juri SA2 Feng Shui Engine, Guile SA2 Solid Puncher, Blanka SA2 Lightning Beast, C.Viper SA1 Limit Decoupler, Jamie SA2 The Devil's Song, Yasmine SA2 Nakatagong Lakas (2026-12-16, shotokan/install.py)
+  set_key TEXT REFERENCES sets ON DELETE CASCADE, replay_id TEXT, round INTEGER, round_timer INTEGER,
+  frame INTEGER,           -- capture frame ('i') where the install super starts (a timer run with no activation found: its first frame, context 'unknown')
+  player_id INTEGER, opp_id INTEGER, char TEXT, opp_char TEXT,
+  install TEXT,            -- the install named with its character ("Juri SA2 Feng Shui Engine")
+  variant TEXT,            -- Juri: 'dash' (the hold version); Jamie: 'no timer (likely drink level 4)'
+  context TEXT,            -- combo / knockdown / wake-up / after block / blocked string / after hit / neutral / unknown
+  act_result TEXT,         -- what the super's own move did: hit / blocked / got hit / none
+  start_frame INTEGER,     -- capture frame the install timer (capture buff = style_timer) starts; NULL = no install ('no install')
+  end_frame INTEGER,       -- first frame without it (or the next activation's start on a refresh)
+  end_timer INTEGER,       -- round timer on the install's last frame
+  install_frames INTEGER,  -- capture frames installed (the game's timer freezes in hitstop, so more than the nominal duration)
+  ended TEXT,              -- timer / round end / refreshed / no install
+  buff_start INTEGER,      -- the timer's first value (600 / 700 / 900 / 1500 frames)
+  health_lead REAL, own_drive REAL, opp_drive REAL, own_super REAL, opp_super REAL,   -- gamestate.state_at at the activation (bars; super before the spend)
+  distance REAL, own_cornered INTEGER, opp_cornered INTEGER, own_burnout INTEGER,       -- distance in units (squares = units / 2)
+  dmg_dealt INTEGER, dmg_taken INTEGER,   -- life drops during the install (recoverable damage included)
+  combos INTEGER, combos_taken INTEGER,   -- combos started (hits with combo count 1) by / on the player during the install
+  drains INTEGER, drain_frames INTEGER,   -- timer drops beyond one a frame (Sonic Break, enhanced Blanka Balls / Rolling Cannon, Alon / Linya ng Liwanag) and frames they took
+  round_won INTEGER,       -- 1 / 0 for the player; NULL when the round has no winner
+  ps_strings INTEGER, ps_followups INTEGER, ps_frame_traps INTEGER, ps_throws INTEGER,   -- pressure strings started during the install and their follow-ups
+  oki_strings INTEGER, pokes INTEGER, presses INTEGER);   -- oki strings, pokes and decision presses during the install
+CREATE INDEX IF NOT EXISTS ix_install_activations_set ON install_activations(set_key);
+CREATE INDEX IF NOT EXISTS ix_install_activations_player ON install_activations(player_id, char);
+CREATE TABLE IF NOT EXISTS knockdowns (           -- one row per knockdown: knockdown advantage, the attacker's first oki choice, the oki jump frame by frame (safe jump check), the defender's parry and what the attacker got (2026-12-16, shotokan/safejump.py)
+  set_key TEXT REFERENCES sets ON DELETE CASCADE, replay_id TEXT, round INTEGER, round_timer INTEGER,   -- round timer at the knockdown hit
+  kd_frame INTEGER,        -- capture frame ('i') of the knockdown hit
+  wake_frame INTEGER,      -- frame index of the defender's first frame out of GETUP (= wake_ups.frame; join on replay_id + frame for the defender's option, reversal and 3 s net); NULL: the round ended first
+  attacker_id INTEGER, defender_id INTEGER, attacker_char TEXT, defender_char TEXT,
+  kd_move TEXT,            -- the knockdown hit, with its character ("Ed Psycho Upper")
+  kd_kind TEXT,            -- normal recovery / back recovery / hard knockdown / knockdown
+  kd_adv INTEGER,          -- frames from the attacker's first free frame to the defender's first actionable frame (hits.kd_adv's rule)
+  sj_need INTEGER,         -- the jumping character's safe-jump knockdown advantage: Chun-Li 46, Zangief 43, A.K.I. 44, others 42; NULL for Dhalsim (shog, 2026-12-16)
+  def_cornered INTEGER,    -- the defender cornered at the wake-up (gamestate.state_at)
+  dist_free REAL,          -- the attacker at their free frame to the defender at the wake-up, units (squares = units / 2)
+  in_range INTEGER,        -- distance check: within the character's oki-jump reach after walking forward in the spare frames (safejump_calibration.json)
+  sj_available INTEGER,    -- 1: kd_adv >= sj_need and in range (a safe jump was available)
+  choice TEXT,             -- safe jump, meaty jump, late jump, empty jump, setup jump, jump, ground meaty, throw, frame kill, walk back, shimmy, wait, round ended, nothing
+  frame_kill TEXT,         -- what killed frames first: '<Char> <move>' (a whiffed button), forward dash, Drive Rush, jump (landed 12+ frames before the wake-up)
+  press_move TEXT, press_rel INTEGER,      -- ground meaty / throw: the press, with its character, and its start - the wake-up frame
+  jump_class TEXT,         -- the oki jump: safe / meaty (active on the wake-up, not safe) / late / empty / setup (Dhalsim) / unknown
+  jump_dir TEXT,           -- forward / neutral
+  jump_rel INTEGER,        -- jump start (first prejump frame) - the wake-up frame (negative = before; -42 is the safe-jump timing for most characters)
+  land_rel INTEGER,        -- landing frame - the wake-up frame (hitstop on contact delays the landing)
+  dist_jump REAL,          -- the attacker at the jump start to the defender at the wake-up, units
+  air_move TEXT, air_rel INTEGER,   -- the air attack, with its character, and its press frame - the wake-up frame; NULL = empty
+  air_active INTEGER,      -- 1: the air attack was active on the wake-up frame (contact within 1 frame, or the measured active window)
+  contact TEXT,            -- block, hit, parry, perfect parry, anti-aired, traded; no contact in the air: attacker blocked, attacker hit, attacker thrown, whiff
+  contact_rel INTEGER,     -- contact frame - the wake-up frame
+  parry TEXT,              -- the defender's Drive Parry in the 30 frames from waking up: perfect (ParryJust) / regular; on an empty jump, a baited parry
+  land_adv INTEGER,        -- blocked / parried oki jump: the defender's free frame - the attacker's first actionable frame after landing
+  def_drive REAL,          -- the defender's Drive change from the contact to the end of its hitstop (bars; negative = lost)
+  next_kind TEXT, next_move TEXT, next_result TEXT,   -- the attacker's first ground press within 60 frames of landing: throw / strike / drive rush; hit, punish counter, throw, teched, blocked, whiff, got hit
+  exception TEXT);         -- a listed reversal that beats a +42 safe jump, used against this safe jump (Lily Tomahawk Buster with a Condor Wind stock)
+CREATE INDEX IF NOT EXISTS ix_knockdowns_set ON knockdowns(set_key);
+CREATE INDEX IF NOT EXISTS ix_knockdowns_att ON knockdowns(attacker_id, attacker_char);
+CREATE INDEX IF NOT EXISTS ix_knockdowns_def ON knockdowns(defender_id, defender_char);
+CREATE INDEX IF NOT EXISTS ix_knockdowns_wake ON knockdowns(replay_id, wake_frame);
 CREATE TABLE IF NOT EXISTS whiff_windows (        -- whiffed ground normals / throws and whether the other player punished them
   set_key TEXT REFERENCES sets ON DELETE CASCADE, replay_id TEXT, round INTEGER, round_timer INTEGER, whiffer_id INTEGER, punisher_id INTEGER,
   move TEXT, window INTEGER, distance REAL, punisher_state TEXT, result TEXT, why TEXT, punish TEXT, pressed TEXT, best TEXT, chance INTEGER, in_reach INTEGER,
