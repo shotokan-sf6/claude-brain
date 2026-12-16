@@ -263,3 +263,7 @@ SECTIONS.update(_strings.SECTIONS)
 # Actual win rate vs MR-expected win rate, binned by any registry metric (2026-12-16, the throw-aversion report): reports/winrate.py
 from . import winrate as _winrate  # noqa: E402
 SECTIONS.update(_winrate.SECTIONS)
+
+# 2MK~Drive Rush break-even per character, the win split and the per-player cancel split (2026-12-16; model in shotokan/drc.py): reports/drc.py
+from . import drc as _drc  # noqa: E402
+SECTIONS.update(_drc.SECTIONS)

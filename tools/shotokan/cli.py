@@ -47,8 +47,12 @@ Database and outputs
                                           --peers: each item pooled over the character's notable / 1,900+ peers (provisional targets)
   report evidence CFN CHAR [--from D --to D --ranked --vs C ...]  coaching evidence (neutral distances, oki, hardest matchups, matchups vs higher MR) as text
   recount bands [args...]                 MR-band gaps (mr_band_gaps.py)
+  recount drc [--write] [--exclude-player CFN|NAME ...] [--min N] [--players [MIN]] [--out FILE]
+                                          2MK~Drive Rush break-even per character + the win split (shotokan/drc.py); --write backs
+                                          up and rewrites tools\\drc_breakeven.json (read by the analyzer on every review);
+                                          --players: the per-player cancel split; read-only on sf6.db
   reversal backfill [--set KEY] [--workers N]   wake_ups + reversal economy / burnout exposure counters from the captures (backs up first)
-  reversal calibrate [--dry]              bar / burnout / insurance / oki values from sf6.db -> tools\\reversal_calibration.json
+  reversal calibrate [--dry]              bar / burnout / insurance / oki values from sf6.db -> tools\\reversal_calibration.json (backed up first)
   reversal rescore                        recompute wake-up scores and rev_* counters with the current calibration (DB only)
   reversal show SET_KEY [--player NAME]   one set's scored wake-ups from the attacker's side (examples for a review)
   wakeup backfill [--set KEY] [--workers N]  wake-up options + EV (wake_ups def_* / ev_*, set_stats wev_*), backdash and air-option rows in
@@ -333,6 +337,30 @@ def _main(argv=None):
         return
     if cmd == 'recount' and sub == 'bands':
         sys.exit(subprocess.call([sys.executable, os.path.join(TOOLS, 'mr_band_gaps.py'), paths.DB] + rest))
+    if cmd == 'recount' and sub == 'drc':   # 2026-12-16: 2MK~Drive Rush break-even (shotokan/drc.py; was work\drc-2026-12-04)
+        from shotokan import store, drc as DRC
+        ap = argparse.ArgumentParser(prog='cli.py recount drc'); ap.add_argument('--write', action='store_true')
+        ap.add_argument('--exclude-player', nargs='*', default=[]); ap.add_argument('--min', type=int, default=DRC.MIN_CANCELS)
+        ap.add_argument('--players', nargs='?', type=int, const=DRC.MIN_CANCELS, default=None); ap.add_argument('--out')
+        a = ap.parse_args(rest)
+        if (a.write or a.out) and (a.exclude_player or a.min != DRC.MIN_CANCELS):
+            sys.exit('--write / --out only for the full recount (no --exclude-player, default --min): the analyzer reads that file')
+        con = store.connect(readonly=True)
+        ex = []
+        for w in a.exclude_player:
+            r = con.execute('SELECT player_id FROM players WHERE cfn_id = ? OR lower(name) = lower(?) ORDER BY player_id LIMIT 1', (w, w)).fetchone()
+            if not r: sys.exit(f'no player {w}')
+            ex.append(r[0])
+        res = DRC.model(con, ex, a.min); ws = DRC.win_split(con, res)
+        pl = DRC.player_split(con, res, min_cancels=a.players) if a.players is not None else None
+        try: old = json.load(open(DRC.BE_FILE, encoding='utf-8'))
+        except FileNotFoundError: old = None
+        con.close()
+        print(DRC.text(res, ws, pl, old))
+        if a.write or a.out:
+            bak, p = DRC.write(res, a.out or DRC.BE_FILE)
+            print(f'backup: {bak}' if bak else 'no earlier file'); print('wrote', p)
+        return
     if cmd == 'docs':
         from shotokan import docs
         for p in docs.write(): print('wrote', p)
@@ -374,7 +402,7 @@ def _main(argv=None):
             if '--dry' in rest:
                 print(json.dumps(cal, indent=1))
             else:
-                json.dump(cal, open(RV.CALIB_FILE, 'w', encoding='utf-8'), indent=1); print('wrote', RV.CALIB_FILE)
+                bak, p = RV.write_calibration(cal); print(f'backup: {bak}' if bak else 'no earlier file'); print('wrote', p)
         elif sub == 'rescore':
             print('backup:', store.backup_recent(db, 'reversal-rescore'))
             con = store.connect(db); n = RV.rescore(con); con.close(); print(f'rescored {n} sets')

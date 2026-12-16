@@ -2,6 +2,12 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.4.4 (2026-12-16, 2MK~Drive Rush break-even recount, super insurance)
+- `cli.py recount drc` (`shotokan/drc.py`): the 2MK~Drive Rush break-even per character, win split by player-set and per-player cancel split, with `--exclude-player` for the bias check; `--write` backs up and rewrites `drc_breakeven.json` (same keys; now about 8,470 cancels, from 3,273). Characters under 20 cancels are left out; C. Viper's Drive goes to super jump cancels. Replaces work/drc-2026-12-04. Report section `drc` (parts characters / winsplit / players, `exclude_player`).
+- Super insurance from matched round loss: burnout_events, invincible super available vs not, matched on health-lead band x corner x timer band (Mantel-Haenszel), converted with the win-% per health point from the same burnouts; lethal burnouts left out. Pooled 452 damage-equivalents; a character's own value needs 50+ matched burnouts per side and SE of 4 points or less (Mai, Ryu). Replaces the damage-per-second comparison. `reversal calibrate` backs the file up before writing.
+- Skills: sf6-drive-efficiency (recount drc).
+- Docs: ARCHITECTURE.md, architecture diagram.
+
 ## 0.4.3 (2026-12-16, wake-up options, burnout, installs, safe jumps, sweeps, C. Viper super jumps)
 - Wake-up options (`shotokan/wakeup.py`, migration 0009): every wake-up gets the defender's option (block, reversal by kind, jump, back dash, parry, throw tech, button) and its expected value; invincibility ranges per move in `shotokan/invuln.py` (`cli.py invuln build`, reads the FAT app's copy of the wiki notes; the downloaded file and frame_data stay local).
 - Burnout events (`shotokan/burnout.py`, migration 0010, ingest step `burnout`): each burnout with its cause (spending vs blocking vs getting hit), health lead, corner, length and outcome; `shotokan/gamestate.py` (`state_at`) gives health / Drive / super / corner at any frame.

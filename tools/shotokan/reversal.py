@@ -24,7 +24,8 @@ the defender could reversal are scored:
                                  character from the calibration, else pooled)
   resource value (state-dependent, reversal_calibration.json): Drive bars x the defender character's Drive bar value, super
       bars x the super bar value; + the burnout cost when the spend put the defender into burnout; + the insurance value
-      when the defender spent an invincible super while burnt out (left 0 and flagged where the invincible supers are unknown).
+      when the defender spent an invincible super while burnt out (left 0 and flagged where the invincible supers are unknown;
+      valued from matched round loss after burnouts with vs without an invincible super, 2026-12-16: see calibrate's _note).
 
 Each row also carries the defender's wake-up option and its 3 s net (def_*, air_*, ev_*; shotokan/wakeup.py, 2026-12-16), scored
 with the same calibration, and the set's wev_* counters per defender.
@@ -37,6 +38,7 @@ and rounds with a burnout (by super bars at its start) and how many were lost.
   store(con, set_key)             the ingest step 'reversal': wake_ups rows + set_stats / game_stats for the set
   rescore(con, set_keys=None)     recompute scores and the rev_* counters from stored rows (after `calibrate`)
   calibrate(con)                  -> the calibration dict (written to tools\\reversal_calibration.json by the CLI)
+  write_calibration(cal)          backs the file up (<file>.bak-<date>-<HHMM>, beside it) and writes it
   backfill(db, only, workers)     every set from its captures (cli.py reversal backfill; backs up first)
 
   py tools\\cli.py reversal backfill [--set KEY] [--workers N] | calibrate [--dry] | rescore | show SET_KEY [--player NAME]
@@ -90,6 +92,18 @@ OPT_COLS = ('def_option', 'def_move', 'def_frames', 'air_delay', 'air_result', '
 def load_calibration(path=None):
     p = path or CALIB_FILE
     return json.load(open(p, encoding='utf-8')) if os.path.exists(p) else {}
+
+
+def write_calibration(cal, path=None):
+    """Back the calibration file up (<file>.bak-<date>-<HHMM>, beside it; as drc.write) and write the new one. Returns (backup, path)."""
+    import shutil
+    p = path or CALIB_FILE; bak = None
+    if os.path.exists(p):
+        bak = f"{p}.bak-{_dt.datetime.now().strftime('%Y-%m-%d-%H%M')}"
+        shutil.copy2(p, bak)
+    with open(p, 'w', encoding='utf-8') as f:
+        json.dump(cal, f, indent=1)
+    return bak, p
 
 
 def _fd_file(char):
@@ -570,8 +584,11 @@ def rescore(con, set_keys=None, cal=None):
 MIN_DRIVE_COMBOS = 100      # combos that spent Drive, for a character's own Drive bar value
 MIN_SUPER_COMBOS = 50       # combos that spent super, for a character's own super bar value
 MIN_BURNOUT_SECS = 600      # seconds burnt out (with 60+ s cornered and midscreen each), for a character's own burnout cost
-MIN_INS_SECS = 300          # burnout seconds with and without an invincible super, for a character's insurance
-MIN_OKI = 100               # meaty / throw wake-ups without a reversal, for a character's own oki value
+MIN_INS_N = 50              # matched burnouts with and without an invincible super, each, for a character's own insurance
+INS_MAX_SE = 4.0            # and a round-loss difference known to +-4 percentage points (one standard error) or better
+INS_COVER = 0.9             # the timer band joins the strata when burnouts in strata with both sides keep this share of the sample
+INS_LEAD_LIM = 30.0         # health leads (points) the win-% per health point is fitted on (most burnouts fall within it)
+MIN_OKI = 100              # meaty / throw wake-ups without a reversal, for a character's own oki value
 
 
 def _bar_values(con):
@@ -648,6 +665,104 @@ def _insurance_block(e, min_bars):
     return dict(with_super=w, without=wo)
 
 
+# super insurance from matched round loss (shog approved option 1, 2026-12-16; work\proposals\concept-ideas.md "Super insurance
+# from matched round loss"). The damage-per-second comparison above (proxy_any_super) is confounded by round stage; round loss
+# after a burnout, matched on the state at its start, is not.
+
+def _timer_band(t):
+    return 'early' if t is None or t > 60 else ('mid' if t > 30 else 'late')
+
+
+def _insurance_rows(con):
+    """Non-lethal burnouts in decided rounds of non-excluded sets (burnout_events; the state is gamestate.state_at at the burnout
+    frame), for characters whose frame data marks an invincible super: avail = super bars >= the cheapest invincible super."""
+    from . import burnout as BO
+    X = "COALESCE(s.excluded,'')=''"
+    out, skipped = [], C.Counter()
+    for ch, sup, cor, lead, t, won, hpm in con.execute(f"""SELECT b.char, b.own_super, b.own_cornered, b.health_lead, b.round_timer,
+            b.round_won, b.own_hp_max FROM burnout_events b JOIN sets s USING (set_key)
+            WHERE {X} AND b.lethal = 0 AND b.round_won IS NOT NULL"""):
+        if not ch or ch.startswith('char_'): continue
+        mb = _min_invincible_bars(ch)
+        if not mb or mb > 3:
+            skipped[ch] += 1; continue
+        out.append(dict(char=ch, avail=int((sup or 0) >= mb), lead=lead or 0.0, band=BO.band(lead or 0.0), cor=int(bool(cor)),
+                        tb=_timer_band(t), lost=1 - int(won), hp_max=hpm or 10000))
+    return out, skipped
+
+
+def _ins_strat(rs, timer):
+    """Stratified round-loss difference (without - with, percentage points): Mantel-Haenszel weights n1 n0 / (n1 + n0) over
+    health-lead band x corner (x timer band) strata that hold both sides. cover = share of rs in those strata."""
+    g = C.defaultdict(lambda: [[0, 0], [0, 0]])
+    for r in rs:
+        k = (r['band'], r['cor']) + ((r['tb'],) if timer else ())
+        c = g[k][r['avail']]; c[0] += 1; c[1] += r['lost']
+    W = num = var = 0.0; m1 = m0 = 0
+    for (n0, l0), (n1, l1) in g.values():
+        if not n0 or not n1: continue
+        w = n0 * n1 / (n0 + n1); p0, p1 = l0 / n0, l1 / n1
+        W += w; num += w * (p0 - p1); var += w * w * (p0 * (1 - p0) / n0 + p1 * (1 - p1) / n1)
+        m1 += n1; m0 += n0
+    if not W: return None
+    return dict(diff=100 * num / W, se=100 * var ** 0.5 / W, matched_with=m1, matched_without=m0,
+                cover=(m1 + m0) / len(rs), strata='lead x corner x timer' if timer else 'lead x corner')
+
+
+def _win_slope(rs):
+    """Win-% per point of health lead: within-stratum least squares of round won (0 / 1) on the health lead at the burnout,
+    strata corner x timer band x invincible super available, leads within +-INS_LEAD_LIM points."""
+    g = C.defaultdict(list)
+    for r in rs:
+        if abs(r['lead']) <= INS_LEAD_LIM: g[(r['cor'], r['tb'], r['avail'])].append((r['lead'], 1 - r['lost']))
+    sxx = sxy = 0.0; n = 0
+    for xs in g.values():
+        if len(xs) < 5: continue
+        mx = sum(x for x, _ in xs) / len(xs); my = sum(y for _, y in xs) / len(xs)
+        sxx += sum((x - mx) ** 2 for x, _ in xs); sxy += sum((x - mx) * (y - my) for x, y in xs); n += len(xs)
+    return (100 * sxy / sxx if sxx else None), n
+
+
+def _insurance_matched(con):
+    """The insurance block: pooled and per-character value in damage-equivalents (see calibrate's _note)."""
+    rs, skipped = _insurance_rows(con)
+    if not rs: return dict(pooled=dict(value=None), chars={}, uncalibrated=sorted(skipped))
+    slope, slope_n = _win_slope(rs)
+    hp_pt = sum(r['hp_max'] for r in rs) / len(rs) / 100     # health per point of lead (1% of max health)
+
+    def est(sub, need):
+        st = _ins_strat(sub, True)
+        if not st or st['cover'] < INS_COVER: st = _ins_strat(sub, False)
+        if not st: return None
+        lost = lambda a: [r['lost'] for r in sub if r['avail'] == a]
+        w, wo = lost(1), lost(0)
+        d = dict(n_with=len(w), n_without=len(wo),
+                 raw_lost_pct_with=round(100 * sum(w) / len(w), 1) if w else None,
+                 raw_lost_pct_without=round(100 * sum(wo) / len(wo), 1) if wo else None,
+                 strata=st['strata'], matched_with=st['matched_with'], matched_without=st['matched_without'],
+                 matched_share=round(st['cover'], 3), diff_pp=round(st['diff'], 2), diff_se_pp=round(st['se'], 2))
+        ok = slope and slope > 0
+        d['own_value'] = round(st['diff'] / slope * hp_pt) if ok else None
+        d['own_value_se'] = round(st['se'] / slope * hp_pt) if ok else None
+        d['_ok'] = bool(ok and st['matched_with'] >= need and st['matched_without'] >= need and d['own_value'] > 0
+                        and (need <= 1 or st['se'] <= INS_MAX_SE))
+        return d
+
+    pooled = est(rs, 1) or {}
+    pooled['value'] = pooled.get('own_value') if pooled.pop('_ok', False) else None
+    out = dict(method='matched round loss (2026-12-16)', pooled=pooled, win_pct_per_point=round(slope, 3) if slope else None,
+               slope_burnouts=slope_n, hp_per_point=round(hp_pt, 1), chars={}, uncalibrated=sorted(skipped))
+    for ch in sorted({r['char'] for r in rs}):
+        d = est([r for r in rs if r['char'] == ch], MIN_INS_N)
+        if not d: continue
+        ok = d.pop('_ok')
+        d['min_bars'] = _min_invincible_bars(ch)
+        d['source'] = 'char' if ok else 'pooled'
+        d['value'] = d['own_value'] if ok else pooled['value']
+        out['chars'][ch] = d
+    return out
+
+
 def _oki_values(con):
     X = "COALESCE(s.excluded,'')=''"
     by = C.defaultdict(list)
@@ -667,8 +782,10 @@ def calibrate(con):
     ex = _exposure(con)
     pooled_e = ex.pop('_pooled', C.defaultdict(float))
     burn = dict(pooled=_burnout_block(pooled_e), chars={})
-    ins = dict(source="frame_data\\<char>.json 'invuln' (the SuperCombo wiki Invuln column per super: SA1 / SA2 / SA3 / CA)",
-               chars={}, uncalibrated=[], proxy_any_super=dict(pooled=_insurance_block(pooled_e, 1), chars={}))
+    ins = _insurance_matched(con)
+    ins['source'] = ("burnout_events (non-lethal, decided rounds) + frame_data\\<char>.json 'invuln' (the SuperCombo wiki Invuln "
+                     "column per super: SA1 / SA2 / SA3 / CA)")
+    ins['proxy_any_super'] = dict(pooled=_insurance_block(pooled_e, 1), chars={})
     for ch, e in sorted(ex.items()):
         if not ch or ch.startswith('char_'): continue
         b = _burnout_block(e)
@@ -676,14 +793,6 @@ def calibrate(con):
                                  and b.get('cost') is not None and b['cost'] > 0) else 'pooled'
         burn['chars'][ch] = b
         ins['proxy_any_super']['chars'][ch] = _insurance_block(e, 1)
-        mb = _min_invincible_bars(ch)
-        if mb is None:
-            ins['uncalibrated'].append(ch); continue
-        blk = _insurance_block(e, mb)
-        w, wo = blk['with_super'], blk['without']
-        ok = w['secs'] >= MIN_INS_SECS and wo['secs'] >= MIN_INS_SECS and w['dps'] is not None and wo['dps'] is not None
-        val = round((wo['dps'] - w['dps']) * (b['mean_stint_secs'] or 0)) if ok else None
-        ins['chars'][ch] = dict(blk, min_bars=mb, value=val if ok and val > 0 else None, source='char' if ok and val and val > 0 else 'uncalibrated')
     oki = _oki_values(con)
     X = "COALESCE(s.excluded,'')=''"
     dm = sorted(d for (d,) in con.execute(f"""SELECT h.damage FROM hits h JOIN combo_routes r USING (hit_id) JOIN sets s ON s.set_key = h.set_key
@@ -698,13 +807,26 @@ def calibrate(con):
                'second while burnt out vs not, cornered and midscreen (capture frames, chip included); cost = the extra damage per second '
                '(weighted by where the burnout time was spent) x the mean burnout length: the value of the bars that take a player into '
                'burnout, on top of their bar value. Burnout comes with losing positions, so part of the gap is the situation, not the '
-               'burnout. insurance: burnt-out players with an invincible super available vs without; needs the invincible supers in '
-               "frame_data (key 'invuln'); characters without it are listed under uncalibrated. proxy_any_super (1+ super bar vs none, "
-               'any super) is shown for context only and not used. oki_value: net damage of an oki string on a wake-up the defender could '
+               'burnout. insurance (matched round loss, shog approved 2026-12-16): the value of holding an invincible super while '
+               'burnt out, added when a defender spends one on a burnt-out wake-up. From burnout_events (non-lethal burnouts in decided '
+               'rounds; the state at the burnout frame is gamestate.state_at): burnouts with an invincible super available (super bars '
+               ">= the cheapest super frame_data 'invuln' marks invincible) vs without, round loss compared within health-lead band "
+               '(burnout.BANDS) x cornered x timer band (over 60 / 31-60 / 30 and under) strata; the timer band is dropped when the '
+               f'strata holding both sides keep under {int(INS_COVER * 100)}% of the burnouts (strata says which). diff_pp = the '
+               'Mantel-Haenszel weighted difference (without minus with, percentage points of round loss; diff_se_pp its standard error). '
+               'win_pct_per_point = round win % per point of health lead at the burnout (within corner x timer band x availability, '
+               f'leads within +-{int(INS_LEAD_LIM)} points), from the same burnouts; value = diff_pp / win_pct_per_point x hp_per_point '
+               '(health per point of lead: 1% of max health). A character uses its own value (source char) with '
+               f'{MIN_INS_N}+ matched burnouts on each side, diff_se_pp of {INS_MAX_SE:g} or less and a positive value, else the pooled value (source pooled); every character '
+               'uses the pooled slope. Lethal burnouts (inside the player\'s own killing combo, often cashed out with super) are left '
+               'out: counting them made holding super look far safer than it is. The gap still holds some of the super\'s value as a '
+               'damage tool (super_bar counts that too) and whatever else goes with holding bar. Characters with no invincible super '
+               "data are listed under uncalibrated. proxy_any_super (exposure counters: 1+ super bar vs none, any super; damage per second "
+               'and rounds lost, lethal burnouts included) is kept for context only and not used. oki_value: net damage of an oki string on a wake-up the defender could '
                'have reversaled but did not, pressed with a meaty or throw (the oki given up when covering). one_hit: median combo damage '
                '(a reversal leaving the attacker at or below it is round-costing).'),
         built=_dt.date.today().isoformat(), sets=sets,
-        min_samples=dict(drive_combos=MIN_DRIVE_COMBOS, super_combos=MIN_SUPER_COMBOS, burnout_secs=MIN_BURNOUT_SECS, insurance_secs=MIN_INS_SECS, oki=MIN_OKI),
+        min_samples=dict(drive_combos=MIN_DRIVE_COMBOS, super_combos=MIN_SUPER_COMBOS, burnout_secs=MIN_BURNOUT_SECS, insurance_burnouts=MIN_INS_N, insurance_max_se_pp=INS_MAX_SE, oki=MIN_OKI),
         drive_bar=drive, super_bar=sup, burnout=burn, insurance=ins, oki_value=oki, one_hit=one_hit)
 
 

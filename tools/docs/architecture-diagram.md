@@ -1,7 +1,7 @@
 # SHOTOKAN architecture diagram
 
 Hand-maintained with ARCHITECTURE.md (rule 10: a structural change updates both). Mermaid renders on GitHub; edit the
-text, not an image. Last updated 2026-12-16 (sweeps and C. Viper's super jumps; safe jumps on oki; install tracking; burnout events and the shared game state; earlier: the manual; the Discord bot; the capture queue on the MCP; the hourly publish; jump-in context). How a round is split into neutral, pokes, pressure and oki (with its own diagrams): situations.md.
+text, not an image. Last updated 2026-12-16 (the 2MK~Drive Rush break-even recount; sweeps and C. Viper's super jumps; safe jumps on oki; install tracking; burnout events and the shared game state; earlier: the manual; the Discord bot; the capture queue on the MCP; the hourly publish; jump-in context). How a round is split into neutral, pokes, pressure and oki (with its own diagrams): situations.md.
 
 ## Pipeline: capture to site
 
@@ -78,9 +78,12 @@ flowchart LR
     CRX["corrections.md<br/>shog's corrections, where routed"]
   end
   FJ --> FOC["cli.py focus (focus.py)<br/>per set vs earlier sets + target"]
-  DB -- "combos, burnout exposure, wake_ups" --> RCAL["cli.py reversal calibrate<br/>tools/reversal_calibration.json"]
-  FD["frame_data/&lt;char&gt;.json invuln<br/>(invincible supers, when filled)"] -.-> RCAL
+  DB -- "combos, burnout exposure, wake_ups,<br/>burnout_events (insurance: matched round loss)" --> RCAL["cli.py reversal calibrate<br/>tools/reversal_calibration.json<br/>(file backed up first)"]
+  FD["frame_data/&lt;char&gt;.json invuln<br/>(invincible supers)"] -.-> RCAL
   RCAL -- "bar / burnout / insurance / oki values<br/>(reversal rescore)" --> S4c
+  DB -- "2MK cancels (events), hits, blocked 2MKs<br/>(read-only)" --> DRCR["cli.py recount drc [--write] (drc.py)<br/>2MK~Drive Rush break-even per character,<br/>win split, per-player split"]
+  DRCR -- "--write (file backed up first)" --> DRCJ["tools/drc_breakeven.json<br/>rate, be_damage, be_margin, attempts,<br/>bar, d_hit, d_block, _note"]
+  DRCJ -. "read on every review:<br/>2MK cancel combo rate vs break-even" .-> AN
   DB -- "read-only" --> FOC
   FOC -- "review_check: this set vs previous 5" --> FR
   CRX -. "read before writing" .-> FR
@@ -108,7 +111,7 @@ flowchart TB
     INT["intake/captures.py<br/>sidecars, bundles, played order"]
     WNT["intake/wanted.py<br/>capture queue"]
     RV["review/<br/>folder, ingest, queue"]
-    RE["reports/<br/>templates, sections, coaching, strings,<br/>winrate (won vs MR expected), render"]
+    RE["reports/<br/>templates, sections, coaching, strings,<br/>winrate (won vs MR expected),<br/>drc (2MK~Drive Rush break-even), render"]
     DOC["docs.py<br/>generates metrics.md, data-model.md"]
     SKL["skills.py<br/>shared vs local skills, export, check"]
     AGT["agents.py<br/>shotokan agents, export, check"]
@@ -127,6 +130,7 @@ flowchart TB
     SWP["sweeps.py<br/>sweep marks in frame_data (2HK + approved extras, slides),<br/>sweep share of whiff punishes (wp_*), migration 0013"]
     SJP["superjump.py<br/>C. Viper super jumps (SJUMP state, SJC steps,<br/>jump_ins jump_type / cancel_from, Drive 'Super Jump'),<br/>targeted backfill, migration 0014"]
     SPT["spots.py<br/>coaching spots: gapped light pairs,<br/>keypoint reversal cover, minus-light throws"]
+    DRC["drc.py<br/>2MK~Drive Rush break-even (recount drc):<br/>per character, win split, per player;<br/>writes drc_breakeven.json"]
     PUBL["publishing.py<br/>publish prepare, fingerprint,<br/>hourly publish, build retention"]
     CLI["cli.py<br/>one entry point"]
   end
@@ -202,6 +206,8 @@ flowchart TB
   SPT -- "glp_* / kr_* / mlt_* counters (registry metrics)" --> FOC
   CLI --> RST
   RE -- "sections peers group (--peers)" --> FOC
+  CLI --> DRC
+  RE -- "section drc (model cached per report)" --> DRC
   SKL -- "anonymized copies" --> RPOS["tools repo skills/<br/>claude-brain skills/"]
   AGT -- "anonymized copies (agents export)" --> APOS["claude-brain agents/<br/>(docs/agents.md explains them)"]
 ```
