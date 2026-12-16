@@ -36,7 +36,7 @@ flowchart LR
     S1["set: sets, games, facts, set_stats"] --> S2["MR changes"] --> S3["prediction link"] --> S4["lethal check"] --> S4b["structure and conditioning (set_stats sc_*)"]
     S4b --> S4c["reversal economy (reversal.py: wake_ups, rev_*, burnout exposure)"]
     S4c --> S4d["tick-throw economy (tickthrow.py: set_stats tt_*)"]
-    S4d --> S5["spectra"] --> S6["player baseline"] --> S7["capture extras"] --> S7b["combo sheets (character_combos, the set's characters)"] --> S8["player archetypes"] --> S9["export review layer"]
+    S4d --> S5["spectra"] --> S6["player baseline"] --> S7["capture extras"] --> S7r["round starts (roundstart.py: set_stats rs_*)"] --> S7b["combo sheets (character_combos, the set's characters)"] --> S8["player archetypes"] --> S9["export review layer"]
   end
   MT --> S1
   FR --> S1
@@ -100,12 +100,14 @@ flowchart TB
     AGT["agents.py<br/>shotokan agents, export, check"]
     MAN2["manual.py<br/>site manual: collect, anonymize, leak check, versions"]
     FOC["focus.py<br/>focus tracker (feedback/focus.json)"]
+    RST["roundstart.py<br/>round starts: first hit, opening exchange,<br/>carry (victim cornered), opener repeats"]
     REC["reversal.py<br/>wake_ups, reversal economy, calibration"]
     TTE["tickthrow.py<br/>tick-throw economy: plant and harvest"]
     PUBL["publishing.py<br/>publish prepare, fingerprint,<br/>hourly publish, build retention"]
     CLI["cli.py<br/>one entry point"]
   end
   SC -- "store.ensure()" --> DB[("sf6.db")]
+  LCK["store/lock.py<br/>writer lock: sf6.db.lock<br/>(process / session)"] -. "one writer: connect / ensure / publish auto" .-> DB
   MG --> DB
   LY -- "schema_tables" --> DB
   MX -- "metric_defs" --> DB
@@ -136,6 +138,10 @@ flowchart TB
   TTE -- "block_adv (throw_after_blocked)" --> FOC
   MX -- "ratio items mirror registry num / den" --> FOC
   RE -- "reports/strings.load" --> FOC
+  RV -- "ingest step roundstart" --> RST
+  RST -- "rs_* counters (registry metrics)" --> FOC
+  CLI --> RST
+  RE -- "sections peers group (--peers)" --> FOC
   SKL -- "anonymized copies" --> RPOS["tools repo skills/<br/>claude-brain skills/"]
   AGT -- "anonymized copies (agents export)" --> APOS["claude-brain agents/<br/>(docs/agents.md explains them)"]
 ```

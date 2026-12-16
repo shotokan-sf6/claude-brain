@@ -9,12 +9,14 @@ and has a target, a direction (better: higher / lower / null = closer to the tar
 Reads sf6.db only; nothing is stored. Coaching checks for one player, not site stats: a number the site or a report
 shows still goes into metrics.py.
 
-  py tools\\cli.py focus [--player CFN|NAME] [--char C|all] [--last N] [--since DATE] [--set SET_KEY] [--json]
+  py tools\\cli.py focus [--player CFN|NAME] [--char C|all] [--last N] [--since DATE] [--set SET_KEY] [--json] [--peers [KEY,...]]
 
   table()          one row per set (date, opponent, ranked / custom, rounds, one cell per item: "num/den value"),
                    then the shown sets pooled, all earlier sets pooled (baseline) and the target
   review_check()   one set for the review step: this set, the previous 5 sets, the baseline (all earlier sets) and
                    whether the item moved toward its target (met / toward / away / same / no sample / no earlier / no target)
+  peers()          every item pooled over the character's notable / 1,900+ peers next to the player (how provisional
+                   targets are set)
 """
 import collections as C
 import json, os, sys
@@ -256,6 +258,8 @@ def sets_for(con, pid, char=None, since=None):
         if since and (d or '') < since: continue
         f = (fmt or '').lower()
         kind = 'ranked' if rk else 'training' if 'training' in f else 'tournament' if 'tournament' in f else 'custom'
+        if d and at and not at.startswith(d[:4]):   # a time-only played_time ('16:55', 15 sets on 2026-12-15) sorts by its date
+            at = f'{d} {at}'
         out.append(dict(set_key=k, date=d or '', at=at or d or '', ranked=bool(rk), kind=kind, char=ch, opponent=opp or '?', rounds=int(rounds or 0)))
     return sorted(out, key=lambda s: (s['at'], s['set_key']))
 
@@ -361,6 +365,30 @@ def table(con, player=None, char=None, last=None, since=None, path=None):
     out += [f"  {it.get('col') or it['key']}: {it['label']}" + (f" (target {it['target_note']})" if it.get('target_note') else '') for it in items]
     out.append('  * provisional target. Cells: num/den value; earlier = every set before the first one shown.')
     return '\n'.join(out)
+
+
+def peers(con, player=None, char=None, path=None, keys=None):
+    """Each item pooled over the comparison group the provisional targets come from (2026-12-15): the character's
+    notable / 1,900+ MR players other than the player (reports.sections group 'peers': notable, or the set's starting MR
+    1,900+), next to the player's own sets on the character. Returns text."""
+    from .reports import sections as SE
+    cfg, pid, char = _context(con, player, char, path)
+    items = [it for it in cfg['items'] if not keys or it['key'] in keys]
+    ctx = {'con': con, 'player_id': pid, 'char': char}
+    by = C.defaultdict(list)
+    for k, p in SE.select(ctx, 'peers'): by[p].append(k)
+    tot = {it['key']: [0, 0] for it in items}
+    for p, ks in by.items():
+        V = values(con, p, ks, items)
+        for it in items:
+            n, d = pool(V[it['key']], ks); tot[it['key']][0] += n; tot[it['key']][1] += d
+    mine = [s['set_key'] for s in sets_for(con, pid, char)]
+    VM = values(con, pid, mine, items)
+    head = ['Item', f'Player ({len(mine)} sets)', f"Peers ({sum(map(len, by.values()))} sets, {len(by)} players)", 'Target']
+    rows = [[it.get('col') or it['key'], cell(it, pool(VM[it['key']], mine)), cell(it, tuple(tot[it['key']])), target_text(it)] for it in items]
+    w = [max(len(r[i]) for r in [head] + rows) for i in range(len(head))]
+    line = lambda r: '  '.join(c.ljust(w[i]) if i == 0 else c.rjust(w[i]) for i, c in enumerate(r))
+    return '\n'.join([f"Focus items: the player vs {char or 'all'} notable / 1,900+ peers (pooled)", line(head), line(['-' * x for x in w])] + [line(r) for r in rows])
 
 
 def review_check(con, set_key, player=None, char=None, prev=PREV, path=None):

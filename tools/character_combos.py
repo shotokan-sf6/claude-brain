@@ -571,8 +571,11 @@ def build(con, chars=None, dry_run=False, quiet=False):
 def main():
     db = sys.argv[1]
     arg = lambda k: sys.argv[sys.argv.index(k) + 1] if k in sys.argv else None
-    con = sqlite3.connect(db)
     dry = '--dry-run' in sys.argv
+    if not dry:
+        from shotokan.store import lock
+        lock.hold('character_combos.py', db)   # the writer lock (2026-12-15): one writer at a time
+    con = sqlite3.connect(db)
     if not dry:
         STORE.backup(db, 'combos')
     out = build(con, [arg('--char')] if arg('--char') else None, dry_run=dry)

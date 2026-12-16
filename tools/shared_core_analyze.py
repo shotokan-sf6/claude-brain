@@ -770,6 +770,11 @@ def analyze(path, game_no, focus):
 
     BASIC_STATE = [('JUMP', 'jumping / landing'), ('FORWARD', 'walking forward'), ('BACKWARD', 'walking back'), ('DASH_F', 'dashing forward'),
                    ('DASH_B', 'back dashing'), ('CRH', 'crouching'), ('STD', 'standing'), ('TECH', 'getting up'), ('DN_', 'getting up')]
+    # guard (block) reactions, every character (2026-12-15, the Cheez bundle): act_st_name DEF / JDEF with blockstun, named
+    # <id>_DRD_<pose>_<strength>_START / _Loop / _END (5060_DRD_STD_L_START, 5090_DRD_CRH_H_START) and short forms
+    # (5360_DRD_CL_ST, 5430_DRD_DL_ST, DRD_CM). A victim in one of them is blocking.
+    GUARD_RX = re.compile(r'(^|_)DRD_')
+    vname = lambda x, raw: 'blocking' if x.get('act_st_name') in ('DEF', 'JDEF') or GUARD_RX.search(raw or '') else None
     rows = []
     for n, c in enumerate(combos, 1):
         a, v, h = c['attacker'], c['victim'], c['first']
@@ -784,7 +789,9 @@ def analyze(path, game_no, focus):
         vmove_before = ''
         for x in reversed(lookback(h['frame'], v, 15)):
             if x.get('act_st_name') not in ('DAMAGE',):
-                vst = x.get('act_st_name'); vmove_before = pretty(mname(names, v, x.get('action_id')), side_char[v]); break
+                raw = mname(names, v, x.get('action_id'))
+                vst = x.get('act_st_name'); vmove_before = vname(x, raw) or pretty(raw, side_char[v]); break
+        v_guard_grab = False   # thrown straight out of a guard state (a throw after a blockstring), 2026-12-15
         if vst in ('HOLD', 'CATCH'):
             # thrown: while held, the victim runs the thrower's animation IDs, which the victim's move table misnames
             # (Manon's command grab showed Cammy "in Cannon Spike"). Report what the victim was doing before the grab.
@@ -792,7 +799,8 @@ def analyze(path, game_no, focus):
             for x in reversed(lookback(h['frame'], v, 300)):   # supers that grab run long cinematics
                 if x.get('act_st_name') not in ('DAMAGE', 'HOLD', 'CATCH'):
                     raw = mname(names, v, x.get('action_id'))
-                    vmove_before = next((w for k, w in BASIC_STATE if k in raw), None) if raw.startswith('BAS_') else None
+                    v_guard_grab = vname(x, raw) is not None
+                    vmove_before = vname(x, raw) or (next((w for k, w in BASIC_STATE if k in raw), None) if raw.startswith('BAS_') else None)
                     vmove_before = vmove_before or pretty(raw, side_char[v]); break
         if not move.startswith(('ATK_', 'SPA_', 'SA', 'CAA', 'NG')):
             found = False
@@ -864,7 +872,7 @@ def analyze(path, game_no, focus):
                 new_press_after_block = any(_new(j) for j in range(last_bs + 1, k_now + 1))
         if reversal: situation = 'defense'
         elif v_recent_getup: situation = 'oki'
-        elif v_recent_block: situation = 'pressure'
+        elif v_recent_block or (is_throw and v_guard_grab): situation = 'pressure'
         elif kind == 'counter hit' and vst in ATTACK_STATES and a_recent_block: situation = 'punish'
         else: situation = 'neutral'
         airborne = vst in JUMP_STATES or (h.get('victim_posY') or 0) > 0.3
@@ -896,7 +904,7 @@ def analyze(path, game_no, focus):
         elif airborne and not is_throw: lens = 'Jumped'
         elif skip_by: lens = 'Neutral skip'
         elif attacker_air and not is_throw: lens = 'Jumped in on (no anti-air)'
-        elif is_throw: lens = 'Blocking, opened up' if (v_recent_block or v_recent_getup) else WALK_LENS['throw'][v_motion()]
+        elif is_throw: lens = 'Blocking, opened up' if (v_recent_block or v_recent_getup or v_guard_grab) else WALK_LENS['throw'][v_motion()]
         elif vst in ATTACK_STATES or vst == 'PARRY':
             vmove = mname(names, v, (f.get(v) or {}).get('action_id'))
             if vmove.startswith('ATK_CTA'): lens = 'Drive Rush / Impact checked'

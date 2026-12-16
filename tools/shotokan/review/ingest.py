@@ -79,6 +79,17 @@ def _extras(ctx):
     return f'capture extras: {n} games, {sk} skipped'
 
 
+def _roundstart(ctx):
+    import sqlite3
+    from .. import roundstart
+    con = sqlite3.connect(ctx['db'])
+    try:
+        m = roundstart.store(con, ctx['key']); con.commit()
+    finally:
+        con.close()
+    return 'round starts: ' + ', '.join(f"{d['rs_first']} first hits" for d in m.values())
+
+
 def _combos(ctx):
     import sqlite3, character_combos
     con = sqlite3.connect(ctx['db'])
@@ -114,6 +125,7 @@ STEPS = [
     ('spectra', _spectra, False, 'spectra, spectra_raw'),
     ('baseline', _baseline, False, 'player_baseline'),
     ('extras', _extras, False, 'press_outcomes, fireball_rushes'),
+    ('roundstart', _roundstart, False, 'set_stats rs_* (round starts: first hit, opening exchange, carry, opener repeats; needs press_outcomes; 2026-12-15)'),
     ('combos', _combos, False, 'character_combos (the characters in the set)'),
     ('archetypes', _archetypes, False, 'player_archetypes'),
     ('export', _export, False, r'history\review-export\sets (file copy of the review layer for this set)'),

@@ -343,9 +343,13 @@ def findings_since(cfg=None, db=None):
 # ---- the hourly run ----------------------------------------------------------------------------------------------------
 
 def busy(db=None, known=()):
-    """Why a run should wait, or None: sf6.db or its WAL written in the last QUIET_S seconds (an ingest, a queue, a
-    backfill; no other tool keeps a lock file), or a build / upload in publish\\out that recent (a manual publish)."""
+    """Why a run should wait, or None: a live sf6.db writer lock (store/lock.py, 2026-12-15), sf6.db or its WAL written
+    in the last QUIET_S seconds (an ingest, a queue, a backfill), or a build / upload in publish\\out that recent (a manual publish)."""
     db = db or paths.DB; now = time.time()
+    from .store import lock as DBL   # the writer lock (2026-12-15): someone is writing, or a session claimed sf6.db
+    st = DBL.status(db)
+    if st and st['live'] and not (st.get('kind') == 'process' and st.get('pid') == os.getpid()):
+        return DBL.describe(st)
     for p in _db_files(db):
         if os.path.exists(p) and now - os.path.getmtime(p) < QUIET_S:
             return f'{os.path.basename(p)} written {int((now - os.path.getmtime(p)) / 60)} min ago'
@@ -480,6 +484,11 @@ def _auto(force=False, combos=False, check=False):
         pub['stat'] = fp['stat']; st['published'] = pub; _save_state(st)   # same content: the next run takes the quick path
         return 'no changes', 0
     from shotokan import store
+    from shotokan.store import lock as DBL
+    try:   # this run writes sf6.db (backup, notables, metric_defs): hold the writer lock for the rest of the run
+        DBL.hold('publish auto', paths.DB)
+    except DBL.Locked as e:
+        return f'deferred ({e})', 0
     sets_added = not pub or pub.get('sets') != fp['sets']
     if sets_added:   # Stage 1 of the publish skill: notables from the Buckler rankings (backs up first, Rule 8)
         print('backup:', store.backup_recent(paths.DB, 'publish-auto'))

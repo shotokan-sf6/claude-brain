@@ -32,15 +32,19 @@ Database and outputs
   db restore-backup FILE                  put a backup (.gz or plain) back as sf6.db (backs up the current one first)
   db prune-backups [--apply]              backup retention: all from the last 3 days, last per day for 7 more, then last per week (dry run without --apply)
   db check | db migrate | db backup LABEL | db sql "SELECT ..."
+  db lock [status | acquire LABEL [--hours H] | release [LABEL] [--force]]
+                                          the sf6.db writer lock (one writer at a time): every writer takes it for its process;
+                                          acquire = a session claim (writers in it set SHOTOKAN_SESSION=LABEL); publish auto defers
   db export-review [OUT]                  hand-written data -> history\\review-export (ingest does this per set)
   db restore-review SRC [--replace]       load an export back into sf6.db (missing rows only by default)
   report build SPEC.json                  modular report -> reports\\<out>.html (template + data sections + your text)
   report rebuild [NAME...]                rebuild reports from reports\\specs\\*.json (after a data fix; all, or names containing NAME)
   report sections                         list the data sections and formats (templates) a spec can use
   findings recount [--out FILE] [--min-sets 5]  winners vs losers, spectra, higher MR, notables vs others, per notable (publish stage 1b)
-  focus [--player CFN|NAME] [--char C|all] [--last N] [--since DATE] [--set SET_KEY] [--json]
+  focus [--player CFN|NAME] [--char C|all] [--last N] [--since DATE] [--set SET_KEY] [--json] [--peers [KEY,...]]
                                           focus tracker: the coaching fixes in feedback\\focus.json per set, the earlier sets and the
-                                          target; --set: one set against its previous 5 sets and the baseline (for the review step)
+                                          target; --set: one set against its previous 5 sets and the baseline (for the review step);
+                                          --peers: each item pooled over the character's notable / 1,900+ peers (provisional targets)
   report evidence CFN CHAR [--from D --to D --ranked --vs C ...]  coaching evidence (neutral distances, oki, hardest matchups, matchups vs higher MR) as text
   recount bands [args...]                 MR-band gaps (mr_band_gaps.py)
   reversal backfill [--set KEY] [--workers N]   wake_ups + reversal economy / burnout exposure counters from the captures (backs up first)
@@ -49,6 +53,8 @@ Database and outputs
   reversal show SET_KEY [--player NAME]   one set's scored wake-ups from the attacker's side (examples for a review)
   tickthrow backfill [--set KEY]          tick-throw economy counters (set_stats tt_*) from the database (backs up first; after turns_backfill.py)
   tickthrow show SET_KEY [--player NAME]  one set's tick throws, frame traps / delayed buttons and their exchange values (for a review)
+  roundstart backfill [--set KEY]         round-start counters (set_stats rs_*: first hit, opening exchange, carry, opener repeats; backs up first)
+  roundstart show SET_KEY [--player NAME] one set's round starts round by round (first hit, opener, exchange, cornered, repeats)
   skills check | export [--dry]           shared skills vs the tools / claude-brain repo copies (anonymized)
   agents check | export [--dry]           SHOTOKAN agents (.claude\\agents) vs the claude-brain plugin's agents/ (anonymized)
   code changed | sync [FILES] | check    tool code vs the repo copies: list, write anonymized copies, scan for private strings
@@ -77,6 +83,14 @@ def _ids(v):
 
 
 def main(argv=None):
+    from shotokan.store import lock as DBL
+    try:
+        return _main(argv)
+    except DBL.Locked as e:   # another writer holds sf6.db (store/lock.py): say who, no traceback
+        sys.exit(f'refused: {e}')
+
+
+def _main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
     if (sys.stdout.encoding or '').lower().replace('-', '') != 'utf8':
         sys.stdout.reconfigure(encoding='utf-8', errors='replace')   # player names in any script (e.g. full-width @), Windows console / pipes
@@ -108,11 +122,30 @@ def main(argv=None):
             from shotokan.store import export as E
             db = store.default_db(); print('backup', store.backup(db, 'restore-review'))
             print(E.restore_review(db, rest[0], replace='--replace' in rest))
+        elif sub == 'lock':   # 2026-12-15: the writer lock (store/lock.py): one sf6.db writer at a time
+            from shotokan.store import lock as DBL
+            ap = argparse.ArgumentParser(prog='cli.py db lock'); ap.add_argument('action', nargs='?', default='status', choices=['status', 'acquire', 'release'])
+            ap.add_argument('label', nargs='?'); ap.add_argument('--hours', type=float, default=DBL.SESSION_HOURS); ap.add_argument('--force', action='store_true')
+            a = ap.parse_args(rest)
+            try:
+                if a.action == 'status':
+                    print(DBL.describe(DBL.status()))
+                elif a.action == 'acquire':
+                    if not a.label: sys.exit('db lock acquire LABEL [--hours H]')
+                    info = DBL.acquire(a.label, kind='session', hours=a.hours, session=a.label)
+                    print(DBL.describe(dict(info, live=True)))
+                    print(f'writers in this session: set {DBL.SESSION_ENV}={a.label} (PowerShell: $env:{DBL.SESSION_ENV}="{a.label}"; '
+                          f'bash: export {DBL.SESSION_ENV}={a.label}); release with: py tools\\cli.py db lock release {a.label}')
+                else:
+                    info = DBL.release(force=a.force, session=a.label or (None if a.force else os.environ.get(DBL.SESSION_ENV)))
+                    print('released: ' + DBL.describe(info) if info else 'no lock to release')
+            except DBL.Locked as e:
+                sys.exit(str(e))
         elif sub == 'sql':
             con = store.connect(readonly=True); cur = con.execute(rest[0]); print(' | '.join(d[0] for d in cur.description))
             for r in cur.fetchall(): print(' | '.join('' if v is None else str(v) for v in r))
         else:
-            sys.exit('db check | migrate | backup LABEL | sql "..."')
+            sys.exit('db check | migrate | backup LABEL | lock [status|acquire LABEL|release [LABEL]] | sql "..."')
         return
 
     if cmd in ('inbox', 'bundle', 'captures'):
@@ -284,9 +317,12 @@ def main(argv=None):
         from shotokan import store, focus as FO
         ap = argparse.ArgumentParser(prog='cli.py focus'); ap.add_argument('--player'); ap.add_argument('--char'); ap.add_argument('--last', type=int)
         ap.add_argument('--since'); ap.add_argument('--set', dest='set_key'); ap.add_argument('--json', action='store_true'); ap.add_argument('--file')
+        ap.add_argument('--peers', nargs='?', const='', default=None)   # 2026-12-15: items vs the notable / 1,900+ peers (provisional targets)
         a = ap.parse_args(([sub] if sub else []) + rest)
         con = store.connect(readonly=True)
-        if a.set_key:
+        if a.peers is not None:
+            print(FO.peers(con, a.player, a.char, path=a.file, keys=[k for k in a.peers.split(',') if k] or None))
+        elif a.set_key:
             c = FO.review_check(con, a.set_key, a.player, a.char, path=a.file)
             print(json.dumps(c, indent=1, ensure_ascii=False) if a.json else FO.check_text(c))
         else:
@@ -329,6 +365,19 @@ def main(argv=None):
             con = store.connect(readonly=True); print(TT.show(con, a.set_key, a.player)); con.close()
         else:
             sys.exit('tickthrow backfill [--set KEY] | show SET_KEY [--player NAME|CFN]')
+        return
+    if cmd == 'roundstart':   # 2026-12-15: round starts (shotokan/roundstart.py): set_stats rs_*, from the database
+        from shotokan import store, roundstart as RS
+        db = store.default_db()
+        if sub == 'backfill':
+            ap = argparse.ArgumentParser(prog='cli.py roundstart backfill'); ap.add_argument('--set'); a = ap.parse_args(rest)
+            print('backup:', store.backup_recent(db, 'roundstart-backfill'))
+            print(RS.backfill(db, a.set))
+        elif sub == 'show':
+            ap = argparse.ArgumentParser(prog='cli.py roundstart show'); ap.add_argument('set_key'); ap.add_argument('--player'); a = ap.parse_args(rest)
+            con = store.connect(readonly=True); print(RS.show(con, a.set_key, a.player)); con.close()
+        else:
+            sys.exit('roundstart backfill [--set KEY] | show SET_KEY [--player NAME|CFN]')
         return
     if cmd == 'manual':   # 2026-12-15: the site manual (shotokan/manual.py)
         from shotokan import manual as MN

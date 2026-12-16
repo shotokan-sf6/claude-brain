@@ -6,6 +6,8 @@
                                     the meta tables (schema_tables, metric_defs). Safe to call on every connect.
   check(con)                        list differences between a database and schema.sql + layers.py (no changes).
   backup(db, label)                 copy sf6.db to sf6.db.bak-<date>-<label> next to it; returns the path.
+  lock                              the writer lock (store/lock.py, 2026-12-15): connect() (writable) and ensure() take it
+                                    for the rest of the process; `cli.py db lock` for a session-long claim.
 
 Rules (docs/data-model.md):
   - New table or column: add it to schema.sql (and the table to layers.py). ensure() creates it everywhere.
@@ -162,10 +164,18 @@ def connect(db=None, readonly=False):
     if readonly:
         con = sqlite3.connect(f'file:{db}?mode=ro', uri=True)
         return con
+    from . import lock
+    lock.hold(_owner(), db)   # the writer lock (2026-12-15): one writer at a time; released when the process exits
     con = sqlite3.connect(db)
     con.execute('PRAGMA foreign_keys = ON')
     ensure(con, db)
     return con
+
+
+def _owner():
+    """What is writing, for the lock file: the command line, shortened."""
+    a = [os.path.basename(sys.argv[0])] + sys.argv[1:4] if sys.argv and sys.argv[0] else ['python']
+    return ' '.join(a)[:120]
 
 
 def _columns(con, table):
@@ -180,6 +190,10 @@ def _reference():
 def ensure(con, db=None, quiet=True):
     """Create what's missing, add missing columns, run pending migrations, refresh meta tables. Returns a list of changes."""
     changes = []
+    path = db or con.execute('PRAGMA database_list').fetchone()[2]
+    if path:   # a writer: take the writer lock for this process (no-op when it already holds it; not for :memory:)
+        from . import lock
+        lock.hold(_owner(), path)
     have = {r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type='table'")}
     con.executescript(schema_sql())
     now = {r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type='table'")}

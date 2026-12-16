@@ -60,6 +60,10 @@ Easy to confuse: `jump_ins_*` are jumps the player **faced** (anti-air numbers);
 | `tt_ctl_late_opp_n` | Control: own blocked lights the opponent left, second half (no tick throw) | base | tt_ctl_late_opp_n | - | As tt_ctl_early_opp_n, second half (2026-12-15). |
 | `tt_ctl_early_trap_n` | Control: frame traps / delayed buttons after a blocked light, first half (no tick throw) | base | tt_ctl_early_trap_n | - | As tt_pre_trap_n in sets with no tick throw by the player, first half of the set's strings (2026-12-15). |
 | `tt_ctl_late_trap_n` | Control: frame traps / delayed buttons after a blocked light, second half (no tick throw) | base | tt_ctl_late_trap_n | - | As tt_ctl_early_trap_n, second half (2026-12-15). |
+| `rs_trades` | Round starts that opened with a trade | base | rs_trades | - | Both players' first hits in the same second, each hitting the other's move: no first hit (2026-12-15). |
+| `rs_repeat_opps` | Opponent openers tried again later in the set | base | rs_repeat_opps | - | Once an opener had landed first on the player in a set, each later round of the set in which the opponent tried that move again in the first 5 s (press_outcomes press or a hit); each opener counted on its own (2026-12-15). |
+| `rs_carry_n` | Own opening hits with a known position | base | rs_carry_n | - | Rounds where the player landed the first hit in the first 5 s and the exchange end position is known (combo_routes; 2026-12-15). |
+| `rs_opp_carry_n` | Opponent's opening hits with a known position | base | rs_opp_carry_n | - | Rounds where the opponent landed the first hit in the first 5 s and the exchange end position is known (2026-12-15). |
 | `oki_wakeups` | Opponent wake-ups | base | oki_wakeups | - | Every time the opponent woke up from a knockdown, pressed on or not (2026-12-14). |
 | `oki_after_reversal` | Oki right after being reversaled | base | oki_after_reversal | - | The next opponent wake-up in the same game after an oki string of the player was beaten by an invincible reversal (respecting a reversal; shog, 2026-12-14). |
 | `rev_wakeups` | Opponent wake-ups where a reversal was possible | base | rev_wakeups | - | Scored wake-ups: the opponent had 2+ Drive bars (not burnt out), super for a super frame_data marks invincible, or reversaled with Drive or super; held wake-ups out of oki range (3+ squares, no string) left out (2026-12-15). |
@@ -201,7 +205,7 @@ Easy to confuse: `jump_ins_*` are jumps the player **faced** (anti-air numbers);
 | `rev_covered_pct` | Wake-ups covered when a reversal was possible (%) | rate | rev_covered / rev_wakeups | - | Bait (first press whiffed), blocked, walked back or held instead of a meaty, throw or jump. |
 | `rev_hit_pct` | Drive / super reversals that hit (%) | rate | rev_hit / rev_faced | lower |  |
 | `rev_bait_payoff_per` | Payoff per baited reversal | ratio | rev_bait_payoff / rev_baited | higher | Punish damage plus the value of the Drive / super the reversal spent, per reversal that was blocked, whiffed or beaten. |
-| `rev_round_costing` | Round-costing reversals | count per round | rev_round_costing | lower | Drive / super reversals that killed or left the attacker at or below one hit (the median combo damage, reversal_calibration.json one_hit). |
+| `rev_round_costing` | Round-costing reversals | count per round | rev_round_costing | lower | Drive / super reversals that killed or left the attacker at or below one hit (the median combo damage, reversal_calibration.json one_hit) in a round the attacker then lost (games.round_winners; 2026-12-15). |
 | `rev_after_shown_cover_pct` | Bait discipline: covered after a shown reversal (%) | rate | rev_after_shown_covered / rev_after_shown | - | Share of those wake-ups covered (bait, block, walk back, held). Higher is not always better: covering every time gives up the oki. |
 | `pressure_frame_trap_pct` | Pressure follow-ups that frame trap (%) | rate | pressure_frame_traps / pressure_followups | higher | Follow-up presses in a pressure string that beat or trade with a 4f button, or came as a blockstring. |
 | `pressure_gapped_pct` | Pressure follow-ups with a gap (%) | rate | pressure_gapped / pressure_followups | - | Follow-up presses a 4f button beats. A deliberate gap can bait a press. |
@@ -290,6 +294,10 @@ Easy to confuse: `jump_ins_*` are jumps the player **faced** (anti-air numbers);
 |---|---|---|---|---|---|
 | `whiffs` | Own whiffs | count per round | whiffs | lower | The player's whiffed ground normals (throws counted apart since 2026-12-12). |
 | `jumps_in` | Own jumps at the opponent | count per round | jumps_in | - | This player's forward / neutral jumps at the opponent (not jumps faced). |
+| `round_start_first_pct` | Round starts: landed the first hit in the first 5 s (%) | rate | rs_first / rounds | higher | Rounds where the player landed the first hit (combo) starting at round timer 95 or above, over rounds. |
+| `round_start_opp_first_pct` | Round starts: opponent landed the first hit in the first 5 s (%) | rate | rs_opp_first / rounds | lower | Rounds where the opponent did. The rest of the rounds had no hit in the window or a trade (rs_trades). |
+| `round_start_net` | Round starts: net damage of the opening exchange per round | count per round | rs_net | higher | Player minus opponent damage over every hit starting within 6 s of the round's first hit in the first 5 s (the combo and its oki; a combo counts whole). A round with no hit in the window counts 0. |
+| `opener_repeat_pct` | Round starts: opponent's opener landed again later in the set (%) | rate | rs_repeat / rs_repeat_opps | lower | Round-start adjustment (Elastic vs Inelastic on defense): of the rounds where the opponent tried an opener that had already landed first on the player in the set, the share where it landed again in the first 5 s. |
 | `poke_hit_pct` | Pokes that hit (%) | rate | poke_hits / pokes | higher |  |
 | `poke_got_hit_pct` | Pokes that got hit (%) | rate | poke_got_hit / pokes | lower |  |
 | `poke_whiff_pct` | Pokes that whiffed (%) | rate | poke_whiffs / pokes | - |  |
@@ -359,6 +367,8 @@ Easy to confuse: `jump_ins_*` are jumps the player **faced** (anti-air numbers);
 
 | Key | Label | Kind | From | Better | Meaning |
 |---|---|---|---|---|---|
+| `round_start_carry_pct` | Round starts: own opening hit left the opponent cornered (%) | rate | rs_carry / rs_carry_n | higher | Cornered = the player's last hit in the opening exchange left the opponent within 0.75 squares (1.5 units) of the wall behind them and the opponent landed nothing after it. The opening hitter wins 73.5% of rounds when it does, 51.3% when not (2026-12-15). |
+| `round_start_cornered_pct` | Round starts: opponent's opening hit left the player cornered (%) | rate | rs_opp_carry / rs_opp_carry_n | lower | The mirror of round_start_carry_pct: the opponent landed the first hit and the player ended cornered after the exchange. |
 | `cornering_pct` | Time cornering the opponent (%) | rate | cornering_frames / active_frames | higher |  |
 | `cornered_pct` | Time cornered (%) | rate | cornered_frames / active_frames | lower |  |
 | `cornered_entries` | Times cornered | count per round | cornered_entries | lower | Stints cornered (within 1.5 of the wall, opponent on the inner side; corner_time.py). |

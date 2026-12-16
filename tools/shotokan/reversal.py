@@ -383,9 +383,30 @@ def eligibility(r):
     return '+'.join(why) or None
 
 
-def score_rows(rows, cal=None):
-    """Fill eligible, scored, resource_value, oki_expected, insurance, score, round_costing and after_shown in place."""
+def round_losers(con, set_key):
+    """{(replay_id, round): loser player_id} from games.round_winners (names as captured; a player's current or past name,
+    players / player_names). Rounds whose winner can't be matched to exactly one side are left out."""
+    names = C.defaultdict(set)
+    for pid, n in con.execute("""SELECT player_id, name FROM players WHERE player_id IN (SELECT p1_player_id FROM games WHERE set_key = ?
+                                 UNION SELECT p2_player_id FROM games WHERE set_key = ?)""", (set_key, set_key)):
+        names[pid].add((n or '').strip().lower())
+    for pid, n in con.execute('SELECT player_id, name FROM player_names'):
+        if pid in names: names[pid].add((n or '').strip().lower())
+    out = {}
+    for rid, rw, p1, p2 in con.execute('SELECT replay_id, round_winners, p1_player_id, p2_player_id FROM games WHERE set_key = ?', (set_key,)):
+        for i, w in enumerate((rw or '').split(','), 1):
+            w = w.strip().lower(); a, b = w in names[p1], w in names[p2]
+            if w and a != b: out[(rid, i)] = p2 if a else p1
+    return out
+
+
+def score_rows(rows, cal=None, losers=None):
+    """Fill eligible, scored, resource_value, oki_expected, insurance, score, round_costing and after_shown in place.
+    losers: {(replay_id, round): loser id} (round_losers); a reversal is round-costing only when it left the attacker at or
+    below one combo's damage AND the attacker lost that round (2026-12-15: an OD Flash Kick left Cheez low at G3 R1 @59 of
+    L6HAM3FGD..., and Cheez won the round). A round with no known loser keeps the life rule alone."""
     cal = load_calibration() if cal is None else cal
+    losers = losers or {}
     one_hit = cal.get('one_hit') or 2000
     for r in rows:
         r['eligible_why'] = eligibility(r)
@@ -413,7 +434,8 @@ def score_rows(rows, cal=None):
             r['resource_value'] = round(v)
             r['score'] = round(v + (r['punish'] or 0) - (r['rev_damage'] or 0))
             if r['rev_result'] in ('hit', 'traded') and r['att_hp'] is not None and r['rev_damage']:
-                r['round_costing'] = int(r['att_hp'] - r['rev_damage'] <= one_hit)
+                lost = losers.get((r['replay_id'], r['round']))
+                r['round_costing'] = int(r['att_hp'] - r['rev_damage'] <= one_hit and (lost is None or lost == r['attacker_id']))
         elif r['choice'] in PRESSED:
             r['score'] = r['oki_damage']
         else:
@@ -492,7 +514,7 @@ def store(con, set_key, extra_dirs=(), cal=None, facts=None):
         pid = {'p1': p1, 'p2': p2}; chs = {'p1': c1, 'p2': c2}
         out_facts.append((rid, pid, chs, wakes))
         for s, m in exp.items(): exposure[(rid, pid[s])] = m
-    rows = score_rows(build_rows(con, set_key, out_facts), cal)
+    rows = score_rows(build_rows(con, set_key, out_facts), cal, round_losers(con, set_key))
     _write(con, set_key, rows, exposure, charof, KEYS)
     return rows
 
@@ -508,7 +530,7 @@ def rescore(con, set_keys=None, cal=None):
     keys = set_keys or [k for (k,) in con.execute('SELECT DISTINCT set_key FROM wake_ups')]
     n = 0
     for sk in keys:
-        rows = score_rows(_row_dicts(con, 'WHERE set_key = ?', (sk,)), cal)
+        rows = score_rows(_row_dicts(con, 'WHERE set_key = ?', (sk,)), cal, round_losers(con, sk))
         charof = {}
         for rid, cap, gno, p1, p2, c1, c2 in _set_games(con, sk):
             charof[(rid, p1)] = c1; charof[(rid, p2)] = c2

@@ -2,6 +2,15 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.4.0 (2026-12-15, round starts, writer lock, guard-state throws)
+- Round starts (`shotokan/roundstart.py`, ingest step `roundstart`): set_stats `rs_*` counters per player for the opening 5 s of each round: first hit, trades, net damage of the opening exchange (hits within 6 s of the first), opener repeats within a set (an opener that already landed first lands again when retried), and carry to the corner (the opening exchange leaves the victim within 0.75 squares of the wall behind them). Metrics `round_start_first_pct`, `round_start_opp_first_pct`, `round_start_net`, `opener_repeat_pct`, `round_start_carry_pct`, `round_start_cornered_pct`; `cli roundstart backfill|show`. Six focus items read them; `focus --peers` pools any item over the character's notable / 1,900+ peers; focus orders sets with a time-only played_time by their date.
+- sf6.db writer lock (`shotokan/store/lock.py`, `history/sf6.db.lock`): taken automatically by writable connections, migrate, backfills, character_combos and publish auto; `cli db lock status|acquire|release` (session locks across commands with `SHOTOKAN_SESSION`); a dead process's or expired session's lock is taken over; publish auto defers while it is held.
+- Migration 0005: character id 33 named Yasmine.
+- Analyzer: guard states (`DRD_*`, every character's block reactions) read as "blocking"; throws out of blockstun get lens "Blocking, opened up" / situation pressure instead of "Thrown standing still". Old sets keep the old label until re-analysed.
+- Reversal economy: a round-costing reversal now also requires that the attacker lost the round (rescored: 400 to 362 rows).
+- Skills: shared-core-review (writer lock), capture-data reference (what `DRD_*` states are).
+- Docs: ARCHITECTURE.md, architecture diagram, metrics.md.
+
 ## 0.3.9 (2026-12-15, capture queue sync)
 - `cli.py publish` and `inbox import` sync the capture queue, so replays recorded on another PC show as recorded; ARCHITECTURE.md and diagram updated.
 
