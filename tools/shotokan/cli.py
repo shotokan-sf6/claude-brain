@@ -57,7 +57,13 @@ Database and outputs
                                           the site's /manual: docs collected, anonymized, leak-checked and versioned (at most
                                           one version a day, content-addressed) in manual\\ (shotokan/manual.py)
   publish [args...]                       the web repo's publish.py (dry run unless --upload / --target given); first runs
-                                          manual build (a leak stops it) and adds the manual store to the snapshot
+                                          wanted sync and manual build (a leak stops it); adds the manual store to the snapshot;
+                                          prunes publish\\out (below); an upload records the build's fingerprint for publish auto
+  publish auto [--check] [--force] [--combos]   hourly data-only publish (shotokan/publishing.py; Task Scheduler runs
+                                          tools\\batch\\publish_auto.ps1): only when the inputs changed since the last upload; defers
+                                          while sf6.db was written in the last 10 min; build, validate, upload, health check, prune;
+                                          one line per run in tools\\batch\\publish_auto.log. --check: say what changed, do nothing
+  publish prune [--dry]                   local builds in publish\\out: keep the newest 3 + the newest of each of the last 7 days
 """
 import argparse, json, os, subprocess, sys
 
@@ -345,22 +351,41 @@ def main(argv=None):
             sys.exit(str(e))
         return
     if cmd == 'publish':
+        from shotokan import publishing as P   # 2026-12-15: the pre-build steps, the hourly run and build retention live there
+        if sub == 'auto':   # hourly data-only publish (tools\batch\publish_auto.ps1 via Task Scheduler)
+            sys.exit(P.auto(force='--force' in rest, combos='--combos' in rest, check='--check' in rest))
+        if sub == 'prune':  # local build retention in publish\out (newest 3 + newest per day for 7 days)
+            keep, drop, lines = P.prune_report(apply='--dry' not in rest)
+            print('\n'.join(lines))
+            for f in keep: print('  keep  ', os.path.basename(f))
+            if '--dry' in rest:
+                for f in drop: print('  delete', os.path.basename(f))
+            return
         web = paths.WEB
         a = ([sub] if sub else []) + rest
         if not any(x in a for x in ('--upload', '--target', '--dry-run')):
             a.append('--dry-run')
         if '--config' not in a:
-            a += ['--config', os.path.join(web, 'publish', 'publish.json')]
+            a += ['--config', P.CONFIG]
+        fp = None
         if '--source' not in a and '--upload' not in a:
             a += ['--source', paths.DB]
-            from shotokan import store; con = store.connect(paths.DB); ch = store.ensure(con, paths.DB); con.close()   # metric_defs current before the snapshot copies it
-            if ch: print('store:', '; '.join(ch))
-            k, d = store.prune_backups(paths.DB, apply=True)   # retention (2026-12-14)
-            if d: print(f'backups: deleted {len(d)} outside the retention rule, {len(k)} kept')
-            from shotokan import manual as MN   # the site manual (2026-12-15): today's version; a leak stops the publish
-            try: MN.build()
+            from shotokan import manual as MN
+            try: P.prepare()   # metric_defs, backup + build retention, capture queue sync, the manual (a leak stops the publish)
             except MN.Leak as e: sys.exit(str(e))
-        sys.exit(subprocess.call([sys.executable, os.path.join(web, 'publish', 'publish.py')] + a, env=dict(os.environ, PYTHONUTF8='1')))
+            fp = P.fingerprint()   # what this build is made from: an upload of it tells the hourly run the site has this data
+        proc = subprocess.Popen([sys.executable, P.PUBLISH_PY] + a, env=P._env(), stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                encoding='utf-8', errors='replace')
+        out = []
+        for line in proc.stdout:
+            print(line, end=''); out.append(line)
+        code = proc.wait()
+        built = P._built_path(''.join(out))
+        if code == 0 and fp and built:
+            P.record_build(built, fp)
+        if code == 0 and '--upload' in a and '--target' in a and 'live: ' in ''.join(out):
+            P.record_upload(a[a.index('--upload') + 1])
+        sys.exit(code)
     sys.exit(__doc__)
 
 

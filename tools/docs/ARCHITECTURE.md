@@ -9,7 +9,7 @@ Diagrams (Mermaid, render on GitHub): [architecture-diagram.md](architecture-dia
 ```
  capture PC(s)                         main PC (coaching folder)  
  ─────────────                         ─────────────────────────────────────────────────────────────────────────
- wanted next N ─► IDs file              wanted add <IDs file> ─► capture_queue (wanted / recorded / failed / expired)
+ wanted next N ─► IDs file              wanted add <IDs file> ─► capture_queue (wanted / recorded / failed / expired) ─► snapshot ─► MCP capture_queue
  batch_record.py ─► <ID>.json(.gz)     inbox import ─► replays\  (+ captures table: machine, times, bundle)
                     <ID>.meta.json  ──►                    │
                     <ID>.mp4          bundle zip           ▼
@@ -26,7 +26,8 @@ Diagrams (Mermaid, render on GitHub): [architecture-diagram.md](architecture-dia
                                          ▼                 ▼                         ▼
                                        publish snapshot   reports (template +       skills / coaching
                                        ─► site + MCP      data sections + text)     (mr_band_gaps, history, ...)
-                                         ▲
+                                         ▲  ▲
+                                         │  hourly: cli.py publish auto (only when the inputs changed; Task Scheduler)
                                        manual\  (docs anonymized, leak-checked, one version a day) ◄─ cli.py manual build ◄─ docs + CHANGELOGs
                                                                                      focus tracker (feedback\focus.json)
                                                                                      ◄─► reviews · corrections.md
@@ -42,8 +43,8 @@ registry (`metrics.py`, copied into sf6.db `metric_defs` and the site snapshot),
 | `tools\cli.py` | the one entry point: `py tools\cli.py help` (same as `py -m shotokan` from `tools\`) |
 | `tools\shotokan\store\` | `schema.sql` (every table, view, index), `layers.py` (each table's layer, writer, rebuild source), `migrations\` (numbered data fixes), `export.py` (review layer as files), `ensure()` / `check()` / `backup()` |
 | `tools\shotokan\metrics.py` | the metrics registry: every number shown anywhere, with label, group, numerator / denominator and scaling |
-| `tools\shotokan\intake\captures.py` | sidecars, bundle export / inbox import, the `captures` table, played order |
-| `tools\shotokan\intake\wanted.py` | the capture queue (`capture_queue`, `cli.py wanted`): which replays are still to record, from the IDs files added to it; synced from `replays\` and `batch_record.log`, and by `batch_record.py` at the end of each run |
+| `tools\shotokan\intake\captures.py` | sidecars, bundle export / inbox import (which syncs the capture queue, 2026-12-15), the `captures` table, played order |
+| `tools\shotokan\intake\wanted.py` | the capture queue (`capture_queue`, `cli.py wanted`): which replays are still to record, from the IDs files added to it; synced from `replays\` and `batch_record.log`, by `batch_record.py` at the end of each run, by `inbox import` and by `cli.py publish` before the snapshot (2026-12-15); copied into the snapshot for the MCP tool `capture_queue` |
 | `tools\shotokan\review\folder.py` | one review folder: manifest, predict, analyze, meta.json + grade, ingest, digest, Full review |
 | `tools\shotokan\findings.py` | `cli.py findings recount` (2026-12-13): the publish findings recount (winners vs losers, spectra, higher MR, predictions, notables, per notable) from the registry; replaced the work\ meta scripts |
 | `tools\shotokan\review\ingest.py` | the ingest pipeline (`STEPS`): the only way a set gets into sf6.db |
@@ -56,9 +57,10 @@ registry (`metrics.py`, copied into sf6.db `metric_defs` and the site snapshot),
 | `tools\shotokan\agents.py` | `cli.py agents export / check` (2026-12-15): the SHOTOKAN agents (`.claude\agents\shotokan-*.md`, `SHARED`; other local agents by `LOCAL_PREFIX`) exported anonymized to the claude-brain plugin's `agents\`, with per-agent `OVERRIDES` for hand wording, and the drift / leak check (see "Agent workflow") |
 | `tools\docs\agents.md` | the agent setup for others (roles, models, what each writes, rules, hand-offs, feedback loop, install); synced to the repos by `code sync` |
 | `tools\shotokan\docs.py` | generates `docs\metrics.md` and `docs\data-model.md` |
+| `tools\shotokan\publishing.py` | `cli.py publish` / `publish auto` / `publish prune` (2026-12-15): the steps run before the web repo's `publish.py` builds (`prepare`), the input fingerprint, the hourly data-only publish and the local build retention (see "Hourly publish") |
 | `tools\shotokan\manual.py` | `cli.py manual check / build / status / tag / restore` (2026-12-15): the site's `/manual`, collected from the web repo's `docs\` and this folder's docs, anonymized, leak-checked and versioned by content in `manual\` (see "The manual") |
 | `tools\*.py` | the analyzer (`shared_core_analyze.py` + `shared_core_*` helpers), the steps the pipeline calls (`shared_core_db.py`, `lethal_check.py`, `shared_core_structure.py`, `spectra_backfill.py`, `player_baseline.py`, `capture_extras.py`, `player_archetype.py`), recounts (`mr_band_gaps.py`, `character_baselines.py`, ...), and older backfills (`*_backfill.py`, kept for rebuilding old sets) |
-| `tools\batch\` | Buckler pulls (`buckler_replays.py`), recording (`batch_record.py`, writes sidecars), and the 12-hour rankings pull (`buckler_ranking.py` via `rankings_hourly.ps1`: `rankings.json` to the site and the `shotokan-local` Docker volume, read by the Rankings page and the MCP tool `buckler_rankings`; not part of sf6.db or the snapshot) |
+| `tools\batch\` | Buckler pulls (`buckler_replays.py`), recording (`batch_record.py`, writes sidecars), and the 12-hour rankings pull (`buckler_ranking.py` via `rankings_hourly.ps1`: `rankings.json` to the site and the `shotokan-local` Docker volume, read by the Rankings page and the MCP tool `buckler_rankings`; not part of sf6.db or the snapshot); `publish_auto.ps1` (2026-12-15) runs `cli.py publish auto` for the scheduled task "SHOTOKAN hourly publish", with its state `publish_auto.json` and logs `publish_auto.log` / `publish_auto_last.log` / `publish_auto_failures.log` |
 | `history\sf6.db` | the database; `history\review-export\` the review layer as files |
 | `replays\` | captures, sidecars, videos |
 | `reviews\` | one folder per reviewed set |
@@ -66,7 +68,7 @@ registry (`metrics.py`, copied into sf6.db `metric_defs` and the site snapshot),
 | `feedback\` | the review feedback loop (2026-12-15; `paths.FEEDBACK`): `focus.json` (tracked coaching fixes, read by `cli.py focus`) and `corrections.md` (shog's corrections to reviews and where each was routed); one player's data, not synced to the repos |
 | `manual\` | the site manual's version store (2026-12-15; `paths.MANUAL`, `SHOTOKAN_MANUAL`): `versions.json` (at most one manifest a day: date, note, milestone, file -> sha256, what changed), `blobs\<sha256>.gz` (each file body once), `timeline.json` (the repos' CHANGELOG entries); anonymized text, outside the repos, not rebuildable (it is history), copied into every snapshot |
 | `work\` | one-off analyses; nothing in the pipeline depends on it |
-| `Docker\SF6-SHOTOKAN-WEB` | the site (`paths.WEB`, `SHOTOKAN_WEB`): `publish\publish.py` builds the snapshot (copies `metric_defs` + `schema_tables`; since schema 1.9 the manual store from `publish.json` `manual_dir` into `manual_*` tables), `api\app\metrics.py` reads it |
+| `Docker\SF6-SHOTOKAN-WEB` | the site (`paths.WEB`, `SHOTOKAN_WEB`): `publish\publish.py` builds the snapshot (copies `metric_defs` + `schema_tables`; since schema 1.9 the manual store from `publish.json` `manual_dir` into `manual_*` tables; since 2026-12-15 `capture_queue` by a column allowlist, `SOURCE_ONLY`), `api\app\metrics.py` reads it |
 | `Docker\SF6-SHOTOKAN-WEB\bot\` | the Discord bot (2026-12-15; web repo `docs/discord-bot.md`): container `shotokan-bot` on the EC2 box next to `shotokan`. A consumer of the MCP server, not of sf6.db or the snapshot: Claude (Anthropic Messages API, MCP connector) calls `/mcp` with the bot's own bearer token. Its state (daily limits, usage and cost log) is `bot.sqlite` in `/srv/shotokan/bot/state`; nothing in this folder feeds it |
 
 ## Rules
@@ -107,7 +109,7 @@ registry (`metrics.py`, copied into sf6.db `metric_defs` and the site snapshot),
    `--dry-run` / `--no-backup`), and the ingest calls `store.backup_recent(db, 'ingest')`. Both reuse a backup under
    2 hours old (sf6.db is ~800 MB; a queue ingests many sets).
    Retention (shog, 2026-12-14): every backup from the last 3 days, the last one of each day for the 7 days before that,
-   then the last one of each week; `py tools\cli.py db prune-backups [--apply]` (`store.prune_backups`), run by `cli.py publish`.
+   then the last one of each week; `py tools\cli.py db prune-backups [--apply]` (`store.prune_backups`), run by `cli.py publish` and `publish auto`.
 9. **One-offs graduate.** Work in `work\` is fine; the second time a script is copied to a new session folder, move it
    into the package and give it a CLI command.
 10. **Document as you change, in the same piece of work.** New metric -> registry + `cli.py docs`. New table ->
@@ -145,7 +147,8 @@ py tools\cli.py review full DIR full.json                         # Full review:
 
 **Captures from the second PC:** on that PC, `py tools\cli.py bundle export --out <folder> --since 2026-12-10`
 (add `--videos` to carry the mp4s); move the zip; on the main PC, `py tools\cli.py inbox import <zip>`. The import
-checks hashes, gzips, files the captures and records machine / times / bundle in `captures`. Set `SHOTOKAN_MACHINE` on
+checks hashes, gzips, files the captures, records machine / times / bundle in `captures` and syncs the capture queue
+(2026-12-15: the imported replays become `recorded`). Set `SHOTOKAN_MACHINE` on
 each PC to name it (default: the computer name).
 
 **Queue replays for capture (2026-12-11):** `py tools\cli.py wanted add tools\batch\ids_<...>.txt` puts a pulled list in
@@ -153,6 +156,17 @@ the capture queue; `wanted next 40` writes the next 40 still wanted to `tools\ba
 `batch_record.py --file`; `wanted status` shows what's left per list. Only lists added are queued (not every Buckler
 pull is meant to be recorded); failures from the game being on the wrong screen leave a replay wanted, "No such
 replays" marks it expired.
+The queue is on the MCP (2026-12-15, shog): `publish.py` copies `capture_queue` into the snapshot with a column allowlist
+(`SOURCE_ONLY`: replay ID, list, position, player, Buckler upload time, battle type, priority, status, attempts, added /
+updated; never the IDs-file comment or the recorder's error line, and `validate()` refuses any other column), leaves out
+lists for local-only coaching material (`QUEUE_PRIVATE_LISTS` plus `publish.json` `capture_queue_private`, substrings of
+the list name), numbers the lists and drops the player on an anonymized build, and the MCP tool `capture_queue` summarises
+it per list (web repo `docs/mcp.md`). Replays recorded on another PC come in through `inbox import`, which syncs the
+queue when it's done (under its own `inbox` backup), so they show as recorded at once; `cli.py publish` runs `wanted sync`
+again first (after a backup when anything is open; `sync()` marks recorded any open replay found in `replays\`,
+`captures` or `games`), and `publish.py` marks recorded every queued replay that is a game
+in sf6.db whatever its status (`mark_queue_recorded`), so a replay on the site never shows as wanted even when the sync was
+skipped (a dry run from another source, `publish.py` run by hand). The MCP shows the queue as of the last publish, not live.
 
 **Add a metric:** add it to `metrics.py` (and its stored counter in `shared_core_db.set_stats` if new; re-ingest or a
 migration fills old sets), `py tools\cli.py db migrate`, `py tools\cli.py docs`. The site picks it up at the next publish.
@@ -219,6 +233,44 @@ drifts; older versions show their `metrics.json`. The timeline (`timeline.json`)
 and claude-brain CHANGELOGs. Every uploaded snapshot holds the whole history: `cli.py manual restore SNAPSHOT.db` adds back
 what the store lacks. `manual status` prints versions, sizes and the growth per version; `manual tag DATE TEXT` sets a
 milestone; `manual check` is the read-only dry run. A new doc for the manual: add it to `sources()`, then `manual check`.
+
+**Hourly publish (2026-12-15, shog):** data-only, so new sets reach the site and the MCP without a manual publish. The
+scheduled task "SHOTOKAN hourly publish" (runs as shog only while he is logged on, so Windows OpenSSH reaches his ssh-agent;
+hidden; no second instance) runs `tools\batch\publish_auto.ps1`, which runs `py tools\cli.py publish auto`
+(`shotokan\publishing.py`). One run, under an OS lock on `tools\batch\publish_auto.lock` (overlapping runs skip):
+1. **Defer** (exit 0, log `deferred`) when `sf6.db` or `sf6.db-wal` was written in the last 10 minutes (an ingest, a queue,
+   a backfill; no tool keeps a lock file, so the file times are the marker) or a `shotokan_web-*` file in `publish\out` is
+   that new (a manual publish building or uploading; builds the state already knows, such as the last upload, don't count).
+2. **Change detection.** `fingerprint()` hashes what a snapshot is built from: every sf6.db table `publish.py` copies (its
+   `SOURCE` / `SOURCE_ONLY`, read from its source; only the kept columns, `settings` only the kept keys), read-only so the
+   WAL isn't touched; the folders `publish.json` names (observations `*.md`, reports `*.html`, frame data and combo library
+   `*.json`, the manual store's `versions.json` / `timeline.json`); the manual's sources and the three CHANGELOGs;
+   `publish.json`; the publisher's code (`publish.py`, `common.py`, `schema.sql`, `derive\*.py`); `metrics.py`,
+   `store\schema.sql`, `store\layers.py` (about 11 s). A quick digest of file times and sizes skips the hashing when
+   nothing was touched. Equal to the fingerprint of the last upload: log `no changes`, exit 0.
+3. **New sets** (count or newest `ingested_at` differ): back up (`backup_recent`), then `flag_ranked_notables.update`. The
+   full combo-sheet rebuild (`character_combos.py DB`) runs only with `--combos` (rule 4: the ingest's `combos` step already
+   rebuilt the set's characters).
+4. **The manual publish's path:** `prepare()` (metric_defs, backup retention, build retention, `wanted sync`, `manual build`;
+   a leak stops the run), `publish.py --dry-run` (stops on `VALIDATION FAILED`), then `publish.py --upload <that build>
+   --target <publish.json upload_target>` (compressed per `compress_upload`). `publish.py` runs scp / ssh with
+   `BatchMode=yes`, `ConnectTimeout`, keepalives and hard timeouts (a locked agent fails at once), with Windows OpenSSH first
+   on PATH. A build that failed to upload is reused next hour if the inputs haven't changed since.
+5. **Health check:** `ssh -o BatchMode=yes <admin_host> curl -s 127.0.0.1:8100/healthz` must say ok with the uploaded
+   snapshot's id (3 tries). It also notes when the server checkout is behind origin/main; server code updates and container
+   rebuilds stay manual (the publish skill's Stage 3).
+6. **Prune** `publish\out` (below), then one log line in `tools\batch\publish_auto.log`: time, `no changes` / `deferred (why)`
+   / `published <id> sets N newest DATE (what changed)` / `failed <reason>`, seconds, and `N sets since obs-NNNN (time)` (sets
+   ingested after the newest observation, i.e. the last findings recount, which stays with manual publishes). A failing run's
+   whole output goes to `publish_auto_failures.log` (rotated at 2 MB, 3 kept); the latest run's to `publish_auto_last.log`.
+`publish auto --check` says what the fingerprint sees and does nothing; `--force` publishes unchanged inputs. Manual publishes
+keep the state too: `cli.py publish` (the dry-run build) records the build's fingerprint, and `cli.py publish --upload SNAP
+--target ...` marks it uploaded, so the next hourly run doesn't send the same data again (`publish.py` run directly doesn't).
+**Local build retention** (shog, 2026-12-15): `publish\out` keeps the newest 3 builds plus the newest build of each of the last
+7 days (dates from the file name); stray `shotokan_web-*.db.gz` / `*.part` over 2 hours old go too; nothing else in the folder
+is touched. `cli.py publish prune [--dry]`, also run by `cli.py publish` and after every hourly upload. (348 builds, 57 GB
+before the first prune.) The server keeps its last 5 snapshots (`swap_snapshot.sh`); `publish.py --out` keeps 5 locally.
+The hosts come from `publish.json` (`upload_target`, `admin_host`), never from package code.
 
 **Add or change a skill:** edit `.claude\skills\<name>\SKILL.md` (references in `skill-refs\<name>\`); a new one goes
 into `skills.py` `SHARED` or `LOCAL`; then `py tools\cli.py skills export` and `skills check`, and add a row to the tools

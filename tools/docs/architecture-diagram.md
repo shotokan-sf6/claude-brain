@@ -1,7 +1,7 @@
 # SHOTOKAN architecture diagram
 
 Hand-maintained with ARCHITECTURE.md (rule 10: a structural change updates both). Mermaid renders on GitHub; edit the
-text, not an image. Last updated 2026-12-15 (the manual; the Discord bot). How a round is split into neutral, pokes, pressure and oki (with its own diagrams): situations.md.
+text, not an image. Last updated 2026-12-15 (the manual; the Discord bot; the capture queue on the MCP; the hourly publish). How a round is split into neutral, pokes, pressure and oki (with its own diagrams): situations.md.
 
 ## Pipeline: capture to site
 
@@ -18,6 +18,7 @@ flowchart LR
   F -. "same PC" .-> RP
   IN --> RP[("replays/<br/>captures + sidecars + videos")]
   IN --> CT["captures table"]
+  IN -. "wanted sync at import<br/>and at cli.py publish<br/>(another PC's captures -> recorded)" .-> WQ
 
   subgraph REV["Review one set (review/folder.py)"]
     MF["manifest<br/>first game only"] --> PR["predict<br/>stored before analysis"]
@@ -45,8 +46,13 @@ flowchart LR
   S9 --> RX["history/review-export/<br/>files"]
   CT --> DB
 
-  DB --> PB["publish.py<br/>snapshot + indexes + metric_defs"]
-  PB --> WEB["Site + MCP<br/>shotokan.hogberg.dev"]
+  WQ -. "capture_queue table" .-> DB
+  DB --> PB["publish.py<br/>snapshot + indexes + metric_defs<br/>+ capture_queue (column allowlist,<br/>replays already games -> recorded)"]
+  PB --> WEB["Site + MCP<br/>shotokan.hogberg.dev<br/>(MCP tool capture_queue)"]
+  HP["cli.py publish auto (publishing.py)<br/>hourly, Task Scheduler: publish_auto.ps1<br/>defer if sf6.db written in 10 min; fingerprint of inputs;<br/>notables on new sets; prepare + build + upload (BatchMode)<br/>healthz; prune publish/out (newest 3 + 1 a day, 7 days)"]
+  DB -. "fingerprint (read-only)" .-> HP
+  HP -- "only when the inputs changed" --> PB
+  HP -. "one line per run" .-> HPL["tools/batch/publish_auto.log<br/>+ failures log"]
   WEB -- "/mcp via Anthropic's MCP connector<br/>(bearer token discord-bot)" --> BOT["Discord bot<br/>shotokan-bot container<br/>(Claude, limits, usage log)"]
   BOT --> DSC["Discord server<br/>allowed channels and roles"]
   DB --> RPT["cli.py report build / rebuild / evidence<br/>formats + data sections + groups"]
@@ -96,6 +102,7 @@ flowchart TB
     FOC["focus.py<br/>focus tracker (feedback/focus.json)"]
     REC["reversal.py<br/>wake_ups, reversal economy, calibration"]
     TTE["tickthrow.py<br/>tick-throw economy: plant and harvest"]
+    PUBL["publishing.py<br/>publish prepare, fingerprint,<br/>hourly publish, build retention"]
     CLI["cli.py<br/>one entry point"]
   end
   SC -- "store.ensure()" --> DB[("sf6.db")]
@@ -119,6 +126,8 @@ flowchart TB
   SKL -- "anonymize rules, leak list" --> MAN2
   MX -- "metrics.json" --> MAN2
   MAN2 -- "manual/ store" --> MSTORE[("manual/")]
+  CLI --> PUBL
+  MAN2 -- "manual build before each build" --> PUBL
   CLI --> FOC
   CLI --> REC
   RV -- "ingest step reversal" --> REC

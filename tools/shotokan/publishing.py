@@ -1,0 +1,563 @@
+r"""Publishing the site from the command line (2026-12-15).
+
+  prepare()        what `cli.py publish` runs before the web repo's publish.py builds a snapshot: metric_defs current,
+                   sf6.db backup retention, local build retention, the capture queue sync, the manual (a leak stops it)
+  prune_builds()   local build retention in the web checkout's publish\out (shog, 2026-12-15): the newest 3 builds, plus the
+                   newest build of each of the last 7 days; stray .db.gz / .part files over 2 hours old. Only top-level
+                   shotokan_web-* files; nothing else in the folder is touched. `cli.py publish prune [--dry]`
+  fingerprint()    a content fingerprint of everything a snapshot is built from: the sf6.db tables publish.py copies (its
+                   SOURCE / SOURCE_ONLY, read from its source, only the columns it keeps), the folders publish.json points
+                   at (observations, reports, frame data, combo libraries, the manual store), the manual's sources and the
+                   CHANGELOGs, publish.json, the publisher's code, metrics.py and the schema / layer files
+  auto()           `cli.py publish auto`: the hourly data-only publish (Task Scheduler runs tools\batch\publish_auto.ps1).
+                   Publishes only when the fingerprint changed since the last upload; no findings recount (that stays with
+                   manual publishes). Never prompts, commits, pushes or rebuilds the server container.
+
+State: tools\batch\publish_auto.json (the fingerprint of the last upload, auto or manual through `cli.py publish`, and of
+recent builds). Log: tools\batch\publish_auto.log, one line per run; the full output of the latest run in
+publish_auto_last.log, and of every failing run in publish_auto_failures.log (rotated at 2 MB, 3 kept). The upload target and the admin SSH alias for the health check come from
+publish.json (`upload_target`, `admin_host`), not from this file.
+"""
+import ast, contextlib, datetime, glob, hashlib, io, json, os, re, subprocess, sys, time, traceback
+
+import paths
+
+TOOLS = paths.TOOLS
+WEB = paths.WEB
+PUBLISH_DIR = os.path.join(WEB, 'publish')
+PUBLISH_PY = os.path.join(PUBLISH_DIR, 'publish.py')
+CONFIG = os.path.join(PUBLISH_DIR, 'publish.json')
+OUT = os.path.join(PUBLISH_DIR, 'out')
+BATCH = os.path.join(TOOLS, 'batch')
+STATE = os.path.join(BATCH, 'publish_auto.json')
+LOG = os.path.join(BATCH, 'publish_auto.log')
+FAIL_LOG = os.path.join(BATCH, 'publish_auto_failures.log')
+LAST_LOG = os.path.join(BATCH, 'publish_auto_last.log')   # the whole output of the latest run (overwritten each run)
+LOCK = os.path.join(BATCH, 'publish_auto.lock')
+
+QUIET_S = 600              # a write to sf6.db (or a build in publish\out) this recent defers the run
+BUILD_TIMEOUT = 1800       # publish.py --dry-run (about 1-2 minutes today)
+UPLOAD_TIMEOUT = 2400      # publish.py --upload: gzip + scp + swap (publish.py's own ssh / scp time out sooner)
+SSH_OPTS = ['-o', 'BatchMode=yes', '-o', 'ConnectTimeout=20']   # a locked ssh-agent fails at once instead of waiting
+BUILD_RX = re.compile(r'^shotokan_web-(\d{8})-(\d{6})\.db$')
+STRAY_RX = re.compile(r'^shotokan_web-.*\.(db\.gz|part)$')
+
+
+# ---- small helpers -----------------------------------------------------------------------------------------------------
+
+def _cfg():
+    return json.load(open(CONFIG, encoding='utf-8'))
+
+
+def _env():
+    """Environment for publish.py and ssh: UTF-8 output, and on Windows the system OpenSSH first on PATH (Git Bash's scp
+    can't reach the Windows ssh-agent, 2026-11-25)."""
+    env = dict(os.environ, PYTHONUTF8='1', PYTHONIOENCODING='utf-8')
+    if os.name == 'nt':
+        ossh = os.path.join(os.environ.get('SystemRoot', r'C:\Windows'), 'System32', 'OpenSSH')
+        if os.path.isdir(ossh):
+            env['PATH'] = ossh + os.pathsep + env.get('PATH', '')
+    return env
+
+
+def _ssh():
+    if os.name == 'nt':
+        p = os.path.join(os.environ.get('SystemRoot', r'C:\Windows'), 'System32', 'OpenSSH', 'ssh.exe')
+        if os.path.isfile(p):
+            return p
+    return 'ssh'
+
+
+def _run(cmd, timeout):
+    """(exit code, combined output). A timeout is exit code -9 with a note."""
+    try:
+        r = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, env=_env(),
+                           timeout=timeout, encoding='utf-8', errors='replace')
+        return r.returncode, r.stdout or ''
+    except subprocess.TimeoutExpired as e:
+        out = e.stdout.decode('utf-8', 'replace') if isinstance(e.stdout, bytes) else (e.stdout or '')
+        return -9, out + f'\n(timed out after {timeout} s)'
+
+
+def _load_state():
+    try:
+        return json.load(open(STATE, encoding='utf-8'))
+    except (OSError, ValueError):
+        return {}
+
+
+def _save_state(st):
+    os.makedirs(BATCH, exist_ok=True)
+    tmp = STATE + '.tmp'
+    json.dump(st, open(tmp, 'w', encoding='utf-8'), indent=1)
+    os.replace(tmp, STATE)
+
+
+def _now():
+    return datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+
+
+class _Tee(io.TextIOBase):
+    """stdout to the console and a buffer (the failure log gets the whole run)."""
+    def __init__(self, real, buf):
+        self.real, self.buf = real, buf
+
+    def write(self, s):
+        self.buf.append(s)
+        try:
+            self.real.write(s)
+        except Exception:
+            pass
+        return len(s)
+
+    def flush(self):
+        try:
+            self.real.flush()
+        except Exception:
+            pass
+
+
+# ---- local build retention ---------------------------------------------------------------------------------------------
+
+def prune_builds(apply=False, keep_newest=3, daily_days=7, today=None, protect=(), out=OUT, stray_age_h=2):
+    """Builds in publish\\out to keep and to delete: the newest keep_newest, plus the newest build of each of the last
+    daily_days days (today included), plus any name in protect; stray shotokan_web-*.db.gz / *.part files older than
+    stray_age_h hours (an upload that died; publish.py removes its .gz itself). Dates come from the file name. Returns
+    (keep, drop) lists of paths; deletes the drop list only with apply=True. Nothing but top-level shotokan_web-* files is
+    looked at."""
+    today = today or datetime.date.today()
+    if not os.path.isdir(out):
+        return [], []
+    names = os.listdir(out)
+    builds = sorted((n for n in names if BUILD_RX.match(n)), key=lambda n: BUILD_RX.match(n).groups(), reverse=True)
+    keep = set(builds[:keep_newest]) | {os.path.basename(p) for p in protect}
+    for back in range(daily_days):
+        day = (today - datetime.timedelta(days=back)).strftime('%Y%m%d')
+        same = [n for n in builds if BUILD_RX.match(n).group(1) == day]
+        if same:
+            keep.add(same[0])
+    drop = [n for n in builds if n not in keep]
+    now = time.time()
+    drop += [n for n in names if STRAY_RX.match(n) and now - os.path.getmtime(os.path.join(out, n)) > stray_age_h * 3600]
+    keep_p = [os.path.join(out, n) for n in builds if n in keep]
+    drop_p = [os.path.join(out, n) for n in drop]
+    if apply:
+        for p in drop_p:
+            try:
+                os.remove(p)
+            except OSError as e:
+                print(f'prune: could not delete {os.path.basename(p)} ({e})')
+    return keep_p, drop_p
+
+
+def _size(fs):
+    return sum(os.path.getsize(f) for f in fs if os.path.exists(f))
+
+
+def prune_report(apply):
+    keep, drop = prune_builds(apply=False)
+    gb_drop = _size(drop) / 1e9
+    lines = [f"builds: keep {len(keep)} ({_size(keep) / 1e9:.1f} GB); {'deleting' if apply else 'would delete'} {len(drop)} ({gb_drop:.1f} GB)"]
+    if apply:
+        prune_builds(apply=True)
+    return keep, drop, lines
+
+
+# ---- what `cli.py publish` runs before publish.py ----------------------------------------------------------------------
+
+def prepare(protect=()):
+    """metric_defs current, sf6.db backup retention, local build retention, capture queue sync, the manual (raises
+    manual.Leak). Prints what it did."""
+    from shotokan import store
+    con = store.connect(paths.DB); ch = store.ensure(con, paths.DB); con.close()   # metric_defs current before the snapshot copies it
+    if ch: print('store:', '; '.join(ch))
+    k, d = store.prune_backups(paths.DB, apply=True)   # retention (2026-12-14)
+    if d: print(f'backups: deleted {len(d)} outside the retention rule, {len(k)} kept')
+    keep, drop = prune_builds(apply=True, protect=protect)   # local builds (2026-12-15): newest 3 + newest per day for 7 days
+    if drop: print(f'builds: deleted {len(drop)} in publish\\out outside the retention rule, {len(keep)} kept')
+    try:   # capture queue (2026-12-15): replays now in replays\ or sf6.db (e.g. another PC's, via inbox import) -> recorded
+        from shotokan.intake import wanted as W
+        con = store.connect(paths.DB, readonly=True)
+        n_open = con.execute("SELECT COUNT(*) FROM capture_queue WHERE status IN ('wanted', 'failed')").fetchone()[0]; con.close()
+        if n_open:   # Rule 8: sync writes, so a backup first (reuses one under 2 hours old, e.g. the ingest's)
+            print('backup:', store.backup_recent(paths.DB, 'publish-queue'))
+            print('capture queue:', dict(W.sync()) or 'no changes')
+    except Exception as e:   # bookkeeping, as in batch_record.py: never stop a publish over it (publish.py marks live replays anyway)
+        print(f'capture queue not synced ({e})')
+    from shotokan import manual as MN   # the site manual (2026-12-15): today's version; a leak stops the publish
+    MN.build()
+
+
+# ---- fingerprint -------------------------------------------------------------------------------------------------------
+
+def _publish_tables():
+    """{table: (columns kept or None = all minus drop, drop list)} and KEEP_SETTINGS, read from publish.py's source (no
+    import: it pulls in the derive modules)."""
+    tree = ast.parse(open(PUBLISH_PY, encoding='utf-8').read())
+    vals = {}
+    for node in tree.body:
+        if isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name) \
+                and node.targets[0].id in ('SOURCE', 'SOURCE_ONLY', 'KEEP_SETTINGS'):
+            vals[node.targets[0].id] = ast.literal_eval(node.value)
+    tables = {t: (None, drop or []) for t, drop in vals.get('SOURCE', {}).items()}
+    tables.update({t: (cols, []) for t, cols in vals.get('SOURCE_ONLY', {}).items()})
+    return tables, tuple(vals.get('KEEP_SETTINGS', ()))
+
+
+def _input_files(cfg):
+    """{group: [files]} the snapshot is built from, besides sf6.db."""
+    base = os.path.dirname(CONFIG)
+    d = lambda k: os.path.join(base, cfg[k]) if cfg.get(k) else None
+    g = {}
+    for key, pat in (('observations_dir', '*.md'), ('reports_dir', '*.html'), ('frame_data_dir', '*.json'),
+                     ('combo_library_dir', '*.json')):
+        if d(key):
+            g[key.replace('_dir', '')] = sorted(glob.glob(os.path.join(d(key), pat)))
+    if d('manual_dir'):
+        g['manual store'] = [os.path.join(d('manual_dir'), f) for f in ('versions.json', 'timeline.json')]
+    try:
+        from shotokan import manual as MN
+        g['manual sources'] = sorted({MN._src(o, r) for _, _, o, r, _ in MN.sources()} | {p for _, p in MN.CHANGELOGS})
+    except Exception:
+        pass
+    g['publish.json'] = [CONFIG]
+    g['publisher code'] = [PUBLISH_PY, os.path.join(PUBLISH_DIR, 'common.py'), os.path.join(PUBLISH_DIR, 'schema.sql')] \
+        + sorted(glob.glob(os.path.join(PUBLISH_DIR, 'derive', '*.py')))
+    g['registry'] = [os.path.join(TOOLS, 'shotokan', 'metrics.py'), os.path.join(TOOLS, 'shotokan', 'store', 'schema.sql'),
+                     os.path.join(TOOLS, 'shotokan', 'store', 'layers.py')]
+    return g
+
+
+def _db_files(db):
+    return [db, db + '-wal']
+
+
+def quick_stat(cfg=None, db=None):
+    """A digest of (path, mtime, size) for sf6.db, its WAL and every input file: equal means nothing can have changed."""
+    cfg = cfg or _cfg(); db = db or paths.DB
+    h = hashlib.blake2b(digest_size=16)
+    for p in _db_files(db) + [f for fs in _input_files(cfg).values() for f in fs]:
+        try:
+            s = os.stat(p); h.update(f'{p}|{s.st_mtime_ns}|{s.st_size}\n'.encode())
+        except OSError:
+            h.update(f'{p}|missing\n'.encode())
+    return h.hexdigest()
+
+
+def fingerprint(cfg=None, db=None):
+    """{'content': {part: digest}, 'sets': [count, newest ingested_at, newest played_date], 'stat': quick_stat}.
+    Reads sf6.db read-only (never touches its WAL)."""
+    import sqlite3
+    cfg = cfg or _cfg(); db = db or paths.DB
+    stat = quick_stat(cfg, db)
+    con = sqlite3.connect(f'file:{db}?mode=ro', uri=True)
+    tables, keep_settings = _publish_tables()
+    content = {}
+    for t in sorted(tables):
+        cols_have = [r[1] for r in con.execute(f'PRAGMA table_info("{t}")')]
+        if not cols_have:
+            continue
+        only, drop = tables[t]
+        cols = [c for c in cols_have if (c in only if only is not None else c not in drop)]
+        sql = f'SELECT {", ".join(chr(34) + c + chr(34) for c in cols)} FROM "{t}"'
+        if t == 'settings' and keep_settings and 'key' in cols:
+            sql += ' WHERE key IN (%s)' % ','.join('?' * len(keep_settings))
+        h = hashlib.blake2b(digest_size=16)
+        cur = con.execute(sql, keep_settings if 'WHERE' in sql else ())
+        while True:
+            rows = cur.fetchmany(50000)
+            if not rows:
+                break
+            h.update(repr(rows).encode())
+        content['db:' + t] = h.hexdigest()
+    sets = list(con.execute('SELECT COUNT(*), MAX(ingested_at), MAX(played_date) FROM sets').fetchone())
+    con.close()
+    for group, fs in _input_files(cfg).items():
+        h = hashlib.blake2b(digest_size=16)
+        for p in fs:
+            try:
+                h.update(p.encode() + b'|' + hashlib.blake2b(open(p, 'rb').read(), digest_size=16).digest())
+            except OSError:
+                h.update(p.encode() + b'|missing')
+        content['files:' + group] = h.hexdigest()
+    return dict(content=content, sets=sets, stat=stat)
+
+
+def diff(a, b):
+    """Parts whose digest differs between two fingerprints' content."""
+    a, b = a or {}, b or {}
+    return sorted(k.split(':', 1)[1] for k in set(a) | set(b) if a.get(k) != b.get(k))
+
+
+# ---- manual publishes keep the state too -------------------------------------------------------------------------------
+
+def record_build(snap, fp):
+    """`cli.py publish` (a manual dry-run build): remember what the build was made from (last 5 builds)."""
+    st = _load_state(); b = st.setdefault('builds', {})
+    b[os.path.splitext(os.path.basename(snap))[0]] = dict(content=fp['content'], sets=fp['sets'], stat=fp['stat'], built=_now())
+    for k in sorted(b)[:-5]:
+        del b[k]
+    _save_state(st)
+
+
+def record_upload(snap, how='manual'):
+    """`cli.py publish --upload SNAP --target ...` succeeded: that build's fingerprint is now what the site has, so the
+    hourly run doesn't upload the same data again."""
+    st = _load_state(); sid = os.path.splitext(os.path.basename(snap))[0]
+    if sid.endswith('.db'):
+        sid = sid[:-3]
+    b = (st.get('builds') or {}).get(sid)
+    if not b:
+        return False
+    st['published'] = dict(snapshot=sid, at=_now(), how=how, content=b['content'], sets=b['sets'], stat=b['stat'])
+    if (st.get('pending') or {}).get('snapshot') == sid:
+        st.pop('pending', None)
+    _save_state(st)
+    return True
+
+
+# ---- the findings marker -----------------------------------------------------------------------------------------------
+
+def findings_since(cfg=None, db=None):
+    """'N sets since obs-NNNN (date)': sets ingested after the newest observation (the last findings recount). The
+    observation's front-matter date, made precise by the file's time when that is the same day."""
+    import sqlite3
+    cfg = cfg or _cfg(); db = db or paths.DB
+    d = cfg.get('observations_dir')
+    if not d:
+        return 'no observations dir'
+    d = os.path.join(os.path.dirname(CONFIG), d)
+    obs = sorted(glob.glob(os.path.join(d, 'obs-*.md')))
+    if not obs:
+        return 'no observations'
+    p = obs[-1]
+    m = re.search(r'^date:\s*(\d{4}-\d\d-\d\d)', open(p, encoding='utf-8').read(2000), re.M)
+    day = m.group(1) if m else None
+    mt = datetime.datetime.fromtimestamp(os.path.getmtime(p))
+    marker = mt.strftime('%Y-%m-%dT%H:%M:%S') if (not day or mt.strftime('%Y-%m-%d') == day) else day + 'T99'
+    con = sqlite3.connect(f'file:{db}?mode=ro', uri=True)
+    n = con.execute('SELECT COUNT(*) FROM sets WHERE ingested_at > ?', (marker,)).fetchone()[0]; con.close()
+    return f"{n} sets since {os.path.splitext(os.path.basename(p))[0]} ({marker[:16].replace('T', ' ') if 'T99' not in marker else day})"
+
+
+# ---- the hourly run ----------------------------------------------------------------------------------------------------
+
+def busy(db=None, known=()):
+    """Why a run should wait, or None: sf6.db or its WAL written in the last QUIET_S seconds (an ingest, a queue, a
+    backfill; no other tool keeps a lock file), or a build / upload in publish\\out that recent (a manual publish)."""
+    db = db or paths.DB; now = time.time()
+    for p in _db_files(db):
+        if os.path.exists(p) and now - os.path.getmtime(p) < QUIET_S:
+            return f'{os.path.basename(p)} written {int((now - os.path.getmtime(p)) / 60)} min ago'
+    if os.path.isdir(OUT):
+        for n in os.listdir(OUT):
+            if n.split('.')[0] in known:   # finished builds this state knows (the last upload, a pending or recorded build)
+                continue
+            if (BUILD_RX.match(n) or STRAY_RX.match(n)) and now - os.path.getmtime(os.path.join(OUT, n)) < QUIET_S:
+                return f'publish\\out\\{n} is {int((now - os.path.getmtime(os.path.join(OUT, n))) / 60)} min old (a manual publish?)'
+    return None
+
+
+class _Lock:
+    """One run at a time: an OS lock on tools\\batch\\publish_auto.lock, released when the process ends (even on a crash)."""
+    def __init__(self, path=LOCK):
+        self.path, self.f = path, None
+
+    def acquire(self):
+        os.makedirs(os.path.dirname(self.path), exist_ok=True)
+        self.f = open(self.path, 'a+')
+        try:
+            if os.name == 'nt':
+                import msvcrt
+                self.f.seek(0); msvcrt.locking(self.f.fileno(), msvcrt.LK_NBLCK, 1)
+            else:
+                import fcntl
+                fcntl.flock(self.f.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            self.f.close(); self.f = None
+            return False
+        return True
+
+    def release(self):
+        if not self.f:
+            return
+        try:
+            if os.name == 'nt':
+                import msvcrt
+                self.f.seek(0); msvcrt.locking(self.f.fileno(), msvcrt.LK_UNLCK, 1)
+        except OSError:
+            pass
+        self.f.close(); self.f = None
+
+
+def _log_line(text):
+    os.makedirs(BATCH, exist_ok=True)
+    with open(LOG, 'a', encoding='utf-8') as f:
+        f.write(f'{_now()}  {text}\n')
+    try:   # keep the last 5000 runs
+        lines = open(LOG, encoding='utf-8').read().splitlines()
+        if len(lines) > 5500:
+            open(LOG, 'w', encoding='utf-8').write('\n'.join(lines[-5000:]) + '\n')
+    except OSError:
+        pass
+
+
+def _fail_log(text, max_bytes=2_000_000, keep=3):
+    if os.path.exists(FAIL_LOG) and os.path.getsize(FAIL_LOG) > max_bytes:
+        for i in range(keep - 1, 0, -1):
+            a, b = f'{FAIL_LOG}.{i}', f'{FAIL_LOG}.{i + 1}'
+            if os.path.exists(a):
+                os.replace(a, b)
+        os.replace(FAIL_LOG, FAIL_LOG + '.1')
+    with open(FAIL_LOG, 'a', encoding='utf-8') as f:
+        f.write(f'===== {_now()} =====\n{text.rstrip()}\n\n')
+
+
+def health(admin_host, snapshot_id, tries=3):
+    """(ok, detail): the site's /healthz through the admin SSH alias shows ok and the uploaded snapshot."""
+    detail = ''
+    for i in range(tries):
+        code, out = _run([_ssh(), *SSH_OPTS, admin_host, 'curl -s --max-time 10 127.0.0.1:8100/healthz'], timeout=60)
+        if code == 0:
+            try:
+                j = json.loads(out.strip().splitlines()[-1])
+                live = (j.get('snapshot') or {}).get('id')
+                if j.get('ok') and live == snapshot_id:
+                    return True, f'healthz ok, {live}'
+                detail = f'healthz ok={j.get("ok")} snapshot {live}'
+            except (ValueError, IndexError):
+                detail = 'healthz: ' + out.strip()[-200:]
+        else:
+            detail = f'ssh exit {code}: ' + out.strip()[-200:]
+        time.sleep(5)
+    return False, detail
+
+
+def server_code_note(admin_host):
+    """'' when the server checkout is at origin/main, else a short note (server code updates stay manual)."""
+    cmd = 'sudo -u shotokan git -C /srv/shotokan/src fetch -q && sudo -u shotokan git -C /srv/shotokan/src rev-parse HEAD origin/main'
+    code, out = _run([_ssh(), *SSH_OPTS, admin_host, cmd], timeout=90)
+    revs = re.findall(r'^[0-9a-f]{40}$', out, re.M)
+    if code != 0 or len(revs) != 2:
+        return 'server code not checked'
+    return '' if revs[0] == revs[1] else f'server code {revs[0][:7]} behind origin/main {revs[1][:7]} (rebuild by hand)'
+
+
+def _built_path(out):
+    m = re.search(r'^built (.+?\.db) ', out, re.M)
+    return m.group(1) if m else None
+
+
+def _snapshot_sets(snap):
+    import sqlite3
+    con = sqlite3.connect(f'file:{snap}?mode=ro', uri=True)
+    try:
+        return con.execute('SELECT COUNT(*), MAX(played_date) FROM sets').fetchone()
+    finally:
+        con.close()
+
+
+def _auto(force=False, combos=False, check=False):
+    """(result text, exit code). check: say what the fingerprint sees and stop."""
+    cfg = _cfg()
+    target, admin = cfg.get('upload_target'), cfg.get('admin_host')
+    if not target or not admin:
+        return 'failed config: publish.json needs upload_target and admin_host', 2
+    st = _load_state(); pub = st.get('published') or {}
+    known = {pub.get('snapshot'), (st.get('pending') or {}).get('snapshot'), *(st.get('builds') or {})} - {None}
+    why = busy(known=known)
+    if why and not check:
+        return f'deferred ({why})', 0
+    if not force and pub.get('stat') and pub['stat'] == quick_stat(cfg) and not check:
+        return 'no changes', 0
+    t = time.time(); fp = fingerprint(cfg)
+    changed = diff(pub.get('content'), fp['content']) if pub else ['(no earlier upload recorded)']
+    print(f'fingerprint ({time.time() - t:.0f} s): ' + (', '.join(changed) if changed else 'no content changes')
+          + f'; sets {fp["sets"][0]} (newest ingest {fp["sets"][1]})' + (f'; last upload {pub.get("snapshot")} {pub.get("at")}' if pub else ''))
+    if check:
+        return ('would publish: ' + ', '.join(changed)) if changed else 'no changes', 0
+    if not changed and not force:
+        pub['stat'] = fp['stat']; st['published'] = pub; _save_state(st)   # same content: the next run takes the quick path
+        return 'no changes', 0
+    from shotokan import store
+    sets_added = not pub or pub.get('sets') != fp['sets']
+    if sets_added:   # Stage 1 of the publish skill: notables from the Buckler rankings (backs up first, Rule 8)
+        print('backup:', store.backup_recent(paths.DB, 'publish-auto'))
+        try:
+            sys.path.insert(0, TOOLS); import flag_ranked_notables
+            flag_ranked_notables.update(paths.DB)
+        except Exception as e:   # a missing rankings file never stops the publish
+            print(f'notables not flagged ({e})')
+        if combos:   # full combo-sheet rebuild only on request: the ingest's combos step already rebuilt the set's characters
+            code, out = _run([sys.executable, os.path.join(TOOLS, 'character_combos.py'), paths.DB], timeout=1800); print(out)
+            if code != 0:
+                return f'failed character_combos.py exit {code}', 1
+    from shotokan import manual as MN
+    try:
+        prepare(protect=[p for p in [(st.get('pending') or {}).get('path')] if p])
+    except MN.Leak as e:
+        print(e); return 'failed manual leak check', 1
+    fp2 = fingerprint(cfg)
+    pend = st.get('pending') or {}
+    if pend.get('content') == fp2['content'] and os.path.exists(pend.get('path', '')):
+        snap = pend['path']; print('reusing the unuploaded build', snap)
+    else:
+        code, out = _run([sys.executable, PUBLISH_PY, '--source', paths.DB, '--config', CONFIG, '--dry-run'], BUILD_TIMEOUT); print(out)
+        if 'VALIDATION FAILED' in out:
+            return 'failed validation', 1
+        snap = _built_path(out)
+        if code != 0 or not snap or 'validated' not in out:
+            return f'failed build exit {code}', 1
+        st = _load_state(); st['pending'] = dict(path=snap, snapshot=os.path.splitext(os.path.basename(snap))[0], content=fp2['content'],
+                                               sets=fp2['sets'], stat=fp2['stat'], built=_now()); _save_state(st)
+    sid = os.path.splitext(os.path.basename(snap))[0]
+    code, out = _run([sys.executable, PUBLISH_PY, '--upload', snap, '--config', CONFIG, '--target', target], UPLOAD_TIMEOUT); print(out)
+    if code != 0 or 'live: ' not in out:
+        last = next((ln for ln in reversed(out.strip().splitlines()) if ln.strip()), '')
+        return f'failed upload exit {code}: {last[:160]}', 1
+    st = _load_state()
+    st['published'] = dict(snapshot=sid, at=_now(), how='auto', content=fp2['content'], sets=fp2['sets'], stat=fp2['stat'])
+    st.pop('pending', None); _save_state(st)
+    ok, detail = health(admin, sid); print(detail)
+    n, newest = _snapshot_sets(snap)
+    keep, drop = prune_builds(apply=True, protect=[snap])
+    print(f'builds: deleted {len(drop)}, kept {len(keep)}')
+    note = server_code_note(admin)
+    res = f'published {sid} sets {n} newest {newest} ({", ".join(changed)[:200]})'
+    if not ok:
+        return f'{res}; HEALTH CHECK FAILED: {detail}', 1
+    res += '; healthz ok'
+    return res + (f'; {note}' if note else ''), 0
+
+
+def auto(force=False, combos=False, check=False):
+    """`cli.py publish auto`: one hourly run. Returns the exit code; logs one line to publish_auto.log."""
+    t0 = time.time()
+    lock = _Lock()
+    if not lock.acquire():
+        _log_line('skipped (another run holds the lock)'); print('another publish auto is running'); return 0
+    buf = []
+    try:
+        with contextlib.redirect_stdout(_Tee(sys.stdout, buf)):
+            try:
+                result, code = _auto(force, combos, check)
+            except Exception as e:
+                traceback.print_exc(file=sys.stdout)
+                result, code = f'failed {type(e).__name__}: {str(e)[:160]}', 1
+        try:
+            since = findings_since()
+        except Exception as e:
+            since = f'findings marker unknown ({e})'
+        line = f'{"check: " if check else ""}{result} | {time.time() - t0:.0f} s | {since}'
+        print(line)
+        if not check:
+            _log_line(line)
+            try:
+                open(LAST_LOG, 'w', encoding='utf-8').write(_now() + '\n' + ''.join(buf) + '\n' + line + '\n')
+            except OSError:
+                pass
+            if code:
+                _fail_log(''.join(buf) + '\n' + line)
+        return code
+    finally:
+        lock.release()

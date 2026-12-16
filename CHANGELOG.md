@@ -2,6 +2,10 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.3.8 (2026-12-15, hourly publish)
+- `cli.py publish auto`, an hourly data-only publish (`shotokan/publishing.py`: a fingerprint of the snapshot's inputs, defers while sf6.db is being written, notables on new sets, build + validate + upload, healthz, one log line per run, single-instance lock; `--check`, `--force`, `--combos`) and `cli.py publish prune [--dry]` (publish/out keeps the newest 3 builds plus the newest of each of the last 7 days; `cli.py publish` prunes too). Manual uploads through `cli.py publish --upload` record their fingerprint so the hourly run doesn't resend them.
+- Docs: ARCHITECTURE.md (Hourly publish), architecture diagram.
+
 ## 0.3.7 (2026-12-15, Discord bot docs, UTF-8 output)
 - Discord bot (docs): `docs/ARCHITECTURE.md` and `architecture-diagram.md` show the SHOTOKAN Discord bot as a consumer of the MCP server (no database access; keep its system prompt in step with the review wording rules).
 - `cli.py` switches stdout to UTF-8 once at the start of `main()` (errors replaced), so every command prints player names outside the console codepage (e.g. a full-width @) instead of crashing; the four per-command copies are gone.
