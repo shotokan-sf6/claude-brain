@@ -18,7 +18,7 @@ SHARED = ['shared-core-review', 'quick-review-report', 'full-review-report', 're
           'pull-buckler-replays', 'batch-record-replays', 'shotokan-report']
 # Kept local (CLAUDE.md): creators' paid or session material, private hosts, non-SHOTOKAN skills.
 LOCAL = {'sf6-coach-coosco': 'Coosco material', 'sf6-coach-doctaafrikan': 'private coaching sessions',
-         'sf6-coach-dualkevin': 'Dual Kevin material', 'highspeedwara-coaching': 'members-only note.com articles',
+         'sf6-coach-dualkevin': 'Dual Kevin material', 'sf6-coach-christ': 'Chris Tatarian material', 'highspeedwara-coaching': 'members-only note.com articles',
          'sf6-replay-feedback': 'E.X. Dojo material', 'shotokan-publish': 'private server hosts and paths',
          'impeccable': 'not a SHOTOKAN skill'}
 LOCAL_SUFFIX = '-exdojo'                     # every E.X. Dojo lens skill
@@ -85,7 +85,8 @@ def leaks():
     return re.compile('|'.join(p for p in parts if p))
 
 
-def anonymize(s, flavor):
+def anonymize(s, flavor, pronouns=True):
+    """pronouns=False keeps he / his / him as written (agents.py: agent text names players, never 'he')."""
     real, cfn, cid, user, home = _who()
     s = s.replace('\r\n', '\n')
     if real:
@@ -103,7 +104,7 @@ def anonymize(s, flavor):
     rep.append(('$HOME/mnt/' + os.path.basename(home), '$HOME/mnt/<coaching folder>'))
     for a, b in rep:
         if a: s = s.replace(a, b)
-    s = strip_local(neutral(s))
+    s = strip_local(neutral(s) if pronouns else s)
     if flavor == 'plugin':  # sentence-initial "the player"
         s = re.sub(r'(^|\n\s*(?:[-*>|] |\d+\. )?(?:\*\*)?|[.!?] (?:\*\*)?)the player', lambda m: m.group(1) + 'The player', s)
     return s

@@ -97,7 +97,7 @@ Oki and pressure strings follow the same rules (`shared_core_turns._walk`); only
     or the next press is a frame trap (beats a 4f button pressed on the first free frame; e.g. an H dive kick that was 0 on block
     at that height; fixed 2026-12-13, about 520 strings had been cut there);
   - the third light (lights chain, so two minus lights keep the turn);
-  - a press that isn't blocked (hit, got hit, throw, whiff), or no press within 30 frames of the defender getting free. A landed throw is always result `throw` (before 2026-12-13 some were `hit` with hit kind `throw`).
+  - a press that isn't blocked (hit, got hit, throw, teched, whiff), or no press within 30 frames of the defender getting free. A landed throw is always result `throw` (before 2026-12-13 some were `hit` with hit kind `throw`): the throw's hit landed while the defender was held, and the row carries its damage. A throw the defender teched is result `teched` (held, no throw hit; since 2026-12-15: before then the hold alone made a `throw`, so about a quarter of `throw` rows were teched throws, counted as landed on the Offense tab and in Structure and conditioning).
 - **`follow`** says what the attacker did right after each press: blockstring, frame trap, gapped, throw, shimmy, walk
   forward, jump, drive rush, block / nothing.
 - **How a string turned out (shog, 2026-12-14).** Per attacker, `oki_*` and `pressure_*` in set_stats:
@@ -122,9 +122,9 @@ stateDiagram-v2
   [*] --> First: wake-up (oki) or blocked opener in medium reach (pressure)
   First --> First: frame kill (whiffed before wake-up)
   First --> Next: blocked and plus, a light (fewer than 3), cancelled / chained before the defender is free, or a frame trap next
-  First --> End: blocked and not plus / hit / whiff / throw
+  First --> End: blocked and not plus / hit / whiff / throw / teched
   Next --> Next: blocked and plus, a light (fewer than 3), cancelled / chained before the defender is free, or a frame trap next
-  Next --> End: blocked and not plus / 3rd light / hit / whiff / throw / no press in 30f
+  Next --> End: blocked and not plus / 3rd light / hit / whiff / throw / teched / no press in 30f
   End --> [*]: back to neutral
   note right of Next
     each press: blockstring, frame trap (gap <= 0),

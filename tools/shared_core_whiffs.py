@@ -4,6 +4,11 @@ in recovery, how far apart the players were, and whether the other player punish
 A move whiffed when the other player never went into hitstun, blockstun, a Drive Parry or guard while it was out, and it
 ran to the end of its committed frames (margin_frame), or was cut short by getting hit. Its recovery window starts after
 its last active frame (wiki startup + active, frame_data/<char>.json "frames") and lasts until margin_frame.
+Only the whiffer's own moves count (2026-12-15, shog): while a player is being thrown (act_st HOLD, or DAMAGE inside the
+throw) the game runs the thrower's animation IDs on them, which their move table misnames (often NGS, the throw), so a held
+player read as "whiffed a throw tech (104f)" punished by the throw that was holding them. A segment whose first frame has
+the whiffer in HOLD or DAMAGE is skipped (THROWN). A throw-button press during the hold is a tech in the game's break
+window (a real break shows as NGE / NGF UKEMI and the game's ThrowTech event) or a buffered wake-up tech, never a whiff.
 
 Each window is classed for the player who could punish it:
   punished      they hit the whiffer during the window (any window, any range). `chance` stays strict: a punish of a
@@ -62,6 +67,7 @@ MIN_WINDOW = 15       # frames: a whiffed button recovering faster than this is 
 FREE = {'FOOTWORK', 'WALK', 'DASH', 'STAND', 'SIT', 'SITD', 'STAND_TURN', 'SIT_TURN', 'DUCK_WALK'}
 CONTACT = ('DAMAGE', 'DEF', 'GUARD', 'PARRY', 'HOLD')
 ACT = ('ATCK', 'SPECIAL', 'SUPER', 'THROW', 'CATCH')
+THROWN = ('HOLD', 'DAMAGE')   # the whiffer is being thrown / hit: the action ID is the thrower's animation, not a move (2026-12-15)
 
 
 def move_key(name):
@@ -124,7 +130,7 @@ def whiff_windows(fr, names, side_name, side_char, other, frame_data, mname, pre
             f = fr[i]
             if f.get('fight_st') != 4: i += 1; continue
             aid = f[w].get('action_id'); key = move_key(mname(names, w, aid))
-            if key not in frames or (i and fr[i - 1][w].get('action_id') == aid and fr[i - 1]['round'] == f['round']):
+            if key not in frames or (i and fr[i - 1][w].get('action_id') == aid and fr[i - 1]['round'] == f['round']) or f[w].get('act_st_name') in THROWN:
                 i += 1; continue
             j = i
             while j + 1 < len(fr) and fr[j + 1][w].get('action_id') == aid and fr[j + 1]['round'] == f['round']: j += 1
@@ -158,7 +164,8 @@ def whiff_windows(fr, names, side_name, side_char, other, frame_data, mname, pre
                 in_reach = any(reach_of(fdp, b) is not None and reach_of(fdp, b) >= dx for b in (fdp.get('frames') or {}) if b != 'LPLK')
             chance = win >= MIN_WINDOW and free and best is not None
             throw_kind = None
-            if key == 'LPLK':   # a throw pressed while defending (blockstun in the last 25 frames, or getting up) is a throw tech attempt (2026-12-12)
+            if key == 'LPLK':   # a throw pressed while defending (blockstun in the last 25 frames, or getting up) is a throw tech attempt (2026-12-12);
+                                # the throw came out (the whiffer's own ATCK, never a held player: THROWN above, 2026-12-15) and missed
                 back = fr[max(0, i - 30):i]
                 tech = any((x[w].get('blockstun') or 0) > 0 for x in back[-25:]) or any(x[w].get('act_st_name') == 'GETUP' for x in back)
                 throw_kind = 'tech' if tech else 'throw'

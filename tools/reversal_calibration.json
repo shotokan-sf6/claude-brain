@@ -1,0 +1,1722 @@
+{
+ "_note": "Reversal economy calibration (shotokan/reversal.py, `py tools\\cli.py reversal calibrate`; re-run as sf6.db grows, then `reversal rescore`). Values are damage-equivalents. drive_bar / super_bar: damage one more bar adds to a combo from the same character, starter and hit kind (within-group regression, kills left out); a character with fewer than 100 Drive / 50 super combos uses the pooled value (source pooled). burnout: damage taken per second while burnt out vs not, cornered and midscreen (capture frames, chip included); cost = the extra damage per second (weighted by where the burnout time was spent) x the mean burnout length: the value of the bars that take a player into burnout, on top of their bar value. Burnout comes with losing positions, so part of the gap is the situation, not the burnout. insurance: burnt-out players with an invincible super available vs without; needs the invincible supers in frame_data (key 'invuln'); characters without it are listed under uncalibrated. proxy_any_super (1+ super bar vs none, any super) is shown for context only and not used. oki_value: net damage of an oki string on a wake-up the defender could have reversaled but did not, pressed with a meaty or throw (the oki given up when covering). one_hit: median combo damage (a reversal leaving the attacker at or below it is round-costing).",
+ "built": "2026-12-15",
+ "sets": 2538,
+ "min_samples": {
+  "drive_combos": 100,
+  "super_combos": 50,
+  "burnout_secs": 600,
+  "insurance_secs": 300,
+  "oki": 100
+ },
+ "drive_bar": {
+  "pooled": {
+   "value": 395,
+   "combos": 113518,
+   "with_spend": 26759
+  },
+  "chars": {
+   "AKI": {
+    "value": 508,
+    "combos": 3704,
+    "with_spend": 694,
+    "source": "char"
+   },
+   "Akuma": {
+    "value": 412,
+    "combos": 4189,
+    "with_spend": 984,
+    "source": "char"
+   },
+   "Alex": {
+    "value": 382,
+    "combos": 1975,
+    "with_spend": 438,
+    "source": "char"
+   },
+   "Arjun": {
+    "value": 219,
+    "combos": 3644,
+    "with_spend": 595,
+    "source": "char"
+   },
+   "Blanka": {
+    "value": 411,
+    "combos": 5155,
+    "with_spend": 1320,
+    "source": "char"
+   },
+   "C.Viper": {
+    "value": 618,
+    "combos": 4573,
+    "with_spend": 1880,
+    "source": "char"
+   },
+   "Cammy": {
+    "value": 381,
+    "combos": 15861,
+    "with_spend": 3490,
+    "source": "char"
+   },
+   "Chun-Li": {
+    "value": 400,
+    "combos": 2456,
+    "with_spend": 573,
+    "source": "char"
+   },
+   "Dee Jay": {
+    "value": 371,
+    "combos": 2091,
+    "with_spend": 447,
+    "source": "char"
+   },
+   "Dhalsim": {
+    "value": 352,
+    "combos": 2729,
+    "with_spend": 430,
+    "source": "char"
+   },
+   "E Honda": {
+    "value": 394,
+    "combos": 2257,
+    "with_spend": 529,
+    "source": "char"
+   },
+   "Ed": {
+    "value": 420,
+    "combos": 2120,
+    "with_spend": 648,
+    "source": "char"
+   },
+   "Elena": {
+    "value": 447,
+    "combos": 4155,
+    "with_spend": 954,
+    "source": "char"
+   },
+   "Guile": {
+    "value": 397,
+    "combos": 2463,
+    "with_spend": 390,
+    "source": "char"
+   },
+   "Ingrid": {
+    "value": 359,
+    "combos": 1780,
+    "with_spend": 475,
+    "source": "char"
+   },
+   "JP": {
+    "value": 504,
+    "combos": 2527,
+    "with_spend": 539,
+    "source": "char"
+   },
+   "Jamie": {
+    "value": 330,
+    "combos": 1433,
+    "with_spend": 458,
+    "source": "char"
+   },
+   "Juri": {
+    "value": 455,
+    "combos": 4154,
+    "with_spend": 1023,
+    "source": "char"
+   },
+   "Ken": {
+    "value": 313,
+    "combos": 2957,
+    "with_spend": 615,
+    "source": "char"
+   },
+   "Kimberly": {
+    "value": 375,
+    "combos": 2693,
+    "with_spend": 684,
+    "source": "char"
+   },
+   "Lily": {
+    "value": 296,
+    "combos": 1732,
+    "with_spend": 367,
+    "source": "char"
+   },
+   "Luke": {
+    "value": 469,
+    "combos": 5400,
+    "with_spend": 1488,
+    "source": "char"
+   },
+   "M Bison": {
+    "value": 411,
+    "combos": 2559,
+    "with_spend": 642,
+    "source": "char"
+   },
+   "Mai": {
+    "value": 341,
+    "combos": 7019,
+    "with_spend": 1713,
+    "source": "char"
+   },
+   "Manon": {
+    "value": 419,
+    "combos": 1603,
+    "with_spend": 365,
+    "source": "char"
+   },
+   "Marisa": {
+    "value": 436,
+    "combos": 1486,
+    "with_spend": 285,
+    "source": "char"
+   },
+   "Rashid": {
+    "value": 356,
+    "combos": 2220,
+    "with_spend": 600,
+    "source": "char"
+   },
+   "Ryu": {
+    "value": 364,
+    "combos": 6804,
+    "with_spend": 1508,
+    "source": "char"
+   },
+   "Sagat": {
+    "value": 430,
+    "combos": 3398,
+    "with_spend": 576,
+    "source": "char"
+   },
+   "Terry": {
+    "value": 392,
+    "combos": 4086,
+    "with_spend": 963,
+    "source": "char"
+   },
+   "Yasmine": {
+    "value": 384,
+    "combos": 2178,
+    "with_spend": 635,
+    "source": "char"
+   },
+   "Zangief": {
+    "value": 322,
+    "combos": 2112,
+    "with_spend": 449,
+    "source": "char"
+   }
+  }
+ },
+ "super_bar": {
+  "pooled": {
+   "value": 791,
+   "combos": 113518,
+   "with_spend": 3670
+  },
+  "chars": {
+   "AKI": {
+    "value": 864,
+    "combos": 3704,
+    "with_spend": 70,
+    "source": "char"
+   },
+   "Akuma": {
+    "value": 718,
+    "combos": 4189,
+    "with_spend": 74,
+    "source": "char"
+   },
+   "Alex": {
+    "value": 626,
+    "combos": 1975,
+    "with_spend": 74,
+    "source": "char"
+   },
+   "Arjun": {
+    "value": 979,
+    "combos": 3644,
+    "with_spend": 96,
+    "source": "char"
+   },
+   "Blanka": {
+    "value": 715,
+    "combos": 5155,
+    "with_spend": 191,
+    "source": "char"
+   },
+   "C.Viper": {
+    "value": 820,
+    "combos": 4573,
+    "with_spend": 145,
+    "source": "char"
+   },
+   "Cammy": {
+    "value": 693,
+    "combos": 15861,
+    "with_spend": 473,
+    "source": "char"
+   },
+   "Chun-Li": {
+    "value": 693,
+    "combos": 2456,
+    "with_spend": 79,
+    "source": "char"
+   },
+   "Dee Jay": {
+    "value": 841,
+    "combos": 2091,
+    "with_spend": 66,
+    "source": "char"
+   },
+   "Dhalsim": {
+    "value": 1071,
+    "combos": 2729,
+    "with_spend": 125,
+    "source": "char"
+   },
+   "E Honda": {
+    "value": 844,
+    "combos": 2257,
+    "with_spend": 37,
+    "source": "pooled"
+   },
+   "Ed": {
+    "value": 861,
+    "combos": 2120,
+    "with_spend": 119,
+    "source": "char"
+   },
+   "Elena": {
+    "value": 633,
+    "combos": 4155,
+    "with_spend": 124,
+    "source": "char"
+   },
+   "Guile": {
+    "value": 759,
+    "combos": 2463,
+    "with_spend": 60,
+    "source": "char"
+   },
+   "Ingrid": {
+    "value": 800,
+    "combos": 1780,
+    "with_spend": 65,
+    "source": "char"
+   },
+   "JP": {
+    "value": 750,
+    "combos": 2527,
+    "with_spend": 82,
+    "source": "char"
+   },
+   "Jamie": {
+    "value": 699,
+    "combos": 1433,
+    "with_spend": 46,
+    "source": "pooled"
+   },
+   "Juri": {
+    "value": 822,
+    "combos": 4154,
+    "with_spend": 137,
+    "source": "char"
+   },
+   "Ken": {
+    "value": 744,
+    "combos": 2957,
+    "with_spend": 69,
+    "source": "char"
+   },
+   "Kimberly": {
+    "value": 791,
+    "combos": 2693,
+    "with_spend": 91,
+    "source": "char"
+   },
+   "Lily": {
+    "value": 1087,
+    "combos": 1732,
+    "with_spend": 50,
+    "source": "char"
+   },
+   "Luke": {
+    "value": 859,
+    "combos": 5400,
+    "with_spend": 164,
+    "source": "char"
+   },
+   "M Bison": {
+    "value": 960,
+    "combos": 2559,
+    "with_spend": 45,
+    "source": "pooled"
+   },
+   "Mai": {
+    "value": 874,
+    "combos": 7019,
+    "with_spend": 629,
+    "source": "char"
+   },
+   "Manon": {
+    "value": 807,
+    "combos": 1603,
+    "with_spend": 16,
+    "source": "pooled"
+   },
+   "Marisa": {
+    "value": 1002,
+    "combos": 1486,
+    "with_spend": 25,
+    "source": "pooled"
+   },
+   "Rashid": {
+    "value": 265,
+    "combos": 2220,
+    "with_spend": 89,
+    "source": "char"
+   },
+   "Ryu": {
+    "value": 916,
+    "combos": 6804,
+    "with_spend": 166,
+    "source": "char"
+   },
+   "Sagat": {
+    "value": 865,
+    "combos": 3398,
+    "with_spend": 60,
+    "source": "char"
+   },
+   "Terry": {
+    "value": 854,
+    "combos": 4086,
+    "with_spend": 113,
+    "source": "char"
+   },
+   "Yasmine": {
+    "value": 714,
+    "combos": 2178,
+    "with_spend": 58,
+    "source": "char"
+   },
+   "Zangief": {
+    "value": 680,
+    "combos": 2112,
+    "with_spend": 32,
+    "source": "pooled"
+   }
+  }
+ },
+ "burnout": {
+  "pooled": {
+   "burnout_secs": 56997.3,
+   "burnout_secs_corner": 18922.8,
+   "burnout_secs_mid": 38074.5,
+   "stints": 11850,
+   "dps_burnout_corner": 318.1,
+   "dps_live_corner": 285.1,
+   "dps_burnout_mid": 279.2,
+   "dps_live_mid": 234.2,
+   "mean_stint_secs": 4.81,
+   "extra_dps": 41.0,
+   "cost": 197,
+   "rounds_with_burnout": 11547,
+   "rounds_lost_pct": 34.7,
+   "stuns": 499
+  },
+  "chars": {
+   "AKI": {
+    "burnout_secs": 2041.9,
+    "burnout_secs_corner": 714.1,
+    "burnout_secs_mid": 1327.8,
+    "stints": 317,
+    "dps_burnout_corner": 308.5,
+    "dps_live_corner": 302.2,
+    "dps_burnout_mid": 276.3,
+    "dps_live_mid": 241.2,
+    "mean_stint_secs": 6.44,
+    "extra_dps": 25.0,
+    "cost": 161,
+    "rounds_with_burnout": 306,
+    "rounds_lost_pct": 44.1,
+    "stuns": 21,
+    "source": "char"
+   },
+   "Akuma": {
+    "burnout_secs": 1665.0,
+    "burnout_secs_corner": 386.7,
+    "burnout_secs_mid": 1278.2,
+    "stints": 381,
+    "dps_burnout_corner": 286.2,
+    "dps_live_corner": 281.6,
+    "dps_burnout_mid": 271.9,
+    "dps_live_mid": 228.2,
+    "mean_stint_secs": 4.37,
+    "extra_dps": 34.6,
+    "cost": 151,
+    "rounds_with_burnout": 375,
+    "rounds_lost_pct": 32.5,
+    "stuns": 14,
+    "source": "char"
+   },
+   "Alex": {
+    "burnout_secs": 1196.8,
+    "burnout_secs_corner": 420.8,
+    "burnout_secs_mid": 776.0,
+    "stints": 207,
+    "dps_burnout_corner": 313.5,
+    "dps_live_corner": 289.9,
+    "dps_burnout_mid": 310.2,
+    "dps_live_mid": 269.0,
+    "mean_stint_secs": 5.78,
+    "extra_dps": 35.0,
+    "cost": 202,
+    "rounds_with_burnout": 201,
+    "rounds_lost_pct": 39.3,
+    "stuns": 11,
+    "source": "char"
+   },
+   "Arjun": {
+    "burnout_secs": 1486.0,
+    "burnout_secs_corner": 558.1,
+    "burnout_secs_mid": 927.9,
+    "stints": 268,
+    "dps_burnout_corner": 320.4,
+    "dps_live_corner": 291.2,
+    "dps_burnout_mid": 282.9,
+    "dps_live_mid": 247.7,
+    "mean_stint_secs": 5.54,
+    "extra_dps": 32.9,
+    "cost": 183,
+    "rounds_with_burnout": 263,
+    "rounds_lost_pct": 42.6,
+    "stuns": 6,
+    "source": "char"
+   },
+   "Blanka": {
+    "burnout_secs": 4052.1,
+    "burnout_secs_corner": 1368.8,
+    "burnout_secs_mid": 2683.3,
+    "stints": 531,
+    "dps_burnout_corner": 334.8,
+    "dps_live_corner": 287.1,
+    "dps_burnout_mid": 292.4,
+    "dps_live_mid": 234.1,
+    "mean_stint_secs": 7.63,
+    "extra_dps": 54.7,
+    "cost": 418,
+    "rounds_with_burnout": 520,
+    "rounds_lost_pct": 58.3,
+    "stuns": 51,
+    "source": "char"
+   },
+   "C.Viper": {
+    "burnout_secs": 1643.5,
+    "burnout_secs_corner": 604.3,
+    "burnout_secs_mid": 1039.3,
+    "stints": 272,
+    "dps_burnout_corner": 338.7,
+    "dps_live_corner": 290.9,
+    "dps_burnout_mid": 273.1,
+    "dps_live_mid": 238.4,
+    "mean_stint_secs": 6.04,
+    "extra_dps": 39.5,
+    "cost": 239,
+    "rounds_with_burnout": 269,
+    "rounds_lost_pct": 41.3,
+    "stuns": 18,
+    "source": "char"
+   },
+   "Cammy": {
+    "burnout_secs": 5511.9,
+    "burnout_secs_corner": 1596.8,
+    "burnout_secs_mid": 3915.1,
+    "stints": 1889,
+    "dps_burnout_corner": 307.5,
+    "dps_live_corner": 282.3,
+    "dps_burnout_mid": 263.3,
+    "dps_live_mid": 229.7,
+    "mean_stint_secs": 2.92,
+    "extra_dps": 31.2,
+    "cost": 91,
+    "rounds_with_burnout": 1850,
+    "rounds_lost_pct": 20.3,
+    "stuns": 43,
+    "source": "char"
+   },
+   "Chun-Li": {
+    "burnout_secs": 1187.5,
+    "burnout_secs_corner": 403.7,
+    "burnout_secs_mid": 783.8,
+    "stints": 253,
+    "dps_burnout_corner": 297.7,
+    "dps_live_corner": 295.5,
+    "dps_burnout_mid": 264.4,
+    "dps_live_mid": 219.0,
+    "mean_stint_secs": 4.69,
+    "extra_dps": 30.7,
+    "cost": 144,
+    "rounds_with_burnout": 245,
+    "rounds_lost_pct": 31.8,
+    "stuns": 10,
+    "source": "char"
+   },
+   "Dee Jay": {
+    "burnout_secs": 952.7,
+    "burnout_secs_corner": 385.2,
+    "burnout_secs_mid": 567.5,
+    "stints": 204,
+    "dps_burnout_corner": 344.9,
+    "dps_live_corner": 292.5,
+    "dps_burnout_mid": 285.7,
+    "dps_live_mid": 228.8,
+    "mean_stint_secs": 4.67,
+    "extra_dps": 55.1,
+    "cost": 257,
+    "rounds_with_burnout": 203,
+    "rounds_lost_pct": 42.4,
+    "stuns": 11,
+    "source": "char"
+   },
+   "Dhalsim": {
+    "burnout_secs": 652.0,
+    "burnout_secs_corner": 241.0,
+    "burnout_secs_mid": 411.0,
+    "stints": 159,
+    "dps_burnout_corner": 334.5,
+    "dps_live_corner": 281.0,
+    "dps_burnout_mid": 230.1,
+    "dps_live_mid": 196.2,
+    "mean_stint_secs": 4.1,
+    "extra_dps": 41.1,
+    "cost": 169,
+    "rounds_with_burnout": 156,
+    "rounds_lost_pct": 32.7,
+    "stuns": 7,
+    "source": "char"
+   },
+   "E Honda": {
+    "burnout_secs": 1174.5,
+    "burnout_secs_corner": 416.4,
+    "burnout_secs_mid": 758.1,
+    "stints": 264,
+    "dps_burnout_corner": 354.8,
+    "dps_live_corner": 285.5,
+    "dps_burnout_mid": 265.2,
+    "dps_live_mid": 216.3,
+    "mean_stint_secs": 4.45,
+    "extra_dps": 56.1,
+    "cost": 250,
+    "rounds_with_burnout": 257,
+    "rounds_lost_pct": 28.8,
+    "stuns": 11,
+    "source": "char"
+   },
+   "Ed": {
+    "burnout_secs": 969.2,
+    "burnout_secs_corner": 328.2,
+    "burnout_secs_mid": 641.0,
+    "stints": 271,
+    "dps_burnout_corner": 307.8,
+    "dps_live_corner": 268.6,
+    "dps_burnout_mid": 267.6,
+    "dps_live_mid": 193.0,
+    "mean_stint_secs": 3.58,
+    "extra_dps": 62.6,
+    "cost": 224,
+    "rounds_with_burnout": 264,
+    "rounds_lost_pct": 23.5,
+    "stuns": 7,
+    "source": "char"
+   },
+   "Elena": {
+    "burnout_secs": 1532.5,
+    "burnout_secs_corner": 447.6,
+    "burnout_secs_mid": 1084.9,
+    "stints": 320,
+    "dps_burnout_corner": 337.6,
+    "dps_live_corner": 288.1,
+    "dps_burnout_mid": 252.2,
+    "dps_live_mid": 221.6,
+    "mean_stint_secs": 4.79,
+    "extra_dps": 36.1,
+    "cost": 173,
+    "rounds_with_burnout": 315,
+    "rounds_lost_pct": 33.3,
+    "stuns": 18,
+    "source": "char"
+   },
+   "Guile": {
+    "burnout_secs": 1034.1,
+    "burnout_secs_corner": 438.5,
+    "burnout_secs_mid": 595.6,
+    "stints": 190,
+    "dps_burnout_corner": 292.7,
+    "dps_live_corner": 275.0,
+    "dps_burnout_mid": 302.0,
+    "dps_live_mid": 222.9,
+    "mean_stint_secs": 5.44,
+    "extra_dps": 53.1,
+    "cost": 289,
+    "rounds_with_burnout": 189,
+    "rounds_lost_pct": 48.1,
+    "stuns": 14,
+    "source": "char"
+   },
+   "Ingrid": {
+    "burnout_secs": 953.1,
+    "burnout_secs_corner": 353.7,
+    "burnout_secs_mid": 599.4,
+    "stints": 161,
+    "dps_burnout_corner": 303.0,
+    "dps_live_corner": 303.8,
+    "dps_burnout_mid": 296.1,
+    "dps_live_mid": 251.8,
+    "mean_stint_secs": 5.92,
+    "extra_dps": 27.6,
+    "cost": 163,
+    "rounds_with_burnout": 159,
+    "rounds_lost_pct": 45.3,
+    "stuns": 16,
+    "source": "char"
+   },
+   "JP": {
+    "burnout_secs": 895.1,
+    "burnout_secs_corner": 403.3,
+    "burnout_secs_mid": 491.8,
+    "stints": 231,
+    "dps_burnout_corner": 317.2,
+    "dps_live_corner": 255.3,
+    "dps_burnout_mid": 276.1,
+    "dps_live_mid": 211.6,
+    "mean_stint_secs": 3.87,
+    "extra_dps": 63.3,
+    "cost": 245,
+    "rounds_with_burnout": 228,
+    "rounds_lost_pct": 28.9,
+    "stuns": 9,
+    "source": "char"
+   },
+   "Jamie": {
+    "burnout_secs": 1052.0,
+    "burnout_secs_corner": 381.3,
+    "burnout_secs_mid": 670.7,
+    "stints": 173,
+    "dps_burnout_corner": 313.4,
+    "dps_live_corner": 282.7,
+    "dps_burnout_mid": 297.3,
+    "dps_live_mid": 240.0,
+    "mean_stint_secs": 6.08,
+    "extra_dps": 47.7,
+    "cost": 290,
+    "rounds_with_burnout": 165,
+    "rounds_lost_pct": 46.7,
+    "stuns": 7,
+    "source": "char"
+   },
+   "Juri": {
+    "burnout_secs": 1583.3,
+    "burnout_secs_corner": 508.3,
+    "burnout_secs_mid": 1074.9,
+    "stints": 424,
+    "dps_burnout_corner": 300.2,
+    "dps_live_corner": 269.3,
+    "dps_burnout_mid": 272.8,
+    "dps_live_mid": 236.1,
+    "mean_stint_secs": 3.73,
+    "extra_dps": 34.8,
+    "cost": 130,
+    "rounds_with_burnout": 409,
+    "rounds_lost_pct": 28.4,
+    "stuns": 11,
+    "source": "char"
+   },
+   "Ken": {
+    "burnout_secs": 1801.4,
+    "burnout_secs_corner": 582.3,
+    "burnout_secs_mid": 1219.0,
+    "stints": 313,
+    "dps_burnout_corner": 345.2,
+    "dps_live_corner": 299.5,
+    "dps_burnout_mid": 284.7,
+    "dps_live_mid": 236.0,
+    "mean_stint_secs": 5.76,
+    "extra_dps": 47.7,
+    "cost": 275,
+    "rounds_with_burnout": 303,
+    "rounds_lost_pct": 40.9,
+    "stuns": 7,
+    "source": "char"
+   },
+   "Kimberly": {
+    "burnout_secs": 1021.3,
+    "burnout_secs_corner": 313.1,
+    "burnout_secs_mid": 708.2,
+    "stints": 309,
+    "dps_burnout_corner": 310.9,
+    "dps_live_corner": 300.3,
+    "dps_burnout_mid": 301.7,
+    "dps_live_mid": 265.5,
+    "mean_stint_secs": 3.31,
+    "extra_dps": 28.4,
+    "cost": 94,
+    "rounds_with_burnout": 303,
+    "rounds_lost_pct": 23.4,
+    "stuns": 10,
+    "source": "char"
+   },
+   "Lily": {
+    "burnout_secs": 1048.7,
+    "burnout_secs_corner": 479.7,
+    "burnout_secs_mid": 569.1,
+    "stints": 176,
+    "dps_burnout_corner": 365.6,
+    "dps_live_corner": 286.6,
+    "dps_burnout_mid": 285.4,
+    "dps_live_mid": 245.0,
+    "mean_stint_secs": 5.96,
+    "extra_dps": 58.1,
+    "cost": 346,
+    "rounds_with_burnout": 174,
+    "rounds_lost_pct": 39.7,
+    "stuns": 10,
+    "source": "char"
+   },
+   "Luke": {
+    "burnout_secs": 3845.8,
+    "burnout_secs_corner": 1285.0,
+    "burnout_secs_mid": 2560.8,
+    "stints": 764,
+    "dps_burnout_corner": 324.6,
+    "dps_live_corner": 288.6,
+    "dps_burnout_mid": 313.3,
+    "dps_live_mid": 243.8,
+    "mean_stint_secs": 5.03,
+    "extra_dps": 58.3,
+    "cost": 293,
+    "rounds_with_burnout": 738,
+    "rounds_lost_pct": 35.5,
+    "stuns": 22,
+    "source": "char"
+   },
+   "M Bison": {
+    "burnout_secs": 1124.0,
+    "burnout_secs_corner": 362.1,
+    "burnout_secs_mid": 761.8,
+    "stints": 252,
+    "dps_burnout_corner": 280.9,
+    "dps_live_corner": 290.5,
+    "dps_burnout_mid": 272.7,
+    "dps_live_mid": 242.4,
+    "mean_stint_secs": 4.46,
+    "extra_dps": 17.4,
+    "cost": 78,
+    "rounds_with_burnout": 243,
+    "rounds_lost_pct": 34.2,
+    "stuns": 8,
+    "source": "char"
+   },
+   "Mai": {
+    "burnout_secs": 3897.1,
+    "burnout_secs_corner": 1113.4,
+    "burnout_secs_mid": 2783.7,
+    "stints": 865,
+    "dps_burnout_corner": 317.4,
+    "dps_live_corner": 280.2,
+    "dps_burnout_mid": 261.9,
+    "dps_live_mid": 233.7,
+    "mean_stint_secs": 4.51,
+    "extra_dps": 30.8,
+    "cost": 139,
+    "rounds_with_burnout": 832,
+    "rounds_lost_pct": 31.6,
+    "stuns": 31,
+    "source": "char"
+   },
+   "Manon": {
+    "burnout_secs": 1064.6,
+    "burnout_secs_corner": 387.5,
+    "burnout_secs_mid": 677.1,
+    "stints": 172,
+    "dps_burnout_corner": 297.7,
+    "dps_live_corner": 298.0,
+    "dps_burnout_mid": 260.6,
+    "dps_live_mid": 252.9,
+    "mean_stint_secs": 6.19,
+    "extra_dps": 4.8,
+    "cost": 30,
+    "rounds_with_burnout": 169,
+    "rounds_lost_pct": 39.6,
+    "stuns": 17,
+    "source": "char"
+   },
+   "Marisa": {
+    "burnout_secs": 618.2,
+    "burnout_secs_corner": 209.1,
+    "burnout_secs_mid": 409.1,
+    "stints": 134,
+    "dps_burnout_corner": 337.6,
+    "dps_live_corner": 309.1,
+    "dps_burnout_mid": 309.4,
+    "dps_live_mid": 261.8,
+    "mean_stint_secs": 4.61,
+    "extra_dps": 41.1,
+    "cost": 190,
+    "rounds_with_burnout": 129,
+    "rounds_lost_pct": 41.1,
+    "stuns": 3,
+    "source": "char"
+   },
+   "Rashid": {
+    "burnout_secs": 975.4,
+    "burnout_secs_corner": 356.5,
+    "burnout_secs_mid": 618.9,
+    "stints": 249,
+    "dps_burnout_corner": 353.5,
+    "dps_live_corner": 266.5,
+    "dps_burnout_mid": 259.8,
+    "dps_live_mid": 220.5,
+    "mean_stint_secs": 3.92,
+    "extra_dps": 56.7,
+    "cost": 222,
+    "rounds_with_burnout": 241,
+    "rounds_lost_pct": 28.6,
+    "stuns": 13,
+    "source": "char"
+   },
+   "Ryu": {
+    "burnout_secs": 5161.5,
+    "burnout_secs_corner": 1489.5,
+    "burnout_secs_mid": 3672.0,
+    "stints": 815,
+    "dps_burnout_corner": 310.5,
+    "dps_live_corner": 280.1,
+    "dps_burnout_mid": 267.6,
+    "dps_live_mid": 229.6,
+    "mean_stint_secs": 6.33,
+    "extra_dps": 35.8,
+    "cost": 227,
+    "rounds_with_burnout": 775,
+    "rounds_lost_pct": 40.6,
+    "stuns": 21,
+    "source": "char"
+   },
+   "Sagat": {
+    "burnout_secs": 1329.4,
+    "burnout_secs_corner": 490.0,
+    "burnout_secs_mid": 839.4,
+    "stints": 285,
+    "dps_burnout_corner": 309.0,
+    "dps_live_corner": 277.4,
+    "dps_burnout_mid": 280.3,
+    "dps_live_mid": 234.1,
+    "mean_stint_secs": 4.66,
+    "extra_dps": 40.8,
+    "cost": 190,
+    "rounds_with_burnout": 280,
+    "rounds_lost_pct": 38.2,
+    "stuns": 19,
+    "source": "char"
+   },
+   "Terry": {
+    "burnout_secs": 2865.6,
+    "burnout_secs_corner": 956.9,
+    "burnout_secs_mid": 1908.7,
+    "stints": 560,
+    "dps_burnout_corner": 327.8,
+    "dps_live_corner": 284.4,
+    "dps_burnout_mid": 289.5,
+    "dps_live_mid": 242.1,
+    "mean_stint_secs": 5.12,
+    "extra_dps": 46.1,
+    "cost": 236,
+    "rounds_with_burnout": 556,
+    "rounds_lost_pct": 41.9,
+    "stuns": 23,
+    "source": "char"
+   },
+   "Yasmine": {
+    "burnout_secs": 1168.9,
+    "burnout_secs_corner": 317.7,
+    "burnout_secs_mid": 851.2,
+    "stints": 219,
+    "dps_burnout_corner": 281.1,
+    "dps_live_corner": 289.2,
+    "dps_burnout_mid": 292.8,
+    "dps_live_mid": 238.4,
+    "mean_stint_secs": 5.34,
+    "extra_dps": 37.4,
+    "cost": 200,
+    "rounds_with_burnout": 213,
+    "rounds_lost_pct": 36.2,
+    "stuns": 9,
+    "source": "char"
+   },
+   "Zangief": {
+    "burnout_secs": 1484.1,
+    "burnout_secs_corner": 622.9,
+    "burnout_secs_mid": 861.1,
+    "stints": 219,
+    "dps_burnout_corner": 289.3,
+    "dps_live_corner": 286.5,
+    "dps_burnout_mid": 316.1,
+    "dps_live_mid": 266.7,
+    "mean_stint_secs": 6.78,
+    "extra_dps": 29.8,
+    "cost": 202,
+    "rounds_with_burnout": 214,
+    "rounds_lost_pct": 46.3,
+    "stuns": 21,
+    "source": "char"
+   }
+  }
+ },
+ "insurance": {
+  "source": "frame_data\\<char>.json 'invuln' (the SuperCombo wiki Invuln column per super: SA1 / SA2 / SA3 / CA)",
+  "chars": {},
+  "uncalibrated": [
+   "AKI",
+   "Akuma",
+   "Alex",
+   "Arjun",
+   "Blanka",
+   "C.Viper",
+   "Cammy",
+   "Chun-Li",
+   "Dee Jay",
+   "Dhalsim",
+   "E Honda",
+   "Ed",
+   "Elena",
+   "Guile",
+   "Ingrid",
+   "JP",
+   "Jamie",
+   "Juri",
+   "Ken",
+   "Kimberly",
+   "Lily",
+   "Luke",
+   "M Bison",
+   "Mai",
+   "Manon",
+   "Marisa",
+   "Rashid",
+   "Ryu",
+   "Sagat",
+   "Terry",
+   "Yasmine",
+   "Zangief"
+  ],
+  "proxy_any_super": {
+   "pooled": {
+    "with_super": {
+     "secs": 46618.1,
+     "dps": 295.8,
+     "stuns_per_min": 0.48,
+     "rounds": 10293,
+     "rounds_lost_pct": 32.7
+    },
+    "without": {
+     "secs": 10379.1,
+     "dps": 275.9,
+     "stuns_per_min": 0.72,
+     "rounds": 1254,
+     "rounds_lost_pct": 51.3
+    }
+   },
+   "chars": {
+    "AKI": {
+     "with_super": {
+      "secs": 1738.6,
+      "dps": 296.7,
+      "stuns_per_min": 0.55,
+      "rounds": 272,
+      "rounds_lost_pct": 41.5
+     },
+     "without": {
+      "secs": 303.4,
+      "dps": 235.6,
+      "stuns_per_min": 0.99,
+      "rounds": 34,
+      "rounds_lost_pct": 64.7
+     }
+    },
+    "Akuma": {
+     "with_super": {
+      "secs": 1365.7,
+      "dps": 274.3,
+      "stuns_per_min": 0.4,
+      "rounds": 346,
+      "rounds_lost_pct": 30.3
+     },
+     "without": {
+      "secs": 299.2,
+      "dps": 279.3,
+      "stuns_per_min": 1.0,
+      "rounds": 29,
+      "rounds_lost_pct": 58.6
+     }
+    },
+    "Alex": {
+     "with_super": {
+      "secs": 992.8,
+      "dps": 307.8,
+      "stuns_per_min": 0.42,
+      "rounds": 175,
+      "rounds_lost_pct": 37.1
+     },
+     "without": {
+      "secs": 204.0,
+      "dps": 328.5,
+      "stuns_per_min": 1.18,
+      "rounds": 26,
+      "rounds_lost_pct": 53.8
+     }
+    },
+    "Arjun": {
+     "with_super": {
+      "secs": 1214.0,
+      "dps": 294.1,
+      "stuns_per_min": 0.2,
+      "rounds": 233,
+      "rounds_lost_pct": 40.8
+     },
+     "without": {
+      "secs": 272.0,
+      "dps": 309.9,
+      "stuns_per_min": 0.44,
+      "rounds": 30,
+      "rounds_lost_pct": 56.7
+     }
+    },
+    "Blanka": {
+     "with_super": {
+      "secs": 3271.4,
+      "dps": 311.2,
+      "stuns_per_min": 0.72,
+      "rounds": 426,
+      "rounds_lost_pct": 56.6
+     },
+     "without": {
+      "secs": 780.8,
+      "dps": 288.0,
+      "stuns_per_min": 0.92,
+      "rounds": 94,
+      "rounds_lost_pct": 66.0
+     }
+    },
+    "C.Viper": {
+     "with_super": {
+      "secs": 1397.1,
+      "dps": 300.4,
+      "stuns_per_min": 0.47,
+      "rounds": 239,
+      "rounds_lost_pct": 36.8
+     },
+     "without": {
+      "secs": 246.4,
+      "dps": 279.2,
+      "stuns_per_min": 1.7,
+      "rounds": 30,
+      "rounds_lost_pct": 76.7
+     }
+    },
+    "Cammy": {
+     "with_super": {
+      "secs": 4481.7,
+      "dps": 278.1,
+      "stuns_per_min": 0.47,
+      "rounds": 1734,
+      "rounds_lost_pct": 18.8
+     },
+     "without": {
+      "secs": 1030.1,
+      "dps": 267.1,
+      "stuns_per_min": 0.47,
+      "rounds": 116,
+      "rounds_lost_pct": 42.2
+     }
+    },
+    "Chun-Li": {
+     "with_super": {
+      "secs": 983.8,
+      "dps": 286.5,
+      "stuns_per_min": 0.43,
+      "rounds": 223,
+      "rounds_lost_pct": 29.6
+     },
+     "without": {
+      "secs": 203.7,
+      "dps": 223.4,
+      "stuns_per_min": 0.88,
+      "rounds": 22,
+      "rounds_lost_pct": 54.5
+     }
+    },
+    "Dee Jay": {
+     "with_super": {
+      "secs": 774.9,
+      "dps": 306.4,
+      "stuns_per_min": 0.54,
+      "rounds": 179,
+      "rounds_lost_pct": 39.1
+     },
+     "without": {
+      "secs": 177.8,
+      "dps": 323.5,
+      "stuns_per_min": 1.35,
+      "rounds": 24,
+      "rounds_lost_pct": 66.7
+     }
+    },
+    "Dhalsim": {
+     "with_super": {
+      "secs": 565.7,
+      "dps": 264.3,
+      "stuns_per_min": 0.74,
+      "rounds": 139,
+      "rounds_lost_pct": 30.9
+     },
+     "without": {
+      "secs": 86.4,
+      "dps": 297.7,
+      "stuns_per_min": 0.0,
+      "rounds": 17,
+      "rounds_lost_pct": 47.1
+     }
+    },
+    "E Honda": {
+     "with_super": {
+      "secs": 999.4,
+      "dps": 294.5,
+      "stuns_per_min": 0.42,
+      "rounds": 247,
+      "rounds_lost_pct": 26.7
+     },
+     "without": {
+      "secs": 175.1,
+      "dps": 310.8,
+      "stuns_per_min": 1.37,
+      "rounds": 10,
+      "rounds_lost_pct": 80.0
+     }
+    },
+    "Ed": {
+     "with_super": {
+      "secs": 818.2,
+      "dps": 284.3,
+      "stuns_per_min": 0.44,
+      "rounds": 235,
+      "rounds_lost_pct": 23.0
+     },
+     "without": {
+      "secs": 151.0,
+      "dps": 264.5,
+      "stuns_per_min": 0.4,
+      "rounds": 29,
+      "rounds_lost_pct": 27.6
+     }
+    },
+    "Elena": {
+     "with_super": {
+      "secs": 1354.0,
+      "dps": 278.7,
+      "stuns_per_min": 0.66,
+      "rounds": 299,
+      "rounds_lost_pct": 32.4
+     },
+     "without": {
+      "secs": 178.6,
+      "dps": 264.7,
+      "stuns_per_min": 1.01,
+      "rounds": 16,
+      "rounds_lost_pct": 50.0
+     }
+    },
+    "Guile": {
+     "with_super": {
+      "secs": 776.6,
+      "dps": 311.4,
+      "stuns_per_min": 0.77,
+      "rounds": 158,
+      "rounds_lost_pct": 46.2
+     },
+     "without": {
+      "secs": 257.5,
+      "dps": 257.7,
+      "stuns_per_min": 0.93,
+      "rounds": 31,
+      "rounds_lost_pct": 58.1
+     }
+    },
+    "Ingrid": {
+     "with_super": {
+      "secs": 817.5,
+      "dps": 298.5,
+      "stuns_per_min": 0.88,
+      "rounds": 138,
+      "rounds_lost_pct": 43.5
+     },
+     "without": {
+      "secs": 135.7,
+      "dps": 299.5,
+      "stuns_per_min": 1.77,
+      "rounds": 21,
+      "rounds_lost_pct": 57.1
+     }
+    },
+    "JP": {
+     "with_super": {
+      "secs": 748.5,
+      "dps": 307.3,
+      "stuns_per_min": 0.56,
+      "rounds": 197,
+      "rounds_lost_pct": 27.9
+     },
+     "without": {
+      "secs": 146.6,
+      "dps": 229.7,
+      "stuns_per_min": 0.82,
+      "rounds": 31,
+      "rounds_lost_pct": 35.5
+     }
+    },
+    "Jamie": {
+     "with_super": {
+      "secs": 825.8,
+      "dps": 306.0,
+      "stuns_per_min": 0.36,
+      "rounds": 145,
+      "rounds_lost_pct": 47.6
+     },
+     "without": {
+      "secs": 226.1,
+      "dps": 292.7,
+      "stuns_per_min": 0.53,
+      "rounds": 20,
+      "rounds_lost_pct": 40.0
+     }
+    },
+    "Juri": {
+     "with_super": {
+      "secs": 1332.2,
+      "dps": 294.5,
+      "stuns_per_min": 0.41,
+      "rounds": 374,
+      "rounds_lost_pct": 26.7
+     },
+     "without": {
+      "secs": 251.1,
+      "dps": 213.2,
+      "stuns_per_min": 0.48,
+      "rounds": 35,
+      "rounds_lost_pct": 45.7
+     }
+    },
+    "Ken": {
+     "with_super": {
+      "secs": 1480.8,
+      "dps": 307.5,
+      "stuns_per_min": 0.24,
+      "rounds": 262,
+      "rounds_lost_pct": 38.9
+     },
+     "without": {
+      "secs": 320.6,
+      "dps": 289.3,
+      "stuns_per_min": 0.19,
+      "rounds": 41,
+      "rounds_lost_pct": 53.7
+     }
+    },
+    "Kimberly": {
+     "with_super": {
+      "secs": 798.3,
+      "dps": 304.9,
+      "stuns_per_min": 0.53,
+      "rounds": 267,
+      "rounds_lost_pct": 21.3
+     },
+     "without": {
+      "secs": 223.0,
+      "dps": 303.0,
+      "stuns_per_min": 0.81,
+      "rounds": 36,
+      "rounds_lost_pct": 38.9
+     }
+    },
+    "Lily": {
+     "with_super": {
+      "secs": 875.5,
+      "dps": 319.1,
+      "stuns_per_min": 0.55,
+      "rounds": 157,
+      "rounds_lost_pct": 38.2
+     },
+     "without": {
+      "secs": 173.2,
+      "dps": 337.2,
+      "stuns_per_min": 0.69,
+      "rounds": 17,
+      "rounds_lost_pct": 52.9
+     }
+    },
+    "Luke": {
+     "with_super": {
+      "secs": 3078.7,
+      "dps": 316.1,
+      "stuns_per_min": 0.23,
+      "rounds": 650,
+      "rounds_lost_pct": 32.5
+     },
+     "without": {
+      "secs": 767.1,
+      "dps": 321.0,
+      "stuns_per_min": 0.78,
+      "rounds": 88,
+      "rounds_lost_pct": 58.0
+     }
+    },
+    "M Bison": {
+     "with_super": {
+      "secs": 945.5,
+      "dps": 274.4,
+      "stuns_per_min": 0.44,
+      "rounds": 220,
+      "rounds_lost_pct": 33.6
+     },
+     "without": {
+      "secs": 178.4,
+      "dps": 280.3,
+      "stuns_per_min": 0.34,
+      "rounds": 23,
+      "rounds_lost_pct": 39.1
+     }
+    },
+    "Mai": {
+     "with_super": {
+      "secs": 3076.6,
+      "dps": 288.1,
+      "stuns_per_min": 0.59,
+      "rounds": 715,
+      "rounds_lost_pct": 30.2
+     },
+     "without": {
+      "secs": 820.5,
+      "dps": 238.9,
+      "stuns_per_min": 0.07,
+      "rounds": 117,
+      "rounds_lost_pct": 40.2
+     }
+    },
+    "Manon": {
+     "with_super": {
+      "secs": 787.0,
+      "dps": 268.4,
+      "stuns_per_min": 0.61,
+      "rounds": 150,
+      "rounds_lost_pct": 35.3
+     },
+     "without": {
+      "secs": 277.7,
+      "dps": 290.4,
+      "stuns_per_min": 1.94,
+      "rounds": 19,
+      "rounds_lost_pct": 73.7
+     }
+    },
+    "Marisa": {
+     "with_super": {
+      "secs": 523.9,
+      "dps": 317.7,
+      "stuns_per_min": 0.34,
+      "rounds": 116,
+      "rounds_lost_pct": 39.7
+     },
+     "without": {
+      "secs": 94.3,
+      "dps": 326.1,
+      "stuns_per_min": 0.0,
+      "rounds": 13,
+      "rounds_lost_pct": 53.8
+     }
+    },
+    "Rashid": {
+     "with_super": {
+      "secs": 763.3,
+      "dps": 299.1,
+      "stuns_per_min": 0.71,
+      "rounds": 202,
+      "rounds_lost_pct": 28.2
+     },
+     "without": {
+      "secs": 212.1,
+      "dps": 276.1,
+      "stuns_per_min": 1.13,
+      "rounds": 39,
+      "rounds_lost_pct": 30.8
+     }
+    },
+    "Ryu": {
+     "with_super": {
+      "secs": 4041.1,
+      "dps": 288.0,
+      "stuns_per_min": 0.25,
+      "rounds": 672,
+      "rounds_lost_pct": 39.4
+     },
+     "without": {
+      "secs": 1120.3,
+      "dps": 251.1,
+      "stuns_per_min": 0.21,
+      "rounds": 103,
+      "rounds_lost_pct": 48.5
+     }
+    },
+    "Sagat": {
+     "with_super": {
+      "secs": 1093.9,
+      "dps": 288.1,
+      "stuns_per_min": 0.66,
+      "rounds": 243,
+      "rounds_lost_pct": 37.4
+     },
+     "without": {
+      "secs": 235.4,
+      "dps": 303.7,
+      "stuns_per_min": 1.78,
+      "rounds": 37,
+      "rounds_lost_pct": 43.2
+     }
+    },
+    "Terry": {
+     "with_super": {
+      "secs": 2435.6,
+      "dps": 311.1,
+      "stuns_per_min": 0.42,
+      "rounds": 499,
+      "rounds_lost_pct": 40.5
+     },
+     "without": {
+      "secs": 430.0,
+      "dps": 252.2,
+      "stuns_per_min": 0.84,
+      "rounds": 57,
+      "rounds_lost_pct": 54.4
+     }
+    },
+    "Yasmine": {
+     "with_super": {
+      "secs": 966.3,
+      "dps": 290.8,
+      "stuns_per_min": 0.5,
+      "rounds": 188,
+      "rounds_lost_pct": 32.4
+     },
+     "without": {
+      "secs": 202.6,
+      "dps": 283.9,
+      "stuns_per_min": 0.3,
+      "rounds": 25,
+      "rounds_lost_pct": 64.0
+     }
+    },
+    "Zangief": {
+     "with_super": {
+      "secs": 1285.7,
+      "dps": 306.8,
+      "stuns_per_min": 0.84,
+      "rounds": 190,
+      "rounds_lost_pct": 43.7
+     },
+     "without": {
+      "secs": 198.4,
+      "dps": 292.0,
+      "stuns_per_min": 0.91,
+      "rounds": 24,
+      "rounds_lost_pct": 66.7
+     }
+    }
+   }
+  }
+ },
+ "oki_value": {
+  "pooled": {
+   "value": 464,
+   "n": 49611
+  },
+  "chars": {
+   "AKI": {
+    "value": 443,
+    "n": 1539,
+    "source": "char"
+   },
+   "Akuma": {
+    "value": 466,
+    "n": 1886,
+    "source": "char"
+   },
+   "Alex": {
+    "value": 499,
+    "n": 691,
+    "source": "char"
+   },
+   "Arjun": {
+    "value": 278,
+    "n": 1672,
+    "source": "char"
+   },
+   "Blanka": {
+    "value": 428,
+    "n": 2276,
+    "source": "char"
+   },
+   "C.Viper": {
+    "value": 418,
+    "n": 2142,
+    "source": "char"
+   },
+   "Cammy": {
+    "value": 546,
+    "n": 7576,
+    "source": "char"
+   },
+   "Chun-Li": {
+    "value": 415,
+    "n": 1037,
+    "source": "char"
+   },
+   "Dee Jay": {
+    "value": 440,
+    "n": 1174,
+    "source": "char"
+   },
+   "Dhalsim": {
+    "value": 278,
+    "n": 630,
+    "source": "char"
+   },
+   "E Honda": {
+    "value": 557,
+    "n": 787,
+    "source": "char"
+   },
+   "Ed": {
+    "value": 431,
+    "n": 988,
+    "source": "char"
+   },
+   "Elena": {
+    "value": 488,
+    "n": 1767,
+    "source": "char"
+   },
+   "Guile": {
+    "value": 260,
+    "n": 748,
+    "source": "char"
+   },
+   "Ingrid": {
+    "value": 365,
+    "n": 883,
+    "source": "char"
+   },
+   "JP": {
+    "value": 359,
+    "n": 725,
+    "source": "char"
+   },
+   "Jamie": {
+    "value": 280,
+    "n": 531,
+    "source": "char"
+   },
+   "Juri": {
+    "value": 573,
+    "n": 2008,
+    "source": "char"
+   },
+   "Ken": {
+    "value": 418,
+    "n": 1355,
+    "source": "char"
+   },
+   "Kimberly": {
+    "value": 564,
+    "n": 1486,
+    "source": "char"
+   },
+   "Lily": {
+    "value": 429,
+    "n": 726,
+    "source": "char"
+   },
+   "Luke": {
+    "value": 496,
+    "n": 2856,
+    "source": "char"
+   },
+   "M Bison": {
+    "value": 546,
+    "n": 1194,
+    "source": "char"
+   },
+   "Mai": {
+    "value": 485,
+    "n": 3036,
+    "source": "char"
+   },
+   "Manon": {
+    "value": 389,
+    "n": 595,
+    "source": "char"
+   },
+   "Marisa": {
+    "value": 452,
+    "n": 570,
+    "source": "char"
+   },
+   "Rashid": {
+    "value": 674,
+    "n": 971,
+    "source": "char"
+   },
+   "Ryu": {
+    "value": 396,
+    "n": 2835,
+    "source": "char"
+   },
+   "Sagat": {
+    "value": 469,
+    "n": 1255,
+    "source": "char"
+   },
+   "Terry": {
+    "value": 412,
+    "n": 2099,
+    "source": "char"
+   },
+   "Yasmine": {
+    "value": 448,
+    "n": 950,
+    "source": "char"
+   },
+   "Zangief": {
+    "value": 496,
+    "n": 615,
+    "source": "char"
+   },
+   "char_33": {
+    "value": 1237,
+    "n": 8,
+    "source": "pooled"
+   }
+  }
+ },
+ "one_hit": 1080
+}

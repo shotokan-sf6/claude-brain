@@ -54,6 +54,8 @@ TABLES = {
     'doll_setups': ('facts', 'ingest', 'captures', 'Blanka-chan dolls: where each went out, what both players did, the outcome (2026-12-12)'),
     'projectiles': ('facts', 'ingest', 'captures', "Every projectile / object from the projectile log: move, kind, outcome, the defender's response, reward (2026-12-13)"),
     'jump_ins': ('facts', 'ingest', 'captures', 'jumps at the defender and how they ended'),
+    'wake_ups': ('facts', "ingest step 'reversal' (shotokan/reversal.py)", 'captures + oki_strings / hits (cli.py reversal backfill; scores: reversal rescore)',
+                 "Every defender wake-up from the attacker's side: gauges, the attacker's choice, the reversal and the reversal economy score (2026-12-15)"),
     'usage': ('facts', 'ingest', 'captures', 'move usage per game'),
     'press_outcomes': ('facts', 'capture_extras', 'captures', 'decision presses and what they led to'),
     'fireball_rushes': ('facts', 'capture_extras', 'captures', 'fireball > Drive Rush sequences'),

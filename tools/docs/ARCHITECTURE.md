@@ -18,7 +18,7 @@ Diagrams (Mermaid, render on GitHub): [architecture-diagram.md](architecture-dia
                                                                                    │
                                                                                    ▼
                                        ingest pipeline (shotokan\review\ingest.py STEPS)
-                                         set ─► MR ─► prediction link ─► lethal ─► structure ─► spectra ─► baseline ─► extras ─► combos ─► archetypes ─► export
+                                         set ─► MR ─► prediction link ─► lethal ─► structure ─► reversal ─► tickthrow ─► spectra ─► baseline ─► extras ─► combos ─► archetypes ─► export
                                                                                    │
                                                                                    ▼
                                        history\sf6.db  (layers: meta · identity · record · review · facts · aggregates)
@@ -26,6 +26,10 @@ Diagrams (Mermaid, render on GitHub): [architecture-diagram.md](architecture-dia
                                          ▼                 ▼                         ▼
                                        publish snapshot   reports (template +       skills / coaching
                                        ─► site + MCP      data sections + text)     (mr_band_gaps, history, ...)
+                                         ▲
+                                       manual\  (docs anonymized, leak-checked, one version a day) ◄─ cli.py manual build ◄─ docs + CHANGELOGs
+                                                                                     focus tracker (feedback\focus.json)
+                                                                                     ◄─► reviews · corrections.md
 ```
 
 Everything reads the same definitions: one schema (`store\schema.sql`), one layer map (`store\layers.py`), one metrics
@@ -45,16 +49,24 @@ registry (`metrics.py`, copied into sf6.db `metric_defs` and the site snapshot),
 | `tools\shotokan\review\ingest.py` | the ingest pipeline (`STEPS`): the only way a set gets into sf6.db |
 | `tools\shotokan\review\queue.py` | batches: group captures into sets, Quick-review them one at a time |
 | `tools\shotokan\reports\` | modular reports: `TEMPLATES` (formats: player, mr-band, character, head-to-head, progress, session, matchups, free), data `sections.py` (sections and comparison groups), `coaching.py` (2026-12-12: the mr-band coaching sections `neutral`, `oki`, `hardest_matchups`, `matchup`, `matchup_buttons`, also printed as text by `cli.py report evidence`), `strings.py` (2026-12-13: section `strings`, pressure / oki string tables by comparison group), `render.py`, shared `style.css`; how to write each format: the `shotokan-report` skill |
+| `tools\shotokan\focus.py` | `cli.py focus` (2026-12-15): the focus tracker, the coaching fixes in `feedback\focus.json` per set against the earlier sets and a target; `review_check()` for the review step (see "Feedback loop") |
+| `tools\shotokan\reversal.py` | the reversal economy (2026-12-15): the ingest step `reversal` (table `wake_ups`, counters `rev_*` and the burnout exposure), `cli.py reversal backfill / calibrate / rescore / show`; calibration in `tools\reversal_calibration.json` (see "Reversal economy") |
+| `tools\shotokan\tickthrow.py` | the tick-throw economy (2026-12-15): the ingest step `tickthrow` (set_stats `tt_*`, from the strings, `after_block`, `hits` and `events`; no table), `cli.py tickthrow backfill / show`, and `block_adv` (the block-advantage rule the focus item `throw_after_blocked` shares) (see "Tick-throw economy") |
 | `tools\shotokan\skills.py` | which skills are shared (`SHARED`) or local-only (`LOCAL`), anonymized export to the tools repo and claude-brain, and the drift / leak check |
+| `tools\shotokan\agents.py` | `cli.py agents export / check` (2026-12-15): the SHOTOKAN agents (`.claude\agents\shotokan-*.md`, `SHARED`; other local agents by `LOCAL_PREFIX`) exported anonymized to the claude-brain plugin's `agents\`, with per-agent `OVERRIDES` for hand wording, and the drift / leak check (see "Agent workflow") |
+| `tools\docs\agents.md` | the agent setup for others (roles, models, what each writes, rules, hand-offs, feedback loop, install); synced to the repos by `code sync` |
 | `tools\shotokan\docs.py` | generates `docs\metrics.md` and `docs\data-model.md` |
+| `tools\shotokan\manual.py` | `cli.py manual check / build / status / tag / restore` (2026-12-15): the site's `/manual`, collected from the web repo's `docs\` and this folder's docs, anonymized, leak-checked and versioned by content in `manual\` (see "The manual") |
 | `tools\*.py` | the analyzer (`shared_core_analyze.py` + `shared_core_*` helpers), the steps the pipeline calls (`shared_core_db.py`, `lethal_check.py`, `shared_core_structure.py`, `spectra_backfill.py`, `player_baseline.py`, `capture_extras.py`, `player_archetype.py`), recounts (`mr_band_gaps.py`, `character_baselines.py`, ...), and older backfills (`*_backfill.py`, kept for rebuilding old sets) |
 | `tools\batch\` | Buckler pulls (`buckler_replays.py`), recording (`batch_record.py`, writes sidecars), and the 12-hour rankings pull (`buckler_ranking.py` via `rankings_hourly.ps1`: `rankings.json` to the site and the `shotokan-local` Docker volume, read by the Rankings page and the MCP tool `buckler_rankings`; not part of sf6.db or the snapshot) |
 | `history\sf6.db` | the database; `history\review-export\` the review layer as files |
 | `replays\` | captures, sidecars, videos |
 | `reviews\` | one folder per reviewed set |
 | `reports\` | report HTML (published to the site's Reports page); `reports\specs\` the spec each one was built from (`report rebuild` redoes them after a data fix; publish reads only `*.html`) |
+| `feedback\` | the review feedback loop (2026-12-15; `paths.FEEDBACK`): `focus.json` (tracked coaching fixes, read by `cli.py focus`) and `corrections.md` (shog's corrections to reviews and where each was routed); one player's data, not synced to the repos |
+| `manual\` | the site manual's version store (2026-12-15; `paths.MANUAL`, `SHOTOKAN_MANUAL`): `versions.json` (at most one manifest a day: date, note, milestone, file -> sha256, what changed), `blobs\<sha256>.gz` (each file body once), `timeline.json` (the repos' CHANGELOG entries); anonymized text, outside the repos, not rebuildable (it is history), copied into every snapshot |
 | `work\` | one-off analyses; nothing in the pipeline depends on it |
-| `Docker\SF6-SHOTOKAN-WEB` | the site: `publish\publish.py` builds the snapshot (copies `metric_defs` + `schema_tables`), `api\app\metrics.py` reads it |
+| `Docker\SF6-SHOTOKAN-WEB` | the site (`paths.WEB`, `SHOTOKAN_WEB`): `publish\publish.py` builds the snapshot (copies `metric_defs` + `schema_tables`; since schema 1.9 the manual store from `publish.json` `manual_dir` into `manual_*` tables), `api\app\metrics.py` reads it |
 
 ## Rules
 
@@ -100,7 +112,8 @@ registry (`metrics.py`, copied into sf6.db `metric_defs` and the site snapshot),
 10. **Document as you change, in the same piece of work.** New metric -> registry + `cli.py docs`. New table ->
    schema.sql + layers.py + docs. New step, command, component or rule -> this file and `architecture-diagram.md`.
    A change the site sees (snapshot tables, API scaling) -> the web repo's `docs/` too. Then sync the tools repo and
-   claude-brain (bump its version) with CHANGELOG entries.
+   claude-brain (bump its version) with CHANGELOG entries. These docs are also the site's manual (2026-12-15): the next
+   publish stores the change as that day's manual version, so a new page or doc goes into `manual.sources()`.
 11. **Skills are classified and exported, never copied by hand.** Every skill in `.claude\skills` is in `skills.py`
    `SHARED` or `LOCAL` (E.X. Dojo, Coosco, DoctaAfrikan, Dual Kevin, members-only and private-host skills stay local).
    After editing a shared skill, `py tools\cli.py skills export` writes both repos' anonymized copies (private names,
@@ -108,6 +121,11 @@ registry (`metrics.py`, copied into sf6.db `metric_defs` and the site snapshot),
    `skills in step` before a commit (it flags unlisted, missing, behind, local-only-in-repo and leaked text).
    Tool code goes the same way (2026-12-12): `py tools\cli.py code changed` lists files that differ from the tools repo copy,
    `code sync [FILES]` writes anonymized copies to both repos (`shotokan\codesync.py`), `code check` scans them for private strings.
+   New files under `shotokan\` and `docs\` (2026-12-15) and the review scripts sync without being named.
+   **Agents too (2026-12-15): never copy an agent by hand.** Every agent in `.claude\agents` is in `agents.py` `SHARED` or
+   `LOCAL_PREFIX`. After editing a shared agent, `py tools\cli.py agents export` writes the claude-brain plugin's
+   anonymized copy (`agents\<name>.md`); `agents check` must say `agents in step` before a commit (it flags unlisted,
+   missing, behind, stale-override, plugin-ignored frontmatter and leaked text).
 
 ## How to
 
@@ -156,13 +174,17 @@ and its entry in `skill-refs\shotokan-report\formats.md` (what it answers, secti
 not in a one-off script. Every report is built from a spec, never hand-built HTML; after an analyzer or data fix,
 `py tools\cli.py report rebuild`.
 
-**Change how whiff windows or jump-ins are counted:** edit `shared_core_whiffs.py` / `shared_core_antiair.py` and `defense_metrics` in `shared_core_db.py`, register any new stat in `metrics.py`, then `py tools\defense_backfill.py history\sf6.db` (backup first) rebuilds `whiff_windows`, `jump_ins` and their stats from the captures without a full re-ingest (about 15 minutes for every set). Example (2026-12-12): whiffed throws got `throw_kind` (tech / throw) and left the whiff-punish stats for their own throw-group stats.
+**Change how whiff windows or jump-ins are counted:** edit `shared_core_whiffs.py` / `shared_core_antiair.py` and `defense_metrics` in `shared_core_db.py`, register any new stat in `metrics.py`, then `py tools\defense_backfill.py history\sf6.db` (backup first) rebuilds `whiff_windows`, `jump_ins` and their stats from the captures without a full re-ingest (about 15 minutes for every set). Example (2026-12-12): whiffed throws got `throw_kind` (tech / throw) and left the whiff-punish stats for their own throw-group stats. Fix (2026-12-15, shog's correction in `feedback\corrections.md`): a player being thrown runs the thrower's animation IDs, which their move table names `NGS` (the throw), so every held victim read as "whiffed a throw tech (104f)" punished by the throw holding them (3,000+ rows, mostly inflating `tech_whiff_punishes` and `own_tech_whiffs(_punished)`); `whiff_windows` now skips a segment that starts with the whiffer in HOLD or DAMAGE (`THROWN`), and move usage skips those frames too. Recompute: `defense_backfill.py` (windows and their set / game stats), then `cli.py recount bands`, `findings recount` and `report rebuild`, which read those stats.
 
-**Oki strings and after-block decisions (2026-12-13):** `shared_core_turns.py` runs in the analyzer per game (`oki_strings.json`, `after_block.json`) and ingest stores two fact tables. `oki_strings` is the attacker's whole string on each wake-up, one row per press: startup (wiki `frames`), block advantage (wiki and measured), how it relates to the press before (`kind`: meaty, blockstring, frame trap, gapped, throw; `gap` = frames past a 4f button pressed on the defender's first free frame, so `gap <= 0` beats or trades: shog's rule startup <= 4 + advantage) and what came after it (`follow`). The turn ends (provisional, shog 2026-12-13) on a blocked press that isn't plus on block, on the third light, or when a press isn't blocked. A Drive Rush or dash (Quick Dash, run) that leads into the next press within 60 frames is an `approach` row, not a turn end; the button after it is the meaty (kind `meaty`, not a follow-up) and gets +4 block advantage after a Drive Rush (2026-12-13, after the CNQ12.EX review showed Ken's Drive Rush 5MP > throw oki read as one-press strings). `after_block` is every exit from blockstun (Structure note #4): the move blocked, measured advantage (only when the move simply recovered; a chain, cancel or Drive Rush before the defender is free sets `attacker_continued` and counts as plus), `adv_sign`, and the defender's action and result. Metrics: `oki_frame_trap_pct`, `oki_gapped_pct`, `oki_frame_trap_hit_pct`, `oki_string_damage_per`, `press_into_plus_pct`, `press_into_plus_hit_pct`, `press_after_minus_pct`, `press_after_minus_won_pct`. `py tools	urns_backfill.py history\sf6.db [--workers N]` rebuilds both from the captures.
+**Oki strings and after-block decisions (2026-12-13):** `shared_core_turns.py` runs in the analyzer per game (`oki_strings.json`, `after_block.json`) and ingest stores two fact tables. `oki_strings` is the attacker's whole string on each wake-up, one row per press: startup (wiki `frames`), block advantage (wiki and measured), how it relates to the press before (`kind`: meaty, blockstring, frame trap, gapped, throw; `gap` = frames past a 4f button pressed on the defender's first free frame, so `gap <= 0` beats or trades: shog's rule startup <= 4 + advantage) and what came after it (`follow`). `result` per press: `blocked`, `hit` (a strike landed), `throw` (a throw or command grab landed: the attacker's hit landed while the defender was held, or within 10 frames after; the row carries the throw's damage), `teched` (the defender was held but no throw hit followed: a throw tech, matching the game's ThrowTech counter in about 98% of a 300-game check; 2026-12-15, shog: before then the hold alone made a `throw`, so about a quarter of the `throw` rows (2,962 oki, 996 pressure, 2,232 `after_block` `thrown`) were teched throws counted as landed in `*_landed_throw`, `sc_*` and the strings report, and landed throws found from the hold carried no damage), `got hit`, `whiff`, `approach`. `after_block.result` splits the same way: `thrown` only when the attacker's throw hit lands, else `teched`. The turn ends (provisional, shog 2026-12-13) on a blocked press that isn't plus on block, on the third light, or when a press isn't blocked. A Drive Rush or dash (Quick Dash, run) that leads into the next press within 60 frames is an `approach` row, not a turn end; the button after it is the meaty (kind `meaty`, not a follow-up) and gets +4 block advantage after a Drive Rush (2026-12-13, after the CNQ12.EX review showed Ken's Drive Rush 5MP > throw oki read as one-press strings). `after_block` is every exit from blockstun (Structure note #4): the move blocked, measured advantage (only when the move simply recovered; a chain, cancel or Drive Rush before the defender is free sets `attacker_continued` and counts as plus), `adv_sign`, and the defender's action and result. Metrics: `oki_frame_trap_pct`, `oki_gapped_pct`, `oki_frame_trap_hit_pct`, `oki_string_damage_per`, `press_into_plus_pct`, `press_into_plus_hit_pct`, `press_after_minus_pct`, `press_after_minus_won_pct`. `py tools\turns_backfill.py history\sf6.db [--workers N]` rebuilds both from the captures. The steps that read the strings run after it, in pipeline order: `py tools\shared_core_structure.py history\sf6.db` (`sc_*`), `py tools\cli.py reversal backfill` (it copies each oki string's net damage into `wake_ups.oki_damage`), then `reversal calibrate` + `reversal rescore` (the oki value per attacker character comes from that damage), then `py tools\cli.py tickthrow backfill`; focus items read the tables when asked.
 
 **Pressure strings (2026-12-13, shog: "treat pressure similar to oki, it just doesn't start from a knockdown"):** `shared_core_turns.pressure_strings` walks the same press-by-press strings with the same turn-end rules (shared helper `_walk`), starting from a button the defender blocks while free (not in blockstun, hitstun, a throw or a knockdown), or from the Drive Rush / dash right before it, and only when the attacker's longest medium (5MP / 2MP / 5MK / 2MK reach from `frame_data`) would reach when the defender leaves blockstun; a blocked button out of that reach is a neutral poke (shog, 2026-12-13) (`kind` = `opener`, `approach`). Presses already in an oki string are skipped. A button after a Drive Rush cancel is judged against the blocked press before it, with +4. Table `pressure_strings` (same columns as `oki_strings`), metrics `pressure_frame_trap_pct`, `pressure_gapped_pct`, `pressure_frame_trap_hit_pct`, `pressure_string_damage_per`; `turns_backfill.py` fills it. Pokes (`shared_core_turns.pokes`, table `pokes`): ground normals pressed in neutral that aren't part of an oki or pressure string, with result, distance, reward (net damage in the next 2 s) and the follow-up, split by `class` into pokes (mediums and heavies that can't be cancelled and are safe on block: sweeps and -10 or worse are `other`), lights and cancellable normals (measured from combo routes by `cancel_measure.py` into `frame_data\<char>.json` `cancel`; rerun it after big batches; hand overrides per character in `frame_data\<char>.json` `poke_class`, e.g. Cammy 2HP = other); stats `poke_*`, `neutral_light_*`, `neutral_cancellable_*`. Definitions and diagrams of neutral, pokes, pressure and oki: `docs\situations.md`.
 
 **How strings turn out, and respecting a reversal (2026-12-14, shog):** `shared_core_turns._string_counts` adds, per attacker, which press landed a string (`*_landed_first`, `_landed_followup`, `_landed_throw`, `_landed_shimmy`: a hit within 45 frames after a string that ended walking back; the last row gets `end_reason` `shimmy hit` and the hit's damage), presses beaten by an invincible reversal apart from other got-hits (`*_reversal_beaten`, `*_got_hit`), and damage dealt and taken beside the net (`*_damage_dealt`, `*_damage_taken`). `oki_strings` also lists every opponent wake-up, pressed on or not (analyzer output `wake_ups.json`, read at ingest for metrics only, no table), for `oki_held` and the after-a-reversal split (`oki_after_reversal_*`, sf6-coach-shog Structure note #10). The set page's Offense tab shows the split. Definitions: `docs\situations.md`; `turns_backfill.py` rebuilds them.
+
+**Reversal economy (2026-12-15, shog; design in `work\proposals\reversal-economy.md`):** wake-up reversals judged from the attacker's side by their impact, in damage-equivalents, with the defender's spent Drive and super counted as value for the attacker. `shotokan\reversal.py` runs as the ingest step `reversal` (after `structure`): it reads each game's capture for every defender wake-up (the defender's Drive, super and burnout the frame before, distance, cornered; the defender's first action within 6 frames: `drive reversal` from the battle stat DrvRev / ATK_CTA_4, `super` from Super1/2/3/35 or the super drain, `od` from a 2-bar drain on a special, `special` for a meterless special; how it went: hit, traded, blocked, whiffed, beaten; the attacker's punish), pairs it with the attacker's `oki_strings` string (same replay, round and attacker, first press within 1 s) for the choice (meaty / throw / jump pressed; bait / block / walk back / held covered) and `hits` for damage, and writes one `wake_ups` row per wake-up. Scored wake-ups are the ones where the defender could reversal (2+ Drive and not burnt out, super for a super `frame_data\<char>.json` `invuln` marks invincible, or a reversal that spent Drive or super). Score: reversal = punish - damage taken + resource value; no reversal = the oki string's net damage when pressed, or that minus the attacker's usual oki value on that defender when covered (the set's own meaty / throw wake-ups when 5+, else the calibration's character value). Resource value: Drive bars x the defender character's Drive bar value + super bars x the super bar value, + the burnout cost when the spend burnt them out, + the insurance value for an invincible super spent while burnt out. Counters per attacker in `set_stats` / `game_stats` (`rev_*`; metrics `reversal_economy`, `rev_covered_pct`, `rev_hit_pct`, `rev_bait_payoff_per`, `rev_round_costing`, `rev_after_shown_cover_pct`; the reversal counters count only reversals that spent Drive or super), plus each player's burnout exposure (seconds and damage taken burnt out vs not, cornered vs midscreen, only frames where the opponent is free to act; burnout by super bars held; rounds with a burnout and lost; stuns; group Drive). **Calibration:** `py tools\cli.py reversal calibrate` writes `tools\reversal_calibration.json` from sf6.db: Drive / super bar values per character (damage one more bar adds to a combo from the same starter and hit kind, a within-group regression like `work\combo_efficiency.py`; pooled under 100 Drive / 50 super combos), the burnout cost (extra damage taken per exposed second burnt out, weighted by corner / midscreen time, x the exposed seconds per burnout), super insurance (burnout with an invincible super available vs without; uncalibrated where `frame_data` has no `invuln`, which is every character as of 2026-12-15), the oki value per attacker character, and `one_hit` (median combo damage, the round-costing line). Then `reversal rescore` recomputes every score and `rev_*` counter from the stored rows (database only, seconds). `reversal backfill [--set KEY]` rebuilds `wake_ups` and the counters from the captures (about 7 minutes for every set; backs up first); `reversal show SET_KEY [--player NAME]` prints a set's wake-ups with their scores for a review. It doesn't read `whiff_windows`, so `defense_backfill.py` and it can run in either order.
+
+**Tick-throw economy (2026-12-15, shog; design in `work\proposals\tick-throw-economy.md`):** a Structure and conditioning pair for throws that lose to a jab. `shotokan\tickthrow.py` runs as the ingest step `tickthrow` (after `reversal`) from the database only (the set's `pressure_strings` / `oki_strings`, `after_block`, `hits`, `events`) and writes per-player counters into `set_stats` (`tt_*`, set-level only). **Plant:** tick throws = the player's throw recorded as the next row of their string right after their own blocked button (any button, not a throw) at block advantage +1 or worse (`block_adv`: measured, else the wiki's; a measured value below -10 is a mismeasure and the wiki's is used; sf6-coach-shog "Throw timing against jabs"); how each went: landed (a throw hit by the player in the string's window: from its start for 5 s, not past the next string's start), teched (the string's result `teched`, or a `throw tech` event by the opponent there and no hit), got hit, whiffed (minus a `Whiff punished` hit there), unclear. A throw after a press that ended the string (a minus medium / heavy, the third light) has no row and isn't seen. **Harvest:** before vs after the set's first tick throw (round-timer order, whole seconds; an `after_block` exit belongs to the latest string that started at or before it), the opponent's press rate after the player's blocked lights at +1 or worse (`after_block`, not chained / cancelled, action `press` = a strike) and the player's frame traps and delayed (`gapped`) buttons right after such a light (hit, got hit, exchange value; gapped mixes deliberate delays with sloppy gaps). Sets with no tick throw by the player give a control: the same counts for the first vs second half of the set's strings. **Exchange value** (the whole exchange the data sees): the press's own result (its combo from the `hits` row, a landed throw's damage, a whiff punish) plus, when that press ended the string with a hit that knocked down (`hits.knockdown`), the next string in the round if it is an oki string by whoever landed the hit within 6 s. **Headline:** per set `tt_econ` = the tick throws' exchange value + harvest uplift ((value per trap / delayed press after - before) x the presses after; 0 when either side has none, which is most sets); registry `tick_throw_economy` = `tt_econ` / `tt_n`, plus `tick_throws` (per round), `tick_throw_share_pct`, `tick_throw_landed_pct` / `got_hit` / `teched` / `whiffed`, `tick_throw_value_per`, the harvest rates `tt_*_pre` / `_post` and the control `tt_ctl_*` (group Offense). `py tools\cli.py tickthrow backfill [--set KEY]` rebuilds the counters for every set from the database (about 30 s; backs up first); rerun it after `turns_backfill.py`, which rebuilds the strings and `after_block`. `tickthrow show SET_KEY [--player NAME]` lists a set's tick throws and trap / delayed presses with their values for a review. Focus items `throw_at_disadvantage` (ratio `tt_got_hit` / `tt_n`), `throw_after_2hp` and `tick_throw_economy` read it.
 
 **Structure and conditioning (2026-12-13; sf6-coach-shog Theory #2, first called Plant and Harvest):** `shared_core_structure.py` reads a set's `pressure_strings` / `oki_strings` and writes per-player counters into `set_stats` (`sc_p_*`, `sc_o_*` for the first and last third of the set's strings, sets with 6+ strings of that kind; `sc_cond_*` / `sc_nocond_*` for the second half after 2+ oki throws landed in the first half, or none). The rates are registry metrics `sc_*` (group Offense). Set-level only, so nothing goes into game_stats. It runs as the ingest step `structure`; rebuild every set with `py tools\shared_core_structure.py history\sf6.db`.
 
@@ -172,12 +194,123 @@ not in a one-off script. Every report is built from a spec, never hand-built HTM
 
 **Projectiles (2026-12-13):** `shared_core_projectiles.py` turns the capture's `projectiles` log into one `projectiles` row per object: the throwing move (the object's `mMasterActId` is the owner's action ID on the frame it appears), `kind` (fireball / object / super / unknown), situation, outcome from the object's own contact frame and `hit_st` (hit, blocked, parried, absorbed, clashed; jumped / whiffed without contact; `perfect_parry` flags a parry that was perfect, `hit_st` 0x00400000, 2026-12-14, migration 0004 filled the older rows and counters), the defender's response and how early (`react_frames`, `react_gap`), the thrower's next action, who was hit first in 2 s and the net damage. Kind and flight for captures without positions come from `frame_data\projectile_speeds.json`, fitted from every capture by `py tools\projectile_speeds.py` (distance at contact = offset + speed x frames, per character and action ID; `overrides` in the file are hand fixes a refit keeps; `--cache` / `--from-cache` refit without rereading captures). Rerun it after big batches or a patch, then `py tools\projectile_backfill.py history\sf6.db [--workers N]` (backup first). Capture v3.7 (mods repo) logs each live slot's position (`projectile_pos`), which the fit uses directly as it arrives. Fireball metrics (`fireball_*`, `fireball_faced_*`, including the perfect-parry rates) count kind fireball thrown while the defender was free, only from games with a projectile log (games.json `projectile_log`; an empty log is unknown, not zero). The doll module reads the same log for Blanka set play.
 
+**The manual (2026-12-15, shog):** the site's `/manual` explains the features, pages, metrics and architecture and keeps
+track of them over time. `shotokan\manual.py` collects (in `sources()` order) the web repo's `docs\overview.md`,
+`docs\pages\*.md`, `docs\data-model.md`, `architecture.md`, `analysis-methods.md` and `situations.md`, and this folder's
+`docs\data-model.md`, `ARCHITECTURE.md` (its "Feedback loop" section also as a page of its own), `architecture-diagram.md`
+and `agents.md`; plus `metrics.json` (the registry) and `index.json` (sections, titles, sources). Links between the docs
+become manual links. **Anonymizing** (`sanitize`): `OVERRIDES` (exact text -> hand wording) first, then the real name and
+in-game name -> "the site owner" (`<player>` inside code), the CFN ID -> `<CFN ID>`, the site host -> "the site",
+local-only skills dropped or "a local skill", `skills.anonymize(..., 'plugin', pronouns=False)` (coaching folder ->
+`%SHOTOKAN_HOME%`), and every sf6.db player name (4+ characters, minus `NAME_OK` words such as Mermaid keywords) ->
+"[player]"; the build lists the names it redacted, so a word that is also a player name can go into `NAME_OK`. **Leak
+check** (`leak_check`): the agents check's patterns (private strings, CFN-like numbers, drive paths, replay IDs / set keys,
+review folders, the host, local skills, the real name, sf6.db player names), with the site's own stack words (nginx, SSH,
+EC2) allowed, over every file, every CHANGELOG entry and every metric meaning as the site shows it (`attribution`: dated
+"(Name, date)" tags -> the date, the same rule `api\app\queries\manual.py` applies to `metric_defs`). A leak stops `manual
+build` and `cli.py publish`; `manual check` also flags a stale override. **Versions:** content-addressed in `manual\`
+(`paths.MANUAL`): a version is stored only when a file changed, at most one a day (local date; later changes that day roll
+into it, and a day that ends where the day before was drops its version); blobs no version uses are deleted. `cli.py
+publish` runs `manual build` before `publish.py`, and `publish.json` `manual_dir` makes `publish\derive\manual.py` copy the
+whole store into the snapshot (`manual_versions`, `manual_blobs`, `manual_timeline`), where `validate()` checks every hash
+and refuses CFN-like numbers or drive paths. The live `/manual/metrics` page reads the snapshot's `metric_defs`, so it never
+drifts; older versions show their `metrics.json`. The timeline (`timeline.json`) is rebuilt each time from the web, tools
+and claude-brain CHANGELOGs. Every uploaded snapshot holds the whole history: `cli.py manual restore SNAPSHOT.db` adds back
+what the store lacks. `manual status` prints versions, sizes and the growth per version; `manual tag DATE TEXT` sets a
+milestone; `manual check` is the read-only dry run. A new doc for the manual: add it to `sources()`, then `manual check`.
+
 **Add or change a skill:** edit `.claude\skills\<name>\SKILL.md` (references in `skill-refs\<name>\`); a new one goes
 into `skills.py` `SHARED` or `LOCAL`; then `py tools\cli.py skills export` and `skills check`, and add a row to the tools
 repo's `skills/README.md` when it's shared.
 
+**Add or change an agent:** edit `.claude\agents\<name>.md`; a new one goes into `agents.py` `SHARED` (or matches
+`LOCAL_PREFIX`); then `py tools\cli.py agents export` and `agents check`, and update the role table here and in `agents.md`.
+
 **Rebuild after a loss:** sf6.db backups are `history\sf6.db.bak-*`. Without one: re-ingest every `reviews\*\meta.json`
 (record + facts + aggregates), then `py tools\cli.py db restore-review history\review-export` (review layer).
+
+## Agent workflow (2026-12-15)
+
+The main session is the coordinator: it talks to shog, plans, hands work to agents (`.claude\agents\shotokan-*.md`),
+publishes, and commits or pushes when shog asks. The local agents name shog, his paths and real opponents; the public
+copies are generated (2026-12-15): `py tools\cli.py agents export` writes anonymized copies to the claude-brain plugin's
+`agents\` (Claude Code loads them as `shotokan:shotokan-reviewer` etc.), and `agents check` must say `agents in step` before
+a commit. How others install and run them, with no personal data: [agents.md](agents.md).
+
+Export (`shotokan\agents.py`): per-agent `OVERRIDES` (exact local text -> hand wording) first, then the rules: dated
+"(shog, date)" tags and "(e.g. obs-NNNN ...)" examples dropped, `skill-refs\<skill>\<file>` -> "the <skill> reference <file>",
+local-only skills (`skills.LOCAL`, `*-exdojo`) dropped with their parenthetical or replaced by "a local skill", the CFN ID ->
+`<player CFN ID>`, the in-game name -> `<player>`, then `skills.anonymize(..., 'plugin', pronouns=False)` (real name -> "the
+player", coaching folder -> `%SHOTOKAN_HOME%`). Frontmatter keys plugins ignore (`permissionMode`, `hooks`, `mcpServers`,
+`initialPrompt`) are dropped. The leak check: the skills leak list, the real name in any case, CFN-like 9-10 digit numbers,
+drive paths, replay IDs and set keys, review folder names, server hosts, local skill names, and every sf6.db player name
+(`players` + `player_names`, 4+ characters, whole word, minus `NAME_OK`, plus `shotokan.json` `export.private_names`). A local agent reworded so
+an override no longer matches shows as a stale override: fix the override in the same piece of work.
+
+| Agent | Does | Writes | Model |
+|---|---|---|---|
+| shotokan-recorder | Buckler IDs, capture queue, batch_record.py (OBS), file checks, gzip | `replays\` | haiku |
+| shotokan-reviewer | one set: manifest, blind prediction, analyzer, ingest, Quick / Full review docs | sf6.db (that set), `reviews\` | opus (sonnet for Quick) |
+| shotokan-analyst | report specs and builds, coaching and data questions, observations at publish | `reports\`, `work\`, `observations\`, meta-docs drafts | opus |
+| shotokan-engineer | analyzer, package, metrics, migrations, web code, the docs | `tools\`, docs, repo clones, sf6.db via `db migrate` | opus |
+| shotokan-checker | read-only check of reviews, reports and new observations against the rules and the data | nothing | sonnet |
+| shotokan-researcher | proposes skills, concepts, metrics, features, sources; follow-ups to new observations | `work\proposals\` | opus |
+
+Rules: one sf6.db writer at a time (ingests, migrations, publish run one after another; reads can overlap under WAL);
+one recording at a time, only while shog isn't playing; hand-offs go recorder → reviewer → checker → coordinator →
+publish, and nobody opens a set's results before the reviewer has stored its prediction (the reviewer's fresh context
+keeps the prediction blind); the engineer tests on a backup and never publishes; agents report summaries, not output
+dumps. Small jobs (one Quick set through `queue run`, a single query) stay with the coordinator: each agent starts cold.
+
+Observations at publish (shog, 2026-12-15; shotokan-publish Stage 1b): coordinator runs the recounts → analyst runs
+`findings recount`, drafts `observations\obs-NNNN.md` and the meta-docs edits → checker verifies the numbers →
+coordinator decides, publishes, commits and pushes meta-docs → researcher reads the new notes and proposes follow-ups.
+
+## Feedback loop (2026-12-15)
+
+shog approved a loop that makes reviews improve over time: each review shows whether last session's fixes worked, and
+each correction shog makes to a review changes the skill or file that caused it. Both halves live in `feedback\`
+(`paths.FEEDBACK`, outside `tools\` because they are one player's data; not synced to the repos).
+
+**Focus tracker: `feedback\focus.json` + `py tools\cli.py focus`** (`shotokan\focus.py`). `focus.json` names the player
+(CFN ID), the character and the tracked items. Each item has a key, label, short column name, how it is computed, a
+target (`better`: higher / lower / null = closer is better; `target_note` marks a provisional one), the date added and why:
+- `ratio`: `num` / `den` set_stats counters summed over the sets (pooled, never a mean of per-set rates). `metric` names
+  the registry metric it mirrors (e.g. `anti_air_pct`, `oki_reversal_beaten_pct`, `lethal_pct`, `burnouts` with den
+  `rounds`); `focus.load()` refuses an item whose num / den disagree with it.
+- `query`: a function in `focus.QUERIES`, called with the item's `params`, returning (num, den) per set. `oki_after_combo`:
+  the player's oki string right after a combo whose route ends in a given move (same game and round, first string that
+  starts after the combo's first hit and within 6 s, the combo being the player's latest before it), its first real press
+  (not an approach or frame kill), a frame-kill condition, and either the share of blocked presses measured at a given
+  advantage (`measure: adv`, measured advantage below -10 left out as a mismeasure; a press the attacker chained or
+  cancelled from has no measured advantage and isn't counted) or how often that press was chosen (`measure: count`).
+  `oki_string_share`: a field of the report's oki string classification (`reports\strings.load`, the `strings` profile
+  rows "Opens with a throw" and "Frame kill before the string"), so the two never disagree.
+  Added 2026-12-15 (from a set review): `tech_attempts_struck` (hits labelled 'Throw tech attempt' over every tech
+  attempt: `events` 'throw tech' + `whiff_windows` throw_kind 'tech' without punisher_state 'CATCH', the rows the
+  2026-12-15 analyzer fix removed, + struck attempts with no whiff row; wake-up and blockstun attempts pooled);
+  `oki_followup_kept` (after a blocked oki press, e.g. 2HP, whether the next action keeps the turn: throw, shimmy, Drive
+  Rush, or a tight press that is a light, not minus on block, or chained / cancelled; judged by the choice, not the
+  outcome); `moves_punished` (hits on the player with given victim_move prefixes and lenses, per round from set_stats
+  `rounds`); `throw_after_blocked` (the player's throw recorded right after their own blocked button matching a regex at
+  or below a block advantage, `max_adv` null = any advantage; in oki and pressure strings, and how often it got hit; block advantage
+  by `tickthrow.block_adv`). 2026-12-15 (tick-throw proposal): `throw_after_minus_light_beaten` became `throw_at_disadvantage`
+  (any own blocked button at +1 or worse, the registry `tick_throw_got_hit_pct`, target 0) and `throw_after_2hp` (any advantage,
+  judged against Cammy peers), and `tick_throw_economy` was added without a target (small per-set samples). An item with no
+  target shows `no target` under Moved.
+`py tools\cli.py focus [--player CFN|NAME] [--char C|all] [--last N] [--since DATE]` prints one row per set (date,
+opponent, ranked / custom / training / tournament, rounds, a "num/den value" cell per item), the shown sets pooled, all
+earlier sets pooled (the baseline) and the targets. `--set SET_KEY` (prefix is enough; `--json` for machines) is the
+review step's view, `focus.review_check(con, set_key)`: this set, the previous 5 sets of the same player and character,
+all earlier sets, and whether the item moved toward its target (`met` / `toward` / `away` / `same` / `no sample` / `no earlier` / `no target`).
+Excluded sets are left out. It only reads sf6.db: no table, no stored counter, no ingest step. These are coaching checks
+for one player; a number the site or a report shows still becomes a registry metric (rule 3). A new kind of item is a new
+function in `QUERIES`, not a script. Add, retire or retarget items by editing `focus.json` (keep `added` and `why`).
+
+**Corrections log: `feedback\corrections.md`.** A dated log of shog's corrections to reviews: what was wrong, the rule or
+fact behind it, and the skill or file each one was routed to (a skill's rule, `sf6-coach-shog`, a reference file, the
+analyzer). The coordinator writes it when shog corrects a review and makes the routed change; the reviewer reads it before
+writing a review; the checker checks new reviews against it, so a correction made once isn't needed twice.
 
 ## Database choice (2026-12-10)
 

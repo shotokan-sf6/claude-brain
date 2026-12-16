@@ -1041,8 +1041,10 @@ def analyze(path, game_no, focus):
             if a != prev:
                 lab = pretty(mname(names, side, a), side_char[side])
                 core = re.sub(r' \((L|M|H|OD)\)$', '', lab).split(' > ')[0]
-                # count a move once per use: its later phases (another action id, same move) don't count again
-                if (f[side]['action_frame'] or 0) <= 1 and core != plab:
+                # count a move once per use: its later phases (another action id, same move) don't count again.
+                # Not while being thrown or hit (2026-12-15): a held player runs the thrower's animation IDs, which their
+                # move table misnames (a held player read as a "Throw attempt", NGS)
+                if (f[side]['action_frame'] or 0) <= 1 and core != plab and f[side].get('act_st_name') not in ('HOLD', 'DAMAGE'):
                     n = mname(names, side, a)
                     if n.startswith(('ATK_', 'SPA_', 'SA', 'CAA', 'NGS', 'DPA')) or 'JUMP_F_START' in n or 'JUMP_B_START' in n or 'JUMP_N' in n or any(n.startswith(k) for k, _ in CHAR_SPECIALS.get(side_char[side], [])):
                         cnt[lab] += 1

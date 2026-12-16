@@ -22,6 +22,10 @@ When either player does something on wake-up, classify it before you coach it:
 ## Throws: taking one can be correct
 Don't tell the player to "tech more" by default. Taking a throw (~1200) is often the **safe** choice, because a delay tech or a button that gets shimmied usually costs 2500–7000, especially when the opponent has high Drive or a Level 3 available. Only recommend teching when there's a **pattern**: e.g. the opponent repeatedly makes them block one light and then throws, or always throws at the same plus situation. Name the pattern (with round + timer for each instance) and tech that specific spot. When the opponent has shown shimmies, or has meter for a big punish, frame each throw they took as an acceptable cost, not a mistake.
 
+## Throw timing against jabs (2026-12-15)
+A throw at +1 or worse still loses to the opponent's jab; at +2 or better it beats a jab, as long as the throw is in range on that frame. Any walk-up or dash needed to reach throw range uses up advantage, so a throw that has to walk in can lose to a jab even from +2 or more. When judging a throw after a blocked button, check the advantage and whether the player had to walk up before calling it a good or bad tick throw. Character examples go in `sf6-character-notes` (Cammy: 2HP pushes back far enough that the throw needs a few steps).
+The tick-throw economy (registry `tick_throw_economy`, focus item `tick_throw_economy`) measures whether throws at +1 or worse pay back through what they open (Structure and Conditioning): the throws' own exchange value plus the change in frame-trap and delayed-button payoff after the set's first tick throw. Read it pooled over many sets; per set it is a small sample.
+
 ## Long-range jabs are usually feints (2026-12-04)
 Lights whiffed from outside their reach are usually feints (`sf6-footsies-handbook-maj`, Element 04: a whiffed light at the edge of the opponent's range draws a counter-poke). Don't flag them as a leak by count or whiff rate. Only call them a problem when they get the player hit, e.g. the same feint at the same distance becoming a whiff-punish window (Element 05).
 

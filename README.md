@@ -10,6 +10,7 @@ SF6 replay reviews from your own capture files. Watch a replay in SF6 with the b
 - **Dashboards** (`sf6-review-dashboard`): an optional review dashboard per set.
 - **Reference** (`sf6-fgc-glossary`, `sf6-character-notes`, `sf6-drive-efficiency`): terms, character baselines and notes (including an A.K.I. section from a high-level vs intermediate comparison), and Drive valuation.
 - **History database extras:** mark notable / pro players (`shared_core_db.py flag`), keep a set but leave it out of stats (`shared_core_db.py exclude`, e.g. betting matches), measure fireball Drive Rush value (`full_review_fireball_drive_rush.py`), and corner time: seconds each player spends cornered per round, stored at ingest (`corner_time.py --backfill` for older sets). Combo routes for every combo, per-character route libraries (`combo_library.py`) and a lethal check run at ingest (`lethal_check.py`: lethals converted, and the route that would have killed when one is missed).
+- **Agents** (Claude Code, `agents/`): recorder, reviewer, analyst, engineer, checker and researcher subagents for a coordinator session (`shotokan:shotokan-reviewer` and so on); roles, rules, hand-offs and install in `tools/docs/agents.md`.
 - **Coaching sources**: Juzzy's sessions and tips, and Maj's Footsies Handbook (paraphrased, credited).
 - **Example personal rules** (`sf6-coach-shog`): .shog's own coaching rules and theories, as an example of rules you can keep, edit or replace.
 

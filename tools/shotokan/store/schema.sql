@@ -189,21 +189,24 @@ CREATE TABLE IF NOT EXISTS oki_strings (          -- the attacker's whole string
   string_no INTEGER, idx INTEGER, move TEXT, startup INTEGER, wiki_adv INTEGER, measured_adv INTEGER,
   kind TEXT,          -- against the press before: meaty (first press), blockstring, frame trap (gap <= 0), gapped, throw, unknown startup
   gap INTEGER,        -- frames between this press becoming active and a 4f button pressed on the defender's first free frame (<= 0 beats or trades)
-  result TEXT, hit_kind TEXT, damage INTEGER, ends_turn INTEGER,
-  end_reason TEXT,    -- not plus, 3 lights, no follow-up, hit, got hit, throw, whiff
-  follow TEXT);       -- what the attacker did right after this press: blockstring, frame trap, gapped, throw, shimmy, walk forward, jump, drive rush, block / nothing, end
+  result TEXT,        -- blocked, hit (a strike landed), throw (a throw / command grab landed: its hit landed while the defender was held; damage = the throw's), teched (held but no throw hit: the defender teched it; 2026-12-15, 'throw' before), got hit, whiff, approach
+  hit_kind TEXT, damage INTEGER, ends_turn INTEGER,
+  end_reason TEXT,    -- not plus, 3 lights, no follow-up, hit, got hit, throw, teched, whiff, shimmy hit
+  follow TEXT);       -- what the attacker did right after this press: blockstring, frame trap, gapped, throw, shimmy, walk forward, jump, drive rush, block / nothing, end (the round moved on: hit, knockdown, landed or teched throw)
 CREATE INDEX IF NOT EXISTS ix_oki_strings_set ON oki_strings(set_key);
 CREATE TABLE IF NOT EXISTS pressure_strings (     -- the attacker's string from a button blocked in neutral, press by press (same columns as oki_strings; 2026-12-13)
   set_key TEXT REFERENCES sets ON DELETE CASCADE, replay_id TEXT, round INTEGER, round_timer INTEGER, attacker_id INTEGER, defender_id INTEGER,
   string_no INTEGER, idx INTEGER, move TEXT, startup INTEGER, wiki_adv INTEGER, measured_adv INTEGER,
   kind TEXT,          -- opener (the first blocked button), approach (Drive Rush / dash into it), blockstring, frame trap, gapped, throw, unknown startup
-  gap INTEGER, result TEXT, hit_kind TEXT, damage INTEGER, ends_turn INTEGER, end_reason TEXT, follow TEXT);
+  gap INTEGER,
+  result TEXT,        -- as oki_strings: blocked, hit, throw (landed), teched (held, no throw hit; 2026-12-15), got hit, whiff, approach
+  hit_kind TEXT, damage INTEGER, ends_turn INTEGER, end_reason TEXT, follow TEXT);
 CREATE INDEX IF NOT EXISTS ix_pressure_strings_set ON pressure_strings(set_key);
 CREATE TABLE IF NOT EXISTS pokes (                -- ground normals pressed in neutral, not part of an oki or pressure string: pokes, neutral lights and cancellable normals by class (2026-12-13, shared_core_turns.py)
   set_key TEXT REFERENCES sets ON DELETE CASCADE, replay_id TEXT, round INTEGER, round_timer INTEGER, attacker_id INTEGER, defender_id INTEGER,
   move TEXT, startup INTEGER,
   distance REAL,      -- centre to centre at the press, capture units (squares = units / 2)
-  result TEXT,        -- hit, counter hit, punish counter, blocked (out of medium reach), whiff, parried, got hit, got counter hit, got punish counter, throw
+  result TEXT,        -- hit, counter hit, punish counter, blocked (out of medium reach), whiff, got hit, got counter hit, got punish counter (teched only if a poke ever held the defender)
   reward INTEGER,     -- net damage in the next 2 s: dealt minus taken
   follow TEXT,        -- after a blocked / whiffed / parried poke: button, special, throw, walk forward, walk back, jump, drive rush, block / nothing
   next_move TEXT,
@@ -213,8 +216,37 @@ CREATE TABLE IF NOT EXISTS after_block (          -- every exit from blockstun: 
   set_key TEXT REFERENCES sets ON DELETE CASCADE, replay_id TEXT, round INTEGER, round_timer INTEGER, defender_id INTEGER, attacker_id INTEGER,
   move TEXT, wiki_adv INTEGER, measured_adv INTEGER, attacker_continued INTEGER,
   adv_sign TEXT,      -- plus / minus / even: attacker continued -> plus, else measured, else wiki
-  action TEXT, action_move TEXT, frames_until INTEGER, result TEXT);
+  action TEXT,        -- press, throw tech, jump, parry, drive rush, held
+  action_move TEXT, frames_until INTEGER,
+  result TEXT);       -- next 45 frames: hit first, got hit / got counter hit / got punish counter, blocked again, thrown (the attacker's throw hit landed), teched (held, no throw hit; 2026-12-15, 'thrown' before), nothing
 CREATE INDEX IF NOT EXISTS ix_after_block_set ON after_block(set_key);
+CREATE TABLE IF NOT EXISTS wake_ups (             -- every defender wake-up, from the attacker's side: gauges, choices, reversal and the reversal economy score (2026-12-15, shotokan/reversal.py)
+  set_key TEXT REFERENCES sets ON DELETE CASCADE, replay_id TEXT, round INTEGER, round_timer INTEGER,
+  frame INTEGER,           -- capture frame index of the defender's first frame out of GETUP
+  attacker_id INTEGER, defender_id INTEGER, attacker_char TEXT, defender_char TEXT,
+  distance REAL,           -- centre to centre at the wake-up, capture units (squares = units / 2)
+  def_cornered INTEGER, def_drive REAL, def_super REAL, def_burnout INTEGER,   -- the defender's gauges (bars) the frame before waking up
+  att_hp INTEGER, def_hp INTEGER,
+  eligible INTEGER,        -- 1 when the defender could reversal: 2+ Drive and not burnt out, super for a super frame_data marks invincible, or used one
+  eligible_why TEXT,       -- drive / super / drive+super / used
+  choice TEXT,             -- the attacker: meaty, throw, jump (pressed); bait, block, walk back, held (covered); far (no oki: not scored)
+  covered INTEGER, string_no INTEGER,   -- string_no: the oki_strings string on this wake-up (same replay_id and attacker)
+  reversal TEXT,           -- drive reversal, od, super, special (meterless special on reversal timing), NULL
+  reversal_move TEXT, rev_level TEXT,   -- rev_level: SA1 / SA2 / SA3 / CA for supers (battle stats Super1/2/3/35)
+  rev_drive REAL, rev_super REAL,       -- bars the reversal spent
+  rev_result TEXT,         -- hit, traded, blocked, whiffed, beaten (hit during its startup)
+  rev_damage INTEGER,      -- damage the attacker took from the reversal's combo
+  punish INTEGER,          -- damage the attacker dealt punishing a reversal that didn't hit
+  burnout_after INTEGER,   -- the reversal's spend put the defender into burnout
+  insurance INTEGER,       -- a super reversal spent while burnt out: 1 invincible (insurance spent), 0 not, NULL unknown
+  oki_damage INTEGER,      -- net damage of the attacker's oki string on this wake-up (dealt - taken)
+  oki_expected INTEGER,    -- covered without a reversal: the oki given up (the attacker's usual oki value on this defender)
+  resource_value INTEGER,  -- what the reversal's spend was worth (reversal_calibration.json), damage-equivalent
+  score INTEGER,           -- the reversal economy score for the attacker, damage-equivalent (NULL when not scored)
+  scored INTEGER, round_costing INTEGER,
+  after_shown INTEGER);    -- the next scored wake-up after the defender showed a Drive / super reversal in this game (bait discipline)
+CREATE INDEX IF NOT EXISTS ix_wake_ups_set ON wake_ups(set_key);
+CREATE INDEX IF NOT EXISTS ix_wake_ups_att ON wake_ups(attacker_id, attacker_char);
 CREATE TABLE IF NOT EXISTS whiff_windows (        -- whiffed ground normals / throws and whether the other player punished them
   set_key TEXT REFERENCES sets ON DELETE CASCADE, replay_id TEXT, round INTEGER, round_timer INTEGER, whiffer_id INTEGER, punisher_id INTEGER,
   move TEXT, window INTEGER, distance REAL, punisher_state TEXT, result TEXT, why TEXT, punish TEXT, pressed TEXT, best TEXT, chance INTEGER, in_reach INTEGER,

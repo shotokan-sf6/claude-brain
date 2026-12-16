@@ -12,7 +12,7 @@ Runs after `shared-core-review` and `quick-review-report`, for Full and Tourname
 ## 1. Guideline skills
 Before analysing, load each of these with the Skill tool and apply them alongside this one. What each one checks in a review: `full-review-guideline-checks.md` (read it at the start of each Full review).
 
-`sf6-the-defense-equation-exdojo`, `sf6-improving-shimmy-exdojo`, `sf6-stagger-pressure-exdojo`, `sf6-player-archetypes-exdojo`, `sf6-structuring-offense-defense-exdojo`, `sf6-consistency-exdojo`, `sf6-how-to-jump-exdojo`, `sf6-jab-strings-exdojo`, `sf6-footsies-101-exdojo`, `sf6-spacing-traps-exdojo`, `sf6-defense-offense-101-exdojo`, `sf6-air-footsies-exdojo`, `sf6-dps-and-divekicks-exdojo`, `sf6-holistic-lens-exdojo`, `sf6-drive-parry-mindgames-exdojo`, `sf6-dealing-with-drive-rush-exdojo`, `sf6-drive-rush-blockstrings-exdojo`, `sf6-delay-option-selects-exdojo`, `sf6-drive-reversal-exdojo`, `sf6-back-recovery-exdojo`, `sf6-beating-unstable-players-exdojo`, `sf6-matchups-gameplans-exdojo`, `sf6-using-pokes-exdojo`, `sf6-fireball-101-exdojo`, `sf6-hit-confirms-exdojo`, `sf6-simple-gameplan-exdojo`, `sf6-delayed-throw-offense-exdojo`, `sf6-reactions-exdojo`, `sf6-coach-doctaafrikan`, `sf6-coach-coosco`, `sf6-coach-dualkevin`, `highspeedwara-coaching`, `sf6-coach-shog`, `sf6-character-notes`, `sf6-mr-band-coaching` (band check for each player by MR), `sf6-footsies-handbook-maj`, `sf6-fgc-glossary` (when needed), `sf6-drive-efficiency`, `sf6-replay-feedback`.
+`sf6-the-defense-equation-exdojo`, `sf6-improving-shimmy-exdojo`, `sf6-stagger-pressure-exdojo`, `sf6-player-archetypes-exdojo`, `sf6-structuring-offense-defense-exdojo`, `sf6-consistency-exdojo`, `sf6-how-to-jump-exdojo`, `sf6-jab-strings-exdojo`, `sf6-footsies-101-exdojo`, `sf6-spacing-traps-exdojo`, `sf6-defense-offense-101-exdojo`, `sf6-air-footsies-exdojo`, `sf6-dps-and-divekicks-exdojo`, `sf6-holistic-lens-exdojo`, `sf6-drive-parry-mindgames-exdojo`, `sf6-dealing-with-drive-rush-exdojo`, `sf6-drive-rush-blockstrings-exdojo`, `sf6-delay-option-selects-exdojo`, `sf6-drive-reversal-exdojo`, `sf6-back-recovery-exdojo`, `sf6-beating-unstable-players-exdojo`, `sf6-matchups-gameplans-exdojo`, `sf6-using-pokes-exdojo`, `sf6-fireball-101-exdojo`, `sf6-hit-confirms-exdojo`, `sf6-simple-gameplan-exdojo`, `sf6-delayed-throw-offense-exdojo`, `sf6-reactions-exdojo`, `sf6-coach-doctaafrikan`, `sf6-coach-coosco`, `sf6-coach-dualkevin`, `sf6-coach-christ`, `highspeedwara-coaching`, `sf6-coach-shog`, `sf6-character-notes`, `sf6-mr-band-coaching` (band check for each player by MR), `sf6-footsies-handbook-maj`, `sf6-fgc-glossary` (when needed), `sf6-drive-efficiency`, `sf6-replay-feedback`.
 
 `sf6-coach-shog` is the player's own coaching rules; it overrides the others where they conflict. When the player adds another guideline skill, add it to this list.
 
@@ -29,6 +29,7 @@ WebFetch is blocked by the wiki's bot check. Use the built-in browser (load the 
 - Use numpad notation. Cite the wiki values you pulled, not remembered ones, and say whether each value came from the meter or the wiki.
 
 ## 3. Go through the set
+- **Corrections first (2026-12-15):** read `feedback\corrections.md` (when it exists) before writing anything: it lists earlier corrections to reviews and what to check from now on.
 - Read report.md exchange by exchange. Correct analyzer mistakes (labels, situations) before writing anything up.
 - Check story moments and surprising rows on video (the detail pass in `shared-core-video-processing.md`): spacing, intent, what a player was going for. Pull short clips only for those moments.
 - Without a legible frame meter, one-frame timing can't be proven: mark it "likely" or "unclear".
@@ -60,6 +61,8 @@ Pass these in META `review_docs`, then re-ingest with `shared_core_db.py ingest`
 | `prediction` | 1 | The graded prediction (from shared-core-review) |
 
 Optional, when the set calls for them: `findings` (notable numbers), `punish` (missed and landed punishes with frame data), `sets` (a hand-written subtitle or note).
+
+**Fixes become tracked items (2026-12-15):** when a fix can be measured from the capture (a rate, a count, a setup's frame advantage), propose it for `feedback\focus.json` in the reply (key, how it's computed, target), so the next review shows whether it improved.
 
 ## 6. The Full reply
 Start with the result (rounds won and lost, how each round ended) and the prediction grade, then:

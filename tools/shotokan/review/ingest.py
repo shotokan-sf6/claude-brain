@@ -43,6 +43,19 @@ def _structure(ctx):
     return f'structure and conditioning: {n} players'
 
 
+def _reversal(ctx):
+    from .. import reversal
+    loc = ctx['meta'].get('captures_local')
+    rows = reversal.store(ctx['con'], ctx['key'], extra_dirs=[loc] if isinstance(loc, str) else ())
+    return f"reversal economy: {len(rows)} wake-ups, {sum(r['scored'] for r in rows)} scored"
+
+
+def _tickthrow(ctx):
+    from .. import tickthrow
+    m = tickthrow.store(ctx['con'], ctx['key'])
+    return f"tick-throw economy: {sum(d['tt_n'] for d in m.values())} tick throws"
+
+
 def _commit(ctx):
     ctx['con'].commit(); ctx['con'].close(); ctx['con'] = None
     return None
@@ -95,6 +108,8 @@ STEPS = [
     ('prediction', _prediction, True, 'predictions.set_key / grade'),
     ('lethal', _lethal, False, 'lethal_chances'),
     ('structure', _structure, False, 'set_stats sc_* (structure and conditioning: early vs late strings)'),
+    ('reversal', _reversal, False, 'wake_ups, set_stats / game_stats rev_* (reversal economy) and burnout exposure (2026-12-15)'),
+    ('tickthrow', _tickthrow, False, 'set_stats tt_* (tick-throw economy: plant and harvest; 2026-12-15)'),
     ('commit', _commit, True, None),
     ('spectra', _spectra, False, 'spectra, spectra_raw'),
     ('baseline', _baseline, False, 'player_baseline'),

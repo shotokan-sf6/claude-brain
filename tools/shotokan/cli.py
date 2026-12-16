@@ -38,12 +38,26 @@ Database and outputs
   report rebuild [NAME...]                rebuild reports from reports\\specs\\*.json (after a data fix; all, or names containing NAME)
   report sections                         list the data sections and formats (templates) a spec can use
   findings recount [--out FILE] [--min-sets 5]  winners vs losers, spectra, higher MR, notables vs others, per notable (publish stage 1b)
+  focus [--player CFN|NAME] [--char C|all] [--last N] [--since DATE] [--set SET_KEY] [--json]
+                                          focus tracker: the coaching fixes in feedback\\focus.json per set, the earlier sets and the
+                                          target; --set: one set against its previous 5 sets and the baseline (for the review step)
   report evidence CFN CHAR [--from D --to D --ranked --vs C ...]  coaching evidence (neutral distances, oki, hardest matchups, matchups vs higher MR) as text
   recount bands [args...]                 MR-band gaps (mr_band_gaps.py)
+  reversal backfill [--set KEY] [--workers N]   wake_ups + reversal economy / burnout exposure counters from the captures (backs up first)
+  reversal calibrate [--dry]              bar / burnout / insurance / oki values from sf6.db -> tools\\reversal_calibration.json
+  reversal rescore                        recompute wake-up scores and rev_* counters with the current calibration (DB only)
+  reversal show SET_KEY [--player NAME]   one set's scored wake-ups from the attacker's side (examples for a review)
+  tickthrow backfill [--set KEY]          tick-throw economy counters (set_stats tt_*) from the database (backs up first; after turns_backfill.py)
+  tickthrow show SET_KEY [--player NAME]  one set's tick throws, frame traps / delayed buttons and their exchange values (for a review)
   skills check | export [--dry]           shared skills vs the tools / claude-brain repo copies (anonymized)
+  agents check | export [--dry]           SHOTOKAN agents (.claude\\agents) vs the claude-brain plugin's agents/ (anonymized)
   code changed | sync [FILES] | check    tool code vs the repo copies: list, write anonymized copies, scan for private strings
   docs                                    regenerate docs\\metrics.md and docs\\data-model.md from the registry
-  publish [args...]                       the web repo's publish.py (dry run unless --upload / --target given)
+  manual check | build [--note T] [--milestone T] [--dry] | status | tag DATE TEXT | restore SNAPSHOT.db
+                                          the site's /manual: docs collected, anonymized, leak-checked and versioned (at most
+                                          one version a day, content-addressed) in manual\\ (shotokan/manual.py)
+  publish [args...]                       the web repo's publish.py (dry run unless --upload / --target given); first runs
+                                          manual build (a leak stops it) and adds the manual store to the snapshot
 """
 import argparse, json, os, subprocess, sys
 
@@ -150,6 +164,16 @@ def main(argv=None):
             sys.exit('skills check | export [--dry]')
         return
 
+    if cmd == 'agents':   # agent definitions to the claude-brain plugin's agents/, anonymized (2026-12-15)
+        from shotokan import agents as AG
+        if sub == 'check':
+            sys.exit(1 if AG.check() else 0)
+        elif sub == 'export':
+            AG.export(dry='--dry' in rest)
+        else:
+            sys.exit('agents check | export [--dry]')
+        return
+
     if cmd == 'code':   # tool code to the tools / claude-brain repo copies, anonymized (2026-12-12)
         from shotokan import codesync as CS
         if sub == 'changed':
@@ -248,8 +272,86 @@ def main(argv=None):
         if a.out: open(a.out, 'w', encoding='utf-8').write(txt); print('wrote', a.out)
         else: print(txt)
         return
+    if cmd == 'focus':   # 2026-12-15: the feedback loop's focus tracker (feedback\focus.json), read-only
+        from shotokan import store, focus as FO
+        ap = argparse.ArgumentParser(prog='cli.py focus'); ap.add_argument('--player'); ap.add_argument('--char'); ap.add_argument('--last', type=int)
+        ap.add_argument('--since'); ap.add_argument('--set', dest='set_key'); ap.add_argument('--json', action='store_true'); ap.add_argument('--file')
+        a = ap.parse_args(([sub] if sub else []) + rest)
+        if (sys.stdout.encoding or '').lower().replace('-', '') != 'utf8':
+            sys.stdout.reconfigure(encoding='utf-8', errors='replace')   # opponent names in any script, piped on Windows
+        con = store.connect(readonly=True)
+        if a.set_key:
+            c = FO.review_check(con, a.set_key, a.player, a.char, path=a.file)
+            print(json.dumps(c, indent=1, ensure_ascii=False) if a.json else FO.check_text(c))
+        else:
+            print(FO.table(con, a.player, a.char, a.last, a.since, path=a.file))
+        con.close()
+        return
+    if cmd == 'reversal':   # 2026-12-15: reversal economy (shotokan/reversal.py): wake_ups, calibration, scores
+        from shotokan import store, reversal as RV
+        if (sys.stdout.encoding or '').lower().replace('-', '') != 'utf8':
+            sys.stdout.reconfigure(encoding='utf-8', errors='replace')
+        db = store.default_db()
+        if sub == 'backfill':
+            ap = argparse.ArgumentParser(prog='cli.py reversal backfill'); ap.add_argument('--set'); ap.add_argument('--workers', type=int)
+            a = ap.parse_args(rest)
+            print('backup:', store.backup_recent(db, 'reversal-backfill'))
+            print(RV.backfill(db, a.set, a.workers))
+        elif sub == 'calibrate':
+            con = store.connect(readonly=True); cal = RV.calibrate(con); con.close()
+            if '--dry' in rest:
+                print(json.dumps(cal, indent=1))
+            else:
+                json.dump(cal, open(RV.CALIB_FILE, 'w', encoding='utf-8'), indent=1); print('wrote', RV.CALIB_FILE)
+        elif sub == 'rescore':
+            print('backup:', store.backup_recent(db, 'reversal-rescore'))
+            con = store.connect(db); n = RV.rescore(con); con.close(); print(f'rescored {n} sets')
+        elif sub == 'show':
+            ap = argparse.ArgumentParser(prog='cli.py reversal show'); ap.add_argument('set_key'); ap.add_argument('--player'); ap.add_argument('--limit', type=int)
+            a = ap.parse_args(rest)
+            con = store.connect(readonly=True); print(RV.show(con, a.set_key, a.player, a.limit)); con.close()
+        else:
+            sys.exit('reversal backfill [--set KEY] [--workers N] | calibrate [--dry] | rescore | show SET_KEY [--player NAME] [--limit N]')
+        return
+    if cmd == 'tickthrow':   # 2026-12-15: tick-throw economy (shotokan/tickthrow.py): set_stats tt_*, from the database
+        from shotokan import store, tickthrow as TT
+        if (sys.stdout.encoding or '').lower().replace('-', '') != 'utf8':
+            sys.stdout.reconfigure(encoding='utf-8', errors='replace')
+        db = store.default_db()
+        if sub == 'backfill':
+            ap = argparse.ArgumentParser(prog='cli.py tickthrow backfill'); ap.add_argument('--set'); a = ap.parse_args(rest)
+            print('backup:', store.backup_recent(db, 'tickthrow-backfill'))
+            print(TT.backfill(db, a.set))
+        elif sub == 'show':
+            ap = argparse.ArgumentParser(prog='cli.py tickthrow show'); ap.add_argument('set_key'); ap.add_argument('--player'); a = ap.parse_args(rest)
+            con = store.connect(readonly=True); print(TT.show(con, a.set_key, a.player)); con.close()
+        else:
+            sys.exit('tickthrow backfill [--set KEY] | show SET_KEY [--player NAME|CFN]')
+        return
+    if cmd == 'manual':   # 2026-12-15: the site manual (shotokan/manual.py)
+        from shotokan import manual as MN
+        if (sys.stdout.encoding or '').lower().replace('-', '') != 'utf8':
+            sys.stdout.reconfigure(encoding='utf-8', errors='replace')
+        try:
+            if sub == 'check':
+                sys.exit(1 if MN.check() else 0)
+            elif sub == 'build':
+                ap = argparse.ArgumentParser(prog='cli.py manual build'); ap.add_argument('--note'); ap.add_argument('--milestone')
+                ap.add_argument('--dry', action='store_true'); a = ap.parse_args(rest)
+                MN.build(a.dry, a.note, a.milestone)
+            elif sub == 'status':
+                print(MN.status())
+            elif sub == 'tag' and len(rest) >= 1:
+                print(MN.tag(rest[0], ' '.join(rest[1:])))
+            elif sub == 'restore' and rest:
+                print('added %d versions, %d blobs' % MN.restore(rest[0]))
+            else:
+                sys.exit('manual check | build [--note T] [--milestone T] [--dry] | status | tag DATE TEXT | restore SNAPSHOT.db')
+        except MN.Leak as e:
+            sys.exit(str(e))
+        return
     if cmd == 'publish':
-        web = os.environ.get('SHOTOKAN_WEB') or os.path.join(paths.HOME, 'Docker', 'SF6-SHOTOKAN-WEB')
+        web = paths.WEB
         a = ([sub] if sub else []) + rest
         if not any(x in a for x in ('--upload', '--target', '--dry-run')):
             a.append('--dry-run')
@@ -261,6 +363,9 @@ def main(argv=None):
             if ch: print('store:', '; '.join(ch))
             k, d = store.prune_backups(paths.DB, apply=True)   # retention (2026-12-14)
             if d: print(f'backups: deleted {len(d)} outside the retention rule, {len(k)} kept')
+            from shotokan import manual as MN   # the site manual (2026-12-15): today's version; a leak stops the publish
+            try: MN.build()
+            except MN.Leak as e: sys.exit(str(e))
         sys.exit(subprocess.call([sys.executable, os.path.join(web, 'publish', 'publish.py')] + a, env=dict(os.environ, PYTHONUTF8='1')))
     sys.exit(__doc__)
 

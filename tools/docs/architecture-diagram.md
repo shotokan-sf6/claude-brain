@@ -1,7 +1,7 @@
 # SHOTOKAN architecture diagram
 
 Hand-maintained with ARCHITECTURE.md (rule 10: a structural change updates both). Mermaid renders on GitHub; edit the
-text, not an image. Last updated 2026-12-14. How a round is split into neutral, pokes, pressure and oki (with its own diagrams): situations.md.
+text, not an image. Last updated 2026-12-15 (the manual). How a round is split into neutral, pokes, pressure and oki (with its own diagrams): situations.md.
 
 ## Pipeline: capture to site
 
@@ -33,7 +33,9 @@ flowchart LR
   subgraph ING["Ingest pipeline (review/ingest.py STEPS)"]
     direction TB
     S1["set: sets, games, facts, set_stats"] --> S2["MR changes"] --> S3["prediction link"] --> S4["lethal check"] --> S4b["structure and conditioning (set_stats sc_*)"]
-    S4b --> S5["spectra"] --> S6["player baseline"] --> S7["capture extras"] --> S7b["combo sheets (character_combos, the set's characters)"] --> S8["player archetypes"] --> S9["export review layer"]
+    S4b --> S4c["reversal economy (reversal.py: wake_ups, rev_*, burnout exposure)"]
+    S4c --> S4d["tick-throw economy (tickthrow.py: set_stats tt_*)"]
+    S4d --> S5["spectra"] --> S6["player baseline"] --> S7["capture extras"] --> S7b["combo sheets (character_combos, the set's characters)"] --> S8["player archetypes"] --> S9["export review layer"]
   end
   MT --> S1
   FR --> S1
@@ -49,6 +51,23 @@ flowchart LR
   RSK["shotokan-report skill<br/>format guides"] -.-> SPEC["reports/specs/*.json"] --> RPT
   RPT --> RD["reports/*.html"] --> PB
   DB --> SK["skills and recounts<br/>mr_band_gaps, history, ..."]
+  subgraph FBK["feedback/ (2026-12-15, one player's data, not in the repos)"]
+    FJ["focus.json<br/>tracked fixes, targets"]
+    CRX["corrections.md<br/>shog's corrections, where routed"]
+  end
+  FJ --> FOC["cli.py focus (focus.py)<br/>per set vs earlier sets + target"]
+  DB -- "combos, burnout exposure, wake_ups" --> RCAL["cli.py reversal calibrate<br/>tools/reversal_calibration.json"]
+  FD["frame_data/&lt;char&gt;.json invuln<br/>(invincible supers, when filled)"] -.-> RCAL
+  RCAL -- "bar / burnout / insurance / oki values<br/>(reversal rescore)" --> S4c
+  DB -- "read-only" --> FOC
+  FOC -- "review_check: this set vs previous 5" --> FR
+  CRX -. "read before writing" .-> FR
+  subgraph MAN["The manual (2026-12-15, manual.py)"]
+    MSRC["web docs/ (overview, pages, data model,<br/>architecture, analysis methods, situations)<br/>+ tools docs/ + metrics.py + CHANGELOGs"] --> MB["cli.py manual build<br/>anonymize, leak check (a leak stops publish)"]
+    MB --> MST[("manual/<br/>versions.json, blobs/sha.gz, timeline.json<br/>one version a day at most")]
+  end
+  MST -- "publish.json manual_dir<br/>manual_versions / manual_blobs / manual_timeline" --> PB
+  PB -- "/manual, /manual/history" --> WEB
   BRK["Buckler rankings pull<br/>rankings_hourly.ps1, every 12 h"] -- "rankings.json<br/>(not in the snapshot)" --> WEB
   BRK -. "shotokan-local volume" .-> LMCP["local MCP<br/>(Docker, stdio)"]
   PB -. "local snapshot" .-> LMCP
@@ -70,6 +89,11 @@ flowchart TB
     RE["reports/<br/>templates, sections, coaching, render"]
     DOC["docs.py<br/>generates metrics.md, data-model.md"]
     SKL["skills.py<br/>shared vs local skills, export, check"]
+    AGT["agents.py<br/>shotokan agents, export, check"]
+    MAN2["manual.py<br/>site manual: collect, anonymize, leak check, versions"]
+    FOC["focus.py<br/>focus tracker (feedback/focus.json)"]
+    REC["reversal.py<br/>wake_ups, reversal economy, calibration"]
+    TTE["tickthrow.py<br/>tick-throw economy: plant and harvest"]
     CLI["cli.py<br/>one entry point"]
   end
   SC -- "store.ensure()" --> DB[("sf6.db")]
@@ -87,7 +111,47 @@ flowchart TB
   CLI --> RE
   CLI --> EXP
   CLI --> SKL
+  CLI --> AGT
+  SKL -- "anonymize rules, leak list" --> AGT
+  CLI --> MAN2
+  SKL -- "anonymize rules, leak list" --> MAN2
+  MX -- "metrics.json" --> MAN2
+  MAN2 -- "manual/ store" --> MSTORE[("manual/")]
+  CLI --> FOC
+  CLI --> REC
+  RV -- "ingest step reversal" --> REC
+  CLI --> TTE
+  RV -- "ingest step tickthrow" --> TTE
+  TTE -- "block_adv (throw_after_blocked)" --> FOC
+  MX -- "ratio items mirror registry num / den" --> FOC
+  RE -- "reports/strings.load" --> FOC
   SKL -- "anonymized copies" --> RPOS["tools repo skills/<br/>claude-brain skills/"]
+  AGT -- "anonymized copies (agents export)" --> APOS["claude-brain agents/<br/>(docs/agents.md explains them)"]
+```
+
+## Agents (2026-12-15)
+
+```mermaid
+flowchart LR
+  SEAN["shog"] <--> CO["Coordinator<br/>(main session)"]
+  CO --> REC["shotokan-recorder<br/>replays/"]
+  REC -- "captures (no results)" --> REV["shotokan-reviewer<br/>prediction first, ingest"]
+  REV --> CHK["shotokan-checker<br/>read-only"]
+  CO --> AN["shotokan-analyst<br/>reports/, observations/"]
+  AN -. "new observations" .-> RES
+  AN --> CHK
+  CO --> ENG["shotokan-engineer<br/>tools/, docs, migrate"]
+  CO --> RES["shotokan-researcher<br/>work/proposals/"]
+  CHK --> CO
+  CO -- "publish, commit on request" --> SITE["site / repos"]
+  REV -. "one writer at a time" .- DB[("sf6.db")]
+  ENG -.- DB
+  AN -. "read-only" .- DB
+  CO -- "logs shog's corrections, routes each fix" --> CRX["feedback/corrections.md"]
+  CRX -. "read before writing" .-> REV
+  CRX -. "check new reviews against" .-> CHK
+  FOC["cli.py focus<br/>feedback/focus.json"] -. "last session's fixes" .-> REV
+  LOC[".claude/agents/shotokan-*.md<br/>(local, private)"] -- "agents export / check" --> PLG["claude-brain agents/<br/>(public, anonymized)"]
 ```
 
 ## sf6.db layers

@@ -50,13 +50,57 @@ Easy to confuse: `jump_ins_*` are jumps the player **faced** (anti-air numbers);
 | `neutral_cancellables` | Cancellable normals in neutral | base | neutral_cancellables | - | Medium and heavy normals that can be cancelled (cancel_measure.py), pressed in neutral outside an oki or pressure string (2026-12-13). |
 | `blocks_vs_plus` | Blocked a plus move | base | blocks_vs_plus | - | Exits from blockstun where the attacker was plus (measured, else wiki; a chain or cancel counts as plus). |
 | `blocks_vs_minus` | Blocked a minus move | base | blocks_vs_minus | - | Exits from blockstun where the attacker was minus. |
+| `tt_lights` | Own blocked lights at +1 or worse | base | tt_lights | - | The player's blocked lights (5LP, 2LP, 5LK, 2LK) at +1 or worse inside oki and pressure strings (2026-12-15). |
+| `tt_uplift` | Harvest uplift points | base | tt_uplift | - | Per set: (exchange value per frame trap / delayed button after an own blocked light at +1 or worse, after the first tick throw - before it) x the presses after; 0 when either side has no press (2026-12-15). |
+| `tt_pre_opp_n` | Own blocked lights the opponent left, before the first tick throw | base | tt_pre_opp_n | - | after_block rows: the player's blocked light at +1 or worse, not chained or cancelled, before the set's first tick throw (round timer order; 2026-12-15). |
+| `tt_post_opp_n` | Own blocked lights the opponent left, after the first tick throw | base | tt_post_opp_n | - | As tt_pre_opp_n, after the first tick throw (2026-12-15). |
+| `tt_pre_trap_n` | Frame traps / delayed buttons after a blocked light, before the first tick throw | base | tt_pre_trap_n | - | The player's next press after their own blocked light at +1 or worse, of kind frame trap or gapped (a deliberate delay or a sloppy gap: the data can't tell), before the set's first tick throw (2026-12-15). |
+| `tt_post_trap_n` | Frame traps / delayed buttons after a blocked light, after the first tick throw | base | tt_post_trap_n | - | As tt_pre_trap_n, after the first tick throw (2026-12-15). |
+| `tt_ctl_early_opp_n` | Control: own blocked lights the opponent left, first half (no tick throw) | base | tt_ctl_early_opp_n | - | Sets where the player threw no tick throw: as tt_pre_opp_n for the first half of the set's strings (2026-12-15). |
+| `tt_ctl_late_opp_n` | Control: own blocked lights the opponent left, second half (no tick throw) | base | tt_ctl_late_opp_n | - | As tt_ctl_early_opp_n, second half (2026-12-15). |
+| `tt_ctl_early_trap_n` | Control: frame traps / delayed buttons after a blocked light, first half (no tick throw) | base | tt_ctl_early_trap_n | - | As tt_pre_trap_n in sets with no tick throw by the player, first half of the set's strings (2026-12-15). |
+| `tt_ctl_late_trap_n` | Control: frame traps / delayed buttons after a blocked light, second half (no tick throw) | base | tt_ctl_late_trap_n | - | As tt_ctl_early_trap_n, second half (2026-12-15). |
 | `oki_wakeups` | Opponent wake-ups | base | oki_wakeups | - | Every time the opponent woke up from a knockdown, pressed on or not (2026-12-14). |
 | `oki_after_reversal` | Oki right after being reversaled | base | oki_after_reversal | - | The next opponent wake-up in the same game after an oki string of the player was beaten by an invincible reversal (respecting a reversal; shog, 2026-12-14). |
+| `rev_wakeups` | Opponent wake-ups where a reversal was possible | base | rev_wakeups | - | Scored wake-ups: the opponent had 2+ Drive bars (not burnt out), super for a super frame_data marks invincible, or reversaled with Drive or super; held wake-ups out of oki range (3+ squares, no string) left out (2026-12-15). |
+| `rev_score` | Reversal economy points | base | rev_score | - | Sum of the wake-up scores (damage-equivalent): reversal = punish - damage taken + value of its spend; no reversal = the oki string's net damage when pressed (meaty / throw / jump), or that minus the usual oki value when covered (2026-12-15). |
+| `rev_faced` | Drive / super reversals faced | base | rev_faced | - | Opponent wake-up reversals that spent Drive or super (OD special, Drive Reversal, super) on scored wake-ups (2026-12-15). |
+| `rev_baited` | Drive / super reversals baited | base | rev_baited | - | Those that were blocked, whiffed or beaten (2026-12-15). |
+| `rev_after_shown` | Wake-ups right after a shown reversal | base | rev_after_shown | - | The next scored wake-up in the same game after the opponent showed a Drive / super reversal, resources still there (2026-12-15). |
 | `drive_impact_hits` | Drive Impact hits | base | drive_impact_hits | - | Combos started by the player's Drive Impact. |
 | `drive_impact_beaten` | Drive Impacts beaten | base | drive_impact_beaten | - | Hits taken while the player was in a Drive Impact. |
 | `drive_impact_damage` | Drive Impact damage | base | drive_impact_damage | - | Damage of combos started by the player's Drive Impact. |
 | `drive_impact_beaten_damage` | Damage taken in Drive Impact | base | drive_impact_beaten_damage | - | Damage taken while the player was in a Drive Impact. |
 | `drive_impact_net_damage` | Drive Impact net damage | base | drive_impact_net_damage | - | drive_impact_damage minus drive_impact_beaten_damage. |
+| `burnout_stints` | Burnout stints | base | burnout_stints | - | Every burnout in live play, lethal ones included (Burnouts leaves those out); the mean stint length for the burnout cost. |
+| `live_secs_corner` | Not burnt out, cornered: seconds | base | live_secs_corner | - |  |
+| `live_secs_mid` | Not burnt out, midscreen: seconds | base | live_secs_mid | - |  |
+| `live_dmg_corner` | Not burnt out, cornered: damage taken | base | live_dmg_corner | - |  |
+| `live_dmg_mid` | Not burnt out, midscreen: damage taken | base | live_dmg_mid | - |  |
+| `burnout_secs_corner` | Burnt out, cornered: seconds | base | burnout_secs_corner | - |  |
+| `burnout_secs_mid` | Burnt out, midscreen: seconds | base | burnout_secs_mid | - |  |
+| `burnout_dmg_corner` | Burnt out, cornered: damage taken | base | burnout_dmg_corner | - |  |
+| `burnout_dmg_mid` | Burnt out, midscreen: damage taken | base | burnout_dmg_mid | - |  |
+| `burnout_secs_s0` | Burnt out with 0 super bars: seconds | base | burnout_secs_s0 | - |  |
+| `burnout_secs_s1` | Burnt out with 1 super bars: seconds | base | burnout_secs_s1 | - |  |
+| `burnout_secs_s2` | Burnt out with 2 super bars: seconds | base | burnout_secs_s2 | - |  |
+| `burnout_secs_s3` | Burnt out with 3+ super bars: seconds | base | burnout_secs_s3 | - |  |
+| `burnout_dmg_s0` | Burnt out with 0 super bars: damage taken | base | burnout_dmg_s0 | - |  |
+| `burnout_dmg_s1` | Burnt out with 1 super bars: damage taken | base | burnout_dmg_s1 | - |  |
+| `burnout_dmg_s2` | Burnt out with 2 super bars: damage taken | base | burnout_dmg_s2 | - |  |
+| `burnout_dmg_s3` | Burnt out with 3+ super bars: damage taken | base | burnout_dmg_s3 | - |  |
+| `burnout_stuns_s0` | Burnt out with 0 super bars: stuns | base | burnout_stuns_s0 | - |  |
+| `burnout_stuns_s1` | Burnt out with 1 super bars: stuns | base | burnout_stuns_s1 | - |  |
+| `burnout_stuns_s2` | Burnt out with 2 super bars: stuns | base | burnout_stuns_s2 | - |  |
+| `burnout_stuns_s3` | Burnt out with 3+ super bars: stuns | base | burnout_stuns_s3 | - |  |
+| `burnout_rounds_s0` | Rounds with a burnout, 0 super bars at its start | base | burnout_rounds_s0 | - |  |
+| `burnout_rounds_s1` | Rounds with a burnout, 1 super bars at its start | base | burnout_rounds_s1 | - |  |
+| `burnout_rounds_s2` | Rounds with a burnout, 2 super bars at its start | base | burnout_rounds_s2 | - |  |
+| `burnout_rounds_s3` | Rounds with a burnout, 3+ super bars at its start | base | burnout_rounds_s3 | - |  |
+| `burnout_rounds_lost_s0` | Rounds with a burnout lost, 0 super bars at its start | base | burnout_rounds_lost_s0 | - |  |
+| `burnout_rounds_lost_s1` | Rounds with a burnout lost, 1 super bars at its start | base | burnout_rounds_lost_s1 | - |  |
+| `burnout_rounds_lost_s2` | Rounds with a burnout lost, 2 super bars at its start | base | burnout_rounds_lost_s2 | - |  |
+| `burnout_rounds_lost_s3` | Rounds with a burnout lost, 3+ super bars at its start | base | burnout_rounds_lost_s3 | - |  |
 
 ## Button economy
 
@@ -105,10 +149,32 @@ Easy to confuse: `jump_ins_*` are jumps the player **faced** (anti-air numbers);
 | `sc_oki_shimmy_late_pct` | Structure: oki shimmies, last third (%) | rate | sc_o_late_shimmy / sc_o_late_n | - |  |
 | `sc_oki_landed_early_pct` | Structure: oki strings that landed, first third (%) | rate | sc_o_early_landed / sc_o_early_n | higher |  |
 | `sc_oki_landed_late_pct` | Structure: oki strings that landed, last third (%) | rate | sc_o_late_landed / sc_o_late_n | higher |  |
-| `sc_conditioned_oki_landed_pct` | Conditioning: second-half oki landed after 2+ early oki throws (%) | rate | sc_cond_landed / sc_cond_n | higher | Oki strings in the second half of sets where 2+ oki throws landed in the first half, that landed (strike or throw). |
+| `sc_conditioned_oki_landed_pct` | Conditioning: second-half oki landed after 2+ early oki throws (%) | rate | sc_cond_landed / sc_cond_n | higher | Oki strings in the second half of sets where 2+ oki throws landed in the first half, that landed (strike or throw). A teched throw is not a landed throw (2026-12-15 fix; it counted before). |
 | `sc_unconditioned_oki_landed_pct` | Conditioning: second-half oki landed, no early oki throw (%) | rate | sc_nocond_landed / sc_nocond_n | higher |  |
 | `sc_conditioned_oki_damage_per` | Conditioning: second-half damage per oki string after 2+ early oki throws | ratio | sc_cond_damage / sc_cond_n | higher |  |
 | `sc_unconditioned_oki_damage_per` | Conditioning: second-half damage per oki string, no early oki throw | ratio | sc_nocond_damage / sc_nocond_n | higher |  |
+| `tick_throws` | Tick throws at +1 or worse | count per round | tt_n | - | Throws right after the player's own blocked button (any button) at block advantage +1 or worse (measured, else the wiki's), recorded as the next press of an oki or pressure string. A throw at +1 or worse loses to a jab. A throw after a press that ended the string (a minus medium / heavy, the third light) isn't seen. |
+| `tick_throw_share_pct` | Throws right after an own blocked light at +1 or worse (%) | rate | tt_light_throws / tt_lights | - | How often the press after a blocked light at +1 or worse was a throw (the tick throw choice). |
+| `tick_throw_landed_pct` | Tick throws at +1 or worse that landed (%) | rate | tt_landed / tt_n | higher | Landed = a throw hit by the player in the string's window. A throw the opponent teched (the strings' result 'teched': held, no throw hit; or a throw tech event with no hit) counts as teched, not landed. |
+| `tick_throw_got_hit_pct` | Tick throws at +1 or worse that got hit (%) | rate | tt_got_hit / tt_n | lower | The opponent's strike, usually a jab, beat the throw. Mirrors the focus item throw_at_disadvantage. |
+| `tick_throw_teched_pct` | Tick throws at +1 or worse that were teched (%) | rate | tt_teched / tt_n | - |  |
+| `tick_throw_whiffed_pct` | Tick throws at +1 or worse that whiffed (%) | rate | tt_whiffed / tt_n | lower | Out of range (the blocked button pushed back), or the opponent backdashed or jumped; whiff punishes count in the exchange value. |
+| `tick_throw_value_per` | Exchange value per tick throw | ratio | tt_value / tt_n | higher | Net damage of each tick throw's whole exchange: the throw's damage when it landed, minus the combo taken when it got hit or was whiff punished, plus the oki string that followed the knockdown (for whoever got it). |
+| `tick_throw_economy` | Tick-throw economy per tick throw | ratio | tt_econ / tt_n | higher | Per set: the tick throws' exchange value + harvest uplift (exchange value per frame trap / delayed button after a blocked light, after the set's first tick throw minus before it, x the presses after; 0 when either side has none). Pooled per tick throw. Small samples per set: read it over many sets. |
+| `tt_opp_press_pre_pct` | Tick-throw harvest: opponent pressed after a blocked light, before the first tick throw (%) | rate | tt_pre_opp_press / tt_pre_opp_n | - | The opponent pressed a strike (not a throw tech, parry or jump) on leaving blockstun from the player's light at +1 or worse. |
+| `tt_opp_press_post_pct` | Tick-throw harvest: opponent pressed after a blocked light, after the first tick throw (%) | rate | tt_post_opp_press / tt_post_opp_n | - |  |
+| `tt_trap_hit_pre_pct` | Tick-throw harvest: frame traps / delayed buttons that hit, before (%) | rate | tt_pre_trap_hit / tt_pre_trap_n | higher |  |
+| `tt_trap_hit_post_pct` | Tick-throw harvest: frame traps / delayed buttons that hit, after (%) | rate | tt_post_trap_hit / tt_post_trap_n | higher |  |
+| `tt_trap_got_hit_pre_pct` | Tick-throw harvest: frame traps / delayed buttons that got hit, before (%) | rate | tt_pre_trap_got_hit / tt_pre_trap_n | lower |  |
+| `tt_trap_got_hit_post_pct` | Tick-throw harvest: frame traps / delayed buttons that got hit, after (%) | rate | tt_post_trap_got_hit / tt_post_trap_n | lower |  |
+| `tt_trap_value_pre_per` | Tick-throw harvest: exchange value per frame trap / delayed button, before | ratio | tt_pre_trap_value / tt_pre_trap_n | higher | Net damage of the whole exchange per press (its combo or the combo taken, plus the oki after a knockdown). |
+| `tt_trap_value_post_per` | Tick-throw harvest: exchange value per frame trap / delayed button, after | ratio | tt_post_trap_value / tt_post_trap_n | higher |  |
+| `tt_ctl_opp_press_early_pct` | Tick-throw control: opponent pressed after a blocked light, first half, no tick throw (%) | rate | tt_ctl_early_opp_press / tt_ctl_early_opp_n | - | How much the press rate drifts over a set without tick throws, to read the before / after split against. |
+| `tt_ctl_opp_press_late_pct` | Tick-throw control: opponent pressed after a blocked light, second half, no tick throw (%) | rate | tt_ctl_late_opp_press / tt_ctl_late_opp_n | - |  |
+| `tt_ctl_trap_hit_early_pct` | Tick-throw control: frame traps / delayed buttons that hit, first half (%) | rate | tt_ctl_early_trap_hit / tt_ctl_early_trap_n | higher |  |
+| `tt_ctl_trap_hit_late_pct` | Tick-throw control: frame traps / delayed buttons that hit, second half (%) | rate | tt_ctl_late_trap_hit / tt_ctl_late_trap_n | higher |  |
+| `tt_ctl_trap_value_early_per` | Tick-throw control: exchange value per frame trap / delayed button, first half | ratio | tt_ctl_early_trap_value / tt_ctl_early_trap_n | higher |  |
+| `tt_ctl_trap_value_late_per` | Tick-throw control: exchange value per frame trap / delayed button, second half | ratio | tt_ctl_late_trap_value / tt_ctl_late_trap_n | higher |  |
 | `oki_string_damage_per` | Net damage per oki string | ratio | oki_string_damage / oki_strings | higher |  |
 | `oki_held` | Wake-ups not pressed on | count per round | oki_held | - | Opponent wake-ups with no press in the oki window (40f before to 30f after): held, walked, or a setup that is not a button. |
 | `oki_held_pct` | Wake-ups not pressed on (%) | rate | oki_held / oki_wakeups | - | The baseline for the after-a-reversal held rate. |
@@ -121,7 +187,7 @@ Easy to confuse: `jump_ins_*` are jumps the player **faced** (anti-air numbers);
 | `oki_landed` | Oki strings that landed | count per round | oki_landed | higher | Strings that landed a strike or throw on any press, or a hit right after the string ended in a shimmy (2026-12-14). |
 | `oki_landed_first` | Oki strings landed by the first press | count per round | oki_landed_first | - | The meaty: the first real press of the string hit (approach and frame-kill presses skipped). |
 | `oki_landed_followup` | Oki strings landed by a later strike | count per round | oki_landed_followup | - | A strike after the first press hit: a frame trap, a blockstring that connected, or a gapped button that won. |
-| `oki_landed_throw` | Oki strings landed by a throw | count per round | oki_landed_throw | - | A throw in the string landed (on any press). |
+| `oki_landed_throw` | Oki strings landed by a throw | count per round | oki_landed_throw | - | A throw in the string landed (on any press): its throw hit landed. A throw the defender teched (result teched) is not landed (2026-12-15 fix; teched throws counted before). |
 | `oki_landed_shimmy` | Oki strings landed after a shimmy | count per round | oki_landed_shimmy | - | The string ended walking back and the attacker hit within 45 frames after the walk-back window, before the defender hit (shimmy punish). |
 | `oki_reversal_beaten` | Oki presses beaten by a reversal | count per round | oki_reversal_beaten | lower | Presses in the string hit by an invincible reversal (DP, super, Drive Reversal; hit kind reversal). Counted apart from frame-trap failures (shog, 2026-12-14). |
 | `oki_got_hit` | Oki presses that got hit (not by a reversal) | count per round | oki_got_hit | lower | Presses in the string the defender hit first with a normal hit, counter hit, punish counter or throw; reversals counted apart. |
@@ -131,6 +197,12 @@ Easy to confuse: `jump_ins_*` are jumps the player **faced** (anti-air numbers);
 | `oki_damage_dealt_per` | Damage dealt per oki string | ratio | oki_damage_dealt / oki_strings | higher |  |
 | `oki_damage_taken_per` | Damage taken per oki string | ratio | oki_damage_taken / oki_strings | lower |  |
 | `oki_damage_per_landed` | Damage per landed oki string | ratio | oki_damage_dealt / oki_landed | higher | Damage dealt per string that landed: how much each landed string converted into. |
+| `reversal_economy` | Reversal economy per wake-up | ratio | rev_score / rev_wakeups | higher | Points per opponent wake-up where a reversal was possible: what pressing or covering earned against what the reversals took, the opponent's spent Drive and super counted as value for the attacker (burnout and insurance included). |
+| `rev_covered_pct` | Wake-ups covered when a reversal was possible (%) | rate | rev_covered / rev_wakeups | - | Bait (first press whiffed), blocked, walked back or held instead of a meaty, throw or jump. |
+| `rev_hit_pct` | Drive / super reversals that hit (%) | rate | rev_hit / rev_faced | lower |  |
+| `rev_bait_payoff_per` | Payoff per baited reversal | ratio | rev_bait_payoff / rev_baited | higher | Punish damage plus the value of the Drive / super the reversal spent, per reversal that was blocked, whiffed or beaten. |
+| `rev_round_costing` | Round-costing reversals | count per round | rev_round_costing | lower | Drive / super reversals that killed or left the attacker at or below one hit (the median combo damage, reversal_calibration.json one_hit). |
+| `rev_after_shown_cover_pct` | Bait discipline: covered after a shown reversal (%) | rate | rev_after_shown_covered / rev_after_shown | - | Share of those wake-ups covered (bait, block, walk back, held). Higher is not always better: covering every time gives up the oki. |
 | `pressure_frame_trap_pct` | Pressure follow-ups that frame trap (%) | rate | pressure_frame_traps / pressure_followups | higher | Follow-up presses in a pressure string that beat or trade with a 4f button, or came as a blockstring. |
 | `pressure_gapped_pct` | Pressure follow-ups with a gap (%) | rate | pressure_gapped / pressure_followups | - | Follow-up presses a 4f button beats. A deliberate gap can bait a press. |
 | `pressure_frame_trap_hit_pct` | Pressure frame traps that hit (%) | rate | pressure_frame_trap_hits / pressure_frame_traps | higher |  |
@@ -138,7 +210,7 @@ Easy to confuse: `jump_ins_*` are jumps the player **faced** (anti-air numbers);
 | `pressure_landed` | Pressure strings that landed | count per round | pressure_landed | higher | Strings that landed a strike or throw on any press, or a hit right after the string ended in a shimmy (2026-12-14). |
 | `pressure_landed_first` | Pressure strings landed by the first press | count per round | pressure_landed_first | - | The opener: the first real press of the string hit (approach and frame-kill presses skipped). |
 | `pressure_landed_followup` | Pressure strings landed by a later strike | count per round | pressure_landed_followup | - | A strike after the first press hit: a frame trap, a blockstring that connected, or a gapped button that won. |
-| `pressure_landed_throw` | Pressure strings landed by a throw | count per round | pressure_landed_throw | - | A throw in the string landed (on any press). |
+| `pressure_landed_throw` | Pressure strings landed by a throw | count per round | pressure_landed_throw | - | A throw in the string landed (on any press): its throw hit landed. A throw the defender teched (result teched) is not landed (2026-12-15 fix; teched throws counted before). |
 | `pressure_landed_shimmy` | Pressure strings landed after a shimmy | count per round | pressure_landed_shimmy | - | The string ended walking back and the attacker hit within 45 frames after the walk-back window, before the defender hit (shimmy punish). |
 | `pressure_reversal_beaten` | Pressure presses beaten by a reversal | count per round | pressure_reversal_beaten | lower | Presses in the string hit by an invincible reversal (DP, super, Drive Reversal; hit kind reversal). Counted apart from frame-trap failures (shog, 2026-12-14). |
 | `pressure_got_hit` | Pressure presses that got hit (not by a reversal) | count per round | pressure_got_hit | lower | Presses in the string the defender hit first with a normal hit, counter hit, punish counter or throw; reversals counted apart. |
@@ -167,6 +239,11 @@ Easy to confuse: `jump_ins_*` are jumps the player **faced** (anti-air numbers);
 | `drive_impact_beaten_pct` | Drive Impacts that got hit (%) | rate | drive_impact_beaten / drive_impacts | lower | Hits taken while the player was in a Drive Impact (countered by a Drive Impact, armor broken, punished on block) per Drive Impact pressed. |
 | `drive_impact_net` | Net damage per Drive Impact | ratio | drive_impact_net_damage / drive_impacts | higher | Damage from combos started by Drive Impact minus damage taken while in a Drive Impact, per Drive Impact pressed. |
 | `drive_impact_reactions` | Drive Impacts answered with Drive Impact | count per round | drive_impact_reactions | higher | The opponent's Drive Impact beaten by this player's own Drive Impact (usually on reaction). |
+| `burnout_dps_corner` | Damage taken per second burnt out, cornered | ratio | burnout_dmg_corner / burnout_secs_corner | lower |  |
+| `burnout_dps_mid` | Damage taken per second burnt out, midscreen | ratio | burnout_dmg_mid / burnout_secs_mid | lower |  |
+| `live_dps_corner` | Damage taken per second not burnt out, cornered | ratio | live_dmg_corner / live_secs_corner | lower |  |
+| `live_dps_mid` | Damage taken per second not burnt out, midscreen | ratio | live_dmg_mid / live_secs_mid | lower |  |
+| `burnout_stuns` | Stunned (dizzy) | count per round | burnout_stuns | lower | Times the player was stunned (dizzy), which in SF6 comes from a Drive Impact while burnt out. |
 | `drive_spent_pr` | Drive bars spent per round | value | - | - | resources table, all categories. Source: mr_bands. |
 | `od_pr` | Drive bars on OD specials per round | value | - | - | resources table. Source: mr_bands. |
 | `drive_lost_block_pr` | Drive bars lost blocking per round | value | - | lower | resources.loss_block. Source: mr_bands. |

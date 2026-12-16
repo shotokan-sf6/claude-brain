@@ -41,7 +41,8 @@ def changed():
     out = []
     for rel in _files():
         dst = os.path.join(REPOS[0], rel)
-        new = rel.startswith('shotokan' + os.sep) or rel.startswith(('shared_core_', 'quick_review_', 'full_review_'))
+        # new files that sync without being named: the package, the docs (2026-12-15: docs\agents.md) and the review scripts
+        new = rel.startswith(('shotokan' + os.sep, 'docs' + os.sep)) or rel.startswith(('shared_core_', 'quick_review_', 'full_review_'))
         if not os.path.exists(dst):
             if new: out.append(rel)
             continue

@@ -12,7 +12,7 @@ nothing goes into game_stats.
 
 A string is one turn of offense (presses after an approach / frame kill). Per string: opened with a throw (oki), a throw
 later in the string, a shimmy (the attacker walked back after a press), landed (a strike or throw hit; got hit wins),
-damage. Early / late thirds need MIN_STRINGS strings of that kind in the set; a shift is a hint, not proof of intent
+damage. A teched throw (result 'teched', 2026-12-15) is neither a landed throw nor a landed string. Early / late thirds need MIN_STRINGS strings of that kind in the set; a shift is a hint, not proof of intent
 (corner and life lead change the mix too).
 """
 import sqlite3, sys

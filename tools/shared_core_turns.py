@@ -16,7 +16,10 @@ oki_strings: the attacker's whole string on the defender's wake-up, press by pre
     trap (shog's rule: follow-up startup <= 4 + block advantage). Pressed before the defender left blockstun = a blockstring.
     Startup is the wiki's (tools/frame_data/<char>.json `frames`); unknown startup leaves gap empty.
   - follow (what came after this press, for every press): 'blockstring', 'frame trap', 'gapped', 'throw', 'shimmy' (walked
-    back), 'walk forward', 'jump', 'drive rush', 'block / nothing'; 'end' when the round moved on (hit, knockdown).
+    back), 'walk forward', 'jump', 'drive rush', 'block / nothing'; 'end' when the round moved on (hit, knockdown, a teched throw).
+  - result: 'blocked', 'hit' (a strike landed), 'throw' (a throw or command grab landed: the attacker's throw hit while the
+    defender was held), 'teched' (the defender was held but teched the throw: no throw hit; 2026-12-15, before then these
+    were 'throw' too), 'got hit', 'whiff', 'approach'.
 after_block: every time a player leaves blockstun (Structure note #4, frame-aware defense): the move just blocked, its
   block advantage (measured from the capture: frames between the attacker being free and the defender being free; the
   wiki's value alongside), and what the defender did in the next 30 frames and how it ended.
@@ -25,7 +28,7 @@ after_block: every time a player leaves blockstun (Structure note #4, frame-awar
     adv_sign comes from the measured value, else the wiki's.
   - action: 'press' (with the move and frames waited), 'throw tech', 'jump', 'parry', 'drive rush', 'held'.
   - result (next 45 frames): 'hit first' (the defender's hit landed), 'got hit' / 'got counter hit' / 'got punish counter',
-    'blocked again', 'thrown', 'nothing'.
+    'blocked again', 'thrown' (the attacker's throw landed), 'teched' (the defender teched it; 2026-12-15, 'thrown' before), 'nothing'.
 """
 import re
 
@@ -37,6 +40,7 @@ APPROACH = re.compile(r'^(Drive Rush|Quick Dash|Forward Dash|Dash|Run|Sprint)\b'
 LIGHT = re.compile(r'^[25]?L[PK]$')
 BEFORE, AFTER, NEXT = 40, 30, 30
 SHIMMY_WAIT = 45   # frames after the walk-back window in which the attacker's hit counts as the shimmy's (2026-12-14)
+HOLD_SLACK = 10    # frames after the defender's hold ends in which the attacker's throw hit still counts as the throw's (2026-12-15)
 
 
 def startup(fd, label):
@@ -84,14 +88,29 @@ def _hits_by_frame(rows):
     return by
 
 
+def _held(fr, side, o, j, hits, side_name):
+    """The defender is held (HOLD) from frame j: a throw or command grab connected, but the defender is held during a throw
+    tech too (2026-12-15, shog: about a quarter of the old 'throw' results were teched). ('hit', row) when the attacker's hit
+    lands while the defender is held or within HOLD_SLACK frames after (a throw's damage registers late, about 68 frames
+    into an 87-frame hold for a normal throw); ('teched', None) otherwise (the hold breaks after a few frames, then UKEMI)."""
+    e = j
+    while e < len(fr) and fr[e]['round'] == fr[j]['round'] and fr[e][o].get('act_st_name') == 'HOLD': e += 1
+    for x in range(j, min(len(fr), e + HOLD_SLACK)):
+        if fr[x]['round'] != fr[j]['round']: break
+        for r in hits.get(fr[x]['i'], []):
+            if r['attacker'] == side_name[side]: return ('hit', r)
+    return ('teched', None)
+
+
 def _outcome(fr, side, o, k, k_end, hits, side_name):
-    """What happened to a press started at k, up to k_end: ('hit', row) / ('got hit', row) / ('thrown',) / ('blocked', s0) / ('parried',) / ('whiff',)."""
+    """What happened to a press started at k, up to k_end: ('hit', row) / ('got hit', row) / ('teched', None) / ('blocked', s0) /
+    ('whiff', None). A landed throw comes back as ('hit', row) with hit_kind 'throw' (the walk calls it result 'throw')."""
     for j in range(k, min(len(fr), k_end)):
         if fr[j]['round'] != fr[k]['round']: break
         for r in hits.get(fr[j]['i'], []):
             if r['attacker'] == side_name[side]: return ('hit', r)
             if r['attacker'] == side_name[o]: return ('got hit', r)
-        if fr[j][o].get('act_st_name') == 'HOLD': return ('throw', None)
+        if fr[j][o].get('act_st_name') == 'HOLD': return _held(fr, side, o, j, hits, side_name)
         b, pb = fr[j][o].get('blockstun') or 0, (fr[j - 1][o].get('blockstun') or 0) if j > 0 else 0
         if b > pb and fr[j][o].get('act_st_name') != 'DAMAGE': return ('blocked', j)   # a new block (blockstun started or refreshed)
         if fr[j][o].get('act_st_name') == 'PARRY' and (fr[j][o].get('blockstun') or 0) == 0 and j > k + 2: pass
@@ -189,7 +208,7 @@ def _walk(fr, side, o, ps, w, sid, first_kind, rid, side_name, side_char, fd, la
             if res[0] == 'hit' and rec['hit_kind'] == 'throw': rec['result'] = 'throw'   # one label for a landed throw (2026-12-13)
             rec['end_reason'] = rec['result']; rec['follow'] = 'end'; out.append(rec); used.append(p); return out, used
         if res[0] != 'blocked':
-            rec['end_reason'] = res[0]; rec['follow'] = 'end' if res[0] == 'throw' else None
+            rec['end_reason'] = res[0]; rec['follow'] = 'end' if res[0] == 'teched' else None   # a teched throw resets to neutral
             if res[0] == 'whiff':
                 rec['follow'] = _follow(fr, side, o, min(len(fr) - 1, p + 20), nxt if nxt and nxt - p < 60 else None, names, mname, label_of) or ('next press' if nxt else None)
             out.append(rec); used.append(p); return out, used
@@ -411,7 +430,12 @@ def after_block(fr, names, side_name, side_char, other, mname, pretty, rid, rows
                     if r['attacker'] == side_name[side]:
                         hk = r['hit_kind']; res = 'thrown' if hk == 'throw' else ('got ' + hk if hk in ('counter hit', 'punish counter') else 'got hit'); hit = r; break
                 if hit: break
-                if fr[j][o].get('act_st_name') == 'HOLD': res = 'thrown'; break
+                if fr[j][o].get('act_st_name') == 'HOLD':   # held: thrown only when the throw's hit lands, else teched (2026-12-15)
+                    h = _held(fr, side, o, j, hits, side_name)
+                    if h[0] == 'teched': res = 'teched'
+                    else:
+                        hk = h[1]['hit_kind']; res = 'thrown' if hk == 'throw' else ('got ' + hk if hk in ('counter hit', 'punish counter') else 'got hit')
+                    break
                 if j > k and (fr[j][o].get('blockstun') or 0) > 0 and (fr[j - 1][o].get('blockstun') or 0) == 0: res = 'blocked again'; break
             out.append(dict(game_id=rid, round=fr[k]['round'] + 1, round_timer=fr[k]['round_timer'], defender=side_name[o], attacker=side_name[side],
                             move=move, wiki_adv=wiki, measured_adv=adv, attacker_continued=int(cont), adv_sign=_sign(adv, wiki, cont), action=act, action_move=mv, frames_until=wait, result=res))

@@ -46,6 +46,11 @@ def _load(ctx, kind, pairs):
     return {x: cache.get(x, []) for x in pairs}
 
 
+def load(con, kind, pairs):
+    """{(set_key, player_id): [string info, in set order]} outside a report (focus.py reads the oki shares; 2026-12-15)."""
+    return _load({'con': con}, kind, pairs)
+
+
 def _info(rows):
     i = SC._info(rows)
     if not i:

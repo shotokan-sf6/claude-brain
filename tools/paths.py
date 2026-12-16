@@ -4,6 +4,9 @@
                          which is right when tools/ sits inside the coaching folder (e.g. <coaching folder>\\tools).
   SHOTOKAN_REPLAYS       capture files and videos. Default: $SHOTOKAN_HOME/replays
   SHOTOKAN_DB            the history database. Default: $SHOTOKAN_HOME/history/sf6.db
+  SHOTOKAN_FEEDBACK      the review feedback loop (focus.json, corrections.md). Default: $SHOTOKAN_HOME/feedback
+  SHOTOKAN_WEB           the site's web repo checkout (publish.py, docs). Default: $SHOTOKAN_HOME/Docker/SF6-SHOTOKAN-WEB
+  SHOTOKAN_MANUAL        the site manual's version store (shotokan/manual.py). Default: $SHOTOKAN_HOME/manual
   SHOTOKAN_CAPTURE_DIRS  extra folders to search for captures, separated by os.pathsep (';' on Windows, ':' elsewhere).
   SF6_MOVES              move-name files (data/sf6_moves from the mods repo); read by shared_core_analyze.py.
   SHOTOKAN_PLAYER        the player in focus (your in-game name). Default: player_name in $SHOTOKAN_HOME/shotokan.json.
@@ -34,6 +37,10 @@ _load_env()
 HOME = os.environ.get('SHOTOKAN_HOME') or os.path.dirname(TOOLS)
 REPLAYS = os.environ.get('SHOTOKAN_REPLAYS') or os.path.join(HOME, 'replays')
 DB = os.environ.get('SHOTOKAN_DB') or os.path.join(HOME, 'history', 'sf6.db')
+FEEDBACK = os.environ.get('SHOTOKAN_FEEDBACK') or os.path.join(HOME, 'feedback')   # focus.json + corrections.md (2026-12-15)
+# the site's web repo checkout (publisher, docs) and the manual's version store (2026-12-15, shotokan/manual.py)
+WEB = os.environ.get('SHOTOKAN_WEB') or os.path.join(HOME, 'Docker', 'SF6-SHOTOKAN-WEB')
+MANUAL = os.environ.get('SHOTOKAN_MANUAL') or os.path.join(HOME, 'manual')
 
 
 def _config():
