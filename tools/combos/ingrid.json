@@ -1,7 +1,7 @@
 {
  "character": "Ingrid",
  "built_from": "sf6.db combo_routes (2150 combos, routes seen 2+ times)",
- "notes": "Groups every combo that character landed by route and starter type (clean hit / counter hit / punish counter), and writes\ntools/combos/<char>.json: for each route its starter, the Drive and super it needs (from its steps: DRC 3 bars, DR 1 bar, each\nOD move 2 bars; SA1/SA2/SA3 and CA 1/2/3/3 super bars), where it was landed (corner when the victim started within 2.5 of the\nwall), how often, best and median damage per starter type, how often it killed, and the farthest players' distance at the\nfirst hit it was landed from (max_dist; the lethal check only offers a route inside that range), and the oki it leaves when it\ndoesn't kill (oki: the median frame advantage when both players are free again, hits.kd_adv, its range, how many combos it's\nmeasured on, and the most common way the victim got up: hard knockdown, back recovery, normal recovery or none; 2026-11-30).\nMai: route steps tagged \"(Homura)\" are powered-up specials; `stocks` is how many flame stocks the route uses (2026-12-01).\nA route seen fewer than MIN times is left out.\nThe 'hand' section of an existing file (hand-added routes, e.g. from the wiki) is kept as is.\nSuper levels (2026-12-08): every label style the analyzer uses counts: SA1-3, Critical Art / CA (3), \"Super Lv1\" / \"Super LV3\",\n\"Super 01\" / \"Super 2\", \"Misogi (level 2 super)\" (super_level). Before this, those unnamed styles counted as 0 bars.\nComposed super routes (2026-12-08, the 'composed' section): super-ending routes rarely repeat exactly (each one seen once), so\nnone reached MIN and the lethal check never offered a super. For each route in 'seen' without a super, ending in move X,\na \"route > S\" is added for each super S that the character has gone into from X at least TRANS_MIN times in any combo. Its\ndamage is the route's median plus the super's added damage: the median of (combo damage - the median damage of the same\ncombo without the super) over that character's combos ending X > S, grouped by the steps before the super (1-2, 3-4, 5+;\nfalls back to all lengths). Needs ADD_MIN such pairs. Composed routes carry seen 0, `composed_from` and `super_add`; the\nlethal check marks them 'likely'.\nCounter flags (2026-12-16, T-63): `flagged` per route is {starter type: uses} counted only in games whose capture has the\ncounter flags (shotokan/counterflags.py); lethal_check.drc_needs learns button > DRC > button links from it, since an older\ncapture's \"clean hit\" may have been a punish counter. `damage` keeps every game.",
+ "notes": "Groups every combo that character landed by route and starter type (clean hit / counter hit / punish counter), and writes\ntools/combos/<char>.json: for each route its starter, the Drive and super it needs (from its steps: DRC 3 bars, DR 1 bar, each\nOD move 2 bars; SA1/SA2/SA3 and CA 1/2/3/3 super bars), where it was landed (corner when the victim started within 2.5 of the\nwall), how often, best and median damage per starter type, how often it killed, and the farthest players' distance at the\nfirst hit it was landed from (max_dist; the lethal check only offers a route inside that range), and the oki it leaves when it\ndoesn't kill (oki: the median frame advantage when both players are free again, hits.kd_adv, its range, how many combos it's\nmeasured on, and the most common way the victim got up: hard knockdown, back recovery, normal recovery or none; 2026-11-30).\nMai: route steps tagged \"(Homura)\" are powered-up specials; `stocks` is how many flame stocks the route uses (2026-12-01).\nA route seen fewer than MIN times is left out.\nThe 'hand' section of an existing file (hand-added routes, e.g. from the wiki) is kept as is.\nSuper levels (2026-12-08): every label style the analyzer uses counts: SA1-3, Critical Art / CA (3), \"Super Lv1\" / \"Super LV3\",\n\"Super 01\" / \"Super 2\", \"Misogi (level 2 super)\" (super_level). Before this, those unnamed styles counted as 0 bars.\nComposed super routes (2026-12-08, the 'composed' section): super-ending routes rarely repeat exactly (each one seen once), so\nnone reached MIN and the lethal check never offered a super. For each route in 'seen' without a super, ending in move X,\na \"route > S\" is added for each super S that the character has gone into from X at least TRANS_MIN times in any combo. Its\ndamage is the route's median plus the super's added damage: the median of (combo damage - the median damage of the same\ncombo without the super) over that character's combos ending X > S, grouped by the steps before the super (1-2, 3-4, 5+;\nfalls back to all lengths). Needs ADD_MIN such pairs. Composed routes carry seen 0, `composed_from` and `super_add`; the\nlethal check marks them 'likely'.\nCounter flags (2026-12-16, T-63): `flagged` per route is {starter type: uses} counted only in games whose capture has the\ncounter flags (shotokan/counterflags.py); lethal_check.drc_needs learns button > DRC > button links from it, since an older\ncapture's \"clean hit\" may have been a punish counter. `damage` keeps every game.\nStarters and max_dist (2026-12-17, T-104): a route's starter is the most common starter among its uses that the analyzer\nnamed; a raw action name (RAW_NAME: ASSAULT_ROLE, BAS_STD_CRH, 5220_DRD_ML_ST, 623K_START_OD, _237 ...) never is, and a route\nwhose every use has one is left out (the full move vocabulary is T-90). max_dist is the farthest first-hit distance among the\nuses that starter opened: a use labelled with another starter doesn't set it (Mai 2MP > Ryuuenbu (H) > Hissatsu Shinobi\nBachi (L) read 2.42 units from one use whose first hit was an OD Kachousen landing during a forward dash, starter\nBAS_FORWARD_START, the route read from the 2MP after it; the starter's other 47 uses reach 1.05).",
  "seen": [
   {
    "route": "2HP > Sun Flare (H, 2 stock) > Vanishing Sun",
@@ -131,8 +131,8 @@
    "best": 2524,
    "flagged": {
     "counter hit": 2,
-    "clean hit": 3,
-    "punish counter": 4
+    "punish counter": 4,
+    "clean hit": 3
    },
    "max_dist": 1.81,
    "oki": {
@@ -201,8 +201,8 @@
    },
    "best": 2060,
    "flagged": {
-    "counter hit": 4,
-    "clean hit": 3
+    "clean hit": 3,
+    "counter hit": 4
    },
    "max_dist": 1.41,
    "oki": {
@@ -236,8 +236,8 @@
    },
    "best": 2060,
    "flagged": {
-    "punish counter": 1,
-    "counter hit": 1
+    "counter hit": 1,
+    "punish counter": 1
    },
    "max_dist": 1.28,
    "oki": {
@@ -245,6 +245,47 @@
     "min": -26,
     "max": 68,
     "n": 2,
+    "knockdown": "back recovery"
+   }
+  },
+  {
+   "route": "2HP > Sun Flare (M)",
+   "starter": "2HP",
+   "position": "corner",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 5,
+   "killed": 1,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 1700,
+     "median": 1700
+    },
+    "counter hit": {
+     "n": 2,
+     "best": 1860,
+     "median": 1860
+    },
+    "punish counter": {
+     "n": 2,
+     "best": 1860,
+     "median": 1638
+    }
+   },
+   "best": 1860,
+   "flagged": {
+    "clean hit": 1,
+    "punish counter": 2,
+    "counter hit": 2
+   },
+   "max_dist": 1.34,
+   "oki": {
+    "adv": 47,
+    "min": -1,
+    "max": 47,
+    "n": 4,
     "knockdown": "hard knockdown"
    }
   },
@@ -276,8 +317,8 @@
    },
    "best": 1860,
    "flagged": {
-    "clean hit": 1,
     "counter hit": 5,
+    "clean hit": 1,
     "punish counter": 2
    },
    "max_dist": 1.5,
@@ -318,47 +359,6 @@
     "min": -1,
     "max": -1,
     "n": 2,
-    "knockdown": "hard knockdown"
-   }
-  },
-  {
-   "route": "2HP > Sun Flare (M)",
-   "starter": "2HP",
-   "position": "corner",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 5,
-   "killed": 1,
-   "damage": {
-    "clean hit": {
-     "n": 1,
-     "best": 1700,
-     "median": 1700
-    },
-    "counter hit": {
-     "n": 2,
-     "best": 1860,
-     "median": 1860
-    },
-    "punish counter": {
-     "n": 2,
-     "best": 1860,
-     "median": 1638
-    }
-   },
-   "best": 1860,
-   "flagged": {
-    "counter hit": 2,
-    "punish counter": 2,
-    "clean hit": 1
-   },
-   "max_dist": 1.34,
-   "oki": {
-    "adv": 47,
-    "min": -1,
-    "max": 47,
-    "n": 4,
     "knockdown": "back recovery"
    }
   },
@@ -518,8 +518,8 @@
    },
    "best": 690,
    "flagged": {
-    "clean hit": 2,
-    "counter hit": 2
+    "counter hit": 2,
+    "clean hit": 2
    },
    "max_dist": 1.11,
    "oki": {
@@ -553,8 +553,8 @@
    },
    "best": 1930,
    "flagged": {
-    "punish counter": 2,
-    "reversal": 1
+    "reversal": 1,
+    "punish counter": 2
    },
    "max_dist": 0.95,
    "oki": {
@@ -935,8 +935,8 @@
    },
    "best": 2263,
    "flagged": {
-    "counter hit": 2,
-    "punish counter": 1
+    "punish counter": 1,
+    "counter hit": 2
    },
    "max_dist": 1.26,
    "oki": {
@@ -1044,8 +1044,8 @@
    "best": 2161,
    "flagged": {
     "counter hit": 2,
-    "punish counter": 1,
-    "clean hit": 2
+    "clean hit": 2,
+    "punish counter": 1
    },
    "max_dist": 1.61,
    "oki": {
@@ -1053,7 +1053,7 @@
     "min": -1,
     "max": 47,
     "n": 6,
-    "knockdown": "hard knockdown"
+    "knockdown": "back recovery"
    }
   },
   {
@@ -1084,9 +1084,9 @@
    },
    "best": 2161,
    "flagged": {
-    "clean hit": 2,
     "punish counter": 1,
-    "counter hit": 1
+    "counter hit": 1,
+    "clean hit": 2
    },
    "max_dist": 1.29,
    "oki": {
@@ -1157,7 +1157,7 @@
     "min": 27,
     "max": 32,
     "n": 2,
-    "knockdown": "back recovery"
+    "knockdown": "hard knockdown"
    }
   },
   {
@@ -1260,7 +1260,7 @@
     "min": 25,
     "max": 25,
     "n": 4,
-    "knockdown": "hard knockdown"
+    "knockdown": "back recovery"
    }
   },
   {
@@ -1286,8 +1286,8 @@
    },
    "best": 1688,
    "flagged": {
-    "clean hit": 1,
-    "counter hit": 1
+    "counter hit": 1,
+    "clean hit": 1
    },
    "max_dist": 1.41,
    "oki": {
@@ -1327,8 +1327,8 @@
    "best": 1560,
    "flagged": {
     "punish counter": 4,
-    "clean hit": 1,
-    "counter hit": 1
+    "counter hit": 1,
+    "clean hit": 1
    },
    "max_dist": 1.46,
    "oki": {
@@ -1362,8 +1362,8 @@
    },
    "best": 1480,
    "flagged": {
-    "counter hit": 1,
-    "clean hit": 1
+    "clean hit": 1,
+    "counter hit": 1
    },
    "max_dist": 1.32,
    "oki": {
@@ -1371,7 +1371,7 @@
     "min": 68,
     "max": 68,
     "n": 2,
-    "knockdown": "back recovery"
+    "knockdown": "hard knockdown"
    }
   },
   {
@@ -1496,8 +1496,8 @@
    },
    "best": 1640,
    "flagged": {
-    "counter hit": 1,
-    "punish counter": 2
+    "punish counter": 2,
+    "counter hit": 1
    },
    "max_dist": 1.69,
    "oki": {
@@ -1876,8 +1876,8 @@
    },
    "best": 2840,
    "flagged": {
-    "counter hit": 1,
-    "punish counter": 1
+    "punish counter": 1,
+    "counter hit": 1
    },
    "max_dist": 1.21,
    "oki": {
@@ -1940,8 +1940,8 @@
    },
    "best": 2660,
    "flagged": {
-    "punish counter": 1,
-    "counter hit": 1
+    "counter hit": 1,
+    "punish counter": 1
    },
    "max_dist": 1.33,
    "oki": {
@@ -2158,8 +2158,8 @@
    "best": 1560,
    "flagged": {
     "clean hit": 1,
-    "counter hit": 1,
-    "punish counter": 1
+    "punish counter": 1,
+    "counter hit": 1
    },
    "max_dist": 0.88,
    "oki": {
@@ -2577,8 +2577,8 @@
    },
    "best": 1440,
    "flagged": {
-    "clean hit": 1,
-    "counter hit": 2
+    "counter hit": 2,
+    "clean hit": 1
    },
    "max_dist": 0.99,
    "oki": {
@@ -2856,8 +2856,8 @@
    },
    "best": 1740,
    "flagged": {
-    "counter hit": 2,
-    "punish counter": 1
+    "punish counter": 1,
+    "counter hit": 2
    },
    "max_dist": 1.1,
    "oki": {
@@ -3128,9 +3128,9 @@
    },
    "best": 2260,
    "flagged": {
+    "counter hit": 2,
     "clean hit": 1,
-    "punish counter": 1,
-    "counter hit": 2
+    "punish counter": 1
    },
    "max_dist": 1.38,
    "oki": {
@@ -3198,8 +3198,8 @@
    },
    "best": 1300,
    "flagged": {
-    "clean hit": 1,
-    "counter hit": 1
+    "counter hit": 1,
+    "clean hit": 1
    },
    "max_dist": 1.09,
    "oki": {
@@ -3388,8 +3388,8 @@
    },
    "best": 3580,
    "flagged": {
-    "clean hit": 1,
-    "counter hit": 1
+    "counter hit": 1,
+    "clean hit": 1
    },
    "max_dist": 0.8,
    "oki": {
@@ -3558,10 +3558,10 @@
    },
    "best": 2500,
    "flagged": {
-    "punish counter": 2,
     "clean hit": 8,
-    "counter hit": 4,
-    "reversal": 1
+    "punish counter": 2,
+    "reversal": 1,
+    "counter hit": 4
    },
    "max_dist": 4.9,
    "oki": {
@@ -3781,7 +3781,7 @@
     "min": 38,
     "max": 48,
     "n": 2,
-    "knockdown": "hard knockdown"
+    "knockdown": "back recovery"
    }
   },
   {
@@ -3841,8 +3841,8 @@
    },
    "best": 2300,
    "flagged": {
-    "punish counter": 1,
-    "counter hit": 1
+    "counter hit": 1,
+    "punish counter": 1
    },
    "max_dist": 0.43,
    "oki": {
@@ -3850,7 +3850,7 @@
     "min": -1,
     "max": 47,
     "n": 2,
-    "knockdown": "back recovery"
+    "knockdown": "hard knockdown"
    }
   },
   {
@@ -3935,8 +3935,8 @@
     }
    },
    "flagged": {
-    "punish counter": 1,
-    "counter hit": 1
+    "counter hit": 1,
+    "punish counter": 1
    },
    "best": 3940,
    "max_dist": 1.28,
@@ -3968,8 +3968,8 @@
     }
    },
    "flagged": {
-    "counter hit": 1,
-    "clean hit": 1
+    "clean hit": 1,
+    "counter hit": 1
    },
    "best": 3360,
    "max_dist": 1.32,
@@ -4087,8 +4087,8 @@
     }
    },
    "flagged": {
-    "clean hit": 1,
-    "counter hit": 1
+    "counter hit": 1,
+    "clean hit": 1
    },
    "best": 2679,
    "max_dist": 1.09,

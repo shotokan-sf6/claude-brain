@@ -1,7 +1,7 @@
 {
  "character": "AKI",
  "built_from": "sf6.db combo_routes (4268 combos, routes seen 2+ times)",
- "notes": "Groups every combo that character landed by route and starter type (clean hit / counter hit / punish counter), and writes\ntools/combos/<char>.json: for each route its starter, the Drive and super it needs (from its steps: DRC 3 bars, DR 1 bar, each\nOD move 2 bars; SA1/SA2/SA3 and CA 1/2/3/3 super bars), where it was landed (corner when the victim started within 2.5 of the\nwall), how often, best and median damage per starter type, how often it killed, and the farthest players' distance at the\nfirst hit it was landed from (max_dist; the lethal check only offers a route inside that range), and the oki it leaves when it\ndoesn't kill (oki: the median frame advantage when both players are free again, hits.kd_adv, its range, how many combos it's\nmeasured on, and the most common way the victim got up: hard knockdown, back recovery, normal recovery or none; 2026-11-30).\nMai: route steps tagged \"(Homura)\" are powered-up specials; `stocks` is how many flame stocks the route uses (2026-12-01).\nA route seen fewer than MIN times is left out.\nThe 'hand' section of an existing file (hand-added routes, e.g. from the wiki) is kept as is.\nSuper levels (2026-12-08): every label style the analyzer uses counts: SA1-3, Critical Art / CA (3), \"Super Lv1\" / \"Super LV3\",\n\"Super 01\" / \"Super 2\", \"Misogi (level 2 super)\" (super_level). Before this, those unnamed styles counted as 0 bars.\nComposed super routes (2026-12-08, the 'composed' section): super-ending routes rarely repeat exactly (each one seen once), so\nnone reached MIN and the lethal check never offered a super. For each route in 'seen' without a super, ending in move X,\na \"route > S\" is added for each super S that the character has gone into from X at least TRANS_MIN times in any combo. Its\ndamage is the route's median plus the super's added damage: the median of (combo damage - the median damage of the same\ncombo without the super) over that character's combos ending X > S, grouped by the steps before the super (1-2, 3-4, 5+;\nfalls back to all lengths). Needs ADD_MIN such pairs. Composed routes carry seen 0, `composed_from` and `super_add`; the\nlethal check marks them 'likely'.\nCounter flags (2026-12-16, T-63): `flagged` per route is {starter type: uses} counted only in games whose capture has the\ncounter flags (shotokan/counterflags.py); lethal_check.drc_needs learns button > DRC > button links from it, since an older\ncapture's \"clean hit\" may have been a punish counter. `damage` keeps every game.",
+ "notes": "Groups every combo that character landed by route and starter type (clean hit / counter hit / punish counter), and writes\ntools/combos/<char>.json: for each route its starter, the Drive and super it needs (from its steps: DRC 3 bars, DR 1 bar, each\nOD move 2 bars; SA1/SA2/SA3 and CA 1/2/3/3 super bars), where it was landed (corner when the victim started within 2.5 of the\nwall), how often, best and median damage per starter type, how often it killed, and the farthest players' distance at the\nfirst hit it was landed from (max_dist; the lethal check only offers a route inside that range), and the oki it leaves when it\ndoesn't kill (oki: the median frame advantage when both players are free again, hits.kd_adv, its range, how many combos it's\nmeasured on, and the most common way the victim got up: hard knockdown, back recovery, normal recovery or none; 2026-11-30).\nMai: route steps tagged \"(Homura)\" are powered-up specials; `stocks` is how many flame stocks the route uses (2026-12-01).\nA route seen fewer than MIN times is left out.\nThe 'hand' section of an existing file (hand-added routes, e.g. from the wiki) is kept as is.\nSuper levels (2026-12-08): every label style the analyzer uses counts: SA1-3, Critical Art / CA (3), \"Super Lv1\" / \"Super LV3\",\n\"Super 01\" / \"Super 2\", \"Misogi (level 2 super)\" (super_level). Before this, those unnamed styles counted as 0 bars.\nComposed super routes (2026-12-08, the 'composed' section): super-ending routes rarely repeat exactly (each one seen once), so\nnone reached MIN and the lethal check never offered a super. For each route in 'seen' without a super, ending in move X,\na \"route > S\" is added for each super S that the character has gone into from X at least TRANS_MIN times in any combo. Its\ndamage is the route's median plus the super's added damage: the median of (combo damage - the median damage of the same\ncombo without the super) over that character's combos ending X > S, grouped by the steps before the super (1-2, 3-4, 5+;\nfalls back to all lengths). Needs ADD_MIN such pairs. Composed routes carry seen 0, `composed_from` and `super_add`; the\nlethal check marks them 'likely'.\nCounter flags (2026-12-16, T-63): `flagged` per route is {starter type: uses} counted only in games whose capture has the\ncounter flags (shotokan/counterflags.py); lethal_check.drc_needs learns button > DRC > button links from it, since an older\ncapture's \"clean hit\" may have been a punish counter. `damage` keeps every game.\nStarters and max_dist (2026-12-17, T-104): a route's starter is the most common starter among its uses that the analyzer\nnamed; a raw action name (RAW_NAME: ASSAULT_ROLE, BAS_STD_CRH, 5220_DRD_ML_ST, 623K_START_OD, _237 ...) never is, and a route\nwhose every use has one is left out (the full move vocabulary is T-90). max_dist is the farthest first-hit distance among the\nuses that starter opened: a use labelled with another starter doesn't set it (Mai 2MP > Ryuuenbu (H) > Hissatsu Shinobi\nBachi (L) read 2.42 units from one use whose first hit was an OD Kachousen landing during a forward dash, starter\nBAS_FORWARD_START, the route read from the 2MP after it; the starter's other 47 uses reach 1.05).",
  "seen": [
   {
    "route": "2HK > SA3 Claws of Ya Zi",
@@ -224,8 +224,8 @@
    },
    "best": 2931,
    "flagged": {
-    "punish counter": 2,
-    "counter hit": 4
+    "counter hit": 4,
+    "punish counter": 2
    },
    "max_dist": 1.69,
    "oki": {
@@ -233,7 +233,7 @@
     "min": 30,
     "max": 34,
     "n": 4,
-    "knockdown": "back recovery"
+    "knockdown": "hard knockdown"
    }
   },
   {
@@ -493,7 +493,7 @@
     "min": 44,
     "max": 44,
     "n": 2,
-    "knockdown": "back recovery"
+    "knockdown": "hard knockdown"
    }
   },
   {
@@ -563,6 +563,33 @@
    }
   },
   {
+   "route": "2LP > 5MP > Nightshade Pulse (L) > Nightshade Chaser",
+   "starter": "2LP",
+   "position": "corner",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 1696,
+     "median": 1695
+    }
+   },
+   "best": 1696,
+   "flagged": {},
+   "max_dist": 1.38,
+   "oki": {
+    "adv": 43,
+    "min": 38,
+    "max": 48,
+    "n": 2,
+    "knockdown": "back recovery"
+   }
+  },
+  {
    "route": "2LP > 5MP > Nightshade Pulse (L) > Nightshade Chaser (L)",
    "starter": "2LP",
    "position": "midscreen",
@@ -588,33 +615,6 @@
     "reversal": 1
    },
    "max_dist": 1.31,
-   "oki": {
-    "adv": 43,
-    "min": 38,
-    "max": 48,
-    "n": 2,
-    "knockdown": "back recovery"
-   }
-  },
-  {
-   "route": "2LP > 5MP > Nightshade Pulse (L) > Nightshade Chaser",
-   "starter": "2LP",
-   "position": "corner",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 2,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 2,
-     "best": 1696,
-     "median": 1695
-    }
-   },
-   "best": 1696,
-   "flagged": {},
-   "max_dist": 1.38,
    "oki": {
     "adv": 43,
     "min": 38,
@@ -656,9 +656,9 @@
    },
    "best": 1407,
    "flagged": {
-    "punish counter": 2,
     "counter hit": 3,
     "reversal": 6,
+    "punish counter": 2,
     "clean hit": 1
    },
    "max_dist": 0.95,
@@ -703,9 +703,9 @@
    },
    "best": 1407,
    "flagged": {
-    "reversal": 3,
     "counter hit": 1,
     "clean hit": 1,
+    "reversal": 3,
     "punish counter": 1
    },
    "max_dist": 1.06,
@@ -887,40 +887,6 @@
    }
   },
   {
-   "route": "2LP > 5LP > 5LPTC > Serpent Lash (M)",
-   "starter": "2LP",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 5,
-   "killed": 1,
-   "damage": {
-    "counter hit": {
-     "n": 3,
-     "best": 1297,
-     "median": 1227
-    },
-    "punish counter": {
-     "n": 2,
-     "best": 1227,
-     "median": 951
-    }
-   },
-   "best": 1297,
-   "flagged": {
-    "punish counter": 1
-   },
-   "max_dist": 1.11,
-   "oki": {
-    "adv": 44,
-    "min": 44,
-    "max": 44,
-    "n": 4,
-    "knockdown": "hard knockdown"
-   }
-  },
-  {
    "route": "2LP > 5LK > Serpent Lash (H)",
    "starter": "2LP",
    "position": "corner",
@@ -948,8 +914,8 @@
    },
    "best": 1297,
    "flagged": {
-    "counter hit": 1,
-    "punish counter": 2
+    "punish counter": 2,
+    "counter hit": 1
    },
    "max_dist": 1.09,
    "oki": {
@@ -1003,6 +969,40 @@
     "max": 44,
     "n": 15,
     "knockdown": "back recovery"
+   }
+  },
+  {
+   "route": "2LP > 5LP > 5LPTC > Serpent Lash (M)",
+   "starter": "2LP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 5,
+   "killed": 1,
+   "damage": {
+    "counter hit": {
+     "n": 3,
+     "best": 1297,
+     "median": 1227
+    },
+    "punish counter": {
+     "n": 2,
+     "best": 1227,
+     "median": 951
+    }
+   },
+   "best": 1297,
+   "flagged": {
+    "punish counter": 1
+   },
+   "max_dist": 1.11,
+   "oki": {
+    "adv": 44,
+    "min": 44,
+    "max": 44,
+    "n": 4,
+    "knockdown": "hard knockdown"
    }
   },
   {
@@ -1453,8 +1453,8 @@
    },
    "best": 2979,
    "flagged": {
-    "counter hit": 1,
-    "clean hit": 1
+    "clean hit": 1,
+    "counter hit": 1
    },
    "max_dist": 0.75,
    "oki": null
@@ -1683,8 +1683,8 @@
    },
    "best": 2507,
    "flagged": {
-    "counter hit": 2,
-    "punish counter": 1
+    "punish counter": 1,
+    "counter hit": 2
    },
    "max_dist": 1.07,
    "oki": {
@@ -1854,7 +1854,7 @@
     "min": 38,
     "max": 48,
     "n": 2,
-    "knockdown": "back recovery"
+    "knockdown": "hard knockdown"
    }
   },
   {
@@ -1978,7 +1978,7 @@
     "min": 44,
     "max": 44,
     "n": 2,
-    "knockdown": "hard knockdown"
+    "knockdown": "back recovery"
    }
   },
   {
@@ -2046,33 +2046,6 @@
   {
    "route": "2MP > Heel Strike (Sinister Slide) > 5LK > Serpent Lash (H)",
    "starter": "2MP",
-   "position": "corner",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 2,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 2,
-     "best": 2117,
-     "median": 2117
-    }
-   },
-   "best": 2117,
-   "flagged": {},
-   "max_dist": 1.27,
-   "oki": {
-    "adv": 49,
-    "min": 44,
-    "max": 54,
-    "n": 2,
-    "knockdown": "back recovery"
-   }
-  },
-  {
-   "route": "2MP > Heel Strike (Sinister Slide) > 5LK > Serpent Lash (H)",
-   "starter": "2MP",
    "position": "midscreen",
    "drive": 0,
    "super": 0,
@@ -2103,6 +2076,33 @@
     "max": 54,
     "n": 2,
     "knockdown": "hard knockdown"
+   }
+  },
+  {
+   "route": "2MP > Heel Strike (Sinister Slide) > 5LK > Serpent Lash (H)",
+   "starter": "2MP",
+   "position": "corner",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 2117,
+     "median": 2117
+    }
+   },
+   "best": 2117,
+   "flagged": {},
+   "max_dist": 1.27,
+   "oki": {
+    "adv": 49,
+    "min": 44,
+    "max": 54,
+    "n": 2,
+    "knockdown": "back recovery"
    }
   },
   {
@@ -2302,7 +2302,7 @@
     "min": 44,
     "max": 54,
     "n": 2,
-    "knockdown": "hard knockdown"
+    "knockdown": "back recovery"
    }
   },
   {
@@ -2390,7 +2390,7 @@
     "min": 44,
     "max": 54,
     "n": 2,
-    "knockdown": "hard knockdown"
+    "knockdown": "back recovery"
    }
   },
   {
@@ -2970,7 +2970,7 @@
     "min": 20,
     "max": 30,
     "n": 3,
-    "knockdown": "hard knockdown"
+    "knockdown": "back recovery"
    }
   },
   {
@@ -3029,40 +3029,6 @@
    }
   },
   {
-   "route": "5HK > Venomous Fang (Sinister Slide) (L)",
-   "starter": "5HK",
-   "position": "corner",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 2,
-   "killed": 1,
-   "damage": {
-    "counter hit": {
-     "n": 1,
-     "best": 1900,
-     "median": 1900
-    },
-    "punish counter": {
-     "n": 1,
-     "best": 2109,
-     "median": 2109
-    }
-   },
-   "best": 2109,
-   "flagged": {
-    "punish counter": 1
-   },
-   "max_dist": 1.27,
-   "oki": {
-    "adv": 20,
-    "min": 20,
-    "max": 20,
-    "n": 1,
-    "knockdown": "hard knockdown"
-   }
-  },
-  {
    "route": "5HK > Venomous Fang (Sinister Slide)",
    "starter": "5HK",
    "position": "midscreen",
@@ -3094,6 +3060,40 @@
     "max": 20,
     "n": 5,
     "knockdown": "back recovery"
+   }
+  },
+  {
+   "route": "5HK > Venomous Fang (Sinister Slide) (L)",
+   "starter": "5HK",
+   "position": "corner",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 1,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 1900,
+     "median": 1900
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 2109,
+     "median": 2109
+    }
+   },
+   "best": 2109,
+   "flagged": {
+    "punish counter": 1
+   },
+   "max_dist": 1.27,
+   "oki": {
+    "adv": 20,
+    "min": 20,
+    "max": 20,
+    "n": 1,
+    "knockdown": "hard knockdown"
    }
   },
   {
@@ -3492,8 +3492,8 @@
    },
    "best": 1415,
    "flagged": {
-    "clean hit": 2,
     "counter hit": 1,
+    "clean hit": 2,
     "reversal": 1
    },
    "max_dist": 1.7,
@@ -3777,7 +3777,7 @@
     "min": 37,
     "max": 37,
     "n": 2,
-    "knockdown": "back recovery"
+    "knockdown": "hard knockdown"
    }
   },
   {
@@ -3803,8 +3803,8 @@
    },
    "best": 2067,
    "flagged": {
-    "clean hit": 1,
-    "counter hit": 1
+    "counter hit": 1,
+    "clean hit": 1
    },
    "max_dist": 1.27,
    "oki": {
@@ -4069,7 +4069,7 @@
     "min": 44,
     "max": 44,
     "n": 2,
-    "knockdown": "back recovery"
+    "knockdown": "hard knockdown"
    }
   },
   {
@@ -4141,35 +4141,6 @@
   {
    "route": "5MP > DRC > 5MK > 5HK > Heel Strike (Sinister Slide) > 2LP > 5LP > 5LPTC > Serpent Lash (H)",
    "starter": "5MP",
-   "position": "corner",
-   "drive": 3,
-   "super": 0,
-   "stocks": 0,
-   "seen": 4,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 4,
-     "best": 2836,
-     "median": 2836
-    }
-   },
-   "best": 2836,
-   "flagged": {
-    "counter hit": 3
-   },
-   "max_dist": 1.2,
-   "oki": {
-    "adv": 44,
-    "min": 44,
-    "max": 44,
-    "n": 3,
-    "knockdown": "back recovery"
-   }
-  },
-  {
-   "route": "5MP > DRC > 5MK > 5HK > Heel Strike (Sinister Slide) > 2LP > 5LP > 5LPTC > Serpent Lash (H)",
-   "starter": "5MP",
    "position": "midscreen",
    "drive": 3,
    "super": 0,
@@ -4203,6 +4174,35 @@
    }
   },
   {
+   "route": "5MP > DRC > 5MK > 5HK > Heel Strike (Sinister Slide) > 2LP > 5LP > 5LPTC > Serpent Lash (H)",
+   "starter": "5MP",
+   "position": "corner",
+   "drive": 3,
+   "super": 0,
+   "stocks": 0,
+   "seen": 4,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 4,
+     "best": 2836,
+     "median": 2836
+    }
+   },
+   "best": 2836,
+   "flagged": {
+    "counter hit": 3
+   },
+   "max_dist": 1.2,
+   "oki": {
+    "adv": 44,
+    "min": 44,
+    "max": 44,
+    "n": 3,
+    "knockdown": "back recovery"
+   }
+  },
+  {
    "route": "5MP > DRC > 5MK > 5HK > Heel Strike (Sinister Slide) (H) > 2LP > 5LP > 5LPTC > Serpent Lash (H)",
    "starter": "5MP",
    "position": "corner",
@@ -4225,8 +4225,8 @@
    },
    "best": 2836,
    "flagged": {
-    "counter hit": 1,
-    "clean hit": 1
+    "clean hit": 1,
+    "counter hit": 1
    },
    "max_dist": 1.14,
    "oki": {
@@ -4319,40 +4319,6 @@
    }
   },
   {
-   "route": "5MP > Serpent Lash (M)",
-   "starter": "5MP",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 4,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 3,
-     "best": 1947,
-     "median": 1857
-    },
-    "punish counter": {
-     "n": 1,
-     "best": 1377,
-     "median": 1377
-    }
-   },
-   "best": 1947,
-   "flagged": {
-    "counter hit": 2
-   },
-   "max_dist": 1.33,
-   "oki": {
-    "adv": 49,
-    "min": 44,
-    "max": 79,
-    "n": 4,
-    "knockdown": "back recovery"
-   }
-  },
-  {
    "route": "5MP > Serpent Lash (H)",
    "starter": "5MP",
    "position": "midscreen",
@@ -4386,6 +4352,40 @@
     "min": 44,
     "max": 44,
     "n": 6,
+    "knockdown": "back recovery"
+   }
+  },
+  {
+   "route": "5MP > Serpent Lash (M)",
+   "starter": "5MP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 4,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 3,
+     "best": 1947,
+     "median": 1857
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 1377,
+     "median": 1377
+    }
+   },
+   "best": 1947,
+   "flagged": {
+    "counter hit": 2
+   },
+   "max_dist": 1.33,
+   "oki": {
+    "adv": 49,
+    "min": 44,
+    "max": 79,
+    "n": 4,
     "knockdown": "back recovery"
    }
   },
@@ -4452,8 +4452,8 @@
    },
    "best": 1917,
    "flagged": {
-    "punish counter": 1,
-    "counter hit": 1
+    "counter hit": 1,
+    "punish counter": 1
    },
    "max_dist": 1.07,
    "oki": {
@@ -4627,6 +4627,35 @@
    }
   },
   {
+   "route": "5MP > 5LP > 5LPTC > Serpent Lash (H)",
+   "starter": "5MP",
+   "position": "corner",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 1817,
+     "median": 1817
+    }
+   },
+   "best": 1817,
+   "flagged": {
+    "counter hit": 2
+   },
+   "max_dist": 0.89,
+   "oki": {
+    "adv": 49,
+    "min": 44,
+    "max": 54,
+    "n": 2,
+    "knockdown": "hard knockdown"
+   }
+  },
+  {
    "route": "5MP > 2LP > 5LK > Serpent Lash (H)",
    "starter": "5MP",
    "position": "midscreen",
@@ -4655,35 +4684,6 @@
     "min": 44,
     "max": 44,
     "n": 3,
-    "knockdown": "hard knockdown"
-   }
-  },
-  {
-   "route": "5MP > 5LP > 5LPTC > Serpent Lash (H)",
-   "starter": "5MP",
-   "position": "corner",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 2,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 2,
-     "best": 1817,
-     "median": 1817
-    }
-   },
-   "best": 1817,
-   "flagged": {
-    "counter hit": 2
-   },
-   "max_dist": 0.89,
-   "oki": {
-    "adv": 49,
-    "min": 44,
-    "max": 54,
-    "n": 2,
     "knockdown": "hard knockdown"
    }
   },
@@ -4866,8 +4866,8 @@
    },
    "best": 2885,
    "flagged": {
-    "counter hit": 1,
-    "clean hit": 1
+    "clean hit": 1,
+    "counter hit": 1
    },
    "max_dist": 0.93,
    "oki": {
@@ -4875,7 +4875,7 @@
     "min": 44,
     "max": 44,
     "n": 2,
-    "knockdown": "hard knockdown"
+    "knockdown": "back recovery"
    }
   },
   {
@@ -4901,8 +4901,8 @@
    },
    "best": 2327,
    "flagged": {
-    "clean hit": 1,
-    "punish counter": 2
+    "punish counter": 2,
+    "clean hit": 1
    },
    "max_dist": 1.19,
    "oki": {
@@ -5468,6 +5468,41 @@
    }
   },
   {
+   "route": "Heel Strike (Sinister Slide) > 5LK > Serpent Lash (H)",
+   "starter": "Heel Strike (Sinister Slide)",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 1527,
+     "median": 1527
+    },
+    "counter hit": {
+     "n": 1,
+     "best": 1647,
+     "median": 1647
+    }
+   },
+   "best": 1647,
+   "flagged": {
+    "counter hit": 1,
+    "clean hit": 1
+   },
+   "max_dist": 1.72,
+   "oki": {
+    "adv": 49,
+    "min": 44,
+    "max": 54,
+    "n": 2,
+    "knockdown": "back recovery"
+   }
+  },
+  {
    "route": "Heel Strike (Sinister Slide) > 2LP > Serpent Lash (H)",
    "starter": "Heel Strike (Sinister Slide)",
    "position": "midscreen",
@@ -5491,41 +5526,6 @@
     "min": 44,
     "max": 44,
     "n": 4,
-    "knockdown": "back recovery"
-   }
-  },
-  {
-   "route": "Heel Strike (Sinister Slide) > 5LK > Serpent Lash (H)",
-   "starter": "Heel Strike (Sinister Slide)",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 2,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 1,
-     "best": 1527,
-     "median": 1527
-    },
-    "counter hit": {
-     "n": 1,
-     "best": 1647,
-     "median": 1647
-    }
-   },
-   "best": 1647,
-   "flagged": {
-    "clean hit": 1,
-    "counter hit": 1
-   },
-   "max_dist": 1.72,
-   "oki": {
-    "adv": 49,
-    "min": 44,
-    "max": 54,
-    "n": 2,
     "knockdown": "back recovery"
    }
   },
@@ -5701,8 +5701,8 @@
    "best": 1427,
    "flagged": {
     "punish counter": 2,
-    "clean hit": 1,
-    "counter hit": 2
+    "counter hit": 2,
+    "clean hit": 1
    },
    "max_dist": 2.19,
    "oki": {
@@ -5891,7 +5891,7 @@
     "min": 43,
     "max": 55,
     "n": 2,
-    "knockdown": "back recovery"
+    "knockdown": "hard knockdown"
    }
   },
   {
@@ -5917,8 +5917,8 @@
    },
    "best": 2209,
    "flagged": {
-    "counter hit": 1,
-    "clean hit": 1
+    "clean hit": 1,
+    "counter hit": 1
    },
    "max_dist": 0.97,
    "oki": {
@@ -6084,7 +6084,7 @@
     "min": 48,
     "max": 55,
     "n": 2,
-    "knockdown": "hard knockdown"
+    "knockdown": "back recovery"
    }
   },
   {
@@ -6365,7 +6365,7 @@
     "min": 44,
     "max": 44,
     "n": 2,
-    "knockdown": "back recovery"
+    "knockdown": "hard knockdown"
    }
   },
   {
@@ -6399,7 +6399,7 @@
     "min": 44,
     "max": 44,
     "n": 8,
-    "knockdown": "hard knockdown"
+    "knockdown": "back recovery"
    }
   },
   {
@@ -6787,9 +6787,9 @@
     }
    },
    "flagged": {
-    "punish counter": 2,
     "counter hit": 3,
     "reversal": 6,
+    "punish counter": 2,
     "clean hit": 1
    },
    "best": 3463,
@@ -6832,9 +6832,9 @@
     }
    },
    "flagged": {
-    "reversal": 3,
     "counter hit": 1,
     "clean hit": 1,
+    "reversal": 3,
     "punish counter": 1
    },
    "best": 3463,
@@ -6973,9 +6973,9 @@
     }
    },
    "flagged": {
-    "punish counter": 2,
     "counter hit": 3,
     "reversal": 6,
+    "punish counter": 2,
     "clean hit": 1
    },
    "best": 3369,
@@ -7018,9 +7018,9 @@
     }
    },
    "flagged": {
-    "reversal": 3,
     "counter hit": 1,
     "clean hit": 1,
+    "reversal": 3,
     "punish counter": 1
    },
    "best": 3369,
@@ -7156,8 +7156,8 @@
     }
    },
    "flagged": {
-    "counter hit": 1,
-    "punish counter": 2
+    "punish counter": 2,
+    "counter hit": 1
    },
    "best": 3353,
    "max_dist": 1.09,
@@ -7401,8 +7401,8 @@
     }
    },
    "flagged": {
-    "counter hit": 1,
-    "punish counter": 2
+    "punish counter": 2,
+    "counter hit": 1
    },
    "best": 3259,
    "max_dist": 1.09,
@@ -7808,8 +7808,8 @@
     }
    },
    "flagged": {
-    "counter hit": 2,
-    "punish counter": 1
+    "punish counter": 1,
+    "counter hit": 2
    },
    "best": 4532,
    "max_dist": 1.07,
@@ -7998,8 +7998,8 @@
     }
    },
    "flagged": {
-    "counter hit": 2,
-    "punish counter": 1
+    "punish counter": 1,
+    "counter hit": 2
    },
    "best": 4399,
    "max_dist": 1.07,
@@ -8320,7 +8320,7 @@
   {
    "route": "2MP > Heel Strike (Sinister Slide) > 5LK > Serpent Lash (H) > SA3 Claws of Ya Zi",
    "starter": "2MP",
-   "position": "corner",
+   "position": "midscreen",
    "drive": 0,
    "super": 3,
    "stocks": 0,
@@ -8328,12 +8328,20 @@
    "killed": 0,
    "damage": {
     "counter hit": {
-     "n": 2,
+     "n": 1,
+     "best": 4173,
+     "median": 4173
+    },
+    "punish counter": {
+     "n": 1,
      "best": 4173,
      "median": 4173
     }
    },
-   "flagged": {},
+   "flagged": {
+    "punish counter": 1,
+    "counter hit": 1
+   },
    "best": 4173,
    "max_dist": 1.27,
    "oki": null,
@@ -8345,6 +8353,31 @@
   {
    "route": "2MP > Heel Strike (Sinister Slide) > 5LK > Serpent Lash (H) > SA3 Claws of Ya Zi",
    "starter": "2MP",
+   "position": "corner",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 4173,
+     "median": 4173
+    }
+   },
+   "flagged": {},
+   "best": 4173,
+   "max_dist": 1.27,
+   "oki": null,
+   "composed_from": "2MP > Heel Strike (Sinister Slide) > 5LK > Serpent Lash (H)",
+   "super_add": 2056,
+   "super_add_n": 6,
+   "transition_seen": 17
+  },
+  {
+   "route": "2MP > Heel Strike (Sinister Slide) > 5LK > Serpent Lash (H) > Critical Art (Claws of Ya Zi)",
+   "starter": "2MP",
    "position": "midscreen",
    "drive": 0,
    "super": 3,
@@ -8354,26 +8387,26 @@
    "damage": {
     "counter hit": {
      "n": 1,
-     "best": 4173,
-     "median": 4173
+     "best": 4079,
+     "median": 4079
     },
     "punish counter": {
      "n": 1,
-     "best": 4173,
-     "median": 4173
+     "best": 4079,
+     "median": 4079
     }
    },
    "flagged": {
     "punish counter": 1,
     "counter hit": 1
    },
-   "best": 4173,
+   "best": 4079,
    "max_dist": 1.27,
    "oki": null,
    "composed_from": "2MP > Heel Strike (Sinister Slide) > 5LK > Serpent Lash (H)",
-   "super_add": 2056,
-   "super_add_n": 6,
-   "transition_seen": 17
+   "super_add": 1962,
+   "super_add_n": 2,
+   "transition_seen": 3
   },
   {
    "route": "2MP > Heel Strike (Sinister Slide) > 5LK > Serpent Lash (H) > Critical Art (Claws of Ya Zi)",
@@ -8392,39 +8425,6 @@
     }
    },
    "flagged": {},
-   "best": 4079,
-   "max_dist": 1.27,
-   "oki": null,
-   "composed_from": "2MP > Heel Strike (Sinister Slide) > 5LK > Serpent Lash (H)",
-   "super_add": 1962,
-   "super_add_n": 2,
-   "transition_seen": 3
-  },
-  {
-   "route": "2MP > Heel Strike (Sinister Slide) > 5LK > Serpent Lash (H) > Critical Art (Claws of Ya Zi)",
-   "starter": "2MP",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 1,
-     "best": 4079,
-     "median": 4079
-    },
-    "punish counter": {
-     "n": 1,
-     "best": 4079,
-     "median": 4079
-    }
-   },
-   "flagged": {
-    "punish counter": 1,
-    "counter hit": 1
-   },
    "best": 4079,
    "max_dist": 1.27,
    "oki": null,
@@ -9561,8 +9561,8 @@
     }
    },
    "flagged": {
-    "clean hit": 1,
-    "counter hit": 1
+    "counter hit": 1,
+    "clean hit": 1
    },
    "best": 4123,
    "max_dist": 1.27,
@@ -9656,8 +9656,8 @@
     }
    },
    "flagged": {
-    "clean hit": 1,
-    "counter hit": 1
+    "counter hit": 1,
+    "clean hit": 1
    },
    "best": 4029,
    "max_dist": 1.27,
@@ -9885,33 +9885,6 @@
   {
    "route": "5MP > DRC > 5MK > 5HK > Heel Strike (Sinister Slide) > 2LP > 5LP > 5LPTC > Serpent Lash (H) > SA3 Claws of Ya Zi",
    "starter": "5MP",
-   "position": "corner",
-   "drive": 3,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 4,
-     "best": 4861,
-     "median": 4861
-    }
-   },
-   "flagged": {
-    "counter hit": 3
-   },
-   "best": 4861,
-   "max_dist": 1.2,
-   "oki": null,
-   "composed_from": "5MP > DRC > 5MK > 5HK > Heel Strike (Sinister Slide) > 2LP > 5LP > 5LPTC > Serpent Lash (H)",
-   "super_add": 2025,
-   "super_add_n": 7,
-   "transition_seen": 17
-  },
-  {
-   "route": "5MP > DRC > 5MK > 5HK > Heel Strike (Sinister Slide) > 2LP > 5LP > 5LPTC > Serpent Lash (H) > SA3 Claws of Ya Zi",
-   "starter": "5MP",
    "position": "midscreen",
    "drive": 3,
    "super": 3,
@@ -9943,6 +9916,33 @@
    "transition_seen": 17
   },
   {
+   "route": "5MP > DRC > 5MK > 5HK > Heel Strike (Sinister Slide) > 2LP > 5LP > 5LPTC > Serpent Lash (H) > SA3 Claws of Ya Zi",
+   "starter": "5MP",
+   "position": "corner",
+   "drive": 3,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 4,
+     "best": 4861,
+     "median": 4861
+    }
+   },
+   "flagged": {
+    "counter hit": 3
+   },
+   "best": 4861,
+   "max_dist": 1.2,
+   "oki": null,
+   "composed_from": "5MP > DRC > 5MK > 5HK > Heel Strike (Sinister Slide) > 2LP > 5LP > 5LPTC > Serpent Lash (H)",
+   "super_add": 2025,
+   "super_add_n": 7,
+   "transition_seen": 17
+  },
+  {
    "route": "5MP > DRC > 5MK > 5HK > Heel Strike (Sinister Slide) (H) > 2LP > 5LP > 5LPTC > Serpent Lash (H) > SA3 Claws of Ya Zi",
    "starter": "5MP",
    "position": "corner",
@@ -9964,8 +9964,8 @@
     }
    },
    "flagged": {
-    "counter hit": 1,
-    "clean hit": 1
+    "clean hit": 1,
+    "counter hit": 1
    },
    "best": 4861,
    "max_dist": 1.14,
@@ -10092,33 +10092,6 @@
   {
    "route": "5MP > DRC > 5MK > 5HK > Heel Strike (Sinister Slide) > 2LP > 5LP > 5LPTC > Serpent Lash (H) > Critical Art (Claws of Ya Zi)",
    "starter": "5MP",
-   "position": "corner",
-   "drive": 3,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 4,
-     "best": 4728,
-     "median": 4728
-    }
-   },
-   "flagged": {
-    "counter hit": 3
-   },
-   "best": 4728,
-   "max_dist": 1.2,
-   "oki": null,
-   "composed_from": "5MP > DRC > 5MK > 5HK > Heel Strike (Sinister Slide) > 2LP > 5LP > 5LPTC > Serpent Lash (H)",
-   "super_add": 1892,
-   "super_add_n": 3,
-   "transition_seen": 3
-  },
-  {
-   "route": "5MP > DRC > 5MK > 5HK > Heel Strike (Sinister Slide) > 2LP > 5LP > 5LPTC > Serpent Lash (H) > Critical Art (Claws of Ya Zi)",
-   "starter": "5MP",
    "position": "midscreen",
    "drive": 3,
    "super": 3,
@@ -10150,6 +10123,33 @@
    "transition_seen": 3
   },
   {
+   "route": "5MP > DRC > 5MK > 5HK > Heel Strike (Sinister Slide) > 2LP > 5LP > 5LPTC > Serpent Lash (H) > Critical Art (Claws of Ya Zi)",
+   "starter": "5MP",
+   "position": "corner",
+   "drive": 3,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 4,
+     "best": 4728,
+     "median": 4728
+    }
+   },
+   "flagged": {
+    "counter hit": 3
+   },
+   "best": 4728,
+   "max_dist": 1.2,
+   "oki": null,
+   "composed_from": "5MP > DRC > 5MK > 5HK > Heel Strike (Sinister Slide) > 2LP > 5LP > 5LPTC > Serpent Lash (H)",
+   "super_add": 1892,
+   "super_add_n": 3,
+   "transition_seen": 3
+  },
+  {
    "route": "5MP > DRC > 5MK > 5HK > Heel Strike (Sinister Slide) (H) > 2LP > 5LP > 5LPTC > Serpent Lash (H) > Critical Art (Claws of Ya Zi)",
    "starter": "5MP",
    "position": "corner",
@@ -10171,8 +10171,8 @@
     }
    },
    "flagged": {
-    "counter hit": 1,
-    "clean hit": 1
+    "clean hit": 1,
+    "counter hit": 1
    },
    "best": 4728,
    "max_dist": 1.14,
@@ -10440,6 +10440,33 @@
    "transition_seen": 17
   },
   {
+   "route": "5MP > 5LP > 5LPTC > Serpent Lash (H) > SA3 Claws of Ya Zi",
+   "starter": "5MP",
+   "position": "corner",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 3873,
+     "median": 3873
+    }
+   },
+   "flagged": {
+    "counter hit": 2
+   },
+   "best": 3873,
+   "max_dist": 0.89,
+   "oki": null,
+   "composed_from": "5MP > 5LP > 5LPTC > Serpent Lash (H)",
+   "super_add": 2056,
+   "super_add_n": 6,
+   "transition_seen": 17
+  },
+  {
    "route": "5MP > 2LP > 5LK > Serpent Lash (H) > SA3 Claws of Ya Zi",
    "starter": "5MP",
    "position": "midscreen",
@@ -10465,33 +10492,6 @@
    "max_dist": 0.7,
    "oki": null,
    "composed_from": "5MP > 2LP > 5LK > Serpent Lash (H)",
-   "super_add": 2056,
-   "super_add_n": 6,
-   "transition_seen": 17
-  },
-  {
-   "route": "5MP > 5LP > 5LPTC > Serpent Lash (H) > SA3 Claws of Ya Zi",
-   "starter": "5MP",
-   "position": "corner",
-   "drive": 0,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 2,
-     "best": 3873,
-     "median": 3873
-    }
-   },
-   "flagged": {
-    "counter hit": 2
-   },
-   "best": 3873,
-   "max_dist": 0.89,
-   "oki": null,
-   "composed_from": "5MP > 5LP > 5LPTC > Serpent Lash (H)",
    "super_add": 2056,
    "super_add_n": 6,
    "transition_seen": 17
@@ -10564,6 +10564,33 @@
    "transition_seen": 3
   },
   {
+   "route": "5MP > 5LP > 5LPTC > Serpent Lash (H) > Critical Art (Claws of Ya Zi)",
+   "starter": "5MP",
+   "position": "corner",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 3779,
+     "median": 3779
+    }
+   },
+   "flagged": {
+    "counter hit": 2
+   },
+   "best": 3779,
+   "max_dist": 0.89,
+   "oki": null,
+   "composed_from": "5MP > 5LP > 5LPTC > Serpent Lash (H)",
+   "super_add": 1962,
+   "super_add_n": 2,
+   "transition_seen": 3
+  },
+  {
    "route": "5MP > 2LP > 5LK > Serpent Lash (H) > Critical Art (Claws of Ya Zi)",
    "starter": "5MP",
    "position": "midscreen",
@@ -10589,33 +10616,6 @@
    "max_dist": 0.7,
    "oki": null,
    "composed_from": "5MP > 2LP > 5LK > Serpent Lash (H)",
-   "super_add": 1962,
-   "super_add_n": 2,
-   "transition_seen": 3
-  },
-  {
-   "route": "5MP > 5LP > 5LPTC > Serpent Lash (H) > Critical Art (Claws of Ya Zi)",
-   "starter": "5MP",
-   "position": "corner",
-   "drive": 0,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 2,
-     "best": 3779,
-     "median": 3779
-    }
-   },
-   "flagged": {
-    "counter hit": 2
-   },
-   "best": 3779,
-   "max_dist": 0.89,
-   "oki": null,
-   "composed_from": "5MP > 5LP > 5LPTC > Serpent Lash (H)",
    "super_add": 1962,
    "super_add_n": 2,
    "transition_seen": 3
@@ -10736,8 +10736,8 @@
     }
    },
    "flagged": {
-    "counter hit": 1,
-    "clean hit": 1
+    "clean hit": 1,
+    "counter hit": 1
    },
    "best": 4910,
    "max_dist": 0.93,
@@ -10769,8 +10769,8 @@
     }
    },
    "flagged": {
-    "counter hit": 1,
-    "clean hit": 1
+    "clean hit": 1,
+    "counter hit": 1
    },
    "best": 4777,
    "max_dist": 0.93,
@@ -10802,8 +10802,8 @@
     }
    },
    "flagged": {
-    "clean hit": 1,
-    "punish counter": 2
+    "punish counter": 2,
+    "clean hit": 1
    },
    "best": 4352,
    "max_dist": 1.19,
@@ -10835,8 +10835,8 @@
     }
    },
    "flagged": {
-    "clean hit": 1,
-    "punish counter": 2
+    "punish counter": 2,
+    "clean hit": 1
    },
    "best": 4219,
    "max_dist": 1.19,
@@ -11553,6 +11553,39 @@
    "transition_seen": 3
   },
   {
+   "route": "Heel Strike (Sinister Slide) > 5LK > Serpent Lash (H) > SA3 Claws of Ya Zi",
+   "starter": "Heel Strike (Sinister Slide)",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 3583,
+     "median": 3583
+    },
+    "counter hit": {
+     "n": 1,
+     "best": 3703,
+     "median": 3703
+    }
+   },
+   "flagged": {
+    "counter hit": 1,
+    "clean hit": 1
+   },
+   "best": 3703,
+   "max_dist": 1.72,
+   "oki": null,
+   "composed_from": "Heel Strike (Sinister Slide) > 5LK > Serpent Lash (H)",
+   "super_add": 2056,
+   "super_add_n": 6,
+   "transition_seen": 17
+  },
+  {
    "route": "Heel Strike (Sinister Slide) > 2LP > Serpent Lash (H) > SA3 Claws of Ya Zi",
    "starter": "Heel Strike (Sinister Slide)",
    "position": "midscreen",
@@ -11578,7 +11611,7 @@
    "transition_seen": 17
   },
   {
-   "route": "Heel Strike (Sinister Slide) > 5LK > Serpent Lash (H) > SA3 Claws of Ya Zi",
+   "route": "Heel Strike (Sinister Slide) > 5LK > Serpent Lash (H) > Critical Art (Claws of Ya Zi)",
    "starter": "Heel Strike (Sinister Slide)",
    "position": "midscreen",
    "drive": 0,
@@ -11589,26 +11622,26 @@
    "damage": {
     "clean hit": {
      "n": 1,
-     "best": 3583,
-     "median": 3583
+     "best": 3489,
+     "median": 3489
     },
     "counter hit": {
      "n": 1,
-     "best": 3703,
-     "median": 3703
+     "best": 3609,
+     "median": 3609
     }
    },
    "flagged": {
-    "clean hit": 1,
-    "counter hit": 1
+    "counter hit": 1,
+    "clean hit": 1
    },
-   "best": 3703,
+   "best": 3609,
    "max_dist": 1.72,
    "oki": null,
    "composed_from": "Heel Strike (Sinister Slide) > 5LK > Serpent Lash (H)",
-   "super_add": 2056,
-   "super_add_n": 6,
-   "transition_seen": 17
+   "super_add": 1962,
+   "super_add_n": 2,
+   "transition_seen": 3
   },
   {
    "route": "Heel Strike (Sinister Slide) > 2LP > Serpent Lash (H) > Critical Art (Claws of Ya Zi)",
@@ -11631,39 +11664,6 @@
    "max_dist": 1.63,
    "oki": null,
    "composed_from": "Heel Strike (Sinister Slide) > 2LP > Serpent Lash (H)",
-   "super_add": 1962,
-   "super_add_n": 2,
-   "transition_seen": 3
-  },
-  {
-   "route": "Heel Strike (Sinister Slide) > 5LK > Serpent Lash (H) > Critical Art (Claws of Ya Zi)",
-   "starter": "Heel Strike (Sinister Slide)",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 1,
-     "best": 3489,
-     "median": 3489
-    },
-    "counter hit": {
-     "n": 1,
-     "best": 3609,
-     "median": 3609
-    }
-   },
-   "flagged": {
-    "clean hit": 1,
-    "counter hit": 1
-   },
-   "best": 3609,
-   "max_dist": 1.72,
-   "oki": null,
-   "composed_from": "Heel Strike (Sinister Slide) > 5LK > Serpent Lash (H)",
    "super_add": 1962,
    "super_add_n": 2,
    "transition_seen": 3

@@ -22,6 +22,12 @@ lethal check marks them 'likely'.
 Counter flags (2026-12-16, T-63): `flagged` per route is {starter type: uses} counted only in games whose capture has the
 counter flags (shotokan/counterflags.py); lethal_check.drc_needs learns button > DRC > button links from it, since an older
 capture's "clean hit" may have been a punish counter. `damage` keeps every game.
+Starters and max_dist (2026-12-17, T-104): a route's starter is the most common starter among its uses that the analyzer
+named; a raw action name (RAW_NAME: ASSAULT_ROLE, BAS_STD_CRH, 5220_DRD_ML_ST, 623K_START_OD, _237 ...) never is, and a route
+whose every use has one is left out (the full move vocabulary is T-90). max_dist is the farthest first-hit distance among the
+uses that starter opened: a use labelled with another starter doesn't set it (Mai 2MP > Ryuuenbu (H) > Hissatsu Shinobi
+Bachi (L) read 2.42 units from one use whose first hit was an OD Kachousen landing during a forward dash, starter
+BAS_FORWARD_START, the route read from the 2MP after it; the starter's other 47 uses reach 1.05).
 
 usage: combo_library.py DB CHARACTER|--all [--min 2]   (--all: every character with combos in combo_routes)
 """
@@ -33,6 +39,7 @@ CORNER = 2.5
 SUPER = {'SA1': 1, 'SA2': 2, 'SA3': 3, 'CA': 3, 'Critical Art': 3}   # the analyzer labels CA 'Critical Art' (fix 2026-12-01)
 TRANS_MIN = 2   # a composed super route needs the move > super transition seen this often
 ADD_MIN = 2     # and this many measured super increments
+RAW_NAME = re.compile(r'_|^[0-9]{3,}')   # a raw action name the analyzer didn't name (T-104); shotokan/punish.is_starter uses it too
 CA_RE = re.compile(r'(^| > )(CA|CAA|Critical Art)(?![A-Za-z0-9])')   # Critical Art: 'Critical Art ...', 'CA', 'CA_HIT', 'CAA'
 _SUP_RE = [(re.compile(r'^(SA)([123])(?![0-9])'), None), (re.compile(r'^(CA|CAA|Critical Art)(?![A-Za-z0-9])'), 3),
            (re.compile(r'^Super ?(?:LV|Lv|lv|0)?([123])(?![0-9])'), None), (re.compile(r'\(level ([123]) super\)'), None)]
@@ -78,19 +85,24 @@ def build(con, char, mn):
     for route, starter, kind, dmg, killed, cd, dist, kd, kdn, flg in rows:
         pos = 'corner' if cd is not None and cd <= CORNER else 'midscreen'
         g[(route, pos)].append((starter, kind, dmg, killed, dist, kd, kdn, bool(flg)))
-    out = []
+    out, raw_only = [], 0
     for (route, pos), xs in g.items():
         if len(xs) < mn or ' > ' not in route: continue
+        named = C.Counter(x[0] for x in xs if x[0] and not RAW_NAME.search(x[0]))
+        if not named:
+            raw_only += 1; continue   # only raw action names opened it (T-104)
+        starter = named.most_common(1)[0][0]
+        dists = [x[4] for x in xs if x[0] == starter and x[4] is not None]   # uses that starter opened (T-104)
         drive, sup = needs(route)
         by = {}
         for kind in sorted({x[1] for x in xs}):
             d = [x[2] for x in xs if x[1] == kind]
             by[kind] = dict(n=len(d), best=max(d), median=int(S.median(d)))
-        out.append(dict(route=route, starter=C.Counter(x[0] for x in xs).most_common(1)[0][0], position=pos, drive=drive, super=sup,
+        out.append(dict(route=route, starter=starter, position=pos, drive=drive, super=sup,
                         stocks=route.count('(Homura)'),
                         seen=len(xs), killed=sum(bool(x[3]) for x in xs), damage=by, best=max(x[2] for x in xs),
                         flagged=dict(C.Counter(x[1] for x in xs if x[7])),   # uses in flagged captures by starter type (T-63, 2026-12-16)
-                        max_dist=max([x[4] for x in xs if x[4] is not None] or [None]) if any(x[4] is not None for x in xs) else None,
+                        max_dist=max(dists) if dists else None,
                         oki=oki(xs)))
     out.sort(key=lambda r: (r['starter'], -r['best']))
     composed = compose(g, out)
@@ -100,7 +112,8 @@ def build(con, char, mn):
     hand = json.load(open(path, encoding='utf-8')).get('hand', []) if os.path.exists(path) else []
     json.dump(dict(character=char, built_from=f'sf6.db combo_routes ({len(rows)} combos, routes seen {mn}+ times)', notes=__doc__.split('\n\n')[1],
                    seen=out, composed=composed, hand=hand), open(path, 'w', encoding='utf-8'), indent=1, ensure_ascii=False)
-    print(f'{char}: {len(rows)} combos -> {len(out)} routes + {len(composed)} composed super routes -> {path}')
+    print(f'{char}: {len(rows)} combos -> {len(out)} routes + {len(composed)} composed super routes -> {path}'
+          + (f' ({raw_only} routes opened only by raw action names left out)' if raw_only else ''))
 
 
 def _bucket(n):

@@ -2,6 +2,11 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.4.9 (2026-12-17, punish reach rule, re-measured reach, MR-band skill)
+- Punish windows (T-104): a starter's reach now comes from frame_data (`reach_vs_move` with 5+ contacts, else `reach` with 3+); "yes" within its 90th percentile + 0.1, "no" past the midpoint of the 90th percentile and the max + 0.3 (R6). Library route `max_dist` no longer extends it. Raw action names are not starters (punish and `combo_library`); starters with no startup are skipped instead of making windows unknown. `punish rescore` also recounts `punish_windows_*` / `punishes_landed_*`; new `punish audit` lists suspect routes and starters without startup. `combo_library`: a route's starter is its most common named starter, `max_dist` only from the uses it opened, raw-only routes left out. Mid punish windows across all sets 7,518 -> 6,791. Mid punish rates count stand-still windows only (moving-forward punishes: T-106).
+- `frame_data/*.json` reach re-measured with `whiff_reach.py` on all 6,469 captures (was 720); combo route libraries rebuilt.
+- `sf6-mr-band-coaching` updated from the 2026-12-17 band recount.
+
 ## 0.4.8 (2026-12-17, code approval gate, frozen runs, ingest savepoints, Drive Rush lens, player-styles skill)
 - Agents: shotokan-engineer stages in `work/<ticket>/stage` and never edits `tools/` (code land is coordinator-only); shotokan-checker checks player reads (set style only in the set-style field, one confidence word, current spectrum words).
 - Code approval gate (T-80 / T-83, ADR 0007, ARCHITECTURE.md Rule 12): engineers stage changes in `work/<ticket>/stage/`; the coordinator lands them with `cli.py code land T-NN [--dry]` (refuses stale, non-compiling or drifting stages, records the approved code fingerprint in `history/code-approved.json`, runs `code sync`). New `code approve` and `code status`. On unapproved code `publish auto` defers, `store.ensure()` refuses pending migrations on the live sf6.db, and a manual publish needs `--force`. New `shotokan/codegate.py`.

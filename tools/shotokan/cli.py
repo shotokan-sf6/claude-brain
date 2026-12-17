@@ -89,7 +89,9 @@ Database and outputs
   tickthrow backfill [--set KEY]          tick-throw economy and throw share of turns counters (set_stats tt_*, ts_*) from the database (backs up first; after turns_backfill.py)
   tickthrow show SET_KEY [--player NAME]  one set's tick throws, frame traps / delayed buttons and their exchange values (for a review)
   punish backfill [--set KEY] [--workers N]  punish windows from the captures (measured advantage, reach, frame-exact punish link), startup calibration, then rescore (backs up first)
-  punish rescore [--set KEY]              punish starter verdicts and set_stats pst_* from the database (after a combo library or frame data change; backs up first)
+  punish rescore [--set KEY]              punish starter verdicts and set_stats pst_*, and the window counters punish_windows_* / punishes_landed_* recounted
+                                          from the stored punish_windows rows, from the database (after a combo library or frame data change; backs up first; T-104)
+  punish audit                            library routes landed past their starter's reach (suspect max_dist) and starters with no startup -> history\\punish-reach-audit.txt
   punish show SET_KEY [--player NAME]     one set's punishes: whose move, the advantage, the starter used vs the best available, the damage gap
   spots backfill [--set KEY]              coaching-spot counters (set_stats glp_* gapped light pairs, kr_* keypoint reversal cover, mlt_* minus-light throws taken) from the database (backs up first; after reversal backfill / turns_backfill.py)
   spots show SET_KEY [--player NAME]      one set's gapped light pairs, keypoint wake-ups and minus-light throws (for a review)
@@ -690,11 +692,13 @@ def _main(argv=None):
             ap = argparse.ArgumentParser(prog='cli.py punish rescore'); ap.add_argument('--set'); a = ap.parse_args(rest)
             print('backup:', store.backup_recent(db, 'punish-rescore'))
             print(PU.rescore(db, a.set))
+        elif sub == 'audit':   # T-104: suspect route max_dist and starters with no startup (no database write)
+            print(PU.audit())
         elif sub == 'show':
             ap = argparse.ArgumentParser(prog='cli.py punish show'); ap.add_argument('set_key'); ap.add_argument('--player'); a = ap.parse_args(rest)
             con = store.connect(readonly=True); print(PU.show(con, a.set_key, a.player)); con.close()
         else:
-            sys.exit('punish backfill [--set KEY] [--workers N] | rescore [--set KEY] | show SET_KEY [--player NAME|CFN]')
+            sys.exit('punish backfill [--set KEY] [--workers N] | rescore [--set KEY] | audit | show SET_KEY [--player NAME|CFN]')
         return
     if cmd == 'spots':   # 2026-12-16: coaching spots (shotokan/spots.py): set_stats glp_* / kr_* / mlt_*, from the database
         from shotokan import store, spots as SP

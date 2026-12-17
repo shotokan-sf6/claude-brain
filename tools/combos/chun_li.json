@@ -1,7 +1,7 @@
 {
  "character": "Chun-Li",
  "built_from": "sf6.db combo_routes (2989 combos, routes seen 2+ times)",
- "notes": "Groups every combo that character landed by route and starter type (clean hit / counter hit / punish counter), and writes\ntools/combos/<char>.json: for each route its starter, the Drive and super it needs (from its steps: DRC 3 bars, DR 1 bar, each\nOD move 2 bars; SA1/SA2/SA3 and CA 1/2/3/3 super bars), where it was landed (corner when the victim started within 2.5 of the\nwall), how often, best and median damage per starter type, how often it killed, and the farthest players' distance at the\nfirst hit it was landed from (max_dist; the lethal check only offers a route inside that range), and the oki it leaves when it\ndoesn't kill (oki: the median frame advantage when both players are free again, hits.kd_adv, its range, how many combos it's\nmeasured on, and the most common way the victim got up: hard knockdown, back recovery, normal recovery or none; 2026-11-30).\nMai: route steps tagged \"(Homura)\" are powered-up specials; `stocks` is how many flame stocks the route uses (2026-12-01).\nA route seen fewer than MIN times is left out.\nThe 'hand' section of an existing file (hand-added routes, e.g. from the wiki) is kept as is.\nSuper levels (2026-12-08): every label style the analyzer uses counts: SA1-3, Critical Art / CA (3), \"Super Lv1\" / \"Super LV3\",\n\"Super 01\" / \"Super 2\", \"Misogi (level 2 super)\" (super_level). Before this, those unnamed styles counted as 0 bars.\nComposed super routes (2026-12-08, the 'composed' section): super-ending routes rarely repeat exactly (each one seen once), so\nnone reached MIN and the lethal check never offered a super. For each route in 'seen' without a super, ending in move X,\na \"route > S\" is added for each super S that the character has gone into from X at least TRANS_MIN times in any combo. Its\ndamage is the route's median plus the super's added damage: the median of (combo damage - the median damage of the same\ncombo without the super) over that character's combos ending X > S, grouped by the steps before the super (1-2, 3-4, 5+;\nfalls back to all lengths). Needs ADD_MIN such pairs. Composed routes carry seen 0, `composed_from` and `super_add`; the\nlethal check marks them 'likely'.\nCounter flags (2026-12-16, T-63): `flagged` per route is {starter type: uses} counted only in games whose capture has the\ncounter flags (shotokan/counterflags.py); lethal_check.drc_needs learns button > DRC > button links from it, since an older\ncapture's \"clean hit\" may have been a punish counter. `damage` keeps every game.",
+ "notes": "Groups every combo that character landed by route and starter type (clean hit / counter hit / punish counter), and writes\ntools/combos/<char>.json: for each route its starter, the Drive and super it needs (from its steps: DRC 3 bars, DR 1 bar, each\nOD move 2 bars; SA1/SA2/SA3 and CA 1/2/3/3 super bars), where it was landed (corner when the victim started within 2.5 of the\nwall), how often, best and median damage per starter type, how often it killed, and the farthest players' distance at the\nfirst hit it was landed from (max_dist; the lethal check only offers a route inside that range), and the oki it leaves when it\ndoesn't kill (oki: the median frame advantage when both players are free again, hits.kd_adv, its range, how many combos it's\nmeasured on, and the most common way the victim got up: hard knockdown, back recovery, normal recovery or none; 2026-11-30).\nMai: route steps tagged \"(Homura)\" are powered-up specials; `stocks` is how many flame stocks the route uses (2026-12-01).\nA route seen fewer than MIN times is left out.\nThe 'hand' section of an existing file (hand-added routes, e.g. from the wiki) is kept as is.\nSuper levels (2026-12-08): every label style the analyzer uses counts: SA1-3, Critical Art / CA (3), \"Super Lv1\" / \"Super LV3\",\n\"Super 01\" / \"Super 2\", \"Misogi (level 2 super)\" (super_level). Before this, those unnamed styles counted as 0 bars.\nComposed super routes (2026-12-08, the 'composed' section): super-ending routes rarely repeat exactly (each one seen once), so\nnone reached MIN and the lethal check never offered a super. For each route in 'seen' without a super, ending in move X,\na \"route > S\" is added for each super S that the character has gone into from X at least TRANS_MIN times in any combo. Its\ndamage is the route's median plus the super's added damage: the median of (combo damage - the median damage of the same\ncombo without the super) over that character's combos ending X > S, grouped by the steps before the super (1-2, 3-4, 5+;\nfalls back to all lengths). Needs ADD_MIN such pairs. Composed routes carry seen 0, `composed_from` and `super_add`; the\nlethal check marks them 'likely'.\nCounter flags (2026-12-16, T-63): `flagged` per route is {starter type: uses} counted only in games whose capture has the\ncounter flags (shotokan/counterflags.py); lethal_check.drc_needs learns button > DRC > button links from it, since an older\ncapture's \"clean hit\" may have been a punish counter. `damage` keeps every game.\nStarters and max_dist (2026-12-17, T-104): a route's starter is the most common starter among its uses that the analyzer\nnamed; a raw action name (RAW_NAME: ASSAULT_ROLE, BAS_STD_CRH, 5220_DRD_ML_ST, 623K_START_OD, _237 ...) never is, and a route\nwhose every use has one is left out (the full move vocabulary is T-90). max_dist is the farthest first-hit distance among the\nuses that starter opened: a use labelled with another starter doesn't set it (Mai 2MP > Ryuuenbu (H) > Hissatsu Shinobi\nBachi (L) read 2.42 units from one use whose first hit was an OD Kachousen landing during a forward dash, starter\nBAS_FORWARD_START, the route read from the 2MP after it; the starter's other 47 uses reach 1.05).",
  "seen": [
   {
    "route": "2HP > Serenity Stream > Senpu Kick > Spinning Bird Kick (OD) > SA2 Hoyoku-sen > 82MK > 82MKK > j.HP",
@@ -83,7 +83,7 @@
     "min": 35,
     "max": 35,
     "n": 2,
-    "knockdown": "back recovery"
+    "knockdown": "hard knockdown"
    }
   },
   {
@@ -510,9 +510,9 @@
    },
    "best": 1208,
    "flagged": {
+    "clean hit": 1,
     "reversal": 2,
-    "counter hit": 1,
-    "clean hit": 1
+    "counter hit": 1
    },
    "max_dist": 0.92,
    "oki": {
@@ -1119,6 +1119,33 @@
    }
   },
   {
+   "route": "2MK > DRC > 2HP > Serenity Stream > Senpu Kick > Spinning Bird Kick (L)",
+   "starter": "2MK",
+   "position": "midscreen",
+   "drive": 3,
+   "super": 0,
+   "stocks": 0,
+   "seen": 3,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 3,
+     "best": 2393,
+     "median": 2393
+    }
+   },
+   "best": 2393,
+   "flagged": {},
+   "max_dist": 1.74,
+   "oki": {
+    "adv": 33,
+    "min": 33,
+    "max": 56,
+    "n": 3,
+    "knockdown": "back recovery"
+   }
+  },
+  {
    "route": "2MK > DRC > 2HP > Serenity Stream > Senpu Kick > Spinning Bird Kick",
    "starter": "2MK",
    "position": "midscreen",
@@ -1153,28 +1180,33 @@
    }
   },
   {
-   "route": "2MK > DRC > 2HP > Serenity Stream > Senpu Kick > Spinning Bird Kick (L)",
+   "route": "2MK > DRC > 4HP > Serenity Stream > Senpu Kick > Spinning Bird Kick (L)",
    "starter": "2MK",
    "position": "midscreen",
    "drive": 3,
    "super": 0,
    "stocks": 0,
-   "seen": 3,
+   "seen": 4,
    "killed": 0,
    "damage": {
-    "counter hit": {
+    "clean hit": {
      "n": 3,
-     "best": 2393,
-     "median": 2393
+     "best": 2225,
+     "median": 2225
+    },
+    "counter hit": {
+     "n": 1,
+     "best": 2325,
+     "median": 2325
     }
    },
-   "best": 2393,
+   "best": 2325,
    "flagged": {},
-   "max_dist": 1.74,
+   "max_dist": 1.43,
    "oki": {
     "adv": 33,
     "min": 33,
-    "max": 56,
+    "max": 33,
     "n": 3,
     "knockdown": "back recovery"
    }
@@ -1221,38 +1253,6 @@
    }
   },
   {
-   "route": "2MK > DRC > 4HP > Serenity Stream > Senpu Kick > Spinning Bird Kick (L)",
-   "starter": "2MK",
-   "position": "midscreen",
-   "drive": 3,
-   "super": 0,
-   "stocks": 0,
-   "seen": 4,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 3,
-     "best": 2225,
-     "median": 2225
-    },
-    "counter hit": {
-     "n": 1,
-     "best": 2325,
-     "median": 2325
-    }
-   },
-   "best": 2325,
-   "flagged": {},
-   "max_dist": 1.43,
-   "oki": {
-    "adv": 33,
-    "min": 33,
-    "max": 33,
-    "n": 3,
-    "knockdown": "back recovery"
-   }
-  },
-  {
    "route": "2MK > DRC > 4HP > Serenity Stream > Senpu Kick > Spinning Bird Kick",
    "starter": "2MK",
    "position": "corner",
@@ -1283,7 +1283,7 @@
     "min": 33,
     "max": 33,
     "n": 4,
-    "knockdown": "back recovery"
+    "knockdown": "hard knockdown"
    }
   },
   {
@@ -1555,7 +1555,46 @@
     "min": 47,
     "max": 47,
     "n": 2,
-    "knockdown": "back recovery"
+    "knockdown": "hard knockdown"
+   }
+  },
+  {
+   "route": "2MK > DRC > 4HP > Serenity Stream > Tenku Kick > 82MK > 82MKK > j.HP",
+   "starter": "2MK",
+   "position": "corner",
+   "drive": 3,
+   "super": 0,
+   "stocks": 0,
+   "seen": 6,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 4,
+     "best": 1906,
+     "median": 1906
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 2131,
+     "median": 2131
+    },
+    "reversal": {
+     "n": 1,
+     "best": 1906,
+     "median": 1906
+    }
+   },
+   "best": 2131,
+   "flagged": {
+    "clean hit": 1
+   },
+   "max_dist": 1.52,
+   "oki": {
+    "adv": 49,
+    "min": 46,
+    "max": 50,
+    "n": 6,
+    "knockdown": "normal recovery"
    }
   },
   {
@@ -1597,45 +1636,6 @@
     "max": 48,
     "n": 9,
     "knockdown": "back recovery"
-   }
-  },
-  {
-   "route": "2MK > DRC > 4HP > Serenity Stream > Tenku Kick > 82MK > 82MKK > j.HP",
-   "starter": "2MK",
-   "position": "corner",
-   "drive": 3,
-   "super": 0,
-   "stocks": 0,
-   "seen": 6,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 4,
-     "best": 1906,
-     "median": 1906
-    },
-    "punish counter": {
-     "n": 1,
-     "best": 2131,
-     "median": 2131
-    },
-    "reversal": {
-     "n": 1,
-     "best": 1906,
-     "median": 1906
-    }
-   },
-   "best": 2131,
-   "flagged": {
-    "clean hit": 1
-   },
-   "max_dist": 1.52,
-   "oki": {
-    "adv": 49,
-    "min": 46,
-    "max": 50,
-    "n": 6,
-    "knockdown": "normal recovery"
    }
   },
   {
@@ -1874,8 +1874,8 @@
    },
    "best": 1468,
    "flagged": {
-    "reversal": 1,
-    "counter hit": 2
+    "counter hit": 2,
+    "reversal": 1
    },
    "max_dist": 1.51,
    "oki": {
@@ -2087,38 +2087,6 @@
    }
   },
   {
-   "route": "2MK > Kikoken (L)",
-   "starter": "2MK",
-   "position": "corner",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 2,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 1,
-     "best": 980,
-     "median": 980
-    },
-    "counter hit": {
-     "n": 1,
-     "best": 1080,
-     "median": 1080
-    }
-   },
-   "best": 1080,
-   "flagged": {},
-   "max_dist": 1.12,
-   "oki": {
-    "adv": -1,
-    "min": -3,
-    "max": 1,
-    "n": 2,
-    "knockdown": "none"
-   }
-  },
-  {
    "route": "2MK > Kikoken (M)",
    "starter": "2MK",
    "position": "midscreen",
@@ -2148,6 +2116,38 @@
     "adv": 3,
     "min": 1,
     "max": 6,
+    "n": 2,
+    "knockdown": "none"
+   }
+  },
+  {
+   "route": "2MK > Kikoken (L)",
+   "starter": "2MK",
+   "position": "corner",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 980,
+     "median": 980
+    },
+    "counter hit": {
+     "n": 1,
+     "best": 1080,
+     "median": 1080
+    }
+   },
+   "best": 1080,
+   "flagged": {},
+   "max_dist": 1.12,
+   "oki": {
+    "adv": -1,
+    "min": -3,
+    "max": 1,
     "n": 2,
     "knockdown": "none"
    }
@@ -2342,35 +2342,6 @@
    }
   },
   {
-   "route": "3HK_KICK > 5MP > 2MP > Spinning Bird Kick",
-   "starter": "3HK_KICK",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 3,
-   "killed": 1,
-   "damage": {
-    "clean hit": {
-     "n": 3,
-     "best": 2860,
-     "median": 2860
-    }
-   },
-   "best": 2860,
-   "flagged": {
-    "clean hit": 3
-   },
-   "max_dist": 0.58,
-   "oki": {
-    "adv": 33,
-    "min": 33,
-    "max": 33,
-    "n": 2,
-    "knockdown": "back recovery"
-   }
-  },
-  {
    "route": "3HP > 5MP > 2MP > Spinning Bird Kick",
    "starter": "3HP",
    "position": "midscreen",
@@ -2550,35 +2521,6 @@
    }
   },
   {
-   "route": "5HK > Serenity Stream > Senpu Kick > Tensho Kicks",
-   "starter": "5HK",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 2,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 2,
-     "best": 2560,
-     "median": 2560
-    }
-   },
-   "best": 2560,
-   "flagged": {
-    "counter hit": 1
-   },
-   "max_dist": 0.88,
-   "oki": {
-    "adv": 43,
-    "min": 38,
-    "max": 48,
-    "n": 2,
-    "knockdown": "back recovery"
-   }
-  },
-  {
    "route": "5HK > Serenity Stream > Senpu Kick > Tensho Kicks (L)",
    "starter": "5HK",
    "position": "midscreen",
@@ -2633,8 +2575,8 @@
    },
    "best": 2560,
    "flagged": {
-    "clean hit": 2,
-    "counter hit": 1
+    "counter hit": 1,
+    "clean hit": 2
    },
    "max_dist": 1.23,
    "oki": {
@@ -2643,6 +2585,35 @@
     "max": 48,
     "n": 3,
     "knockdown": "back recovery"
+   }
+  },
+  {
+   "route": "5HK > Serenity Stream > Senpu Kick > Tensho Kicks",
+   "starter": "5HK",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 2560,
+     "median": 2560
+    }
+   },
+   "best": 2560,
+   "flagged": {
+    "counter hit": 1
+   },
+   "max_dist": 0.88,
+   "oki": {
+    "adv": 43,
+    "min": 38,
+    "max": 48,
+    "n": 2,
+    "knockdown": "hard knockdown"
    }
   },
   {
@@ -2826,6 +2797,33 @@
   {
    "route": "5HP > Serenity Stream > Forward Strike > Spinning Bird Kick",
    "starter": "5HP",
+   "position": "corner",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 4,
+   "killed": 1,
+   "damage": {
+    "counter hit": {
+     "n": 4,
+     "best": 2420,
+     "median": 2420
+    }
+   },
+   "best": 2420,
+   "flagged": {},
+   "max_dist": 1.34,
+   "oki": {
+    "adv": 34,
+    "min": 34,
+    "max": 44,
+    "n": 3,
+    "knockdown": "back recovery"
+   }
+  },
+  {
+   "route": "5HP > Serenity Stream > Forward Strike > Spinning Bird Kick",
+   "starter": "5HP",
    "position": "midscreen",
    "drive": 0,
    "super": 0,
@@ -2849,33 +2847,6 @@
     "min": 34,
     "max": 44,
     "n": 13,
-    "knockdown": "back recovery"
-   }
-  },
-  {
-   "route": "5HP > Serenity Stream > Forward Strike > Spinning Bird Kick",
-   "starter": "5HP",
-   "position": "corner",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 4,
-   "killed": 1,
-   "damage": {
-    "counter hit": {
-     "n": 4,
-     "best": 2420,
-     "median": 2420
-    }
-   },
-   "best": 2420,
-   "flagged": {},
-   "max_dist": 1.34,
-   "oki": {
-    "adv": 34,
-    "min": 34,
-    "max": 44,
-    "n": 3,
     "knockdown": "back recovery"
    }
   },
@@ -3263,7 +3234,7 @@
     "min": 46,
     "max": 47,
     "n": 2,
-    "knockdown": "hard knockdown"
+    "knockdown": "back recovery"
    }
   },
   {
@@ -3463,6 +3434,35 @@
   {
    "route": "5LP > 2MK > Spinning Bird Kick (M)",
    "starter": "5LP",
+   "position": "corner",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 3,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 3,
+     "best": 1600,
+     "median": 1600
+    }
+   },
+   "best": 1600,
+   "flagged": {
+    "counter hit": 1
+   },
+   "max_dist": 1.35,
+   "oki": {
+    "adv": 34,
+    "min": 34,
+    "max": 44,
+    "n": 3,
+    "knockdown": "back recovery"
+   }
+  },
+  {
+   "route": "5LP > 2MK > Spinning Bird Kick (M)",
+   "starter": "5LP",
    "position": "midscreen",
    "drive": 0,
    "super": 0,
@@ -3534,35 +3534,6 @@
    }
   },
   {
-   "route": "5LP > 2MK > Spinning Bird Kick (M)",
-   "starter": "5LP",
-   "position": "corner",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 3,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 3,
-     "best": 1600,
-     "median": 1600
-    }
-   },
-   "best": 1600,
-   "flagged": {
-    "counter hit": 1
-   },
-   "max_dist": 1.35,
-   "oki": {
-    "adv": 34,
-    "min": 34,
-    "max": 44,
-    "n": 3,
-    "knockdown": "back recovery"
-   }
-  },
-  {
    "route": "5LP > 2MK > Hundred Lightning Kicks (M)",
    "starter": "5LP",
    "position": "midscreen",
@@ -3594,46 +3565,6 @@
     "min": 3,
     "max": 3,
     "n": 9,
-    "knockdown": "none"
-   }
-  },
-  {
-   "route": "5LP > Hundred Lightning Kicks (M)",
-   "starter": "5LP",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 5,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 1,
-     "best": 1168,
-     "median": 1168
-    },
-    "counter hit": {
-     "n": 3,
-     "best": 1350,
-     "median": 1228
-    },
-    "punish counter": {
-     "n": 1,
-     "best": 1228,
-     "median": 1228
-    }
-   },
-   "best": 1350,
-   "flagged": {
-    "counter hit": 2,
-    "punish counter": 1
-   },
-   "max_dist": 1.14,
-   "oki": {
-    "adv": 3,
-    "min": 3,
-    "max": 3,
-    "n": 5,
     "knockdown": "none"
    }
   },
@@ -3673,6 +3604,46 @@
     "min": 3,
     "max": 3,
     "n": 15,
+    "knockdown": "none"
+   }
+  },
+  {
+   "route": "5LP > Hundred Lightning Kicks (M)",
+   "starter": "5LP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 5,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 1168,
+     "median": 1168
+    },
+    "counter hit": {
+     "n": 3,
+     "best": 1350,
+     "median": 1228
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 1228,
+     "median": 1228
+    }
+   },
+   "best": 1350,
+   "flagged": {
+    "punish counter": 1,
+    "counter hit": 2
+   },
+   "max_dist": 1.14,
+   "oki": {
+    "adv": 3,
+    "min": 3,
+    "max": 3,
+    "n": 5,
     "knockdown": "none"
    }
   },
@@ -3874,41 +3845,6 @@
   {
    "route": "5LP > 2MK",
    "starter": "5LP",
-   "position": "corner",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 8,
-   "killed": 1,
-   "damage": {
-    "counter hit": {
-     "n": 5,
-     "best": 760,
-     "median": 760
-    },
-    "punish counter": {
-     "n": 3,
-     "best": 760,
-     "median": 760
-    }
-   },
-   "best": 760,
-   "flagged": {
-    "punish counter": 2,
-    "counter hit": 4
-   },
-   "max_dist": 1.51,
-   "oki": {
-    "adv": 1,
-    "min": -2,
-    "max": 5,
-    "n": 6,
-    "knockdown": "none"
-   }
-  },
-  {
-   "route": "5LP > 2MK",
-   "starter": "5LP",
    "position": "midscreen",
    "drive": 0,
    "super": 0,
@@ -3941,32 +3877,38 @@
    }
   },
   {
-   "route": "5MP > 4HP > Serenity Stream > Forward Strike > Spinning Bird Kick",
-   "starter": "5MP",
-   "position": "midscreen",
+   "route": "5LP > 2MK",
+   "starter": "5LP",
+   "position": "corner",
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 3,
-   "killed": 0,
+   "seen": 8,
+   "killed": 1,
    "damage": {
+    "counter hit": {
+     "n": 5,
+     "best": 760,
+     "median": 760
+    },
     "punish counter": {
      "n": 3,
-     "best": 2760,
-     "median": 2760
+     "best": 760,
+     "median": 760
     }
    },
-   "best": 2760,
+   "best": 760,
    "flagged": {
-    "punish counter": 1
+    "counter hit": 4,
+    "punish counter": 2
    },
-   "max_dist": 0.7,
+   "max_dist": 1.51,
    "oki": {
-    "adv": 34,
-    "min": 34,
-    "max": 34,
-    "n": 3,
-    "knockdown": "hard knockdown"
+    "adv": 1,
+    "min": -2,
+    "max": 5,
+    "n": 6,
+    "knockdown": "none"
    }
   },
   {
@@ -3999,6 +3941,35 @@
     "max": 34,
     "n": 2,
     "knockdown": "back recovery"
+   }
+  },
+  {
+   "route": "5MP > 4HP > Serenity Stream > Forward Strike > Spinning Bird Kick",
+   "starter": "5MP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 3,
+   "killed": 0,
+   "damage": {
+    "punish counter": {
+     "n": 3,
+     "best": 2760,
+     "median": 2760
+    }
+   },
+   "best": 2760,
+   "flagged": {
+    "punish counter": 1
+   },
+   "max_dist": 0.7,
+   "oki": {
+    "adv": 34,
+    "min": 34,
+    "max": 34,
+    "n": 3,
+    "knockdown": "hard knockdown"
    }
   },
   {
@@ -4334,8 +4305,8 @@
    },
    "best": 2768,
    "flagged": {
-    "clean hit": 1,
-    "counter hit": 1
+    "counter hit": 1,
+    "clean hit": 1
    },
    "max_dist": 1.56,
    "oki": {
@@ -4456,8 +4427,8 @@
    "best": 2681,
    "flagged": {
     "counter hit": 1,
-    "punish counter": 1,
-    "clean hit": 1
+    "clean hit": 1,
+    "punish counter": 1
    },
    "max_dist": 1.61,
    "oki": {
@@ -4606,6 +4577,33 @@
   {
    "route": "6MP > Kikoken (H)",
    "starter": "6MP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 5,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 5,
+     "best": 1320,
+     "median": 1320
+    }
+   },
+   "best": 1320,
+   "flagged": {},
+   "max_dist": 1.3,
+   "oki": {
+    "adv": -2,
+    "min": -2,
+    "max": 1,
+    "n": 5,
+    "knockdown": "none"
+   }
+  },
+  {
+   "route": "6MP > Kikoken (H)",
+   "starter": "6MP",
    "position": "corner",
    "drive": 0,
    "super": 0,
@@ -4634,33 +4632,6 @@
     "min": -2,
     "max": 3,
     "n": 4,
-    "knockdown": "none"
-   }
-  },
-  {
-   "route": "6MP > Kikoken (H)",
-   "starter": "6MP",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 5,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 5,
-     "best": 1320,
-     "median": 1320
-    }
-   },
-   "best": 1320,
-   "flagged": {},
-   "max_dist": 1.3,
-   "oki": {
-    "adv": -2,
-    "min": -2,
-    "max": 1,
-    "n": 5,
     "knockdown": "none"
    }
   },
@@ -5164,7 +5135,7 @@
     "min": 33,
     "max": 43,
     "n": 4,
-    "knockdown": "hard knockdown"
+    "knockdown": "back recovery"
    }
   },
   {
@@ -5311,35 +5282,6 @@
   {
    "route": "Serenity Stream > Forward Strike > Kikoken (H)",
    "starter": "Serenity Stream > Forward Strike",
-   "position": "corner",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 4,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 4,
-     "best": 1200,
-     "median": 1100
-    }
-   },
-   "best": 1200,
-   "flagged": {
-    "clean hit": 1
-   },
-   "max_dist": 1.36,
-   "oki": {
-    "adv": -2,
-    "min": -2,
-    "max": 4,
-    "n": 4,
-    "knockdown": "none"
-   }
-  },
-  {
-   "route": "Serenity Stream > Forward Strike > Kikoken (H)",
-   "starter": "Serenity Stream > Forward Strike",
    "position": "midscreen",
    "drive": 0,
    "super": 0,
@@ -5368,6 +5310,35 @@
     "min": -2,
     "max": 5,
     "n": 5,
+    "knockdown": "none"
+   }
+  },
+  {
+   "route": "Serenity Stream > Forward Strike > Kikoken (H)",
+   "starter": "Serenity Stream > Forward Strike",
+   "position": "corner",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 4,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 4,
+     "best": 1200,
+     "median": 1100
+    }
+   },
+   "best": 1200,
+   "flagged": {
+    "clean hit": 1
+   },
+   "max_dist": 1.36,
+   "oki": {
+    "adv": -2,
+    "min": -2,
+    "max": 4,
+    "n": 4,
     "knockdown": "none"
    }
   },
@@ -5574,8 +5545,8 @@
    },
    "best": 1080,
    "flagged": {
-    "clean hit": 1,
-    "counter hit": 1
+    "counter hit": 1,
+    "clean hit": 1
    },
    "max_dist": 1.2,
    "oki": {
@@ -5650,6 +5621,33 @@
    }
   },
   {
+   "route": "Serenity Stream > Orchid Palm > Kikoken",
+   "starter": "Serenity Stream > Orchid Palm",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 2,
+     "best": 1200,
+     "median": 1200
+    }
+   },
+   "best": 1200,
+   "flagged": {},
+   "max_dist": 1.56,
+   "oki": {
+    "adv": 2,
+    "min": 1,
+    "max": 4,
+    "n": 2,
+    "knockdown": "none"
+   }
+  },
+  {
    "route": "Serenity Stream > Orchid Palm > Kikoken (H)",
    "starter": "Serenity Stream > Orchid Palm",
    "position": "corner",
@@ -5679,33 +5677,6 @@
     "adv": -2,
     "min": -2,
     "max": -2,
-    "n": 2,
-    "knockdown": "none"
-   }
-  },
-  {
-   "route": "Serenity Stream > Orchid Palm > Kikoken",
-   "starter": "Serenity Stream > Orchid Palm",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 2,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 2,
-     "best": 1200,
-     "median": 1200
-    }
-   },
-   "best": 1200,
-   "flagged": {},
-   "max_dist": 1.56,
-   "oki": {
-    "adv": 2,
-    "min": 1,
-    "max": 4,
     "n": 2,
     "knockdown": "none"
    }
@@ -6417,6 +6388,43 @@
   {
    "route": "2MK > DRC > 4HP > Serenity Stream > Tenku Kick > 82MK > 82MKK > j.HP > SA1 Kikosho",
    "starter": "2MK",
+   "position": "corner",
+   "drive": 3,
+   "super": 1,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 4,
+     "best": 2278,
+     "median": 2278
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 2503,
+     "median": 2503
+    },
+    "reversal": {
+     "n": 1,
+     "best": 2278,
+     "median": 2278
+    }
+   },
+   "flagged": {
+    "clean hit": 1
+   },
+   "best": 2503,
+   "max_dist": 1.52,
+   "oki": null,
+   "composed_from": "2MK > DRC > 4HP > Serenity Stream > Tenku Kick > 82MK > 82MKK > j.HP",
+   "super_add": 372,
+   "super_add_n": 2,
+   "transition_seen": 15
+  },
+  {
+   "route": "2MK > DRC > 4HP > Serenity Stream > Tenku Kick > 82MK > 82MKK > j.HP > SA1 Kikosho",
+   "starter": "2MK",
    "position": "midscreen",
    "drive": 3,
    "super": 1,
@@ -6447,43 +6455,6 @@
    },
    "best": 2503,
    "max_dist": 1.5,
-   "oki": null,
-   "composed_from": "2MK > DRC > 4HP > Serenity Stream > Tenku Kick > 82MK > 82MKK > j.HP",
-   "super_add": 372,
-   "super_add_n": 2,
-   "transition_seen": 15
-  },
-  {
-   "route": "2MK > DRC > 4HP > Serenity Stream > Tenku Kick > 82MK > 82MKK > j.HP > SA1 Kikosho",
-   "starter": "2MK",
-   "position": "corner",
-   "drive": 3,
-   "super": 1,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 4,
-     "best": 2278,
-     "median": 2278
-    },
-    "punish counter": {
-     "n": 1,
-     "best": 2503,
-     "median": 2503
-    },
-    "reversal": {
-     "n": 1,
-     "best": 2278,
-     "median": 2278
-    }
-   },
-   "flagged": {
-    "clean hit": 1
-   },
-   "best": 2503,
-   "max_dist": 1.52,
    "oki": null,
    "composed_from": "2MK > DRC > 4HP > Serenity Stream > Tenku Kick > 82MK > 82MKK > j.HP",
    "super_add": 372,
@@ -6787,8 +6758,8 @@
     }
    },
    "flagged": {
-    "counter hit": 2,
-    "punish counter": 1
+    "punish counter": 1,
+    "counter hit": 2
    },
    "best": 3403,
    "max_dist": 1.14,

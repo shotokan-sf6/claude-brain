@@ -1,7 +1,7 @@
 {
  "character": "Ken",
  "built_from": "sf6.db combo_routes (3653 combos, routes seen 2+ times)",
- "notes": "Groups every combo that character landed by route and starter type (clean hit / counter hit / punish counter), and writes\ntools/combos/<char>.json: for each route its starter, the Drive and super it needs (from its steps: DRC 3 bars, DR 1 bar, each\nOD move 2 bars; SA1/SA2/SA3 and CA 1/2/3/3 super bars), where it was landed (corner when the victim started within 2.5 of the\nwall), how often, best and median damage per starter type, how often it killed, and the farthest players' distance at the\nfirst hit it was landed from (max_dist; the lethal check only offers a route inside that range), and the oki it leaves when it\ndoesn't kill (oki: the median frame advantage when both players are free again, hits.kd_adv, its range, how many combos it's\nmeasured on, and the most common way the victim got up: hard knockdown, back recovery, normal recovery or none; 2026-11-30).\nMai: route steps tagged \"(Homura)\" are powered-up specials; `stocks` is how many flame stocks the route uses (2026-12-01).\nA route seen fewer than MIN times is left out.\nThe 'hand' section of an existing file (hand-added routes, e.g. from the wiki) is kept as is.\nSuper levels (2026-12-08): every label style the analyzer uses counts: SA1-3, Critical Art / CA (3), \"Super Lv1\" / \"Super LV3\",\n\"Super 01\" / \"Super 2\", \"Misogi (level 2 super)\" (super_level). Before this, those unnamed styles counted as 0 bars.\nComposed super routes (2026-12-08, the 'composed' section): super-ending routes rarely repeat exactly (each one seen once), so\nnone reached MIN and the lethal check never offered a super. For each route in 'seen' without a super, ending in move X,\na \"route > S\" is added for each super S that the character has gone into from X at least TRANS_MIN times in any combo. Its\ndamage is the route's median plus the super's added damage: the median of (combo damage - the median damage of the same\ncombo without the super) over that character's combos ending X > S, grouped by the steps before the super (1-2, 3-4, 5+;\nfalls back to all lengths). Needs ADD_MIN such pairs. Composed routes carry seen 0, `composed_from` and `super_add`; the\nlethal check marks them 'likely'.\nCounter flags (2026-12-16, T-63): `flagged` per route is {starter type: uses} counted only in games whose capture has the\ncounter flags (shotokan/counterflags.py); lethal_check.drc_needs learns button > DRC > button links from it, since an older\ncapture's \"clean hit\" may have been a punish counter. `damage` keeps every game.",
+ "notes": "Groups every combo that character landed by route and starter type (clean hit / counter hit / punish counter), and writes\ntools/combos/<char>.json: for each route its starter, the Drive and super it needs (from its steps: DRC 3 bars, DR 1 bar, each\nOD move 2 bars; SA1/SA2/SA3 and CA 1/2/3/3 super bars), where it was landed (corner when the victim started within 2.5 of the\nwall), how often, best and median damage per starter type, how often it killed, and the farthest players' distance at the\nfirst hit it was landed from (max_dist; the lethal check only offers a route inside that range), and the oki it leaves when it\ndoesn't kill (oki: the median frame advantage when both players are free again, hits.kd_adv, its range, how many combos it's\nmeasured on, and the most common way the victim got up: hard knockdown, back recovery, normal recovery or none; 2026-11-30).\nMai: route steps tagged \"(Homura)\" are powered-up specials; `stocks` is how many flame stocks the route uses (2026-12-01).\nA route seen fewer than MIN times is left out.\nThe 'hand' section of an existing file (hand-added routes, e.g. from the wiki) is kept as is.\nSuper levels (2026-12-08): every label style the analyzer uses counts: SA1-3, Critical Art / CA (3), \"Super Lv1\" / \"Super LV3\",\n\"Super 01\" / \"Super 2\", \"Misogi (level 2 super)\" (super_level). Before this, those unnamed styles counted as 0 bars.\nComposed super routes (2026-12-08, the 'composed' section): super-ending routes rarely repeat exactly (each one seen once), so\nnone reached MIN and the lethal check never offered a super. For each route in 'seen' without a super, ending in move X,\na \"route > S\" is added for each super S that the character has gone into from X at least TRANS_MIN times in any combo. Its\ndamage is the route's median plus the super's added damage: the median of (combo damage - the median damage of the same\ncombo without the super) over that character's combos ending X > S, grouped by the steps before the super (1-2, 3-4, 5+;\nfalls back to all lengths). Needs ADD_MIN such pairs. Composed routes carry seen 0, `composed_from` and `super_add`; the\nlethal check marks them 'likely'.\nCounter flags (2026-12-16, T-63): `flagged` per route is {starter type: uses} counted only in games whose capture has the\ncounter flags (shotokan/counterflags.py); lethal_check.drc_needs learns button > DRC > button links from it, since an older\ncapture's \"clean hit\" may have been a punish counter. `damage` keeps every game.\nStarters and max_dist (2026-12-17, T-104): a route's starter is the most common starter among its uses that the analyzer\nnamed; a raw action name (RAW_NAME: ASSAULT_ROLE, BAS_STD_CRH, 5220_DRD_ML_ST, 623K_START_OD, _237 ...) never is, and a route\nwhose every use has one is left out (the full move vocabulary is T-90). max_dist is the farthest first-hit distance among the\nuses that starter opened: a use labelled with another starter doesn't set it (Mai 2MP > Ryuuenbu (H) > Hissatsu Shinobi\nBachi (L) read 2.42 units from one use whose first hit was an OD Kachousen landing during a forward dash, starter\nBAS_FORWARD_START, the route read from the 2MP after it; the starter's other 47 uses reach 1.05).",
  "seen": [
   {
    "route": "2HP > 5MP > Chin Buster (5MP~HP) > Dragonlash Kick (OD) > Shoryuken",
@@ -92,7 +92,7 @@
     "min": 43,
     "max": 43,
     "n": 2,
-    "knockdown": "back recovery"
+    "knockdown": "hard knockdown"
    }
   },
   {
@@ -240,7 +240,7 @@
     "min": 25,
     "max": 25,
     "n": 2,
-    "knockdown": "hard knockdown"
+    "knockdown": "back recovery"
    }
   },
   {
@@ -371,35 +371,6 @@
    }
   },
   {
-   "route": "2LP > 2MP > Shoryuken",
-   "starter": "2LP",
-   "position": "corner",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 2,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 2,
-     "best": 2030,
-     "median": 1925
-    }
-   },
-   "best": 2030,
-   "flagged": {
-    "counter hit": 1
-   },
-   "max_dist": 1.05,
-   "oki": {
-    "adv": 25,
-    "min": 25,
-    "max": 25,
-    "n": 2,
-    "knockdown": "hard knockdown"
-   }
-  },
-  {
    "route": "2LP > 2MP > Shoryuken (H)",
    "starter": "2LP",
    "position": "corner",
@@ -429,6 +400,35 @@
     "max": 25,
     "n": 2,
     "knockdown": "back recovery"
+   }
+  },
+  {
+   "route": "2LP > 2MP > Shoryuken",
+   "starter": "2LP",
+   "position": "corner",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 2030,
+     "median": 1925
+    }
+   },
+   "best": 2030,
+   "flagged": {
+    "counter hit": 1
+   },
+   "max_dist": 1.05,
+   "oki": {
+    "adv": 25,
+    "min": 25,
+    "max": 25,
+    "n": 2,
+    "knockdown": "hard knockdown"
    }
   },
   {
@@ -656,8 +656,8 @@
    "best": 1650,
    "flagged": {
     "punish counter": 2,
-    "counter hit": 1,
-    "clean hit": 1
+    "clean hit": 1,
+    "counter hit": 1
    },
    "max_dist": 1.2,
    "oki": {
@@ -698,6 +698,47 @@
    }
   },
   {
+   "route": "2LP > 5LK > Shoryuken (H)",
+   "starter": "2LP",
+   "position": "corner",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 6,
+   "killed": 1,
+   "damage": {
+    "clean hit": {
+     "n": 2,
+     "best": 1590,
+     "median": 1555
+    },
+    "counter hit": {
+     "n": 3,
+     "best": 1650,
+     "median": 1650
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 1580,
+     "median": 1580
+    }
+   },
+   "best": 1650,
+   "flagged": {
+    "clean hit": 2,
+    "counter hit": 3,
+    "punish counter": 1
+   },
+   "max_dist": 1.19,
+   "oki": {
+    "adv": 30,
+    "min": 25,
+    "max": 35,
+    "n": 4,
+    "knockdown": "back recovery"
+   }
+  },
+  {
    "route": "2LP > 5LP > Shoryuken (H)",
    "starter": "2LP",
    "position": "corner",
@@ -728,47 +769,6 @@
     "min": 25,
     "max": 48,
     "n": 5,
-    "knockdown": "back recovery"
-   }
-  },
-  {
-   "route": "2LP > 5LK > Shoryuken (H)",
-   "starter": "2LP",
-   "position": "corner",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 6,
-   "killed": 1,
-   "damage": {
-    "clean hit": {
-     "n": 2,
-     "best": 1590,
-     "median": 1555
-    },
-    "counter hit": {
-     "n": 3,
-     "best": 1650,
-     "median": 1650
-    },
-    "punish counter": {
-     "n": 1,
-     "best": 1580,
-     "median": 1580
-    }
-   },
-   "best": 1650,
-   "flagged": {
-    "clean hit": 2,
-    "punish counter": 1,
-    "counter hit": 3
-   },
-   "max_dist": 1.19,
-   "oki": {
-    "adv": 30,
-    "min": 25,
-    "max": 35,
-    "n": 4,
     "knockdown": "back recovery"
    }
   },
@@ -1084,8 +1084,8 @@
    },
    "best": 4216,
    "flagged": {
-    "counter hit": 1,
-    "punish counter": 1
+    "punish counter": 1,
+    "counter hit": 1
    },
    "max_dist": 1.67,
    "oki": {
@@ -1125,8 +1125,8 @@
    "best": 3582,
    "flagged": {
     "clean hit": 1,
-    "counter hit": 2,
-    "punish counter": 1
+    "punish counter": 1,
+    "counter hit": 2
    },
    "max_dist": 1.37,
    "oki": {
@@ -1195,8 +1195,8 @@
    "best": 2518,
    "flagged": {
     "clean hit": 4,
-    "counter hit": 1,
-    "punish counter": 3
+    "punish counter": 3,
+    "counter hit": 1
    },
    "max_dist": 1.8,
    "oki": {
@@ -1270,9 +1270,9 @@
    },
    "best": 2518,
    "flagged": {
+    "counter hit": 1,
     "punish counter": 1,
-    "clean hit": 1,
-    "counter hit": 1
+    "clean hit": 1
    },
    "max_dist": 1.47,
    "oki": {
@@ -1506,8 +1506,8 @@
    },
    "best": 2216,
    "flagged": {
-    "clean hit": 1,
-    "counter hit": 1
+    "counter hit": 1,
+    "clean hit": 1
    },
    "max_dist": 1.28,
    "oki": {
@@ -1515,7 +1515,7 @@
     "min": 42,
     "max": 42,
     "n": 2,
-    "knockdown": "normal recovery"
+    "knockdown": "hard knockdown"
    }
   },
   {
@@ -1544,47 +1544,6 @@
     "min": -37,
     "max": -1,
     "n": 2,
-    "knockdown": "back recovery"
-   }
-  },
-  {
-   "route": "2MK > DRC > 2HP > 2MP > 5MP > Chin Buster (5MP~HP) > Tatsumaki (H)",
-   "starter": "2MK",
-   "position": "midscreen",
-   "drive": 3,
-   "super": 0,
-   "stocks": 0,
-   "seen": 17,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 3,
-     "best": 2072,
-     "median": 2072
-    },
-    "counter hit": {
-     "n": 11,
-     "best": 2172,
-     "median": 2172
-    },
-    "punish counter": {
-     "n": 3,
-     "best": 2172,
-     "median": 2172
-    }
-   },
-   "best": 2172,
-   "flagged": {
-    "punish counter": 1,
-    "clean hit": 3,
-    "counter hit": 7
-   },
-   "max_dist": 1.8,
-   "oki": {
-    "adv": 43,
-    "min": 43,
-    "max": 43,
-    "n": 14,
     "knockdown": "back recovery"
    }
   },
@@ -1625,6 +1584,47 @@
     "min": 43,
     "max": 43,
     "n": 4,
+    "knockdown": "back recovery"
+   }
+  },
+  {
+   "route": "2MK > DRC > 2HP > 2MP > 5MP > Chin Buster (5MP~HP) > Tatsumaki (H)",
+   "starter": "2MK",
+   "position": "midscreen",
+   "drive": 3,
+   "super": 0,
+   "stocks": 0,
+   "seen": 17,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 3,
+     "best": 2072,
+     "median": 2072
+    },
+    "counter hit": {
+     "n": 11,
+     "best": 2172,
+     "median": 2172
+    },
+    "punish counter": {
+     "n": 3,
+     "best": 2172,
+     "median": 2172
+    }
+   },
+   "best": 2172,
+   "flagged": {
+    "counter hit": 7,
+    "punish counter": 1,
+    "clean hit": 3
+   },
+   "max_dist": 1.8,
+   "oki": {
+    "adv": 43,
+    "min": 43,
+    "max": 43,
+    "n": 14,
     "knockdown": "back recovery"
    }
   },
@@ -1780,8 +1780,8 @@
    },
    "best": 2092,
    "flagged": {
-    "counter hit": 1,
-    "clean hit": 1
+    "clean hit": 1,
+    "counter hit": 1
    },
    "max_dist": 1.62,
    "oki": {
@@ -2210,8 +2210,8 @@
    "best": 1640,
    "flagged": {
     "clean hit": 10,
-    "counter hit": 2,
-    "punish counter": 2
+    "punish counter": 2,
+    "counter hit": 2
    },
    "max_dist": 1.52,
    "oki": {
@@ -2277,8 +2277,8 @@
    },
    "best": 1560,
    "flagged": {
-    "clean hit": 1,
-    "counter hit": 1
+    "counter hit": 1,
+    "clean hit": 1
    },
    "max_dist": 1.56,
    "oki": {
@@ -2346,9 +2346,9 @@
    },
    "best": 1500,
    "flagged": {
-    "punish counter": 1,
     "counter hit": 4,
-    "clean hit": 1
+    "clean hit": 1,
+    "punish counter": 1
    },
    "max_dist": 1.72,
    "oki": {
@@ -2492,6 +2492,35 @@
    }
   },
   {
+   "route": "2MK > Hadoken",
+   "starter": "2MK",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 3,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 3,
+     "best": 1080,
+     "median": 1080
+    }
+   },
+   "best": 1080,
+   "flagged": {
+    "counter hit": 3
+   },
+   "max_dist": 1.5,
+   "oki": {
+    "adv": -5,
+    "min": -5,
+    "max": -5,
+    "n": 3,
+    "knockdown": "none"
+   }
+  },
+  {
    "route": "2MK > Jinrai Kick (M)",
    "starter": "2MK",
    "position": "corner",
@@ -2523,35 +2552,6 @@
     "min": -39,
     "max": 2,
     "n": 5,
-    "knockdown": "none"
-   }
-  },
-  {
-   "route": "2MK > Hadoken",
-   "starter": "2MK",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 3,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 3,
-     "best": 1080,
-     "median": 1080
-    }
-   },
-   "best": 1080,
-   "flagged": {
-    "counter hit": 3
-   },
-   "max_dist": 1.5,
-   "oki": {
-    "adv": -5,
-    "min": -5,
-    "max": -5,
-    "n": 3,
     "knockdown": "none"
    }
   },
@@ -2663,8 +2663,8 @@
    },
    "best": 2638,
    "flagged": {
-    "punish counter": 2,
-    "counter hit": 1
+    "counter hit": 1,
+    "punish counter": 2
    },
    "max_dist": 1.56,
    "oki": {
@@ -2735,7 +2735,7 @@
     "min": 25,
     "max": 25,
     "n": 2,
-    "knockdown": "hard knockdown"
+    "knockdown": "back recovery"
    }
   },
   {
@@ -3031,7 +3031,7 @@
     "min": 25,
     "max": 34,
     "n": 2,
-    "knockdown": "hard knockdown"
+    "knockdown": "back recovery"
    }
   },
   {
@@ -3334,40 +3334,6 @@
    }
   },
   {
-   "route": "5HK > DR > 5HP > Tatsumaki (H)",
-   "starter": "5HK",
-   "position": "midscreen",
-   "drive": 1,
-   "super": 0,
-   "stocks": 0,
-   "seen": 4,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 2,
-     "best": 1840,
-     "median": 1840
-    },
-    "punish counter": {
-     "n": 2,
-     "best": 1840,
-     "median": 1840
-    }
-   },
-   "best": 1840,
-   "flagged": {
-    "punish counter": 2
-   },
-   "max_dist": 1.48,
-   "oki": {
-    "adv": 43,
-    "min": 43,
-    "max": 43,
-    "n": 4,
-    "knockdown": "hard knockdown"
-   }
-  },
-  {
    "route": "5HK > DR > 5HP > Tatsumaki (M)",
    "starter": "5HK",
    "position": "midscreen",
@@ -3399,6 +3365,40 @@
     "max": 43,
     "n": 6,
     "knockdown": "back recovery"
+   }
+  },
+  {
+   "route": "5HK > DR > 5HP > Tatsumaki (H)",
+   "starter": "5HK",
+   "position": "midscreen",
+   "drive": 1,
+   "super": 0,
+   "stocks": 0,
+   "seen": 4,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 1840,
+     "median": 1840
+    },
+    "punish counter": {
+     "n": 2,
+     "best": 1840,
+     "median": 1840
+    }
+   },
+   "best": 1840,
+   "flagged": {
+    "punish counter": 2
+   },
+   "max_dist": 1.48,
+   "oki": {
+    "adv": 43,
+    "min": 43,
+    "max": 43,
+    "n": 4,
+    "knockdown": "hard knockdown"
    }
   },
   {
@@ -3458,8 +3458,8 @@
    },
    "best": 3267,
    "flagged": {
-    "counter hit": 1,
-    "punish counter": 1
+    "punish counter": 1,
+    "counter hit": 1
    },
    "max_dist": 1.2,
    "oki": {
@@ -3532,8 +3532,8 @@
    },
    "best": 3070,
    "flagged": {
-    "counter hit": 1,
-    "punish counter": 1
+    "punish counter": 1,
+    "counter hit": 1
    },
    "max_dist": 1.28,
    "oki": {
@@ -3733,40 +3733,6 @@
    }
   },
   {
-   "route": "5HP > 2MK > Shoryuken (H)",
-   "starter": "5HP",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 4,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 2,
-     "best": 2820,
-     "median": 2820
-    },
-    "punish counter": {
-     "n": 2,
-     "best": 2820,
-     "median": 2820
-    }
-   },
-   "best": 2820,
-   "flagged": {
-    "punish counter": 2
-   },
-   "max_dist": 1.08,
-   "oki": {
-    "adv": 25,
-    "min": 25,
-    "max": 25,
-    "n": 4,
-    "knockdown": "back recovery"
-   }
-  },
-  {
    "route": "5HP > 2MK > Shoryuken",
    "starter": "5HP",
    "position": "midscreen",
@@ -3797,7 +3763,7 @@
     "min": -2,
     "max": 35,
     "n": 8,
-    "knockdown": "hard knockdown"
+    "knockdown": "back recovery"
    }
   },
   {
@@ -3824,6 +3790,40 @@
     "min": 25,
     "max": 35,
     "n": 2,
+    "knockdown": "back recovery"
+   }
+  },
+  {
+   "route": "5HP > 2MK > Shoryuken (H)",
+   "starter": "5HP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 4,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 2820,
+     "median": 2820
+    },
+    "punish counter": {
+     "n": 2,
+     "best": 2820,
+     "median": 2820
+    }
+   },
+   "best": 2820,
+   "flagged": {
+    "punish counter": 2
+   },
+   "max_dist": 1.08,
+   "oki": {
+    "adv": 25,
+    "min": 25,
+    "max": 25,
+    "n": 4,
     "knockdown": "back recovery"
    }
   },
@@ -3962,41 +3962,6 @@
   {
    "route": "5HP > DRC > 5HP > 5MP > Chin Buster (5MP~HP) > Tatsumaki (H)",
    "starter": "5HP",
-   "position": "midscreen",
-   "drive": 3,
-   "super": 0,
-   "stocks": 0,
-   "seen": 4,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 3,
-     "best": 2620,
-     "median": 2620
-    },
-    "punish counter": {
-     "n": 1,
-     "best": 2620,
-     "median": 2620
-    }
-   },
-   "best": 2620,
-   "flagged": {
-    "counter hit": 2,
-    "punish counter": 1
-   },
-   "max_dist": 1.31,
-   "oki": {
-    "adv": 43,
-    "min": 43,
-    "max": 53,
-    "n": 3,
-    "knockdown": "hard knockdown"
-   }
-  },
-  {
-   "route": "5HP > DRC > 5HP > 5MP > Chin Buster (5MP~HP) > Tatsumaki (H)",
-   "starter": "5HP",
    "position": "corner",
    "drive": 3,
    "super": 0,
@@ -4027,6 +3992,41 @@
     "max": 43,
     "n": 2,
     "knockdown": "back recovery"
+   }
+  },
+  {
+   "route": "5HP > DRC > 5HP > 5MP > Chin Buster (5MP~HP) > Tatsumaki (H)",
+   "starter": "5HP",
+   "position": "midscreen",
+   "drive": 3,
+   "super": 0,
+   "stocks": 0,
+   "seen": 4,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 3,
+     "best": 2620,
+     "median": 2620
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 2620,
+     "median": 2620
+    }
+   },
+   "best": 2620,
+   "flagged": {
+    "counter hit": 2,
+    "punish counter": 1
+   },
+   "max_dist": 1.31,
+   "oki": {
+    "adv": 43,
+    "min": 43,
+    "max": 53,
+    "n": 3,
+    "knockdown": "hard knockdown"
    }
   },
   {
@@ -4161,35 +4161,6 @@
   {
    "route": "5HP > 5LK > Shoryuken",
    "starter": "5HP",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 3,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 3,
-     "best": 2380,
-     "median": 2380
-    }
-   },
-   "best": 2380,
-   "flagged": {
-    "counter hit": 2
-   },
-   "max_dist": 1.07,
-   "oki": {
-    "adv": 35,
-    "min": 35,
-    "max": 35,
-    "n": 2,
-    "knockdown": "back recovery"
-   }
-  },
-  {
-   "route": "5HP > 5LK > Shoryuken",
-   "starter": "5HP",
    "position": "corner",
    "drive": 0,
    "super": 0,
@@ -4213,6 +4184,35 @@
     "min": 25,
     "max": 25,
     "n": 5,
+    "knockdown": "back recovery"
+   }
+  },
+  {
+   "route": "5HP > 5LK > Shoryuken",
+   "starter": "5HP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 3,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 3,
+     "best": 2380,
+     "median": 2380
+    }
+   },
+   "best": 2380,
+   "flagged": {
+    "counter hit": 2
+   },
+   "max_dist": 1.07,
+   "oki": {
+    "adv": 35,
+    "min": 35,
+    "max": 35,
+    "n": 2,
     "knockdown": "back recovery"
    }
   },
@@ -4268,8 +4268,8 @@
    },
    "best": 2320,
    "flagged": {
-    "counter hit": 1,
-    "punish counter": 1
+    "punish counter": 1,
+    "counter hit": 1
    },
    "max_dist": 0.75,
    "oki": {
@@ -4444,6 +4444,41 @@
    }
   },
   {
+   "route": "5HP > Jinrai Kick (M) > Kazekama Shin Kick",
+   "starter": "5HP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 5,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 2040,
+     "median": 2040
+    },
+    "punish counter": {
+     "n": 4,
+     "best": 2040,
+     "median": 2040
+    }
+   },
+   "best": 2040,
+   "flagged": {
+    "counter hit": 1,
+    "punish counter": 2
+   },
+   "max_dist": 1.24,
+   "oki": {
+    "adv": 3,
+    "min": 3,
+    "max": 3,
+    "n": 5,
+    "knockdown": "none"
+   }
+  },
+  {
    "route": "5HP > 2MP > Jinrai Kick (M)",
    "starter": "5HP",
    "position": "midscreen",
@@ -4467,41 +4502,6 @@
     "min": 2,
     "max": 2,
     "n": 2,
-    "knockdown": "none"
-   }
-  },
-  {
-   "route": "5HP > Jinrai Kick (M) > Kazekama Shin Kick",
-   "starter": "5HP",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 5,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 1,
-     "best": 2040,
-     "median": 2040
-    },
-    "punish counter": {
-     "n": 4,
-     "best": 2040,
-     "median": 2040
-    }
-   },
-   "best": 2040,
-   "flagged": {
-    "punish counter": 2,
-    "counter hit": 1
-   },
-   "max_dist": 1.24,
-   "oki": {
-    "adv": 3,
-    "min": 3,
-    "max": 3,
-    "n": 5,
     "knockdown": "none"
    }
   },
@@ -4570,7 +4570,7 @@
     "min": 22,
     "max": 42,
     "n": 2,
-    "knockdown": "back recovery"
+    "knockdown": "hard knockdown"
    }
   },
   {
@@ -4625,8 +4625,8 @@
    },
    "best": 1660,
    "flagged": {
-    "punish counter": 1,
-    "counter hit": 1
+    "counter hit": 1,
+    "punish counter": 1
    },
    "max_dist": 1.34,
    "oki": {
@@ -4787,35 +4787,6 @@
    }
   },
   {
-   "route": "5LK > DRC > 5MP > 2HP > Shoryuken",
-   "starter": "5LK",
-   "position": "corner",
-   "drive": 3,
-   "super": 0,
-   "stocks": 0,
-   "seen": 2,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 2,
-     "best": 2105,
-     "median": 2105
-    }
-   },
-   "best": 2105,
-   "flagged": {
-    "counter hit": 1
-   },
-   "max_dist": 1.24,
-   "oki": {
-    "adv": 36,
-    "min": 25,
-    "max": 48,
-    "n": 2,
-    "knockdown": "back recovery"
-   }
-  },
-  {
    "route": "5LK > DRC > 5MP > 2HP > Shoryuken (H)",
    "starter": "5LK",
    "position": "midscreen",
@@ -4846,6 +4817,35 @@
     "adv": 25,
     "min": 25,
     "max": 25,
+    "n": 2,
+    "knockdown": "back recovery"
+   }
+  },
+  {
+   "route": "5LK > DRC > 5MP > 2HP > Shoryuken",
+   "starter": "5LK",
+   "position": "corner",
+   "drive": 3,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 2105,
+     "median": 2105
+    }
+   },
+   "best": 2105,
+   "flagged": {
+    "counter hit": 1
+   },
+   "max_dist": 1.24,
+   "oki": {
+    "adv": 36,
+    "min": 25,
+    "max": 48,
     "n": 2,
     "knockdown": "back recovery"
    }
@@ -5050,35 +5050,6 @@
   {
    "route": "5LK > Shoryuken",
    "starter": "5LK",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 2,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 2,
-     "best": 1480,
-     "median": 1480
-    }
-   },
-   "best": 1480,
-   "flagged": {
-    "counter hit": 1
-   },
-   "max_dist": 1.22,
-   "oki": {
-    "adv": 30,
-    "min": 25,
-    "max": 35,
-    "n": 2,
-    "knockdown": "back recovery"
-   }
-  },
-  {
-   "route": "5LK > Shoryuken",
-   "starter": "5LK",
    "position": "corner",
    "drive": 0,
    "super": 0,
@@ -5111,6 +5082,35 @@
    }
   },
   {
+   "route": "5LK > Shoryuken",
+   "starter": "5LK",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 1480,
+     "median": 1480
+    }
+   },
+   "best": 1480,
+   "flagged": {
+    "counter hit": 1
+   },
+   "max_dist": 1.22,
+   "oki": {
+    "adv": 30,
+    "min": 25,
+    "max": 35,
+    "n": 2,
+    "knockdown": "back recovery"
+   }
+  },
+  {
    "route": "5LK > DRC > 5LP > 5MP > Chin Buster (5MP~HP) > Tatsumaki (H)",
    "starter": "5LK",
    "position": "midscreen",
@@ -5139,7 +5139,7 @@
     "min": 43,
     "max": 43,
     "n": 2,
-    "knockdown": "back recovery"
+    "knockdown": "hard knockdown"
    }
   },
   {
@@ -5555,33 +5555,6 @@
   {
    "route": "5LP > 2MK > Jinrai Kick (M) > Senka Snap Kick",
    "starter": "5LP",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 2,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 2,
-     "best": 1660,
-     "median": 1618
-    }
-   },
-   "best": 1660,
-   "flagged": {},
-   "max_dist": 1.34,
-   "oki": {
-    "adv": 43,
-    "min": 43,
-    "max": 43,
-    "n": 2,
-    "knockdown": "back recovery"
-   }
-  },
-  {
-   "route": "5LP > 2MK > Jinrai Kick (M) > Senka Snap Kick",
-   "starter": "5LP",
    "position": "corner",
    "drive": 0,
    "super": 0,
@@ -5615,31 +5588,29 @@
    }
   },
   {
-   "route": "5LP > Shoryuken (H)",
+   "route": "5LP > 2MK > Jinrai Kick (M) > Senka Snap Kick",
    "starter": "5LP",
    "position": "midscreen",
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 3,
+   "seen": 2,
    "killed": 0,
    "damage": {
     "counter hit": {
-     "n": 3,
-     "best": 1650,
-     "median": 1650
+     "n": 2,
+     "best": 1660,
+     "median": 1618
     }
    },
-   "best": 1650,
-   "flagged": {
-    "counter hit": 2
-   },
-   "max_dist": 0.98,
+   "best": 1660,
+   "flagged": {},
+   "max_dist": 1.34,
    "oki": {
-    "adv": 25,
-    "min": 25,
-    "max": 38,
-    "n": 3,
+    "adv": 43,
+    "min": 43,
+    "max": 43,
+    "n": 2,
     "knockdown": "back recovery"
    }
   },
@@ -5675,41 +5646,6 @@
     "min": 25,
     "max": 37,
     "n": 5,
-    "knockdown": "back recovery"
-   }
-  },
-  {
-   "route": "5LP > 2LP > 5LP > Shoryuken",
-   "starter": "5LP",
-   "position": "corner",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 4,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 2,
-     "best": 1590,
-     "median": 1590
-    },
-    "counter hit": {
-     "n": 2,
-     "best": 1650,
-     "median": 1650
-    }
-   },
-   "best": 1650,
-   "flagged": {
-    "counter hit": 2,
-    "clean hit": 1
-   },
-   "max_dist": 0.91,
-   "oki": {
-    "adv": 35,
-    "min": -2,
-    "max": 35,
-    "n": 3,
     "knockdown": "back recovery"
    }
   },
@@ -5754,6 +5690,41 @@
    }
   },
   {
+   "route": "5LP > 2LP > 5LP > Shoryuken",
+   "starter": "5LP",
+   "position": "corner",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 4,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 2,
+     "best": 1590,
+     "median": 1590
+    },
+    "counter hit": {
+     "n": 2,
+     "best": 1650,
+     "median": 1650
+    }
+   },
+   "best": 1650,
+   "flagged": {
+    "counter hit": 2,
+    "clean hit": 1
+   },
+   "max_dist": 0.91,
+   "oki": {
+    "adv": 35,
+    "min": -2,
+    "max": 35,
+    "n": 3,
+    "knockdown": "back recovery"
+   }
+  },
+  {
    "route": "5LP > Shoryuken",
    "starter": "5LP",
    "position": "corner",
@@ -5789,31 +5760,31 @@
    }
   },
   {
-   "route": "5LP > 5LK > Shoryuken (H)",
+   "route": "5LP > Shoryuken (H)",
    "starter": "5LP",
    "position": "midscreen",
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 2,
+   "seen": 3,
    "killed": 0,
    "damage": {
     "counter hit": {
-     "n": 2,
-     "best": 1580,
-     "median": 1580
+     "n": 3,
+     "best": 1650,
+     "median": 1650
     }
    },
-   "best": 1580,
+   "best": 1650,
    "flagged": {
-    "counter hit": 1
+    "counter hit": 2
    },
-   "max_dist": 0.92,
+   "max_dist": 0.98,
    "oki": {
-    "adv": 35,
-    "min": 35,
-    "max": 35,
-    "n": 2,
+    "adv": 25,
+    "min": 25,
+    "max": 38,
+    "n": 3,
     "knockdown": "back recovery"
    }
   },
@@ -5881,6 +5852,35 @@
    }
   },
   {
+   "route": "5LP > 5LK > Shoryuken (H)",
+   "starter": "5LP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 1580,
+     "median": 1580
+    }
+   },
+   "best": 1580,
+   "flagged": {
+    "counter hit": 1
+   },
+   "max_dist": 0.92,
+   "oki": {
+    "adv": 35,
+    "min": 35,
+    "max": 35,
+    "n": 2,
+    "knockdown": "back recovery"
+   }
+  },
+  {
    "route": "5LP > 2MK > Jinrai Kick (M) > Kazekama Shin Kick",
    "starter": "5LP",
    "position": "midscreen",
@@ -5907,35 +5907,6 @@
     "max": 3,
     "n": 2,
     "knockdown": "none"
-   }
-  },
-  {
-   "route": "5LP > 5MP > Chin Buster (5MP~HP) > Tatsumaki (H)",
-   "starter": "5LP",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 2,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 2,
-     "best": 1520,
-     "median": 1520
-    }
-   },
-   "best": 1520,
-   "flagged": {
-    "counter hit": 1
-   },
-   "max_dist": 1.01,
-   "oki": {
-    "adv": 43,
-    "min": 43,
-    "max": 43,
-    "n": 2,
-    "knockdown": "back recovery"
    }
   },
   {
@@ -5966,8 +5937,8 @@
    },
    "best": 1520,
    "flagged": {
-    "punish counter": 1,
-    "clean hit": 1
+    "clean hit": 1,
+    "punish counter": 1
    },
    "max_dist": 0.84,
    "oki": {
@@ -5976,6 +5947,35 @@
     "max": 67,
     "n": 3,
     "knockdown": "hard knockdown"
+   }
+  },
+  {
+   "route": "5LP > 5MP > Chin Buster (5MP~HP) > Tatsumaki (H)",
+   "starter": "5LP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 1520,
+     "median": 1520
+    }
+   },
+   "best": 1520,
+   "flagged": {
+    "counter hit": 1
+   },
+   "max_dist": 1.01,
+   "oki": {
+    "adv": 43,
+    "min": 43,
+    "max": 43,
+    "n": 2,
+    "knockdown": "back recovery"
    }
   },
   {
@@ -6098,35 +6098,6 @@
   {
    "route": "5LP > 5LK",
    "starter": "5LP",
-   "position": "corner",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 3,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 3,
-     "best": 600,
-     "median": 600
-    }
-   },
-   "best": 600,
-   "flagged": {
-    "counter hit": 1
-   },
-   "max_dist": 1.5,
-   "oki": {
-    "adv": 0,
-    "min": 0,
-    "max": 0,
-    "n": 1,
-    "knockdown": "none"
-   }
-  },
-  {
-   "route": "5LP > 5LK",
-   "starter": "5LP",
    "position": "midscreen",
    "drive": 0,
    "super": 0,
@@ -6150,6 +6121,35 @@
     "min": 0,
     "max": 0,
     "n": 2,
+    "knockdown": "none"
+   }
+  },
+  {
+   "route": "5LP > 5LK",
+   "starter": "5LP",
+   "position": "corner",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 3,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 3,
+     "best": 600,
+     "median": 600
+    }
+   },
+   "best": 600,
+   "flagged": {
+    "counter hit": 1
+   },
+   "max_dist": 1.5,
+   "oki": {
+    "adv": 0,
+    "min": 0,
+    "max": 0,
+    "n": 1,
     "knockdown": "none"
    }
   },
@@ -6268,8 +6268,8 @@
    },
    "best": 1680,
    "flagged": {
-    "clean hit": 4,
     "counter hit": 10,
+    "clean hit": 4,
     "punish counter": 6
    },
    "max_dist": 1.48,
@@ -6310,8 +6310,8 @@
    "best": 1680,
    "flagged": {
     "clean hit": 2,
-    "punish counter": 1,
-    "counter hit": 1
+    "counter hit": 1,
+    "punish counter": 1
    },
    "max_dist": 1.27,
    "oki": {
@@ -6428,35 +6428,6 @@
   {
    "route": "5MP > 5LK > Shoryuken",
    "starter": "5MP",
-   "position": "corner",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 2,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 2,
-     "best": 2140,
-     "median": 2140
-    }
-   },
-   "best": 2140,
-   "flagged": {
-    "counter hit": 1
-   },
-   "max_dist": 1.02,
-   "oki": {
-    "adv": 25,
-    "min": 25,
-    "max": 25,
-    "n": 2,
-    "knockdown": "back recovery"
-   }
-  },
-  {
-   "route": "5MP > 5LK > Shoryuken",
-   "starter": "5MP",
    "position": "midscreen",
    "drive": 0,
    "super": 0,
@@ -6482,37 +6453,31 @@
    }
   },
   {
-   "route": "5MP > Chin Buster (5MP~HP) > Tatsumaki (H)",
+   "route": "5MP > 5LK > Shoryuken",
    "starter": "5MP",
-   "position": "midscreen",
+   "position": "corner",
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 3,
+   "seen": 2,
    "killed": 0,
    "damage": {
-    "clean hit": {
-     "n": 2,
-     "best": 1560,
-     "median": 1310
-    },
     "counter hit": {
-     "n": 1,
-     "best": 2120,
-     "median": 2120
+     "n": 2,
+     "best": 2140,
+     "median": 2140
     }
    },
-   "best": 2120,
+   "best": 2140,
    "flagged": {
-    "clean hit": 1,
     "counter hit": 1
    },
-   "max_dist": 0.87,
+   "max_dist": 1.02,
    "oki": {
-    "adv": 43,
-    "min": 43,
-    "max": 53,
-    "n": 3,
+    "adv": 25,
+    "min": 25,
+    "max": 25,
+    "n": 2,
     "knockdown": "hard knockdown"
    }
   },
@@ -6542,6 +6507,41 @@
     "min": 43,
     "max": 43,
     "n": 2,
+    "knockdown": "hard knockdown"
+   }
+  },
+  {
+   "route": "5MP > Chin Buster (5MP~HP) > Tatsumaki (H)",
+   "starter": "5MP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 3,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 2,
+     "best": 1560,
+     "median": 1310
+    },
+    "counter hit": {
+     "n": 1,
+     "best": 2120,
+     "median": 2120
+    }
+   },
+   "best": 2120,
+   "flagged": {
+    "counter hit": 1,
+    "clean hit": 1
+   },
+   "max_dist": 0.87,
+   "oki": {
+    "adv": 43,
+    "min": 43,
+    "max": 53,
+    "n": 3,
     "knockdown": "hard knockdown"
    }
   },
@@ -7032,9 +7032,9 @@
    },
    "best": 960,
    "flagged": {
-    "punish counter": 1,
     "clean hit": 2,
-    "counter hit": 3
+    "counter hit": 3,
+    "punish counter": 1
    },
    "max_dist": 1.59,
    "oki": {
@@ -7042,6 +7042,35 @@
     "min": 1,
     "max": 5,
     "n": 12,
+    "knockdown": "none"
+   }
+  },
+  {
+   "route": "Quick Dash > Thunder Kick",
+   "starter": "Quick Dash > Thunder Kick",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 20,
+   "killed": 2,
+   "damage": {
+    "clean hit": {
+     "n": 20,
+     "best": 1200,
+     "median": 1000
+    }
+   },
+   "best": 1200,
+   "flagged": {
+    "clean hit": 13
+   },
+   "max_dist": 1.51,
+   "oki": {
+    "adv": 3,
+    "min": 3,
+    "max": 5,
+    "n": 18,
     "knockdown": "none"
    }
   },
@@ -7077,35 +7106,6 @@
     "min": 3,
     "max": 11,
     "n": 29,
-    "knockdown": "none"
-   }
-  },
-  {
-   "route": "Quick Dash > Thunder Kick",
-   "starter": "Quick Dash > Thunder Kick",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 20,
-   "killed": 2,
-   "damage": {
-    "clean hit": {
-     "n": 20,
-     "best": 1200,
-     "median": 1000
-    }
-   },
-   "best": 1200,
-   "flagged": {
-    "clean hit": 13
-   },
-   "max_dist": 1.51,
-   "oki": {
-    "adv": 3,
-    "min": 3,
-    "max": 5,
-    "n": 18,
     "knockdown": "none"
    }
   },
@@ -7915,8 +7915,8 @@
    },
    "flagged": {
     "punish counter": 2,
-    "counter hit": 1,
-    "clean hit": 1
+    "clean hit": 1,
+    "counter hit": 1
    },
    "best": 3675,
    "max_dist": 1.2,
@@ -8186,8 +8186,8 @@
    },
    "flagged": {
     "punish counter": 2,
-    "counter hit": 1,
-    "clean hit": 1
+    "clean hit": 1,
+    "counter hit": 1
    },
    "best": 3275,
    "max_dist": 1.2,
@@ -8342,6 +8342,45 @@
    "transition_seen": 9
   },
   {
+   "route": "2LP > 5LK > Shoryuken (H) > SA3 Shinryu Reppa",
+   "starter": "2LP",
+   "position": "corner",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 2,
+     "best": 2831,
+     "median": 2796
+    },
+    "counter hit": {
+     "n": 3,
+     "best": 2891,
+     "median": 2891
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 2821,
+     "median": 2821
+    }
+   },
+   "flagged": {
+    "clean hit": 2,
+    "counter hit": 3,
+    "punish counter": 1
+   },
+   "best": 2891,
+   "max_dist": 1.19,
+   "oki": null,
+   "composed_from": "2LP > 5LK > Shoryuken (H)",
+   "super_add": 1241,
+   "super_add_n": 2,
+   "transition_seen": 9
+  },
+  {
    "route": "2LP > 5LP > Shoryuken (H) > SA3 Shinryu Reppa",
    "starter": "2LP",
    "position": "corner",
@@ -8374,45 +8413,6 @@
    "transition_seen": 9
   },
   {
-   "route": "2LP > 5LK > Shoryuken (H) > SA3 Shinryu Reppa",
-   "starter": "2LP",
-   "position": "corner",
-   "drive": 0,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 2,
-     "best": 2831,
-     "median": 2796
-    },
-    "counter hit": {
-     "n": 3,
-     "best": 2891,
-     "median": 2891
-    },
-    "punish counter": {
-     "n": 1,
-     "best": 2821,
-     "median": 2821
-    }
-   },
-   "flagged": {
-    "clean hit": 2,
-    "punish counter": 1,
-    "counter hit": 3
-   },
-   "best": 2891,
-   "max_dist": 1.19,
-   "oki": null,
-   "composed_from": "2LP > 5LK > Shoryuken (H)",
-   "super_add": 1241,
-   "super_add_n": 2,
-   "transition_seen": 9
-  },
-  {
    "route": "2MK > DRC > 2HP > 2MP > 5MP > Shoryuken (L) > SA3 Shinryu Reppa",
    "starter": "2MK",
    "position": "midscreen",
@@ -8439,9 +8439,9 @@
     }
    },
    "flagged": {
+    "counter hit": 1,
     "punish counter": 1,
-    "clean hit": 1,
-    "counter hit": 1
+    "clean hit": 1
    },
    "best": 5712,
    "max_dist": 1.47,
@@ -8512,8 +8512,8 @@
    },
    "flagged": {
     "clean hit": 4,
-    "counter hit": 1,
-    "punish counter": 3
+    "punish counter": 3,
+    "counter hit": 1
    },
    "best": 4738,
    "max_dist": 1.8,
@@ -8781,8 +8781,8 @@
     }
    },
    "flagged": {
-    "clean hit": 1,
-    "counter hit": 1
+    "counter hit": 1,
+    "clean hit": 1
    },
    "best": 4463,
    "max_dist": 1.28,
@@ -8841,8 +8841,8 @@
     }
    },
    "flagged": {
-    "clean hit": 1,
-    "counter hit": 1
+    "counter hit": 1,
+    "clean hit": 1
    },
    "best": 4216,
    "max_dist": 1.28,
@@ -8880,8 +8880,8 @@
    },
    "flagged": {
     "clean hit": 4,
-    "counter hit": 1,
-    "punish counter": 3
+    "punish counter": 3,
+    "counter hit": 1
    },
    "best": 4210,
    "max_dist": 1.8,
@@ -9291,9 +9291,9 @@
     }
    },
    "flagged": {
-    "punish counter": 1,
     "counter hit": 4,
-    "clean hit": 1
+    "clean hit": 1,
+    "punish counter": 1
    },
    "best": 3750,
    "max_dist": 1.72,
@@ -9356,8 +9356,8 @@
    },
    "flagged": {
     "clean hit": 10,
-    "counter hit": 2,
-    "punish counter": 2
+    "punish counter": 2,
+    "counter hit": 2
    },
    "best": 3640,
    "max_dist": 1.52,
@@ -9446,8 +9446,8 @@
     }
    },
    "flagged": {
-    "clean hit": 1,
-    "counter hit": 1
+    "counter hit": 1,
+    "clean hit": 1
    },
    "best": 3560,
    "max_dist": 1.56,
@@ -9484,9 +9484,9 @@
     }
    },
    "flagged": {
-    "punish counter": 1,
     "counter hit": 4,
-    "clean hit": 1
+    "clean hit": 1,
+    "punish counter": 1
    },
    "best": 3500,
    "max_dist": 1.72,
@@ -9570,8 +9570,8 @@
     }
    },
    "flagged": {
-    "clean hit": 1,
-    "counter hit": 1
+    "counter hit": 1,
+    "clean hit": 1
    },
    "best": 3275,
    "max_dist": 1.28,
@@ -10818,8 +10818,8 @@
     }
    },
    "flagged": {
-    "counter hit": 1,
-    "punish counter": 1
+    "punish counter": 1,
+    "counter hit": 1
    },
    "best": 6264,
    "max_dist": 1.28,
@@ -10915,8 +10915,8 @@
     }
    },
    "flagged": {
-    "counter hit": 1,
-    "punish counter": 1
+    "punish counter": 1,
+    "counter hit": 1
    },
    "best": 5487,
    "max_dist": 1.2,
@@ -11109,8 +11109,8 @@
     }
    },
    "flagged": {
-    "counter hit": 1,
-    "punish counter": 1
+    "punish counter": 1,
+    "counter hit": 1
    },
    "best": 4959,
    "max_dist": 1.2,
@@ -11471,8 +11471,8 @@
     }
    },
    "flagged": {
-    "punish counter": 1,
-    "counter hit": 1
+    "counter hit": 1,
+    "punish counter": 1
    },
    "best": 4565,
    "max_dist": 1.34,
@@ -11653,33 +11653,6 @@
   {
    "route": "5HP > 5LK > Shoryuken > Critical Art (Shinryu Reppa)",
    "starter": "5HP",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 3,
-     "best": 4405,
-     "median": 4405
-    }
-   },
-   "flagged": {
-    "counter hit": 2
-   },
-   "best": 4405,
-   "max_dist": 1.07,
-   "oki": null,
-   "composed_from": "5HP > 5LK > Shoryuken",
-   "super_add": 2025,
-   "super_add_n": 2,
-   "transition_seen": 5
-  },
-  {
-   "route": "5HP > 5LK > Shoryuken > Critical Art (Shinryu Reppa)",
-   "starter": "5HP",
    "position": "corner",
    "drive": 0,
    "super": 3,
@@ -11698,6 +11671,33 @@
    },
    "best": 4405,
    "max_dist": 1.15,
+   "oki": null,
+   "composed_from": "5HP > 5LK > Shoryuken",
+   "super_add": 2025,
+   "super_add_n": 2,
+   "transition_seen": 5
+  },
+  {
+   "route": "5HP > 5LK > Shoryuken > Critical Art (Shinryu Reppa)",
+   "starter": "5HP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 3,
+     "best": 4405,
+     "median": 4405
+    }
+   },
+   "flagged": {
+    "counter hit": 2
+   },
+   "best": 4405,
+   "max_dist": 1.07,
    "oki": null,
    "composed_from": "5HP > 5LK > Shoryuken",
    "super_add": 2025,
@@ -11759,8 +11759,8 @@
     }
    },
    "flagged": {
-    "punish counter": 2,
-    "counter hit": 1
+    "counter hit": 1,
+    "punish counter": 2
    },
    "best": 4290,
    "max_dist": 1.24,
@@ -11941,8 +11941,8 @@
     }
    },
    "flagged": {
-    "punish counter": 2,
-    "counter hit": 1
+    "counter hit": 1,
+    "punish counter": 2
    },
    "best": 4040,
    "max_dist": 1.24,
@@ -11980,33 +11980,6 @@
   {
    "route": "5HP > 5LK > Shoryuken > SA3 Shinryu Reppa",
    "starter": "5HP",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 3,
-     "best": 4005,
-     "median": 4005
-    }
-   },
-   "flagged": {
-    "counter hit": 2
-   },
-   "best": 4005,
-   "max_dist": 1.07,
-   "oki": null,
-   "composed_from": "5HP > 5LK > Shoryuken",
-   "super_add": 1625,
-   "super_add_n": 3,
-   "transition_seen": 11
-  },
-  {
-   "route": "5HP > 5LK > Shoryuken > SA3 Shinryu Reppa",
-   "starter": "5HP",
    "position": "corner",
    "drive": 0,
    "super": 3,
@@ -12025,6 +11998,33 @@
    },
    "best": 4005,
    "max_dist": 1.15,
+   "oki": null,
+   "composed_from": "5HP > 5LK > Shoryuken",
+   "super_add": 1625,
+   "super_add_n": 3,
+   "transition_seen": 11
+  },
+  {
+   "route": "5HP > 5LK > Shoryuken > SA3 Shinryu Reppa",
+   "starter": "5HP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 3,
+     "best": 4005,
+     "median": 4005
+    }
+   },
+   "flagged": {
+    "counter hit": 2
+   },
+   "best": 4005,
+   "max_dist": 1.07,
    "oki": null,
    "composed_from": "5HP > 5LK > Shoryuken",
    "super_add": 1625,
@@ -12213,33 +12213,6 @@
   {
    "route": "5LK > Shoryuken > SA3 Shinryu Reppa",
    "starter": "5LK",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 2,
-     "best": 4198,
-     "median": 4198
-    }
-   },
-   "flagged": {
-    "counter hit": 1
-   },
-   "best": 4198,
-   "max_dist": 1.22,
-   "oki": null,
-   "composed_from": "5LK > Shoryuken",
-   "super_add": 2718,
-   "super_add_n": 2,
-   "transition_seen": 11
-  },
-  {
-   "route": "5LK > Shoryuken > SA3 Shinryu Reppa",
-   "starter": "5LK",
    "position": "corner",
    "drive": 0,
    "super": 3,
@@ -12263,6 +12236,33 @@
    },
    "best": 4198,
    "max_dist": 1.1,
+   "oki": null,
+   "composed_from": "5LK > Shoryuken",
+   "super_add": 2718,
+   "super_add_n": 2,
+   "transition_seen": 11
+  },
+  {
+   "route": "5LK > Shoryuken > SA3 Shinryu Reppa",
+   "starter": "5LK",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 4198,
+     "median": 4198
+    }
+   },
+   "flagged": {
+    "counter hit": 1
+   },
+   "best": 4198,
+   "max_dist": 1.22,
    "oki": null,
    "composed_from": "5LK > Shoryuken",
    "super_add": 2718,
@@ -12386,33 +12386,6 @@
   {
    "route": "5LK > Shoryuken > Critical Art (Shinryu Reppa)",
    "starter": "5LK",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 2,
-     "best": 3700,
-     "median": 3700
-    }
-   },
-   "flagged": {
-    "counter hit": 1
-   },
-   "best": 3700,
-   "max_dist": 1.22,
-   "oki": null,
-   "composed_from": "5LK > Shoryuken",
-   "super_add": 2220,
-   "super_add_n": 3,
-   "transition_seen": 5
-  },
-  {
-   "route": "5LK > Shoryuken > Critical Art (Shinryu Reppa)",
-   "starter": "5LK",
    "position": "corner",
    "drive": 0,
    "super": 3,
@@ -12436,6 +12409,33 @@
    },
    "best": 3700,
    "max_dist": 1.1,
+   "oki": null,
+   "composed_from": "5LK > Shoryuken",
+   "super_add": 2220,
+   "super_add_n": 3,
+   "transition_seen": 5
+  },
+  {
+   "route": "5LK > Shoryuken > Critical Art (Shinryu Reppa)",
+   "starter": "5LK",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 3700,
+     "median": 3700
+    }
+   },
+   "flagged": {
+    "counter hit": 1
+   },
+   "best": 3700,
+   "max_dist": 1.22,
    "oki": null,
    "composed_from": "5LK > Shoryuken",
    "super_add": 2220,
@@ -12972,39 +12972,6 @@
    "transition_seen": 12
   },
   {
-   "route": "5LP > 2LP > 5LP > Shoryuken > Critical Art (Shinryu Reppa)",
-   "starter": "5LP",
-   "position": "corner",
-   "drive": 0,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 2,
-     "best": 3615,
-     "median": 3615
-    },
-    "counter hit": {
-     "n": 2,
-     "best": 3675,
-     "median": 3675
-    }
-   },
-   "flagged": {
-    "counter hit": 2,
-    "clean hit": 1
-   },
-   "best": 3675,
-   "max_dist": 0.91,
-   "oki": null,
-   "composed_from": "5LP > 2LP > 5LP > Shoryuken",
-   "super_add": 2025,
-   "super_add_n": 2,
-   "transition_seen": 5
-  },
-  {
    "route": "5LP > 2LP > 5LK > Shoryuken > Critical Art (Shinryu Reppa)",
    "starter": "5LP",
    "position": "midscreen",
@@ -13043,29 +13010,37 @@
    "transition_seen": 5
   },
   {
-   "route": "5LP > 2MK > Jinrai Kick (M) > Senka Snap Kick > SA3 Shinryu Reppa",
+   "route": "5LP > 2LP > 5LP > Shoryuken > Critical Art (Shinryu Reppa)",
    "starter": "5LP",
-   "position": "midscreen",
+   "position": "corner",
    "drive": 0,
    "super": 3,
    "stocks": 0,
    "seen": 0,
    "killed": 0,
    "damage": {
+    "clean hit": {
+     "n": 2,
+     "best": 3615,
+     "median": 3615
+    },
     "counter hit": {
      "n": 2,
-     "best": 3660,
-     "median": 3618
+     "best": 3675,
+     "median": 3675
     }
    },
-   "flagged": {},
-   "best": 3660,
-   "max_dist": 1.34,
+   "flagged": {
+    "counter hit": 2,
+    "clean hit": 1
+   },
+   "best": 3675,
+   "max_dist": 0.91,
    "oki": null,
-   "composed_from": "5LP > 2MK > Jinrai Kick (M) > Senka Snap Kick",
-   "super_add": 2000,
-   "super_add_n": 5,
-   "transition_seen": 12
+   "composed_from": "5LP > 2LP > 5LP > Shoryuken",
+   "super_add": 2025,
+   "super_add_n": 2,
+   "transition_seen": 5
   },
   {
    "route": "5LP > 2MK > Jinrai Kick (M) > Senka Snap Kick > SA3 Shinryu Reppa",
@@ -13094,6 +13069,31 @@
    },
    "best": 3660,
    "max_dist": 1.37,
+   "oki": null,
+   "composed_from": "5LP > 2MK > Jinrai Kick (M) > Senka Snap Kick",
+   "super_add": 2000,
+   "super_add_n": 5,
+   "transition_seen": 12
+  },
+  {
+   "route": "5LP > 2MK > Jinrai Kick (M) > Senka Snap Kick > SA3 Shinryu Reppa",
+   "starter": "5LP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 3660,
+     "median": 3618
+    }
+   },
+   "flagged": {},
+   "best": 3660,
+   "max_dist": 1.34,
    "oki": null,
    "composed_from": "5LP > 2MK > Jinrai Kick (M) > Senka Snap Kick",
    "super_add": 2000,
@@ -13383,39 +13383,6 @@
    "transition_seen": 8
   },
   {
-   "route": "5LP > 2LP > 5LP > Shoryuken > SA3 Shinryu Reppa",
-   "starter": "5LP",
-   "position": "corner",
-   "drive": 0,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 2,
-     "best": 3215,
-     "median": 3215
-    },
-    "counter hit": {
-     "n": 2,
-     "best": 3275,
-     "median": 3275
-    }
-   },
-   "flagged": {
-    "counter hit": 2,
-    "clean hit": 1
-   },
-   "best": 3275,
-   "max_dist": 0.91,
-   "oki": null,
-   "composed_from": "5LP > 2LP > 5LP > Shoryuken",
-   "super_add": 1625,
-   "super_add_n": 3,
-   "transition_seen": 11
-  },
-  {
    "route": "5LP > 2LP > 5LK > Shoryuken > SA3 Shinryu Reppa",
    "starter": "5LP",
    "position": "midscreen",
@@ -13449,6 +13416,39 @@
    "max_dist": 1.05,
    "oki": null,
    "composed_from": "5LP > 2LP > 5LK > Shoryuken",
+   "super_add": 1625,
+   "super_add_n": 3,
+   "transition_seen": 11
+  },
+  {
+   "route": "5LP > 2LP > 5LP > Shoryuken > SA3 Shinryu Reppa",
+   "starter": "5LP",
+   "position": "corner",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 2,
+     "best": 3215,
+     "median": 3215
+    },
+    "counter hit": {
+     "n": 2,
+     "best": 3275,
+     "median": 3275
+    }
+   },
+   "flagged": {
+    "counter hit": 2,
+    "clean hit": 1
+   },
+   "best": 3275,
+   "max_dist": 0.91,
+   "oki": null,
+   "composed_from": "5LP > 2LP > 5LP > Shoryuken",
    "super_add": 1625,
    "super_add_n": 3,
    "transition_seen": 11
@@ -13714,6 +13714,31 @@
   {
    "route": "5MP > 5LK > Shoryuken > Critical Art (Shinryu Reppa)",
    "starter": "5MP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 3,
+     "best": 4165,
+     "median": 4165
+    }
+   },
+   "flagged": {},
+   "best": 4165,
+   "max_dist": 1.16,
+   "oki": null,
+   "composed_from": "5MP > 5LK > Shoryuken",
+   "super_add": 2025,
+   "super_add_n": 2,
+   "transition_seen": 5
+  },
+  {
+   "route": "5MP > 5LK > Shoryuken > Critical Art (Shinryu Reppa)",
+   "starter": "5MP",
    "position": "corner",
    "drive": 0,
    "super": 3,
@@ -13732,31 +13757,6 @@
    },
    "best": 4165,
    "max_dist": 1.02,
-   "oki": null,
-   "composed_from": "5MP > 5LK > Shoryuken",
-   "super_add": 2025,
-   "super_add_n": 2,
-   "transition_seen": 5
-  },
-  {
-   "route": "5MP > 5LK > Shoryuken > Critical Art (Shinryu Reppa)",
-   "starter": "5MP",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 3,
-     "best": 4165,
-     "median": 4165
-    }
-   },
-   "flagged": {},
-   "best": 4165,
-   "max_dist": 1.16,
    "oki": null,
    "composed_from": "5MP > 5LK > Shoryuken",
    "super_add": 2025,
@@ -13799,6 +13799,31 @@
   {
    "route": "5MP > 5LK > Shoryuken > SA3 Shinryu Reppa",
    "starter": "5MP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 3,
+     "best": 3765,
+     "median": 3765
+    }
+   },
+   "flagged": {},
+   "best": 3765,
+   "max_dist": 1.16,
+   "oki": null,
+   "composed_from": "5MP > 5LK > Shoryuken",
+   "super_add": 1625,
+   "super_add_n": 3,
+   "transition_seen": 11
+  },
+  {
+   "route": "5MP > 5LK > Shoryuken > SA3 Shinryu Reppa",
+   "starter": "5MP",
    "position": "corner",
    "drive": 0,
    "super": 3,
@@ -13817,31 +13842,6 @@
    },
    "best": 3765,
    "max_dist": 1.02,
-   "oki": null,
-   "composed_from": "5MP > 5LK > Shoryuken",
-   "super_add": 1625,
-   "super_add_n": 3,
-   "transition_seen": 11
-  },
-  {
-   "route": "5MP > 5LK > Shoryuken > SA3 Shinryu Reppa",
-   "starter": "5MP",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 3,
-     "best": 3765,
-     "median": 3765
-    }
-   },
-   "flagged": {},
-   "best": 3765,
-   "max_dist": 1.16,
    "oki": null,
    "composed_from": "5MP > 5LK > Shoryuken",
    "super_add": 1625,
@@ -14254,9 +14254,9 @@
     }
    },
    "flagged": {
-    "punish counter": 1,
     "clean hit": 2,
-    "counter hit": 3
+    "counter hit": 3,
+    "punish counter": 1
    },
    "best": 2890,
    "max_dist": 1.59,

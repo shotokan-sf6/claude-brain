@@ -1,7 +1,7 @@
 {
  "character": "Juri",
  "built_from": "sf6.db combo_routes (5299 combos, routes seen 2+ times)",
- "notes": "Groups every combo that character landed by route and starter type (clean hit / counter hit / punish counter), and writes\ntools/combos/<char>.json: for each route its starter, the Drive and super it needs (from its steps: DRC 3 bars, DR 1 bar, each\nOD move 2 bars; SA1/SA2/SA3 and CA 1/2/3/3 super bars), where it was landed (corner when the victim started within 2.5 of the\nwall), how often, best and median damage per starter type, how often it killed, and the farthest players' distance at the\nfirst hit it was landed from (max_dist; the lethal check only offers a route inside that range), and the oki it leaves when it\ndoesn't kill (oki: the median frame advantage when both players are free again, hits.kd_adv, its range, how many combos it's\nmeasured on, and the most common way the victim got up: hard knockdown, back recovery, normal recovery or none; 2026-11-30).\nMai: route steps tagged \"(Homura)\" are powered-up specials; `stocks` is how many flame stocks the route uses (2026-12-01).\nA route seen fewer than MIN times is left out.\nThe 'hand' section of an existing file (hand-added routes, e.g. from the wiki) is kept as is.\nSuper levels (2026-12-08): every label style the analyzer uses counts: SA1-3, Critical Art / CA (3), \"Super Lv1\" / \"Super LV3\",\n\"Super 01\" / \"Super 2\", \"Misogi (level 2 super)\" (super_level). Before this, those unnamed styles counted as 0 bars.\nComposed super routes (2026-12-08, the 'composed' section): super-ending routes rarely repeat exactly (each one seen once), so\nnone reached MIN and the lethal check never offered a super. For each route in 'seen' without a super, ending in move X,\na \"route > S\" is added for each super S that the character has gone into from X at least TRANS_MIN times in any combo. Its\ndamage is the route's median plus the super's added damage: the median of (combo damage - the median damage of the same\ncombo without the super) over that character's combos ending X > S, grouped by the steps before the super (1-2, 3-4, 5+;\nfalls back to all lengths). Needs ADD_MIN such pairs. Composed routes carry seen 0, `composed_from` and `super_add`; the\nlethal check marks them 'likely'.\nCounter flags (2026-12-16, T-63): `flagged` per route is {starter type: uses} counted only in games whose capture has the\ncounter flags (shotokan/counterflags.py); lethal_check.drc_needs learns button > DRC > button links from it, since an older\ncapture's \"clean hit\" may have been a punish counter. `damage` keeps every game.",
+ "notes": "Groups every combo that character landed by route and starter type (clean hit / counter hit / punish counter), and writes\ntools/combos/<char>.json: for each route its starter, the Drive and super it needs (from its steps: DRC 3 bars, DR 1 bar, each\nOD move 2 bars; SA1/SA2/SA3 and CA 1/2/3/3 super bars), where it was landed (corner when the victim started within 2.5 of the\nwall), how often, best and median damage per starter type, how often it killed, and the farthest players' distance at the\nfirst hit it was landed from (max_dist; the lethal check only offers a route inside that range), and the oki it leaves when it\ndoesn't kill (oki: the median frame advantage when both players are free again, hits.kd_adv, its range, how many combos it's\nmeasured on, and the most common way the victim got up: hard knockdown, back recovery, normal recovery or none; 2026-11-30).\nMai: route steps tagged \"(Homura)\" are powered-up specials; `stocks` is how many flame stocks the route uses (2026-12-01).\nA route seen fewer than MIN times is left out.\nThe 'hand' section of an existing file (hand-added routes, e.g. from the wiki) is kept as is.\nSuper levels (2026-12-08): every label style the analyzer uses counts: SA1-3, Critical Art / CA (3), \"Super Lv1\" / \"Super LV3\",\n\"Super 01\" / \"Super 2\", \"Misogi (level 2 super)\" (super_level). Before this, those unnamed styles counted as 0 bars.\nComposed super routes (2026-12-08, the 'composed' section): super-ending routes rarely repeat exactly (each one seen once), so\nnone reached MIN and the lethal check never offered a super. For each route in 'seen' without a super, ending in move X,\na \"route > S\" is added for each super S that the character has gone into from X at least TRANS_MIN times in any combo. Its\ndamage is the route's median plus the super's added damage: the median of (combo damage - the median damage of the same\ncombo without the super) over that character's combos ending X > S, grouped by the steps before the super (1-2, 3-4, 5+;\nfalls back to all lengths). Needs ADD_MIN such pairs. Composed routes carry seen 0, `composed_from` and `super_add`; the\nlethal check marks them 'likely'.\nCounter flags (2026-12-16, T-63): `flagged` per route is {starter type: uses} counted only in games whose capture has the\ncounter flags (shotokan/counterflags.py); lethal_check.drc_needs learns button > DRC > button links from it, since an older\ncapture's \"clean hit\" may have been a punish counter. `damage` keeps every game.\nStarters and max_dist (2026-12-17, T-104): a route's starter is the most common starter among its uses that the analyzer\nnamed; a raw action name (RAW_NAME: ASSAULT_ROLE, BAS_STD_CRH, 5220_DRD_ML_ST, 623K_START_OD, _237 ...) never is, and a route\nwhose every use has one is left out (the full move vocabulary is T-90). max_dist is the farthest first-hit distance among the\nuses that starter opened: a use labelled with another starter doesn't set it (Mai 2MP > Ryuuenbu (H) > Hissatsu Shinobi\nBachi (L) read 2.42 units from one use whose first hit was an OD Kachousen landing during a forward dash, starter\nBAS_FORWARD_START, the route read from the 2MP after it; the starter's other 47 uses reach 1.05).",
  "seen": [
   {
    "route": "2HP > Tensenrin (H)",
@@ -114,7 +114,7 @@
     "min": 19,
     "max": 37,
     "n": 2,
-    "knockdown": "back recovery"
+    "knockdown": "hard knockdown"
    }
   },
   {
@@ -397,8 +397,8 @@
    },
    "best": 2220,
    "flagged": {
-    "punish counter": 2,
-    "counter hit": 1
+    "counter hit": 1,
+    "punish counter": 2
    },
    "max_dist": 1.27,
    "oki": {
@@ -661,7 +661,7 @@
     "min": 37,
     "max": 37,
     "n": 2,
-    "knockdown": "hard knockdown"
+    "knockdown": "back recovery"
    }
   },
   {
@@ -699,8 +699,8 @@
    "flagged": {
     "counter hit": 11,
     "punish counter": 14,
-    "clean hit": 4,
-    "reversal": 2
+    "reversal": 2,
+    "clean hit": 4
    },
    "max_dist": 1.52,
    "oki": {
@@ -759,6 +759,47 @@
   {
    "route": "2LP > 2MP > Fuha (stock release)",
    "starter": "2LP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 6,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 4,
+     "best": 1260,
+     "median": 1260
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 1260,
+     "median": 1260
+    },
+    "reversal": {
+     "n": 1,
+     "best": 1260,
+     "median": 1260
+    }
+   },
+   "best": 1260,
+   "flagged": {
+    "counter hit": 2,
+    "punish counter": 1,
+    "reversal": 1
+   },
+   "max_dist": 1.41,
+   "oki": {
+    "adv": 37,
+    "min": 37,
+    "max": 37,
+    "n": 6,
+    "knockdown": "back recovery"
+   }
+  },
+  {
+   "route": "2LP > 2MP > Fuha (stock release)",
+   "starter": "2LP",
    "position": "corner",
    "drive": 0,
    "super": 0,
@@ -797,47 +838,6 @@
    }
   },
   {
-   "route": "2LP > 2MP > Fuha (stock release)",
-   "starter": "2LP",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 6,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 4,
-     "best": 1260,
-     "median": 1260
-    },
-    "punish counter": {
-     "n": 1,
-     "best": 1260,
-     "median": 1260
-    },
-    "reversal": {
-     "n": 1,
-     "best": 1260,
-     "median": 1260
-    }
-   },
-   "best": 1260,
-   "flagged": {
-    "counter hit": 2,
-    "reversal": 1,
-    "punish counter": 1
-   },
-   "max_dist": 1.41,
-   "oki": {
-    "adv": 37,
-    "min": 37,
-    "max": 37,
-    "n": 6,
-    "knockdown": "back recovery"
-   }
-  },
-  {
    "route": "2LP > Fuha (stock release) (M)",
    "starter": "2LP",
    "position": "midscreen",
@@ -870,9 +870,9 @@
    },
    "best": 1170,
    "flagged": {
-    "clean hit": 3,
     "punish counter": 23,
     "counter hit": 8,
+    "clean hit": 3,
     "reversal": 1
    },
    "max_dist": 1.49,
@@ -1069,8 +1069,8 @@
    },
    "best": 4830,
    "flagged": {
-    "counter hit": 2,
-    "clean hit": 1
+    "clean hit": 1,
+    "counter hit": 2
    },
    "max_dist": 1.38,
    "oki": {
@@ -1144,8 +1144,8 @@
    },
    "best": 4500,
    "flagged": {
-    "clean hit": 1,
-    "counter hit": 1
+    "counter hit": 1,
+    "clean hit": 1
    },
    "max_dist": 1.44,
    "oki": {
@@ -1375,8 +1375,8 @@
    },
    "best": 3020,
    "flagged": {
-    "counter hit": 1,
-    "punish counter": 1
+    "punish counter": 1,
+    "counter hit": 1
    },
    "max_dist": 0.98,
    "oki": null
@@ -1404,8 +1404,8 @@
    },
    "best": 2944,
    "flagged": {
-    "clean hit": 1,
-    "counter hit": 1
+    "counter hit": 1,
+    "clean hit": 1
    },
    "max_dist": 1.33,
    "oki": null
@@ -1437,6 +1437,35 @@
     "max": 37,
     "n": 1,
     "knockdown": "hard knockdown"
+   }
+  },
+  {
+   "route": "2MK > DRC > 2HP > 5MP > 5MP_TC1 > 5MP_TC2 > 5MP_TC2_SA1",
+   "starter": "2MK",
+   "position": "corner",
+   "drive": 3,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 1,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 2685,
+     "median": 2637
+    }
+   },
+   "best": 2685,
+   "flagged": {
+    "counter hit": 1
+   },
+   "max_dist": 1.46,
+   "oki": {
+    "adv": 72,
+    "min": 72,
+    "max": 72,
+    "n": 1,
+    "knockdown": "back recovery"
    }
   },
   {
@@ -1474,32 +1503,44 @@
    }
   },
   {
-   "route": "2MK > DRC > 2HP > 5MP > 5MP_TC1 > 5MP_TC2 > 5MP_TC2_SA1",
+   "route": "2MK > DRC > 2HP > 5MP > 2MP > Fuhajin (stock) (H)",
    "starter": "2MK",
-   "position": "corner",
+   "position": "midscreen",
    "drive": 3,
    "super": 0,
    "stocks": 0,
-   "seen": 2,
-   "killed": 1,
+   "seen": 21,
+   "killed": 0,
    "damage": {
+    "clean hit": {
+     "n": 9,
+     "best": 2480,
+     "median": 2276
+    },
     "counter hit": {
-     "n": 2,
-     "best": 2685,
-     "median": 2637
+     "n": 6,
+     "best": 2580,
+     "median": 2376
+    },
+    "punish counter": {
+     "n": 6,
+     "best": 2376,
+     "median": 2376
     }
    },
-   "best": 2685,
+   "best": 2580,
    "flagged": {
-    "counter hit": 1
+    "clean hit": 5,
+    "counter hit": 4,
+    "punish counter": 4
    },
-   "max_dist": 1.46,
+   "max_dist": 1.7,
    "oki": {
-    "adv": 72,
-    "min": 72,
-    "max": 72,
-    "n": 1,
-    "knockdown": "back recovery"
+    "adv": 37,
+    "min": 27,
+    "max": 60,
+    "n": 21,
+    "knockdown": "hard knockdown"
    }
   },
   {
@@ -1531,8 +1572,8 @@
    "best": 2580,
    "flagged": {
     "punish counter": 2,
-    "clean hit": 4,
-    "counter hit": 4
+    "counter hit": 4,
+    "clean hit": 4
    },
    "max_dist": 1.73,
    "oki": {
@@ -1540,47 +1581,6 @@
     "min": 27,
     "max": 43,
     "n": 12,
-    "knockdown": "hard knockdown"
-   }
-  },
-  {
-   "route": "2MK > DRC > 2HP > 5MP > 2MP > Fuhajin (stock) (H)",
-   "starter": "2MK",
-   "position": "midscreen",
-   "drive": 3,
-   "super": 0,
-   "stocks": 0,
-   "seen": 21,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 9,
-     "best": 2480,
-     "median": 2276
-    },
-    "counter hit": {
-     "n": 6,
-     "best": 2580,
-     "median": 2376
-    },
-    "punish counter": {
-     "n": 6,
-     "best": 2376,
-     "median": 2376
-    }
-   },
-   "best": 2580,
-   "flagged": {
-    "clean hit": 5,
-    "punish counter": 4,
-    "counter hit": 4
-   },
-   "max_dist": 1.7,
-   "oki": {
-    "adv": 37,
-    "min": 27,
-    "max": 60,
-    "n": 21,
     "knockdown": "hard knockdown"
    }
   },
@@ -1744,8 +1744,8 @@
    },
    "best": 2340,
    "flagged": {
-    "counter hit": 1,
-    "clean hit": 1
+    "clean hit": 1,
+    "counter hit": 1
    },
    "max_dist": 1.43,
    "oki": null
@@ -1773,8 +1773,8 @@
    },
    "best": 2221,
    "flagged": {
-    "punish counter": 2,
-    "clean hit": 1
+    "clean hit": 1,
+    "punish counter": 2
    },
    "max_dist": 1.47,
    "oki": null
@@ -1848,8 +1848,8 @@
    },
    "best": 2124,
    "flagged": {
-    "counter hit": 3,
     "clean hit": 8,
+    "counter hit": 3,
     "punish counter": 1
    },
    "max_dist": 1.45,
@@ -1965,9 +1965,9 @@
    },
    "best": 1980,
    "flagged": {
+    "punish counter": 1,
     "counter hit": 1,
-    "clean hit": 1,
-    "punish counter": 1
+    "clean hit": 1
    },
    "max_dist": 1.55,
    "oki": {
@@ -2001,8 +2001,8 @@
    },
    "best": 1980,
    "flagged": {
-    "clean hit": 1,
-    "counter hit": 1
+    "counter hit": 1,
+    "clean hit": 1
    },
    "max_dist": 1.5,
    "oki": {
@@ -2206,8 +2206,8 @@
    },
    "best": 1566,
    "flagged": {
-    "punish counter": 1,
-    "counter hit": 1
+    "counter hit": 1,
+    "punish counter": 1
    },
    "max_dist": 1.71,
    "oki": {
@@ -2456,47 +2456,6 @@
    }
   },
   {
-   "route": "2MK > Fuha (stock release) (M)",
-   "starter": "2MK",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 91,
-   "killed": 1,
-   "damage": {
-    "clean hit": {
-     "n": 43,
-     "best": 980,
-     "median": 980
-    },
-    "counter hit": {
-     "n": 29,
-     "best": 1080,
-     "median": 1080
-    },
-    "punish counter": {
-     "n": 19,
-     "best": 1080,
-     "median": 1080
-    }
-   },
-   "best": 1080,
-   "flagged": {
-    "clean hit": 25,
-    "punish counter": 16,
-    "counter hit": 13
-   },
-   "max_dist": 1.71,
-   "oki": {
-    "adv": 37,
-    "min": 37,
-    "max": 62,
-    "n": 85,
-    "knockdown": "back recovery"
-   }
-  },
-  {
    "route": "2MK > Fuha (stock release) (L)",
    "starter": "2MK",
    "position": "midscreen",
@@ -2532,6 +2491,47 @@
    }
   },
   {
+   "route": "2MK > Fuha (stock release) (M)",
+   "starter": "2MK",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 91,
+   "killed": 1,
+   "damage": {
+    "clean hit": {
+     "n": 43,
+     "best": 980,
+     "median": 980
+    },
+    "counter hit": {
+     "n": 29,
+     "best": 1080,
+     "median": 1080
+    },
+    "punish counter": {
+     "n": 19,
+     "best": 1080,
+     "median": 1080
+    }
+   },
+   "best": 1080,
+   "flagged": {
+    "clean hit": 25,
+    "counter hit": 13,
+    "punish counter": 16
+   },
+   "max_dist": 1.71,
+   "oki": {
+    "adv": 37,
+    "min": 37,
+    "max": 62,
+    "n": 85,
+    "knockdown": "back recovery"
+   }
+  },
+  {
    "route": "2MK > Fuha (stock release) (L)",
    "starter": "2MK",
    "position": "corner",
@@ -2554,8 +2554,8 @@
    },
    "best": 1080,
    "flagged": {
-    "clean hit": 1,
-    "counter hit": 1
+    "counter hit": 1,
+    "clean hit": 1
    },
    "max_dist": 1.16,
    "oki": {
@@ -2716,38 +2716,6 @@
   {
    "route": "2MP > 6MP > Fuha (stock release) (OD) > 4HK > Fuhajin (stock) (H)",
    "starter": "2MP",
-   "position": "midscreen",
-   "drive": 2,
-   "super": 0,
-   "stocks": 0,
-   "seen": 5,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 2,
-     "best": 3120,
-     "median": 3000
-    },
-    "punish counter": {
-     "n": 3,
-     "best": 3120,
-     "median": 2880
-    }
-   },
-   "best": 3120,
-   "flagged": {},
-   "max_dist": 1.32,
-   "oki": {
-    "adv": 36,
-    "min": 36,
-    "max": 43,
-    "n": 5,
-    "knockdown": "hard knockdown"
-   }
-  },
-  {
-   "route": "2MP > 6MP > Fuha (stock release) (OD) > 4HK > Fuhajin (stock) (H)",
-   "starter": "2MP",
    "position": "corner",
    "drive": 2,
    "super": 0,
@@ -2780,31 +2748,34 @@
    }
   },
   {
-   "route": "2MP > DRC > 2HP > 5MP > 2MP > Fuhajin (stock) (H) > Fuhajin (stock) (M)",
+   "route": "2MP > 6MP > Fuha (stock release) (OD) > 4HK > Fuhajin (stock) (H)",
    "starter": "2MP",
    "position": "midscreen",
-   "drive": 3,
+   "drive": 2,
    "super": 0,
    "stocks": 0,
-   "seen": 2,
+   "seen": 5,
    "killed": 0,
    "damage": {
-    "punish counter": {
+    "counter hit": {
      "n": 2,
-     "best": 3111,
-     "median": 3111
+     "best": 3120,
+     "median": 3000
+    },
+    "punish counter": {
+     "n": 3,
+     "best": 3120,
+     "median": 2880
     }
    },
-   "best": 3111,
-   "flagged": {
-    "punish counter": 1
-   },
-   "max_dist": 1.36,
+   "best": 3120,
+   "flagged": {},
+   "max_dist": 1.32,
    "oki": {
-    "adv": 43,
-    "min": 43,
+    "adv": 36,
+    "min": 36,
     "max": 43,
-    "n": 2,
+    "n": 5,
     "knockdown": "hard knockdown"
    }
   },
@@ -2843,8 +2814,8 @@
    "flagged": {
     "reversal": 2,
     "punish counter": 1,
-    "clean hit": 1,
-    "counter hit": 1
+    "counter hit": 1,
+    "clean hit": 1
    },
    "max_dist": 1.84,
    "oki": {
@@ -2852,6 +2823,35 @@
     "min": -2,
     "max": 47,
     "n": 5,
+    "knockdown": "hard knockdown"
+   }
+  },
+  {
+   "route": "2MP > DRC > 2HP > 5MP > 2MP > Fuhajin (stock) (H) > Fuhajin (stock) (M)",
+   "starter": "2MP",
+   "position": "midscreen",
+   "drive": 3,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "punish counter": {
+     "n": 2,
+     "best": 3111,
+     "median": 3111
+    }
+   },
+   "best": 3111,
+   "flagged": {
+    "punish counter": 1
+   },
+   "max_dist": 1.36,
+   "oki": {
+    "adv": 43,
+    "min": 43,
+    "max": 43,
+    "n": 2,
     "knockdown": "hard knockdown"
    }
   },
@@ -2891,33 +2891,6 @@
    }
   },
   {
-   "route": "2MP > 6MP > Fuha (stock release) (OD) > 6MP > Fuhajin (stock) (H)",
-   "starter": "2MP",
-   "position": "midscreen",
-   "drive": 2,
-   "super": 0,
-   "stocks": 0,
-   "seen": 2,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 2,
-     "best": 3000,
-     "median": 3000
-    }
-   },
-   "best": 3000,
-   "flagged": {},
-   "max_dist": 1.42,
-   "oki": {
-    "adv": 56,
-    "min": 45,
-    "max": 67,
-    "n": 2,
-    "knockdown": "back recovery"
-   }
-  },
-  {
    "route": "2MP > 5MP > 2MP > Fuhajin (stock) (H)",
    "starter": "2MP",
    "position": "midscreen",
@@ -2944,6 +2917,33 @@
     "max": 53,
     "n": 5,
     "knockdown": "hard knockdown"
+   }
+  },
+  {
+   "route": "2MP > 6MP > Fuha (stock release) (OD) > 6MP > Fuhajin (stock) (H)",
+   "starter": "2MP",
+   "position": "midscreen",
+   "drive": 2,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 3000,
+     "median": 3000
+    }
+   },
+   "best": 3000,
+   "flagged": {},
+   "max_dist": 1.42,
+   "oki": {
+    "adv": 56,
+    "min": 45,
+    "max": 67,
+    "n": 2,
+    "knockdown": "back recovery"
    }
   },
   {
@@ -3241,40 +3241,6 @@
    }
   },
   {
-   "route": "2MP > DRC > 2HP > 5MP > 2MP > Fuha (stock release) (M)",
-   "starter": "2MP",
-   "position": "corner",
-   "drive": 3,
-   "super": 0,
-   "stocks": 0,
-   "seen": 3,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 1,
-     "best": 2553,
-     "median": 2553
-    },
-    "punish counter": {
-     "n": 2,
-     "best": 2553,
-     "median": 2553
-    }
-   },
-   "best": 2553,
-   "flagged": {
-    "punish counter": 2
-   },
-   "max_dist": 2.37,
-   "oki": {
-    "adv": 37,
-    "min": 37,
-    "max": 37,
-    "n": 2,
-    "knockdown": "back recovery"
-   }
-  },
-  {
    "route": "2MP > DRC > 2HP > 5MP > 2MP > Fuha (stock release)",
    "starter": "2MP",
    "position": "midscreen",
@@ -3340,6 +3306,40 @@
     "min": 37,
     "max": 37,
     "n": 4,
+    "knockdown": "back recovery"
+   }
+  },
+  {
+   "route": "2MP > DRC > 2HP > 5MP > 2MP > Fuha (stock release) (M)",
+   "starter": "2MP",
+   "position": "corner",
+   "drive": 3,
+   "super": 0,
+   "stocks": 0,
+   "seen": 3,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 2553,
+     "median": 2553
+    },
+    "punish counter": {
+     "n": 2,
+     "best": 2553,
+     "median": 2553
+    }
+   },
+   "best": 2553,
+   "flagged": {
+    "punish counter": 2
+   },
+   "max_dist": 2.37,
+   "oki": {
+    "adv": 37,
+    "min": 37,
+    "max": 37,
+    "n": 2,
     "knockdown": "back recovery"
    }
   },
@@ -3463,35 +3463,6 @@
   {
    "route": "2MP > Fuha (stock release)",
    "starter": "2MP",
-   "position": "corner",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 8,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 8,
-     "best": 1800,
-     "median": 1320
-    }
-   },
-   "best": 1800,
-   "flagged": {
-    "counter hit": 5
-   },
-   "max_dist": 1.6,
-   "oki": {
-    "adv": 37,
-    "min": 37,
-    "max": 47,
-    "n": 8,
-    "knockdown": "hard knockdown"
-   }
-  },
-  {
-   "route": "2MP > Fuha (stock release)",
-   "starter": "2MP",
    "position": "midscreen",
    "drive": 0,
    "super": 0,
@@ -3522,6 +3493,35 @@
     "max": 47,
     "n": 15,
     "knockdown": "back recovery"
+   }
+  },
+  {
+   "route": "2MP > Fuha (stock release)",
+   "starter": "2MP",
+   "position": "corner",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 8,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 8,
+     "best": 1800,
+     "median": 1320
+    }
+   },
+   "best": 1800,
+   "flagged": {
+    "counter hit": 5
+   },
+   "max_dist": 1.6,
+   "oki": {
+    "adv": 37,
+    "min": 37,
+    "max": 47,
+    "n": 8,
+    "knockdown": "hard knockdown"
    }
   },
   {
@@ -3589,38 +3589,6 @@
    }
   },
   {
-   "route": "2MP > 5MP",
-   "starter": "2MP",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 2,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 1,
-     "best": 1200,
-     "median": 1200
-    },
-    "counter hit": {
-     "n": 1,
-     "best": 1320,
-     "median": 1320
-    }
-   },
-   "best": 1320,
-   "flagged": {},
-   "max_dist": 1.49,
-   "oki": {
-    "adv": 10,
-    "min": 7,
-    "max": 14,
-    "n": 2,
-    "knockdown": "none"
-   }
-  },
-  {
    "route": "2MP > Fuha (stock release) (M)",
    "starter": "2MP",
    "position": "midscreen",
@@ -3657,7 +3625,7 @@
     "min": 37,
     "max": 47,
     "n": 8,
-    "knockdown": "hard knockdown"
+    "knockdown": "back recovery"
    }
   },
   {
@@ -3725,6 +3693,38 @@
    }
   },
   {
+   "route": "2MP > 5MP",
+   "starter": "2MP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 1200,
+     "median": 1200
+    },
+    "counter hit": {
+     "n": 1,
+     "best": 1320,
+     "median": 1320
+    }
+   },
+   "best": 1320,
+   "flagged": {},
+   "max_dist": 1.49,
+   "oki": {
+    "adv": 10,
+    "min": 7,
+    "max": 14,
+    "n": 2,
+    "knockdown": "none"
+   }
+  },
+  {
    "route": "2MP > Fuha (stock release) (OD)",
    "starter": "2MP",
    "position": "corner",
@@ -3785,6 +3785,35 @@
   {
    "route": "4HK > Fuha (stock release) (OD) > 4HK > Fuhajin (stock) (H)",
    "starter": "4HK",
+   "position": "corner",
+   "drive": 2,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 3140,
+     "median": 3140
+    }
+   },
+   "best": 3140,
+   "flagged": {
+    "counter hit": 2
+   },
+   "max_dist": 0.8,
+   "oki": {
+    "adv": 43,
+    "min": 43,
+    "max": 43,
+    "n": 2,
+    "knockdown": "back recovery"
+   }
+  },
+  {
+   "route": "4HK > Fuha (stock release) (OD) > 4HK > Fuhajin (stock) (H)",
+   "starter": "4HK",
    "position": "midscreen",
    "drive": 2,
    "super": 0,
@@ -3814,35 +3843,6 @@
     "min": 43,
     "max": 66,
     "n": 3,
-    "knockdown": "back recovery"
-   }
-  },
-  {
-   "route": "4HK > Fuha (stock release) (OD) > 4HK > Fuhajin (stock) (H)",
-   "starter": "4HK",
-   "position": "corner",
-   "drive": 2,
-   "super": 0,
-   "stocks": 0,
-   "seen": 2,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 2,
-     "best": 3140,
-     "median": 3140
-    }
-   },
-   "best": 3140,
-   "flagged": {
-    "counter hit": 2
-   },
-   "max_dist": 0.8,
-   "oki": {
-    "adv": 43,
-    "min": 43,
-    "max": 43,
-    "n": 2,
     "knockdown": "back recovery"
    }
   },
@@ -3930,7 +3930,7 @@
     "min": 37,
     "max": 37,
     "n": 4,
-    "knockdown": "hard knockdown"
+    "knockdown": "back recovery"
    }
   },
   {
@@ -4687,41 +4687,6 @@
    "oki": null
   },
   {
-   "route": "5HP > Fuhajin (stock) (L) > 2MP > Fuha (stock release)",
-   "starter": "5HP",
-   "position": "corner",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 2,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 1,
-     "best": 2180,
-     "median": 2180
-    },
-    "counter hit": {
-     "n": 1,
-     "best": 2340,
-     "median": 2340
-    }
-   },
-   "best": 2340,
-   "flagged": {
-    "counter hit": 1,
-    "clean hit": 1
-   },
-   "max_dist": 1.36,
-   "oki": {
-    "adv": 37,
-    "min": 37,
-    "max": 37,
-    "n": 2,
-    "knockdown": "hard knockdown"
-   }
-  },
-  {
    "route": "5HP > Fuhajin (stock) (M) > 6MP > Fuha (stock release)",
    "starter": "5HP",
    "position": "midscreen",
@@ -4748,6 +4713,41 @@
     "max": 37,
     "n": 3,
     "knockdown": "hard knockdown"
+   }
+  },
+  {
+   "route": "5HP > Fuhajin (stock) (L) > 2MP > Fuha (stock release)",
+   "starter": "5HP",
+   "position": "corner",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 2180,
+     "median": 2180
+    },
+    "counter hit": {
+     "n": 1,
+     "best": 2340,
+     "median": 2340
+    }
+   },
+   "best": 2340,
+   "flagged": {
+    "clean hit": 1,
+    "counter hit": 1
+   },
+   "max_dist": 1.36,
+   "oki": {
+    "adv": 37,
+    "min": 37,
+    "max": 37,
+    "n": 2,
+    "knockdown": "back recovery"
    }
   },
   {
@@ -4802,8 +4802,8 @@
    },
    "best": 2180,
    "flagged": {
-    "counter hit": 1,
-    "punish counter": 3
+    "punish counter": 3,
+    "counter hit": 1
    },
    "max_dist": 1.45,
    "oki": {
@@ -4812,35 +4812,6 @@
     "max": 37,
     "n": 7,
     "knockdown": "back recovery"
-   }
-  },
-  {
-   "route": "5HP > Fuha (stock release) (H) > Tensenrin (H)",
-   "starter": "5HP",
-   "position": "corner",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 3,
-   "killed": 0,
-   "damage": {
-    "punish counter": {
-     "n": 3,
-     "best": 2180,
-     "median": 2180
-    }
-   },
-   "best": 2180,
-   "flagged": {
-    "punish counter": 1
-   },
-   "max_dist": 1.35,
-   "oki": {
-    "adv": 27,
-    "min": 26,
-    "max": 27,
-    "n": 3,
-    "knockdown": "hard knockdown"
    }
   },
   {
@@ -4914,6 +4885,35 @@
     "min": 27,
     "max": 51,
     "n": 5,
+    "knockdown": "hard knockdown"
+   }
+  },
+  {
+   "route": "5HP > Fuha (stock release) (H) > Tensenrin (H)",
+   "starter": "5HP",
+   "position": "corner",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 3,
+   "killed": 0,
+   "damage": {
+    "punish counter": {
+     "n": 3,
+     "best": 2180,
+     "median": 2180
+    }
+   },
+   "best": 2180,
+   "flagged": {
+    "punish counter": 1
+   },
+   "max_dist": 1.35,
+   "oki": {
+    "adv": 27,
+    "min": 26,
+    "max": 27,
+    "n": 3,
     "knockdown": "hard knockdown"
    }
   },
@@ -5042,8 +5042,8 @@
    "best": 1924,
    "flagged": {
     "clean hit": 2,
-    "punish counter": 3,
-    "counter hit": 3
+    "counter hit": 3,
+    "punish counter": 3
    },
    "max_dist": 1.51,
    "oki": {
@@ -5051,6 +5051,40 @@
     "min": 37,
     "max": 47,
     "n": 15,
+    "knockdown": "back recovery"
+   }
+  },
+  {
+   "route": "5HP > Fuha (stock release) (M)",
+   "starter": "5HP",
+   "position": "corner",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 5,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 4,
+     "best": 1560,
+     "median": 1560
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 1560,
+     "median": 1560
+    }
+   },
+   "best": 1560,
+   "flagged": {
+    "counter hit": 1
+   },
+   "max_dist": 1.34,
+   "oki": {
+    "adv": 37,
+    "min": 37,
+    "max": 37,
+    "n": 5,
     "knockdown": "back recovery"
    }
   },
@@ -5128,40 +5162,6 @@
     "max": 60,
     "n": 16,
     "knockdown": "hard knockdown"
-   }
-  },
-  {
-   "route": "5HP > Fuha (stock release) (M)",
-   "starter": "5HP",
-   "position": "corner",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 5,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 4,
-     "best": 1560,
-     "median": 1560
-    },
-    "punish counter": {
-     "n": 1,
-     "best": 1560,
-     "median": 1560
-    }
-   },
-   "best": 1560,
-   "flagged": {
-    "counter hit": 1
-   },
-   "max_dist": 1.34,
-   "oki": {
-    "adv": 37,
-    "min": 37,
-    "max": 37,
-    "n": 5,
-    "knockdown": "back recovery"
    }
   },
   {
@@ -5286,8 +5286,8 @@
    },
    "best": 840,
    "flagged": {
-    "punish counter": 2,
-    "counter hit": 1
+    "counter hit": 1,
+    "punish counter": 2
    },
    "max_dist": 1.54,
    "oki": {
@@ -5643,6 +5643,41 @@
    }
   },
   {
+   "route": "5LP > 2MP > Fuha (stock release)",
+   "starter": "5LP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 3,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 1260,
+     "median": 1260
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 1260,
+     "median": 1260
+    }
+   },
+   "best": 1260,
+   "flagged": {
+    "punish counter": 1,
+    "counter hit": 1
+   },
+   "max_dist": 1.24,
+   "oki": {
+    "adv": 37,
+    "min": 37,
+    "max": 37,
+    "n": 3,
+    "knockdown": "hard knockdown"
+   }
+  },
+  {
    "route": "5LP > 2MP > Fuha (stock release) (M)",
    "starter": "5LP",
    "position": "midscreen",
@@ -5701,41 +5736,6 @@
     "max": 37,
     "n": 2,
     "knockdown": "back recovery"
-   }
-  },
-  {
-   "route": "5LP > 2MP > Fuha (stock release)",
-   "starter": "5LP",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 3,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 2,
-     "best": 1260,
-     "median": 1260
-    },
-    "punish counter": {
-     "n": 1,
-     "best": 1260,
-     "median": 1260
-    }
-   },
-   "best": 1260,
-   "flagged": {
-    "punish counter": 1,
-    "counter hit": 1
-   },
-   "max_dist": 1.24,
-   "oki": {
-    "adv": 37,
-    "min": 37,
-    "max": 37,
-    "n": 3,
-    "knockdown": "hard knockdown"
    }
   },
   {
@@ -5798,8 +5798,8 @@
    },
    "best": 1170,
    "flagged": {
-    "punish counter": 2,
-    "clean hit": 1
+    "clean hit": 1,
+    "punish counter": 2
    },
    "max_dist": 1.04,
    "oki": {
@@ -5848,6 +5848,41 @@
   {
    "route": "5LP > 2LP > Fuha (stock release) (M)",
    "starter": "5LP",
+   "position": "corner",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 1170,
+     "median": 1170
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 1170,
+     "median": 1170
+    }
+   },
+   "best": 1170,
+   "flagged": {
+    "punish counter": 1,
+    "counter hit": 1
+   },
+   "max_dist": 0.8,
+   "oki": {
+    "adv": 37,
+    "min": 37,
+    "max": 37,
+    "n": 1,
+    "knockdown": "hard knockdown"
+   }
+  },
+  {
+   "route": "5LP > 2LP > Fuha (stock release) (M)",
+   "starter": "5LP",
    "position": "midscreen",
    "drive": 0,
    "super": 0,
@@ -5881,7 +5916,7 @@
    }
   },
   {
-   "route": "5LP > 2LP > Fuha (stock release) (M)",
+   "route": "5LP > Fuha (stock release) (M)",
    "starter": "5LP",
    "position": "corner",
    "drive": 0,
@@ -5890,29 +5925,23 @@
    "seen": 2,
    "killed": 0,
    "damage": {
-    "counter hit": {
-     "n": 1,
-     "best": 1170,
-     "median": 1170
-    },
     "punish counter": {
-     "n": 1,
-     "best": 1170,
-     "median": 1170
+     "n": 2,
+     "best": 840,
+     "median": 840
     }
    },
-   "best": 1170,
+   "best": 840,
    "flagged": {
-    "punish counter": 1,
-    "counter hit": 1
+    "punish counter": 2
    },
-   "max_dist": 0.8,
+   "max_dist": 0.88,
    "oki": {
     "adv": 37,
     "min": 37,
     "max": 37,
-    "n": 1,
-    "knockdown": "hard knockdown"
+    "n": 2,
+    "knockdown": "back recovery"
    }
   },
   {
@@ -5972,32 +6001,32 @@
    }
   },
   {
-   "route": "5LP > Fuha (stock release) (M)",
+   "route": "5LP > 2LP",
    "starter": "5LP",
-   "position": "corner",
+   "position": "midscreen",
    "drive": 0,
    "super": 0,
    "stocks": 0,
    "seen": 2,
    "killed": 0,
    "damage": {
-    "punish counter": {
+    "counter hit": {
      "n": 2,
-     "best": 840,
-     "median": 840
+     "best": 810,
+     "median": 705
     }
    },
-   "best": 840,
+   "best": 810,
    "flagged": {
-    "punish counter": 2
+    "counter hit": 1
    },
-   "max_dist": 0.88,
+   "max_dist": 0.82,
    "oki": {
-    "adv": 37,
-    "min": 37,
-    "max": 37,
+    "adv": 4,
+    "min": 4,
+    "max": 4,
     "n": 2,
-    "knockdown": "back recovery"
+    "knockdown": "none"
    }
   },
   {
@@ -6036,35 +6065,6 @@
     "min": -6,
     "max": 4,
     "n": 3,
-    "knockdown": "none"
-   }
-  },
-  {
-   "route": "5LP > 2LP",
-   "starter": "5LP",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 2,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 2,
-     "best": 810,
-     "median": 705
-    }
-   },
-   "best": 810,
-   "flagged": {
-    "counter hit": 1
-   },
-   "max_dist": 0.82,
-   "oki": {
-    "adv": 4,
-    "min": 4,
-    "max": 4,
-    "n": 2,
     "knockdown": "none"
    }
   },
@@ -6198,7 +6198,7 @@
     "min": 37,
     "max": 60,
     "n": 2,
-    "knockdown": "hard knockdown"
+    "knockdown": "back recovery"
    }
   },
   {
@@ -6224,8 +6224,8 @@
    },
    "best": 1920,
    "flagged": {
-    "clean hit": 1,
-    "counter hit": 2
+    "counter hit": 2,
+    "clean hit": 1
    },
    "max_dist": 1.7,
    "oki": {
@@ -6387,8 +6387,8 @@
    },
    "best": 5060,
    "flagged": {
-    "punish counter": 1,
-    "counter hit": 2
+    "counter hit": 2,
+    "punish counter": 1
    },
    "max_dist": 0.7,
    "oki": null
@@ -6416,8 +6416,8 @@
    },
    "best": 4496,
    "flagged": {
-    "counter hit": 1,
-    "clean hit": 1
+    "clean hit": 1,
+    "counter hit": 1
    },
    "max_dist": 0.7,
    "oki": null
@@ -6505,8 +6505,8 @@
    },
    "best": 3405,
    "flagged": {
-    "clean hit": 1,
-    "counter hit": 1
+    "counter hit": 1,
+    "clean hit": 1
    },
    "max_dist": 0.86,
    "oki": {
@@ -6953,8 +6953,8 @@
    },
    "best": 3000,
    "flagged": {
-    "clean hit": 1,
-    "counter hit": 4
+    "counter hit": 4,
+    "clean hit": 1
    },
    "max_dist": 0.83,
    "oki": {
@@ -7203,8 +7203,8 @@
    },
    "best": 2700,
    "flagged": {
-    "counter hit": 1,
-    "clean hit": 2
+    "clean hit": 2,
+    "counter hit": 1
    },
    "max_dist": 0.8,
    "oki": {
@@ -7312,33 +7312,6 @@
    }
   },
   {
-   "route": "5MP > 5HP > Fuhajin (stock) (M) > 6MP > Fuha (stock release) (M)",
-   "starter": "5MP",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 2,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 2,
-     "best": 2660,
-     "median": 2660
-    }
-   },
-   "best": 2660,
-   "flagged": {},
-   "max_dist": 0.7,
-   "oki": {
-    "adv": 37,
-    "min": 37,
-    "max": 37,
-    "n": 2,
-    "knockdown": "back recovery"
-   }
-  },
-  {
    "route": "5MP > 5HP > Fuhajin (stock) (M) > 6MP > Fuha (stock release)",
    "starter": "5MP",
    "position": "midscreen",
@@ -7375,6 +7348,33 @@
     "max": 47,
     "n": 7,
     "knockdown": "hard knockdown"
+   }
+  },
+  {
+   "route": "5MP > 5HP > Fuhajin (stock) (M) > 6MP > Fuha (stock release) (M)",
+   "starter": "5MP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 2660,
+     "median": 2660
+    }
+   },
+   "best": 2660,
+   "flagged": {},
+   "max_dist": 0.7,
+   "oki": {
+    "adv": 37,
+    "min": 37,
+    "max": 37,
+    "n": 2,
+    "knockdown": "back recovery"
    }
   },
   {
@@ -7510,7 +7510,7 @@
     "min": 26,
     "max": 50,
     "n": 2,
-    "knockdown": "hard knockdown"
+    "knockdown": "back recovery"
    }
   },
   {
@@ -7735,8 +7735,8 @@
    "best": 2220,
    "flagged": {
     "counter hit": 6,
-    "punish counter": 1,
-    "clean hit": 1
+    "clean hit": 1,
+    "punish counter": 1
    },
    "max_dist": 0.8,
    "oki": {
@@ -7770,8 +7770,8 @@
    },
    "best": 2220,
    "flagged": {
-    "clean hit": 1,
-    "counter hit": 4
+    "counter hit": 4,
+    "clean hit": 1
    },
    "max_dist": 0.86,
    "oki": {
@@ -7924,47 +7924,6 @@
    }
   },
   {
-   "route": "5MP > 2MP",
-   "starter": "5MP",
-   "position": "corner",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 9,
-   "killed": 3,
-   "damage": {
-    "clean hit": {
-     "n": 2,
-     "best": 1200,
-     "median": 1200
-    },
-    "counter hit": {
-     "n": 6,
-     "best": 1800,
-     "median": 1288
-    },
-    "punish counter": {
-     "n": 1,
-     "best": 1320,
-     "median": 1320
-    }
-   },
-   "best": 1800,
-   "flagged": {
-    "counter hit": 3,
-    "clean hit": 2,
-    "punish counter": 1
-   },
-   "max_dist": 0.8,
-   "oki": {
-    "adv": 5,
-    "min": -12,
-    "max": 5,
-    "n": 4,
-    "knockdown": "none"
-   }
-  },
-  {
    "route": "5MP > 2MP > Fuha (stock release) (OD)",
    "starter": "5MP",
    "position": "corner",
@@ -8001,6 +7960,47 @@
   {
    "route": "5MP > 2MP",
    "starter": "5MP",
+   "position": "corner",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 9,
+   "killed": 3,
+   "damage": {
+    "clean hit": {
+     "n": 2,
+     "best": 1200,
+     "median": 1200
+    },
+    "counter hit": {
+     "n": 6,
+     "best": 1800,
+     "median": 1288
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 1320,
+     "median": 1320
+    }
+   },
+   "best": 1800,
+   "flagged": {
+    "clean hit": 2,
+    "counter hit": 3,
+    "punish counter": 1
+   },
+   "max_dist": 0.8,
+   "oki": {
+    "adv": 5,
+    "min": -12,
+    "max": 5,
+    "n": 4,
+    "knockdown": "none"
+   }
+  },
+  {
+   "route": "5MP > 2MP",
+   "starter": "5MP",
    "position": "midscreen",
    "drive": 0,
    "super": 0,
@@ -8021,8 +8021,8 @@
    },
    "best": 1800,
    "flagged": {
-    "punish counter": 1,
-    "counter hit": 3
+    "counter hit": 3,
+    "punish counter": 1
    },
    "max_dist": 0.75,
    "oki": {
@@ -8306,9 +8306,9 @@
    },
    "best": 3730,
    "flagged": {
-    "punish counter": 1,
+    "clean hit": 1,
     "counter hit": 1,
-    "clean hit": 1
+    "punish counter": 1
    },
    "max_dist": 1.48,
    "oki": {
@@ -8420,7 +8420,7 @@
     "min": -2,
     "max": 46,
     "n": 12,
-    "knockdown": "hard knockdown"
+    "knockdown": "back recovery"
    }
   },
   {
@@ -8582,6 +8582,40 @@
    }
   },
   {
+   "route": "6HP > DRC > 2HP > 5MP > 2MP > Fuha (stock release)",
+   "starter": "6HP",
+   "position": "midscreen",
+   "drive": 3,
+   "super": 0,
+   "stocks": 0,
+   "seen": 6,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 2,
+     "best": 2833,
+     "median": 2833
+    },
+    "counter hit": {
+     "n": 4,
+     "best": 3033,
+     "median": 3033
+    }
+   },
+   "best": 3033,
+   "flagged": {
+    "counter hit": 1
+   },
+   "max_dist": 1.64,
+   "oki": {
+    "adv": 37,
+    "min": 37,
+    "max": 47,
+    "n": 5,
+    "knockdown": "hard knockdown"
+   }
+  },
+  {
    "route": "6HP > DRC > 2HP > 5MP > 2MP > Fuha (stock release) (M)",
    "starter": "6HP",
    "position": "midscreen",
@@ -8620,40 +8654,6 @@
     "max": 37,
     "n": 6,
     "knockdown": "back recovery"
-   }
-  },
-  {
-   "route": "6HP > DRC > 2HP > 5MP > 2MP > Fuha (stock release)",
-   "starter": "6HP",
-   "position": "midscreen",
-   "drive": 3,
-   "super": 0,
-   "stocks": 0,
-   "seen": 6,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 2,
-     "best": 2833,
-     "median": 2833
-    },
-    "counter hit": {
-     "n": 4,
-     "best": 3033,
-     "median": 3033
-    }
-   },
-   "best": 3033,
-   "flagged": {
-    "counter hit": 1
-   },
-   "max_dist": 1.64,
-   "oki": {
-    "adv": 37,
-    "min": 37,
-    "max": 47,
-    "n": 5,
-    "knockdown": "hard knockdown"
    }
   },
   {
@@ -8917,7 +8917,7 @@
     "min": 37,
     "max": 37,
     "n": 8,
-    "knockdown": "back recovery"
+    "knockdown": "hard knockdown"
    }
   },
   {
@@ -9338,7 +9338,7 @@
     "min": 36,
     "max": 43,
     "n": 2,
-    "knockdown": "hard knockdown"
+    "knockdown": "back recovery"
    }
   },
   {
@@ -9430,9 +9430,9 @@
    },
    "best": 3420,
    "flagged": {
-    "clean hit": 1,
     "punish counter": 5,
-    "counter hit": 1
+    "counter hit": 1,
+    "clean hit": 1
    },
    "max_dist": 1.05,
    "oki": {
@@ -9690,7 +9690,7 @@
     "min": 36,
     "max": 43,
     "n": 4,
-    "knockdown": "hard knockdown"
+    "knockdown": "back recovery"
    }
   },
   {
@@ -9830,8 +9830,8 @@
    "best": 2530,
    "flagged": {
     "counter hit": 1,
-    "clean hit": 1,
-    "punish counter": 1
+    "punish counter": 1,
+    "clean hit": 1
    },
    "max_dist": 1.32,
    "oki": {
@@ -9960,35 +9960,6 @@
    }
   },
   {
-   "route": "j.MK > 5MP > 2MP > DRC > 2HP > 5MP > 2MP > Fuha (stock release) (M)",
-   "starter": "j.MK",
-   "position": "corner",
-   "drive": 3,
-   "super": 0,
-   "stocks": 0,
-   "seen": 2,
-   "killed": 0,
-   "damage": {
-    "punish counter": {
-     "n": 2,
-     "best": 2973,
-     "median": 2973
-    }
-   },
-   "best": 2973,
-   "flagged": {
-    "punish counter": 2
-   },
-   "max_dist": 0.33,
-   "oki": {
-    "adv": 37,
-    "min": 37,
-    "max": 37,
-    "n": 2,
-    "knockdown": "hard knockdown"
-   }
-  },
-  {
    "route": "j.MK > 5MP > 2MP > DRC > 2HP > 5MP > 2MP > Fuha (stock release)",
    "starter": "j.MK",
    "position": "midscreen",
@@ -10021,6 +9992,35 @@
     "max": 37,
     "n": 3,
     "knockdown": "hard knockdown"
+   }
+  },
+  {
+   "route": "j.MK > 5MP > 2MP > DRC > 2HP > 5MP > 2MP > Fuha (stock release) (M)",
+   "starter": "j.MK",
+   "position": "corner",
+   "drive": 3,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "punish counter": {
+     "n": 2,
+     "best": 2973,
+     "median": 2973
+    }
+   },
+   "best": 2973,
+   "flagged": {
+    "punish counter": 2
+   },
+   "max_dist": 0.33,
+   "oki": {
+    "adv": 37,
+    "min": 37,
+    "max": 37,
+    "n": 2,
+    "knockdown": "back recovery"
    }
   },
   {
@@ -10107,8 +10107,8 @@
    },
    "best": 2100,
    "flagged": {
-    "punish counter": 1,
-    "counter hit": 2
+    "counter hit": 2,
+    "punish counter": 1
    },
    "max_dist": 0.6,
    "oki": {
@@ -10764,8 +10764,8 @@
     }
    },
    "flagged": {
-    "punish counter": 2,
-    "counter hit": 1
+    "counter hit": 1,
+    "punish counter": 2
    },
    "best": 4386,
    "max_dist": 1.27,
@@ -10992,8 +10992,8 @@
     }
    },
    "flagged": {
-    "punish counter": 2,
-    "counter hit": 1
+    "counter hit": 1,
+    "punish counter": 2
    },
    "best": 3969,
    "max_dist": 1.27,
@@ -11125,8 +11125,8 @@
    "flagged": {
     "counter hit": 11,
     "punish counter": 14,
-    "clean hit": 4,
-    "reversal": 2
+    "reversal": 2,
+    "clean hit": 4
    },
    "best": 3688,
    "max_dist": 1.52,
@@ -11238,9 +11238,9 @@
     }
    },
    "flagged": {
-    "clean hit": 3,
     "punish counter": 23,
     "counter hit": 8,
+    "clean hit": 3,
     "reversal": 1
    },
    "best": 3619,
@@ -11327,9 +11327,9 @@
     }
    },
    "flagged": {
-    "clean hit": 3,
     "punish counter": 23,
     "counter hit": 8,
+    "clean hit": 3,
     "reversal": 1
    },
    "best": 3532,
@@ -11387,6 +11387,45 @@
   {
    "route": "2LP > 2MP > Fuha (stock release) > Critical Art",
    "starter": "2LP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 4,
+     "best": 3510,
+     "median": 3510
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 3510,
+     "median": 3510
+    },
+    "reversal": {
+     "n": 1,
+     "best": 3510,
+     "median": 3510
+    }
+   },
+   "flagged": {
+    "counter hit": 2,
+    "punish counter": 1,
+    "reversal": 1
+   },
+   "best": 3510,
+   "max_dist": 1.41,
+   "oki": null,
+   "composed_from": "2LP > 2MP > Fuha (stock release)",
+   "super_add": 2250,
+   "super_add_n": 5,
+   "transition_seen": 6
+  },
+  {
+   "route": "2LP > 2MP > Fuha (stock release) > Critical Art",
+   "starter": "2LP",
    "position": "corner",
    "drive": 0,
    "super": 3,
@@ -11416,45 +11455,6 @@
    },
    "best": 3510,
    "max_dist": 1.28,
-   "oki": null,
-   "composed_from": "2LP > 2MP > Fuha (stock release)",
-   "super_add": 2250,
-   "super_add_n": 5,
-   "transition_seen": 6
-  },
-  {
-   "route": "2LP > 2MP > Fuha (stock release) > Critical Art",
-   "starter": "2LP",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 4,
-     "best": 3510,
-     "median": 3510
-    },
-    "punish counter": {
-     "n": 1,
-     "best": 3510,
-     "median": 3510
-    },
-    "reversal": {
-     "n": 1,
-     "best": 3510,
-     "median": 3510
-    }
-   },
-   "flagged": {
-    "counter hit": 2,
-    "reversal": 1,
-    "punish counter": 1
-   },
-   "best": 3510,
-   "max_dist": 1.41,
    "oki": null,
    "composed_from": "2LP > 2MP > Fuha (stock release)",
    "super_add": 2250,
@@ -11528,8 +11528,8 @@
    "flagged": {
     "counter hit": 11,
     "punish counter": 14,
-    "clean hit": 4,
-    "reversal": 2
+    "reversal": 2,
+    "clean hit": 4
    },
    "best": 3232,
    "max_dist": 1.52,
@@ -11585,6 +11585,45 @@
   {
    "route": "2LP > 2MP > Fuha (stock release) > SA3",
    "starter": "2LP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 4,
+     "best": 3093,
+     "median": 3093
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 3093,
+     "median": 3093
+    },
+    "reversal": {
+     "n": 1,
+     "best": 3093,
+     "median": 3093
+    }
+   },
+   "flagged": {
+    "counter hit": 2,
+    "punish counter": 1,
+    "reversal": 1
+   },
+   "best": 3093,
+   "max_dist": 1.41,
+   "oki": null,
+   "composed_from": "2LP > 2MP > Fuha (stock release)",
+   "super_add": 1833,
+   "super_add_n": 4,
+   "transition_seen": 21
+  },
+  {
+   "route": "2LP > 2MP > Fuha (stock release) > SA3",
+   "starter": "2LP",
    "position": "corner",
    "drive": 0,
    "super": 3,
@@ -11614,45 +11653,6 @@
    },
    "best": 3093,
    "max_dist": 1.28,
-   "oki": null,
-   "composed_from": "2LP > 2MP > Fuha (stock release)",
-   "super_add": 1833,
-   "super_add_n": 4,
-   "transition_seen": 21
-  },
-  {
-   "route": "2LP > 2MP > Fuha (stock release) > SA3",
-   "starter": "2LP",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 4,
-     "best": 3093,
-     "median": 3093
-    },
-    "punish counter": {
-     "n": 1,
-     "best": 3093,
-     "median": 3093
-    },
-    "reversal": {
-     "n": 1,
-     "best": 3093,
-     "median": 3093
-    }
-   },
-   "flagged": {
-    "counter hit": 2,
-    "reversal": 1,
-    "punish counter": 1
-   },
-   "best": 3093,
-   "max_dist": 1.41,
    "oki": null,
    "composed_from": "2LP > 2MP > Fuha (stock release)",
    "super_add": 1833,
@@ -11767,9 +11767,9 @@
     }
    },
    "flagged": {
+    "punish counter": 1,
     "counter hit": 1,
-    "clean hit": 1,
-    "punish counter": 1
+    "clean hit": 1
    },
    "best": 4772,
    "max_dist": 1.55,
@@ -11801,8 +11801,8 @@
     }
    },
    "flagged": {
-    "clean hit": 1,
-    "counter hit": 1
+    "counter hit": 1,
+    "clean hit": 1
    },
    "best": 4772,
    "max_dist": 1.5,
@@ -11983,8 +11983,8 @@
     }
    },
    "flagged": {
-    "counter hit": 3,
     "clean hit": 8,
+    "counter hit": 3,
     "punish counter": 1
    },
    "best": 4434,
@@ -12023,8 +12023,8 @@
    },
    "flagged": {
     "clean hit": 5,
-    "punish counter": 4,
-    "counter hit": 4
+    "counter hit": 4,
+    "punish counter": 4
    },
    "best": 4329,
    "max_dist": 1.7,
@@ -12100,8 +12100,8 @@
     }
    },
    "flagged": {
-    "counter hit": 3,
     "clean hit": 8,
+    "counter hit": 3,
     "punish counter": 1
    },
    "best": 4169,
@@ -12183,9 +12183,9 @@
     }
    },
    "flagged": {
+    "punish counter": 1,
     "counter hit": 1,
-    "clean hit": 1,
-    "punish counter": 1
+    "clean hit": 1
    },
    "best": 3954,
    "max_dist": 1.55,
@@ -12217,8 +12217,8 @@
     }
    },
    "flagged": {
-    "clean hit": 1,
-    "counter hit": 1
+    "counter hit": 1,
+    "clean hit": 1
    },
    "best": 3954,
    "max_dist": 1.5,
@@ -12426,8 +12426,8 @@
    },
    "flagged": {
     "clean hit": 25,
-    "punish counter": 16,
-    "counter hit": 13
+    "counter hit": 13,
+    "punish counter": 16
    },
    "best": 3442,
    "max_dist": 1.71,
@@ -12459,8 +12459,8 @@
     }
    },
    "flagged": {
-    "counter hit": 1,
-    "punish counter": 1
+    "punish counter": 1,
+    "counter hit": 1
    },
    "best": 3334,
    "max_dist": 0.98,
@@ -12492,8 +12492,8 @@
     }
    },
    "flagged": {
-    "clean hit": 1,
-    "counter hit": 1
+    "counter hit": 1,
+    "clean hit": 1
    },
    "best": 3258,
    "max_dist": 1.33,
@@ -12545,22 +12545,17 @@
   {
    "route": "2MK > DRC > 2HP > 5MP > 5MP_TC1 > 5MP_TC2 > 5MP_TC2_SA1 > SA1 Sakkai Fuhazan",
    "starter": "2MK",
-   "position": "midscreen",
+   "position": "corner",
    "drive": 3,
    "super": 1,
    "stocks": 0,
    "seen": 0,
    "killed": 0,
    "damage": {
-    "clean hit": {
-     "n": 1,
-     "best": 2899,
-     "median": 2899
-    },
     "counter hit": {
      "n": 2,
      "best": 2999,
-     "median": 2999
+     "median": 2951
     }
    },
    "flagged": {
@@ -12577,17 +12572,22 @@
   {
    "route": "2MK > DRC > 2HP > 5MP > 5MP_TC1 > 5MP_TC2 > 5MP_TC2_SA1 > SA1 Sakkai Fuhazan",
    "starter": "2MK",
-   "position": "corner",
+   "position": "midscreen",
    "drive": 3,
    "super": 1,
    "stocks": 0,
    "seen": 0,
    "killed": 0,
    "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 2899,
+     "median": 2899
+    },
     "counter hit": {
      "n": 2,
      "best": 2999,
-     "median": 2951
+     "median": 2999
     }
    },
    "flagged": {
@@ -12664,36 +12664,6 @@
   {
    "route": "2MP > 6MP > Fuha (stock release) (OD) > 4HK > Fuhajin (stock) (H) > Critical Art",
    "starter": "2MP",
-   "position": "midscreen",
-   "drive": 2,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 2,
-     "best": 5286,
-     "median": 5166
-    },
-    "punish counter": {
-     "n": 3,
-     "best": 5286,
-     "median": 5046
-    }
-   },
-   "flagged": {},
-   "best": 5286,
-   "max_dist": 1.32,
-   "oki": null,
-   "composed_from": "2MP > 6MP > Fuha (stock release) (OD) > 4HK > Fuhajin (stock) (H)",
-   "super_add": 2166,
-   "super_add_n": 12,
-   "transition_seen": 30
-  },
-  {
-   "route": "2MP > 6MP > Fuha (stock release) (OD) > 4HK > Fuhajin (stock) (H) > Critical Art",
-   "starter": "2MP",
    "position": "corner",
    "drive": 2,
    "super": 3,
@@ -12717,6 +12687,36 @@
    },
    "best": 5286,
    "max_dist": 1.52,
+   "oki": null,
+   "composed_from": "2MP > 6MP > Fuha (stock release) (OD) > 4HK > Fuhajin (stock) (H)",
+   "super_add": 2166,
+   "super_add_n": 12,
+   "transition_seen": 30
+  },
+  {
+   "route": "2MP > 6MP > Fuha (stock release) (OD) > 4HK > Fuhajin (stock) (H) > Critical Art",
+   "starter": "2MP",
+   "position": "midscreen",
+   "drive": 2,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 5286,
+     "median": 5166
+    },
+    "punish counter": {
+     "n": 3,
+     "best": 5286,
+     "median": 5046
+    }
+   },
+   "flagged": {},
+   "best": 5286,
+   "max_dist": 1.32,
    "oki": null,
    "composed_from": "2MP > 6MP > Fuha (stock release) (OD) > 4HK > Fuhajin (stock) (H)",
    "super_add": 2166,
@@ -12757,8 +12757,8 @@
    "flagged": {
     "reversal": 2,
     "punish counter": 1,
-    "clean hit": 1,
-    "counter hit": 1
+    "counter hit": 1,
+    "clean hit": 1
    },
    "best": 5277,
    "max_dist": 1.84,
@@ -13070,36 +13070,6 @@
   {
    "route": "2MP > 6MP > Fuha (stock release) (OD) > 4HK > Fuhajin (stock) (H) > SA3",
    "starter": "2MP",
-   "position": "midscreen",
-   "drive": 2,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 2,
-     "best": 4869,
-     "median": 4749
-    },
-    "punish counter": {
-     "n": 3,
-     "best": 4869,
-     "median": 4629
-    }
-   },
-   "flagged": {},
-   "best": 4869,
-   "max_dist": 1.32,
-   "oki": null,
-   "composed_from": "2MP > 6MP > Fuha (stock release) (OD) > 4HK > Fuhajin (stock) (H)",
-   "super_add": 1749,
-   "super_add_n": 38,
-   "transition_seen": 82
-  },
-  {
-   "route": "2MP > 6MP > Fuha (stock release) (OD) > 4HK > Fuhajin (stock) (H) > SA3",
-   "starter": "2MP",
    "position": "corner",
    "drive": 2,
    "super": 3,
@@ -13123,6 +13093,36 @@
    },
    "best": 4869,
    "max_dist": 1.52,
+   "oki": null,
+   "composed_from": "2MP > 6MP > Fuha (stock release) (OD) > 4HK > Fuhajin (stock) (H)",
+   "super_add": 1749,
+   "super_add_n": 38,
+   "transition_seen": 82
+  },
+  {
+   "route": "2MP > 6MP > Fuha (stock release) (OD) > 4HK > Fuhajin (stock) (H) > SA3",
+   "starter": "2MP",
+   "position": "midscreen",
+   "drive": 2,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 4869,
+     "median": 4749
+    },
+    "punish counter": {
+     "n": 3,
+     "best": 4869,
+     "median": 4629
+    }
+   },
+   "flagged": {},
+   "best": 4869,
+   "max_dist": 1.32,
    "oki": null,
    "composed_from": "2MP > 6MP > Fuha (stock release) (OD) > 4HK > Fuhajin (stock) (H)",
    "super_add": 1749,
@@ -13228,8 +13228,8 @@
    "flagged": {
     "reversal": 2,
     "punish counter": 1,
-    "clean hit": 1,
-    "counter hit": 1
+    "counter hit": 1,
+    "clean hit": 1
    },
    "best": 4860,
    "max_dist": 1.84,
@@ -13509,33 +13509,6 @@
   {
    "route": "2MP > Fuha (stock release) > SA3",
    "starter": "2MP",
-   "position": "corner",
-   "drive": 0,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 8,
-     "best": 4144,
-     "median": 3664
-    }
-   },
-   "flagged": {
-    "counter hit": 5
-   },
-   "best": 4144,
-   "max_dist": 1.6,
-   "oki": null,
-   "composed_from": "2MP > Fuha (stock release)",
-   "super_add": 2344,
-   "super_add_n": 9,
-   "transition_seen": 21
-  },
-  {
-   "route": "2MP > Fuha (stock release) > SA3",
-   "starter": "2MP",
    "position": "midscreen",
    "drive": 0,
    "super": 3,
@@ -13560,6 +13533,33 @@
    },
    "best": 4144,
    "max_dist": 1.67,
+   "oki": null,
+   "composed_from": "2MP > Fuha (stock release)",
+   "super_add": 2344,
+   "super_add_n": 9,
+   "transition_seen": 21
+  },
+  {
+   "route": "2MP > Fuha (stock release) > SA3",
+   "starter": "2MP",
+   "position": "corner",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 8,
+     "best": 4144,
+     "median": 3664
+    }
+   },
+   "flagged": {
+    "counter hit": 5
+   },
+   "best": 4144,
+   "max_dist": 1.6,
    "oki": null,
    "composed_from": "2MP > Fuha (stock release)",
    "super_add": 2344,
@@ -13770,33 +13770,6 @@
   {
    "route": "2MP > Fuha (stock release) > Critical Art",
    "starter": "2MP",
-   "position": "corner",
-   "drive": 0,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 8,
-     "best": 3688,
-     "median": 3208
-    }
-   },
-   "flagged": {
-    "counter hit": 5
-   },
-   "best": 3688,
-   "max_dist": 1.6,
-   "oki": null,
-   "composed_from": "2MP > Fuha (stock release)",
-   "super_add": 1888,
-   "super_add_n": 2,
-   "transition_seen": 6
-  },
-  {
-   "route": "2MP > Fuha (stock release) > Critical Art",
-   "starter": "2MP",
    "position": "midscreen",
    "drive": 0,
    "super": 3,
@@ -13821,6 +13794,33 @@
    },
    "best": 3688,
    "max_dist": 1.67,
+   "oki": null,
+   "composed_from": "2MP > Fuha (stock release)",
+   "super_add": 1888,
+   "super_add_n": 2,
+   "transition_seen": 6
+  },
+  {
+   "route": "2MP > Fuha (stock release) > Critical Art",
+   "starter": "2MP",
+   "position": "corner",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 8,
+     "best": 3688,
+     "median": 3208
+    }
+   },
+   "flagged": {
+    "counter hit": 5
+   },
+   "best": 3688,
+   "max_dist": 1.6,
    "oki": null,
    "composed_from": "2MP > Fuha (stock release)",
    "super_add": 1888,
@@ -13928,6 +13928,33 @@
   {
    "route": "4HK > Fuha (stock release) (OD) > 4HK > Fuhajin (stock) (H) > Critical Art",
    "starter": "4HK",
+   "position": "corner",
+   "drive": 2,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 5720,
+     "median": 5720
+    }
+   },
+   "flagged": {
+    "counter hit": 2
+   },
+   "best": 5720,
+   "max_dist": 0.8,
+   "oki": null,
+   "composed_from": "4HK > Fuha (stock release) (OD) > 4HK > Fuhajin (stock) (H)",
+   "super_add": 2580,
+   "super_add_n": 2,
+   "transition_seen": 30
+  },
+  {
+   "route": "4HK > Fuha (stock release) (OD) > 4HK > Fuhajin (stock) (H) > Critical Art",
+   "starter": "4HK",
    "position": "midscreen",
    "drive": 2,
    "super": 3,
@@ -13952,33 +13979,6 @@
    },
    "best": 5720,
    "max_dist": 0.99,
-   "oki": null,
-   "composed_from": "4HK > Fuha (stock release) (OD) > 4HK > Fuhajin (stock) (H)",
-   "super_add": 2580,
-   "super_add_n": 2,
-   "transition_seen": 30
-  },
-  {
-   "route": "4HK > Fuha (stock release) (OD) > 4HK > Fuhajin (stock) (H) > Critical Art",
-   "starter": "4HK",
-   "position": "corner",
-   "drive": 2,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 2,
-     "best": 5720,
-     "median": 5720
-    }
-   },
-   "flagged": {
-    "counter hit": 2
-   },
-   "best": 5720,
-   "max_dist": 0.8,
    "oki": null,
    "composed_from": "4HK > Fuha (stock release) (OD) > 4HK > Fuhajin (stock) (H)",
    "super_add": 2580,
@@ -14015,6 +14015,33 @@
   {
    "route": "4HK > Fuha (stock release) (OD) > 4HK > Fuhajin (stock) (H) > SA3",
    "starter": "4HK",
+   "position": "corner",
+   "drive": 2,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 5140,
+     "median": 5140
+    }
+   },
+   "flagged": {
+    "counter hit": 2
+   },
+   "best": 5140,
+   "max_dist": 0.8,
+   "oki": null,
+   "composed_from": "4HK > Fuha (stock release) (OD) > 4HK > Fuhajin (stock) (H)",
+   "super_add": 2000,
+   "super_add_n": 5,
+   "transition_seen": 82
+  },
+  {
+   "route": "4HK > Fuha (stock release) (OD) > 4HK > Fuhajin (stock) (H) > SA3",
+   "starter": "4HK",
    "position": "midscreen",
    "drive": 2,
    "super": 3,
@@ -14039,33 +14066,6 @@
    },
    "best": 5140,
    "max_dist": 0.99,
-   "oki": null,
-   "composed_from": "4HK > Fuha (stock release) (OD) > 4HK > Fuhajin (stock) (H)",
-   "super_add": 2000,
-   "super_add_n": 5,
-   "transition_seen": 82
-  },
-  {
-   "route": "4HK > Fuha (stock release) (OD) > 4HK > Fuhajin (stock) (H) > SA3",
-   "starter": "4HK",
-   "position": "corner",
-   "drive": 2,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 2,
-     "best": 5140,
-     "median": 5140
-    }
-   },
-   "flagged": {
-    "counter hit": 2
-   },
-   "best": 5140,
-   "max_dist": 0.8,
    "oki": null,
    "composed_from": "4HK > Fuha (stock release) (OD) > 4HK > Fuhajin (stock) (H)",
    "super_add": 2000,
@@ -14662,39 +14662,6 @@
    "transition_seen": 30
   },
   {
-   "route": "5HP > Fuhajin (stock) (L) > 2MP > Fuha (stock release) > Critical Art",
-   "starter": "5HP",
-   "position": "corner",
-   "drive": 0,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 1,
-     "best": 4430,
-     "median": 4430
-    },
-    "counter hit": {
-     "n": 1,
-     "best": 4590,
-     "median": 4590
-    }
-   },
-   "flagged": {
-    "counter hit": 1,
-    "clean hit": 1
-   },
-   "best": 4590,
-   "max_dist": 1.36,
-   "oki": null,
-   "composed_from": "5HP > Fuhajin (stock) (L) > 2MP > Fuha (stock release)",
-   "super_add": 2250,
-   "super_add_n": 5,
-   "transition_seen": 6
-  },
-  {
    "route": "5HP > Fuhajin (stock) (M) > 6MP > Fuha (stock release) > Critical Art",
    "starter": "5HP",
    "position": "midscreen",
@@ -14717,6 +14684,39 @@
    "max_dist": 1.23,
    "oki": null,
    "composed_from": "5HP > Fuhajin (stock) (M) > 6MP > Fuha (stock release)",
+   "super_add": 2250,
+   "super_add_n": 5,
+   "transition_seen": 6
+  },
+  {
+   "route": "5HP > Fuhajin (stock) (L) > 2MP > Fuha (stock release) > Critical Art",
+   "starter": "5HP",
+   "position": "corner",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 4430,
+     "median": 4430
+    },
+    "counter hit": {
+     "n": 1,
+     "best": 4590,
+     "median": 4590
+    }
+   },
+   "flagged": {
+    "clean hit": 1,
+    "counter hit": 1
+   },
+   "best": 4590,
+   "max_dist": 1.36,
+   "oki": null,
+   "composed_from": "5HP > Fuhajin (stock) (L) > 2MP > Fuha (stock release)",
    "super_add": 2250,
    "super_add_n": 5,
    "transition_seen": 6
@@ -14846,39 +14846,6 @@
    "transition_seen": 3
   },
   {
-   "route": "5HP > Fuhajin (stock) (L) > 2MP > Fuha (stock release) > SA3",
-   "starter": "5HP",
-   "position": "corner",
-   "drive": 0,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 1,
-     "best": 4013,
-     "median": 4013
-    },
-    "counter hit": {
-     "n": 1,
-     "best": 4173,
-     "median": 4173
-    }
-   },
-   "flagged": {
-    "counter hit": 1,
-    "clean hit": 1
-   },
-   "best": 4173,
-   "max_dist": 1.36,
-   "oki": null,
-   "composed_from": "5HP > Fuhajin (stock) (L) > 2MP > Fuha (stock release)",
-   "super_add": 1833,
-   "super_add_n": 4,
-   "transition_seen": 21
-  },
-  {
    "route": "5HP > Fuhajin (stock) (M) > 6MP > Fuha (stock release) > SA3",
    "starter": "5HP",
    "position": "midscreen",
@@ -14906,37 +14873,37 @@
    "transition_seen": 21
   },
   {
-   "route": "5HP > Fuha (stock release) (M) > SA3",
+   "route": "5HP > Fuhajin (stock) (L) > 2MP > Fuha (stock release) > SA3",
    "starter": "5HP",
-   "position": "midscreen",
+   "position": "corner",
    "drive": 0,
    "super": 3,
    "stocks": 0,
    "seen": 0,
    "killed": 0,
    "damage": {
-    "counter hit": {
-     "n": 10,
-     "best": 4009,
-     "median": 4009
+    "clean hit": {
+     "n": 1,
+     "best": 4013,
+     "median": 4013
     },
-    "punish counter": {
-     "n": 6,
-     "best": 4009,
-     "median": 4009
+    "counter hit": {
+     "n": 1,
+     "best": 4173,
+     "median": 4173
     }
    },
    "flagged": {
-    "punish counter": 5,
-    "counter hit": 3
+    "clean hit": 1,
+    "counter hit": 1
    },
-   "best": 4009,
-   "max_dist": 1.46,
+   "best": 4173,
+   "max_dist": 1.36,
    "oki": null,
-   "composed_from": "5HP > Fuha (stock release) (M)",
-   "super_add": 2449,
+   "composed_from": "5HP > Fuhajin (stock) (L) > 2MP > Fuha (stock release)",
+   "super_add": 1833,
    "super_add_n": 4,
-   "transition_seen": 9
+   "transition_seen": 21
   },
   {
    "route": "5HP > Fuha (stock release) (M) > SA3",
@@ -14971,7 +14938,7 @@
    "transition_seen": 9
   },
   {
-   "route": "5HP > Fuha (stock release) (M) > Critical Art",
+   "route": "5HP > Fuha (stock release) (M) > SA3",
    "starter": "5HP",
    "position": "midscreen",
    "drive": 0,
@@ -14982,21 +14949,53 @@
    "damage": {
     "counter hit": {
      "n": 10,
-     "best": 3922,
-     "median": 3922
+     "best": 4009,
+     "median": 4009
     },
     "punish counter": {
      "n": 6,
-     "best": 3922,
-     "median": 3922
+     "best": 4009,
+     "median": 4009
     }
    },
    "flagged": {
     "punish counter": 5,
     "counter hit": 3
    },
-   "best": 3922,
+   "best": 4009,
    "max_dist": 1.46,
+   "oki": null,
+   "composed_from": "5HP > Fuha (stock release) (M)",
+   "super_add": 2449,
+   "super_add_n": 4,
+   "transition_seen": 9
+  },
+  {
+   "route": "5HP > Fuha (stock release) (M) > Critical Art",
+   "starter": "5HP",
+   "position": "corner",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 4,
+     "best": 3922,
+     "median": 3922
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 3922,
+     "median": 3922
+    }
+   },
+   "flagged": {
+    "counter hit": 1
+   },
+   "best": 3922,
+   "max_dist": 1.34,
    "oki": null,
    "composed_from": "5HP > Fuha (stock release) (M)",
    "super_add": 2362,
@@ -15006,7 +15005,7 @@
   {
    "route": "5HP > Fuha (stock release) (M) > Critical Art",
    "starter": "5HP",
-   "position": "corner",
+   "position": "midscreen",
    "drive": 0,
    "super": 3,
    "stocks": 0,
@@ -15014,21 +15013,22 @@
    "killed": 0,
    "damage": {
     "counter hit": {
-     "n": 4,
+     "n": 10,
      "best": 3922,
      "median": 3922
     },
     "punish counter": {
-     "n": 1,
+     "n": 6,
      "best": 3922,
      "median": 3922
     }
    },
    "flagged": {
-    "counter hit": 1
+    "punish counter": 5,
+    "counter hit": 3
    },
    "best": 3922,
-   "max_dist": 1.34,
+   "max_dist": 1.46,
    "oki": null,
    "composed_from": "5HP > Fuha (stock release) (M)",
    "super_add": 2362,
@@ -15102,8 +15102,8 @@
    },
    "flagged": {
     "clean hit": 2,
-    "punish counter": 3,
-    "counter hit": 3
+    "counter hit": 3,
+    "punish counter": 3
    },
    "best": 3812,
    "max_dist": 1.51,
@@ -15204,8 +15204,8 @@
     }
    },
    "flagged": {
-    "punish counter": 2,
-    "counter hit": 1
+    "counter hit": 1,
+    "punish counter": 2
    },
    "best": 3289,
    "max_dist": 1.54,
@@ -15237,8 +15237,8 @@
     }
    },
    "flagged": {
-    "punish counter": 2,
-    "counter hit": 1
+    "counter hit": 1,
+    "punish counter": 2
    },
    "best": 3202,
    "max_dist": 1.54,
@@ -15782,6 +15782,39 @@
   {
    "route": "5LP > 2LP > Fuha (stock release) (M) > SA3",
    "starter": "5LP",
+   "position": "corner",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 3570,
+     "median": 3570
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 3570,
+     "median": 3570
+    }
+   },
+   "flagged": {
+    "punish counter": 1,
+    "counter hit": 1
+   },
+   "best": 3570,
+   "max_dist": 0.8,
+   "oki": null,
+   "composed_from": "5LP > 2LP > Fuha (stock release) (M)",
+   "super_add": 2400,
+   "super_add_n": 7,
+   "transition_seen": 9
+  },
+  {
+   "route": "5LP > 2LP > Fuha (stock release) (M) > SA3",
+   "starter": "5LP",
    "position": "midscreen",
    "drive": 0,
    "super": 3,
@@ -15811,64 +15844,6 @@
    "super_add": 2400,
    "super_add_n": 7,
    "transition_seen": 9
-  },
-  {
-   "route": "5LP > 2LP > Fuha (stock release) (M) > SA3",
-   "starter": "5LP",
-   "position": "corner",
-   "drive": 0,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 1,
-     "best": 3570,
-     "median": 3570
-    },
-    "punish counter": {
-     "n": 1,
-     "best": 3570,
-     "median": 3570
-    }
-   },
-   "flagged": {
-    "punish counter": 1,
-    "counter hit": 1
-   },
-   "best": 3570,
-   "max_dist": 0.8,
-   "oki": null,
-   "composed_from": "5LP > 2LP > Fuha (stock release) (M)",
-   "super_add": 2400,
-   "super_add_n": 7,
-   "transition_seen": 9
-  },
-  {
-   "route": "5LP > 2MP > Fuha (stock release) > Critical Art",
-   "starter": "5LP",
-   "position": "corner",
-   "drive": 0,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 2,
-     "best": 3510,
-     "median": 3510
-    }
-   },
-   "flagged": {},
-   "best": 3510,
-   "max_dist": 1.2,
-   "oki": null,
-   "composed_from": "5LP > 2MP > Fuha (stock release)",
-   "super_add": 2250,
-   "super_add_n": 5,
-   "transition_seen": 6
   },
   {
    "route": "5LP > 2MP > Fuha (stock release) > Critical Art",
@@ -15904,9 +15879,9 @@
    "transition_seen": 6
   },
   {
-   "route": "5LP > 2LP > Fuha (stock release) (M) > Critical Art",
+   "route": "5LP > 2MP > Fuha (stock release) > Critical Art",
    "starter": "5LP",
-   "position": "midscreen",
+   "position": "corner",
    "drive": 0,
    "super": 3,
    "stocks": 0,
@@ -15915,6 +15890,31 @@
    "damage": {
     "counter hit": {
      "n": 2,
+     "best": 3510,
+     "median": 3510
+    }
+   },
+   "flagged": {},
+   "best": 3510,
+   "max_dist": 1.2,
+   "oki": null,
+   "composed_from": "5LP > 2MP > Fuha (stock release)",
+   "super_add": 2250,
+   "super_add_n": 5,
+   "transition_seen": 6
+  },
+  {
+   "route": "5LP > 2LP > Fuha (stock release) (M) > Critical Art",
+   "starter": "5LP",
+   "position": "corner",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 1,
      "best": 3495,
      "median": 3495
     },
@@ -15939,7 +15939,7 @@
   {
    "route": "5LP > 2LP > Fuha (stock release) (M) > Critical Art",
    "starter": "5LP",
-   "position": "corner",
+   "position": "midscreen",
    "drive": 0,
    "super": 3,
    "stocks": 0,
@@ -15947,7 +15947,7 @@
    "killed": 0,
    "damage": {
     "counter hit": {
-     "n": 1,
+     "n": 2,
      "best": 3495,
      "median": 3495
     },
@@ -16021,8 +16021,8 @@
     }
    },
    "flagged": {
-    "punish counter": 2,
-    "clean hit": 1
+    "clean hit": 1,
+    "punish counter": 2
    },
    "best": 3420,
    "max_dist": 1.04,
@@ -16122,31 +16122,6 @@
   {
    "route": "5LP > 2MP > Fuha (stock release) > SA3",
    "starter": "5LP",
-   "position": "corner",
-   "drive": 0,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 2,
-     "best": 3093,
-     "median": 3093
-    }
-   },
-   "flagged": {},
-   "best": 3093,
-   "max_dist": 1.2,
-   "oki": null,
-   "composed_from": "5LP > 2MP > Fuha (stock release)",
-   "super_add": 1833,
-   "super_add_n": 4,
-   "transition_seen": 21
-  },
-  {
-   "route": "5LP > 2MP > Fuha (stock release) > SA3",
-   "starter": "5LP",
    "position": "midscreen",
    "drive": 0,
    "super": 3,
@@ -16171,6 +16146,31 @@
    },
    "best": 3093,
    "max_dist": 1.24,
+   "oki": null,
+   "composed_from": "5LP > 2MP > Fuha (stock release)",
+   "super_add": 1833,
+   "super_add_n": 4,
+   "transition_seen": 21
+  },
+  {
+   "route": "5LP > 2MP > Fuha (stock release) > SA3",
+   "starter": "5LP",
+   "position": "corner",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 3093,
+     "median": 3093
+    }
+   },
+   "flagged": {},
+   "best": 3093,
+   "max_dist": 1.2,
    "oki": null,
    "composed_from": "5LP > 2MP > Fuha (stock release)",
    "super_add": 1833,
@@ -16204,8 +16204,8 @@
     }
    },
    "flagged": {
-    "punish counter": 2,
-    "clean hit": 1
+    "clean hit": 1,
+    "punish counter": 2
    },
    "best": 3003,
    "max_dist": 1.04,
@@ -16543,8 +16543,8 @@
     }
    },
    "flagged": {
-    "clean hit": 1,
-    "counter hit": 2
+    "counter hit": 2,
+    "clean hit": 1
    },
    "best": 4170,
    "max_dist": 1.7,
@@ -16628,8 +16628,8 @@
     }
    },
    "flagged": {
-    "clean hit": 1,
-    "counter hit": 2
+    "counter hit": 2,
+    "clean hit": 1
    },
    "best": 3753,
    "max_dist": 1.7,
@@ -16803,8 +16803,8 @@
     }
    },
    "flagged": {
-    "clean hit": 1,
-    "counter hit": 4
+    "counter hit": 4,
+    "clean hit": 1
    },
    "best": 5580,
    "max_dist": 0.83,
@@ -17067,8 +17067,8 @@
     }
    },
    "flagged": {
-    "counter hit": 1,
-    "clean hit": 2
+    "clean hit": 2,
+    "counter hit": 1
    },
    "best": 5280,
    "max_dist": 0.8,
@@ -17379,8 +17379,8 @@
     }
    },
    "flagged": {
-    "clean hit": 1,
-    "counter hit": 4
+    "counter hit": 4,
+    "clean hit": 1
    },
    "best": 5000,
    "max_dist": 0.83,
@@ -17782,8 +17782,8 @@
     }
    },
    "flagged": {
-    "counter hit": 1,
-    "clean hit": 2
+    "clean hit": 2,
+    "counter hit": 1
    },
    "best": 4700,
    "max_dist": 0.8,
@@ -17847,8 +17847,8 @@
     }
    },
    "flagged": {
-    "clean hit": 1,
-    "counter hit": 4
+    "counter hit": 4,
+    "clean hit": 1
    },
    "best": 4620,
    "max_dist": 0.86,
@@ -17880,8 +17880,8 @@
     }
    },
    "flagged": {
-    "clean hit": 1,
-    "counter hit": 4
+    "counter hit": 4,
+    "clean hit": 1
    },
    "best": 4545,
    "max_dist": 0.86,
@@ -18029,8 +18029,8 @@
    },
    "flagged": {
     "counter hit": 6,
-    "punish counter": 1,
-    "clean hit": 1
+    "clean hit": 1,
+    "punish counter": 1
    },
    "best": 4470,
    "max_dist": 0.8,
@@ -18290,8 +18290,8 @@
    },
    "flagged": {
     "counter hit": 6,
-    "punish counter": 1,
-    "clean hit": 1
+    "clean hit": 1,
+    "punish counter": 1
    },
    "best": 4053,
    "max_dist": 0.8,
@@ -18365,8 +18365,8 @@
     }
    },
    "flagged": {
-    "counter hit": 3,
     "clean hit": 2,
+    "counter hit": 3,
     "punish counter": 1
    },
    "best": 3828,
@@ -18399,8 +18399,8 @@
     }
    },
    "flagged": {
-    "punish counter": 1,
-    "counter hit": 3
+    "counter hit": 3,
+    "punish counter": 1
    },
    "best": 3828,
    "max_dist": 0.75,
@@ -18437,8 +18437,8 @@
     }
    },
    "flagged": {
-    "counter hit": 3,
     "clean hit": 2,
+    "counter hit": 3,
     "punish counter": 1
    },
    "best": 3750,
@@ -18471,8 +18471,8 @@
     }
    },
    "flagged": {
-    "punish counter": 1,
-    "counter hit": 3
+    "counter hit": 3,
+    "punish counter": 1
    },
    "best": 3750,
    "max_dist": 0.75,
@@ -18504,8 +18504,8 @@
     }
    },
    "flagged": {
-    "clean hit": 1,
-    "counter hit": 1
+    "counter hit": 1,
+    "clean hit": 1
    },
    "best": 3719,
    "max_dist": 0.86,
@@ -19303,9 +19303,9 @@
     }
    },
    "flagged": {
-    "punish counter": 1,
+    "clean hit": 1,
     "counter hit": 1,
-    "clean hit": 1
+    "punish counter": 1
    },
    "best": 4044,
    "max_dist": 1.48,
@@ -19899,9 +19899,9 @@
     }
    },
    "flagged": {
-    "clean hit": 1,
     "punish counter": 5,
-    "counter hit": 1
+    "counter hit": 1,
+    "clean hit": 1
    },
    "best": 5586,
    "max_dist": 1.05,
@@ -20111,9 +20111,9 @@
     }
    },
    "flagged": {
-    "clean hit": 1,
     "punish counter": 5,
-    "counter hit": 1
+    "counter hit": 1,
+    "clean hit": 1
    },
    "best": 5169,
    "max_dist": 1.05,
@@ -20444,8 +20444,8 @@
    },
    "flagged": {
     "counter hit": 1,
-    "clean hit": 1,
-    "punish counter": 1
+    "punish counter": 1,
+    "clean hit": 1
    },
    "best": 4780,
    "max_dist": 1.32,
@@ -20533,8 +20533,8 @@
    },
    "flagged": {
     "counter hit": 1,
-    "clean hit": 1,
-    "punish counter": 1
+    "punish counter": 1,
+    "clean hit": 1
    },
    "best": 4363,
    "max_dist": 1.32,
@@ -20918,8 +20918,8 @@
     }
    },
    "flagged": {
-    "punish counter": 1,
-    "counter hit": 2
+    "counter hit": 2,
+    "punish counter": 1
    },
    "best": 4350,
    "max_dist": 0.6,
@@ -20978,8 +20978,8 @@
     }
    },
    "flagged": {
-    "punish counter": 1,
-    "counter hit": 2
+    "counter hit": 2,
+    "punish counter": 1
    },
    "best": 3933,
    "max_dist": 0.6,

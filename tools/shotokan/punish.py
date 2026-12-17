@@ -13,17 +13,21 @@ For every block punish window the defender punished, which starter did they use,
 and this module (the ingest step 'punish', from the database only) adds the best starter the punisher had:
   candidates     every route in the punisher's library (tools\\combos\\<char>.json, as the lethal check reads it) that
                  - starts with a ground starter (not a jump-in, Drive Impact / Reversal / Rush, a dive kick, a throw, or a
-                   follow-up like "Hooligan > ..."): NOT_STARTER;
+                   follow-up like "Hooligan > ..."): NOT_STARTER; named by the analyzer, not a raw action name such as
+                   ASSAULT_ROLE or BAS_STD_CRH (combo_library.RAW_NAME, T-104): is_starter;
                  - has startup <= |adv| (startup: the wiki's for ground normals and target combos, frame_data\\<char>.json
                    frames / hit; else measured from the captures, frame_data\\startup_measured.json: the 10th percentile of
                    action_frame + 1 at the first hit of combos the starter opened, 3+ combos; written by cli.py punish backfill;
-                   on ground normals the measure equals the wiki's startup exactly);
+                   on ground normals the measure equals the wiki's startup exactly). A starter with neither is left out
+                   (T-104; audit() lists them);
                  - reaches: some frame from startup - 1 to |adv| - 1 after the window start has the attacker grounded and
-                   within the starter's reach (reach_dist; past the hit, the last distance seen). Reach 'yes' when within
-                   the starter's confirmed reach + 0.1 (the larger of frame_data reach p90 and the farthest distance the
-                   library has a route from that starter landed from, max_dist, the lethal check's rule); 'no' when beyond its
-                   farthest contact (frame_data reach max / max_dist) + REACH_SLACK; else unknown (also when the attacker is
-                   airborne on every frame that counts, or there's no reach data);
+                   within the starter's reach (reach_dist; past the hit, the last distance seen). The reach (reach_source,
+                   T-104, shog 2026-12-17): frame_data reach_vs_move (contacts on an opponent mid-move) with REACH_VM_MIN+
+                   contacts, else reach (every contact) with REACH_ALL_MIN+. Reach 'yes' within its 90th percentile + 0.1,
+                   'no' beyond the midpoint of its 90th percentile and max + REACH_SLACK (R6), else unknown (also when the attacker is airborne on every frame that
+                   counts). The library route max_dist no longer extends it; only a starter without that frame_data reach
+                   (specials, target combos, normals with under REACH_ALL_MIN contacts)
+                   takes the farthest max_dist of its routes, as both;
                  - fits the resources: Drive and super no more than what the player spent on the punish they did (hits
                    drive_spent / super_spent; never more than they had), Mai's flame stocks, Critical Art only at 25% life
                    or less (lethal_check.affordable / CA_HP), and the punish-counter links (lethal_check.route_need <= PC);
@@ -36,7 +40,7 @@ and this module (the ingest step 'punish', from the database only) adds the best
                  feasible route.
   verdict        ref = the larger of the damage dealt and the value of the starter used (used_damage).
                  suboptimal  a starter with reach 'yes' beats ref by max(MIN_GAP, TOL x its value)
-                 unknown     only a starter whose reach or startup is unknown would beat ref that way; or the advantage, the
+                 unknown     only a starter whose reach is unknown would beat ref that way; or the advantage, the
                              link, the route row or the library is missing (verdict_note says which)
                  optimal     otherwise
                  damage_gap = max(0, best_damage - punish_damage) on judged (optimal / suboptimal) punishes: damage left on
@@ -48,12 +52,16 @@ pst_n_46 / pst_opt_46 / pst_gap_46, _710, _11. Registry: punish_starter_optimal_
 
   compute(con, set_key) -> {player_id: counters}; writes the verdict columns
   store(con, set_key)   -> compute + set_stats (the ingest step 'punish')
-  rescore(db)           -> every set from the database (cli.py punish rescore)
+  rescore(db)           -> every set from the database (cli.py punish rescore): the verdicts and pst_*, and (T-104) the
+                           window counters punish_windows_close|mid / punishes_landed_close|mid in set_stats and
+                           game_stats recounted from the stored punish_windows rows (window_counts); the audit file
   backfill(db, ...)     -> the capture facts (adv, reach_dist, link, characters) for sets already in sf6.db, the startup
                            calibration, then rescore (cli.py punish backfill)
+  audit()               -> (T-104) library routes landed past their starter's reach + REACH_SLACK (suspect max_dist) and
+                           starters with no startup, written to AUDIT_FILE (history\\punish-reach-audit.txt)
   show(con, set_key)    -> text, one line per punished window
 
-  py tools\\cli.py punish backfill [--set KEY] [--workers N] | rescore | show SET_KEY [--player NAME]
+  py tools\\cli.py punish backfill [--set KEY] [--workers N] | rescore [--set KEY] | audit | show SET_KEY [--player NAME]
 """
 import collections as C, json, os, re, sys
 
@@ -69,6 +77,9 @@ CORNER = 2.5                  # units from the wall: a corner start (lethal_chec
 STARTUP_MIN_N = 3
 STARTUP_FILE = os.path.join(TOOLS, 'frame_data', 'startup_measured.json')
 NOT_STARTER = re.compile(r'^(j\.|Drive Impact|Drive Reversal|Drive Rush|Throw|Back Throw)|dive kick| > ', re.I)
+REACH_VM_MIN = 5              # contacts frame_data reach_vs_move needs to be the reach source (fewer: every contact; T-104)
+REACH_ALL_MIN = 3             # contacts frame_data reach needs (fewer: no frame-data reach; shared_core_whiffs.reach_of's minimum)
+AUDIT_FILE = ('history', 'punish-reach-audit.txt')   # under paths.HOME (T-104): suspect routes, starters with no startup
 KEYS = ('pst_n', 'pst_opt', 'pst_gap', 'pst_unknown') + tuple(f'pst_{s}_{b}' for _, b, _, _ in BANDS for s in ('n', 'opt', 'gap'))
 VERDICT_COLS = ('adv_used', 'adv_band', 'best_starter', 'best_route', 'best_damage', 'best_meterless_starter', 'best_meterless_damage',
                 'used_damage', 'damage_gap', 'starter_verdict', 'verdict_note')
@@ -101,16 +112,42 @@ def startup(char, starter):
     return None, None
 
 
-def reach(char, starter, routes):
-    """(confirmed, farthest) contact distance for a starter, units; None when nothing is known."""
-    import shared_core_analyze as A, shared_core_whiffs as W
+def is_starter(st):
+    """A library starter the punish checks may use: a ground starter (NOT_STARTER) named by the analyzer, not a raw action
+    name (T-104, shog 2026-12-17: Rashid ASSAULT_ROLE / _237 / _330, Yasmine BAS_STD_CRH / 5220_DRD_ML_ST / 623K_START_OD,
+    combo_library.RAW_NAME; the full move vocabulary is T-90)."""
+    from combo_library import RAW_NAME
+    return bool(st) and not NOT_STARTER.search(st) and not RAW_NAME.search(st)
+
+
+def reach_source(char, starter):
+    """(p90, max, contacts, source) of a starter's frame_data contact distance, units, or None. The reach rule (T-104, R1,
+    shog 2026-12-17; the one place it is written): the farthest contact against an opponent mid-move, frame_data
+    reach_vs_move (it covers the punished player's extended hurtbox), when it has REACH_VM_MIN+ contacts; else reach, every
+    contact (a superset of reach_vs_move, so its max is never shorter) when it has REACH_ALL_MIN+; fewer is treated as
+    missing (Akuma 5HK: one contact at 0.7 units). Both come from whiff_reach.py (ground normals only, 720 captures)."""
+    import shared_core_analyze as A
     fd = A.frame_data(char)
-    p90 = W.reach_of(fd, starter)
-    mx = [v[1] for v in ((fd.get('reach') or {}).get(starter), (fd.get('reach_vs_move') or {}).get(starter)) if v]
+    vm, al = (fd.get('reach_vs_move') or {}).get(starter), (fd.get('reach') or {}).get(starter)
+    if vm and vm[2] >= REACH_VM_MIN: return vm[0], vm[1], vm[2], 'reach_vs_move'
+    if al and al[2] >= REACH_ALL_MIN: return al[0], al[1], al[2], 'reach'
+    return None
+
+
+def reach(char, starter, routes):
+    """(confirmed, farthest) contact distance for a starter, units; (None, None) when nothing is known.
+    farthest = midpoint of reach_source p90 and max ('no' past it + REACH_SLACK; R6), confirmed = its 90th percentile ('yes' within it + 0.1).
+    The library's route max_dist no longer extends it (T-104: one route landed on an extended limb set Juri 2MP's reach to
+    2.37 units against 1.68 in frame data); routes past it are listed by audit(). A starter reach_source has nothing for
+    (specials, target combos: whiff_reach measures ground normals only; normals under REACH_ALL_MIN contacts) keeps the farthest max_dist of its library routes,
+    the lethal check's rule, as both."""
+    src = reach_source(char, starter)
+    # 'no' past the midpoint of p90 and max (shog 2026-12-17, R6): with every capture measured, the max is the longest
+    # extended-limb whiff punish and left almost no window out of reach (8,688 mid windows); p90 alone called 9% of landed
+    # mid punishes out of reach, the midpoint 3%
+    if src: return src[0], (src[0] + src[1]) / 2
     md = [r['max_dist'] for r in routes if r.get('starter') == starter and r.get('max_dist') is not None]
-    conf = max([x for x in (p90, max(md) if md else None) if x is not None], default=None)
-    far = max(mx + md + ([conf] if conf is not None else []), default=None)
-    return conf, far
+    return (max(md), max(md)) if md else (None, None)
 
 
 def reaches(dist, s, a, conf, far):
@@ -136,7 +173,10 @@ def window_reach(w):
     1.1-1.2 squares was counted a missed mid punish though no Ryu starter fast enough reaches that far). w: a punish window
     (adv or wiki_adv, defender_char, reach_dist as a list or JSON). Each ground starter in the defender's combo library
     (NOT_STARTER rules) with startup <= |adv| is checked with reaches(): 'yes' if any reaches, 'no' only when every one of
-    them is out of reach, else 'unknown' (no library, advantage, startup or reach data; callers keep those windows)."""
+    them is out of reach, else 'unknown' (no library, advantage or reach data; callers keep those windows).
+    T-104 (shog 2026-12-17): raw action names are not starters (is_starter), and a starter with no startup (wiki or
+    measured) is left out of the check instead of turning the window 'unknown' (Ken's Dragonlash Kick (OD) did for every Ken
+    window); audit() lists those starters so their startup can be added."""
     adv = w.get('adv') if w.get('adv') is not None else w.get('wiki_adv')
     char = w.get('defender_char')
     dist = w.get('reach_dist')
@@ -148,11 +188,10 @@ def window_reach(w):
     a, seen, res = abs(adv), set(), []
     for r in lib:
         st = r.get('starter') or ''
-        if not st or st in seen or NOT_STARTER.search(st) or not r['route'].startswith(st): continue
+        if st in seen or not is_starter(st) or not r['route'].startswith(st): continue
         seen.add(st)
         s, _ = startup(char, st)
-        if s is None: res.append('unknown'); continue
-        if s > a: continue
+        if s is None or s > a: continue
         res.append(reaches(dist, s, a, *reach(char, st, lib)))
     if 'yes' in res: return 'yes'
     return 'no' if res and all(x == 'no' for x in res) else 'unknown'
@@ -174,7 +213,7 @@ def starter_values(char, pos, drive, sup, stocks, att_hp):
     out = {}
     for r in _lib(char):
         st = r.get('starter') or ''
-        if not st or NOT_STARTER.search(st) or r.get('position') != pos or not r['route'].startswith(st): continue
+        if not is_starter(st) or r.get('position') != pos or not r['route'].startswith(st): continue
         if (LC.CA_RE.search(r['route']) and not ca_ok) or not LC.affordable(r, drive, sup, stocks): continue
         if LC.E.COND_ORDER.index(LC.route_need(char, r['route'])) > LC.E.COND_ORDER.index('PC'): continue
         d = route_value(r)
@@ -206,8 +245,8 @@ def judge(w):
         yes, unk = None, None
         for st, (val, route) in vals.items():
             s, _ = startup(char, st)
-            if s is not None and s > a: continue
-            r = 'unknown' if s is None else reaches(dist, s, a, *reach(char, st, lib))
+            if s is None or s > a: continue   # no startup known: left out, as in window_reach (T-104)
+            r = reaches(dist, s, a, *reach(char, st, lib))
             if r == 'yes' and (yes is None or val > yes[1]): yes = (st, val, route)
             if r == 'unknown' and (unk is None or val > unk[1]): unk = (st, val, route)
         return yes, unk
@@ -225,7 +264,7 @@ def judge(w):
     if yes and beats(yes[1]):
         v['starter_verdict'], v['verdict_note'] = 'suboptimal', f'{yes[0]} reached and started in time'
     elif unk and beats(unk[1]):
-        v['starter_verdict'], v['verdict_note'] = 'unknown', f'{unk[0]} ({unk[1]}) would beat it; its reach or startup is unknown'
+        v['starter_verdict'], v['verdict_note'] = 'unknown', f'{unk[0]} ({unk[1]}) would beat it; its reach is unknown'
     elif yes is None and unk is None:
         v['starter_verdict'], v['verdict_note'] = 'unknown', 'no library route fits'
     else:
@@ -273,19 +312,104 @@ def store(con, set_key):
     return m
 
 
+PW_KEYS = ('punish_windows_close', 'punish_windows_mid', 'punishes_landed_close', 'punishes_landed_mid')
+
+
+def window_counts(ws, player_id):
+    """The block punish window counters of one defender from punish_windows rows (dicts: defender_id, range, result,
+    check_note, adv, wiki_adv, defender_char, reach_dist): close / mid windows, less those the wiki disagrees with and the
+    unpunished ones out of every fast-enough starter's reach (window_reach 'no'; unknown stays counted), and how many were
+    punished. A row may carry its window_reach already ('reach'). The ingest's shared_core_db.set_stats applies the same
+    rule to the analyzer's windows."""
+    m = {}
+    for rg in ('close', 'mid'):
+        xs = [x for x in ws if x['defender_id'] == player_id and x['range'] == rg and not (x.get('check_note') or '').startswith('wiki disagrees')
+              and not (x['result'] != 'punished' and (x['reach'] if 'reach' in x else window_reach(x)) == 'no')]
+        m[f'punish_windows_{rg}'] = len(xs); m[f'punishes_landed_{rg}'] = sum(x['result'] == 'punished' for x in xs)
+    return m
+
+
+def recount(con, set_key):
+    """T-104: punish_windows_* / punishes_landed_* of one set from its stored punish_windows rows (no capture read), into
+    the set_stats and game_stats rows that hold them (UPDATE: a set without the counters keeps none). Returns
+    {metric: (old total, new total)} over the set's players and games (set_stats)."""
+    q = '''SELECT w.replay_id, w.defender_id, w.range, w.result, w.check_note, w.adv, w.wiki_adv, w.reach_dist,
+                  coalesce(w.defender_char, CASE WHEN g.p1_player_id = w.defender_id THEN g.p1_char ELSE g.p2_char END) defender_char
+           FROM punish_windows w JOIN games g USING (replay_id) WHERE w.set_key = ?'''
+    cur = con.execute(q, (set_key,)); cols = [c[0] for c in cur.description]
+    ws = [dict(zip(cols, x)) for x in cur]
+    for w in ws: w['reach'] = window_reach(w) if w['result'] != 'punished' else 'yes'   # once per window
+    counts = window_counts
+    tot = {k: [0, 0] for k in PW_KEYS}
+    ph = ','.join('?' * len(PW_KEYS))
+    for p, metric, old in con.execute(f'SELECT player_id, metric, value FROM set_stats WHERE set_key = ? AND metric IN ({ph})', (set_key, *PW_KEYS)).fetchall():
+        new = counts(ws, p)[metric]
+        tot[metric][0] += old or 0; tot[metric][1] += new
+        if old != new: con.execute('UPDATE set_stats SET value = ? WHERE set_key = ? AND player_id = ? AND metric = ?', (new, set_key, p, metric))
+    by_game = C.defaultdict(list)
+    for w in ws: by_game[w['replay_id']].append(w)
+    for rid, p, metric, old in con.execute(f'SELECT replay_id, player_id, metric, value FROM game_stats WHERE set_key = ? AND metric IN ({ph})', (set_key, *PW_KEYS)).fetchall():
+        new = counts(by_game.get(rid, []), p)[metric]
+        if old != new: con.execute('UPDATE game_stats SET value = ? WHERE replay_id = ? AND player_id = ? AND metric = ?', (new, rid, p, metric))
+    return {k: tuple(v) for k, v in tot.items()}
+
+
 def rescore(db, only=None, quiet=False):
-    """Every set (or one) from the database: the verdict columns and pst_* counters. Back up first (the CLI does)."""
+    """Every set (or one) from the database: the verdict columns and pst_* counters, and (T-104) the window counters
+    recounted from the stored punish_windows rows (recount), then the audit file. Back up first (the CLI does).
+    Run it after a combo library rebuild or a frame data change: both move the verdicts and the counted windows."""
     import sqlite3
     from . import store as STORE
     con = sqlite3.connect(db); STORE.ensure(con, db)
     keys = [r[0] for r in con.execute('SELECT set_key FROM sets' + (' WHERE set_key LIKE ?' if only else ''), ((only + '%',) if only else ()))]
+    tot = {k: [0, 0] for k in PW_KEYS}
     for n, k in enumerate(keys, 1):
         store(con, k)
+        for m, (o, nw) in recount(con, k).items(): tot[m][0] += o; tot[m][1] += nw
         if n % 200 == 0:
             con.commit()
             if not quiet: print(f'{n}/{len(keys)} sets', flush=True)
     con.commit(); con.close()
-    return dict(sets=len(keys))
+    au = audit()
+    return dict(sets=len(keys), **{m: f'{int(o)} -> {int(nw)}' for m, (o, nw) in tot.items()},
+                suspect_routes=au['suspect_routes'], starters_without_startup=au['no_startup'], audit=au['file'])
+
+
+def audit(path=None):
+    """T-104 (shog 2026-12-17): what the reach and startup checks leave out, for fixing at the source. Writes AUDIT_FILE:
+      suspect routes     library routes whose max_dist is past their starter's frame_data reach max + REACH_SLACK
+                         (character, starter, route, position, max_dist, reach max and its source); not used as reach
+      no startup         library starters (is_starter) with no wiki or measured startup: left out of the reach check
+    Returns {'suspect_routes': n, 'no_startup': n, 'file': path}."""
+    import glob, datetime
+    import lethal_check as LC
+    sus, nost = [], []
+    for p in sorted(glob.glob(os.path.join(TOOLS, 'combos', '*.json'))):
+        try: char = json.load(open(p, encoding='utf-8')).get('character')
+        except (OSError, ValueError): continue
+        if not char: continue
+        seen = {}
+        for r in LC.library(char):
+            st = r.get('starter') or ''
+            if not is_starter(st) or not r['route'].startswith(st): continue
+            seen[st] = seen.get(st, 0) + 1
+            src = reach_source(char, st)
+            if src and r.get('max_dist') is not None and r['max_dist'] > src[1] + REACH_SLACK:
+                sus.append((char, st, r['route'], r.get('position'), r['max_dist'], src[1], src[3], src[2]))
+        nost += [(char, st, n) for st, n in seen.items() if startup(char, st)[0] is None]
+    L = [f'Punish reach audit (shotokan/punish.py audit, T-104), {datetime.datetime.now():%Y-%m-%d %H:%M}. Distances in units (squares = units / 2).',
+         '', f'Suspect routes: library max_dist past the starter\'s frame_data reach max + {REACH_SLACK} ({len(sus)}). Not used as reach.',
+         'character\tstarter\troute\tposition\tmax_dist\treach max\treach source (contacts)']
+    L += [f'{c}\t{s}\t{r}\t{pos}\t{md}\t{far}\t{so} ({n})' for c, s, r, pos, md, far, so, n in sorted(sus, key=lambda x: (x[0], x[1], -x[4]))]
+    L += ['', f'Starters with no startup (wiki frame data or startup_measured.json): left out of the reach check ({len(nost)}). Add their startup.',
+          'character\tstarter\tlibrary routes']
+    L += [f'{c}\t{s}\t{n}' for c, s, n in sorted(nost)]
+    if not path:
+        import paths
+        path = os.path.join(paths.HOME, *AUDIT_FILE)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, 'w', encoding='utf-8') as f: f.write('\n'.join(L) + '\n')
+    return dict(suspect_routes=len(sus), no_startup=len(nost), file=path)
 
 
 # ---------------------------------------------------------------- capture facts (backfill)
@@ -337,7 +461,8 @@ def calibrate(obs):
 
 def backfill(db, only=None, workers=None, quiet=False):
     """Rebuild punish_windows (with the capture facts) for every set (or one) from the captures, refresh the measured
-    startups (every set only), the punish_windows_* counters, then rescore. Back up first (the CLI does)."""
+    startups (every set only), then rescore (the verdicts and, from the new rows, the punish_windows_* counters). Back up
+    first (the CLI does)."""
     import sqlite3
     from concurrent.futures import ProcessPoolExecutor
     from . import store as STORE
@@ -351,7 +476,7 @@ def backfill(db, only=None, workers=None, quiet=False):
         p = (cap if cap and os.path.exists(cap) else None) or paths.find_capture(cap or rid) or paths.find_capture(rid)
         if p: jobs.append((rid, p)); meta[rid] = (sk, {'p1': p1, 'p2': p2}, {'p1': c1, 'p2': c2})
         else: miss += 1
-    obs_all = C.defaultdict(list); stat = C.Counter(); per_set = C.defaultdict(list)
+    obs_all = C.defaultdict(list); stat = C.Counter()
     with ProcessPoolExecutor(max_workers=workers or max(1, (os.cpu_count() or 2) - 1)) as ex:
         for i, (rid, pw, ncomb, obs, err) in enumerate(ex.map(_job, jobs, chunksize=4), 1):
             if err:
@@ -383,25 +508,8 @@ def backfill(db, only=None, workers=None, quiet=False):
                 rows.append(D.pw_row(sk, w, pid[w['_dside']], pid[w['_aside']], ch[w['_dside']], ch[w['_aside']], hid))
             con.execute('DELETE FROM punish_windows WHERE replay_id = ?', (rid,))
             con.executemany(D.PW_INSERT, rows)
-            per_set[sk].append((rid, rows))
             if not quiet and i % 500 == 0: con.commit(); print(f'{i}/{len(jobs)} captures read', flush=True)
-    # the old counters from the same windows (as punish_backfill.counts / shared_core_db.set_stats)
-    def counts(rows, p):   # rows are PW_COLS tuples; unpunished windows out of every starter's reach are left out (window_reach)
-        m = {}
-        oor = lambda x: x[10] != 'punished' and window_reach(dict(adv=x[7], wiki_adv=x[12], defender_char=x[15], reach_dist=x[17])) == 'no'
-        for rg in ('close', 'mid'):
-            ws = [x for x in rows if x[4] == p and x[9] == rg and not (x[13] or '').startswith('wiki disagrees') and not oor(x)]
-            m[f'punish_windows_{rg}'] = len(ws); m[f'punishes_landed_{rg}'] = sum(x[10] == 'punished' for x in ws)
-        return m
-    for sk, games_rows in per_set.items():
-        allrows = [r for _, rows in games_rows for r in rows]
-        for rid, rows in games_rows:
-            for (p,) in con.execute('SELECT DISTINCT player_id FROM game_stats WHERE replay_id = ?', (rid,)).fetchall():
-                for m, v in counts(rows, p).items():
-                    con.execute('UPDATE game_stats SET value = ? WHERE replay_id = ? AND player_id = ? AND metric = ?', (v, rid, p, m))
-        for (p,) in con.execute('SELECT DISTINCT player_id FROM set_stats WHERE set_key = ?', (sk,)).fetchall():
-            for m, v in counts(allrows, p).items():
-                con.execute('UPDATE set_stats SET value = ? WHERE set_key = ? AND player_id = ? AND metric = ?', (v, sk, p, m))
+    # the counters (punish_windows_* / punishes_landed_*) are recounted from these rows by rescore() below (recount, T-104)
     con.commit()
     if not only:
         cal = calibrate(obs_all)
@@ -415,7 +523,7 @@ def backfill(db, only=None, workers=None, quiet=False):
         stat['startup starters'] = sum(len(v) for v in cal.values())
     con.close()
     r = rescore(db, only, quiet=True)
-    return dict(games=len(jobs), skipped=miss, sets=r['sets'], **stat)
+    return dict(games=len(jobs), skipped=miss, **stat, **r)
 
 
 # ---------------------------------------------------------------- show
