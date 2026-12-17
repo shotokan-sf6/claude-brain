@@ -256,7 +256,7 @@ through the app's API (SQLite locking doesn't cross the Docker bind mount).
 ```mermaid
 flowchart LR
   SES["sessions / agents<br/>(shog says &quot;approve T-12&quot;)"] --> CLI["cli.py ticket<br/>add / list / show / approve / reject / defer /<br/>start / done / reopen / note / decided"]
-  PLAN["TODO-sean.md<br/>work/proposals/concept-ideas.md"] -- "ticket import todo [--dry]<br/>(importer.py, dedupe keys)" --> CLI
+  PLAN["TODO-<owner>.md<br/>work/proposals/concept-ideas.md"] -- "ticket import todo [--dry]<br/>(importer.py, dedupe keys)" --> CLI
   CLI --> OB{"client.open_backend<br/>healthz instance ==<br/>tickets.db.id ?"}
   OB -- "yes: app serves the file" --> API["ticket app /api<br/>Docker/shotokan-tickets<br/>127.0.0.1:8200"]
   OB -- "no: app down<br/>(or serves another file)" --> ST["tickets/store.py<br/>(stdlib, schema.sql, migrations/)"]
