@@ -40,7 +40,7 @@ flowchart LR
   SJB --> DB
   RP -. "C. Viper + Chun-Li captures" .-> SJX["cli.py superjump backfill [--workers N]<br/>analyzer pass on 723 games: resources Drive (super jump),<br/>usage Drive Rush, SJC route steps; then their sets' strings,<br/>wake-ups, burnouts, safe jumps, extras, jump_ins ..."]
   SJX --> DB
-  RP -. "every stored set (2026-12-16)" .-> RAN["cli.py reanalyze [--workers N] [--resume] [--dry]<br/>analyzer + capture facts in N processes,<br/>the normal ingest STEPS serially (review layer kept),<br/>then --post: combos, spectra_calibrate, archetypes,<br/>recount bands, findings, report rebuild, recount drc"]
+  RP -. "every stored set (2026-12-16)" .-> RAN["cli.py reanalyze [--workers N] [--resume] [--dry]<br/>analyzer + capture facts in N processes,<br/>the normal ingest STEPS serially (review layer kept),<br/>then --post [--steps a,b]: combos, spectra_calibrate, archetypes,<br/>recount bands, findings, report rebuild, recount drc"]
   RAN --> DB
   RP -. "all captures" .-> PS["projectile_speeds.py<br/>flight fit per move -> frame_data/projectile_speeds.json"]
   PS -.-> AN
@@ -56,7 +56,7 @@ flowchart LR
     S4sj --> S4d["tick-throw economy + throw share of turns (tickthrow.py: set_stats tt_* / ts_*)"]
     S4d --> S4e["punish starters (punish.py: punish_windows verdict, set_stats pst_*)"]
     S4e --> S4f["coaching spots (spots.py: set_stats glp_* / kr_* / mlt_*)"]
-    S4f --> S7s["sweeps (sweeps.py: set_stats / game_stats wp_hits / wp_sweep / wp_slide)"] --> S5["spectra"] --> S6["player baseline"] --> S7["capture extras"] --> S7r["round starts (roundstart.py: set_stats rs_*)"] --> S7i["install tracking (install.py + gamestate.state_at: install_activations, install flag, set_stats / game_stats inst_*)"] --> S7d["2MK Drive Rush cancels (drc.py store: set_stats / game_stats drc_*; needs press_outcomes)"] --> S7sl["slides (slides.py: set_stats / game_stats sl_*; press_outcomes + punish_windows)"] --> S7b["combo sheets (character_combos, the set's characters)"] --> S8["player archetypes"] --> S9["export review layer"]
+    S4f --> S7s["sweeps (sweeps.py: set_stats / game_stats wp_hits / wp_sweep / wp_slide)"] --> S5["spectra (spectra.store: spectra, spectra_raw incl. qualifiers,<br/>style_labels; 14 visible + 2 internal axes, T-71;<br/>behaviour counts v2 in beh_cache.json)"] --> S5u["uncancelled 2MK (uncancelled.py: set_stats / game_stats neutral_2mk / uncancelled_2mk)"] --> S6["player baseline"] --> S7["capture extras (cli.py extras [--force | --old-super-labels])"] --> S7r["round starts (roundstart.py: set_stats rs_*)"] --> S7i["install tracking (install.py + gamestate.state_at: install_activations, install flag, set_stats / game_stats inst_*)"] --> S7d["2MK Drive Rush cancels (drc.py store: set_stats / game_stats drc_*; needs press_outcomes)"] --> S7sl["slides (slides.py: set_stats / game_stats sl_*; press_outcomes + punish_windows)"] --> S7b["combo sheets (character_combos, the set's characters)"] --> S8["player archetypes"] --> S9["export review layer"]
   end
   MT --> S1
   FR --> S1
@@ -69,6 +69,7 @@ flowchart LR
   WQ -. "capture_queue table" .-> DB
   DB --> PB["publish.py<br/>snapshot + indexes + metric_defs<br/>+ capture_queue (column allowlist,<br/>replays already games -> recorded)"]
   PB --> WEB["Site + MCP<br/>shotokan.hogberg.dev<br/>(MCP tool capture_queue)"]
+  PB -. "style_labels; common.profile_line -> player_character.profile_line_json (schema 1.10, T-75)" .-> PPL["player page: archetype + trait line,<br/>labels held in most sets, scores in a fold"]
   HP["cli.py publish auto (publishing.py)<br/>hourly, Task Scheduler: publish_auto.ps1<br/>defer if sf6.db written in 10 min; fingerprint of inputs;<br/>notables on new sets; prepare + build + upload (BatchMode)<br/>healthz; prune publish/out (newest 3 + 1 a day, 7 days)"]
   DB -. "fingerprint (read-only)" .-> HP
   HP -- "only when the inputs changed" --> PB
@@ -119,7 +120,7 @@ flowchart TB
     INT["intake/captures.py<br/>sidecars, bundles, played order"]
     WNT["intake/wanted.py<br/>capture queue"]
     RV["review/<br/>folder, ingest, queue"]
-    RE["reports/<br/>templates, sections, coaching, strings,<br/>winrate (won vs MR expected),<br/>drc (2MK~Drive Rush break-even), render"]
+    RE["reports/<br/>templates, sections, coaching, strings,<br/>winrate (won vs MR expected),<br/>drc (2MK~Drive Rush break-even),<br/>profile (archetype + spectra.profile_line), render"]
     DOC["docs.py<br/>generates metrics.md, data-model.md"]
     SKL["skills.py<br/>shared vs local skills, export, check"]
     AGT["agents.py<br/>shotokan agents, export, check"]

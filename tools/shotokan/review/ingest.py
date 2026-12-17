@@ -124,6 +124,17 @@ def _spectra(ctx):
     return 'spectra'
 
 
+def _uncancelled(ctx):
+    import sqlite3
+    from .. import uncancelled
+    con = sqlite3.connect(ctx['db'])
+    try:
+        m = uncancelled.store(con, ctx['key'], ctx['meta'].get('captures_local')); con.commit()
+    finally:
+        con.close()
+    return 'uncancelled 2MK: ' + ', '.join(f"{int(d['uncancelled_2mk'])}/{int(d['neutral_2mk'])}" for d in m.values())
+
+
 def _baseline(ctx):
     import player_baseline
     player_baseline.update(ctx['db'])
@@ -220,7 +231,8 @@ STEPS = [
     ('spots', _spots, False, 'set_stats glp_* / kr_* / mlt_* (coaching spots: gapped light pairs, keypoint reversal cover, minus-light throws taken; needs wake_ups; 2026-12-16)'),
     ('sweeps', _sweeps, False, 'set_stats / game_stats wp_* (whiff-punish hits and the ones started with a sweep from frame_data `sweep`; 2026-12-16)'),
     ('commit', _commit, True, None),
-    ('spectra', _spectra, False, 'spectra, spectra_raw'),
+    ('spectra', _spectra, False, 'spectra, spectra_raw, style_labels'),
+    ('uncancelled', _uncancelled, False, 'set_stats / game_stats neutral_2mk, uncancelled_2mk (a cancellable 2MK pressed in neutral and not cancelled, from the behaviour counts; shog, 2026-12-17)'),
     ('baseline', _baseline, False, 'player_baseline'),
     ('extras', _extras, False, 'press_outcomes, fireball_rushes'),
     ('roundstart', _roundstart, False, 'set_stats rs_* (round starts: first hit, opening exchange, carry, opener repeats; needs press_outcomes; 2026-12-15)'),

@@ -1,7 +1,7 @@
-"""Fill the spectra table (and the spectra in review_docs archetypes) for sets that have none.
+"""Fill the spectra, spectra_raw and style_labels tables (and the spectra in review_docs archetypes) for sets that have none.
 
-shared_core_db.py ingest runs this for the set it just ingested. Four axes (Composure, Initiative, Resource use,
-Temperament (offense)) read behaviour counts from beh_cache.json; replays missing from the cache are added first,
+shared_core_db.py ingest runs this for the set it just ingested. Some axes (Initiative, Drive spending, Temperament
+(offense), the movement spectra) read behaviour counts from beh_cache.json; replays missing from the cache are added first,
 from the captures (META captures_local, else the capture folders in paths.py: SHOTOKAN_REPLAYS / SHOTOKAN_CAPTURE_DIRS).
 
   python spectra_backfill.py DB              # every set without spectra
@@ -22,18 +22,50 @@ def _find(rid, cf, local):
     return paths.find_capture(cf or rid) or paths.find_capture(rid)
 
 
+def _stale(rid):
+    import behavior
+    e = SP.BEH.get(rid)
+    return e is None or e.get('_v') != behavior.VERSION
+
+
+def _count(path):
+    import behavior
+    return behavior.counts(path)
+
+
 def ensure_behavior(con, key, local=None):
-    """Add the set's replays to beh_cache.json (and spectra's in-memory copy) if they're missing."""
+    """Add the set's replays to beh_cache.json (and spectra's in-memory copy) if they're missing or counted by an older
+    behavior.VERSION (2026-12-17)."""
     import behavior
     added = 0
     for rid, cf in con.execute('select replay_id, capture_file from games where set_key=?', (key,)).fetchall():
-        if rid in SP.BEH: continue
+        if not _stale(rid): continue
         path = _find(rid, cf, local)
         if not path: print('no capture for', rid, '(spectra from behaviour counts will be missing)', file=sys.stderr); continue
-        SP.BEH[rid] = behavior.counts(path); added += 1
+        SP.BEH[rid] = dict(behavior.counts(path), _v=behavior.VERSION); added += 1
     if added:
         json.dump(SP.BEH, open(SP._CACHE, 'w', encoding='utf-8'))
     return added
+
+
+def refresh_behavior(con, workers=6, local=None):
+    """Recount every game whose beh_cache.json entry is missing or older than behavior.VERSION, in parallel, saving once
+    (spectra_calibrate runs it before a full recompute; 2026-12-17)."""
+    import behavior
+    from concurrent.futures import ProcessPoolExecutor
+    todo = []
+    for rid, cf in con.execute('select replay_id, capture_file from games').fetchall():
+        if _stale(rid):
+            path = _find(rid, cf, local)
+            if path: todo.append((rid, path))
+    if not todo: return 0
+    print(f'behaviour counts: recounting {len(todo)} games ({workers} workers)', flush=True)
+    with ProcessPoolExecutor(workers) as ex:
+        for i, ((rid, _), c) in enumerate(zip(todo, ex.map(_count, [p for _, p in todo], chunksize=8)), 1):
+            SP.BEH[rid] = dict(c, _v=behavior.VERSION)
+            if i % 500 == 0: print(f'  {i}/{len(todo)}', flush=True)
+    json.dump(SP.BEH, open(SP._CACHE, 'w', encoding='utf-8'))
+    return len(todo)
 
 
 def backfill(db, keys=None, me=None, local=None):
@@ -53,19 +85,16 @@ def backfill(db, keys=None, me=None, local=None):
             if ovs.get(a.get('player')): a['spectra_override'] = ovs[a['player']]
         SP.attach(d['archetypes'], key, D['games'], D['hits'], D['tim'], D['ev'], D['use'])
         pid = {W.ME: D['s']['focus_player_id'], D['opp']: D['s']['opp_player_id']}
-        by_player = {}
-        for a in d['archetypes']:
-            by_player[a['player']] = a['spectra']
-            for sp in a['spectra']:
-                con.execute('INSERT OR REPLACE INTO spectra VALUES (?,?,?,?,?,?)', (key, pid[a['player']], sp['axis'], sp['score'], sp['label'], sp['evidence']))
-                con.execute('DELETE FROM spectra_raw WHERE set_key=? AND player_id=? AND axis_key=?', (key, pid[a['player']], sp['key']))
-                if sp.get('raw') is not None:   # the raw value behind the score (personal baseline, recalibration)
-                    con.execute('INSERT INTO spectra_raw VALUES (?,?,?,?)', (key, pid[a['player']], sp['key'], sp['raw']))
+        by_player, labels_by = {}, {}
+        for a in d['archetypes']:   # spectra rows, raw values (axes and qualifiers) and style labels (2026-12-17: spectra.store)
+            by_player[a['player']] = a['spectra']; labels_by[a['player']] = a.get('style_labels')
+            SP.store(con, key, pid[a['player']], a['spectra'], a.get('style_labels'))
         r = con.execute("select rows from review_docs where set_key=? and dataset='archetypes'", (key,)).fetchone()
         if r:   # hand-written reads: keep them, attach the computed spectra
             rows = json.loads(r['rows'])
             for a in rows:
-                if a.get('player') in by_player: a['spectra'] = by_player[a['player']]   # computed (reviewer overrides already applied); 2026-12-03: always refreshed so new axes reach hand-written reads
+                if a.get('player') in by_player:   # computed (reviewer overrides already applied); 2026-12-03: always refreshed so new axes reach hand-written reads
+                    a['spectra'] = by_player[a['player']]; a['style_labels'] = labels_by[a['player']]; a.pop('elasticity', None)   # 2026-12-17: Adaptability dropped
             con.execute("update review_docs set rows=? where set_key=? and dataset='archetypes'", (json.dumps(rows), key))
         con.commit()
         print('spectra', key, {p: [x['score'] for x in v] for p, v in by_player.items()})

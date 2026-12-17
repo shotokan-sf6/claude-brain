@@ -89,6 +89,11 @@ Database and outputs
   punish show SET_KEY [--player NAME]     one set's punishes: whose move, the advantage, the starter used vs the best available, the damage gap
   spots backfill [--set KEY]              coaching-spot counters (set_stats glp_* gapped light pairs, kr_* keypoint reversal cover, mlt_* minus-light throws taken) from the database (backs up first; after reversal backfill / turns_backfill.py)
   spots show SET_KEY [--player NAME]      one set's gapped light pairs, keypoint wake-ups and minus-light throws (for a review)
+  extras (--sets KEY ... | --all | --old-super-labels) [--force] [--limit N]  press_outcomes / fireball_rushes from the captures
+                                          (capture_extras.py; backs up first). --force redoes games done at the current version;
+                                          --old-super-labels picks the games still carrying pre-T-78 super labels (implies --force)
+  uncancelled backfill [--set KEY]        set_stats / game_stats neutral_2mk, uncancelled_2mk (Uncancelled 2MK) from the behaviour
+                                          counts, recounting stale ones from the captures first (backs up first)
   sweeps mark [--dry] | backfill [--set KEY] | table  sweeps: write the sweep marks into frame_data\\<char>.json (and list the
                                           approved ones that don't knock down), the wp_* counters from the database (backs up first),
                                           the sweep share of whiff punishes by MR band
@@ -125,7 +130,7 @@ Database and outputs
                                           work
 eanalyze-<date> (--resume continues; a STOP file there stops it); summary.json;
                                           --live is required on the real sf6.db (to test, SHOTOKAN_DB=<a copy>)
-  reanalyze --post --live [--out DIR]     only the whole-database steps after it: combos, spectra_calibrate, archetypes, recount
+  reanalyze --post --live [--out DIR] [--steps a,b]  only the whole-database steps after it: combos, spectra_calibrate, archetypes, recount
                                           bands, findings recount, report rebuild, recount drc --write (backs up first)
   reanalyze --dry [--limit N] [--sets K] [--workers N]  analyze into a temp folder and diff key counts per set; writes nothing
   roundstart backfill [--set KEY]         round-start counters (set_stats rs_*: first hit, opening exchange, carry, opener repeats; backs up first)
@@ -668,6 +673,32 @@ def _main(argv=None):
         else:
             sys.exit('drc backfill [--set KEY]   (the break-even itself: recount drc)')
         return
+    if cmd == 'extras':   # 2026-12-17: capture_extras.py (press_outcomes, fireball_rushes) through the CLI, --force for a relabel
+        from shotokan import store
+        import capture_extras as X, sqlite3
+        db = store.default_db()
+        ap = argparse.ArgumentParser(prog='cli.py extras'); ap.add_argument('--sets', nargs='*'); ap.add_argument('--all', action='store_true')
+        ap.add_argument('--old-super-labels', action='store_true'); ap.add_argument('--force', action='store_true'); ap.add_argument('--limit', type=int)
+        a = ap.parse_args([sub] + rest if sub else rest)
+        if not a.all and not a.sets and not a.old_super_labels: sys.exit('extras (--sets KEY ... | --all | --old-super-labels) [--force] [--limit N]')
+        rids = None
+        if a.old_super_labels:
+            c = sqlite3.connect(db); rids = X.old_super_games(c); c.close(); a.force = True
+            print(f'{len(rids)} games still carry pre-T-78 super labels')
+        print('backup:', store.backup_recent(db, 'capture-extras'))
+        n, sk, tot = X.process(db, a.sets, a.all or (a.old_super_labels and not a.sets), a.limit, force=a.force, replay_ids=rids)
+        print(f'capture extras: {n} games processed, {sk} skipped (no capture or error), {tot} pending at start')
+        return
+    if cmd == 'uncancelled':   # 2026-12-17: Uncancelled 2MK counters (shotokan/uncancelled.py)
+        from shotokan import store, uncancelled as UC
+        db = store.default_db()
+        if sub == 'backfill':
+            ap = argparse.ArgumentParser(prog='cli.py uncancelled backfill'); ap.add_argument('--set'); a = ap.parse_args(rest)
+            print('backup:', store.backup_recent(db, 'uncancelled-backfill'))
+            print(UC.backfill(db, a.set))
+        else:
+            sys.exit('uncancelled backfill [--set KEY]')
+        return
     if cmd == 'sweeps':   # 2026-12-16: sweep marks in frame_data and the sweep share of whiff punishes (shotokan/sweeps.py)
         from shotokan import store, sweeps as SW
         db = store.default_db()
@@ -806,11 +837,15 @@ def _main(argv=None):
         ap.add_argument('--workers', type=int); ap.add_argument('--dry', action='store_true'); ap.add_argument('--resume', action='store_true')
         ap.add_argument('--post', action='store_true'); ap.add_argument('--skip-post', action='store_true')
         ap.add_argument('--max-errors', type=int); ap.add_argument('--out'); ap.add_argument('--live', action='store_true')
+        ap.add_argument('--steps')   # 2026-12-17: --post --steps spectra,archetypes
         a = ap.parse_args(argv[1:])
         if a.post and (a.dry or a.resume or a.limit or a.sets or a.skip_post):
-            sys.exit('--post runs alone (with --live / --out DIR at most)')
+            sys.exit('--post runs alone (with --live / --out DIR / --steps at most)')
+        if a.steps and not a.post:
+            sys.exit('--steps goes with --post')
         RA.main(sets=_ids(a.sets) if a.sets else None, limit=a.limit, dry=a.dry, workers=a.workers, resume=a.resume,
-                post_only=a.post, skip_post=a.skip_post, max_errors=a.max_errors, out=a.out, live=a.live)
+                post_only=a.post, skip_post=a.skip_post, max_errors=a.max_errors, out=a.out, live=a.live,
+                steps=[x.strip() for x in a.steps.split(',') if x.strip()] if a.steps else None)
         return
     if cmd == 'roundstart':   # 2026-12-15: round starts (shotokan/roundstart.py): set_stats rs_*, from the database
         from shotokan import store, roundstart as RS

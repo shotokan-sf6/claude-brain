@@ -435,6 +435,12 @@ CREATE TABLE IF NOT EXISTS spectra (set_key TEXT, player_id INTEGER, axis TEXT, 
 
 CREATE TABLE IF NOT EXISTS spectra_raw (set_key TEXT, player_id INTEGER, axis_key TEXT, raw REAL, PRIMARY KEY (set_key, player_id, axis_key));
 
+-- style labels per set and player (2026-12-17, T-75): spectra.style_labels() as the spectra step computed them (Herder,
+-- Holder, ... and the 'Rarely crouches' tell); profile = 1 when the pair may be counted on a profile ("Herder in 7 of 12 sets"),
+-- rank = order on the set page (strongest first)
+CREATE TABLE IF NOT EXISTS style_labels (set_key TEXT, player_id INTEGER, label TEXT, pair TEXT, strength REAL, tell INTEGER, profile INTEGER, rank INTEGER,
+  PRIMARY KEY (set_key, player_id, label));
+
 -- ===== views
 
 CREATE VIEW IF NOT EXISTS v_char_matchups AS

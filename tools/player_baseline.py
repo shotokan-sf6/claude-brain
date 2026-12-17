@@ -5,10 +5,10 @@
 For every set of the configured player (settings 'me', else shotokan.json), the baseline of each metric is the
 median over their sets that started in the previous --days days (default 7) before this one. Same-day sets count
 when their start time is known and earlier. Stored in the player_baseline table, one row per set and metric:
-value, baseline, n_sets (how many sets the baseline uses), delta (value - baseline) and, for the eight spectra,
+value, baseline, n_sets (how many sets the baseline uses), delta (value - baseline) and, for the spectra,
 delta_score (the 1-5 score of the value minus the score the baseline would get on the same scale).
 
-Metrics: the eight spectra (raw values from spectra_raw) and per-game / per-round stats from set_stats. The
+Metrics: the spectra and their qualifiers (raw values from spectra_raw) and per-game / per-round stats from set_stats. The
 spectra compare a player with everyone else (spectra_calibrate.py); this compares them with themselves.
 shared_core_db.py ingest and spectra_calibrate.py run it.
 """
@@ -67,7 +67,7 @@ def update(db, days=7):
             row['spectrum: ' + ax] = raw
         vals[k] = row
     labels = dict((m, l) for m, l, _, _ in STATS)
-    labels.update({'spectrum: ' + a['key']: a['axis'] for a in SP.AXES})
+    labels.update({'spectrum: ' + a['key']: a['axis'] for a in SP.CALIBRATED})   # axes and qualifiers (2026-12-17)
     con.execute('DELETE FROM player_baseline WHERE player_id=?', (me,))
     n = 0
     for k, _ in sets:
@@ -79,7 +79,7 @@ def update(db, days=7):
             base = statistics.median(hist) if hist else None
             delta = (v - base) if (v is not None and base is not None) else None
             ds = None
-            if m.startswith('spectrum: ') and delta is not None:
+            if m.startswith('spectrum: ') and delta is not None and m[len('spectrum: '):] in SP.CUTS:   # an axis no longer scored has no scale
                 ax = m[len('spectrum: '):]
                 ds = SP.score(ax, v) - SP.score(ax, base)
             con.execute('INSERT OR REPLACE INTO player_baseline VALUES (?,?,?,?,?,?,?,?,?,?)',

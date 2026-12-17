@@ -29,7 +29,7 @@
     "min": 47,
     "max": 47,
     "n": 2,
-    "knockdown": "hard knockdown"
+    "knockdown": "back recovery"
    }
   },
   {
@@ -58,7 +58,7 @@
     "min": 49,
     "max": 49,
     "n": 2,
-    "knockdown": "hard knockdown"
+    "knockdown": "back recovery"
    }
   },
   {
@@ -87,7 +87,7 @@
     "min": 25,
     "max": 25,
     "n": 2,
-    "knockdown": "back recovery"
+    "knockdown": "hard knockdown"
    }
   },
   {
@@ -240,8 +240,8 @@
    },
    "best": 1845,
    "flagged": {
-    "counter hit": 1,
-    "clean hit": 1
+    "clean hit": 1,
+    "counter hit": 1
    },
    "max_dist": 1.42,
    "oki": {
@@ -278,7 +278,7 @@
     "min": 30,
     "max": 30,
     "n": 2,
-    "knockdown": "hard knockdown"
+    "knockdown": "back recovery"
    }
   },
   {
@@ -304,8 +304,8 @@
    },
    "best": 1567,
    "flagged": {
-    "counter hit": 1,
-    "clean hit": 1
+    "clean hit": 1,
+    "counter hit": 1
    },
    "max_dist": 0.96,
    "oki": {
@@ -582,8 +582,8 @@
    },
    "best": 3440,
    "flagged": {
-    "counter hit": 1,
-    "punish counter": 1
+    "punish counter": 1,
+    "counter hit": 1
    },
    "max_dist": 0.86,
    "oki": {
@@ -774,8 +774,8 @@
    },
    "best": 1980,
    "flagged": {
-    "counter hit": 1,
-    "clean hit": 1
+    "clean hit": 1,
+    "counter hit": 1
    },
    "max_dist": 1.1,
    "oki": {
@@ -917,10 +917,10 @@
    },
    "best": 1689,
    "flagged": {
-    "punish counter": 2,
     "reversal": 2,
+    "clean hit": 1,
     "counter hit": 2,
-    "clean hit": 1
+    "punish counter": 2
    },
    "max_dist": 0.96,
    "oki": {
@@ -988,8 +988,8 @@
    },
    "best": 1656,
    "flagged": {
-    "punish counter": 1,
-    "counter hit": 1
+    "counter hit": 1,
+    "punish counter": 1
    },
    "max_dist": 1.18,
    "oki": {
@@ -1099,8 +1099,8 @@
    },
    "best": 1586,
    "flagged": {
-    "punish counter": 5,
-    "counter hit": 5
+    "counter hit": 5,
+    "punish counter": 5
    },
    "max_dist": 1.36,
    "oki": {
@@ -1108,7 +1108,7 @@
     "min": 47,
     "max": 57,
     "n": 12,
-    "knockdown": "back recovery"
+    "knockdown": "hard knockdown"
    }
   },
   {
@@ -1201,7 +1201,7 @@
     "min": 47,
     "max": 47,
     "n": 4,
-    "knockdown": "hard knockdown"
+    "knockdown": "back recovery"
    }
   },
   {
@@ -1405,10 +1405,10 @@
    },
    "best": 1215,
    "flagged": {
-    "counter hit": 13,
-    "punish counter": 1,
     "clean hit": 2,
-    "reversal": 1
+    "counter hit": 13,
+    "reversal": 1,
+    "punish counter": 1
    },
    "max_dist": 1.36,
    "oki": {
@@ -1591,8 +1591,8 @@
    },
    "best": 3489,
    "flagged": {
-    "clean hit": 1,
-    "punish counter": 1
+    "punish counter": 1,
+    "clean hit": 1
    },
    "max_dist": 0.86,
    "oki": {
@@ -1730,41 +1730,6 @@
    }
   },
   {
-   "route": "2MK > 5LK > Bushin Senpukyaku",
-   "starter": "2MK",
-   "position": "corner",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 7,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 6,
-     "best": 1575,
-     "median": 1575
-    },
-    "counter hit": {
-     "n": 1,
-     "best": 1683,
-     "median": 1683
-    }
-   },
-   "best": 1683,
-   "flagged": {
-    "clean hit": 6,
-    "counter hit": 1
-   },
-   "max_dist": 1.07,
-   "oki": {
-    "adv": 20,
-    "min": 20,
-    "max": 21,
-    "n": 7,
-    "knockdown": "back recovery"
-   }
-  },
-  {
    "route": "2MK > 2LP > Bushin Senpukyaku",
    "starter": "2MK",
    "position": "corner",
@@ -1797,6 +1762,41 @@
     "max": 21,
     "n": 3,
     "knockdown": "hard knockdown"
+   }
+  },
+  {
+   "route": "2MK > 5LK > Bushin Senpukyaku",
+   "starter": "2MK",
+   "position": "corner",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 7,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 6,
+     "best": 1575,
+     "median": 1575
+    },
+    "counter hit": {
+     "n": 1,
+     "best": 1683,
+     "median": 1683
+    }
+   },
+   "best": 1683,
+   "flagged": {
+    "clean hit": 6,
+    "counter hit": 1
+   },
+   "max_dist": 1.07,
+   "oki": {
+    "adv": 20,
+    "min": 20,
+    "max": 21,
+    "n": 7,
+    "knockdown": "back recovery"
    }
   },
   {
@@ -2118,7 +2118,7 @@
     "min": 55,
     "max": 55,
     "n": 2,
-    "knockdown": "back recovery"
+    "knockdown": "hard knockdown"
    }
   },
   {
@@ -2173,8 +2173,8 @@
    },
    "best": 2652,
    "flagged": {
-    "counter hit": 1,
-    "punish counter": 1
+    "punish counter": 1,
+    "counter hit": 1
    },
    "max_dist": 1.09,
    "oki": {
@@ -2645,7 +2645,7 @@
     "min": 55,
     "max": 56,
     "n": 2,
-    "knockdown": "back recovery"
+    "knockdown": "hard knockdown"
    }
   },
   {
@@ -2741,8 +2741,8 @@
    },
    "best": 2088,
    "flagged": {
-    "clean hit": 8,
-    "counter hit": 8
+    "counter hit": 8,
+    "clean hit": 8
    },
    "max_dist": 0.87,
    "oki": {
@@ -3381,7 +3381,7 @@
     "min": 47,
     "max": 47,
     "n": 36,
-    "knockdown": "back recovery"
+    "knockdown": "hard knockdown"
    }
   },
   {
@@ -3777,35 +3777,6 @@
    }
   },
   {
-   "route": "5HP > Sprint > jump > Sprint > jump kick",
-   "starter": "5HP",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 7,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 7,
-     "best": 1710,
-     "median": 1710
-    }
-   },
-   "best": 1710,
-   "flagged": {
-    "counter hit": 3
-   },
-   "max_dist": 1.47,
-   "oki": {
-    "adv": 30,
-    "min": 18,
-    "max": 42,
-    "n": 7,
-    "knockdown": "back recovery"
-   }
-  },
-  {
    "route": "5HP > Sprint > jump (H) > Sprint > jump kick (H)",
    "starter": "5HP",
    "position": "corner",
@@ -3831,6 +3802,35 @@
     "min": 26,
     "max": 40,
     "n": 3,
+    "knockdown": "back recovery"
+   }
+  },
+  {
+   "route": "5HP > Sprint > jump > Sprint > jump kick",
+   "starter": "5HP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 7,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 7,
+     "best": 1710,
+     "median": 1710
+    }
+   },
+   "best": 1710,
+   "flagged": {
+    "counter hit": 3
+   },
+   "max_dist": 1.47,
+   "oki": {
+    "adv": 30,
+    "min": 18,
+    "max": 42,
+    "n": 7,
     "knockdown": "back recovery"
    }
   },
@@ -4132,8 +4132,8 @@
    },
    "best": 1316,
    "flagged": {
-    "punish counter": 1,
-    "counter hit": 1
+    "counter hit": 1,
+    "punish counter": 1
    },
    "max_dist": 1.22,
    "oki": {
@@ -4754,8 +4754,8 @@
    "best": 1998,
    "flagged": {
     "counter hit": 10,
-    "punish counter": 4,
-    "clean hit": 2
+    "clean hit": 2,
+    "punish counter": 4
    },
    "max_dist": 1.65,
    "oki": {
@@ -4893,8 +4893,8 @@
    },
    "best": 1613,
    "flagged": {
-    "clean hit": 2,
     "punish counter": 1,
+    "clean hit": 2,
     "counter hit": 1
    },
    "max_dist": 1.66,
@@ -4903,7 +4903,7 @@
     "min": 37,
     "max": 37,
     "n": 4,
-    "knockdown": "back recovery"
+    "knockdown": "hard knockdown"
    }
   },
   {
@@ -5048,9 +5048,9 @@
    },
    "best": 2945,
    "flagged": {
-    "clean hit": 2,
     "punish counter": 1,
-    "counter hit": 4
+    "counter hit": 4,
+    "clean hit": 2
    },
    "max_dist": 0.96,
    "oki": {
@@ -5290,7 +5290,7 @@
     "min": 53,
     "max": 53,
     "n": 2,
-    "knockdown": "back recovery"
+    "knockdown": "hard knockdown"
    }
   },
   {
@@ -5863,7 +5863,7 @@
     "min": 46,
     "max": 47,
     "n": 4,
-    "knockdown": "hard knockdown"
+    "knockdown": "back recovery"
    }
   },
   {
@@ -5953,8 +5953,8 @@
    },
    "best": 1554,
    "flagged": {
-    "clean hit": 26,
-    "counter hit": 4
+    "counter hit": 4,
+    "clean hit": 26
    },
    "max_dist": 1.52,
    "oki": {
@@ -6023,8 +6023,8 @@
    },
    "best": 1296,
    "flagged": {
-    "clean hit": 11,
-    "counter hit": 1
+    "counter hit": 1,
+    "clean hit": 11
    },
    "max_dist": 1.04,
    "oki": {
@@ -6138,9 +6138,9 @@
    },
    "best": 1080,
    "flagged": {
-    "counter hit": 4,
+    "punish counter": 5,
     "clean hit": 5,
-    "punish counter": 5
+    "counter hit": 4
    },
    "max_dist": 1.68,
    "oki": {
@@ -6174,8 +6174,8 @@
    },
    "best": 1080,
    "flagged": {
-    "clean hit": 2,
-    "counter hit": 1
+    "counter hit": 1,
+    "clean hit": 2
    },
    "max_dist": 1.35,
    "oki": {
@@ -6215,8 +6215,8 @@
    "best": 864,
    "flagged": {
     "counter hit": 2,
-    "punish counter": 1,
-    "clean hit": 1
+    "clean hit": 1,
+    "punish counter": 1
    },
    "max_dist": 1.37,
    "oki": {
@@ -6319,8 +6319,8 @@
    },
    "best": 1297,
    "flagged": {
-    "clean hit": 4,
-    "counter hit": 19
+    "counter hit": 19,
+    "clean hit": 4
    },
    "max_dist": 0.8,
    "oki": {
@@ -6424,40 +6424,6 @@
   {
    "route": "Sprint > jump kick (L)",
    "starter": "Sprint > jump kick (L)",
-   "position": "corner",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 2,
-   "killed": 1,
-   "damage": {
-    "clean hit": {
-     "n": 1,
-     "best": 756,
-     "median": 756
-    },
-    "counter hit": {
-     "n": 1,
-     "best": 408,
-     "median": 408
-    }
-   },
-   "best": 756,
-   "flagged": {
-    "counter hit": 1
-   },
-   "max_dist": 0.72,
-   "oki": {
-    "adv": 30,
-    "min": 30,
-    "max": 30,
-    "n": 1,
-    "knockdown": "hard knockdown"
-   }
-  },
-  {
-   "route": "Sprint > jump kick (L)",
-   "starter": "Sprint > jump kick (L)",
    "position": "midscreen",
    "drive": 0,
    "super": 0,
@@ -6487,6 +6453,40 @@
     "max": 41,
     "n": 3,
     "knockdown": "back recovery"
+   }
+  },
+  {
+   "route": "Sprint > jump kick (L)",
+   "starter": "Sprint > jump kick (L)",
+   "position": "corner",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 1,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 756,
+     "median": 756
+    },
+    "counter hit": {
+     "n": 1,
+     "best": 408,
+     "median": 408
+    }
+   },
+   "best": 756,
+   "flagged": {
+    "counter hit": 1
+   },
+   "max_dist": 0.72,
+   "oki": {
+    "adv": 30,
+    "min": 30,
+    "max": 30,
+    "n": 1,
+    "knockdown": "hard knockdown"
    }
   },
   {
@@ -6896,7 +6896,7 @@
  ],
  "composed": [
   {
-   "route": "2HP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art HIT",
+   "route": "2HP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art (Bushin Ninjastar Cypher)",
    "starter": "2HP",
    "position": "corner",
    "drive": 0,
@@ -6950,7 +6950,7 @@
    "transition_seen": 9
   },
   {
-   "route": "2LK > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art HIT",
+   "route": "2LK > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art (Bushin Ninjastar Cypher)",
    "starter": "2LK",
    "position": "midscreen",
    "drive": 0,
@@ -6989,7 +6989,7 @@
    "transition_seen": 2
   },
   {
-   "route": "2LK > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art HIT",
+   "route": "2LK > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art (Bushin Ninjastar Cypher)",
    "starter": "2LK",
    "position": "corner",
    "drive": 0,
@@ -7153,7 +7153,7 @@
    "transition_seen": 95
   },
   {
-   "route": "2LK > 2LP > Vagabond Edge (L) > Critical Art HIT",
+   "route": "2LK > 2LP > Vagabond Edge (L) > Critical Art (Bushin Ninjastar Cypher)",
    "starter": "2LK",
    "position": "midscreen",
    "drive": 0,
@@ -7185,7 +7185,7 @@
    "transition_seen": 19
   },
   {
-   "route": "2LK > 2LP > Vagabond Edge (L) > Critical Art HIT",
+   "route": "2LK > 2LP > Vagabond Edge (L) > Critical Art (Bushin Ninjastar Cypher)",
    "starter": "2LK",
    "position": "corner",
    "drive": 0,
@@ -7217,7 +7217,7 @@
    "transition_seen": 19
   },
   {
-   "route": "2LK > 5MP > 5MP~HP target combo > Sprint > jump (OD) > Sprint > jump kick (OD) > Vagabond Edge (L) > Critical Art HIT",
+   "route": "2LK > 5MP > 5MP~HP target combo > Sprint > jump (OD) > Sprint > jump kick (OD) > Vagabond Edge (L) > Critical Art (Bushin Ninjastar Cypher)",
    "starter": "2LK",
    "position": "midscreen",
    "drive": 4,
@@ -7244,7 +7244,7 @@
    "transition_seen": 19
   },
   {
-   "route": "2LP > 2MP > DRC > 2HP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art HIT",
+   "route": "2LP > 2MP > DRC > 2HP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art (Bushin Ninjastar Cypher)",
    "starter": "2LP",
    "position": "midscreen",
    "drive": 3,
@@ -7271,7 +7271,7 @@
    "transition_seen": 2
   },
   {
-   "route": "2LP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art HIT",
+   "route": "2LP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art (Bushin Ninjastar Cypher)",
    "starter": "2LP",
    "position": "midscreen",
    "drive": 0,
@@ -7330,7 +7330,7 @@
    "transition_seen": 9
   },
   {
-   "route": "2LP > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art HIT",
+   "route": "2LP > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art (Bushin Ninjastar Cypher)",
    "starter": "2LP",
    "position": "midscreen",
    "drive": 0,
@@ -7363,7 +7363,7 @@
    "transition_seen": 2
   },
   {
-   "route": "2LP > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art HIT",
+   "route": "2LP > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art (Bushin Ninjastar Cypher)",
    "starter": "2LP",
    "position": "corner",
    "drive": 0,
@@ -7384,8 +7384,8 @@
     }
    },
    "flagged": {
-    "punish counter": 5,
-    "counter hit": 5
+    "counter hit": 5,
+    "punish counter": 5
    },
    "best": 4132,
    "max_dist": 1.36,
@@ -7396,7 +7396,7 @@
    "transition_seen": 2
   },
   {
-   "route": "2LP > DRC > 2LP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art HIT",
+   "route": "2LP > DRC > 2LP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art (Bushin Ninjastar Cypher)",
    "starter": "2LP",
    "position": "midscreen",
    "drive": 3,
@@ -7476,8 +7476,8 @@
     }
    },
    "flagged": {
-    "punish counter": 5,
-    "counter hit": 5
+    "counter hit": 5,
+    "punish counter": 5
    },
    "best": 3586,
    "max_dist": 1.36,
@@ -7515,7 +7515,7 @@
    "transition_seen": 9
   },
   {
-   "route": "2LP > 5MP > 5MP~HP target combo > Vagabond Edge (L) > Critical Art HIT",
+   "route": "2LP > 5MP > 5MP~HP target combo > Vagabond Edge (L) > Critical Art (Bushin Ninjastar Cypher)",
    "starter": "2LP",
    "position": "midscreen",
    "drive": 0,
@@ -7536,8 +7536,8 @@
     }
    },
    "flagged": {
-    "punish counter": 1,
-    "counter hit": 1
+    "counter hit": 1,
+    "punish counter": 1
    },
    "best": 3272,
    "max_dist": 1.18,
@@ -7573,7 +7573,7 @@
    "transition_seen": 95
   },
   {
-   "route": "2LP > 5LP > Vagabond Edge (L) > Critical Art HIT",
+   "route": "2LP > 5LP > Vagabond Edge (L) > Critical Art (Bushin Ninjastar Cypher)",
    "starter": "2LP",
    "position": "corner",
    "drive": 0,
@@ -7598,7 +7598,7 @@
    "transition_seen": 19
   },
   {
-   "route": "2LP > 2LK > 2LP > Vagabond Edge (L) > Critical Art HIT",
+   "route": "2LP > 2LK > 2LP > Vagabond Edge (L) > Critical Art (Bushin Ninjastar Cypher)",
    "starter": "2LP",
    "position": "corner",
    "drive": 0,
@@ -7625,7 +7625,7 @@
    "transition_seen": 19
   },
   {
-   "route": "2LP > Vagabond Edge (L) > Critical Art HIT",
+   "route": "2LP > Vagabond Edge (L) > Critical Art (Bushin Ninjastar Cypher)",
    "starter": "2LP",
    "position": "midscreen",
    "drive": 0,
@@ -7663,7 +7663,7 @@
    "transition_seen": 19
   },
   {
-   "route": "2LP > Vagabond Edge (L) > Critical Art HIT",
+   "route": "2LP > Vagabond Edge (L) > Critical Art (Bushin Ninjastar Cypher)",
    "starter": "2LP",
    "position": "corner",
    "drive": 0,
@@ -7694,10 +7694,10 @@
     }
    },
    "flagged": {
-    "counter hit": 13,
-    "punish counter": 1,
     "clean hit": 2,
-    "reversal": 1
+    "counter hit": 13,
+    "reversal": 1,
+    "punish counter": 1
    },
    "best": 2197,
    "max_dist": 1.36,
@@ -7708,7 +7708,7 @@
    "transition_seen": 19
   },
   {
-   "route": "2MK > 2MP > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art HIT",
+   "route": "2MK > 2MP > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art (Bushin Ninjastar Cypher)",
    "starter": "2MK",
    "position": "midscreen",
    "drive": 0,
@@ -7735,7 +7735,7 @@
    "transition_seen": 2
   },
   {
-   "route": "2MK > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art HIT",
+   "route": "2MK > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art (Bushin Ninjastar Cypher)",
    "starter": "2MK",
    "position": "corner",
    "drive": 0,
@@ -7760,7 +7760,7 @@
    "transition_seen": 2
   },
   {
-   "route": "2MK > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art HIT",
+   "route": "2MK > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art (Bushin Ninjastar Cypher)",
    "starter": "2MK",
    "position": "midscreen",
    "drive": 0,
@@ -7925,7 +7925,7 @@
    "transition_seen": 95
   },
   {
-   "route": "2MK > 5LK > Vagabond Edge (L) > Critical Art HIT",
+   "route": "2MK > 5LK > Vagabond Edge (L) > Critical Art (Bushin Ninjastar Cypher)",
    "starter": "2MK",
    "position": "midscreen",
    "drive": 0,
@@ -7957,7 +7957,7 @@
    "transition_seen": 19
   },
   {
-   "route": "2MK > 5LK > Vagabond Edge (L) > Critical Art HIT",
+   "route": "2MK > 5LK > Vagabond Edge (L) > Critical Art (Bushin Ninjastar Cypher)",
    "starter": "2MK",
    "position": "corner",
    "drive": 0,
@@ -7990,7 +7990,7 @@
    "transition_seen": 19
   },
   {
-   "route": "2MK > 2LP > Vagabond Edge (L) > Critical Art HIT",
+   "route": "2MK > 2LP > Vagabond Edge (L) > Critical Art (Bushin Ninjastar Cypher)",
    "starter": "2MK",
    "position": "midscreen",
    "drive": 0,
@@ -8017,7 +8017,7 @@
    "transition_seen": 19
   },
   {
-   "route": "2MP > DRC > 2HP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art HIT",
+   "route": "2MP > DRC > 2HP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art (Bushin Ninjastar Cypher)",
    "starter": "2MP",
    "position": "corner",
    "drive": 3,
@@ -8125,7 +8125,7 @@
    "transition_seen": 9
   },
   {
-   "route": "2MP > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art HIT",
+   "route": "2MP > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art (Bushin Ninjastar Cypher)",
    "starter": "2MP",
    "position": "midscreen",
    "drive": 0,
@@ -8158,7 +8158,7 @@
    "transition_seen": 2
   },
   {
-   "route": "2MP > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art HIT",
+   "route": "2MP > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art (Bushin Ninjastar Cypher)",
    "starter": "2MP",
    "position": "corner",
    "drive": 0,
@@ -8257,7 +8257,7 @@
    "transition_seen": 9
   },
   {
-   "route": "2MP > 5HP > Vagabond Edge (H) > Nue Twister (OD) > Sprint > LK > Vagabond Edge (L) > Critical Art HIT",
+   "route": "2MP > 5HP > Vagabond Edge (H) > Nue Twister (OD) > Sprint > LK > Vagabond Edge (L) > Critical Art (Bushin Ninjastar Cypher)",
    "starter": "2MP",
    "position": "midscreen",
    "drive": 2,
@@ -8349,7 +8349,7 @@
    "transition_seen": 95
   },
   {
-   "route": "3MK > 2LP > Vagabond Edge (L) > Critical Art HIT",
+   "route": "3MK > 2LP > Vagabond Edge (L) > Critical Art (Bushin Ninjastar Cypher)",
    "starter": "3MK",
    "position": "midscreen",
    "drive": 0,
@@ -8382,7 +8382,7 @@
    "transition_seen": 19
   },
   {
-   "route": "3MK > 2LK > 2LP > Vagabond Edge (L) > Critical Art HIT",
+   "route": "3MK > 2LK > 2LP > Vagabond Edge (L) > Critical Art (Bushin Ninjastar Cypher)",
    "starter": "3MK",
    "position": "corner",
    "drive": 0,
@@ -8409,7 +8409,7 @@
    "transition_seen": 19
   },
   {
-   "route": "4HK > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art HIT",
+   "route": "4HK > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art (Bushin Ninjastar Cypher)",
    "starter": "4HK",
    "position": "midscreen",
    "drive": 0,
@@ -8463,7 +8463,7 @@
    "transition_seen": 9
   },
   {
-   "route": "5HK > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art HIT",
+   "route": "5HK > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art (Bushin Ninjastar Cypher)",
    "starter": "5HK",
    "position": "corner",
    "drive": 0,
@@ -8484,8 +8484,8 @@
     }
    },
    "flagged": {
-    "clean hit": 8,
-    "counter hit": 8
+    "counter hit": 8,
+    "clean hit": 8
    },
    "best": 4634,
    "max_dist": 0.87,
@@ -8496,7 +8496,7 @@
    "transition_seen": 2
   },
   {
-   "route": "5HK > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art HIT",
+   "route": "5HK > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art (Bushin Ninjastar Cypher)",
    "starter": "5HK",
    "position": "midscreen",
    "drive": 0,
@@ -8550,8 +8550,8 @@
     }
    },
    "flagged": {
-    "clean hit": 8,
-    "counter hit": 8
+    "counter hit": 8,
+    "clean hit": 8
    },
    "best": 4088,
    "max_dist": 0.87,
@@ -8628,7 +8628,7 @@
    "transition_seen": 22
   },
   {
-   "route": "5HP > 5HK > 5MP > DRC > 2HP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art HIT",
+   "route": "5HP > 5HK > 5MP > DRC > 2HP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art (Bushin Ninjastar Cypher)",
    "starter": "5HP",
    "position": "midscreen",
    "drive": 3,
@@ -8655,7 +8655,7 @@
    "transition_seen": 2
   },
   {
-   "route": "5HP > 5HK > 5MP > DRC > 2HP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art HIT",
+   "route": "5HP > 5HK > 5MP > DRC > 2HP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art (Bushin Ninjastar Cypher)",
    "starter": "5HP",
    "position": "corner",
    "drive": 3,
@@ -8714,7 +8714,7 @@
    "transition_seen": 9
   },
   {
-   "route": "5HP > 5HK > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art HIT",
+   "route": "5HP > 5HK > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art (Bushin Ninjastar Cypher)",
    "starter": "5HP",
    "position": "midscreen",
    "drive": 0,
@@ -8746,7 +8746,7 @@
    "transition_seen": 2
   },
   {
-   "route": "5HP > 5HK > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art HIT",
+   "route": "5HP > 5HK > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art (Bushin Ninjastar Cypher)",
    "starter": "5HP",
    "position": "corner",
    "drive": 0,
@@ -8778,7 +8778,7 @@
    "transition_seen": 2
   },
   {
-   "route": "5HP > DRC > 2HP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art HIT",
+   "route": "5HP > DRC > 2HP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art (Bushin Ninjastar Cypher)",
    "starter": "5HP",
    "position": "corner",
    "drive": 3,
@@ -8811,7 +8811,7 @@
    "transition_seen": 2
   },
   {
-   "route": "5HP > DRC > 2HP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art HIT",
+   "route": "5HP > DRC > 2HP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art (Bushin Ninjastar Cypher)",
    "starter": "5HP",
    "position": "midscreen",
    "drive": 3,
@@ -8844,7 +8844,7 @@
    "transition_seen": 2
   },
   {
-   "route": "5HP > DR > 2HP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art HIT",
+   "route": "5HP > DR > 2HP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art (Bushin Ninjastar Cypher)",
    "starter": "5HP",
    "position": "corner",
    "drive": 1,
@@ -9131,7 +9131,7 @@
    "transition_seen": 95
   },
   {
-   "route": "5LK > Vagabond Edge (L) > Critical Art HIT",
+   "route": "5LK > Vagabond Edge (L) > Critical Art (Bushin Ninjastar Cypher)",
    "starter": "5LK",
    "position": "midscreen",
    "drive": 0,
@@ -9164,7 +9164,7 @@
    "transition_seen": 19
   },
   {
-   "route": "5MK > DRC > 2HP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art HIT",
+   "route": "5MK > DRC > 2HP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art (Bushin Ninjastar Cypher)",
    "starter": "5MK",
    "position": "midscreen",
    "drive": 3,
@@ -9203,7 +9203,7 @@
    "transition_seen": 2
   },
   {
-   "route": "5MK > DRC > 2HP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art HIT",
+   "route": "5MK > DRC > 2HP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art (Bushin Ninjastar Cypher)",
    "starter": "5MK",
    "position": "corner",
    "drive": 3,
@@ -9269,7 +9269,7 @@
    "transition_seen": 4
   },
   {
-   "route": "5MK > DRC > 2MK > 2MP > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art HIT",
+   "route": "5MK > DRC > 2MK > 2MP > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art (Bushin Ninjastar Cypher)",
    "starter": "5MK",
    "position": "midscreen",
    "drive": 3,
@@ -9374,7 +9374,7 @@
    "transition_seen": 9
   },
   {
-   "route": "5MP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art HIT",
+   "route": "5MP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art (Bushin Ninjastar Cypher)",
    "starter": "5MP",
    "position": "corner",
    "drive": 0,
@@ -9407,7 +9407,7 @@
    "transition_seen": 2
   },
   {
-   "route": "5MP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art HIT",
+   "route": "5MP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art (Bushin Ninjastar Cypher)",
    "starter": "5MP",
    "position": "midscreen",
    "drive": 0,
@@ -9461,7 +9461,7 @@
    "transition_seen": 12
   },
   {
-   "route": "5MP > 5MP~HP target combo > Sprint > MK > Critical Art HIT",
+   "route": "5MP > 5MP~HP target combo > Sprint > MK > Critical Art (Bushin Ninjastar Cypher)",
    "starter": "5MP",
    "position": "midscreen",
    "drive": 0,
@@ -9554,7 +9554,7 @@
    "transition_seen": 9
   },
   {
-   "route": "5MP > 5MP~HP target combo > Sprint > MK > Critical Art HIT",
+   "route": "5MP > 5MP~HP target combo > Sprint > MK > Critical Art (Bushin Ninjastar Cypher)",
    "starter": "5MP",
    "position": "corner",
    "drive": 0,
@@ -9713,7 +9713,7 @@
    "transition_seen": 22
   },
   {
-   "route": "82HP > 2MP > 5MP > DRC > 2HP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art HIT",
+   "route": "82HP > 2MP > 5MP > DRC > 2HP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art (Bushin Ninjastar Cypher)",
    "starter": "82HP",
    "position": "corner",
    "drive": 3,
@@ -9767,7 +9767,7 @@
    "transition_seen": 9
   },
   {
-   "route": "82HP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art HIT",
+   "route": "82HP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art (Bushin Ninjastar Cypher)",
    "starter": "82HP",
    "position": "corner",
    "drive": 0,
@@ -9794,7 +9794,7 @@
    "transition_seen": 2
   },
   {
-   "route": "82HP > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art HIT",
+   "route": "82HP > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art (Bushin Ninjastar Cypher)",
    "starter": "82HP",
    "position": "corner",
    "drive": 0,
@@ -9907,7 +9907,7 @@
    "transition_seen": 9
   },
   {
-   "route": "82HP > 2MP > 5MP > 5MP~HP target combo > Vagabond Edge (L) > Critical Art HIT",
+   "route": "82HP > 2MP > 5MP > 5MP~HP target combo > Vagabond Edge (L) > Critical Art (Bushin Ninjastar Cypher)",
    "starter": "82HP",
    "position": "midscreen",
    "drive": 0,
@@ -9939,7 +9939,7 @@
    "transition_seen": 19
   },
   {
-   "route": "Bushin Senpukyaku > 2MP > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art HIT",
+   "route": "Bushin Senpukyaku > 2MP > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art (Bushin Ninjastar Cypher)",
    "starter": "Bushin Senpukyaku",
    "position": "corner",
    "drive": 0,
@@ -10005,7 +10005,7 @@
    "transition_seen": 9
   },
   {
-   "route": "Drive Impact > 5HK > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art HIT",
+   "route": "Drive Impact > 5HK > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art (Bushin Ninjastar Cypher)",
    "starter": "Drive Impact",
    "position": "midscreen",
    "drive": 0,
@@ -10032,7 +10032,7 @@
    "transition_seen": 2
   },
   {
-   "route": "Drive Impact > 5HK > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art HIT",
+   "route": "Drive Impact > 5HK > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art (Bushin Ninjastar Cypher)",
    "starter": "Drive Impact",
    "position": "corner",
    "drive": 0,
@@ -10140,7 +10140,7 @@
    "transition_seen": 9
   },
   {
-   "route": "Sprint > MK > Critical Art HIT",
+   "route": "Sprint > MK > Critical Art (Bushin Ninjastar Cypher)",
    "starter": "Sprint > MK",
    "position": "midscreen",
    "drive": 0,
@@ -10218,7 +10218,7 @@
    "transition_seen": 9
   },
   {
-   "route": "Sprint > MK > Critical Art HIT",
+   "route": "Sprint > MK > Critical Art (Bushin Ninjastar Cypher)",
    "starter": "Sprint > MK",
    "position": "corner",
    "drive": 0,
@@ -10245,8 +10245,8 @@
    },
    "flagged": {
     "counter hit": 2,
-    "punish counter": 1,
-    "clean hit": 1
+    "clean hit": 1,
+    "punish counter": 1
    },
    "best": 3410,
    "max_dist": 1.37,
@@ -10284,8 +10284,8 @@
    },
    "flagged": {
     "counter hit": 2,
-    "punish counter": 1,
-    "clean hit": 1
+    "clean hit": 1,
+    "punish counter": 1
    },
    "best": 2864,
    "max_dist": 1.37,
@@ -10296,7 +10296,7 @@
    "transition_seen": 9
   },
   {
-   "route": "j.HK > 5MK > DRC > 2HP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art HIT",
+   "route": "j.HK > 5MK > DRC > 2HP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art (Bushin Ninjastar Cypher)",
    "starter": "j.HK",
    "position": "midscreen",
    "drive": 3,
@@ -10323,7 +10323,7 @@
    "transition_seen": 2
   },
   {
-   "route": "j.HK > 2MP > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art HIT",
+   "route": "j.HK > 2MP > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art (Bushin Ninjastar Cypher)",
    "starter": "j.HK",
    "position": "midscreen",
    "drive": 0,
@@ -10416,7 +10416,7 @@
    "transition_seen": 9
   },
   {
-   "route": "j.HK > 5HP > Vagabond Edge (H) > Nue Twister (OD) > Sprint > LK > Vagabond Edge (L) > Critical Art HIT",
+   "route": "j.HK > 5HP > Vagabond Edge (H) > Nue Twister (OD) > Sprint > LK > Vagabond Edge (L) > Critical Art (Bushin Ninjastar Cypher)",
    "starter": "j.HK",
    "position": "corner",
    "drive": 2,
@@ -10448,7 +10448,7 @@
    "transition_seen": 19
   },
   {
-   "route": "j.HP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art HIT",
+   "route": "j.HP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art (Bushin Ninjastar Cypher)",
    "starter": "j.HP",
    "position": "midscreen",
    "drive": 0,
@@ -10512,7 +10512,7 @@
    "transition_seen": 9
   },
   {
-   "route": "j.MK > 2MP > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art HIT",
+   "route": "j.MK > 2MP > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art (Bushin Ninjastar Cypher)",
    "starter": "j.MK",
    "position": "midscreen",
    "drive": 0,
@@ -10544,7 +10544,7 @@
    "transition_seen": 2
   },
   {
-   "route": "j.MK > 2MP > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art HIT",
+   "route": "j.MK > 2MP > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art (Bushin Ninjastar Cypher)",
    "starter": "j.MK",
    "position": "corner",
    "drive": 0,

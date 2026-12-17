@@ -621,9 +621,8 @@ def main(db, out, write_reads=False, only=None):
         for pid_ in list(pids.values()):   # names in the captures can be a renamed player's older ones
             for (nm_,) in con.execute('SELECT name FROM player_names WHERE player_id=?', (pid_,)): pids.setdefault(nm_, pid_)
         STORE.ensure(con)
-        for a in d['archetypes']:
-            for sp in a['spectra']:
-                con.execute('INSERT OR REPLACE INTO spectra VALUES (?,?,?,?,?,?)', (key, pids[a['player']], sp['axis'], sp['score'], sp['label'], sp['evidence']))
+        for a in d['archetypes']:   # spectra rows, raw values and style labels (2026-12-17: spectra.store, one writer for all three)
+            SP.store(con, key, pids[a['player']], a['spectra'], a.get('style_labels'))
         if D['s']['review'] in ('Full', 'Tournament') and D['docs']:
             pass
         elif write_reads:

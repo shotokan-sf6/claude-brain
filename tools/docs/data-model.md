@@ -89,7 +89,8 @@ Precious (hand-written, never dropped or rebuilt): `capture_queue`, `patches`, `
 | `set_stats` | ingest | facts | per set and player, one row per metric (see metric_defs) | set_key, player_id, metric, value |
 | `game_stats` | ingest | facts | set_stats per game, with the character | set_key, replay_id, player_id, character, metric, value |
 | `spectra` | spectra_backfill / quick_review_reads | facts | behaviour spectra 1-5 per set and player | set_key, player_id, axis, score, label, evidence |
-| `spectra_raw` | spectra_backfill | facts | raw spectrum inputs | set_key, player_id, axis_key, raw |
+| `spectra_raw` | spectra_backfill | facts | raw spectrum inputs (axes and their qualifiers, 2026-12-17) | set_key, player_id, axis_key, raw |
+| `style_labels` | spectra_backfill / quick_review_reads (spectra.store) | facts | style labels per set and player from the spectra (2026-12-17) | set_key, player_id, label, pair, strength, tell, profile, rank |
 | `reads` | ingest / quick_review_reads | facts + review_docs | player reads per set | set_key, player_id, character, archetype, lean, confidence, evidence, counter_note, risk_tolerance, temperament, source |
 | `habits` | ingest / quick_review_reads | facts + review_docs | habits per set | habit_row, set_key, player_id, kind, area, habit, seen, times, fix, confidence, source |
 | `player_archetypes` | player_archetype | aggregates | pooled archetype per player and character | player_id, character, archetype, secondary, score, sets, sets_won, sets_decided, scores, evidence, computed_at |

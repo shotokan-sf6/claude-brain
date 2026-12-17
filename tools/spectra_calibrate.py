@@ -46,7 +46,7 @@ def set_raws(con, key):
     out = {}
     for name, pid in ((W.ME, s[0]), (D['opp'], s[1])):
         vals, _ = SP.raw(name, D['games'], D['hits'], D['tim'], D['ev'], D['use'])
-        out[pid] = {a['key']: vals.get(a['key']) for a in SP.AXES}
+        out[pid] = {a['key']: vals.get(a['key']) for a in SP.CALIBRATED}   # axes and their qualifiers (2026-12-17)
         out[pid]['_char'] = SP.char_key(s[2] if pid == s[0] else s[3])
     return out
 
@@ -89,6 +89,7 @@ def calibrate(db, min_games=10, dry=False, only=None):
     games = C.Counter()
     for p1, p2 in con.execute('select p1_player_id, p2_player_id from games'):
         games[p1] += 1; games[p2] += 1
+    BF.refresh_behavior(con)   # recount stale behaviour counts in parallel first (behavior.VERSION; 2026-12-17)
     raws = {}
     for k in keys:
         raws[k] = set_raws(con, k)
@@ -101,7 +102,7 @@ def calibrate(db, min_games=10, dry=False, only=None):
     nsets = C.Counter(pid for k in keys for pid in raws[k] if pid != me)
     w_player = {pid: min(1.0, games[pid] / min_games) for pid in nsets}
     cuts = {}
-    for a in SP.AXES:
+    for a in SP.CALIBRATED:
         ax = a['key']
         vals = [(raws[k][pid][ax], w_player[pid] / nsets[pid]) for k in keys for pid in raws[k] if pid != me and raws[k][pid].get(ax) is not None]
         if only and ax not in only:
@@ -113,7 +114,7 @@ def calibrate(db, min_games=10, dry=False, only=None):
                 min_games=min_games, source='pool without the configured player, each other player weighted equally')
     old = {k: list(v) for k, v in SP.CUTS.items()}
     print(f"pool: {meta['pool_player_sets']} player-sets from {meta['pool_players']} players (effective weight {meta['effective_players']}), {name} left out")
-    for a in SP.AXES:
+    for a in SP.CALIBRATED:
         print(f"  {a['axis']:24} old {old[a['key']]}  new {cuts[a['key']]}")
     if dry:
         return cuts, meta

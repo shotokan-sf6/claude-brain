@@ -31,6 +31,7 @@ TEMPLATES = {
     'player': [
         ('Top 3 things to practice', []),
         ('These sets', [['section', 'subject'], ['section', 'sets']]),
+        ('Profile', [['section', 'profile']]),   # 2026-12-17 (T-75): as on the player page
         ('{char} at a glance', [['section', 'glance']]),
         ('Neutral and footsies', [['section', 'metrics', {'group': 'Neutral'}]]),
         ('Anti-airs and jump-ins', [['section', 'metrics', {'keys': ['anti_air_pct', 'jumps_in']}]]),

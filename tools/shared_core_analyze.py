@@ -415,6 +415,39 @@ CHAR_SPECIALS.setdefault('Yasmine', [])[:0] = [
     ('236K', 'Mukha ng Langit'), ('623K', 'Lipad ng Agila'), ('22P', 'Pangil sa Likuran')]
 
 
+# 2026-12-17 (T-78): supers that still read as the generic 'Super ' / 'Critical Art ' + the raw code ('Super LV3', 'Super Lv2_
+# sunrisefestival_P1', 'Super 03', 'Super 2_KATAYOKU', 'Critical Art GETUGASAIHOU'). Names from tools\frame_data\<char>.json
+# (SuperCombo wiki, cmn 'Super Art Level N' / 'Critical Art'); slots from the code's level number and the super bars spent at
+# its start (work\t78\supscan.py). The bar counts were already right (combo_library.super_level read the level digit); only
+# the names were missing. Every part of a multi-part super gets the one name, so a route shows it once (repeats collapse):
+# Dee Jay's Sunrise Festival P1-P3 / K1-K3 / _Finish rhythm hits (the wiki's Lowkey / Marvelous / Headliner tiers and the
+# Climactic Strike / Encore Beat finishers can't be told apart from the code), Alex's KATAYOKU = Omega Wing Buster (the SA2
+# back-turn version). Marisa's SAA2 read 'SA2 Phalanx' (her 214P special's name) before; the wiki's SA2 is Meteorite.
+for _c, _rows in {
+    'JP': [('SAA_LV1', 'SA1 Chornobog'), ('SAD_LV1', 'SA1 Chornobog'), ('SAA_LV2', 'SA2 Lovushka'), ('SAD_LV2', 'SA2 Lovushka'),
+           ('SAA_LV3', 'SA3 Interdiction'), ('SAD_LV3', 'SA3 Interdiction'),
+           ('CAA', 'Critical Art (Interdiction)'), ('CAD', 'Critical Art (Interdiction)')],
+    'Dee Jay': [('SAA_Lv1', 'SA1 The Greatest Sobat'), ('SAD_Lv1', 'SA1 The Greatest Sobat'),
+                ('SAA_Lv2', 'SA2 Sunrise Festival'), ('SAD_Lv2', 'SA2 Sunrise Festival'),
+                ('SAA_Lv3', 'SA3 Weekend Pleasure'), ('SAD_Lv3', 'SA3 Weekend Pleasure'),
+                ('CAA_Lv3', 'Critical Art (Weekend Pleasure)'), ('CAD_Lv3', 'Critical Art (Weekend Pleasure)')],
+    'Marisa': [('SAA_03', 'SA3 Goddess of the Hunt'), ('SAD_03', 'SA3 Goddess of the Hunt'),
+               ('CAA_03', 'Critical Art (Goddess of the Hunt)'), ('CAD_03', 'Critical Art (Goddess of the Hunt)'),
+               ('SAA1', 'SA1 Javelin of Marisa'), ('SAD1', 'SA1 Javelin of Marisa'), ('SAA2', 'SA2 Meteorite'), ('SAD2', 'SA2 Meteorite')],
+    'Alex': [('SAA_2_KATAYOKU', 'SA2 Omega Wing Buster'), ('SAD_2_KATAYOKU', 'SA2 Omega Wing Buster'),
+             ('SAA_2', 'SA2 Sledgecross Hammer'), ('SAD_2', 'SA2 Sledgecross Hammer'), ('SAA2', 'SA2 Sledgecross Hammer'),
+             ('SAA1', 'SA1 Raging Spear'), ('SAD1', 'SA1 Raging Spear'),
+             ('SAA3', 'SA3 The Final Prison'), ('SA3', 'SA3 The Final Prison'), ('CA_', 'Critical Art (The Final Prison)')],
+    # Critical Arts only (these characters' SA labels were already named or stay slot-only):
+    'AKI': [('CAA_03', 'Critical Art (Claws of Ya Zi)'), ('CAD_03', 'Critical Art (Claws of Ya Zi)')],
+    'Dhalsim': [('CAA_LV3', 'Critical Art (Yoga Gaia)'), ('CAD_LV3', 'Critical Art (Yoga Gaia)')],   # same name as his SA3 label
+    'Jamie': [('CAA_GETUGASAIHOU', 'Critical Art (Getsuga Saiho)'), ('CAD_GETUGASAIHOU', 'Critical Art (Getsuga Saiho)')],
+    'Kimberly': [('CAA_HIT', 'Critical Art (Bushin Ninjastar Cypher)'), ('CAD_HIT', 'Critical Art (Bushin Ninjastar Cypher)')],
+    'Rashid': [('CAA', 'Critical Art (Altair)'), ('CAD', 'Critical Art (Altair)')],
+}.items():
+    CHAR_SUPERS.setdefault(_c, [])[:0] = _rows
+
+
 def pretty(n, char=None):
     """game move name -> readable label"""
     for k, lab in CHAR_NORMALS.get(char, []):   # unique attacks and target combos, which read as plain normals otherwise

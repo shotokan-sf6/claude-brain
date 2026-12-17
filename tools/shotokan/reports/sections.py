@@ -206,6 +206,43 @@ def roster(ctx, char=None, notable_only=False, min_sets=5, keys=None, limit=20):
             ['note', f'{CHAR_NAME.get(ch, ch)} players with {min_sets}+ sets{" (notable only)" if notable_only else ""}; archetypes need 10+ sets.']]
 
 
+def profile(ctx, min_sets=None):
+    """The player-page profile (2026-12-17, T-75): the player archetype, the line of the 2-3 kept-visible spectra furthest
+    from 3 (spectra.profile_line: 0.75+ away, 10+ sets on the character), the style labels that hold in most of the sets,
+    and every kept-visible spectrum's mean. The site's player page shows the same (web publish/common.py profile_line)."""
+    import spectra as SP
+    con, pid, ch = ctx['con'], ctx['player_id'], ctx['char']
+    keys = [x[0] for x in _sides(ctx) if x[1] == pid and x[2] == ch]
+    if ctx.get('date_from') or ctx.get('date_to'):
+        d = _dates(ctx); keys = [k for k in keys if (not ctx.get('date_from') or (d.get(k) or '') >= ctx['date_from']) and (not ctx.get('date_to') or (d.get(k) or '') <= ctx['date_to'])]
+    by_axis = {a['axis']: a['key'] for a in SP.AXES}
+    sc, lab = C.defaultdict(dict), C.defaultdict(list)
+    ph = ','.join('?' * len(keys)) or "''"
+    for k, ax, v in con.execute(f'select set_key, axis, score from spectra where player_id=? and set_key in ({ph})', (pid, *keys)):
+        if ax in by_axis and v is not None: sc[k][by_axis[ax]] = v
+    for k, l, pr, pf, tl in con.execute(f'select set_key, label, pair, profile, tell from style_labels where player_id=? and set_key in ({ph})', (pid, *keys)):
+        lab[k].append(dict(label=l, pair=pr, profile=pf, tell=tl))
+    line = SP.profile_line([sc[k] for k in keys if sc.get(k)], [lab[k] for k in keys if lab.get(k)], **({'min_sets': min_sets} if min_sets else {}))
+    a = con.execute('select archetype, secondary from player_archetypes where player_id=? and character=?', (pid, ch)).fetchone()
+    arch = (a[0] + (' / ' + a[1] if a[1] else '')) if a else 'no player archetype yet (10+ sets)'
+    who = f"{ctx['name']} on {CHAR_NAME.get(ch, ch)}"
+    if not line:
+        return [['p', f"{who}: {arch}."], ['note', f'The trait line needs {min_sets or SP.LINE_MIN_SETS}+ sets with spectra on the character.']]
+    out = [['p', f"{who}: {arch}. {line['text']}."]]
+    if line['labels']:
+        out.append(['p', 'Style labels that hold in most sets: ' + '; '.join(f"{x['label']} in {x['n']} of {x['of']} sets" for x in line['labels']) + '.'])
+    rows = []
+    for k in SP.VISIBLE:
+        v = [sc[s_][k] for s_ in keys if sc.get(s_, {}).get(k) is not None]
+        if v:
+            m = sum(v) / len(v); ax = SP._BYKEY[k]
+            rows.append([ax['axis'], f"{ax['left']} - {ax['right']}", f'{m:.2f}', len(v), SP.WORDS[k][int(round(m)) - 1]])
+    out += [['table', ['Spectrum', 'Ends (1 - 5)', 'Mean', 'Sets', 'Reads as'], rows],
+            ['note', f"Traits: the kept-visible spectra furthest from 3 (at least {SP.LINE_MIN_DIST} away), up to {SP.LINE_MAX}; scores are against the character's average. "
+                     'Space and Drive spending stay on set pages. A style label shows here only when it held in more than half of the sets (Space can feed one, e.g. Herder).']]
+    return out
+
+
 def head_to_head(ctx, a=None, b=None):
     """Every set between two players: date, characters, type, games and who won."""
     con = ctx['con']; pa = player_id(ctx, a) if a else ctx['player_id']; pb = player_id(ctx, b or ctx.get('opponent'))
@@ -258,6 +295,7 @@ SECTIONS = {
     'roster': lambda ctx, **a: roster(ctx, **a),
     'h2h': lambda ctx, **a: head_to_head(ctx, **a),
     'matchups': lambda ctx, **a: matchup_table(ctx, **a),
+    'profile': lambda ctx, **a: profile(ctx, **a),   # 2026-12-17 (T-75): archetype, trait line, majority style labels, spectra means
 }
 
 

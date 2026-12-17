@@ -2,6 +2,28 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.4.7 (2026-12-17, spectra after the T-71 audit, super names, Uncancelled 2MK)
+- Spectra settled after the T-71 audit (T-73 / T-74 / T-76 / T-77, design settled in a grilling session; terms in `tools/docs/GLOSSARY.md`, new):
+  - Temperament (defense): ends Reversal timing <-> Delay timing.
+  - Temperament (offense): counts only blocked attacks that leave the player minus. Ends Presses when minus <-> Respects minus. `behavior.py` `offm_*`, `beh_cache` v2.
+  - Button economy: Press value is now its qualifier, worded observant / passive. Labels Observant, Passive, Button taker, Volume presser.
+  - Offense mix x Temperament (offense): labels Tick-thrower, Judoka, Turn-Stealer, Turn-Taker.
+  - Drive spending: Resource use with Cash-in as its qualifier; internal.
+  - Poke volume added.
+  - Neutral renamed Jumping; forward jumps taken out of Risk tolerance.
+  - Composure, Adaptability and Variety dropped (migrations 0017, 0018; table `style_labels`).
+  - Profile labels only when they held in most of a player's sets; `spectra.profile_line` and report section `profile` (T-75).
+- New metric Uncancelled 2MK: `shotokan/uncancelled.py`, ingest step `uncancelled`, `cli.py uncancelled backfill`. Hand list `behavior.UNCONFIRMABLE` for other mediums that can't be confirmed.
+- Supers named (T-78), from SuperCombo frame data:
+  - JP: SA1 Chornobog, SA2 Lovushka, SA3 Interdiction.
+  - Dee Jay: SA1 The Greatest Sobat, SA2 Sunrise Festival, SA3 Weekend Pleasure.
+  - Marisa: SA3 Goddess of the Hunt; SA2 Meteorite (was "SA2 Phalanx").
+  - Alex: SA1 Raging Spear, SA2 Sledgecross Hammer, Omega Wing Buster, SA3 The Final Prison.
+  - Critical Arts of AKI, Dhalsim, Jamie, Kimberly and Rashid.
+  - Route libraries rebuilt for 10 characters.
+- New commands: `cli.py extras [--force | --old-super-labels]`; `reanalyze --post --steps a,b`. Reanalyze now runs inside a held session lock.
+- Skills: spectra reference, Theory #4 (observant / passive) and report formats updated for the new spectra and labels.
+
 ## 0.4.6 (2026-12-16 night: full re-analysis, arc specials, slides, counter-hit confirms, route libraries)
 - Full live re-analysis of every set (2,701 sets, 0 failed) with the day's analyzer changes; post phase rebuilt spectra cut points, archetypes, MR bands, findings, reports and `drc_breakeven.json`.
 - Throw situations read from the grab, not the damage frame (T-7): neutral throws 17,484 -> 7,212, oki 3,522 -> 8,921, pressure 2,145 -> 7,012. Sub-3-bar combo Drive Rush cancels counted.

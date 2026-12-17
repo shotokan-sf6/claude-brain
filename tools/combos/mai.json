@@ -1093,7 +1093,7 @@
     "min": 34,
     "max": 34,
     "n": 2,
-    "knockdown": "back recovery"
+    "knockdown": "hard knockdown"
    }
   },
   {
@@ -1459,7 +1459,7 @@
     "min": 32,
     "max": 32,
     "n": 2,
-    "knockdown": "back recovery"
+    "knockdown": "hard knockdown"
    }
   },
   {
@@ -3799,40 +3799,6 @@
    }
   },
   {
-   "route": "2MK > DRC > 2MP > Ryuuenbu (H) > Hissatsu Shinobi Bachi (L)",
-   "starter": "2MK",
-   "position": "corner",
-   "drive": 3,
-   "super": 0,
-   "stocks": 0,
-   "seen": 2,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 1,
-     "best": 1942,
-     "median": 1942
-    },
-    "punish counter": {
-     "n": 1,
-     "best": 2042,
-     "median": 2042
-    }
-   },
-   "best": 2042,
-   "flagged": {
-    "punish counter": 1
-   },
-   "max_dist": 1.56,
-   "oki": {
-    "adv": 30,
-    "min": 30,
-    "max": 30,
-    "n": 2,
-    "knockdown": "back recovery"
-   }
-  },
-  {
    "route": "2MK > DRC (burnout) > 2MP > Ryuuenbu (H) > Hissatsu Shinobi Bachi (L)",
    "starter": "2MK",
    "position": "midscreen",
@@ -3869,6 +3835,40 @@
     "min": 30,
     "max": 53,
     "n": 4,
+    "knockdown": "hard knockdown"
+   }
+  },
+  {
+   "route": "2MK > DRC > 2MP > Ryuuenbu (H) > Hissatsu Shinobi Bachi (L)",
+   "starter": "2MK",
+   "position": "corner",
+   "drive": 3,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 1942,
+     "median": 1942
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 2042,
+     "median": 2042
+    }
+   },
+   "best": 2042,
+   "flagged": {
+    "punish counter": 1
+   },
+   "max_dist": 1.56,
+   "oki": {
+    "adv": 30,
+    "min": 30,
+    "max": 30,
+    "n": 2,
     "knockdown": "hard knockdown"
    }
   },
@@ -4034,35 +4034,6 @@
   {
    "route": "2MK > Ryuuenjin (DP) (OD)",
    "starter": "2MK",
-   "position": "corner",
-   "drive": 2,
-   "super": 0,
-   "stocks": 0,
-   "seen": 2,
-   "killed": 0,
-   "damage": {
-    "reversal": {
-     "n": 2,
-     "best": 1880,
-     "median": 1880
-    }
-   },
-   "best": 1880,
-   "flagged": {
-    "reversal": 1
-   },
-   "max_dist": 0.8,
-   "oki": {
-    "adv": 20,
-    "min": 20,
-    "max": 20,
-    "n": 2,
-    "knockdown": "back recovery"
-   }
-  },
-  {
-   "route": "2MK > Ryuuenjin (DP) (OD)",
-   "starter": "2MK",
    "position": "midscreen",
    "drive": 2,
    "super": 0,
@@ -4087,6 +4058,35 @@
     "max": 20,
     "n": 2,
     "knockdown": "back recovery"
+   }
+  },
+  {
+   "route": "2MK > Ryuuenjin (DP) (OD)",
+   "starter": "2MK",
+   "position": "corner",
+   "drive": 2,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "reversal": {
+     "n": 2,
+     "best": 1880,
+     "median": 1880
+    }
+   },
+   "best": 1880,
+   "flagged": {
+    "reversal": 1
+   },
+   "max_dist": 0.8,
+   "oki": {
+    "adv": 20,
+    "min": 20,
+    "max": 20,
+    "n": 2,
+    "knockdown": "hard knockdown"
    }
   },
   {
@@ -4379,7 +4379,7 @@
     "min": 22,
     "max": 22,
     "n": 10,
-    "knockdown": "back recovery"
+    "knockdown": "hard knockdown"
    }
   },
   {
@@ -6033,33 +6033,6 @@
    }
   },
   {
-   "route": "2MP > Ryuuenbu (OD) > Ryuuenjin (DP) (M)",
-   "starter": "2MP",
-   "position": "corner",
-   "drive": 2,
-   "super": 0,
-   "stocks": 0,
-   "seen": 2,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 2,
-     "best": 3020,
-     "median": 2905
-    }
-   },
-   "best": 3020,
-   "flagged": {},
-   "max_dist": 0.7,
-   "oki": {
-    "adv": 30,
-    "min": 30,
-    "max": 30,
-    "n": 2,
-    "knockdown": "back recovery"
-   }
-  },
-  {
    "route": "2MP > 5HP > Hissatsu Shinobi Bachi (OD) > j.MP > 8PP",
    "starter": "2MP",
    "position": "midscreen",
@@ -6090,6 +6063,33 @@
     "min": 32,
     "max": 55,
     "n": 3,
+    "knockdown": "back recovery"
+   }
+  },
+  {
+   "route": "2MP > Ryuuenbu (OD) > Ryuuenjin (DP) (M)",
+   "starter": "2MP",
+   "position": "corner",
+   "drive": 2,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 3020,
+     "median": 2905
+    }
+   },
+   "best": 3020,
+   "flagged": {},
+   "max_dist": 0.7,
+   "oki": {
+    "adv": 30,
+    "min": 30,
+    "max": 30,
+    "n": 2,
     "knockdown": "back recovery"
    }
   },
@@ -6736,8 +6736,8 @@
    },
    "best": 2520,
    "flagged": {
-    "punish counter": 1,
-    "counter hit": 1
+    "counter hit": 1,
+    "punish counter": 1
    },
    "max_dist": 0.77,
    "oki": null
@@ -6773,7 +6773,7 @@
     "min": 29,
     "max": 35,
     "n": 2,
-    "knockdown": "hard knockdown"
+    "knockdown": "back recovery"
    }
   },
   {
@@ -8132,33 +8132,6 @@
    }
   },
   {
-   "route": "4HK > 2MP > Ryuuenbu (H) > Ryuuenjin (DP) (H)",
-   "starter": "4HK",
-   "position": "corner",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 2,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 2,
-     "best": 2760,
-     "median": 2760
-    }
-   },
-   "best": 2760,
-   "flagged": {},
-   "max_dist": 0.7,
-   "oki": {
-    "adv": 30,
-    "min": 30,
-    "max": 30,
-    "n": 2,
-    "knockdown": "hard knockdown"
-   }
-  },
-  {
    "route": "4HK > 4HK target combo > Ryuuenjin (DP) (L)",
    "starter": "4HK",
    "position": "corner",
@@ -8190,6 +8163,33 @@
     "min": 29,
     "max": 32,
     "n": 7,
+    "knockdown": "back recovery"
+   }
+  },
+  {
+   "route": "4HK > 2MP > Ryuuenbu (H) > Ryuuenjin (DP) (H)",
+   "starter": "4HK",
+   "position": "corner",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 2,
+     "best": 2760,
+     "median": 2760
+    }
+   },
+   "best": 2760,
+   "flagged": {},
+   "max_dist": 0.7,
+   "oki": {
+    "adv": 30,
+    "min": 30,
+    "max": 30,
+    "n": 2,
     "knockdown": "back recovery"
    }
   },
@@ -8866,40 +8866,6 @@
     "min": 26,
     "max": 26,
     "n": 2,
-    "knockdown": "back recovery"
-   }
-  },
-  {
-   "route": "5HP > Ryuuenbu (H) > Ryuuenjin (DP) (H)",
-   "starter": "5HP",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 7,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 4,
-     "best": 2600,
-     "median": 2600
-    },
-    "punish counter": {
-     "n": 3,
-     "best": 3520,
-     "median": 2600
-    }
-   },
-   "best": 3520,
-   "flagged": {
-    "punish counter": 3
-   },
-   "max_dist": 1.28,
-   "oki": {
-    "adv": 30,
-    "min": 30,
-    "max": 39,
-    "n": 7,
     "knockdown": "hard knockdown"
    }
   },
@@ -8940,6 +8906,40 @@
     "max": 55,
     "n": 19,
     "knockdown": "back recovery"
+   }
+  },
+  {
+   "route": "5HP > Ryuuenbu (H) > Ryuuenjin (DP) (H)",
+   "starter": "5HP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 7,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 4,
+     "best": 2600,
+     "median": 2600
+    },
+    "punish counter": {
+     "n": 3,
+     "best": 3520,
+     "median": 2600
+    }
+   },
+   "best": 3520,
+   "flagged": {
+    "punish counter": 3
+   },
+   "max_dist": 1.28,
+   "oki": {
+    "adv": 30,
+    "min": 30,
+    "max": 39,
+    "n": 7,
+    "knockdown": "hard knockdown"
    }
   },
   {
@@ -9415,7 +9415,7 @@
     "min": 30,
     "max": 30,
     "n": 2,
-    "knockdown": "back recovery"
+    "knockdown": "hard knockdown"
    }
   },
   {
@@ -9971,40 +9971,6 @@
    }
   },
   {
-   "route": "5HP > Hissatsu Shinobi Bachi (H)",
-   "starter": "5HP",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 4,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 2,
-     "best": 1960,
-     "median": 1960
-    },
-    "punish counter": {
-     "n": 2,
-     "best": 1960,
-     "median": 1495
-    }
-   },
-   "best": 1960,
-   "flagged": {
-    "punish counter": 1
-   },
-   "max_dist": 1.19,
-   "oki": {
-    "adv": 22,
-    "min": 22,
-    "max": 45,
-    "n": 4,
-    "knockdown": "back recovery"
-   }
-  },
-  {
    "route": "5HP > Ryuuenbu (H)",
    "starter": "5HP",
    "position": "corner",
@@ -10041,6 +10007,40 @@
     "max": 43,
     "n": 2,
     "knockdown": "hard knockdown"
+   }
+  },
+  {
+   "route": "5HP > Hissatsu Shinobi Bachi (H)",
+   "starter": "5HP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 4,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 1960,
+     "median": 1960
+    },
+    "punish counter": {
+     "n": 2,
+     "best": 1960,
+     "median": 1495
+    }
+   },
+   "best": 1960,
+   "flagged": {
+    "punish counter": 1
+   },
+   "max_dist": 1.19,
+   "oki": {
+    "adv": 22,
+    "min": 22,
+    "max": 45,
+    "n": 4,
+    "knockdown": "back recovery"
    }
   },
   {
@@ -10285,47 +10285,6 @@
   {
    "route": "5HP > Kachousen (fireball) (L)",
    "starter": "5HP",
-   "position": "corner",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 77,
-   "killed": 3,
-   "damage": {
-    "clean hit": {
-     "n": 22,
-     "best": 1400,
-     "median": 1300
-    },
-    "counter hit": {
-     "n": 36,
-     "best": 1560,
-     "median": 1460
-    },
-    "punish counter": {
-     "n": 19,
-     "best": 1560,
-     "median": 1460
-    }
-   },
-   "best": 1560,
-   "flagged": {
-    "punish counter": 8,
-    "counter hit": 8,
-    "clean hit": 7
-   },
-   "max_dist": 1.69,
-   "oki": {
-    "adv": 1,
-    "min": -1,
-    "max": 7,
-    "n": 74,
-    "knockdown": "none"
-   }
-  },
-  {
-   "route": "5HP > Kachousen (fireball) (L)",
-   "starter": "5HP",
    "position": "midscreen",
    "drive": 0,
    "super": 0,
@@ -10441,6 +10400,47 @@
    }
   },
   {
+   "route": "5HP > Kachousen (fireball) (L)",
+   "starter": "5HP",
+   "position": "corner",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 77,
+   "killed": 3,
+   "damage": {
+    "clean hit": {
+     "n": 22,
+     "best": 1400,
+     "median": 1300
+    },
+    "counter hit": {
+     "n": 36,
+     "best": 1560,
+     "median": 1460
+    },
+    "punish counter": {
+     "n": 19,
+     "best": 1560,
+     "median": 1460
+    }
+   },
+   "best": 1560,
+   "flagged": {
+    "punish counter": 8,
+    "counter hit": 8,
+    "clean hit": 7
+   },
+   "max_dist": 1.69,
+   "oki": {
+    "adv": 1,
+    "min": -1,
+    "max": 7,
+    "n": 74,
+    "knockdown": "none"
+   }
+  },
+  {
    "route": "5HP > Kachousen (fireball) (H)",
    "starter": "5HP",
    "position": "corner",
@@ -10550,40 +10550,6 @@
    }
   },
   {
-   "route": "5HP > Kachousen (fireball)",
-   "starter": "5HP",
-   "position": "corner",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 7,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 1,
-     "best": 1300,
-     "median": 1300
-    },
-    "counter hit": {
-     "n": 6,
-     "best": 1460,
-     "median": 1460
-    }
-   },
-   "best": 1460,
-   "flagged": {
-    "counter hit": 2
-   },
-   "max_dist": 1.49,
-   "oki": {
-    "adv": -1,
-    "min": -1,
-    "max": 2,
-    "n": 7,
-    "knockdown": "none"
-   }
-  },
-  {
    "route": "5HP > Kachousen (fireball) (H)",
    "starter": "5HP",
    "position": "midscreen",
@@ -10660,6 +10626,40 @@
     "min": -5,
     "max": 2,
     "n": 11,
+    "knockdown": "none"
+   }
+  },
+  {
+   "route": "5HP > Kachousen (fireball)",
+   "starter": "5HP",
+   "position": "corner",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 7,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 1300,
+     "median": 1300
+    },
+    "counter hit": {
+     "n": 6,
+     "best": 1460,
+     "median": 1460
+    }
+   },
+   "best": 1460,
+   "flagged": {
+    "counter hit": 2
+   },
+   "max_dist": 1.49,
+   "oki": {
+    "adv": -1,
+    "min": -1,
+    "max": 2,
+    "n": 7,
     "knockdown": "none"
    }
   },
@@ -12627,8 +12627,8 @@
    },
    "best": 2140,
    "flagged": {
-    "punish counter": 1,
-    "counter hit": 1
+    "counter hit": 1,
+    "punish counter": 1
    },
    "max_dist": 1.13,
    "oki": {
@@ -14719,40 +14719,6 @@
   {
    "route": "6MP > 2LP",
    "starter": "6MP",
-   "position": "corner",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 3,
-   "killed": 1,
-   "damage": {
-    "clean hit": {
-     "n": 1,
-     "best": 900,
-     "median": 900
-    },
-    "counter hit": {
-     "n": 2,
-     "best": 1020,
-     "median": 986
-    }
-   },
-   "best": 1020,
-   "flagged": {
-    "clean hit": 1
-   },
-   "max_dist": 0.8,
-   "oki": {
-    "adv": 4,
-    "min": 4,
-    "max": 4,
-    "n": 2,
-    "knockdown": "none"
-   }
-  },
-  {
-   "route": "6MP > 2LP",
-   "starter": "6MP",
    "position": "midscreen",
    "drive": 0,
    "super": 0,
@@ -14776,6 +14742,40 @@
     "clean hit": 1
    },
    "max_dist": 0.86,
+   "oki": {
+    "adv": 4,
+    "min": 4,
+    "max": 4,
+    "n": 2,
+    "knockdown": "none"
+   }
+  },
+  {
+   "route": "6MP > 2LP",
+   "starter": "6MP",
+   "position": "corner",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 3,
+   "killed": 1,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 900,
+     "median": 900
+    },
+    "counter hit": {
+     "n": 2,
+     "best": 1020,
+     "median": 986
+    }
+   },
+   "best": 1020,
+   "flagged": {
+    "clean hit": 1
+   },
+   "max_dist": 0.8,
    "oki": {
     "adv": 4,
     "min": 4,
@@ -16575,41 +16575,6 @@
    }
   },
   {
-   "route": "j.LK > 2LP > Hissatsu Shinobi Bachi (L)",
-   "starter": "j.LK",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 11,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 6,
-     "best": 1590,
-     "median": 1590
-    },
-    "punish counter": {
-     "n": 5,
-     "best": 1650,
-     "median": 1590
-    }
-   },
-   "best": 1650,
-   "flagged": {
-    "punish counter": 5,
-    "counter hit": 1
-   },
-   "max_dist": 0.65,
-   "oki": {
-    "adv": 27,
-    "min": 27,
-    "max": 37,
-    "n": 11,
-    "knockdown": "back recovery"
-   }
-  },
-  {
    "route": "j.LK > 5LP > Hissatsu Shinobi Bachi (L)",
    "starter": "j.LK",
    "position": "corner",
@@ -16641,6 +16606,41 @@
     "min": 27,
     "max": 37,
     "n": 7,
+    "knockdown": "back recovery"
+   }
+  },
+  {
+   "route": "j.LK > 2LP > Hissatsu Shinobi Bachi (L)",
+   "starter": "j.LK",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 11,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 6,
+     "best": 1590,
+     "median": 1590
+    },
+    "punish counter": {
+     "n": 5,
+     "best": 1650,
+     "median": 1590
+    }
+   },
+   "best": 1650,
+   "flagged": {
+    "punish counter": 5,
+    "counter hit": 1
+   },
+   "max_dist": 0.65,
+   "oki": {
+    "adv": 27,
+    "min": 27,
+    "max": 37,
+    "n": 11,
     "knockdown": "back recovery"
    }
   },
@@ -19461,38 +19461,6 @@
    "transition_seen": 5
   },
   {
-   "route": "2MK > DRC > 2MP > Ryuuenbu (H) > Hissatsu Shinobi Bachi (L) > SA3",
-   "starter": "2MK",
-   "position": "corner",
-   "drive": 3,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 1,
-     "best": 3942,
-     "median": 3942
-    },
-    "punish counter": {
-     "n": 1,
-     "best": 4042,
-     "median": 4042
-    }
-   },
-   "flagged": {
-    "punish counter": 1
-   },
-   "best": 4042,
-   "max_dist": 1.56,
-   "oki": null,
-   "composed_from": "2MK > DRC > 2MP > Ryuuenbu (H) > Hissatsu Shinobi Bachi (L)",
-   "super_add": 2000,
-   "super_add_n": 29,
-   "transition_seen": 110
-  },
-  {
    "route": "2MK > DRC (burnout) > 2MP > Ryuuenbu (H) > Hissatsu Shinobi Bachi (L) > SA3",
    "starter": "2MK",
    "position": "midscreen",
@@ -19526,6 +19494,38 @@
    "max_dist": 1.59,
    "oki": null,
    "composed_from": "2MK > DRC (burnout) > 2MP > Ryuuenbu (H) > Hissatsu Shinobi Bachi (L)",
+   "super_add": 2000,
+   "super_add_n": 29,
+   "transition_seen": 110
+  },
+  {
+   "route": "2MK > DRC > 2MP > Ryuuenbu (H) > Hissatsu Shinobi Bachi (L) > SA3",
+   "starter": "2MK",
+   "position": "corner",
+   "drive": 3,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 3942,
+     "median": 3942
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 4042,
+     "median": 4042
+    }
+   },
+   "flagged": {
+    "punish counter": 1
+   },
+   "best": 4042,
+   "max_dist": 1.56,
+   "oki": null,
+   "composed_from": "2MK > DRC > 2MP > Ryuuenbu (H) > Hissatsu Shinobi Bachi (L)",
    "super_add": 2000,
    "super_add_n": 29,
    "transition_seen": 110
@@ -22885,8 +22885,8 @@
     }
    },
    "flagged": {
-    "punish counter": 1,
-    "counter hit": 1
+    "counter hit": 1,
+    "punish counter": 1
    },
    "best": 3949,
    "max_dist": 0.77,
@@ -23087,8 +23087,8 @@
     }
    },
    "flagged": {
-    "punish counter": 1,
-    "counter hit": 1
+    "counter hit": 1,
+    "punish counter": 1
    },
    "best": 3714,
    "max_dist": 0.77,
@@ -23547,8 +23547,8 @@
     }
    },
    "flagged": {
-    "punish counter": 1,
-    "counter hit": 1
+    "counter hit": 1,
+    "punish counter": 1
    },
    "best": 3281,
    "max_dist": 0.77,
@@ -26981,8 +26981,8 @@
     }
    },
    "flagged": {
-    "punish counter": 1,
-    "counter hit": 1
+    "counter hit": 1,
+    "punish counter": 1
    },
    "best": 4540,
    "max_dist": 1.13,
@@ -30342,39 +30342,6 @@
    "transition_seen": 110
   },
   {
-   "route": "j.LK > 2LP > Hissatsu Shinobi Bachi (L) > SA3",
-   "starter": "j.LK",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 6,
-     "best": 3590,
-     "median": 3590
-    },
-    "punish counter": {
-     "n": 5,
-     "best": 3650,
-     "median": 3590
-    }
-   },
-   "flagged": {
-    "punish counter": 5,
-    "counter hit": 1
-   },
-   "best": 3650,
-   "max_dist": 0.65,
-   "oki": null,
-   "composed_from": "j.LK > 2LP > Hissatsu Shinobi Bachi (L)",
-   "super_add": 2000,
-   "super_add_n": 31,
-   "transition_seen": 110
-  },
-  {
    "route": "j.LK > 5LP > Hissatsu Shinobi Bachi (L) > SA3",
    "starter": "j.LK",
    "position": "corner",
@@ -30403,6 +30370,39 @@
    "max_dist": 0.25,
    "oki": null,
    "composed_from": "j.LK > 5LP > Hissatsu Shinobi Bachi (L)",
+   "super_add": 2000,
+   "super_add_n": 31,
+   "transition_seen": 110
+  },
+  {
+   "route": "j.LK > 2LP > Hissatsu Shinobi Bachi (L) > SA3",
+   "starter": "j.LK",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 6,
+     "best": 3590,
+     "median": 3590
+    },
+    "punish counter": {
+     "n": 5,
+     "best": 3650,
+     "median": 3590
+    }
+   },
+   "flagged": {
+    "punish counter": 5,
+    "counter hit": 1
+   },
+   "best": 3650,
+   "max_dist": 0.65,
+   "oki": null,
+   "composed_from": "j.LK > 2LP > Hissatsu Shinobi Bachi (L)",
    "super_add": 2000,
    "super_add_n": 31,
    "transition_seen": 110
@@ -30490,39 +30490,6 @@
    "transition_seen": 26
   },
   {
-   "route": "j.LK > 2LP > Hissatsu Shinobi Bachi (L) > Critical Art",
-   "starter": "j.LK",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 6,
-     "best": 3325,
-     "median": 3325
-    },
-    "punish counter": {
-     "n": 5,
-     "best": 3385,
-     "median": 3325
-    }
-   },
-   "flagged": {
-    "punish counter": 5,
-    "counter hit": 1
-   },
-   "best": 3385,
-   "max_dist": 0.65,
-   "oki": null,
-   "composed_from": "j.LK > 2LP > Hissatsu Shinobi Bachi (L)",
-   "super_add": 1735,
-   "super_add_n": 6,
-   "transition_seen": 26
-  },
-  {
    "route": "j.LK > 5LP > Hissatsu Shinobi Bachi (L) > Critical Art",
    "starter": "j.LK",
    "position": "corner",
@@ -30551,6 +30518,39 @@
    "max_dist": 0.25,
    "oki": null,
    "composed_from": "j.LK > 5LP > Hissatsu Shinobi Bachi (L)",
+   "super_add": 1735,
+   "super_add_n": 6,
+   "transition_seen": 26
+  },
+  {
+   "route": "j.LK > 2LP > Hissatsu Shinobi Bachi (L) > Critical Art",
+   "starter": "j.LK",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 6,
+     "best": 3325,
+     "median": 3325
+    },
+    "punish counter": {
+     "n": 5,
+     "best": 3385,
+     "median": 3325
+    }
+   },
+   "flagged": {
+    "punish counter": 5,
+    "counter hit": 1
+   },
+   "best": 3385,
+   "max_dist": 0.65,
+   "oki": null,
+   "composed_from": "j.LK > 2LP > Hissatsu Shinobi Bachi (L)",
    "super_add": 1735,
    "super_add_n": 6,
    "transition_seen": 26

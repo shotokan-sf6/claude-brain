@@ -68,7 +68,7 @@
    }
   },
   {
-   "route": "2HP > 5HP > DRC > 2HP > 5HP > DRC (burnout) > 2HP > 5HP > Machine Gun Upper (M) > Critical Art Lv3_SaturdayNight",
+   "route": "2HP > 5HP > DRC > 2HP > 5HP > DRC (burnout) > 2HP > 5HP > Machine Gun Upper (M) > Critical Art (Weekend Pleasure)",
    "starter": "2HP",
    "position": "midscreen",
    "drive": 6,
@@ -91,7 +91,7 @@
    "oki": null
   },
   {
-   "route": "2HP > 5HP > 4_M_Macinegunapper > 4_L_Macinegunapper_HIT_1st > 4_L_Macinegunapper_HIT_2nd > Super Lv3_SaturdayNight",
+   "route": "2HP > 5HP > 4_M_Macinegunapper > 4_L_Macinegunapper_HIT_1st > 4_L_Macinegunapper_HIT_2nd > SA3 Weekend Pleasure",
    "starter": "2HP",
    "position": "corner",
    "drive": 0,
@@ -180,46 +180,6 @@
   {
    "route": "2HP > 2MP > Jackknife Maximum (M)",
    "starter": "2HP",
-   "position": "corner",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 4,
-   "killed": 2,
-   "damage": {
-    "clean hit": {
-     "n": 1,
-     "best": 1605,
-     "median": 1605
-    },
-    "counter hit": {
-     "n": 1,
-     "best": 2769,
-     "median": 2769
-    },
-    "punish counter": {
-     "n": 2,
-     "best": 3670,
-     "median": 3085
-    }
-   },
-   "best": 3670,
-   "flagged": {
-    "counter hit": 1,
-    "punish counter": 2
-   },
-   "max_dist": 0.75,
-   "oki": {
-    "adv": 37,
-    "min": 37,
-    "max": 37,
-    "n": 2,
-    "knockdown": "back recovery"
-   }
-  },
-  {
-   "route": "2HP > 2MP > Jackknife Maximum (M)",
-   "starter": "2HP",
    "position": "midscreen",
    "drive": 0,
    "super": 0,
@@ -247,7 +207,47 @@
    }
   },
   {
-   "route": "2HP > Jackknife Maximum (M) > Super Lv1",
+   "route": "2HP > 2MP > Jackknife Maximum (M)",
+   "starter": "2HP",
+   "position": "corner",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 4,
+   "killed": 2,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 1605,
+     "median": 1605
+    },
+    "counter hit": {
+     "n": 1,
+     "best": 2769,
+     "median": 2769
+    },
+    "punish counter": {
+     "n": 2,
+     "best": 3670,
+     "median": 3085
+    }
+   },
+   "best": 3670,
+   "flagged": {
+    "punish counter": 2,
+    "counter hit": 1
+   },
+   "max_dist": 0.75,
+   "oki": {
+    "adv": 37,
+    "min": 37,
+    "max": 37,
+    "n": 2,
+    "knockdown": "back recovery"
+   }
+  },
+  {
+   "route": "2HP > Jackknife Maximum (M) > SA1 The Greatest Sobat",
    "starter": "2HP",
    "position": "corner",
    "drive": 0,
@@ -400,9 +400,9 @@
    },
    "best": 3150,
    "flagged": {
+    "punish counter": 6,
     "counter hit": 5,
-    "clean hit": 1,
-    "punish counter": 6
+    "clean hit": 1
    },
    "max_dist": 0.95,
    "oki": {
@@ -448,6 +448,35 @@
    }
   },
   {
+   "route": "2HP > 5HP > 5LK > Jackknife Maximum (H)",
+   "starter": "2HP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 5,
+   "killed": 0,
+   "damage": {
+    "punish counter": {
+     "n": 5,
+     "best": 2810,
+     "median": 2810
+    }
+   },
+   "best": 2810,
+   "flagged": {
+    "punish counter": 5
+   },
+   "max_dist": 1.46,
+   "oki": {
+    "adv": 42,
+    "min": 42,
+    "max": 42,
+    "n": 5,
+    "knockdown": "back recovery"
+   }
+  },
+  {
    "route": "2HP > 5HP > 2LP > Jackknife Maximum (H)",
    "starter": "2HP",
    "position": "midscreen",
@@ -478,35 +507,6 @@
     "min": 42,
     "max": 42,
     "n": 9,
-    "knockdown": "back recovery"
-   }
-  },
-  {
-   "route": "2HP > 5HP > 5LK > Jackknife Maximum (H)",
-   "starter": "2HP",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 5,
-   "killed": 0,
-   "damage": {
-    "punish counter": {
-     "n": 5,
-     "best": 2810,
-     "median": 2810
-    }
-   },
-   "best": 2810,
-   "flagged": {
-    "punish counter": 5
-   },
-   "max_dist": 1.46,
-   "oki": {
-    "adv": 42,
-    "min": 42,
-    "max": 42,
-    "n": 5,
     "knockdown": "back recovery"
    }
   },
@@ -567,8 +567,8 @@
    },
    "best": 2566,
    "flagged": {
-    "punish counter": 3,
-    "counter hit": 3
+    "counter hit": 3,
+    "punish counter": 3
    },
    "max_dist": 1.55,
    "oki": {
@@ -612,8 +612,8 @@
    },
    "best": 2504,
    "flagged": {
-    "punish counter": 3,
     "counter hit": 12,
+    "punish counter": 3,
     "reversal": 1,
     "clean hit": 1
    },
@@ -990,8 +990,8 @@
    },
    "best": 1390,
    "flagged": {
-    "counter hit": 1,
-    "clean hit": 1
+    "clean hit": 1,
+    "counter hit": 1
    },
    "max_dist": 1.16,
    "oki": {
@@ -999,7 +999,7 @@
     "min": 42,
     "max": 52,
     "n": 2,
-    "knockdown": "back recovery"
+    "knockdown": "hard knockdown"
    }
   },
   {
@@ -1214,8 +1214,8 @@
    },
    "best": 1590,
    "flagged": {
-    "punish counter": 1,
-    "counter hit": 1
+    "counter hit": 1,
+    "punish counter": 1
    },
    "max_dist": 0.8,
    "oki": {
@@ -1298,10 +1298,10 @@
    },
    "best": 1410,
    "flagged": {
+    "reversal": 2,
     "counter hit": 4,
     "clean hit": 1,
-    "punish counter": 2,
-    "reversal": 2
+    "punish counter": 2
    },
    "max_dist": 1.43,
    "oki": {
@@ -1340,7 +1340,7 @@
    }
   },
   {
-   "route": "2MP > DRC > 2HP > 5HP > DRC (burnout) > 2HP > 5MK > 2MP > Machine Gun Upper (M) > Super Lv3_SaturdayNight",
+   "route": "2MP > DRC > 2HP > 5HP > DRC (burnout) > 2HP > 5MK > 2MP > Machine Gun Upper (M) > SA3 Weekend Pleasure",
    "starter": "2MP",
    "position": "midscreen",
    "drive": 6,
@@ -1363,7 +1363,42 @@
    "oki": null
   },
   {
-   "route": "2MP > DRC > 2HP > 5HP > DRC (burnout) > 2HP > 5MP > 5HP > Super Lv1",
+   "route": "2MP > Air Slasher (H) > SA3 Weekend Pleasure",
+   "starter": "2MP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 1,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 3030,
+     "median": 3030
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 4520,
+     "median": 4520
+    }
+   },
+   "best": 4520,
+   "flagged": {
+    "punish counter": 1,
+    "counter hit": 1
+   },
+   "max_dist": 1.12,
+   "oki": {
+    "adv": 36,
+    "min": 36,
+    "max": 36,
+    "n": 1,
+    "knockdown": "hard knockdown"
+   }
+  },
+  {
+   "route": "2MP > DRC > 2HP > 5HP > DRC (burnout) > 2HP > 5MP > 5HP > SA1 The Greatest Sobat",
    "starter": "2MP",
    "position": "midscreen",
    "drive": 6,
@@ -1392,7 +1427,7 @@
    "oki": null
   },
   {
-   "route": "2MP > Super Lv2_sunrisefestival > Super Lv2_sunrisefestival_P1 > Super Lv2_sunrisefestival_P2 > Super Lv2_sunrisefestival_P3 > Super Lv2_sunrisefestival_K1 > Super Lv2_sunrisefestival_K2 > Super Lv2_sunrisefestival_K3 > Super Lv2_sunrisefestival_P_Finish",
+   "route": "2MP > SA2 Sunrise Festival",
    "starter": "2MP",
    "position": "corner",
    "drive": 0,
@@ -1416,6 +1451,35 @@
     "max": 24,
     "n": 2,
     "knockdown": "hard knockdown"
+   }
+  },
+  {
+   "route": "2MP > DRC > 5MP > 2HP > 2MP > Jackknife Maximum (M)",
+   "starter": "2MP",
+   "position": "corner",
+   "drive": 3,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 3151,
+     "median": 3151
+    }
+   },
+   "best": 3151,
+   "flagged": {
+    "counter hit": 2
+   },
+   "max_dist": 1.05,
+   "oki": {
+    "adv": 37,
+    "min": 37,
+    "max": 37,
+    "n": 2,
+    "knockdown": "back recovery"
    }
   },
   {
@@ -1454,35 +1518,6 @@
    }
   },
   {
-   "route": "2MP > DRC > 5MP > 2HP > 2MP > Jackknife Maximum (M)",
-   "starter": "2MP",
-   "position": "corner",
-   "drive": 3,
-   "super": 0,
-   "stocks": 0,
-   "seen": 2,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 2,
-     "best": 3151,
-     "median": 3151
-    }
-   },
-   "best": 3151,
-   "flagged": {
-    "counter hit": 2
-   },
-   "max_dist": 1.05,
-   "oki": {
-    "adv": 37,
-    "min": 37,
-    "max": 37,
-    "n": 2,
-    "knockdown": "back recovery"
-   }
-  },
-  {
    "route": "2MP > Jus Cool (OD) > Jus Cool > Double Rolling Sobat",
    "starter": "2MP",
    "position": "corner",
@@ -1505,8 +1540,8 @@
    },
    "best": 3120,
    "flagged": {
-    "punish counter": 1,
-    "clean hit": 1
+    "clean hit": 1,
+    "punish counter": 1
    },
    "max_dist": 1.05,
    "oki": {
@@ -1590,7 +1625,7 @@
     "min": 42,
     "max": 42,
     "n": 4,
-    "knockdown": "hard knockdown"
+    "knockdown": "back recovery"
    }
   },
   {
@@ -2143,8 +2178,8 @@
    },
    "best": 3160,
    "flagged": {
-    "clean hit": 1,
-    "counter hit": 1
+    "counter hit": 1,
+    "clean hit": 1
    },
    "max_dist": 0.8,
    "oki": {
@@ -2178,8 +2213,8 @@
    },
    "best": 3000,
    "flagged": {
-    "counter hit": 1,
-    "clean hit": 1
+    "clean hit": 1,
+    "counter hit": 1
    },
    "max_dist": 1.01,
    "oki": {
@@ -2187,7 +2222,7 @@
     "min": 42,
     "max": 42,
     "n": 2,
-    "knockdown": "back recovery"
+    "knockdown": "hard knockdown"
    }
   },
   {
@@ -2250,7 +2285,7 @@
     "min": 37,
     "max": 42,
     "n": 6,
-    "knockdown": "back recovery"
+    "knockdown": "hard knockdown"
    }
   },
   {
@@ -2283,7 +2318,7 @@
    }
   },
   {
-   "route": "5HP > 2MP > Machine Gun Upper (M) > Super Lv3_SaturdayNight",
+   "route": "5HP > 2MP > Machine Gun Upper (M) > SA3 Weekend Pleasure",
    "starter": "5HP",
    "position": "corner",
    "drive": 0,
@@ -2318,6 +2353,41 @@
    }
   },
   {
+   "route": "5HP > 2MP > Machine Gun Upper (M)",
+   "starter": "5HP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 2650,
+     "median": 2650
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 2770,
+     "median": 2770
+    }
+   },
+   "best": 2770,
+   "flagged": {
+    "punish counter": 1,
+    "counter hit": 1
+   },
+   "max_dist": 1.35,
+   "oki": {
+    "adv": 32,
+    "min": 32,
+    "max": 32,
+    "n": 2,
+    "knockdown": "hard knockdown"
+   }
+  },
+  {
    "route": "5HP > 2MP > 4_M_Macinegunapper > 4_L_Macinegunapper_HIT_1st > 4_L_Macinegunapper_HIT_2nd",
    "starter": "5HP",
    "position": "midscreen",
@@ -2343,41 +2413,6 @@
     "min": 32,
     "max": 42,
     "n": 3,
-    "knockdown": "back recovery"
-   }
-  },
-  {
-   "route": "5HP > 2MP > Machine Gun Upper (M)",
-   "starter": "5HP",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 2,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 1,
-     "best": 2650,
-     "median": 2650
-    },
-    "punish counter": {
-     "n": 1,
-     "best": 2770,
-     "median": 2770
-    }
-   },
-   "best": 2770,
-   "flagged": {
-    "counter hit": 1,
-    "punish counter": 1
-   },
-   "max_dist": 1.35,
-   "oki": {
-    "adv": 32,
-    "min": 32,
-    "max": 32,
-    "n": 2,
     "knockdown": "back recovery"
    }
   },
@@ -2489,6 +2524,41 @@
   {
    "route": "5HP > 2LP > Jackknife Maximum (H)",
    "starter": "5HP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 9,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 5,
+     "best": 1850,
+     "median": 1850
+    },
+    "counter hit": {
+     "n": 4,
+     "best": 2110,
+     "median": 2110
+    }
+   },
+   "best": 2110,
+   "flagged": {
+    "clean hit": 5,
+    "counter hit": 4
+   },
+   "max_dist": 1.37,
+   "oki": {
+    "adv": 42,
+    "min": 42,
+    "max": 52,
+    "n": 9,
+    "knockdown": "back recovery"
+   }
+  },
+  {
+   "route": "5HP > 2LP > Jackknife Maximum (H)",
+   "starter": "5HP",
    "position": "corner",
    "drive": 0,
    "super": 0,
@@ -2518,41 +2588,6 @@
     "min": 42,
     "max": 42,
     "n": 6,
-    "knockdown": "back recovery"
-   }
-  },
-  {
-   "route": "5HP > 2LP > Jackknife Maximum (H)",
-   "starter": "5HP",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 9,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 5,
-     "best": 1850,
-     "median": 1850
-    },
-    "counter hit": {
-     "n": 4,
-     "best": 2110,
-     "median": 2110
-    }
-   },
-   "best": 2110,
-   "flagged": {
-    "counter hit": 4,
-    "clean hit": 5
-   },
-   "max_dist": 1.37,
-   "oki": {
-    "adv": 42,
-    "min": 42,
-    "max": 52,
-    "n": 9,
     "knockdown": "back recovery"
    }
   },
@@ -2730,8 +2765,8 @@
    },
    "best": 1230,
    "flagged": {
-    "counter hit": 1,
-    "punish counter": 1
+    "punish counter": 1,
+    "counter hit": 1
    },
    "max_dist": 1.37,
    "oki": null
@@ -3104,8 +3139,8 @@
    },
    "best": 1490,
    "flagged": {
-    "punish counter": 1,
-    "counter hit": 4
+    "counter hit": 4,
+    "punish counter": 1
    },
    "max_dist": 1.21,
    "oki": {
@@ -3144,9 +3179,9 @@
    },
    "best": 1410,
    "flagged": {
+    "reversal": 2,
     "counter hit": 1,
-    "clean hit": 3,
-    "reversal": 2
+    "clean hit": 3
    },
    "max_dist": 1.12,
    "oki": {
@@ -3365,7 +3400,7 @@
    }
   },
   {
-   "route": "5MK > Super Lv1",
+   "route": "5MK > SA1 The Greatest Sobat",
    "starter": "5MK",
    "position": "midscreen",
    "drive": 0,
@@ -3387,8 +3422,8 @@
    },
    "best": 2720,
    "flagged": {
-    "counter hit": 1,
-    "punish counter": 2
+    "punish counter": 2,
+    "counter hit": 1
    },
    "max_dist": 1.59,
    "oki": {
@@ -3705,7 +3740,7 @@
     "min": 42,
     "max": 42,
     "n": 2,
-    "knockdown": "hard knockdown"
+    "knockdown": "back recovery"
    }
   },
   {
@@ -3767,6 +3802,41 @@
    }
   },
   {
+   "route": "Air Slasher (H) > DR > 5HP > Machine Gun Upper (H) > 4_L_Macinegunapper",
+   "starter": "Air Slasher (H)",
+   "position": "midscreen",
+   "drive": 1,
+   "super": 0,
+   "stocks": 0,
+   "seen": 10,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 3,
+     "best": 2803,
+     "median": 2803
+    },
+    "punish counter": {
+     "n": 7,
+     "best": 2803,
+     "median": 2803
+    }
+   },
+   "best": 2803,
+   "flagged": {
+    "punish counter": 7,
+    "counter hit": 3
+   },
+   "max_dist": 4.09,
+   "oki": {
+    "adv": 43,
+    "min": 42,
+    "max": 44,
+    "n": 10,
+    "knockdown": "back recovery"
+   }
+  },
+  {
    "route": "Air Slasher (H) > DR > 5HP > Machine Gun Upper (H)",
    "starter": "Air Slasher (H)",
    "position": "corner",
@@ -3804,41 +3874,6 @@
     "max": 44,
     "n": 3,
     "knockdown": "hard knockdown"
-   }
-  },
-  {
-   "route": "Air Slasher (H) > DR > 5HP > Machine Gun Upper (H) > 4_L_Macinegunapper",
-   "starter": "Air Slasher (H)",
-   "position": "midscreen",
-   "drive": 1,
-   "super": 0,
-   "stocks": 0,
-   "seen": 10,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 3,
-     "best": 2803,
-     "median": 2803
-    },
-    "punish counter": {
-     "n": 7,
-     "best": 2803,
-     "median": 2803
-    }
-   },
-   "best": 2803,
-   "flagged": {
-    "counter hit": 3,
-    "punish counter": 7
-   },
-   "max_dist": 4.09,
-   "oki": {
-    "adv": 43,
-    "min": 42,
-    "max": 44,
-    "n": 10,
-    "knockdown": "back recovery"
    }
   },
   {
@@ -3922,8 +3957,8 @@
    },
    "best": 2502,
    "flagged": {
-    "punish counter": 2,
-    "counter hit": 2
+    "counter hit": 2,
+    "punish counter": 2
    },
    "max_dist": 2.91,
    "oki": {
@@ -3997,9 +4032,9 @@
    },
    "best": 2443,
    "flagged": {
-    "clean hit": 1,
+    "reversal": 2,
     "punish counter": 3,
-    "reversal": 2
+    "clean hit": 1
    },
    "max_dist": 3.15,
    "oki": {
@@ -4038,9 +4073,9 @@
    },
    "best": 2803,
    "flagged": {
+    "punish counter": 1,
     "counter hit": 1,
-    "reversal": 1,
-    "punish counter": 1
+    "reversal": 1
    },
    "max_dist": 2.2,
    "oki": {
@@ -4549,115 +4584,6 @@
    }
   },
   {
-   "route": "Super Lv2_sunrisefestival > Super Lv2_sunrisefestival_P1 > Super Lv2_sunrisefestival_P2 > Super Lv2_sunrisefestival_P3 > Super Lv2_sunrisefestival_K1 > Super Lv2_sunrisefestival_K2 > Super Lv2_sunrisefestival_K3 > Super Lv2_sunrisefestival_K_Finish",
-   "starter": "Super Lv2_sunrisefestival",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 2,
-   "stocks": 0,
-   "seen": 6,
-   "killed": 1,
-   "damage": {
-    "counter hit": {
-     "n": 1,
-     "best": 3000,
-     "median": 3000
-    },
-    "punish counter": {
-     "n": 4,
-     "best": 3000,
-     "median": 2900
-    },
-    "reversal": {
-     "n": 1,
-     "best": 2340,
-     "median": 2340
-    }
-   },
-   "best": 3000,
-   "flagged": {
-    "punish counter": 4,
-    "counter hit": 1
-   },
-   "max_dist": 1.44,
-   "oki": {
-    "adv": 34,
-    "min": 34,
-    "max": 47,
-    "n": 5,
-    "knockdown": "hard knockdown"
-   }
-  },
-  {
-   "route": "Super Lv2_sunrisefestival > Super Lv2_sunrisefestival_P1 > Super Lv2_sunrisefestival_P2 > Super Lv2_sunrisefestival_P3 > Super Lv2_sunrisefestival_K1 > Super Lv2_sunrisefestival_K2 > Super Lv2_sunrisefestival_K3 > Super Lv2_sunrisefestival_P_Finish",
-   "starter": "Super Lv2_sunrisefestival",
-   "position": "corner",
-   "drive": 0,
-   "super": 2,
-   "stocks": 0,
-   "seen": 3,
-   "killed": 0,
-   "damage": {
-    "punish counter": {
-     "n": 3,
-     "best": 3000,
-     "median": 3000
-    }
-   },
-   "best": 3000,
-   "flagged": {
-    "punish counter": 3
-   },
-   "max_dist": 0.7,
-   "oki": {
-    "adv": 24,
-    "min": 24,
-    "max": 48,
-    "n": 3,
-    "knockdown": "hard knockdown"
-   }
-  },
-  {
-   "route": "Super Lv2_sunrisefestival > Super Lv2_sunrisefestival_P1 > Super Lv2_sunrisefestival_P2 > Super Lv2_sunrisefestival_P3 > Super Lv2_sunrisefestival_K1 > Super Lv2_sunrisefestival_K2 > Super Lv2_sunrisefestival_K3 > Super Lv2_sunrisefestival_P_Finish",
-   "starter": "Super Lv2_sunrisefestival",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 2,
-   "stocks": 0,
-   "seen": 5,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 1,
-     "best": 3000,
-     "median": 3000
-    },
-    "punish counter": {
-     "n": 3,
-     "best": 3000,
-     "median": 3000
-    },
-    "reversal": {
-     "n": 1,
-     "best": 3000,
-     "median": 3000
-    }
-   },
-   "best": 3000,
-   "flagged": {
-    "punish counter": 3,
-    "reversal": 1
-   },
-   "max_dist": 0.86,
-   "oki": {
-    "adv": 24,
-    "min": 24,
-    "max": 34,
-    "n": 5,
-    "knockdown": "hard knockdown"
-   }
-  },
-  {
    "route": "j.HK > 2MK",
    "starter": "j.HK",
    "position": "midscreen",
@@ -4747,7 +4673,7 @@
     "min": 37,
     "max": 37,
     "n": 2,
-    "knockdown": "back recovery"
+    "knockdown": "hard knockdown"
    }
   },
   {
@@ -4890,7 +4816,7 @@
  ],
  "composed": [
   {
-   "route": "2HP > 5HP > Machine Gun Upper (M) > Critical Art Lv3_SaturdayNight",
+   "route": "2HP > 5HP > Machine Gun Upper (M) > Critical Art (Weekend Pleasure)",
    "starter": "2HP",
    "position": "midscreen",
    "drive": 0,
@@ -4922,45 +4848,7 @@
    "transition_seen": 4
   },
   {
-   "route": "2HP > 2MP > Jackknife Maximum (M) > Super Lv1",
-   "starter": "2HP",
-   "position": "corner",
-   "drive": 0,
-   "super": 1,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 1,
-     "best": 3046,
-     "median": 3046
-    },
-    "counter hit": {
-     "n": 1,
-     "best": 4210,
-     "median": 4210
-    },
-    "punish counter": {
-     "n": 2,
-     "best": 5111,
-     "median": 4526
-    }
-   },
-   "flagged": {
-    "counter hit": 1,
-    "punish counter": 2
-   },
-   "best": 5111,
-   "max_dist": 0.75,
-   "oki": null,
-   "composed_from": "2HP > 2MP > Jackknife Maximum (M)",
-   "super_add": 1441,
-   "super_add_n": 3,
-   "transition_seen": 26
-  },
-  {
-   "route": "2HP > 2MP > Jackknife Maximum (M) > Super Lv1",
+   "route": "2HP > 2MP > Jackknife Maximum (M) > SA1 The Greatest Sobat",
    "starter": "2HP",
    "position": "midscreen",
    "drive": 0,
@@ -4987,7 +4875,45 @@
    "transition_seen": 26
   },
   {
-   "route": "2HP > 5HP > Machine Gun Upper (M) > Super Lv3_SaturdayNight",
+   "route": "2HP > 2MP > Jackknife Maximum (M) > SA1 The Greatest Sobat",
+   "starter": "2HP",
+   "position": "corner",
+   "drive": 0,
+   "super": 1,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 3046,
+     "median": 3046
+    },
+    "counter hit": {
+     "n": 1,
+     "best": 4210,
+     "median": 4210
+    },
+    "punish counter": {
+     "n": 2,
+     "best": 5111,
+     "median": 4526
+    }
+   },
+   "flagged": {
+    "punish counter": 2,
+    "counter hit": 1
+   },
+   "best": 5111,
+   "max_dist": 0.75,
+   "oki": null,
+   "composed_from": "2HP > 2MP > Jackknife Maximum (M)",
+   "super_add": 1441,
+   "super_add_n": 3,
+   "transition_seen": 26
+  },
+  {
+   "route": "2HP > 5HP > Machine Gun Upper (M) > SA3 Weekend Pleasure",
    "starter": "2HP",
    "position": "midscreen",
    "drive": 0,
@@ -5019,7 +4945,7 @@
    "transition_seen": 24
   },
   {
-   "route": "2HP > 5HP > 2LP > Jackknife Maximum (M) > Super Lv1",
+   "route": "2HP > 5HP > 2LP > Jackknife Maximum (M) > SA1 The Greatest Sobat",
    "starter": "2HP",
    "position": "corner",
    "drive": 0,
@@ -5051,7 +4977,7 @@
    "transition_seen": 26
   },
   {
-   "route": "2HP > 5HP > 2LP > Jackknife Maximum (M) > Super Lv1",
+   "route": "2HP > 5HP > 2LP > Jackknife Maximum (M) > SA1 The Greatest Sobat",
    "starter": "2HP",
    "position": "midscreen",
    "drive": 0,
@@ -5078,7 +5004,7 @@
    "transition_seen": 26
   },
   {
-   "route": "2HP > 2MP > Air Slasher (OD) > 5LK > Jackknife Maximum (M) > Super Lv1",
+   "route": "2HP > 2MP > Air Slasher (OD) > 5LK > Jackknife Maximum (M) > SA1 The Greatest Sobat",
    "starter": "2HP",
    "position": "corner",
    "drive": 2,
@@ -5105,7 +5031,7 @@
    "transition_seen": 26
   },
   {
-   "route": "2HP > 5HP > 5LK > Air Slasher (OD) > 5LK > Jackknife Maximum (M) > Super Lv1",
+   "route": "2HP > 5HP > 5LK > Air Slasher (OD) > 5LK > Jackknife Maximum (M) > SA1 The Greatest Sobat",
    "starter": "2HP",
    "position": "corner",
    "drive": 2,
@@ -5132,7 +5058,7 @@
    "transition_seen": 26
   },
   {
-   "route": "2HP > Double Rolling Sobat > Super Lv3_SaturdayNight",
+   "route": "2HP > Double Rolling Sobat > SA3 Weekend Pleasure",
    "starter": "2HP",
    "position": "midscreen",
    "drive": 0,
@@ -5164,7 +5090,7 @@
    "transition_seen": 11
   },
   {
-   "route": "2HP > Double Rolling Sobat > Super Lv3_SaturdayNight",
+   "route": "2HP > Double Rolling Sobat > SA3 Weekend Pleasure",
    "starter": "2HP",
    "position": "corner",
    "drive": 0,
@@ -5191,7 +5117,7 @@
    "transition_seen": 11
   },
   {
-   "route": "2HP > Double Rolling Sobat > Critical Art Lv3_SaturdayNight",
+   "route": "2HP > Double Rolling Sobat > Critical Art (Weekend Pleasure)",
    "starter": "2HP",
    "position": "midscreen",
    "drive": 0,
@@ -5223,7 +5149,7 @@
    "transition_seen": 2
   },
   {
-   "route": "2HP > Double Rolling Sobat > Critical Art Lv3_SaturdayNight",
+   "route": "2HP > Double Rolling Sobat > Critical Art (Weekend Pleasure)",
    "starter": "2HP",
    "position": "corner",
    "drive": 0,
@@ -5250,7 +5176,7 @@
    "transition_seen": 2
   },
   {
-   "route": "2HP > 5HP > Jackknife Maximum (M) > Super Lv1",
+   "route": "2HP > 5HP > Jackknife Maximum (M) > SA1 The Greatest Sobat",
    "starter": "2HP",
    "position": "corner",
    "drive": 0,
@@ -5277,7 +5203,7 @@
    "transition_seen": 26
   },
   {
-   "route": "2LK > 2MP > Double Rolling Sobat > Super Lv3_SaturdayNight",
+   "route": "2LK > 2MP > Double Rolling Sobat > SA3 Weekend Pleasure",
    "starter": "2LK",
    "position": "midscreen",
    "drive": 0,
@@ -5304,7 +5230,7 @@
    "transition_seen": 11
   },
   {
-   "route": "2LK > 2LP > Jackknife Maximum (M) > Super Lv1",
+   "route": "2LK > 2LP > Jackknife Maximum (M) > SA1 The Greatest Sobat",
    "starter": "2LK",
    "position": "corner",
    "drive": 0,
@@ -5337,7 +5263,7 @@
    "transition_seen": 26
   },
   {
-   "route": "2LK > 2LP > Double Rolling Sobat > Super Lv3_SaturdayNight",
+   "route": "2LK > 2LP > Double Rolling Sobat > SA3 Weekend Pleasure",
    "starter": "2LK",
    "position": "corner",
    "drive": 0,
@@ -5362,7 +5288,7 @@
    "transition_seen": 11
   },
   {
-   "route": "2LK > 2LP > Double Rolling Sobat > Super Lv3_SaturdayNight",
+   "route": "2LK > 2LP > Double Rolling Sobat > SA3 Weekend Pleasure",
    "starter": "2LK",
    "position": "midscreen",
    "drive": 0,
@@ -5389,7 +5315,7 @@
    "transition_seen": 11
   },
   {
-   "route": "2LK > 2MP > Double Rolling Sobat > Critical Art Lv3_SaturdayNight",
+   "route": "2LK > 2MP > Double Rolling Sobat > Critical Art (Weekend Pleasure)",
    "starter": "2LK",
    "position": "midscreen",
    "drive": 0,
@@ -5416,7 +5342,7 @@
    "transition_seen": 2
   },
   {
-   "route": "2LK > 2LP > Double Rolling Sobat > Critical Art Lv3_SaturdayNight",
+   "route": "2LK > 2LP > Double Rolling Sobat > Critical Art (Weekend Pleasure)",
    "starter": "2LK",
    "position": "corner",
    "drive": 0,
@@ -5441,7 +5367,7 @@
    "transition_seen": 2
   },
   {
-   "route": "2LK > 2LP > Double Rolling Sobat > Critical Art Lv3_SaturdayNight",
+   "route": "2LK > 2LP > Double Rolling Sobat > Critical Art (Weekend Pleasure)",
    "starter": "2LK",
    "position": "midscreen",
    "drive": 0,
@@ -5468,7 +5394,7 @@
    "transition_seen": 2
   },
   {
-   "route": "2LP > Jackknife Maximum (M) > Super Lv1",
+   "route": "2LP > Jackknife Maximum (M) > SA1 The Greatest Sobat",
    "starter": "2LP",
    "position": "corner",
    "drive": 0,
@@ -5507,7 +5433,7 @@
    "transition_seen": 26
   },
   {
-   "route": "2LP > Double Rolling Sobat > Super Lv3_SaturdayNight",
+   "route": "2LP > Double Rolling Sobat > SA3 Weekend Pleasure",
    "starter": "2LP",
    "position": "corner",
    "drive": 0,
@@ -5544,7 +5470,7 @@
    "transition_seen": 11
   },
   {
-   "route": "2LP > Double Rolling Sobat > Super Lv3_SaturdayNight",
+   "route": "2LP > Double Rolling Sobat > SA3 Weekend Pleasure",
    "starter": "2LP",
    "position": "midscreen",
    "drive": 0,
@@ -5575,10 +5501,10 @@
     }
    },
    "flagged": {
+    "reversal": 2,
     "counter hit": 4,
     "clean hit": 1,
-    "punish counter": 2,
-    "reversal": 2
+    "punish counter": 2
    },
    "best": 3437,
    "max_dist": 1.43,
@@ -5589,7 +5515,7 @@
    "transition_seen": 11
   },
   {
-   "route": "2LP > Double Rolling Sobat > Critical Art Lv3_SaturdayNight",
+   "route": "2LP > Double Rolling Sobat > Critical Art (Weekend Pleasure)",
    "starter": "2LP",
    "position": "corner",
    "drive": 0,
@@ -5626,7 +5552,7 @@
    "transition_seen": 2
   },
   {
-   "route": "2LP > Double Rolling Sobat > Critical Art Lv3_SaturdayNight",
+   "route": "2LP > Double Rolling Sobat > Critical Art (Weekend Pleasure)",
    "starter": "2LP",
    "position": "midscreen",
    "drive": 0,
@@ -5657,10 +5583,10 @@
     }
    },
    "flagged": {
+    "reversal": 2,
     "counter hit": 4,
     "clean hit": 1,
-    "punish counter": 2,
-    "reversal": 2
+    "punish counter": 2
    },
    "best": 2538,
    "max_dist": 1.43,
@@ -5671,7 +5597,7 @@
    "transition_seen": 2
   },
   {
-   "route": "2MP > Jus Cool (OD) > Jus Cool > Double Rolling Sobat > Super Lv3_SaturdayNight",
+   "route": "2MP > Jus Cool (OD) > Jus Cool > Double Rolling Sobat > SA3 Weekend Pleasure",
    "starter": "2MP",
    "position": "corner",
    "drive": 2,
@@ -5692,8 +5618,8 @@
     }
    },
    "flagged": {
-    "punish counter": 1,
-    "clean hit": 1
+    "clean hit": 1,
+    "punish counter": 1
    },
    "best": 5120,
    "max_dist": 1.05,
@@ -5704,7 +5630,7 @@
    "transition_seen": 11
   },
   {
-   "route": "2MP > Jus Cool (OD) > Jus Cool > Double Rolling Sobat > Critical Art Lv3_SaturdayNight",
+   "route": "2MP > Jus Cool (OD) > Jus Cool > Double Rolling Sobat > Critical Art (Weekend Pleasure)",
    "starter": "2MP",
    "position": "corner",
    "drive": 2,
@@ -5725,8 +5651,8 @@
     }
    },
    "flagged": {
-    "punish counter": 1,
-    "clean hit": 1
+    "clean hit": 1,
+    "punish counter": 1
    },
    "best": 4248,
    "max_dist": 1.05,
@@ -5737,7 +5663,7 @@
    "transition_seen": 2
   },
   {
-   "route": "2MP > Double Rolling Sobat > Super Lv3_SaturdayNight",
+   "route": "2MP > Double Rolling Sobat > SA3 Weekend Pleasure",
    "starter": "2MP",
    "position": "corner",
    "drive": 0,
@@ -5769,7 +5695,7 @@
    "transition_seen": 11
   },
   {
-   "route": "2MP > Double Rolling Sobat > Super Lv3_SaturdayNight",
+   "route": "2MP > Double Rolling Sobat > SA3 Weekend Pleasure",
    "starter": "2MP",
    "position": "midscreen",
    "drive": 0,
@@ -5796,7 +5722,46 @@
    "transition_seen": 11
   },
   {
-   "route": "2MP > DRC > 5MP > 2HP > 2MP > Jackknife Maximum (M) > Super Lv1",
+   "route": "2MP > Air Slasher (H) > SA3 Weekend Pleasure",
+   "starter": "2MP",
+   "position": "corner",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 3,
+     "best": 3955,
+     "median": 3655
+    },
+    "counter hit": {
+     "n": 10,
+     "best": 3775,
+     "median": 3775
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 3775,
+     "median": 3775
+    }
+   },
+   "flagged": {
+    "counter hit": 9,
+    "clean hit": 3,
+    "punish counter": 1
+   },
+   "best": 3955,
+   "max_dist": 1.24,
+   "oki": null,
+   "composed_from": "2MP > Air Slasher (H)",
+   "super_add": 2055,
+   "super_add_n": 2,
+   "transition_seen": 3
+  },
+  {
+   "route": "2MP > DRC > 5MP > 2HP > 2MP > Jackknife Maximum (M) > SA1 The Greatest Sobat",
    "starter": "2MP",
    "position": "corner",
    "drive": 3,
@@ -5823,7 +5788,7 @@
    "transition_seen": 26
   },
   {
-   "route": "2MP > Double Rolling Sobat > Critical Art Lv3_SaturdayNight",
+   "route": "2MP > Double Rolling Sobat > Critical Art (Weekend Pleasure)",
    "starter": "2MP",
    "position": "corner",
    "drive": 0,
@@ -5855,7 +5820,7 @@
    "transition_seen": 2
   },
   {
-   "route": "2MP > Double Rolling Sobat > Critical Art Lv3_SaturdayNight",
+   "route": "2MP > Double Rolling Sobat > Critical Art (Weekend Pleasure)",
    "starter": "2MP",
    "position": "midscreen",
    "drive": 0,
@@ -5882,7 +5847,7 @@
    "transition_seen": 2
   },
   {
-   "route": "3MK > 2MP > Machine Gun Upper (M) > Critical Art Lv3_SaturdayNight",
+   "route": "3MK > 2MP > Machine Gun Upper (M) > Critical Art (Weekend Pleasure)",
    "starter": "3MK",
    "position": "midscreen",
    "drive": 0,
@@ -5909,7 +5874,7 @@
    "transition_seen": 4
   },
   {
-   "route": "3MK > 2MP > Machine Gun Upper (M) > Super Lv3_SaturdayNight",
+   "route": "3MK > 2MP > Machine Gun Upper (M) > SA3 Weekend Pleasure",
    "starter": "3MK",
    "position": "midscreen",
    "drive": 0,
@@ -5936,7 +5901,7 @@
    "transition_seen": 24
   },
   {
-   "route": "3MK > 5LP > 2LP > Double Rolling Sobat > Super Lv3_SaturdayNight",
+   "route": "3MK > 5LP > 2LP > Double Rolling Sobat > SA3 Weekend Pleasure",
    "starter": "3MK",
    "position": "midscreen",
    "drive": 0,
@@ -5969,7 +5934,7 @@
    "transition_seen": 11
   },
   {
-   "route": "3MK > 2LP > Double Rolling Sobat > Super Lv3_SaturdayNight",
+   "route": "3MK > 2LP > Double Rolling Sobat > SA3 Weekend Pleasure",
    "starter": "3MK",
    "position": "midscreen",
    "drive": 0,
@@ -5996,7 +5961,7 @@
    "transition_seen": 11
   },
   {
-   "route": "3MK > 5LP > 2LP > Double Rolling Sobat > Critical Art Lv3_SaturdayNight",
+   "route": "3MK > 5LP > 2LP > Double Rolling Sobat > Critical Art (Weekend Pleasure)",
    "starter": "3MK",
    "position": "midscreen",
    "drive": 0,
@@ -6029,7 +5994,7 @@
    "transition_seen": 2
   },
   {
-   "route": "3MK > 2LP > Double Rolling Sobat > Critical Art Lv3_SaturdayNight",
+   "route": "3MK > 2LP > Double Rolling Sobat > Critical Art (Weekend Pleasure)",
    "starter": "3MK",
    "position": "midscreen",
    "drive": 0,
@@ -6056,7 +6021,7 @@
    "transition_seen": 2
   },
   {
-   "route": "4HK > Jus Cool (OD) > Jus Cool > Double Rolling Sobat > Super Lv3_SaturdayNight",
+   "route": "4HK > Jus Cool (OD) > Jus Cool > Double Rolling Sobat > SA3 Weekend Pleasure",
    "starter": "4HK",
    "position": "midscreen",
    "drive": 2,
@@ -6083,7 +6048,7 @@
    "transition_seen": 11
   },
   {
-   "route": "4HK > Jus Cool (OD) > Jus Cool > Double Rolling Sobat > Super Lv3_SaturdayNight",
+   "route": "4HK > Jus Cool (OD) > Jus Cool > Double Rolling Sobat > SA3 Weekend Pleasure",
    "starter": "4HK",
    "position": "corner",
    "drive": 2,
@@ -6104,8 +6069,8 @@
     }
    },
    "flagged": {
-    "clean hit": 1,
-    "counter hit": 1
+    "counter hit": 1,
+    "clean hit": 1
    },
    "best": 5160,
    "max_dist": 0.8,
@@ -6116,7 +6081,7 @@
    "transition_seen": 11
   },
   {
-   "route": "4HK > Air Slasher (OD) > 2LP > Jackknife Maximum (M) > Super Lv1",
+   "route": "4HK > Air Slasher (OD) > 2LP > Jackknife Maximum (M) > SA1 The Greatest Sobat",
    "starter": "4HK",
    "position": "corner",
    "drive": 2,
@@ -6149,7 +6114,7 @@
    "transition_seen": 26
   },
   {
-   "route": "4HK > Jus Cool (OD) > Jus Cool > Double Rolling Sobat > Critical Art Lv3_SaturdayNight",
+   "route": "4HK > Jus Cool (OD) > Jus Cool > Double Rolling Sobat > Critical Art (Weekend Pleasure)",
    "starter": "4HK",
    "position": "midscreen",
    "drive": 2,
@@ -6176,7 +6141,7 @@
    "transition_seen": 2
   },
   {
-   "route": "4HK > Jus Cool (OD) > Jus Cool > Double Rolling Sobat > Critical Art Lv3_SaturdayNight",
+   "route": "4HK > Jus Cool (OD) > Jus Cool > Double Rolling Sobat > Critical Art (Weekend Pleasure)",
    "starter": "4HK",
    "position": "corner",
    "drive": 2,
@@ -6197,8 +6162,8 @@
     }
    },
    "flagged": {
-    "clean hit": 1,
-    "counter hit": 1
+    "counter hit": 1,
+    "clean hit": 1
    },
    "best": 4288,
    "max_dist": 0.8,
@@ -6209,7 +6174,7 @@
    "transition_seen": 2
   },
   {
-   "route": "5HK > DR > 5MP > 2HP > 2MP > Jackknife Maximum (M) > Super Lv1",
+   "route": "5HK > DR > 5MP > 2HP > 2MP > Jackknife Maximum (M) > SA1 The Greatest Sobat",
    "starter": "5HK",
    "position": "midscreen",
    "drive": 1,
@@ -6241,7 +6206,7 @@
    "transition_seen": 26
   },
   {
-   "route": "5HP > 2MP > Machine Gun Upper (M) > Critical Art Lv3_SaturdayNight",
+   "route": "5HP > 2MP > Machine Gun Upper (M) > Critical Art (Weekend Pleasure)",
    "starter": "5HP",
    "position": "midscreen",
    "drive": 0,
@@ -6262,8 +6227,8 @@
     }
    },
    "flagged": {
-    "counter hit": 1,
-    "punish counter": 1
+    "punish counter": 1,
+    "counter hit": 1
    },
    "best": 6330,
    "max_dist": 1.35,
@@ -6274,7 +6239,7 @@
    "transition_seen": 4
   },
   {
-   "route": "5HP > 2MP > 4_M_Macinegunapper > 4_L_Macinegunapper_HIT_1st > 4_L_Macinegunapper_HIT_2nd > Super Lv3_SaturdayNight",
+   "route": "5HP > 2MP > 4_M_Macinegunapper > 4_L_Macinegunapper_HIT_1st > 4_L_Macinegunapper_HIT_2nd > SA3 Weekend Pleasure",
    "starter": "5HP",
    "position": "midscreen",
    "drive": 0,
@@ -6301,7 +6266,7 @@
    "transition_seen": 11
   },
   {
-   "route": "5HP > 2MP > Machine Gun Upper (M) > Super Lv3_SaturdayNight",
+   "route": "5HP > 2MP > Machine Gun Upper (M) > SA3 Weekend Pleasure",
    "starter": "5HP",
    "position": "midscreen",
    "drive": 0,
@@ -6322,8 +6287,8 @@
     }
    },
    "flagged": {
-    "counter hit": 1,
-    "punish counter": 1
+    "punish counter": 1,
+    "counter hit": 1
    },
    "best": 4525,
    "max_dist": 1.35,
@@ -6334,7 +6299,40 @@
    "transition_seen": 24
   },
   {
-   "route": "5HP > Double Rolling Sobat > Super Lv3_SaturdayNight",
+   "route": "5HP > 2MP > SA2 Sunrise Festival",
+   "starter": "5HP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 2,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 4180,
+     "median": 4180
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 4440,
+     "median": 4440
+    }
+   },
+   "flagged": {
+    "clean hit": 1,
+    "punish counter": 1
+   },
+   "best": 4440,
+   "max_dist": 1.48,
+   "oki": null,
+   "composed_from": "5HP > 2MP",
+   "super_add": 3000,
+   "super_add_n": 3,
+   "transition_seen": 5
+  },
+  {
+   "route": "5HP > Double Rolling Sobat > SA3 Weekend Pleasure",
    "starter": "5HP",
    "position": "corner",
    "drive": 0,
@@ -6361,7 +6359,7 @@
    "transition_seen": 11
   },
   {
-   "route": "5HP > Double Rolling Sobat > Critical Art Lv3_SaturdayNight",
+   "route": "5HP > Double Rolling Sobat > Critical Art (Weekend Pleasure)",
    "starter": "5HP",
    "position": "corner",
    "drive": 0,
@@ -6388,7 +6386,7 @@
    "transition_seen": 2
   },
   {
-   "route": "5LK > Double Rolling Sobat > Super Lv3_SaturdayNight",
+   "route": "5LK > Double Rolling Sobat > SA3 Weekend Pleasure",
    "starter": "5LK",
    "position": "corner",
    "drive": 0,
@@ -6415,7 +6413,7 @@
    "transition_seen": 11
   },
   {
-   "route": "5LK > Double Rolling Sobat > Super Lv3_SaturdayNight",
+   "route": "5LK > Double Rolling Sobat > SA3 Weekend Pleasure",
    "starter": "5LK",
    "position": "midscreen",
    "drive": 0,
@@ -6447,7 +6445,7 @@
    "transition_seen": 11
   },
   {
-   "route": "5LK > Double Rolling Sobat > Critical Art Lv3_SaturdayNight",
+   "route": "5LK > Double Rolling Sobat > Critical Art (Weekend Pleasure)",
    "starter": "5LK",
    "position": "corner",
    "drive": 0,
@@ -6474,7 +6472,7 @@
    "transition_seen": 2
   },
   {
-   "route": "5LK > Double Rolling Sobat > Critical Art Lv3_SaturdayNight",
+   "route": "5LK > Double Rolling Sobat > Critical Art (Weekend Pleasure)",
    "starter": "5LK",
    "position": "midscreen",
    "drive": 0,
@@ -6506,7 +6504,7 @@
    "transition_seen": 2
   },
   {
-   "route": "5LP > 4HK > Double Rolling Sobat > Super Lv3_SaturdayNight",
+   "route": "5LP > 4HK > Double Rolling Sobat > SA3 Weekend Pleasure",
    "starter": "5LP",
    "position": "corner",
    "drive": 0,
@@ -6531,7 +6529,7 @@
    "transition_seen": 11
   },
   {
-   "route": "5LP > 4HK > Double Rolling Sobat > Super Lv3_SaturdayNight",
+   "route": "5LP > 4HK > Double Rolling Sobat > SA3 Weekend Pleasure",
    "starter": "5LP",
    "position": "midscreen",
    "drive": 0,
@@ -6558,7 +6556,34 @@
    "transition_seen": 11
   },
   {
-   "route": "5LP > 5MP > 5LK > Double Rolling Sobat > Super Lv3_SaturdayNight",
+   "route": "5LP > 2MP > Air Slasher (H) > SA3 Weekend Pleasure",
+   "starter": "5LP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 3895,
+     "median": 3745
+    }
+   },
+   "flagged": {
+    "counter hit": 2
+   },
+   "best": 3895,
+   "max_dist": 1.22,
+   "oki": null,
+   "composed_from": "5LP > 2MP > Air Slasher (H)",
+   "super_add": 2055,
+   "super_add_n": 2,
+   "transition_seen": 3
+  },
+  {
+   "route": "5LP > 5MP > 5LK > Double Rolling Sobat > SA3 Weekend Pleasure",
    "starter": "5LP",
    "position": "midscreen",
    "drive": 0,
@@ -6590,7 +6615,32 @@
    "transition_seen": 11
   },
   {
-   "route": "5LP > 2MP > Double Rolling Sobat > Super Lv3_SaturdayNight",
+   "route": "5LP > 2MP > SA2 Sunrise Festival",
+   "starter": "5LP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 2,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 3840,
+     "median": 3840
+    }
+   },
+   "flagged": {},
+   "best": 3840,
+   "max_dist": 1.32,
+   "oki": null,
+   "composed_from": "5LP > 2MP",
+   "super_add": 3000,
+   "super_add_n": 3,
+   "transition_seen": 5
+  },
+  {
+   "route": "5LP > 2MP > Double Rolling Sobat > SA3 Weekend Pleasure",
    "starter": "5LP",
    "position": "midscreen",
    "drive": 0,
@@ -6623,7 +6673,7 @@
    "transition_seen": 11
   },
   {
-   "route": "5LP > 2LP > Double Rolling Sobat > Super Lv3_SaturdayNight",
+   "route": "5LP > 2LP > Double Rolling Sobat > SA3 Weekend Pleasure",
    "starter": "5LP",
    "position": "midscreen",
    "drive": 0,
@@ -6644,8 +6694,8 @@
     }
    },
    "flagged": {
-    "punish counter": 1,
-    "counter hit": 4
+    "counter hit": 4,
+    "punish counter": 1
    },
    "best": 3490,
    "max_dist": 1.21,
@@ -6656,7 +6706,7 @@
    "transition_seen": 11
   },
   {
-   "route": "5LP > Double Rolling Sobat > Super Lv3_SaturdayNight",
+   "route": "5LP > Double Rolling Sobat > SA3 Weekend Pleasure",
    "starter": "5LP",
    "position": "midscreen",
    "drive": 0,
@@ -6689,7 +6739,7 @@
    "transition_seen": 11
   },
   {
-   "route": "5LP > 2LP > Double Rolling Sobat > Super Lv3_SaturdayNight",
+   "route": "5LP > 2LP > Double Rolling Sobat > SA3 Weekend Pleasure",
    "starter": "5LP",
    "position": "corner",
    "drive": 0,
@@ -6715,9 +6765,9 @@
     }
    },
    "flagged": {
+    "reversal": 2,
     "counter hit": 1,
-    "clean hit": 3,
-    "reversal": 2
+    "clean hit": 3
    },
    "best": 3410,
    "max_dist": 1.12,
@@ -6728,7 +6778,7 @@
    "transition_seen": 11
   },
   {
-   "route": "5LP > 4HK > Double Rolling Sobat > Critical Art Lv3_SaturdayNight",
+   "route": "5LP > 4HK > Double Rolling Sobat > Critical Art (Weekend Pleasure)",
    "starter": "5LP",
    "position": "corner",
    "drive": 0,
@@ -6753,7 +6803,7 @@
    "transition_seen": 2
   },
   {
-   "route": "5LP > 4HK > Double Rolling Sobat > Critical Art Lv3_SaturdayNight",
+   "route": "5LP > 4HK > Double Rolling Sobat > Critical Art (Weekend Pleasure)",
    "starter": "5LP",
    "position": "midscreen",
    "drive": 0,
@@ -6780,7 +6830,7 @@
    "transition_seen": 2
   },
   {
-   "route": "5LP > 5MP > 5LK > Double Rolling Sobat > Critical Art Lv3_SaturdayNight",
+   "route": "5LP > 5MP > 5LK > Double Rolling Sobat > Critical Art (Weekend Pleasure)",
    "starter": "5LP",
    "position": "midscreen",
    "drive": 0,
@@ -6812,7 +6862,7 @@
    "transition_seen": 2
   },
   {
-   "route": "5LP > 2MP > Double Rolling Sobat > Critical Art Lv3_SaturdayNight",
+   "route": "5LP > 2MP > Double Rolling Sobat > Critical Art (Weekend Pleasure)",
    "starter": "5LP",
    "position": "midscreen",
    "drive": 0,
@@ -6845,7 +6895,7 @@
    "transition_seen": 2
   },
   {
-   "route": "5LP > 2LP > DRC > 5LP > 2HP > 2MP > Jackknife Maximum (M) > Super Lv1",
+   "route": "5LP > 2LP > DRC > 5LP > 2HP > 2MP > Jackknife Maximum (M) > SA1 The Greatest Sobat",
    "starter": "5LP",
    "position": "midscreen",
    "drive": 3,
@@ -6872,7 +6922,7 @@
    "transition_seen": 26
   },
   {
-   "route": "5LP > 2LP > Double Rolling Sobat > Critical Art Lv3_SaturdayNight",
+   "route": "5LP > 2LP > Double Rolling Sobat > Critical Art (Weekend Pleasure)",
    "starter": "5LP",
    "position": "midscreen",
    "drive": 0,
@@ -6893,8 +6943,8 @@
     }
    },
    "flagged": {
-    "punish counter": 1,
-    "counter hit": 4
+    "counter hit": 4,
+    "punish counter": 1
    },
    "best": 2618,
    "max_dist": 1.21,
@@ -6905,7 +6955,7 @@
    "transition_seen": 2
   },
   {
-   "route": "5LP > 2LP > Double Rolling Sobat > Critical Art Lv3_SaturdayNight",
+   "route": "5LP > 2LP > Double Rolling Sobat > Critical Art (Weekend Pleasure)",
    "starter": "5LP",
    "position": "corner",
    "drive": 0,
@@ -6931,9 +6981,9 @@
     }
    },
    "flagged": {
+    "reversal": 2,
     "counter hit": 1,
-    "clean hit": 3,
-    "reversal": 2
+    "clean hit": 3
    },
    "best": 2538,
    "max_dist": 1.12,
@@ -6944,7 +6994,7 @@
    "transition_seen": 2
   },
   {
-   "route": "5LP > Double Rolling Sobat > Critical Art Lv3_SaturdayNight",
+   "route": "5LP > Double Rolling Sobat > Critical Art (Weekend Pleasure)",
    "starter": "5LP",
    "position": "midscreen",
    "drive": 0,
@@ -6977,7 +7027,7 @@
    "transition_seen": 2
   },
   {
-   "route": "5MP > 2MP > Jackknife Maximum (M) > Super Lv1",
+   "route": "5MP > 2MP > Jackknife Maximum (M) > SA1 The Greatest Sobat",
    "starter": "5MP",
    "position": "midscreen",
    "drive": 0,
@@ -7004,7 +7054,7 @@
    "transition_seen": 26
   },
   {
-   "route": "5MP > 2LP > Jackknife Maximum (M) > Super Lv1",
+   "route": "5MP > 2LP > Jackknife Maximum (M) > SA1 The Greatest Sobat",
    "starter": "5MP",
    "position": "corner",
    "drive": 0,
@@ -7036,7 +7086,7 @@
    "transition_seen": 26
   },
   {
-   "route": "82LK > 2LP > Double Rolling Sobat > Super Lv3_SaturdayNight",
+   "route": "82LK > 2LP > Double Rolling Sobat > SA3 Weekend Pleasure",
    "starter": "82LK",
    "position": "corner",
    "drive": 0,
@@ -7063,7 +7113,7 @@
    "transition_seen": 11
   },
   {
-   "route": "82LK > 2LP > Double Rolling Sobat > Critical Art Lv3_SaturdayNight",
+   "route": "82LK > 2LP > Double Rolling Sobat > Critical Art (Weekend Pleasure)",
    "starter": "82LK",
    "position": "corner",
    "drive": 0,
@@ -7090,7 +7140,7 @@
    "transition_seen": 2
   },
   {
-   "route": "Air Slasher (H) > 5LK > Double Rolling Sobat > Super Lv3_SaturdayNight",
+   "route": "Air Slasher (H) > 5LK > Double Rolling Sobat > SA3 Weekend Pleasure",
    "starter": "Air Slasher (H)",
    "position": "midscreen",
    "drive": 0,
@@ -7117,7 +7167,7 @@
    "transition_seen": 11
   },
   {
-   "route": "Air Slasher (H) > DR > 5HP > Double Rolling Sobat > Super Lv3_SaturdayNight",
+   "route": "Air Slasher (H) > DR > 5HP > Double Rolling Sobat > SA3 Weekend Pleasure",
    "starter": "Air Slasher (H)",
    "position": "midscreen",
    "drive": 1,
@@ -7138,8 +7188,8 @@
     }
    },
    "flagged": {
-    "punish counter": 2,
-    "counter hit": 2
+    "counter hit": 2,
+    "punish counter": 2
    },
    "best": 4502,
    "max_dist": 2.91,
@@ -7150,7 +7200,7 @@
    "transition_seen": 11
   },
   {
-   "route": "Air Slasher (H) > 5LK > Double Rolling Sobat > Critical Art Lv3_SaturdayNight",
+   "route": "Air Slasher (H) > 5LK > Double Rolling Sobat > Critical Art (Weekend Pleasure)",
    "starter": "Air Slasher (H)",
    "position": "midscreen",
    "drive": 0,
@@ -7177,7 +7227,7 @@
    "transition_seen": 2
   },
   {
-   "route": "Air Slasher (H) > DR > 5HP > Double Rolling Sobat > Critical Art Lv3_SaturdayNight",
+   "route": "Air Slasher (H) > DR > 5HP > Double Rolling Sobat > Critical Art (Weekend Pleasure)",
    "starter": "Air Slasher (H)",
    "position": "midscreen",
    "drive": 1,
@@ -7198,8 +7248,8 @@
     }
    },
    "flagged": {
-    "punish counter": 2,
-    "counter hit": 2
+    "counter hit": 2,
+    "punish counter": 2
    },
    "best": 3630,
    "max_dist": 2.91,
@@ -7210,7 +7260,7 @@
    "transition_seen": 2
   },
   {
-   "route": "Drive Impact > 2HP > 2MP > 4_M_Macinegunapper > 4_L_Macinegunapper_HIT_1st > 4_L_Macinegunapper_HIT_2nd > Super Lv3_SaturdayNight",
+   "route": "Drive Impact > 2HP > 2MP > 4_M_Macinegunapper > 4_L_Macinegunapper_HIT_1st > 4_L_Macinegunapper_HIT_2nd > SA3 Weekend Pleasure",
    "starter": "Drive Impact",
    "position": "midscreen",
    "drive": 0,
@@ -7237,7 +7287,7 @@
    "transition_seen": 11
   },
   {
-   "route": "Jus Cool (L) > 2MP > Machine Gun Upper (M) > Critical Art Lv3_SaturdayNight",
+   "route": "Jus Cool (L) > 2MP > Machine Gun Upper (M) > Critical Art (Weekend Pleasure)",
    "starter": "Jus Cool (L)",
    "position": "midscreen",
    "drive": 0,
@@ -7264,7 +7314,7 @@
    "transition_seen": 4
   },
   {
-   "route": "Jus Cool (L) > 2MP > 4_M_Macinegunapper > 4_L_Macinegunapper_HIT_1st > 4_L_Macinegunapper_HIT_2nd > Super Lv3_SaturdayNight",
+   "route": "Jus Cool (L) > 2MP > 4_M_Macinegunapper > 4_L_Macinegunapper_HIT_1st > 4_L_Macinegunapper_HIT_2nd > SA3 Weekend Pleasure",
    "starter": "Jus Cool (L)",
    "position": "midscreen",
    "drive": 0,
@@ -7291,7 +7341,7 @@
    "transition_seen": 11
   },
   {
-   "route": "Jus Cool (L) > 2MP > Machine Gun Upper (M) > Super Lv3_SaturdayNight",
+   "route": "Jus Cool (L) > 2MP > Machine Gun Upper (M) > SA3 Weekend Pleasure",
    "starter": "Jus Cool (L)",
    "position": "midscreen",
    "drive": 0,
@@ -7318,7 +7368,7 @@
    "transition_seen": 24
   },
   {
-   "route": "Jus Cool (L) > 2MP > Double Rolling Sobat > Super Lv3_SaturdayNight",
+   "route": "Jus Cool (L) > 2MP > Double Rolling Sobat > SA3 Weekend Pleasure",
    "starter": "Jus Cool (L)",
    "position": "midscreen",
    "drive": 0,
@@ -7350,7 +7400,7 @@
    "transition_seen": 11
   },
   {
-   "route": "Jus Cool (L) > 2MP > Double Rolling Sobat > Critical Art Lv3_SaturdayNight",
+   "route": "Jus Cool (L) > 2MP > Double Rolling Sobat > Critical Art (Weekend Pleasure)",
    "starter": "Jus Cool (L)",
    "position": "midscreen",
    "drive": 0,
@@ -7382,7 +7432,7 @@
    "transition_seen": 2
   },
   {
-   "route": "Jus Cool (M) > Double Rolling Sobat > Super Lv3_SaturdayNight",
+   "route": "Jus Cool (M) > Double Rolling Sobat > SA3 Weekend Pleasure",
    "starter": "Jus Cool (M)",
    "position": "midscreen",
    "drive": 0,
@@ -7421,7 +7471,7 @@
    "transition_seen": 11
   },
   {
-   "route": "Jus Cool (M) > Double Rolling Sobat > Critical Art Lv3_SaturdayNight",
+   "route": "Jus Cool (M) > Double Rolling Sobat > Critical Art (Weekend Pleasure)",
    "starter": "Jus Cool (M)",
    "position": "midscreen",
    "drive": 0,
@@ -7460,7 +7510,7 @@
    "transition_seen": 2
   },
   {
-   "route": "Jus Cool (M) > 2MP > Jackknife Maximum (M) > Super Lv1",
+   "route": "Jus Cool (M) > 2MP > Jackknife Maximum (M) > SA1 The Greatest Sobat",
    "starter": "Jus Cool (M)",
    "position": "midscreen",
    "drive": 0,
@@ -7487,7 +7537,7 @@
    "transition_seen": 26
   },
   {
-   "route": "j.HP > 2HP > 2MP > Jackknife Maximum (M) > Super Lv1",
+   "route": "j.HP > 2HP > 2MP > Jackknife Maximum (M) > SA1 The Greatest Sobat",
    "starter": "j.HP",
    "position": "corner",
    "drive": 0,

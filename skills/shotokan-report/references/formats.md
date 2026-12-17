@@ -8,6 +8,7 @@ Answers: what should this player practise, and how do they compare with strong p
 |---|---|---|
 | Top 3 things to practice | W | The three gaps that would change the most sets: gap with numbers, what the peers do instead and why it works, a drill, "See: <section>" |
 | These sets | D | (subject line, sets table) add who the opponents were and the caveat if they're mostly the player |
+| Profile | D | (2026-12-17, section `profile`: the player archetype, the trait line of the 2-3 kept-visible spectra furthest from 3 (10+ sets), the style labels that held in most sets, every kept-visible mean) one or two sentences on what the line means against this opponent pool; never call an internal spectrum (Space, Drive spending) a trait; a profile style label may use Space (Herder) |
 | {char} at a glance | D | One paragraph: where the player already matches the peers, where the biggest gaps are |
 | Neutral and footsies | D | Buttons by range and use case (`sf6-character-notes`), whiff punishes, walk-ins; Footsies Handbook elements used / missing |
 | Anti-airs and jump-ins | D | Forward and neutral jumps together; which anti-air and its reward |

@@ -290,7 +290,7 @@
    }
   },
   {
-   "route": "2LK > 2LP > Flash Chop (OD) > SA2 > DR > 2HP > Flash Axe (M) > Prowler > Slashing Elbow > Air Knee Smash (M)",
+   "route": "2LK > 2LP > Flash Chop (OD) > SA2 Sledgecross Hammer > DR > 2HP > Flash Axe (M) > Prowler > Slashing Elbow > Air Knee Smash (M)",
    "starter": "2LK",
    "position": "midscreen",
    "drive": 3,
@@ -317,7 +317,7 @@
    }
   },
   {
-   "route": "2LK > 2LP > Flash Axe (L) > CA_HIT_notKO",
+   "route": "2LK > 2LP > Flash Axe (L) > Critical Art (The Final Prison)",
    "starter": "2LK",
    "position": "midscreen",
    "drive": 0,
@@ -503,6 +503,35 @@
   {
    "route": "2LK > 2LK_HK",
    "starter": "2LK",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 5,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 5,
+     "best": 1040,
+     "median": 1040
+    }
+   },
+   "best": 1040,
+   "flagged": {
+    "counter hit": 3
+   },
+   "max_dist": 1.61,
+   "oki": {
+    "adv": 17,
+    "min": 16,
+    "max": 30,
+    "n": 5,
+    "knockdown": "hard knockdown"
+   }
+  },
+  {
+   "route": "2LK > 2LK_HK",
+   "starter": "2LK",
    "position": "corner",
    "drive": 0,
    "super": 0,
@@ -570,35 +599,6 @@
    }
   },
   {
-   "route": "2LK > 2LK_HK",
-   "starter": "2LK",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 5,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 5,
-     "best": 1040,
-     "median": 1040
-    }
-   },
-   "best": 1040,
-   "flagged": {
-    "counter hit": 3
-   },
-   "max_dist": 1.61,
-   "oki": {
-    "adv": 17,
-    "min": 16,
-    "max": 30,
-    "n": 5,
-    "knockdown": "hard knockdown"
-   }
-  },
-  {
    "route": "2LK > 2LP",
    "starter": "2LK",
    "position": "midscreen",
@@ -649,7 +649,7 @@
    "oki": null
   },
   {
-   "route": "2LP > Flash Axe (L) > SA3_HIT_notKO",
+   "route": "2LP > Flash Axe (L) > SA3 The Final Prison",
    "starter": "2LP",
    "position": "corner",
    "drive": 0,
@@ -1231,8 +1231,8 @@
    },
    "best": 2509,
    "flagged": {
-    "counter hit": 1,
-    "punish counter": 1
+    "punish counter": 1,
+    "counter hit": 1
    },
    "max_dist": 1.49,
    "oki": {
@@ -1463,8 +1463,8 @@
    },
    "best": 2046,
    "flagged": {
-    "counter hit": 2,
-    "punish counter": 2
+    "punish counter": 2,
+    "counter hit": 2
    },
    "max_dist": 1.97,
    "oki": {
@@ -1900,7 +1900,7 @@
    }
   },
   {
-   "route": "5LK > Flash Axe (L) > SA3_HIT_notKO",
+   "route": "5LK > Flash Axe (L) > SA3 The Final Prison",
    "starter": "5LK",
    "position": "midscreen",
    "drive": 0,
@@ -1934,7 +1934,7 @@
    }
   },
   {
-   "route": "5LK > Flash Chop (OD) > SA2",
+   "route": "5LK > Flash Chop (OD) > SA2 Sledgecross Hammer",
    "starter": "5LK",
    "position": "midscreen",
    "drive": 2,
@@ -2097,7 +2097,7 @@
    }
   },
   {
-   "route": "5LP > 5MP > DRC (burnout) > 2HP > Flash Chop (OD) > 5LP > Flash Axe (L) > SA3_HIT_notKO",
+   "route": "5LP > 5MP > DRC (burnout) > 2HP > Flash Chop (OD) > 5LP > Flash Axe (L) > SA3 The Final Prison",
    "starter": "5LP",
    "position": "midscreen",
    "drive": 5,
@@ -2452,8 +2452,8 @@
    },
    "best": 1600,
    "flagged": {
-    "counter hit": 1,
-    "punish counter": 1
+    "punish counter": 1,
+    "counter hit": 1
    },
    "max_dist": 1.29,
    "oki": {
@@ -2497,8 +2497,8 @@
    },
    "best": 1570,
    "flagged": {
-    "reversal": 1,
-    "clean hit": 2
+    "clean hit": 2,
+    "reversal": 1
    },
    "max_dist": 1.36,
    "oki": {
@@ -2638,8 +2638,8 @@
    },
    "best": 1320,
    "flagged": {
-    "counter hit": 5,
     "punish counter": 6,
+    "counter hit": 5,
     "reversal": 2
    },
    "max_dist": 1.45,
@@ -2680,8 +2680,8 @@
    "best": 1300,
    "flagged": {
     "clean hit": 5,
-    "punish counter": 2,
-    "counter hit": 1
+    "counter hit": 1,
+    "punish counter": 2
    },
    "max_dist": 1.6,
    "oki": {
@@ -2878,9 +2878,9 @@
    },
    "best": 990,
    "flagged": {
-    "clean hit": 1,
     "punish counter": 1,
-    "counter hit": 1
+    "counter hit": 1,
+    "clean hit": 1
    },
    "max_dist": 1.31,
    "oki": {
@@ -2892,7 +2892,7 @@
    }
   },
   {
-   "route": "5MP > DRC (burnout) > 2HP > Flash Chop (OD) > 5LP > Flash Axe (L) > CA_HIT_notKO",
+   "route": "5MP > DRC (burnout) > 2HP > Flash Chop (OD) > 5LP > Flash Axe (L) > Critical Art (The Final Prison)",
    "starter": "5MP",
    "position": "corner",
    "drive": 5,
@@ -3277,7 +3277,7 @@
    }
   },
   {
-   "route": "5[HP] (hold) > Flash Chop (OD) > SP2_OD_NGA_4 > Super 2_KATAYOKU",
+   "route": "5[HP] (hold) > Flash Chop (OD) > SP2_OD_NGA_4 > SA2 Omega Wing Buster",
    "starter": "5[HP] (hold)",
    "position": "corner",
    "drive": 2,
@@ -3311,33 +3311,6 @@
    }
   },
   {
-   "route": "5[HP] (hold) > Flash Chop (OD) > SP2_OD_NGA_4 > SP2_OD_NGA_6",
-   "starter": "5[HP] (hold)",
-   "position": "corner",
-   "drive": 2,
-   "super": 0,
-   "stocks": 0,
-   "seen": 2,
-   "killed": 1,
-   "damage": {
-    "clean hit": {
-     "n": 2,
-     "best": 3840,
-     "median": 3305
-    }
-   },
-   "best": 3840,
-   "flagged": {},
-   "max_dist": 1.31,
-   "oki": {
-    "adv": 42,
-    "min": 42,
-    "max": 42,
-    "n": 1,
-    "knockdown": "hard knockdown"
-   }
-  },
-  {
    "route": "5[HP] (hold) > Flash Chop (OD) > SP2_OD_NGA_4",
    "starter": "5[HP] (hold)",
    "position": "corner",
@@ -3360,6 +3333,33 @@
     "adv": 48,
     "min": 48,
     "max": 48,
+    "n": 1,
+    "knockdown": "hard knockdown"
+   }
+  },
+  {
+   "route": "5[HP] (hold) > Flash Chop (OD) > SP2_OD_NGA_4 > SP2_OD_NGA_6",
+   "starter": "5[HP] (hold)",
+   "position": "corner",
+   "drive": 2,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 1,
+   "damage": {
+    "clean hit": {
+     "n": 2,
+     "best": 3840,
+     "median": 3305
+    }
+   },
+   "best": 3840,
+   "flagged": {},
+   "max_dist": 1.31,
+   "oki": {
+    "adv": 42,
+    "min": 42,
+    "max": 42,
     "n": 1,
     "knockdown": "hard knockdown"
    }
@@ -3443,6 +3443,35 @@
     "max": 39,
     "n": 5,
     "knockdown": "hard knockdown"
+   }
+  },
+  {
+   "route": "Drive Impact > 2HP > Prowler > Palm Jab > Prowler > Heavy Lariat > 5LK > Flash Chop (OD) > SA2 Sledgecross Hammer",
+   "starter": "Drive Impact",
+   "position": "midscreen",
+   "drive": 2,
+   "super": 2,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 1,
+   "damage": {
+    "clean hit": {
+     "n": 2,
+     "best": 4094,
+     "median": 3987
+    }
+   },
+   "best": 4094,
+   "flagged": {
+    "clean hit": 2
+   },
+   "max_dist": 0.89,
+   "oki": {
+    "adv": 67,
+    "min": 67,
+    "max": 67,
+    "n": 1,
+    "knockdown": "back recovery"
    }
   },
   {
@@ -3639,7 +3668,7 @@
    "oki": null
   },
   {
-   "route": "Prowler > Air Stampede > DR > 2HP > Flash Axe (M) > Prowler > Slashing Elbow > SA1",
+   "route": "Prowler > Air Stampede > DR > 2HP > Flash Axe (M) > Prowler > Slashing Elbow > SA1 Raging Spear",
    "starter": "Prowler > Air Stampede",
    "position": "midscreen",
    "drive": 1,
@@ -3675,33 +3704,6 @@
   {
    "route": "Prowler > Air Stampede > DR > 2HP > Prowler > Slashing Elbow > Air Knee Smash (M)",
    "starter": "Prowler > Air Stampede",
-   "position": "corner",
-   "drive": 1,
-   "super": 0,
-   "stocks": 0,
-   "seen": 2,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 2,
-     "best": 3168,
-     "median": 3168
-    }
-   },
-   "best": 3168,
-   "flagged": {},
-   "max_dist": 1.01,
-   "oki": {
-    "adv": 34,
-    "min": 29,
-    "max": 39,
-    "n": 2,
-    "knockdown": "back recovery"
-   }
-  },
-  {
-   "route": "Prowler > Air Stampede > DR > 2HP > Prowler > Slashing Elbow > Air Knee Smash (M)",
-   "starter": "Prowler > Air Stampede",
    "position": "midscreen",
    "drive": 1,
    "super": 0,
@@ -3730,6 +3732,33 @@
     "min": 29,
     "max": 39,
     "n": 5,
+    "knockdown": "back recovery"
+   }
+  },
+  {
+   "route": "Prowler > Air Stampede > DR > 2HP > Prowler > Slashing Elbow > Air Knee Smash (M)",
+   "starter": "Prowler > Air Stampede",
+   "position": "corner",
+   "drive": 1,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 2,
+     "best": 3168,
+     "median": 3168
+    }
+   },
+   "best": 3168,
+   "flagged": {},
+   "max_dist": 1.01,
+   "oki": {
+    "adv": 34,
+    "min": 29,
+    "max": 39,
+    "n": 2,
     "knockdown": "back recovery"
    }
   },
@@ -4022,7 +4051,7 @@
     "min": 29,
     "max": 39,
     "n": 2,
-    "knockdown": "hard knockdown"
+    "knockdown": "back recovery"
    }
   },
   {
@@ -4151,6 +4180,46 @@
   {
    "route": "Prowler > Heavy Lariat (hold) > 5MP",
    "starter": "Prowler > Heavy Lariat (hold)",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 4,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 2,
+     "best": 2400,
+     "median": 2400
+    },
+    "counter hit": {
+     "n": 1,
+     "best": 2400,
+     "median": 2400
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 2400,
+     "median": 2400
+    }
+   },
+   "best": 2400,
+   "flagged": {
+    "counter hit": 1,
+    "punish counter": 1
+   },
+   "max_dist": 1.43,
+   "oki": {
+    "adv": 24,
+    "min": 24,
+    "max": 31,
+    "n": 4,
+    "knockdown": "back recovery"
+   }
+  },
+  {
+   "route": "Prowler > Heavy Lariat (hold) > 5MP",
+   "starter": "Prowler > Heavy Lariat (hold)",
    "position": "corner",
    "drive": 0,
    "super": 0,
@@ -4179,46 +4248,6 @@
     "min": 24,
     "max": 24,
     "n": 1,
-    "knockdown": "hard knockdown"
-   }
-  },
-  {
-   "route": "Prowler > Heavy Lariat (hold) > 5MP",
-   "starter": "Prowler > Heavy Lariat (hold)",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 4,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 2,
-     "best": 2400,
-     "median": 2400
-    },
-    "counter hit": {
-     "n": 1,
-     "best": 2400,
-     "median": 2400
-    },
-    "punish counter": {
-     "n": 1,
-     "best": 2400,
-     "median": 2400
-    }
-   },
-   "best": 2400,
-   "flagged": {
-    "punish counter": 1,
-    "counter hit": 1
-   },
-   "max_dist": 1.43,
-   "oki": {
-    "adv": 24,
-    "min": 24,
-    "max": 31,
-    "n": 4,
     "knockdown": "hard knockdown"
    }
   },
@@ -4849,8 +4878,8 @@
    "best": 1378,
    "flagged": {
     "clean hit": 8,
-    "counter hit": 1,
-    "punish counter": 1
+    "punish counter": 1,
+    "counter hit": 1
    },
    "max_dist": 1.47,
    "oki": {
@@ -4924,9 +4953,9 @@
    },
    "best": 2420,
    "flagged": {
-    "clean hit": 2,
     "punish counter": 1,
-    "counter hit": 1
+    "counter hit": 1,
+    "clean hit": 2
    },
    "max_dist": 1.4,
    "oki": {
@@ -5254,13 +5283,13 @@
     "min": 9,
     "max": 13,
     "n": 2,
-    "knockdown": "back recovery"
+    "knockdown": "hard knockdown"
    }
   }
  ],
  "composed": [
   {
-   "route": "2HP > Prowler > Palm Jab > Prowler > Heavy Lariat > 5LK > Flash Chop (OD) > SA2",
+   "route": "2HP > Prowler > Palm Jab > Prowler > Heavy Lariat > 5LK > Flash Chop (OD) > SA2 Sledgecross Hammer",
    "starter": "2HP",
    "position": "corner",
    "drive": 2,
@@ -5289,10 +5318,10 @@
    "composed_from": "2HP > Prowler > Palm Jab > Prowler > Heavy Lariat > 5LK > Flash Chop (OD)",
    "super_add": 952,
    "super_add_n": 4,
-   "transition_seen": 8
+   "transition_seen": 11
   },
   {
-   "route": "2HP > Prowler > Slashing Elbow > SA1",
+   "route": "2HP > Prowler > Slashing Elbow > SA1 Raging Spear",
    "starter": "2HP",
    "position": "midscreen",
    "drive": 0,
@@ -5329,7 +5358,7 @@
    "transition_seen": 5
   },
   {
-   "route": "2LK > 2LP > Flash Axe (L) > CA_HIT_notKO",
+   "route": "2LK > 2LP > Flash Axe (L) > Critical Art (The Final Prison)",
    "starter": "2LK",
    "position": "corner",
    "drive": 0,
@@ -5362,7 +5391,7 @@
    "transition_seen": 8
   },
   {
-   "route": "2LK > 2LP > Flash Axe (L) > SA3_HIT_notKO",
+   "route": "2LK > 2LP > Flash Axe (L) > SA3 The Final Prison",
    "starter": "2LK",
    "position": "midscreen",
    "drive": 0,
@@ -5395,7 +5424,7 @@
    "transition_seen": 22
   },
   {
-   "route": "2LK > 2LP > Flash Axe (L) > SA3_HIT_notKO",
+   "route": "2LK > 2LP > Flash Axe (L) > SA3 The Final Prison",
    "starter": "2LK",
    "position": "corner",
    "drive": 0,
@@ -5428,7 +5457,7 @@
    "transition_seen": 22
   },
   {
-   "route": "2LK > 2LP > Flash Chop (OD) > SA2",
+   "route": "2LK > 2LP > Flash Chop (OD) > SA2 Sledgecross Hammer",
    "starter": "2LK",
    "position": "midscreen",
    "drive": 2,
@@ -5450,10 +5479,10 @@
    "composed_from": "2LK > 2LP > Flash Chop (OD)",
    "super_add": 952,
    "super_add_n": 4,
-   "transition_seen": 8
+   "transition_seen": 11
   },
   {
-   "route": "2LP > 2MP > Flash Axe (M) > CA_HIT_notKO",
+   "route": "2LP > 2MP > Flash Axe (M) > Critical Art (The Final Prison)",
    "starter": "2LP",
    "position": "midscreen",
    "drive": 0,
@@ -5486,7 +5515,7 @@
    "transition_seen": 2
   },
   {
-   "route": "2LP > 2MP > Flash Axe (M) > SA3_HIT_notKO",
+   "route": "2LP > 2MP > Flash Axe (M) > SA3 The Final Prison",
    "starter": "2LP",
    "position": "midscreen",
    "drive": 0,
@@ -5519,7 +5548,7 @@
    "transition_seen": 7
   },
   {
-   "route": "2LP > Flash Axe (L) > CA_HIT_notKO",
+   "route": "2LP > Flash Axe (L) > Critical Art (The Final Prison)",
    "starter": "2LP",
    "position": "midscreen",
    "drive": 0,
@@ -5563,7 +5592,7 @@
    "transition_seen": 8
   },
   {
-   "route": "2LP > Flash Axe (L) > CA_HIT_notKO",
+   "route": "2LP > Flash Axe (L) > Critical Art (The Final Prison)",
    "starter": "2LP",
    "position": "corner",
    "drive": 0,
@@ -5596,7 +5625,7 @@
    "transition_seen": 8
   },
   {
-   "route": "2LP > 5LP > Flash Axe (L) > CA_HIT_notKO",
+   "route": "2LP > 5LP > Flash Axe (L) > Critical Art (The Final Prison)",
    "starter": "2LP",
    "position": "midscreen",
    "drive": 0,
@@ -5628,7 +5657,7 @@
    "transition_seen": 8
   },
   {
-   "route": "2LP > 5LK > Flash Axe (L) > CA_HIT_notKO",
+   "route": "2LP > 5LK > Flash Axe (L) > Critical Art (The Final Prison)",
    "starter": "2LP",
    "position": "corner",
    "drive": 0,
@@ -5653,7 +5682,7 @@
    "transition_seen": 8
   },
   {
-   "route": "2LP > 5LP > Flash Axe (L) > SA3_HIT_notKO",
+   "route": "2LP > 5LP > Flash Axe (L) > SA3 The Final Prison",
    "starter": "2LP",
    "position": "midscreen",
    "drive": 0,
@@ -5685,7 +5714,7 @@
    "transition_seen": 22
   },
   {
-   "route": "2LP > Flash Axe (L) > SA3_HIT_notKO",
+   "route": "2LP > Flash Axe (L) > SA3 The Final Prison",
    "starter": "2LP",
    "position": "midscreen",
    "drive": 0,
@@ -5729,7 +5758,7 @@
    "transition_seen": 22
   },
   {
-   "route": "2LP > 5LK > Flash Axe (L) > SA3_HIT_notKO",
+   "route": "2LP > 5LK > Flash Axe (L) > SA3 The Final Prison",
    "starter": "2LP",
    "position": "corner",
    "drive": 0,
@@ -5754,7 +5783,7 @@
    "transition_seen": 22
   },
   {
-   "route": "2MK > 2MP > Flash Axe (M) > CA_HIT_notKO",
+   "route": "2MK > 2MP > Flash Axe (M) > Critical Art (The Final Prison)",
    "starter": "2MK",
    "position": "midscreen",
    "drive": 0,
@@ -5787,7 +5816,7 @@
    "transition_seen": 2
   },
   {
-   "route": "2MK > 2MP > Flash Axe (M) > SA3_HIT_notKO",
+   "route": "2MK > 2MP > Flash Axe (M) > SA3 The Final Prison",
    "starter": "2MK",
    "position": "midscreen",
    "drive": 0,
@@ -5820,7 +5849,7 @@
    "transition_seen": 7
   },
   {
-   "route": "2MK > 5LK > Flash Axe (L) > CA_HIT_notKO",
+   "route": "2MK > 5LK > Flash Axe (L) > Critical Art (The Final Prison)",
    "starter": "2MK",
    "position": "midscreen",
    "drive": 0,
@@ -5845,7 +5874,7 @@
    "transition_seen": 8
   },
   {
-   "route": "2MK > 5LK > Flash Axe (L) > CA_HIT_notKO",
+   "route": "2MK > 5LK > Flash Axe (L) > Critical Art (The Final Prison)",
    "starter": "2MK",
    "position": "corner",
    "drive": 0,
@@ -5875,7 +5904,7 @@
    "transition_seen": 8
   },
   {
-   "route": "2MK > 5LK > Flash Axe (L) > SA3_HIT_notKO",
+   "route": "2MK > 5LK > Flash Axe (L) > SA3 The Final Prison",
    "starter": "2MK",
    "position": "midscreen",
    "drive": 0,
@@ -5900,7 +5929,7 @@
    "transition_seen": 22
   },
   {
-   "route": "2MK > 5LK > Flash Axe (L) > SA3_HIT_notKO",
+   "route": "2MK > 5LK > Flash Axe (L) > SA3 The Final Prison",
    "starter": "2MK",
    "position": "corner",
    "drive": 0,
@@ -5930,7 +5959,7 @@
    "transition_seen": 22
   },
   {
-   "route": "2MP > DRC > 4MK > 2MP > Flash Axe (M) > CA_HIT_notKO",
+   "route": "2MP > DRC > 4MK > 2MP > Flash Axe (M) > Critical Art (The Final Prison)",
    "starter": "2MP",
    "position": "midscreen",
    "drive": 3,
@@ -5962,7 +5991,7 @@
    "transition_seen": 2
   },
   {
-   "route": "2MP > DRC > 4MK > 2MP > Flash Axe (M) > CA_HIT_notKO",
+   "route": "2MP > DRC > 4MK > 2MP > Flash Axe (M) > Critical Art (The Final Prison)",
    "starter": "2MP",
    "position": "corner",
    "drive": 3,
@@ -5989,7 +6018,7 @@
    "transition_seen": 2
   },
   {
-   "route": "2MP > Flash Axe (M) > CA_HIT_notKO",
+   "route": "2MP > Flash Axe (M) > Critical Art (The Final Prison)",
    "starter": "2MP",
    "position": "midscreen",
    "drive": 0,
@@ -6022,7 +6051,7 @@
    "transition_seen": 2
   },
   {
-   "route": "2MP > Flash Axe (M) > SA3_HIT_notKO",
+   "route": "2MP > Flash Axe (M) > SA3 The Final Prison",
    "starter": "2MP",
    "position": "midscreen",
    "drive": 0,
@@ -6055,7 +6084,7 @@
    "transition_seen": 7
   },
   {
-   "route": "2MP > Flash Axe (M) > CA_HIT_notKO",
+   "route": "2MP > Flash Axe (M) > Critical Art (The Final Prison)",
    "starter": "2MP",
    "position": "corner",
    "drive": 0,
@@ -6087,7 +6116,7 @@
    "transition_seen": 2
   },
   {
-   "route": "2MP > Flash Axe (M) > SA3_HIT_notKO",
+   "route": "2MP > Flash Axe (M) > SA3 The Final Prison",
    "starter": "2MP",
    "position": "corner",
    "drive": 0,
@@ -6119,7 +6148,7 @@
    "transition_seen": 7
   },
   {
-   "route": "2MP > Flash Axe (L) > CA_HIT_notKO",
+   "route": "2MP > Flash Axe (L) > Critical Art (The Final Prison)",
    "starter": "2MP",
    "position": "midscreen",
    "drive": 0,
@@ -6152,7 +6181,7 @@
    "transition_seen": 8
   },
   {
-   "route": "2MP > DRC > 4MK > 2MP > Flash Axe (M) > SA3_HIT_notKO",
+   "route": "2MP > DRC > 4MK > 2MP > Flash Axe (M) > SA3 The Final Prison",
    "starter": "2MP",
    "position": "midscreen",
    "drive": 3,
@@ -6184,7 +6213,7 @@
    "transition_seen": 7
   },
   {
-   "route": "2MP > DRC > 4MK > 2MP > Flash Axe (M) > SA3_HIT_notKO",
+   "route": "2MP > DRC > 4MK > 2MP > Flash Axe (M) > SA3 The Final Prison",
    "starter": "2MP",
    "position": "corner",
    "drive": 3,
@@ -6211,7 +6240,7 @@
    "transition_seen": 7
   },
   {
-   "route": "2MP > Flash Axe (L) > SA3_HIT_notKO",
+   "route": "2MP > Flash Axe (L) > SA3 The Final Prison",
    "starter": "2MP",
    "position": "midscreen",
    "drive": 0,
@@ -6244,7 +6273,7 @@
    "transition_seen": 22
   },
   {
-   "route": "2MP > DRC > 4MK > 5MP > DRC (burnout) > 2HP > Flash Chop (OD) > SA2",
+   "route": "2MP > DRC > 4MK > 5MP > DRC (burnout) > 2HP > Flash Chop (OD) > SA2 Sledgecross Hammer",
    "starter": "2MP",
    "position": "corner",
    "drive": 6,
@@ -6271,10 +6300,10 @@
    "composed_from": "2MP > DRC > 4MK > 5MP > DRC (burnout) > 2HP > Flash Chop (OD)",
    "super_add": 952,
    "super_add_n": 4,
-   "transition_seen": 8
+   "transition_seen": 11
   },
   {
-   "route": "5HP > 5MP > Flash Axe (M) > CA_HIT_notKO",
+   "route": "5HP > 5MP > Flash Axe (M) > Critical Art (The Final Prison)",
    "starter": "5HP",
    "position": "midscreen",
    "drive": 0,
@@ -6301,7 +6330,7 @@
    "transition_seen": 2
   },
   {
-   "route": "5HP > 5MP > Flash Axe (M) > SA3_HIT_notKO",
+   "route": "5HP > 5MP > Flash Axe (M) > SA3 The Final Prison",
    "starter": "5HP",
    "position": "midscreen",
    "drive": 0,
@@ -6328,7 +6357,7 @@
    "transition_seen": 7
   },
   {
-   "route": "5LK > Flash Axe (L) > CA_HIT_notKO",
+   "route": "5LK > Flash Axe (L) > Critical Art (The Final Prison)",
    "starter": "5LK",
    "position": "midscreen",
    "drive": 0,
@@ -6365,7 +6394,7 @@
    "transition_seen": 8
   },
   {
-   "route": "5LK > Flash Axe (L) > CA_HIT_notKO",
+   "route": "5LK > Flash Axe (L) > Critical Art (The Final Prison)",
    "starter": "5LK",
    "position": "corner",
    "drive": 0,
@@ -6398,7 +6427,7 @@
    "transition_seen": 8
   },
   {
-   "route": "5LK > Flash Axe (L) > SA3_HIT_notKO",
+   "route": "5LK > Flash Axe (L) > SA3 The Final Prison",
    "starter": "5LK",
    "position": "corner",
    "drive": 0,
@@ -6431,7 +6460,7 @@
    "transition_seen": 22
   },
   {
-   "route": "5LP > 5MP > Flash Axe (M) > CA_HIT_notKO",
+   "route": "5LP > 5MP > Flash Axe (M) > Critical Art (The Final Prison)",
    "starter": "5LP",
    "position": "midscreen",
    "drive": 0,
@@ -6457,8 +6486,8 @@
     }
    },
    "flagged": {
-    "counter hit": 1,
-    "punish counter": 1
+    "punish counter": 1,
+    "counter hit": 1
    },
    "best": 3850,
    "max_dist": 1.29,
@@ -6469,7 +6498,7 @@
    "transition_seen": 2
   },
   {
-   "route": "5LP > 2LP > Flash Axe (L) > CA_HIT_notKO",
+   "route": "5LP > 2LP > Flash Axe (L) > Critical Art (The Final Prison)",
    "starter": "5LP",
    "position": "midscreen",
    "drive": 0,
@@ -6500,8 +6529,8 @@
     }
    },
    "flagged": {
-    "reversal": 1,
-    "clean hit": 2
+    "clean hit": 2,
+    "reversal": 1
    },
    "best": 3743,
    "max_dist": 1.36,
@@ -6512,7 +6541,7 @@
    "transition_seen": 8
   },
   {
-   "route": "5LP > 5MP > Flash Axe (M) > SA3_HIT_notKO",
+   "route": "5LP > 5MP > Flash Axe (M) > SA3 The Final Prison",
    "starter": "5LP",
    "position": "midscreen",
    "drive": 0,
@@ -6538,8 +6567,8 @@
     }
    },
    "flagged": {
-    "counter hit": 1,
-    "punish counter": 1
+    "punish counter": 1,
+    "counter hit": 1
    },
    "best": 3600,
    "max_dist": 1.29,
@@ -6550,7 +6579,7 @@
    "transition_seen": 7
   },
   {
-   "route": "5LP > 2LP > Flash Axe (L) > SA3_HIT_notKO",
+   "route": "5LP > 2LP > Flash Axe (L) > SA3 The Final Prison",
    "starter": "5LP",
    "position": "midscreen",
    "drive": 0,
@@ -6581,8 +6610,8 @@
     }
    },
    "flagged": {
-    "reversal": 1,
-    "clean hit": 2
+    "clean hit": 2,
+    "reversal": 1
    },
    "best": 3570,
    "max_dist": 1.36,
@@ -6593,7 +6622,7 @@
    "transition_seen": 22
   },
   {
-   "route": "5LP > Flash Axe (L) > CA_HIT_notKO",
+   "route": "5LP > Flash Axe (L) > Critical Art (The Final Prison)",
    "starter": "5LP",
    "position": "midscreen",
    "drive": 0,
@@ -6620,8 +6649,8 @@
    },
    "flagged": {
     "clean hit": 5,
-    "punish counter": 2,
-    "counter hit": 1
+    "counter hit": 1,
+    "punish counter": 2
    },
    "best": 3473,
    "max_dist": 1.6,
@@ -6632,7 +6661,7 @@
    "transition_seen": 8
   },
   {
-   "route": "5LP > Flash Axe (L) > CA_HIT_notKO",
+   "route": "5LP > Flash Axe (L) > Critical Art (The Final Prison)",
    "starter": "5LP",
    "position": "corner",
    "drive": 0,
@@ -6670,7 +6699,7 @@
    "transition_seen": 8
   },
   {
-   "route": "5LP > 2LP > Flash Axe (L) > CA_HIT_notKO",
+   "route": "5LP > 2LP > Flash Axe (L) > Critical Art (The Final Prison)",
    "starter": "5LP",
    "position": "corner",
    "drive": 0,
@@ -6713,7 +6742,7 @@
    "transition_seen": 8
   },
   {
-   "route": "5LP > 5LK > Flash Axe (L) > CA_HIT_notKO",
+   "route": "5LP > 5LK > Flash Axe (L) > Critical Art (The Final Prison)",
    "starter": "5LP",
    "position": "corner",
    "drive": 0,
@@ -6750,7 +6779,7 @@
    "transition_seen": 8
   },
   {
-   "route": "5LP > 5LK > Flash Axe (L) > CA_HIT_notKO",
+   "route": "5LP > 5LK > Flash Axe (L) > Critical Art (The Final Prison)",
    "starter": "5LP",
    "position": "midscreen",
    "drive": 0,
@@ -6782,7 +6811,7 @@
    "transition_seen": 8
   },
   {
-   "route": "5LP > 2LP > Flash Axe (L) > SA3_HIT_notKO",
+   "route": "5LP > 2LP > Flash Axe (L) > SA3 The Final Prison",
    "starter": "5LP",
    "position": "corner",
    "drive": 0,
@@ -6825,7 +6854,7 @@
    "transition_seen": 22
   },
   {
-   "route": "5LP > Flash Axe (L) > SA3_HIT_notKO",
+   "route": "5LP > Flash Axe (L) > SA3 The Final Prison",
    "starter": "5LP",
    "position": "midscreen",
    "drive": 0,
@@ -6852,8 +6881,8 @@
    },
    "flagged": {
     "clean hit": 5,
-    "punish counter": 2,
-    "counter hit": 1
+    "counter hit": 1,
+    "punish counter": 2
    },
    "best": 3220,
    "max_dist": 1.6,
@@ -6864,7 +6893,7 @@
    "transition_seen": 22
   },
   {
-   "route": "5LP > Flash Axe (L) > SA3_HIT_notKO",
+   "route": "5LP > Flash Axe (L) > SA3 The Final Prison",
    "starter": "5LP",
    "position": "corner",
    "drive": 0,
@@ -6902,7 +6931,7 @@
    "transition_seen": 22
   },
   {
-   "route": "5LP > 5LK > Flash Axe (L) > SA3_HIT_notKO",
+   "route": "5LP > 5LK > Flash Axe (L) > SA3 The Final Prison",
    "starter": "5LP",
    "position": "corner",
    "drive": 0,
@@ -6939,7 +6968,7 @@
    "transition_seen": 22
   },
   {
-   "route": "5LP > 5LK > Flash Axe (L) > SA3_HIT_notKO",
+   "route": "5LP > 5LK > Flash Axe (L) > SA3 The Final Prison",
    "starter": "5LP",
    "position": "midscreen",
    "drive": 0,
@@ -6971,7 +7000,7 @@
    "transition_seen": 22
   },
   {
-   "route": "5LP > 5MP > DRC > 2HP > Flash Chop (OD) > SA2",
+   "route": "5LP > 5MP > DRC > 2HP > Flash Chop (OD) > SA2 Sledgecross Hammer",
    "starter": "5LP",
    "position": "midscreen",
    "drive": 5,
@@ -7001,10 +7030,10 @@
    "composed_from": "5LP > 5MP > DRC > 2HP > Flash Chop (OD)",
    "super_add": 952,
    "super_add_n": 4,
-   "transition_seen": 8
+   "transition_seen": 11
   },
   {
-   "route": "5LP > 2LP > Flash Chop (OD) > SA2",
+   "route": "5LP > 2LP > Flash Chop (OD) > SA2 Sledgecross Hammer",
    "starter": "5LP",
    "position": "midscreen",
    "drive": 2,
@@ -7028,10 +7057,10 @@
    "composed_from": "5LP > 2LP > Flash Chop (OD)",
    "super_add": 952,
    "super_add_n": 4,
-   "transition_seen": 8
+   "transition_seen": 11
   },
   {
-   "route": "5LP > 2LK > 2LP > Flash Chop (OD) > SA2",
+   "route": "5LP > 2LK > 2LP > Flash Chop (OD) > SA2 Sledgecross Hammer",
    "starter": "5LP",
    "position": "corner",
    "drive": 2,
@@ -7058,10 +7087,10 @@
    "composed_from": "5LP > 2LK > 2LP > Flash Chop (OD)",
    "super_add": 952,
    "super_add_n": 4,
-   "transition_seen": 8
+   "transition_seen": 11
   },
   {
-   "route": "5[HK] (hold) > 5[HP] (hold) > Flash Axe (M) > CA_HIT_notKO",
+   "route": "5[HK] (hold) > 5[HP] (hold) > Flash Axe (M) > Critical Art (The Final Prison)",
    "starter": "5[HK] (hold)",
    "position": "midscreen",
    "drive": 0,
@@ -7093,7 +7122,7 @@
    "transition_seen": 2
   },
   {
-   "route": "5[HK] (hold) > 5[HP] (hold) > Flash Axe (M) > SA3_HIT_notKO",
+   "route": "5[HK] (hold) > 5[HP] (hold) > Flash Axe (M) > SA3 The Final Prison",
    "starter": "5[HK] (hold)",
    "position": "midscreen",
    "drive": 0,
@@ -7125,7 +7154,7 @@
    "transition_seen": 7
   },
   {
-   "route": "5[HP] (hold) > Flash Chop (OD) > SA2",
+   "route": "5[HP] (hold) > Flash Chop (OD) > SA2 Sledgecross Hammer",
    "starter": "5[HP] (hold)",
    "position": "midscreen",
    "drive": 2,
@@ -7147,10 +7176,10 @@
    "composed_from": "5[HP] (hold) > Flash Chop (OD)",
    "super_add": 952,
    "super_add_n": 4,
-   "transition_seen": 8
+   "transition_seen": 11
   },
   {
-   "route": "Prowler > Slashing Elbow > DR > 5LP > Flash Axe (M) > CA_HIT_notKO",
+   "route": "Prowler > Slashing Elbow > DR > 5LP > Flash Axe (M) > Critical Art (The Final Prison)",
    "starter": "Prowler > Slashing Elbow",
    "position": "midscreen",
    "drive": 1,
@@ -7182,7 +7211,7 @@
    "transition_seen": 2
   },
   {
-   "route": "Prowler > Slashing Elbow > DR > 5LP > Flash Axe (M) > SA3_HIT_notKO",
+   "route": "Prowler > Slashing Elbow > DR > 5LP > Flash Axe (M) > SA3 The Final Prison",
    "starter": "Prowler > Slashing Elbow",
    "position": "midscreen",
    "drive": 1,
@@ -7214,7 +7243,7 @@
    "transition_seen": 7
   },
   {
-   "route": "Prowler > Slashing Elbow > SA1",
+   "route": "Prowler > Slashing Elbow > SA1 Raging Spear",
    "starter": "Prowler > Slashing Elbow",
    "position": "midscreen",
    "drive": 0,
@@ -7241,8 +7270,8 @@
    },
    "flagged": {
     "clean hit": 8,
-    "counter hit": 1,
-    "punish counter": 1
+    "punish counter": 1,
+    "counter hit": 1
    },
    "best": 2218,
    "max_dist": 1.47,
@@ -7253,7 +7282,7 @@
    "transition_seen": 5
   },
   {
-   "route": "Prowler > Slashing Elbow > SA1",
+   "route": "Prowler > Slashing Elbow > SA1 Raging Spear",
    "starter": "Prowler > Slashing Elbow",
    "position": "corner",
    "drive": 0,
@@ -7286,7 +7315,7 @@
    "transition_seen": 5
   },
   {
-   "route": "j.LK > 5LP > 2LP > Flash Axe (L) > CA_HIT_notKO",
+   "route": "j.LK > 5LP > 2LP > Flash Axe (L) > Critical Art (The Final Prison)",
    "starter": "j.LK",
    "position": "midscreen",
    "drive": 0,
@@ -7311,7 +7340,7 @@
    "transition_seen": 8
   },
   {
-   "route": "j.LK > 5LP > 2LP > Flash Axe (L) > SA3_HIT_notKO",
+   "route": "j.LK > 5LP > 2LP > Flash Axe (L) > SA3 The Final Prison",
    "starter": "j.LK",
    "position": "midscreen",
    "drive": 0,

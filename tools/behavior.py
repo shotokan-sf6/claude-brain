@@ -7,17 +7,30 @@ Counts per player per replay (summed over a set before scoring):
 - off_n / off_imp   offense: the opponent's blockstun just ended after blocking this player's attack;
                     off_imp = once free, this player started another attack, jump or dash within 0-3 frames (pressing
                     on a fixed timing); anything else (delay, throw later, walk back, block, nothing) counts as a deliberate choice.
+- offm_n / offm_imp the same exits where this player was minus, measured from the capture (the opponent was free 1+ frames before
+                    this player left their own recovery); offm_imp = this player pressed (attack, special, super, throw) within 0-5
+                    frames of being free (MINUS_WINDOW; getting hit or blocking first counts as respecting it): Temperament (offense), "Presses when minus" vs "Respects minus" (2026-12-17, T-77).
 - fwd / back        neutral movement frames toward / away from the opponent (walking, dashing, footwork)
 - starts / starts_all  neutral exchanges this player started (first attack, jump or dash after 20 quiet frames) / all
 - calm_act, calm_f, hot_act, hot_f   actions started (attack, jump, dash, parry) and free frames outside / inside "adversity"
                     windows: the 15 s after taking a 2,000+ combo, and the first 20 s of a round after losing the last one
 - drive_spent, super_spent, rounds   Drive and super gauge spent by the player (gauge drops while not being hit or blocking)
 - mv_*              neutral movement (steps, direction changes, dashes, crouching, space gained): shared_core_movement.py (2026-12-04)
+- n2mk / unc2mk     neutral presses of a cancellable 2MK (that character's 2MK seen cancelled in the captures: frame_data
+                    'cancel', shared_core_turns.cancellable) or of a move in UNCONFIRMABLE, and the ones not cancelled
+                    (uncancelled(); registry `uncancelled_2mk` through shotokan/uncancelled.py; shog, 2026-12-17)
 """
 import json, sys, os, collections as C
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'scripts'))
 from shared_core_analyze import load_capture, ATTACK_STATES, JUMP_STATES
 import shared_core_movement
+
+MINUS_WINDOW = 5   # offm_imp: a press within 0-5 frames of being free while minus (the defender's fast buttons still win)
+VERSION = 2   # beh_cache.json entries carry '_v'; spectra_backfill.ensure_behavior recounts older entries (2: offm_*, n2mk / unc2mk, 2026-12-17)
+# Other mediums whose cancel can't be hit-confirmed, counted like a cancellable 2MK: {character: {move label}} (e.g.
+# {'Ryu': {'2MP'}}). Empty on 2026-12-17: shog names them; a move here counts whether or not its cancel was ever seen.
+UNCONFIRMABLE = {}
+NEUTRAL_CALM = 30   # a press counts as neutral when neither player was in hitstun, blockstun or a knockdown for 30 frames
 
 ACT = ATTACK_STATES | JUMP_STATES | {'DASH', 'KDASH', 'PARRY'}
 MOVE = {'WALK', 'FOOTWORK', 'DASH', 'KDASH'}
@@ -77,10 +90,13 @@ def counts(path):
                 while j0 < min(N, k + 40) and st(j0, s) in ACT and fr[j0][s].get('action_id') == fr[k][s].get('action_id'): j0 += 1
                 if j0 < N and st(j0, s) not in ACT and not stun(j0, s):
                     c['off_n'] += 1
+                    minus = j0 > k   # the opponent was free before this player left their recovery
+                    if minus: c['offm_n'] += 1
                     for j in range(j0, min(N, j0 + 30)):
                         if stun(j, s): break
                         if st(j, s) in ACT:
                             if j - j0 <= 3: c['off_imp'] += 1
+                            if minus and j - j0 <= MINUS_WINDOW and st(j, s) in ATTACK_STATES: c['offm_imp'] += 1
                             break
             if neutral:
                 if sa in MOVE:
@@ -111,7 +127,40 @@ def counts(path):
             if a.get('burnout') and not pa.get('burnout'): c['burnouts'] += 1
     mv = shared_core_movement.counts(d)
     for s in ('p1', 'p2'): out[name[s]].update(mv[s])
+    unc = uncancelled(d)   # names moves (label_capture), so it runs last
+    for s in ('p1', 'p2'): out[name[s]].update(unc[s])
     return {k: dict(v) for k, v in out.items()}
+
+
+def uncancelled(d):
+    """{side: Counter(n2mk, unc2mk)}: neutral presses (NEUTRAL_CALM) of the side's cancellable 2MK, or of a move in
+    UNCONFIRMABLE, and how many were not cancelled: the move ended (a free frame, or the player got hit) before any other
+    action started out of it (special, super, Drive Rush, a chained normal or a jump cancel). Whiffs count as not cancelled."""
+    import shared_core_analyze as A, shared_core_turns as T
+    side_char, names = A.label_capture(d)
+    fr = d['frames']; N = len(fr)
+    out = {'p1': C.Counter(), 'p2': C.Counter()}
+    def st(k, s): return fr[k][s].get('act_st_name')
+    def stun(k, s): return st(k, s) in STUN or (fr[k][s].get('blockstun') or 0) > 0 or (fr[k][s].get('hitstun') or 0) > 0
+    for s, o in (('p1', 'p2'), ('p2', 'p1')):
+        ch = side_char[s]
+        moves = ({'2MK'} if T.cancellable(A.frame_data(ch), '2MK') else set()) | set(UNCONFIRMABLE.get(ch, ()))
+        if not moves: continue
+        calm = 0
+        for k in range(1, N):
+            if fr[k]['round'] != fr[k - 1]['round']: calm = 0
+            if stun(k, s) or stun(k, o): calm = 0; continue
+            calm += 1
+            aid = fr[k][s].get('action_id')
+            if st(k, s) != 'ATCK' or (st(k - 1, s) == 'ATCK' and fr[k - 1][s].get('action_id') == aid): continue
+            if calm < NEUTRAL_CALM or A.pretty(A.mname(names, s, aid), ch) not in moves: continue
+            out[s]['n2mk'] += 1
+            cancelled = False
+            for j in range(k + 1, min(N, k + 90)):
+                if fr[j]['round'] != fr[k]['round'] or stun(j, s) or st(j, s) not in ACT: break
+                if fr[j][s].get('action_id') != aid: cancelled = True; break
+            if not cancelled: out[s]['unc2mk'] += 1
+    return out
 
 
 def set_counts(paths):

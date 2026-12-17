@@ -31,6 +31,7 @@ Easy to confuse: `jump_ins_*` are jumps the player **faced** (anti-air numbers);
 | `punish_windows_close` | Close block-punish windows | base | punish_windows_close | - | Blocked moves at -5 or worse within close range; unpunished windows no starter fast enough could reach are left out (punish.window_reach, 2026-12-16). |
 | `punish_windows_mid` | Mid block-punish windows | base | punish_windows_mid | - | Blocked moves at -5 or worse at mid range; unpunished windows no starter fast enough could reach are left out (punish.window_reach, 2026-12-16). |
 | `whiff_chances` | Whiff-punish chances | base | whiff_chances | - | Opponent whiffs with a window of 15+ frames, the player free and in reach. |
+| `neutral_2mk` | Neutral cancellable 2MKs | base | neutral_2mk | - | Cancellable 2MKs (and moves in behavior.UNCONFIRMABLE) pressed in neutral, cancelled or not: the base of Uncancelled 2MK (shotokan/uncancelled.py). |
 | `tech_whiff_chances` | Whiffed throw techs to punish | base | tech_whiff_chances | - | Opponent throw tech attempts that whiffed (out of blockstun or on wake-up), window 15+ frames, the player free and in reach. |
 | `throw_whiff_chances` | Whiffed throws to punish | base | throw_whiff_chances | - | Opponent offensive throws that whiffed, window 15+ frames, the player free and in reach. |
 | `own_tech_whiffs` | Own whiffed throw techs | base | own_tech_whiffs | - | The player's throw tech attempts that whiffed. |
@@ -560,6 +561,8 @@ Easy to confuse: `jump_ins_*` are jumps the player **faced** (anti-air numbers);
 | Key | Label | Kind | From | Better | Meaning |
 |---|---|---|---|---|---|
 | `whiffs` | Own whiffs | count per round | whiffs | lower | The player's whiffed ground normals (throws counted apart since 2026-12-12). |
+| `neutral_pokes` | Neutral pokes | count per round | pokes | - | Medium and heavy normals that can't be cancelled, pressed in neutral outside an oki or pressure string, per round: the raw value of the Poke volume spectrum (scored there against the character's average; T-76, 2026-12-17). |
+| `uncancelled_2mk` | Uncancelled 2MK | count per round | uncancelled_2mk | - | A cancellable 2MK (that character's 2MK has been seen cancelled in the captures) pressed in neutral and not cancelled, per round: its cancel can't be hit-confirmed, so a single 2MK is a poke-like use of an offense starter. Counted apart from Poke volume, which leaves cancellable mediums out. Other mediums count only when named as unconfirmable (behavior.UNCONFIRMABLE, empty so far). shog, 2026-12-17. |
 | `jumps_in` | Own jumps at the opponent | count per round | jumps_in | - | This player's forward / neutral jumps at the opponent (not jumps faced). Since 2026-12-16 C. Viper's super jump cancels are left out (her super jumps from neutral count), and so are arc specials (arc_own). |
 | `super_jump_cancels` | Super jump cancels | count per round | super_jump_cancels | - | C. Viper's High Jump (super jump, 1 Drive bar) cancelled out of a normal or Seismic Hammer that left the ground: combo and blockstring extensions, not jump-ins (jump_ins.cancel_from). 0 for every other character (no super jump in the game's move lists). |
 | `super_jumps_raw` | Super jumps from neutral | count per round | super_jumps_raw | - | C. Viper's super jumps at the opponent that weren't a cancel (counted in Own jumps at the opponent too). |

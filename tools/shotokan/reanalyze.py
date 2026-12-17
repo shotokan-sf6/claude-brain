@@ -32,7 +32,8 @@ planned sets, at most 30, at least 3). --dry analyzes into a temp folder and dif
   combos (character_combos for every character), spectra (spectra_calibrate: cut points, every set's spectra re-scored,
   personal baseline), archetypes (player_archetype), bands (mr_band_gaps.py -> OUT\\mr_band_gaps.md), findings (findings
   recount -> OUT\\findings.md), reports (report rebuild -> reports\\), drc (recount drc --write -> tools\\drc_breakeven.json).
-  On a copy of sf6.db (SHOTOKAN_DB) the reports and the DRC file go to OUT instead.
+  On a copy of sf6.db (SHOTOKAN_DB) the reports and the DRC file go to OUT instead. `--post --steps a,b` runs only those
+  (2026-12-17: `--steps spectra,archetypes` after a change to tools/spectra.py).
 Not needed after a re-ingest: punish backfill (ingest stores the analyzer's punish windows, leaves out-of-reach windows out
 of the counters the same way and runs the punish step; the startup calibration doesn't change), defense_backfill and
 turns_backfill (whiff windows, jump-ins, strings come from the analyzer output), reversal / wakeup / safejump rescore (every
@@ -440,6 +441,18 @@ def take_lock(db, label, log, wait=60):
             time.sleep(wait)
 
 
+def inside_session(db):
+    """The session label when this process was started with SHOTOKAN_SESSION naming the live session lock that holds sf6.db
+    (2026-12-17: a coordinator holds the database for a piece of work and runs its writers inside that session). The run then
+    neither takes nor releases the lock, and doesn't renew it (the holder does)."""
+    from .store import lock
+    want = os.environ.get(lock.SESSION_ENV)
+    cur = lock.status(db)
+    if want and cur and cur.get('live') and cur.get('kind') == 'session' and cur.get('session') == want:
+        return want
+    return None
+
+
 def drop_lock(db, label):
     from .store import lock
     os.environ.pop(lock.SESSION_ENV, None)
@@ -449,7 +462,7 @@ def drop_lock(db, label):
         pass
 
 
-def main(sets=None, limit=None, dry=False, workers=None, resume=False, post_only=False, skip_post=False, max_errors=None, out=None, live=False):
+def main(sets=None, limit=None, dry=False, workers=None, resume=False, post_only=False, skip_post=False, max_errors=None, out=None, live=False, steps=None):
     db = _db()
     if not os.path.exists(db):
         raise SystemExit(f'no database at {db}')
@@ -465,9 +478,13 @@ def main(sets=None, limit=None, dry=False, workers=None, resume=False, post_only
     if old and os.path.normcase(os.path.abspath(old)) != os.path.normcase(os.path.abspath(db)):
         raise SystemExit(f'refused: {d} is a run on {old}, not {db}')
     R = Run(d)
-    label = f'reanalyze-{os.getpid()}'
+    inside = inside_session(db)
+    label = inside or f'reanalyze-{os.getpid()}'
     R.log(f"reanalyze {'--post ' if post_only else '--resume ' if resume else ''}db {db} ({'live' if is_live(db) else 'copy'}), out {d}, workers {workers}")
-    take_lock(db, label, R.log)
+    if inside:
+        R.log(f'lock: inside session {inside} (SHOTOKAN_SESSION); left held when the run ends')
+    else:
+        take_lock(db, label, R.log)
     try:
         if post_only:
             from . import store
@@ -476,14 +493,15 @@ def main(sets=None, limit=None, dry=False, workers=None, resume=False, post_only
                 con = _ro(db); st.update(db=db, live=is_live(db), keys=plan(con), scoped=False); con.close()
             st['post_backup'] = store.backup(db, 'reanalyze-post'); R.log(f"backup: {st['post_backup']}")
             R.write('state.json', st)
-            return post(db, R, st)
+            return post(db, R, st, steps)
         st = per_set(db, R, label, sets, limit, workers, resume, max_errors)
         if st.get('stopped') or skip_post:
             summary(db, R, st)
             return st
         return post(db, R, st)
     finally:
-        drop_lock(db, label)
+        if not inside:
+            drop_lock(db, label)
 
 
 def default_workers():
@@ -611,7 +629,11 @@ def per_set(db, R, label, sets, limit, workers, resume, max_errors):
                 elif os.path.exists(stop_file):
                     stopped = 'STOP file'
             if time.time() - last_renew > 3600:
-                lock.renew(label, LOCK_HOURS, db); last_renew = time.time()
+                try:
+                    lock.renew(label, LOCK_HOURS, db)
+                except lock.Locked:   # inside someone else's session (inside_session): its holder renews it
+                    pass
+                last_renew = time.time()
             if stopped:
                 R.log(f'stopping: {stopped}; `py tools\\cli.py reanalyze --resume` continues')
                 for f in inflight: f.cancel()
@@ -633,12 +655,16 @@ def per_set(db, R, label, sets, limit, workers, resume, max_errors):
     return st
 
 
-def post(db, R, st):
-    """The whole-database steps after the per-set pass (module doc), each timed; a failing step is logged and the rest run."""
+def post(db, R, st, steps=None):
+    """The whole-database steps after the per-set pass (module doc), each timed; a failing step is logged and the rest run.
+    steps: only these (in POST_STEPS order), for `--post --steps spectra,archetypes` after a spectra change (2026-12-17)."""
+    if steps:
+        bad = set(steps) - set(POST_STEPS)
+        if bad: raise SystemExit(f"unknown --steps {', '.join(sorted(bad))}; known: {', '.join(POST_STEPS)}")
     import paths
     live = is_live(db)
     res = []
-    for name in POST_STEPS:
+    for name in [x for x in POST_STEPS if not steps or x in steps]:
         t0 = time.time()
         try:
             msg = _post_step(name, db, R.d, live)
