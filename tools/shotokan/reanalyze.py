@@ -23,6 +23,12 @@ Per set
   folder   on the live sf6.db, the analyzer files in the set's review folder are replaced by the new output (others kept)
   skipped  a set with any capture missing: listed, not touched
 
+Frozen code (T-84 H2, 2026-12-17): a run (not --dry) first copies the code into OUT\\code (shotokan\\freeze.py: code files
+copied, data files such as combos\\ and frame_data\\ hard-linked to live tools\\) and runs from there in a new process, so
+the workers, the analyzer, every ingest step and --post use one version however tools\\ changes meanwhile. state.json /
+summary.json `code` and OUT\\runs.jsonl record the copy's fingerprint and code version (per invocation: a --resume freezes
+the code as it is then); each set's sets.code_version says which code ingested it. --dry writes nothing and runs unfrozen.
+
 Safety: writing the live sf6.db needs --live (a copy named by SHOTOKAN_DB doesn't); one session lock for the whole run (waits while another writer holds it, never forces; renewed every hour); one
 backup at the start (`reanalyze-pre`); OUT\\progress.jsonl, so --resume continues after a crash or a stop (create OUT\\STOP
 to stop after the set in hand); per-set errors logged and skipped, and the run stops past --max-errors (default 2% of the
@@ -477,10 +483,19 @@ def main(sets=None, limit=None, dry=False, workers=None, resume=False, post_only
     old = _state(d).get('db') if d else None
     if old and os.path.normcase(os.path.abspath(old)) != os.path.normcase(os.path.abspath(db)):
         raise SystemExit(f'refused: {d} is a run on {old}, not {db}')
+    from . import freeze
+    if not freeze.active():   # T-84 H2: the whole run (workers, analyzer, ingest, --post) from one frozen copy of the code
+        rc = freeze.rerun(d, 'shotokan.reanalyze', 'main', dict(sets=sets, limit=limit, workers=workers, resume=resume, post_only=post_only,
+                          skip_post=skip_post, max_errors=max_errors, out=d, live=live, steps=steps), label='reanalyze')
+        if rc:
+            raise SystemExit(rc)
+        return _state(d)
     R = Run(d)
     inside = inside_session(db)
     label = inside or f'reanalyze-{os.getpid()}'
     R.log(f"reanalyze {'--post ' if post_only else '--resume ' if resume else ''}db {db} ({'live' if is_live(db) else 'copy'}), out {d}, workers {workers}")
+    code = code_info()
+    R.log(f"code: {code['version']}" + (f" (frozen copy {code['dir']})" if code.get('dir') else ' (not frozen)'))
     if inside:
         R.log(f'lock: inside session {inside} (SHOTOKAN_SESSION); left held when the run ends')
     else:
@@ -492,9 +507,10 @@ def main(sets=None, limit=None, dry=False, workers=None, resume=False, post_only
             if not st.get('keys'):   # --post --out DIR on a folder without a per-set run: every set
                 con = _ro(db); st.update(db=db, live=is_live(db), keys=plan(con), scoped=False); con.close()
             st['post_backup'] = store.backup(db, 'reanalyze-post'); R.log(f"backup: {st['post_backup']}")
+            st.setdefault('code', []).append(dict(code, part='post'))
             R.write('state.json', st)
             return post(db, R, st, steps)
-        st = per_set(db, R, label, sets, limit, workers, resume, max_errors)
+        st = per_set(db, R, label, sets, limit, workers, resume, max_errors, code)
         if st.get('stopped') or skip_post:
             summary(db, R, st)
             return st
@@ -502,6 +518,12 @@ def main(sets=None, limit=None, dry=False, workers=None, resume=False, post_only
     finally:
         if not inside:
             drop_lock(db, label)
+
+
+def code_info():
+    """The code this run uses (T-84): the frozen copy's fingerprint, code version and folder, else the code version of tools\\."""
+    from . import freeze, codegate
+    return dict(freeze.info() or dict(fingerprint=None, version=codegate.version(), dir=None), at=T.datetime.now().isoformat(timespec='seconds'))
 
 
 def default_workers():
@@ -514,7 +536,7 @@ def _state(d):
     return json.load(open(p, encoding='utf-8')) if os.path.exists(p) else {}
 
 
-def per_set(db, R, label, sets, limit, workers, resume, max_errors):
+def per_set(db, R, label, sets, limit, workers, resume, max_errors, code=None):
     from concurrent.futures import ProcessPoolExecutor, wait, FIRST_COMPLETED
     from . import store
     from .store import lock
@@ -531,8 +553,9 @@ def per_set(db, R, label, sets, limit, workers, resume, max_errors):
                   before_metrics=metric_sets(con, scope))
         con.close()
         st['backup'] = store.backup(db, 'reanalyze-pre'); R.log(f"backup: {st['backup']}")
-        R.write('state.json', st)
         con = _ro(db)
+    st.setdefault('code', []).append(dict(code or code_info(), part='resume' if resume else 'start'))   # T-84: per invocation
+    R.write('state.json', st)
     keys = st['keys']
     prev = R.done()
     todo = [k for k in keys if (prev.get(k) or {}).get('status') not in ('done', 'skipped')]
@@ -737,12 +760,14 @@ def _post_step(name, db, d, live):
         con = _ro(db)
         try:
             res = DRC.model(con); ws = DRC.win_split(con, res)
-            try: old = json.load(open(DRC.BE_FILE, encoding='utf-8'))
+            from . import freeze
+            be = os.path.join(freeze.live_tools(), 'drc_breakeven.json')   # live tools\, also from a frozen copy (T-84)
+            try: old = json.load(open(be, encoding='utf-8'))
             except FileNotFoundError: old = None
             open(os.path.join(d, 'drc.txt'), 'w', encoding='utf-8').write(DRC.text(res, ws, None, old))
         finally:
             con.close()
-        bak, p = DRC.write(res, DRC.BE_FILE if live else os.path.join(d, 'drc_breakeven.json'))
+        bak, p = DRC.write(res, be if live else os.path.join(d, 'drc_breakeven.json'))
         return f'{p}' + (f' (old file kept as {bak})' if bak else '')
     raise ValueError(name)
 
@@ -768,10 +793,12 @@ def summary(db, R, st):
                record_diffs={r['key']: r['record'] for r in recs if r.get('record')},
                restored={r['key']: r['restored'] for r in recs if r.get('restored')},
                meta_json_diffs={r['key']: r['meta_json_diff'] for r in recs if r.get('meta_json_diff')},
-               regenerated_reads=sum(1 for r in recs if r.get('regen_reads')), timing=st.get('timing'), post=st.get('post'))
+               regenerated_reads=sum(1 for r in recs if r.get('regen_reads')), timing=st.get('timing'), post=st.get('post'),
+               code=st.get('code'))   # T-84: the frozen copy (fingerprint, code version) per invocation
     R.write('summary.json', out)
     s = out['sets']
     R.log(f"summary: {s['done']} done, {s['skipped']} skipped, {s['failed']} failed, {s['not_run']} not run -> {os.path.join(R.d, 'summary.json')}")
+    R.log('  code: ' + ', '.join(f"{c.get('part')} {c.get('version')}" for c in out['code'] or []))
     for k, v in out['counts_change'].items():
         R.log(f"  {k}: " + ', '.join(f'{x} {a} -> {b}' for x, (a, b) in v.items()))
     if out['metrics_dropped']:

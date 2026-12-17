@@ -287,7 +287,7 @@ def focus_name(con, focus, info, names=None):
     raise ValueError(f"focus {focus!r} matches {'both' if hit else 'neither'} of {side['p1'][0]} / {side['p2'][0]}: pass the capture name or CFN ID")
 
 
-def ingest_set(con, outdir, meta):
+def ingest_set(con, outdir, meta, commit=True):
     """meta: set_key, focus (name), played_date, ranked, review ('Full'/'Quick'), format, note, dashboard,
     games_missing, game_times [..], focus_mr [..] (per game, optional), capture_infos {replay_id: capture info block} (optional), reads [rows], habits [rows] (default: review_docs archetypes / habits), source (reads/habits origin),
     review_docs {dataset: rows} (hand-written Full-review content, kept across re-ingests), dash {"dashboard": "quick-dashboard", "set_no": N} (stable Set N)."""
@@ -486,7 +486,8 @@ def ingest_set(con, outdir, meta):
     cur.executemany('INSERT INTO habits (set_key, player_id, kind, area, habit, seen, times, fix, confidence, source) VALUES (?,?,?,?,?,?,?,?,?,?)',
                     [(k, names[h['player']], h.get('kind'), h.get('area'), h.get('habit'), h.get('seen'), h.get('times'), h.get('fix'), h.get('confidence'), src)
                      for h in meta.get('habits', []) if h['player'] in names])
-    con.commit()
+    if commit:   # commit=False: the ingest pipeline owns the transaction (review/ingest.py, a savepoint per step; T-85)
+        con.commit()
     return k
 
 
@@ -516,7 +517,7 @@ def store_prediction(con, pred, replace=False):
     return cur.lastrowid
 
 
-def link_prediction(con, set_key, meta):
+def link_prediction(con, set_key, meta, commit=True):
     """After ingest: attach the stored prediction to its set and record the grade from review_docs.prediction."""
     ids = [r[0] for r in con.execute('SELECT replay_id FROM games WHERE set_key=?', (set_key,))]
     row = con.execute('SELECT prediction_id FROM predictions WHERE replay_ids=?', (_ids_key(ids),)).fetchone()
@@ -527,7 +528,8 @@ def link_prediction(con, set_key, meta):
     con.execute('UPDATE predictions SET set_key=?, grade=COALESCE(?, grade), graded_at=CASE WHEN ? IS NULL THEN graded_at ELSE ? END WHERE prediction_id=?',
                 (set_key, json.dumps(grade) if grade else None, json.dumps(grade) if grade else None,
                  datetime.datetime.now().isoformat(timespec='seconds'), row[0]))
-    con.commit()
+    if commit:   # commit=False: inside the ingest pipeline's transaction (T-85)
+        con.commit()
     return row[0]
 
 

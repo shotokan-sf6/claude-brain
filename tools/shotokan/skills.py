@@ -15,7 +15,8 @@ import paths
 SHARED = ['shared-core-review', 'quick-review-report', 'full-review-report', 'replay-review-prediction', 'sf6-replay-analysis',
           'sf6-review-dashboard', 'sf6-drive-efficiency', 'sf6-coach-shog', 'sf6-character-notes', 'sf6-fgc-glossary',
           'sf6-footsies-handbook-maj', 'sf6-coach-juzzy-sessions', 'sf6-coach-juzzy-tips', 'sf6-mr-band-coaching',
-          'pull-buckler-replays', 'batch-record-replays', 'shotokan-report']
+          'pull-buckler-replays', 'batch-record-replays', 'shotokan-report',
+          'shotokan-player-styles']   # T-101 (2026-12-17): archetypes, set styles, spectra, labels
 # Kept local (CLAUDE.md): creators' paid or session material, private hosts, non-SHOTOKAN skills.
 LOCAL = {'sf6-coach-coosco': 'Coosco material', 'sf6-coach-doctaafrikan': 'private coaching sessions',
          'sf6-coach-dualkevin': 'Dual Kevin material', 'sf6-coach-christ': 'Chris Tatarian material', 'highspeedwara-coaching': 'members-only note.com articles',

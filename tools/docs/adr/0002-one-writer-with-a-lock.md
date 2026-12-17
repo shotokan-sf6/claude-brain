@@ -1,0 +1,3 @@
+# One sf6.db writer at a time, under a lock, after a backup
+
+Several sessions and agents work on sf6.db (coordinator, reviewer, coaching, engineers, the hourly publish), but only one may write at a time. A writer takes the lock in `store/lock.py` and backs up first, and the auto-publish defers while the lock is held. SQLite would serialize the writes by itself, but two half-finished pipelines interleaving their sets would leave the database in a mixed state no single backup captures. A session lock can also hold sf6.db still on purpose, as the spectra hold did on 2026-12-17, so a half-recomputed state never reaches the site.

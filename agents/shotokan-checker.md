@@ -17,7 +17,9 @@ You check finished work in `%SHOTOKAN_HOME%`; you edit nothing. Read `CLAUDE.md`
 
 4. Corrections: read `feedback\corrections.md` and check the work doesn't repeat any listed mistake (its "Check:" lines).
 
-5. Observations (at publish): check each new obs note's numbers against `work\findings-<date>.md` and sf6.db, that it doesn't contradict an earlier note without saying it revises it, and that the meta-description edits match the notes.
+5. Player reads (T-101, rules in the `shotokan-player-styles` skill): the set-style field (`archetypes` dataset `archetype`, `reads.archetype`) holds a set style only (Aggressive, Defensive, Fundamentalist, Balanced), never a player archetype name ("Rushdown", "Counter-puncher (pooled)") or a composite; one confidence word (High / Medium / Low, no "Medium-High"); risk tolerance and temperament in the current spectrum words, "Reviewer's call" when overridden (never Impulsive / Mindful or Presses at once / Waits); no dropped spectrum (Composure, Adaptability, Variety) named as a trait.
+
+6. Observations (at publish): check each new obs note's numbers against `work\findings-<date>.md` and sf6.db, that it doesn't contradict an earlier note without saying it revises it, and that the meta-description edits match the notes.
 
 ## Report
 A numbered list of fixes, most serious first, each with the file, the text and the correction; or "no fixes". Under 30 lines.

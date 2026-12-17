@@ -60,7 +60,8 @@ def from_capture(path):
 
 
 def store(con, set_key, replay_id, rows, pid_of):
-    STORE.ensure(con)
+    # no STORE.ensure(con) here (T-85): its executescript commits, and this runs inside the ingest's `set` step savepoint;
+    # the ingest's connection is ensured when opened, and backfill() below ensures its own
     con.execute('DELETE FROM corner_time WHERE replay_id = ?', (replay_id,))
     con.executemany('INSERT INTO corner_time VALUES (?,?,?,?,?,?,?,?)',
                     [(set_key, replay_id, r['round'], pid_of[r['player']], r['active_frames'], r['cornered_frames'], r['cornered_entries'], r['longest_cornered'])

@@ -17,7 +17,7 @@ Always in this order: manifest, history, prediction stored, then the analyzer.
   - **How far to trust it** (sf6.db, 117 ranked sets, 2026-11-25): FT2 odds under 0.6 played like coin flips (the favourite won 42%), so a small MR edge alone is Low confidence; bigger gaps favoured the higher MR more than the formula says (0.65 expected, 0.84 won; 0.81 expected, 0.93 won). Recount as sets are added.
 - Format (FT2, FT3, ranked/casual) and characters.
 - **Round starts (2026-12-09):** each player's usual round opener and how it goes (the MCP's `round_openers`, or the player page's Tendencies tab), from earlier sets only. Most players vary their opener (the median player's most common one is under a quarter of rounds), so predict a round-start lean only when one opener is 40%+ of rounds.
-- SuperCombo matchup and strategy pages for both characters, and the guideline skills (sf6-matchups-gameplans-exdojo, sf6-simple-gameplan-exdojo, sf6-player-archetypes-exdojo).
+- SuperCombo matchup and strategy pages for both characters, and the guideline skills (sf6-matchups-gameplans-exdojo, sf6-simple-gameplan-exdojo). Load `shotokan-player-styles` only when the opponent has a player archetype or 3+ earlier sets in the `history` output (it adds nothing to a blind prediction without history).
 - Do not open the capture, the analyzer output or the video yet. If anything about the result was already seen, say so in the prediction.
 
 ## 2. Write the prediction (one per set)

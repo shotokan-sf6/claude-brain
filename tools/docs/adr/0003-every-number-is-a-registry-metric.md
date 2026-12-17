@@ -1,0 +1,3 @@
+# Every number is a registry metric, counted per round and pooled
+
+Every stat shown on the site, in a report or in a skill is defined once in `metrics.py` and copied into `metric_defs`. Counts are per round, and rates are pooled (sum of numerators over sum of denominators), never a mean of per-set rates. Before this, pages and scripts carried their own copies of labels and formulas, and they drifted apart: the same stat read differently on two pages, and short sets weighed as much as long ones. One registry costs a little ceremony for each new stat, which is the price of numbers that agree everywhere.

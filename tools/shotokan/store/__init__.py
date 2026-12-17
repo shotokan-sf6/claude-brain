@@ -4,8 +4,12 @@
   ensure(con)                       bring any database up to date: create missing tables / indexes / views from schema.sql,
                                     add missing columns, run pending migrations (backing up the file first), and refresh
                                     the meta tables (schema_tables, metric_defs). Safe to call on every connect.
+                                    On the live sf6.db, pending migrations need approved code (codegate.py, T-83): else it
+                                    raises codegate.CodeNotApproved before changing anything.
   check(con)                        list differences between a database and schema.sql + layers.py (no changes).
   backup(db, label)                 copy sf6.db to sf6.db.bak-<date>-<label> next to it; returns the path.
+  restore_backup(db, src)           put a backup back as sf6.db (T-86: under the writer lock, this process alone; refused
+                                    while another writer holds it or another process has the database open).
   lock                              the writer lock (store/lock.py, 2026-12-15): connect() (writable) and ensure() take it
                                     for the rest of the process; `cli.py db lock` for a session-long claim.
 
@@ -72,24 +76,59 @@ def backup(db, label):
     return dst + '.gz'
 
 
-def restore_backup(db, src):
-    """Put a backup (plain or .gz) back as db, after backing up the current db. Returns the safety backup's path."""
-    import gzip
-    safety = backup(db, 'before-restore') if os.path.exists(db) else None
-    tmp = db + '.restore'
-    opener = gzip.open if src.endswith('.gz') else open
-    with opener(src, 'rb') as f, open(tmp, 'wb') as out:
-        shutil.copyfileobj(f, out, 1 << 22)
-    c = sqlite3.connect(tmp)
+def _wal_quiet(db):
+    """Checkpoint db's WAL to empty (PRAGMA wal_checkpoint(TRUNCATE)); False when another connection is reading it."""
+    if not os.path.exists(db):
+        return True
+    c = sqlite3.connect(db, timeout=5)
     try:
-        ok = c.execute('PRAGMA integrity_check').fetchone()[0]
+        busy = c.execute('PRAGMA wal_checkpoint(TRUNCATE)').fetchone()[0]
+    except sqlite3.OperationalError:   # locked by another connection's write
+        busy = 1
     finally:
         c.close()
-    if ok != 'ok':
-        os.remove(tmp); raise SystemExit(f'{src} fails the integrity check ({ok}); nothing restored')
-    for ext in ('-wal', '-shm'):
-        if os.path.exists(db + ext): os.remove(db + ext)
-    os.replace(tmp, db)
+    return not busy
+
+
+def restore_backup(db, src):
+    """Put a backup (plain or .gz) back as db, after backing up the current db. Returns the safety backup's path.
+    T-86 (the T-72 audit's F14): under the writer lock (store/lock.py), held by this process alone. Refused (lock.Locked)
+    while another writer holds sf6.db (a session lock too, even this process's own session: release it first), and while
+    another connection still has the database open: the WAL must checkpoint to empty and the -wal / -shm files and the
+    database must be free to delete and replace, so no process loses WAL pages or writes to the old file. A reader seen at
+    the start is refused before anything is written; one only caught at the swap (an idle connection, which the checkpoint
+    can't see; Windows refuses the delete) is refused with the database untouched and the safety backup left behind."""
+    import gzip
+    from . import lock
+    busy_msg = (f'{db} is open in another process (a reader: the publish build, a report, a local MCP server, a script); '
+                'close it and retry; nothing restored')
+    with lock.writer('db restore-backup', db) as info:
+        if info.get('kind') != 'process' or info.get('pid') != os.getpid():
+            raise lock.Locked(f'{lock.describe(dict(info, live=True))}; restore-backup replaces sf6.db, so it needs the '
+                              f'database to itself: release the session first (py tools\\cli.py db lock release LABEL)')
+        if not _wal_quiet(db):
+            raise lock.Locked(busy_msg)
+        safety = backup(db, 'before-restore') if os.path.exists(db) else None
+        tmp = db + '.restore'
+        opener = gzip.open if src.endswith('.gz') else open
+        with opener(src, 'rb') as f, open(tmp, 'wb') as out:
+            shutil.copyfileobj(f, out, 1 << 22)
+        c = sqlite3.connect(tmp)
+        try:
+            ok = c.execute('PRAGMA integrity_check').fetchone()[0]
+        finally:
+            c.close()
+        if ok != 'ok':
+            os.remove(tmp); raise SystemExit(f'{src} fails the integrity check ({ok}); nothing restored')
+        try:
+            if not _wal_quiet(db):   # again: someone may have opened it during the copy
+                raise PermissionError('its WAL could not be checkpointed to empty')
+            for ext in ('-wal', '-shm'):   # empty after the checkpoint; Windows refuses while another process has them open
+                if os.path.exists(db + ext): os.remove(db + ext)
+            os.replace(tmp, db)
+        except PermissionError as e:
+            os.remove(tmp)
+            raise lock.Locked(f'{busy_msg} ({e}); safety backup {safety}')
     return safety
 
 
@@ -194,6 +233,11 @@ def ensure(con, db=None, quiet=True):
     if path:   # a writer: take the writer lock for this process (no-op when it already holds it; not for :memory:)
         from . import lock
         lock.hold(_owner(), path)
+    # The code gate (T-83, shog 2026-12-17): pending migrations run on the live sf6.db only when tools\ matches the approved
+    # fingerprint (codegate.py); refused before anything changes. Copies and test databases are not gated.
+    v0 = con.execute('PRAGMA user_version').fetchone()[0]
+    from .. import codegate
+    codegate.require_for_migrations([m for m in migrations() if m[0] > v0], path)
     have = {r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type='table'")}
     con.executescript(schema_sql())
     now = {r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type='table'")}

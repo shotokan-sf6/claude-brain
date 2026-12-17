@@ -4,6 +4,27 @@ The words SHOTOKAN's code, data and reports use for what a reviewed SF6 set show
 
 ## Player style
 
+**Player archetype**:
+How a player plays one character, pooled over 10+ sets on it (Rushdown, Observer, Counter-puncher, Wall, Maniac, Footsies Enjoyer, Space controller, Zoner, Grappler, Throw-heavy, Balanced). Written "A / B" when the player sits between two.
+_Avoid_: putting it in the set-style field
+
+**Set style**:
+How a player played one set: Aggressive, Defensive, Fundamentalist or Balanced. It describes the set, not the player.
+_Avoid_: archetype (for one set), Footsies Enjoyer (a player archetype)
+
+**Lean**:
+Up to two tags beside a set style for where the player sits in the pool's top or bottom 20% (for example "holds block", "throw-heavy"). No numbers.
+
+**Confidence**:
+One word, High, Medium or Low, on every read. For a player archetype it comes from the label's share of resamples: 0.7+ High, 0.5-0.69 Medium, under 0.5 Low.
+_Avoid_: Medium-High and other blends
+
+**Reviewer's call**:
+A Full review's override of a computed spectrum or player archetype, shown with the computed value beside it.
+
+**Personal baseline**:
+The configured player's set compared with the median of their own sets in the previous 7 days.
+
 **Spectrum**:
 A 1-5 score for one behavior between two named opposite ends, measured against the player's character.
 _Avoid_: trait score, axis (in prose)
@@ -19,7 +40,7 @@ A second measure that adds a phrase to a spectrum's label and feeds style labels
 
 **Temperament (defense)**:
 After blocking or on wake-up, whether the player presses on reversal timing or waits. Its ends are Reversal timing and Delay timing.
-_Avoid_: Impulsive / Mindful
+_Avoid_: Impulsive / Mindful, Presses at once / Waits
 
 **Drive spending**:
 How much Drive and super a player spends per round. Its ends are Saves and Spends. Whether the spend paid off is its qualifier.

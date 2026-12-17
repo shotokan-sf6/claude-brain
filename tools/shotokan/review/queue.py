@@ -1,7 +1,8 @@
 """Quick-review a batch of captures, one set at a time (2026-12-10; was work\\queue-*\\build_sets.py + queue_auto.py).
 
   plan(ids, out, focus=None, before=None)   group the captures into sets (played order) -> <out>\\sets.json
-  run(sets_file, first=1, last=None)        per set, in order: blind manifest (first game only) + pre-set history ->
+  run(sets_file, first=1, last=None)        from a frozen copy of the code in <sets.json folder>\\code (T-84);
+                                            per set, in order: blind manifest (first game only) + pre-set history ->
                                             prediction stored -> analyzer -> generated note + grade -> meta.json ->
                                             ingest (Quick) -> quick_review_reads -> gzip captures
                                             A set counts as done only when its games are in sf6.db; a rerun after a
@@ -226,7 +227,19 @@ def _note_and_grade(s, D, pred, opp, F):
 
 def run(sets_file, first=1, last=None, source=None):
     """Quick-review a batch. Child steps (quick_review_reads) run as separate processes, so the run holds a session
-    writer lock and passes it to them through SHOTOKAN_SESSION (2026-12-16); a session the caller already holds is reused."""
+    writer lock and passes it to them through SHOTOKAN_SESSION (2026-12-16); a session the caller already holds is reused.
+    Frozen code (T-84 H2, 2026-12-17): the run first copies the code into <sets.json folder>\\code (shotokan\\freeze.py) and
+    runs from that copy in a new process, so the analyzer (folder.analyze), every ingest step and quick_review_reads use
+    one version for the whole batch; <sets.json folder>\\runs.jsonl gets the fingerprint and code version per run, and each
+    set's sets.code_version says which code ingested it."""
+    from .. import freeze
+    if not freeze.active():
+        sets_file = os.path.abspath(sets_file)
+        rc = freeze.rerun(os.path.dirname(sets_file), 'shotokan.review.queue', 'run',
+                          dict(sets_file=sets_file, first=first, last=last, source=source), label='queue-run')
+        if rc:
+            sys.exit(rc)
+        return None
     from ..store import lock
     if os.environ.get(lock.SESSION_ENV):
         return _run(sets_file, first, last, source)
@@ -245,6 +258,8 @@ def run(sets_file, first=1, last=None, source=None):
 
 def _run(sets_file, first=1, last=None, source=None):
     from .ingest import ingest
+    from .. import codegate
+    print(f'code: {codegate.version()} (frozen copy {TOOLS})', flush=True)
     sets = L(sets_file); last = last or len(sets)
     source = source or f"Quick review, Claude Code session {T.date.today().isoformat()} (queue {os.path.basename(os.path.dirname(os.path.abspath(sets_file)))})"
     for n in range(first, last + 1):

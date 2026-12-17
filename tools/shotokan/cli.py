@@ -26,13 +26,17 @@ One set (in this order; see docs\\ARCHITECTURE.md "Review a set")
 
 Batches
   queue plan OUT (--ids-file F | --ids A,B | --zip Z | --since DATE) [--focus CFN|NAME | --focus-char CHAR] [--before "YYYY-MM-DD HH:MM"]
-  queue run SETS.json [FIRST [LAST]]      Quick-review each set in order
+  queue run SETS.json [FIRST [LAST]]      Quick-review each set in order (from a frozen copy of the code in the
+                                          SETS.json folder's code\\, T-84; runs.jsonl there records its version)
 
 Database and outputs
   db delete-set SET_KEY                   remove a set from every table (backup first; its prediction kept, unlinked)
   db restore-backup FILE                  put a backup (.gz or plain) back as sf6.db (backs up the current one first)
   db prune-backups [--apply]              backup retention: all from the last 3 days, last per day for 7 more, then last per week (dry run without --apply)
   db check | db migrate | db backup LABEL | db sql "SELECT ..."
+  db code-versions [VERSION] [--limit N]  sets per code version (sets.code_version, T-84: the approved code fingerprint or
+                                          unapproved:<fingerprint> at ingest); VERSION (a fingerprint prefix, 'unapproved' or
+                                          'none') lists that version's sets, newest first (read-only)
   db lock [status | acquire LABEL [--hours H] | release [LABEL] [--force]]
                                           the sf6.db writer lock (one writer at a time): every writer takes it for its process;
                                           acquire = a session claim (writers in it set SHOTOKAN_SESSION=LABEL); publish auto defers
@@ -127,9 +131,9 @@ Database and outputs
                                           full re-analysis of every stored set (shotokan/reanalyze.py, T-51): the analyzer in N
                                           processes, the normal ingest serially (one writer) keeping the review layer as stored,
                                           then --post; one session lock (waits, never forces), one backup, progress in
-                                          work
-eanalyze-<date> (--resume continues; a STOP file there stops it); summary.json;
-                                          --live is required on the real sf6.db (to test, SHOTOKAN_DB=<a copy>)
+                                          work\\reanalyze-<date> (--resume continues; a STOP file there stops it); summary.json;
+                                          --live is required on the real sf6.db (to test, SHOTOKAN_DB=<a copy>); runs from a
+                                          frozen copy of the code in OUT\\code (T-84; --dry runs unfrozen)
   reanalyze --post --live [--out DIR] [--steps a,b]  only the whole-database steps after it: combos, spectra_calibrate, archetypes, recount
                                           bands, findings recount, report rebuild, recount drc --write (backs up first)
   reanalyze --dry [--limit N] [--sets K] [--workers N]  analyze into a temp folder and diff key counts per set; writes nothing
@@ -147,16 +151,25 @@ eanalyze-<date> (--resume continues; a STOP file there stops it); summary.json;
   skills check | export [--dry]           shared skills vs the tools / claude-brain repo copies (anonymized)
   agents check | export [--dry]           SHOTOKAN agents (.claude\\agents) vs the claude-brain plugin's agents/ (anonymized)
   code changed | sync [FILES] | check    tool code vs the repo copies: list, write anonymized copies, scan for private strings
+  code land T-NN [--dry] [--stage DIR] [--note T]   coordinator only (T-80): copy work\\<ticket>\\stage\\ into tools\\;
+                                          refuses when a live file changed since staging (vs orig\\), a staged .py doesn't
+                                          compile, the tests fail (T-89) or tools\\ has other unapproved changes; then records
+                                          the approval (history\\code-approved.json) and runs code sync
+  code approve [--note T] [--ticket T-NN] | status   record tools\\' code fingerprint as approved by hand (coordinator
+                                          one-line fixes) | say whether tools\\ matches it (exit 1 when not). Unapproved code:
+                                          publish auto defers, pending migrations are refused, a manual publish needs --force
   docs                                    regenerate docs\\metrics.md and docs\\data-model.md from the registry
   manual check | build [--note T] [--milestone T] [--dry] | status | tag DATE TEXT | restore SNAPSHOT.db
                                           the site's /manual: docs collected, anonymized, leak-checked and versioned (at most
                                           one version a day, content-addressed) in manual\\ (shotokan/manual.py)
   publish [args...]                       the web repo's publish.py (dry run unless --upload / --target given); first runs
                                           wanted sync and manual build (a leak stops it); adds the manual store to the snapshot;
-                                          prunes publish\\out (below); an upload records the build's fingerprint for publish auto
+                                          prunes publish\\out (below); an upload records the build's fingerprint for publish auto;
+                                          on unapproved code (code status) it warns and needs --force
   publish auto [--check] [--force] [--combos]   hourly data-only publish (shotokan/publishing.py; Task Scheduler runs
                                           tools\\batch\\publish_auto.ps1): only when the inputs changed since the last upload; defers
-                                          while sf6.db was written in the last 10 min; build, validate, upload, health check, prune;
+                                          while sf6.db was written in the last 10 min or the code is not approved (--force
+                                          doesn't skip that); build, validate, upload, health check, prune;
                                           one line per run in tools\\batch\\publish_auto.log. --check: say what changed, do nothing
   publish prune [--dry]                   local builds in publish\\out: keep the newest 3 + the newest of each of the last 7 days
 """
@@ -173,10 +186,13 @@ def _ids(v):
 
 def main(argv=None):
     from shotokan.store import lock as DBL
+    from shotokan.codegate import CodeNotApproved
     try:
         return _main(argv)
     except DBL.Locked as e:   # another writer holds sf6.db (store/lock.py): say who, no traceback
         sys.exit(f'refused: {e}')
+    except CodeNotApproved as e:   # T-83: pending migrations on unapproved code (the message says what to do)
+        sys.exit(str(e))
 
 
 def _main(argv=None):
@@ -233,11 +249,16 @@ def _main(argv=None):
                     print('released: ' + DBL.describe(info) if info else 'no lock to release')
             except DBL.Locked as e:
                 sys.exit(str(e))
+        elif sub == 'code-versions':   # T-84 (2026-12-17): which code ingested which sets
+            from shotokan import codegate as CG
+            ap = argparse.ArgumentParser(prog='cli.py db code-versions'); ap.add_argument('version', nargs='?'); ap.add_argument('--limit', type=int, default=50)
+            a = ap.parse_args(rest)
+            con = store.connect(readonly=True); print(CG.versions_text(con, a.version, a.limit)); con.close()
         elif sub == 'sql':
             con = store.connect(readonly=True); cur = con.execute(rest[0]); print(' | '.join(d[0] for d in cur.description))
             for r in cur.fetchall(): print(' | '.join('' if v is None else str(v) for v in r))
         else:
-            sys.exit('db check | migrate | backup LABEL | lock [status|acquire LABEL|release [LABEL]] | sql "..."')
+            sys.exit('db check | migrate | backup LABEL | code-versions [VERSION] | lock [status|acquire LABEL|release [LABEL]] | sql "..."')
         return
 
     if cmd in ('inbox', 'bundle', 'captures'):
@@ -320,8 +341,33 @@ def _main(argv=None):
             CS.sync([r for r in rest if not r.startswith('-')] or None)
         elif sub == 'check':
             sys.exit(1 if CS.check() else 0)
+        elif sub in ('land', 'approve', 'status'):   # T-80 / T-83 (2026-12-17): stage, land, approve; shotokan/codegate.py
+            from shotokan import codegate as CG
+            ap = argparse.ArgumentParser(prog=f'cli.py code {sub}')
+            if sub == 'land':
+                ap.add_argument('ticket'); ap.add_argument('--dry', action='store_true'); ap.add_argument('--stage')
+            if sub == 'approve':
+                ap.add_argument('--ticket')
+            if sub != 'status':
+                ap.add_argument('--note')
+            a = ap.parse_args(rest)
+            if sub == 'land':
+                sys.exit(CG.land(a.ticket, stage=a.stage, dry=a.dry, note=a.note))
+            if sub == 'approve':
+                before = CG.status()
+                if before['approved']:
+                    print(CG.describe(before)); return
+                rec = CG.record('approve', ticket=a.ticket, note=a.note)
+                d = rec.get('changed')
+                print(f"approved fingerprint {rec['fingerprint']} ({len(rec['files'])} code files) in {CG.APPROVED}"
+                      + ('' if d is None else f"; since the last approval: {len(d['changed'])} changed, {len(d['new'])} new, {len(d['gone'])} gone"))
+                for k in ('changed', 'new', 'gone'):
+                    for f in (d or {}).get(k, []):
+                        print(f'  {k:7} {CG._show(f)}')
+                return
+            st = CG.status(); print(CG.describe(st)); sys.exit(0 if st['approved'] else 1)
         else:
-            sys.exit('code changed | sync [FILES...] | check')
+            sys.exit('code changed | sync [FILES...] | check | land T-NN [--dry] | approve [--note T] | status')
         return
 
     if cmd == 'wanted':
@@ -893,6 +939,13 @@ def _main(argv=None):
             return
         web = paths.WEB
         a = ([sub] if sub else []) + rest
+        from shotokan import codegate as CG   # T-83: a manual publish of unapproved code warns and needs --force
+        gate = CG.short(CG.status())
+        if gate:
+            print(f'WARNING: {gate}')
+            if '--force' not in a:
+                sys.exit('refused: land or approve the code first (py tools\\cli.py code status), or rerun with --force')
+        a = [x for x in a if x != '--force']
         if not any(x in a for x in ('--upload', '--target', '--dry-run')):
             a.append('--dry-run')
         if '--config' not in a:

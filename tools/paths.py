@@ -9,6 +9,8 @@
   SHOTOKAN_MANUAL        the site manual's version store (shotokan/manual.py). Default: $SHOTOKAN_HOME/manual
   SHOTOKAN_TICKETS       the ticket tracker's database (shotokan/tickets). Default: $SHOTOKAN_HOME/history/tickets/tickets.db
   SHOTOKAN_TICKETS_URL   the ticket app the CLI goes through while it serves that file. Default: http://127.0.0.1:8200
+  SHOTOKAN_BEH_CACHE     the behaviour-count cache the spectra read (shotokan/behcache.py, T-86). Default:
+                         $SHOTOKAN_HOME/history/beh_cache.json (runtime caches live in history/, never in tools/)
   SHOTOKAN_CAPTURE_DIRS  extra folders to search for captures, separated by os.pathsep (';' on Windows, ':' elsewhere).
   SF6_MOVES              move-name files (data/sf6_moves from the mods repo); read by shared_core_analyze.py.
   SHOTOKAN_PLAYER        the player in focus (your in-game name). Default: player_name in $SHOTOKAN_HOME/shotokan.json.
@@ -45,6 +47,10 @@ WEB = os.environ.get('SHOTOKAN_WEB') or os.path.join(HOME, 'Docker', 'web')
 MANUAL = os.environ.get('SHOTOKAN_MANUAL') or os.path.join(HOME, 'manual')
 # the ticket tracker's own database (2026-12-16, shotokan/tickets): not sf6.db, so it never waits on the sf6.db writer lock
 TICKETS = os.environ.get('SHOTOKAN_TICKETS') or os.path.join(HOME, 'history', 'tickets', 'tickets.db')
+# runtime caches the runs rewrite (T-86, shog 2026-12-17): in history/, not tools/ (tools/ is code that lands by approval,
+# and keeps only the reference tables that ship with the tools repo: combos/, frame_data/, the calibration files)
+BEH_CACHE = os.environ.get('SHOTOKAN_BEH_CACHE') or os.path.join(HOME, 'history', 'beh_cache.json')
+BEH_CACHE_OLD = os.path.join(TOOLS, 'beh_cache.json')   # where it lived before T-86; behcache.migrate() moves it once
 
 
 def _config():

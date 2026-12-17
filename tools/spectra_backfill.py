@@ -1,8 +1,9 @@
 """Fill the spectra, spectra_raw and style_labels tables (and the spectra in review_docs archetypes) for sets that have none.
 
 shared_core_db.py ingest runs this for the set it just ingested. Some axes (Initiative, Drive spending, Temperament
-(offense), the movement spectra) read behaviour counts from beh_cache.json; replays missing from the cache are added first,
-from the captures (META captures_local, else the capture folders in paths.py: SHOTOKAN_REPLAYS / SHOTOKAN_CAPTURE_DIRS).
+(offense), the movement spectra) read behaviour counts from history\\beh_cache.json (shotokan/behcache.py, T-86); replays
+missing from the cache are added first, from the captures (META captures_local, else the capture folders in paths.py:
+SHOTOKAN_REPLAYS / SHOTOKAN_CAPTURE_DIRS), and saved through behcache.update (merged under the cache's lock, atomic write).
 
   python spectra_backfill.py DB              # every set without spectra
   python spectra_backfill.py DB SET_KEY ...  # these sets (recomputed even if present)
@@ -12,6 +13,8 @@ from shotokan import store as STORE   # schema owner (2026-12-10): scripts call 
 import json, sqlite3, sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import quick_review_reads as W, spectra as SP, paths
+from shotokan import behcache as BC
+from shotokan.store.lock import Locked
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -33,19 +36,29 @@ def _count(path):
     return behavior.counts(path)
 
 
+def _save(new):
+    """Persist new cache entries (behcache.update: merged with what other processes saved, atomic) and pull their entries
+    into spectra's copy. A cache that can't be saved right now only costs a recount later: the counts stay in memory."""
+    if not new: return
+    try:
+        SP.BEH.update(BC.update(new, base=SP.BEH))
+    except (Locked, OSError) as e:
+        print(f'beh_cache not saved ({e}); the counts are kept for this run', file=sys.stderr)
+
+
 def ensure_behavior(con, key, local=None):
     """Add the set's replays to beh_cache.json (and spectra's in-memory copy) if they're missing or counted by an older
     behavior.VERSION (2026-12-17)."""
     import behavior
-    added = 0
+    new = {}
     for rid, cf in con.execute('select replay_id, capture_file from games where set_key=?', (key,)).fetchall():
         if not _stale(rid): continue
         path = _find(rid, cf, local)
         if not path: print('no capture for', rid, '(spectra from behaviour counts will be missing)', file=sys.stderr); continue
-        SP.BEH[rid] = dict(behavior.counts(path), _v=behavior.VERSION); added += 1
-    if added:
-        json.dump(SP.BEH, open(SP._CACHE, 'w', encoding='utf-8'))
-    return added
+        new[rid] = dict(behavior.counts(path), _v=behavior.VERSION)
+    SP.BEH.update(new)
+    _save(new)
+    return len(new)
 
 
 def refresh_behavior(con, workers=6, local=None):
@@ -60,11 +73,12 @@ def refresh_behavior(con, workers=6, local=None):
             if path: todo.append((rid, path))
     if not todo: return 0
     print(f'behaviour counts: recounting {len(todo)} games ({workers} workers)', flush=True)
-    with ProcessPoolExecutor(workers) as ex:
+    new = {}
+    with ProcessPoolExecutor(workers) as ex:   # the workers only count; this process saves (behcache.update) once
         for i, ((rid, _), c) in enumerate(zip(todo, ex.map(_count, [p for _, p in todo], chunksize=8)), 1):
-            SP.BEH[rid] = dict(c, _v=behavior.VERSION)
+            new[rid] = SP.BEH[rid] = dict(c, _v=behavior.VERSION)
             if i % 500 == 0: print(f'  {i}/{len(todo)}', flush=True)
-    json.dump(SP.BEH, open(SP._CACHE, 'w', encoding='utf-8'))
+    _save(new)
     return len(todo)
 
 

@@ -162,8 +162,11 @@ def best_lethal(char, starter, kind, pos, drive, sup, hp, dist, stocks=None, att
     return best
 
 
-def check(con, set_keys):
-    STORE.ensure(con)
+def check(con, set_keys, commit=True):
+    """Lethal chances for these sets. commit=False (the ingest pipeline, T-85): the caller owns the transaction and its
+    connection is already ensured, so no store.ensure() (its executescript commits) and no commit here."""
+    if commit:
+        STORE.ensure(con)
     out = C.Counter()
     for sk in set_keys:
         con.execute('DELETE FROM lethal_chances WHERE set_key=?', (sk,))
@@ -203,7 +206,8 @@ def check(con, set_keys):
             for m in METRICS:
                 con.execute('INSERT INTO set_stats (set_key, player_id, metric, value) VALUES (?,?,?,?)', (sk, p, m, per[(p, m)]))
         store_light_confirms(con, sk)   # T-66 (2026-12-16): light confirms per player, the same chance rule as counter_hit_light_confirms
-    con.commit()
+    if commit:
+        con.commit()
     return out
 
 

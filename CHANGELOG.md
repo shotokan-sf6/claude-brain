@@ -2,6 +2,16 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.4.8 (2026-12-17, code approval gate, frozen runs, ingest savepoints, Drive Rush lens, player-styles skill)
+- Agents: shotokan-engineer stages in `work/<ticket>/stage` and never edits `tools/` (code land is coordinator-only); shotokan-checker checks player reads (set style only in the set-style field, one confidence word, current spectrum words).
+- Code approval gate (T-80 / T-83, ADR 0007, ARCHITECTURE.md Rule 12): engineers stage changes in `work/<ticket>/stage/`; the coordinator lands them with `cli.py code land T-NN [--dry]` (refuses stale, non-compiling or drifting stages, records the approved code fingerprint in `history/code-approved.json`, runs `code sync`). New `code approve` and `code status`. On unapproved code `publish auto` defers, `store.ensure()` refuses pending migrations on the live sf6.db, and a manual publish needs `--force`. New `shotokan/codegate.py`.
+- Code version per set and frozen runs (T-84): every ingested set records its code in `sets.code_version` (migration 0019; `cli.py db code-versions`). `reanalyze` and `queue run` run from a frozen copy of the code in the run folder (`shotokan/freeze.py`), so edits during a run can't split it across versions.
+- Ingest steps all or nothing (T-85): each step runs in its own SAVEPOINT; a failed optional step is rolled back, logged to `history/ingest-failures.log`, and the set continues. Steps can no longer commit on their own (`lethal_check.check`, `ingest_set`, `link_prediction` take `commit=False`; `corner_time.store` no longer calls `ensure()`).
+- Behaviour cache moved to `history/beh_cache.json` (T-86; `paths.BEH_CACHE`, `shotokan/behcache.py`: atomic write under its own file lock, moved once automatically). `db restore-backup` takes the writer lock alone and refuses while sf6.db is open elsewhere; `db restore-review` writes under the lock.
+- Analyzer (T-87): a hit on a player in a Drive Rush now gets the damage lens "Drive Rush / Impact checked", like a Drive Impact; a hit on a Drive Reversal never does.
+- New shared skill `shotokan-player-styles` (T-101): archetypes, set styles, spectra, style labels and the profile line; one High / Medium / Low confidence scale; what to test first per archetype. The spectra reference moved to it as `player-styles-measures.md` (10+ sets; history in a Changes list). `player_archetype.confidence()` (bootstrap share 0.7 / 0.5) shown in the archetype evidence. Migration 0020 normalizes set-style fields that named a set style and relabels old Temperament (defense) strings to Reversal timing / Delay timing. Stale "eight spectra" fixed.
+- Docs: `tools/docs/GLOSSARY.md` player-style terms; ADRs 0001-0007 in `tools/docs/adr/` (SQLite, one writer, registry metrics, one ingest path, spectra against the character, test fixtures, stage and land).
+
 ## 0.4.7 (2026-12-17, spectra after the T-71 audit, super names, Uncancelled 2MK)
 - Spectra settled after the T-71 audit (T-73 / T-74 / T-76 / T-77, design settled in a grilling session; terms in `tools/docs/GLOSSARY.md`, new):
   - Temperament (defense): ends Reversal timing <-> Delay timing.

@@ -89,9 +89,13 @@ def export_review(db, out=None):
 
 def restore_review(db, src, replace=False):
     """Load an export back into sf6.db: review_docs, predictions and set fields for sets that exist, and the player tables
-    (by CFN ID). Missing rows only unless replace=True. Back up the database first (store.backup)."""
+    (by CFN ID). Missing rows only unless replace=True. Back up the database first (store.backup).
+    T-86 (the T-72 audit's F15): opened with store.connect, so it writes under the sf6.db writer lock (refused while
+    another writer holds it) on an up-to-date schema."""
     import glob
-    con = sqlite3.connect(db)
+    from . import connect
+    con = connect(db)
+    con.execute('PRAGMA foreign_keys = OFF')   # as before (plain sqlite3): rows load in file order, not dependency order
     pid = {str(c): p for p, c in con.execute('select player_id, cfn_id from players')}
     have = {r[0] for r in con.execute('select set_key from sets')}
     verb = 'INSERT OR REPLACE' if replace else 'INSERT OR IGNORE'

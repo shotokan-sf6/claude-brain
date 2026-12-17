@@ -249,7 +249,7 @@ The site's separate "Commonly Used" category (92 terms: footsies, frame trap, me
 - **Joke character**: intentionally weak and silly.
 - **Battery**: builds meter for later.
 - **Anchor**: the last character in a team.
-- These are character types. Player archetypes (aggressive, defensive, fundamentalist, balanced) are in sf6-player-archetypes-exdojo.
+- These are character types. Player archetypes (Rushdown, Observer, Counter-puncher, ...), set styles (Aggressive, Defensive, Fundamentalist, Balanced) and spectra are in shotokan-player-styles.
 
 ## Match, community and tournament terms
 - **Game / set / match**: see "How to use" for the player's meanings. Related terms: FT2/FT3, double luigi (the final round of the final game), double KO, time out, timer scam (burning the clock), perfect.

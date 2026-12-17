@@ -10,8 +10,25 @@ that gets (step, message, ok) per step, so a caller sees an optional step that w
 STEPS is the whole pipeline. Each step names the table(s) it writes (see store/layers.py); a failing optional step is
 reported and skipped, a failing required step stops the ingest. `shared_core_db.py ingest` and `cli.py ingest` both
 run this, so there is one ingest path.
+
+All or nothing per step (T-85, shog 2026-12-17). The ingest keeps one connection (ctx['con']) for the whole set and runs
+every step that writes through it inside its own SAVEPOINT. Before the `commit` step the steps share one transaction (an
+explicit BEGIN at the start); after it each step's savepoint is its own transaction (its RELEASE commits). A step that
+raises is rolled back to its savepoint, so it leaves no rows behind:
+  optional  rolled back, logged (stderr and <db folder>\\ingest-failures.log: time, set, step, code version, error),
+            reported as (step, message, False); the set goes on with the next step.
+  required  (set, mr, prediction, commit) the whole set is rolled back and the error raised, as before.
+While a step runs, the connection refuses BEGIN / COMMIT / ROLLBACK (an sqlite3 authorizer), so a step that commits by
+itself (or calls store.ensure(), whose executescript commits) fails loudly instead of committing half a set: steps leave
+the transaction to the ingest (`commit=False` on the helpers that also run on their own: shared_core_db.ingest_set /
+link_prediction, lethal_check.check; corner_time.store no longer calls ensure()). The steps in OWN_CONNECTION open their own
+connection by path and commit once at their end (spectra, baseline, extras, combos, archetypes; export reads only), so
+they are atomic per set the same way; they run after `commit`, when ctx['con'] holds no transaction.
+
+The set's code version (T-84): the `set` step writes codegate.version() into sets.code_version (the approved code
+fingerprint, or 'unapproved:<fingerprint>'; in a frozen run, the run's copy).
 """
-import json, os, sys
+import datetime, json, os, sqlite3, sys
 
 TOOLS = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 if TOOLS not in sys.path:
@@ -20,8 +37,9 @@ if TOOLS not in sys.path:
 
 def _set(ctx):
     import shared_core_db as D
-    ctx['key'] = D.ingest_set(ctx['con'], ctx['outdir'], ctx['meta'])
-    return f"ingested {ctx['key']}"
+    ctx['key'] = D.ingest_set(ctx['con'], ctx['outdir'], ctx['meta'], commit=False)
+    ctx['con'].execute('UPDATE sets SET code_version = ? WHERE set_key = ?', (ctx['code_version'], ctx['key']))   # T-84
+    return f"ingested {ctx['key']} (code {ctx['code_version']})"
 
 
 def _mr(ctx):
@@ -32,7 +50,7 @@ def _mr(ctx):
 
 def _prediction(ctx):
     import shared_core_db as D
-    D.link_prediction(ctx['con'], ctx['key'], ctx['meta'])
+    D.link_prediction(ctx['con'], ctx['key'], ctx['meta'], commit=False)
     return 'prediction linked'
 
 
@@ -46,7 +64,7 @@ def _patch(ctx):
 
 def _lethal(ctx):
     import lethal_check
-    n = lethal_check.check(ctx['con'], [ctx['key']])
+    n = lethal_check.check(ctx['con'], [ctx['key']], commit=False)
     return f"lethal check: {n['chances']} chances, {n['converted']} converted"
 
 
@@ -114,7 +132,7 @@ def _sweeps(ctx):
 
 
 def _commit(ctx):
-    ctx['con'].commit(); ctx['con'].close(); ctx['con'] = None
+    ctx['con'].commit()   # the connection stays open: the later steps write through it, one savepoint (= transaction) each
     return None
 
 
@@ -125,13 +143,8 @@ def _spectra(ctx):
 
 
 def _uncancelled(ctx):
-    import sqlite3
     from .. import uncancelled
-    con = sqlite3.connect(ctx['db'])
-    try:
-        m = uncancelled.store(con, ctx['key'], ctx['meta'].get('captures_local')); con.commit()
-    finally:
-        con.close()
+    m = uncancelled.store(ctx['con'], ctx['key'], ctx['meta'].get('captures_local'))
     return 'uncancelled 2MK: ' + ', '.join(f"{int(d['uncancelled_2mk'])}/{int(d['neutral_2mk'])}" for d in m.values())
 
 
@@ -148,55 +161,38 @@ def _extras(ctx):
 
 
 def _roundstart(ctx):
-    import sqlite3
     from .. import roundstart
-    con = sqlite3.connect(ctx['db'])
-    try:
-        m = roundstart.store(con, ctx['key']); con.commit()
-    finally:
-        con.close()
+    m = roundstart.store(ctx['con'], ctx['key'])
     return 'round starts: ' + ', '.join(f"{d['rs_first']} first hits" for d in m.values())
 
 
 def _install(ctx):
-    import sqlite3
     from .. import install
     loc = ctx['meta'].get('captures_local')
-    con = sqlite3.connect(ctx['db'])
-    try:
-        rows = install.store(con, ctx['key'], extra_dirs=[loc] if isinstance(loc, str) else (), facts=ctx['facts'].get('install')); con.commit()
-    finally:
-        con.close()
+    rows = install.store(ctx['con'], ctx['key'], extra_dirs=[loc] if isinstance(loc, str) else (), facts=ctx['facts'].get('install'))
     return f"install tracking: {len(rows)} activations" + (f" ({', '.join(sorted({r['install'] for r in rows}))})" if rows else '')
 
 
 def _drc(ctx):
-    import sqlite3
     from .. import drc
-    con = sqlite3.connect(ctx['db'])
-    try:
-        m = drc.store(con, ctx['key']); con.commit()
-    finally:
-        con.close()
+    m = drc.store(ctx['con'], ctx['key'])
     return '2MK Drive Rush cancels: ' + ', '.join(f"{int(d['drc_combo'])}/{int(d['drc_n'])} combos" for d in m.values())
 
 
 def _slides(ctx):
-    import sqlite3
     from .. import slides
-    con = sqlite3.connect(ctx['db'])
-    try:
-        m = slides.store(con, ctx['key']); con.commit()
-    finally:
-        con.close()
+    m = slides.store(ctx['con'], ctx['key'])
     return 'slides: ' + ', '.join(f"{d['sl_n']} slides ({d['sl_hit']} hit, {d['sl_punished']} punished)" for d in m.values())
 
 
 def _combos(ctx):
-    import sqlite3, character_combos
-    con = sqlite3.connect(ctx['db'])
-    chars = sorted({c for r in con.execute('SELECT p1_char, p2_char FROM games WHERE set_key = ?', (ctx['key'],)) for c in r if c})
-    out = character_combos.build(con, chars, quiet=True); con.close()
+    import character_combos
+    con = sqlite3.connect(ctx['db'])   # own connection: build() runs store.ensure() and commits once at its end
+    try:
+        chars = sorted({c for r in con.execute('SELECT p1_char, p2_char FROM games WHERE set_key = ?', (ctx['key'],)) for c in r if c})
+        out = character_combos.build(con, chars, quiet=True)
+    finally:
+        con.close()
     return f"combo sheets: {', '.join(d['char'] for d in out) or 'none'}"
 
 
@@ -207,7 +203,6 @@ def _archetypes(ctx):
 
 
 def _export(ctx):
-    import sqlite3
     from ..store import export as E
     con = sqlite3.connect(f"file:{ctx['db']}?mode=ro", uri=True)
     p = E.export_set(con, ctx['key'], E.default_out(ctx['db'])); con.close()
@@ -245,24 +240,70 @@ STEPS = [
 ]
 
 
+# steps that open their own connection by path and commit once at their end (module doc); no savepoint on ctx['con']
+OWN_CONNECTION = {'spectra', 'baseline', 'extras', 'combos', 'archetypes', 'export'}
+FAILURE_LOG = 'ingest-failures.log'   # next to the database (history\ingest-failures.log for sf6.db)
+NOT_AUTHORIZED_HINT = (' (the step tried to BEGIN / COMMIT / ROLLBACK inside its savepoint, or called store.ensure(): steps '
+                       'leave the transaction to the ingest; pass commit=False)')
+
+
+def _no_transaction_change(action, *_):
+    """sqlite3 authorizer while a step runs: BEGIN / COMMIT / ROLLBACK refused (savepoints inside the step are fine)."""
+    return sqlite3.SQLITE_DENY if action == sqlite3.SQLITE_TRANSACTION else sqlite3.SQLITE_OK
+
+
+def _in_savepoint(con, name, fn, ctx):
+    """fn(ctx) inside SAVEPOINT; on any exception rolled back to it (its rows gone) and re-raised."""
+    sp = f'"ingest_step_{name}"'
+    con.execute(f'SAVEPOINT {sp}')
+    con.set_authorizer(_no_transaction_change)
+    ok = False
+    try:
+        msg = fn(ctx); ok = True
+        return msg
+    finally:
+        con.set_authorizer(None)
+        if not ok:
+            con.execute(f'ROLLBACK TO {sp}')
+        con.execute(f'RELEASE {sp}')   # outside a transaction (after `commit`) this commits the step
+
+
+def _log_failure(ctx, name, ex, required):
+    """One line per failed step: stderr and <db folder>\\ingest-failures.log (T-85)."""
+    err = f'{type(ex).__name__}: {ex}'.replace('\r', ' ').replace('\n', ' | ')
+    line = (f"{datetime.datetime.now().isoformat(timespec='seconds')} set={ctx.get('key') or ctx['meta'].get('set_key') or '?'} "
+            f"step={name} {'required' if required else 'optional'} code={ctx.get('code_version')} {err[:1500]}")
+    print(f'ingest step failed: {line}', file=sys.stderr, flush=True)
+    try:
+        with open(os.path.join(os.path.dirname(os.path.abspath(ctx['db'])), FAILURE_LOG), 'a', encoding='utf-8') as fh:
+            fh.write(line + '\n')
+    except OSError:
+        pass
+
+
 def ingest(outdir, meta, db=None, skip=(), quiet=False, facts=None, backup=True, report=None):
-    from .. import store
+    from .. import store, codegate
     db = db or store.default_db()
     if isinstance(meta, str):
         meta = json.load(open(meta, encoding='utf-8'))
     if backup:
         store.backup_recent(db, 'ingest')   # Rule 8 (2026-12-13): one backup per 2 hours, so a queue doesn't copy 800 MB per set
-    ctx = dict(db=db, outdir=outdir, meta=meta, con=store.connect(db), facts=facts or {})
+    ctx = dict(db=db, outdir=outdir, meta=meta, con=store.connect(db), facts=facts or {}, code_version=codegate.version())
+    con = ctx['con']
+    if not con.in_transaction:
+        con.execute('BEGIN')   # the steps before `commit` share one transaction; each one is a savepoint inside it
     for name, fn, required, _ in STEPS:
         if name in skip:
             continue
         ok = True
         try:
-            msg = fn(ctx)
+            msg = fn(ctx) if name == 'commit' or name in OWN_CONNECTION else _in_savepoint(con, name, fn, ctx)
         except Exception as ex:
+            _log_failure(ctx, name, ex, required)
             if required:
+                con.rollback(); con.close(); ctx['con'] = None   # nothing of the set is kept, as before T-85
                 raise
-            ok, msg = False, f'{name} skipped: {type(ex).__name__}: {ex}'
+            ok, msg = False, f'{name} skipped (rolled back): {type(ex).__name__}: {ex}' + (NOT_AUTHORIZED_HINT if 'not authorized' in str(ex) else '')
         if report is not None:
             report.append((name, msg, ok))
         if msg and not quiet:

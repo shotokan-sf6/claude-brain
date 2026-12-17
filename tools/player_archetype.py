@@ -18,7 +18,9 @@ character, style is steadier. Method (review: work/archetypes-2026-12-08/finding
    are the two ends of one axis each.
 5. Per resample (BOOT bootstrap resamples of the pool's sets), the best score wins if it reaches THRESHOLD, else Balanced.
    The label is the one that wins most resamples; one that wins at least SECOND of them as well is kept as `secondary`
-   (shown as "A / B": the player sits between the two). `score` is the label's share of resamples (its confidence).
+   (shown as "A / B": the player sits between the two). `score` is the label's share of resamples, read as a confidence
+   word by confidence() (T-101, shog 2026-12-17): 0.7+ High, 0.5-0.69 Medium, under 0.5 Low. "A / B" is already the hedge,
+   so a secondary doesn't lower it further.
    Split halves of a pool rarely agree on a single winner when two archetypes score close, so the label says so. Grappler only for characters with a command grab
    (GRAPPLER_CHARS); everyone else who throws a lot is Throw-heavy.
 Results go to sf6.db table player_archetypes (rewritten each run); reviewer overrides live in player_archetype_override
@@ -36,6 +38,7 @@ BAND_K = 10            # band offset weight: n pools / (n + BAND_K)
 BOOT = 100             # bootstrap resamples of a pool's sets
 CLEAR = 0.5            # a label wins outright when it wins at least this share of resamples
 SECOND = 0.2           # a runner-up label shown as "A / B" when it wins at least this share
+CONFIDENCE = ((0.7, 'High'), (0.5, 'Medium'))   # T-101: bootstrap share -> confidence word; below 0.5 is Low
 # ground fireballs by move-label prefix (from full_review_fireball_drive_rush.py, plus JP's Torbalan / Departure and Ed's Psycho Spark)
 FIREBALLS = {
     'Ryu': ('Hadoken',), 'Ken': ('Hadoken',), 'Akuma': ('Gou Hadoken',), 'Luke': ('Sand Blast',),
@@ -202,6 +205,12 @@ def boot_label(M, pc, keys, seed=0):
     return a, (sec if sec and ns / t >= SECOND else None), na / t, ns / t, cnt
 
 
+def confidence(share):
+    """High / Medium / Low for a label's bootstrap share (player_archetypes.score), the one scale every read uses (T-101)."""
+    if share is None: return None
+    return next((w for cut, w in CONFIDENCE if share >= cut), 'Low')
+
+
 def compute(con, min_sets=MIN_SETS):
     M = matrix(con)
     if not M: return []
@@ -217,7 +226,7 @@ def compute(con, min_sets=MIN_SETS):
         bd = M['band'].get((p, ch))
         ev = WHAT[arch].format(c=ch) + '. Strongest signs: ' + ', '.join(f"{a} {z[a]:+.1f}" for a, _ in top) + \
             f" (z vs the {ch} average{' and the ' + bd + ' band' if bd else ''}, {n} sets)."
-        ev += f' {arch} in {share:.0%} of resamples of these sets' + (f', {sec} in {sshare:.0%}.' if sec else '.')
+        ev += f' {arch} in {share:.0%} of resamples of these sets' + (f', {sec} in {sshare:.0%}' if sec else '') + f' (confidence {confidence(share)}).'
         won = [w for _, _, w in M['pools'][(p, ch)] if w is not None]
         out.append(dict(player_id=p, character=ch, archetype=arch, secondary=sec, score=round(share, 2), sets=n,
                         sets_won=sum(won), sets_decided=len(won),
@@ -272,4 +281,4 @@ if __name__ == '__main__':
     print(f'{len(rows)} player archetypes (pools with {ms}+ sets):', dict(cnt.most_common()))
     for r in sorted(rows, key=lambda r: (r['archetype'], -r['sets'])):
         if only and name[r['player_id']] != only: continue
-        print(f"  {r['archetype']:17} {name[r['player_id']]} ({r['character']}, {r['sets']} sets, score {r['score']}){' + ' + r['secondary'] if r['secondary'] else ''}")
+        print(f"  {r['archetype']:17} {name[r['player_id']]} ({r['character']}, {r['sets']} sets, score {r['score']}, {confidence(r['score'])}){' + ' + r['secondary'] if r['secondary'] else ''}")

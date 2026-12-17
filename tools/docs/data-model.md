@@ -36,7 +36,7 @@ Precious (hand-written, never dropped or rebuilt): `capture_queue`, `patches`, `
 | Table | Written by | Rebuilt from | What | Columns |
 |---|---|---|---|---|
 | `captures` | intake (cli.py inbox import / batch_record sidecars) | sidecars <ID>.meta.json | every capture file: where and when it was recorded, Buckler time, source bundle | replay_id, path, sha256, bytes, machine, recorded_at, uploaded_at, played_order, battle_type, source, bundle_id, capture_version, video, imported_at, note |
-| `sets` | ingest | meta.json + captures | one row per set | set_key, played_date, ranked, format, review, focus_player_id, opp_player_id, focus_char, opp_char, focus_games, opp_games, winner_player_id, focus_mr_start, games_missing, note, dashboard, analyzer, ingested_at, opp_mr_start, focus_mr_end, opp_mr_end, reviewed_at, excluded, patch |
+| `sets` | ingest | meta.json + captures | one row per set | set_key, played_date, ranked, format, review, focus_player_id, opp_player_id, focus_char, opp_char, focus_games, opp_games, winner_player_id, focus_mr_start, games_missing, note, dashboard, analyzer, ingested_at, opp_mr_start, focus_mr_end, opp_mr_end, reviewed_at, excluded, patch, code_version |
 | `games` | ingest | captures | one row per game: rounds, MR, LP; patch from the patches table (ingest step patch) | replay_id, set_key, game_no, played_time, p1_player_id, p2_player_id, p1_char, p2_char, p1_control, p2_control, p1_mr, p2_mr, winner_player_id, round_score, round_winners, capture_file, p1_lp, p2_lp, p1_rank, p2_rank, p1_mr_change, p2_mr_change, mr_change_source, battle_version, patch, patch_source |
 | `dashboard_sets` | ingest | meta.json | stable "Set N" numbering per dashboard | dashboard, set_key, set_no |
 

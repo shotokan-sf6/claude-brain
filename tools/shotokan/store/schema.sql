@@ -82,7 +82,8 @@ CREATE TABLE IF NOT EXISTS sets (
   focus_player_id INTEGER REFERENCES players, opp_player_id INTEGER REFERENCES players,
   focus_char TEXT, opp_char TEXT, focus_games INTEGER, opp_games INTEGER, winner_player_id INTEGER REFERENCES players,
   focus_mr_start INTEGER, games_missing INTEGER DEFAULT 0, note TEXT, dashboard TEXT, analyzer TEXT, ingested_at TEXT, opp_mr_start INTEGER, focus_mr_end INTEGER, opp_mr_end INTEGER, reviewed_at TEXT, excluded TEXT,
-  patch TEXT);                                -- its games' patch (T-65); 'mixed' if they differ (cli.py patches check lists those)
+  patch TEXT,                                 -- its games' patch (T-65); 'mixed' if they differ (cli.py patches check lists those)
+  code_version TEXT);                         -- the code that ingested it (T-84): the approved code fingerprint, or 'unapproved:<fingerprint>'; NULL before T-84
 CREATE INDEX IF NOT EXISTS ix_sets_chars ON sets(focus_char, opp_char);
 CREATE INDEX IF NOT EXISTS ix_sets_opp ON sets(opp_player_id);
 

@@ -11,7 +11,8 @@ r"""Publishing the site from the command line (2026-12-15).
                    CHANGELOGs, publish.json, the publisher's code, metrics.py and the schema / layer files
   auto()           `cli.py publish auto`: the hourly data-only publish (Task Scheduler runs tools\batch\publish_auto.ps1).
                    Publishes only when the fingerprint changed since the last upload; no findings recount (that stays with
-                   manual publishes). Never prompts, commits, pushes or rebuilds the server container.
+                   manual publishes). Never prompts, commits, pushes or rebuilds the server container. Defers, logging
+                   "code not approved: <files>", while tools\ differs from the approved code (codegate.py, T-83).
 
 State: tools\batch\publish_auto.json (the fingerprint of the last upload, auto or manual through `cli.py publish`, and of
 recent builds). Log: tools\batch\publish_auto.log, one line per run; the full output of the latest run in
@@ -467,6 +468,12 @@ def _auto(force=False, combos=False, check=False):
     target, admin = cfg.get('upload_target'), cfg.get('admin_host')
     if not target or not admin:
         return 'failed config: publish.json needs upload_target and admin_host', 2
+    from shotokan import codegate   # the code gate (T-83): never build or upload from unapproved code (--force doesn't skip it)
+    gate = codegate.short(codegate.status())
+    if gate and not check:
+        return f'deferred ({gate})', 0
+    if gate:
+        print(gate)
     st = _load_state(); pub = st.get('published') or {}
     known = {pub.get('snapshot'), (st.get('pending') or {}).get('snapshot'), *(st.get('builds') or {})} - {None}
     why = busy(known=known)

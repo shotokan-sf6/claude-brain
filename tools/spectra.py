@@ -202,9 +202,12 @@ WORDS = {'risk': ['Very low', 'Low', 'Medium', 'High', 'Very high'],
          'escape': ['Holds ground', 'Leans to holding ground', 'Mixed', 'Leans to back-dashing', 'Back-dasher']}
 for _a in AXES:
     WORDS.setdefault(_a['key'], [f"Very {_a['left'].lower()}", f"Leans {_a['left'].lower()}", 'In between', f"Leans {_a['right'].lower()}", f"Very {_a['right'].lower()}"])
-import os as _os
-_CACHE = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), 'beh_cache.json')
-BEH = json.load(open(_CACHE, encoding='utf-8')) if _os.path.exists(_CACHE) else {}
+from shotokan import behcache as _behcache
+# behaviour counts per replay: history\beh_cache.json (paths.BEH_CACHE; T-86, was tools\beh_cache.json, moved there once by
+# behcache.migrate). Written only through behcache.update (atomic, under the cache's file lock), so this import-time read
+# never sees a half-written file, and an unreadable one reads as empty instead of failing the import.
+_CACHE = _behcache.path()
+BEH = _behcache.load()
 PRESS = ('atck', 'special', 'super', 'parry', 'jump')
 LIGHTS = {'5LP', '2LP', '5LK', '2LK', 'j.LP', 'j.LK'}   # jabs are tools, not commitments to drop
 SKIP_MOVES = ('Throw', 'Getting up', 'Walking', 'BAS_', 'DRD', 'GRD', 'NOKI', 'FC_HOLD')

@@ -1,7 +1,7 @@
 # SHOTOKAN architecture diagram
 
 Hand-maintained with ARCHITECTURE.md (rule 10: a structural change updates both). Mermaid renders on GitHub; edit the
-text, not an image. Last updated 2026-12-16 (combo link learning from flagged captures only, T-63; light confirms per player, T-66; SF6 patches: the patches table, the ingest step patch and the recorder check, T-65; the game-state timeline, T-36; slides as their own move class, T-37, and arc specials as their own jump type, T-56; counter flags per game, T-61, and the lone punish-counter light in the lethal check, T-53; the 2MK~Drive Rush per-set counters and MR-band split, T-47; the ticket tracker; the 2MK~Drive Rush break-even recount; sweeps and C. Viper's super jumps; safe jumps on oki; install tracking; burnout events and the shared game state; earlier: the manual; the Discord bot; the capture queue on the MCP; the hourly publish; jump-in context). How a round is split into neutral, pokes, pressure and oki (with its own diagrams): situations.md.
+text, not an image. Last updated 2026-12-17 (frozen code for long runs and the code version per set, T-84; ingest steps all or nothing, T-85; earlier: combo link learning from flagged captures only, T-63; light confirms per player, T-66; SF6 patches: the patches table, the ingest step patch and the recorder check, T-65; the game-state timeline, T-36; slides as their own move class, T-37, and arc specials as their own jump type, T-56; counter flags per game, T-61, and the lone punish-counter light in the lethal check, T-53; the 2MK~Drive Rush per-set counters and MR-band split, T-47; the ticket tracker; the 2MK~Drive Rush break-even recount; sweeps and C. Viper's super jumps; safe jumps on oki; install tracking; burnout events and the shared game state; earlier: the manual; the Discord bot; the capture queue on the MCP; the hourly publish; jump-in context). How a round is split into neutral, pokes, pressure and oki (with its own diagrams): situations.md.
 
 ## Pipeline: capture to site
 
@@ -40,15 +40,15 @@ flowchart LR
   SJB --> DB
   RP -. "C. Viper + Chun-Li captures" .-> SJX["cli.py superjump backfill [--workers N]<br/>analyzer pass on 723 games: resources Drive (super jump),<br/>usage Drive Rush, SJC route steps; then their sets' strings,<br/>wake-ups, burnouts, safe jumps, extras, jump_ins ..."]
   SJX --> DB
-  RP -. "every stored set (2026-12-16)" .-> RAN["cli.py reanalyze [--workers N] [--resume] [--dry]<br/>analyzer + capture facts in N processes,<br/>the normal ingest STEPS serially (review layer kept),<br/>then --post [--steps a,b]: combos, spectra_calibrate, archetypes,<br/>recount bands, findings, report rebuild, recount drc"]
+  RP -. "every stored set (2026-12-16)" .-> RAN["cli.py reanalyze [--workers N] [--resume] [--dry]<br/>from a frozen copy of the code in OUT/code (T-84; not --dry),<br/>analyzer + capture facts in N processes,<br/>the normal ingest STEPS serially (review layer kept),<br/>then --post [--steps a,b]: combos, spectra_calibrate, archetypes,<br/>recount bands, findings, report rebuild, recount drc"]
   RAN --> DB
   RP -. "all captures" .-> PS["projectile_speeds.py<br/>flight fit per move -> frame_data/projectile_speeds.json"]
   PS -.-> AN
-  Q["cli.py queue plan / run<br/>(batches, Quick)"] -.-> REV
+  Q["cli.py queue plan / run<br/>(batches, Quick; run from a frozen copy<br/>of the code in OUT/code, T-84)"] -.-> REV
 
-  subgraph ING["Ingest pipeline (review/ingest.py STEPS)"]
+  subgraph ING["Ingest pipeline (review/ingest.py STEPS; each step in its own SAVEPOINT, a failed optional step rolled back and logged, T-85)"]
     direction TB
-    S1["set: sets, games, facts, set_stats<br/>(+ counter flags per game: cf_games / cf_rounds / cf_counter_hits / cf_punish_counters, T-61)"] --> S2["MR changes"] --> S3["prediction link"] --> S3p["patch (patches.py: games.patch / patch_source, sets.patch from the Buckler time; T-65)"] --> S4["lethal check<br/>(lone punish-counter light counts on flagged games, T-53;<br/>light confirms per player: set_stats / game_stats lcf_*, T-66)"] --> S4b["structure and conditioning (set_stats sc_*)"]
+    S1["set: sets, games, facts, set_stats, sets.code_version (T-84)<br/>(+ counter flags per game: cf_games / cf_rounds / cf_counter_hits / cf_punish_counters, T-61)"] --> S2["MR changes"] --> S3["prediction link"] --> S3p["patch (patches.py: games.patch / patch_source, sets.patch from the Buckler time; T-65)"] --> S4["lethal check<br/>(lone punish-counter light counts on flagged games, T-53;<br/>light confirms per player: set_stats / game_stats lcf_*, T-66)"] --> S4b["structure and conditioning (set_stats sc_*)"]
     S4b --> S4c["reversal economy + wake-up options and EV (reversal.py + wakeup.py: wake_ups def_* / ev_*, rev_*, wev_*, burnout exposure)"]
     S4c --> S4bo["burnout events (burnout.py + gamestate.state_at: burnout_events, set_stats / game_stats bo_*)"]
     S4bo --> S4tl["game-state timeline (timeline.py + gamestate.state_at: round_states; T-36)"]
@@ -56,7 +56,7 @@ flowchart LR
     S4sj --> S4d["tick-throw economy + throw share of turns (tickthrow.py: set_stats tt_* / ts_*)"]
     S4d --> S4e["punish starters (punish.py: punish_windows verdict, set_stats pst_*)"]
     S4e --> S4f["coaching spots (spots.py: set_stats glp_* / kr_* / mlt_*)"]
-    S4f --> S7s["sweeps (sweeps.py: set_stats / game_stats wp_hits / wp_sweep / wp_slide)"] --> S5["spectra (spectra.store: spectra, spectra_raw incl. qualifiers,<br/>style_labels; 14 visible + 2 internal axes, T-71;<br/>behaviour counts v2 in beh_cache.json)"] --> S5u["uncancelled 2MK (uncancelled.py: set_stats / game_stats neutral_2mk / uncancelled_2mk)"] --> S6["player baseline"] --> S7["capture extras (cli.py extras [--force | --old-super-labels])"] --> S7r["round starts (roundstart.py: set_stats rs_*)"] --> S7i["install tracking (install.py + gamestate.state_at: install_activations, install flag, set_stats / game_stats inst_*)"] --> S7d["2MK Drive Rush cancels (drc.py store: set_stats / game_stats drc_*; needs press_outcomes)"] --> S7sl["slides (slides.py: set_stats / game_stats sl_*; press_outcomes + punish_windows)"] --> S7b["combo sheets (character_combos, the set's characters)"] --> S8["player archetypes"] --> S9["export review layer"]
+    S4f --> S7s["sweeps (sweeps.py: set_stats / game_stats wp_hits / wp_sweep / wp_slide)"] --> S5["spectra (spectra.store: spectra, spectra_raw incl. qualifiers,<br/>style_labels; 14 visible + 2 internal axes, T-71;<br/>behaviour counts v2 in history/beh_cache.json,<br/>behcache.py: atomic write under its own file lock, T-86)"] --> S5u["uncancelled 2MK (uncancelled.py: set_stats / game_stats neutral_2mk / uncancelled_2mk)"] --> S6["player baseline"] --> S7["capture extras (cli.py extras [--force | --old-super-labels])"] --> S7r["round starts (roundstart.py: set_stats rs_*)"] --> S7i["install tracking (install.py + gamestate.state_at: install_activations, install flag, set_stats / game_stats inst_*)"] --> S7d["2MK Drive Rush cancels (drc.py store: set_stats / game_stats drc_*; needs press_outcomes)"] --> S7sl["slides (slides.py: set_stats / game_stats sl_*; press_outcomes + punish_windows)"] --> S7b["combo sheets (character_combos, the set's characters)"] --> S8["player archetypes"] --> S9["export review layer"]
   end
   MT --> S1
   FR --> S1
@@ -70,7 +70,7 @@ flowchart LR
   DB --> PB["publish.py<br/>snapshot + indexes + metric_defs<br/>+ capture_queue (column allowlist,<br/>replays already games -> recorded)"]
   PB --> WEB["Site + MCP<br/>shotokan.hogberg.dev<br/>(MCP tool capture_queue)"]
   PB -. "style_labels; common.profile_line -> player_character.profile_line_json (schema 1.10, T-75)" .-> PPL["player page: archetype + trait line,<br/>labels held in most sets, scores in a fold"]
-  HP["cli.py publish auto (publishing.py)<br/>hourly, Task Scheduler: publish_auto.ps1<br/>defer if sf6.db written in 10 min; fingerprint of inputs;<br/>notables on new sets; prepare + build + upload (BatchMode)<br/>healthz; prune publish/out (newest 3 + 1 a day, 7 days)"]
+  HP["cli.py publish auto (publishing.py)<br/>hourly, Task Scheduler: publish_auto.ps1<br/>defer if code not approved (codegate, T-83);<br/>defer if sf6.db written in 10 min; fingerprint of inputs;<br/>notables on new sets; prepare + build + upload (BatchMode)<br/>healthz; prune publish/out (newest 3 + 1 a day, 7 days)"]
   DB -. "fingerprint (read-only)" .-> HP
   HP -- "only when the inputs changed" --> PB
   HP -. "one line per run" .-> HPL["tools/batch/publish_auto.log<br/>+ failures log"]
@@ -80,6 +80,7 @@ flowchart LR
   RSK["shotokan-report skill<br/>format guides"] -.-> SPEC["reports/specs/*.json"] --> RPT
   RPT --> RD["reports/*.html"] --> PB
   DB --> SK["skills and recounts<br/>mr_band_gaps, history, ..."]
+  DB -. "archetypes, set styles, spectra, labels (read)" .-> PSK["shotokan-player-styles skill (T-101)<br/>how to read and write a player read"]
   subgraph FBK["feedback/ (2026-12-15, one player's data, not in the repos)"]
     FJ["focus.json<br/>tracked fixes, targets"]
     CRX["corrections.md<br/>shog's corrections, where routed"]
@@ -147,10 +148,14 @@ flowchart TB
     SPT["spots.py<br/>coaching spots: gapped light pairs,<br/>keypoint reversal cover, minus-light throws"]
     DRC["drc.py<br/>2MK~Drive Rush break-even (recount drc):<br/>per character, win split, per player, by MR band;<br/>per-set counters drc_* (ingest step drc, backfill);<br/>writes drc_breakeven.json"]
     PUBL["publishing.py<br/>publish prepare, fingerprint,<br/>hourly publish, build retention"]
+    CGT["codegate.py (T-80 / T-83)<br/>code land / approve / status,<br/>code fingerprint (is_code: *.py, shotokan *.sql),<br/>gates for publish auto, publish, ensure();<br/>version() per set, db code-versions (T-84)"]
+    FRZ["freeze.py (T-84)<br/>one fixed copy of the code per long run:<br/>code copied, data hard-linked to live tools/,<br/>rerun from the copy, runs.jsonl"]
+    BHC["behcache.py (T-86)<br/>history/beh_cache.json: load / update / migrate,<br/>atomic write under beh_cache.json.lock,<br/>moved once from tools/"]
     CLI["cli.py<br/>one entry point"]
   end
   SC -- "store.ensure()" --> DB[("sf6.db")]
-  LCK["store/lock.py<br/>writer lock: sf6.db.lock<br/>(process / session)"] -. "one writer: connect / ensure / publish auto" .-> DB
+  LCK["store/lock.py<br/>writer lock: sf6.db.lock<br/>(process / session)"] -. "one writer: connect / ensure / publish auto,<br/>db restore-backup (alone, no open readers), restore-review" .-> DB
+  BHC -- "behaviour counts (spectra.BEH, uncancelled)" --> BCF[("history/beh_cache.json")]
   MG --> DB
   LY -- "schema_tables" --> DB
   MX -- "metric_defs" --> DB
@@ -231,6 +236,10 @@ flowchart TB
   CLI --> SJP
   CLI --> RAN2
   RAN2 -- "ingest(facts, capture_infos, backup=False)" --> RV
+  RAN2 -- "freeze + rerun from OUT/code" --> FRZ
+  RV -- "queue run: freeze + rerun" --> FRZ
+  FRZ -- "fingerprint, version()" --> CGT
+  RV -- "sets.code_version = version()" --> CGT
   RAN2 -- "facts_from_capture (one load per game)" --> REC
   RAN2 -. "session lock, renewed hourly" .-> LCK
   MG -- "0014: jump_type, drive_super_jump" --> SJP
@@ -247,6 +256,12 @@ flowchart TB
   RE -- "sections peers group (--peers)" --> FOC
   CLI --> DRC
   RE -- "section drc (model cached per report)" --> DRC
+  CLI --> CGT
+  STG["work/&lt;ticket&gt;/stage + orig<br/>(engineer)"] -- "code land T-NN (coordinator):<br/>orig check, compile, tests (T-89)" --> CGT
+  CGT -- "fingerprint of approved code" --> CAP[("history/code-approved.json")]
+  CGT -. "after landing: code sync" .-> RPOS
+  PUBL -. "publish auto defers / publish needs --force<br/>on unapproved code" .-> CGT
+  MG -. "ensure(): pending migrations on the live sf6.db<br/>only on approved code" .-> CGT
   SKL -- "anonymized copies" --> RPOS["tools repo skills/<br/>claude-brain skills/"]
   AGT -- "anonymized copies (agents export)" --> APOS["claude-brain agents/<br/>(docs/agents.md explains them)"]
 ```
@@ -262,7 +277,9 @@ flowchart LR
   CO --> AN["shotokan-analyst<br/>reports/, observations/"]
   AN -. "new observations" .-> RES
   AN --> CHK
-  CO --> ENG["shotokan-engineer<br/>tools/, docs, migrate"]
+  CO --> ENG["shotokan-engineer<br/>work/&lt;ticket&gt;/stage + orig,<br/>tests on a temp copy"]
+  ENG -- "staged change" --> CO
+  CO -- "code land T-NN / code approve<br/>(only the coordinator)" --> TLS["tools/<br/>(approved code)"]
   CO --> RES["shotokan-researcher<br/>work/proposals/"]
   CHK --> CO
   CO -- "publish, commit on request" --> SITE["site / repos"]

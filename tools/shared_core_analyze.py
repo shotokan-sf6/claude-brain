@@ -1243,7 +1243,13 @@ def analyze(path, game_no, focus):
             v_recent_hit = pressed_from_guard and any((x.get('hitstun') or 0) > 0 for x in lookback(sit_frame, v, 25))
             # the victim's move just before the hit (vmove_before): on the hit frame a checked Drive Impact already shows hitstun, so
             # the old test on vmove only caught armor-absorbed hits (now 'Armor absorbed', 2026-12-16)
-            if vmove.startswith('ATK_CTA') or (vmove_before or '').startswith('Drive Impact'): lens = 'Drive Rush / Impact checked'
+            # 2026-12-17, T-87 (shog): a hit on a Drive Rush gets this lens too (the 'Drive Rush' label was never matched: 1,933
+            # hits read "Counter-hit at mid range" and the like); a hit on a Drive Reversal (ATK_CTA_4) does not, it takes the
+            # lenses below (a baited reversal is whiff / unsafe move punished). Raw names and labels as in pretty(); T-90 brings
+            # one move vocabulary.
+            dr_di = ((vmove.startswith(('ATK_CTA', 'DRIVE_RUSH')) and not vmove.startswith('ATK_CTA_4'))
+                     or (vmove_before or '').startswith(('Drive Impact', 'Drive Rush')))
+            if dr_di: lens = 'Drive Rush / Impact checked'
             elif wake_punish: lens = 'Unsafe move punished' if a_recent_block and not whiff_after_block else 'Whiff punished'
             elif a_recent_block and new_press_after_block: lens = 'Pressed after turn ended'   # their move was blocked, then they pressed again once the attacker was free
             elif a_recent_block and whiff_after_block: lens = 'Whiff punished'   # pressed as the attacker left blockstun, whiffed (backdash)
