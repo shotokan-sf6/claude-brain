@@ -147,30 +147,72 @@ def ingest(d, db=None):
     return run(os.path.join(d, 'review'), os.path.join(d, 'meta.json'), db)
 
 
-def full_review(d, story, turns, habits, arch, plan, fixes, training, findings=None, db=None):
+def set_players(con, key, captures=None):
+    """{player_id: name as captured} for a stored set: each side's name in the set's first game capture, matched to the
+    player by the games row (p1 / p2 player_id, which ingest resolved by CFN ID). Falls back to the sf6.db name.
+    Players rename (2026-12-16, WukritsCouch -> l8OO27382SS): never match analyzer / report.md names to sf6.db names."""
+    import shared_core_db as D
+    out = {}
+    rows = con.execute('SELECT replay_id, p1_player_id, p2_player_id FROM games WHERE set_key=? ORDER BY game_no', (key,)).fetchall()
+    for rid, p1, p2 in rows:
+        try:
+            info = D.load_info((captures or {}).get(rid) or capture_path(rid))
+        except (FileNotFoundError, OSError, KeyError, ValueError):
+            continue
+        for s, pid in (('p1', p1), ('p2', p2)):
+            if pid is not None and info.get(s + '_name'):
+                out.setdefault(pid, info[s + '_name'])
+        if len(out) == 2:
+            break
+    for pid, n in con.execute('SELECT player_id, name FROM players WHERE player_id IN (SELECT p1_player_id FROM games WHERE set_key=? '
+                              'UNION SELECT p2_player_id FROM games WHERE set_key=?)', (key, key)):
+        out.setdefault(pid, n)
+    return out
+
+
+def round_winner_ids(con, key):
+    """{replay_id: [winner player_id per round]} from games.round_winners, names matched by player_id (reversal.round_losers:
+    the player's current or past names, restricted to the game's two players). Raises when a round can't be matched."""
+    from ..reversal import round_losers
+    lo = round_losers(con, key)
+    out = {}
+    for rid, rw, p1, p2 in con.execute('SELECT replay_id, round_winners, p1_player_id, p2_player_id FROM games WHERE set_key=? ORDER BY game_no', (key,)):
+        n = len([w for w in (rw or '').split(',') if w.strip()])
+        miss = [i for i in range(1, n + 1) if (rid, i) not in lo]
+        if miss:
+            raise ValueError(f'{rid}: round winner(s) of round {miss} match neither player ({rw!r}); check players / player_names')
+        out[rid] = [p2 if lo[(rid, i)] == p1 else p1 for i in range(1, n + 1)]
+    return out
+
+
+def full_review(d, story, turns, habits, arch, plan, fixes, training, findings=None, db=None, dry=False):
     """The hand-written Full review from a compact spec (the old mk2.doc), into meta.json review_docs; marks the set Full
-    and re-ingests it.
+    and re-ingests it. dry=True: build and return the review_docs without writing meta.json or sf6.db (read-only).
       story item: (category, polarity 'W'|'I', headline, detail, evidence, skills, try_this)
       habit item: (player 'S'|'O', kind, area, habit, seen, times, fix, confidence)
       arch: {'S': (archetype, lean, conf, evidence, risk, temperament, counter, adaptation), 'O': (...)}
       plan: {'S': (plan, adjustments, worked, better), 'O': (...)}
-      fixes: [(fix, drill, why)]   training: [(focus, drills, minutes)]"""
+      fixes: [(fix, drill, why)]   training: [(focus, drills, minutes)]
+    Players are matched by player_id (games rows, resolved by CFN ID at ingest), never by name; the names written are the
+    ones in the captures (what report.md shows), not a later sf6.db name (2026-12-16)."""
     db = db or paths.DB
     m = L(os.path.join(d, 'meta.json')); K = m['set_key']; ids = K.split('_')
     c = sqlite3.connect(f'file:{db}?mode=ro', uri=True)
-    name = dict(c.execute('select player_id,name from players'))
     f, o, fc, oc = c.execute('select focus_player_id,opp_player_id,focus_char,opp_char from sets where set_key=?', (K,)).fetchone()
+    name = set_players(c, K, m.get('captures_local'))
     F, O = name[f], name[o]
-    rep = open(os.path.join(d, 'review', 'report.md'), encoding='utf-8').read()
+    rwi = round_winner_ids(c, K)
+    gw = dict(c.execute('select replay_id, winner_player_id from games where set_key=?', (K,)))
     P = {'S': F, 'O': O}; CH = {'S': fc, 'O': oc}
     out = {'story': [dict(story_id=f'S{i}', set_id='Set 1', scope='set', category=a, polarity='Worked well' if p == 'W' else 'To improve', rank=i,
                           headline=h, detail=dt, evidence=e, skills=sk, try_this=t) for i, (a, p, h, dt, e, sk, t) in enumerate(story, 1)]}
     sg = []; sw = so = 0
     for i, rid in enumerate(ids, 1):
-        mm = re.search(rf'# Game \d+ {rid}.*round winners (\[.*?\])', rep)
-        rw = json.loads(mm.group(1).replace("'", '"')) if mm else []
+        rw = rwi.get(rid, [])
         dm = [sum(v for (v,) in c.execute('select damage from hits where set_key=? and replay_id=? and attacker_id=?', (K, rid, p))) for p in (f, o)]
-        a, b = rw.count(F), rw.count(O); won = a > b; sw += won; so += (not won)
+        a, b = rw.count(f), rw.count(o)
+        won = gw.get(rid) == f if gw.get(rid) is not None else a > b
+        sw += won; so += (not won)
         sg.append(dict(game_id=rid, set_id='Set 1', game_no=i, result=f"{F if won else O} {max(a, b)}-{min(a, b)}", set_score_after=f'{sw}-{so}',
                        summary=f"{F} {'won' if won else 'lost'} the game (rounds {a}-{b}). Damage: dealt {dm[0]:,}, took {dm[1]:,}.", turning_point=turns.get(i, '')))
     out['story_games'] = sg
@@ -188,6 +230,8 @@ def full_review(d, story, turns, habits, arch, plan, fixes, training, findings=N
                 f"throws {g('S','throws')}/{g('O','throws')}, burnouts {g('S','burnouts')}/{g('O','burnouts')}, decision presses {g('S','decision_presses')}/{g('O','decision_presses')} ({F} / {O}). "
                 f"Cornered {g('S','cornered_frames')//60} s / {g('O','cornered_frames')//60} s.", evidence='hits, set_stats')] + (findings or [])
     c.close()
+    if dry:
+        return out
     m['review_docs'].update(out)
     m['review'] = 'Full'
     for p in m['review_docs'].get('prediction', []):
@@ -201,10 +245,19 @@ def digest(d, me=None):
     """A quick read of the analyzer output for writing the review (damage by lens, biggest hits, missed close punishes,
     events, the opponent's wake-up reversals). Returns text."""
     import io
-    me = me or paths.PLAYER
     R = os.path.join(d, 'review'); h = L(os.path.join(R, 'hits.json')); rep = open(os.path.join(R, 'report.md'), encoding='utf-8').read()
+    seen = list(dict.fromkeys([x['attacker'] for x in h] + [x['victim'] for x in h]))
+    if not me:   # the set's focus as the analyzer names it (meta.json focus: capture name or CFN ID), not sf6.db's current name
+        mf = os.path.join(d, 'meta.json'); mn = os.path.join(d, 'manifest.json')
+        me = L(mf).get('focus') if os.path.exists(mf) else None
+        if me and me not in seen and os.path.exists(mn):   # a CFN ID -> the name in the capture
+            me = next((p['name'] for p in L(mn).get('players', []) if str(p.get('cfn_id')) == str(me)), me)
+        me = me or paths.PLAYER
+    if me not in seen and seen:
+        me = seen[0]
     o = io.StringIO(); pr = lambda *a: print(*a, file=o)
-    opp = next((x['attacker'] for x in h if x['attacker'] != me), '?')
+    pr('focus', me)
+    opp = next((x for x in seen if x != me), '?')
     dm = C.Counter()
     for x in h: dm[x['attacker']] += x['damage']
     pr('damage dealt', dict(dm))

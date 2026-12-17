@@ -19,6 +19,7 @@ writes sf6.db (notables, metric_defs).
   hold(owner, db)                 process lock for the rest of the process (released at exit)
   writer(owner, db)               context manager: process lock for a block
   release(db, force=False)        drop this process's lock, or a session lock (force: any lock)
+  renew(session, hours, db)       push this process's session lock's expiry out (a long run such as cli.py reanalyze)
 """
 import atexit, contextlib, datetime, json, os, socket, threading
 
@@ -178,6 +179,22 @@ def release(db=None, force=False, session=None):
             os.remove(p); _held.pop(p, None)
             return cur
         raise Locked(f'not released: {describe(dict(cur, live=is_live(cur)))} (pass the session label, or --force)')
+
+
+def renew(session, hours, db=None):
+    """Push a session lock's expiry to now + hours (2026-12-16, for `cli.py reanalyze`, which runs for hours under one
+    session). Only the session's own lock, written by this process; raises Locked otherwise. Returns the new info."""
+    p = path(db)
+    with _mu:
+        cur = _read(p)
+        if not cur or cur.get('kind') != 'session' or cur.get('session') != session or cur.get('pid') != os.getpid():
+            raise Locked(f'not renewed: {describe(dict(cur, live=is_live(cur)) if cur else None)}')
+        cur['expires'] = (_now() + datetime.timedelta(hours=hours)).isoformat()
+        tmp = p + f'.renew-{os.getpid()}'
+        with open(tmp, 'w', encoding='utf-8') as f:
+            json.dump(cur, f)
+        os.replace(tmp, p)
+        return cur
 
 
 def _release_all():

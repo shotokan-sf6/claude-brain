@@ -247,11 +247,19 @@ def load_set(con, key):
     s = q('SELECT * FROM sets WHERE set_key=?', key)[0]
     gs = q('SELECT g.*, w.name AS winner FROM games g JOIN players w ON w.player_id=g.winner_player_id WHERE set_key=? ORDER BY game_no', key)
     a = b = 0; games = []
+    # round winners as sf6.db's current names, matched by player_id: games.round_winners holds the names in the captures,
+    # and players rename (2026-12-16), so comparing them with ME (a current name) miscounted a renamed player's rounds
+    from shotokan.reversal import round_losers
+    lo = round_losers(con, key)
+    def rw_now(g):
+        rw = [w.strip() for w in (g['round_winners'] or '').split(',') if w.strip()]
+        p1, p2 = g['p1_player_id'], g['p2_player_id']
+        return ', '.join(name(p2 if lo[(g['replay_id'], i)] == p1 else p1) if (g['replay_id'], i) in lo else w for i, w in enumerate(rw, 1))
     for g in gs:
         if g['winner'] == ME: a += 1
         else: b += 1
         games.append(dict(game_id=g['replay_id'], game_no=g['game_no'], winner=g['winner'], round_score=g['round_score'],
-                          round_winners=g['round_winners'], played_time=g['played_time'], p1_mr=g['p1_mr'], p2_mr=g['p2_mr'],
+                          round_winners=rw_now(g), played_time=g['played_time'], p1_mr=g['p1_mr'], p2_mr=g['p2_mr'],
                           p1_rank=g['p1_rank'] or (f"{g['p1_mr']} MR" if g['p1_mr'] else None), p2_rank=g['p2_rank'] or (f"{g['p2_mr']} MR" if g['p2_mr'] else None),
                           p1=name(g['p1_player_id']), p1_control=g['p1_control'], p2_control=g['p2_control']))
     # set score after each game, counting a game missing from the set as the loss the MR shows

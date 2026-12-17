@@ -141,8 +141,8 @@ def scan_game(cap, sides):
                     in_fb, fb_end = False, k
                 if raw.startswith(RUSH) and not (prev or '').startswith(RUSH):
                     o = fr[k][op]; st = o.get('act_st_name')
-                    # raw drive rush only: not a cancel (a cancel drops 3 bars at once)
-                    cancel = any((fr[j - 1][me].get('drive') or 0) - (fr[j][me].get('drive') or 0) >= 25000 for j in range(max(1, k - 5), min(len(fr), k + 25)))
+                    # raw drive rush only: not a cancel (a cancel drops 3 bars at once, or the rest of the gauge: A.cancel_drop)
+                    cancel = any(A.cancel_drop(fr[j - 1][me].get('drive'), fr[j][me].get('drive')) for j in range(max(1, k - 5), min(len(fr), k + 25)))
                     rnd = fr[k]['round']
                     won = None
                     if rnd < len(rr): won = (rr[rnd].get('win_player') == (0 if me == 'p1' else 1))

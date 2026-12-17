@@ -88,6 +88,7 @@ SHRINK = 20   # player-sets of weight pulling a character's mean toward the pool
 CHAR_MEANS = {}   # {axis_key: {character: mean raw}} from settings 'spectra_char_means' (spectra_calibrate.py)
 POOL_MEANS = {}   # {axis_key: pool mean raw}
 REVERSED = {'temperament', 'temperament_off', 'elasticity', 'rhythm', 'direction', 'posture'}   # a higher raw value points to the left end
+ZERO_FLOOR = {'throwmix', 'parrymix'}   # shares where a raw 0 is the left end whatever the character (none of the openers were throws)
 # cut points (20/40/60/80th percentiles of the pool, 2026-11-18); a raw value below cut[0] scores 1, above cut[3] scores 5
 CUTS = {
     'temperament': [0.30, 0.38, 0.43, 0.51],   # impulsive share: higher = more impulsive (score reversed)
@@ -161,8 +162,17 @@ def adjust(key, v, char=None):
 def score(key, v, char=None):
     """1-5 score for a raw value on one axis (None stays None), against the character's baseline when there is one."""
     if v is None: return None
-    v, _ = adjust(key, v, char)
+    raw_v = v
+    v, cm = adjust(key, v, char)
     b = _bucket(v, CUTS[key])
+    # 2026-12-16: the shift to the pool mean sits badly on skewed shares (throwmix: pool mean 0.117 above the 60th
+    # percentile cut 0.085), so 0 throws from a low-throw character (Ryu mean 0.02) scored 4 "Leans to throws".
+    # None of the share is the left end; at or below the character's own mean is never right of the middle, at or above never left.
+    if key in ZERO_FLOOR and raw_v == 0:
+        b = 1
+    elif cm is not None:
+        if raw_v <= cm: b = min(b, 3)
+        if raw_v >= cm: b = max(b, 3)
     return 6 - b if key in REVERSED else b
 
 

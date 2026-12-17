@@ -179,7 +179,11 @@ def facts_from_capture(path, loaded=None):
             own_raw = raw(s, j) or raw(s, j - 1)
             own_lab = lab(s, j) or lab(s, j - 1)
             cause = detail = move = None
-            if st_ in HIT_ST or hit_here:
+            # a hit recorded on the drop frame only causes it when the player isn't spending on that frame, or the hit itself
+            # takes Drive (FocusTgt): E. Honda's OD Sumo Headbutt emptied the gauge on the frame a Ryu 5LK (FocusTgt 0) hit,
+            # and the burnout read "hit by Ryu 5LK" (2026-12-16, set D47KPQBDP G3 R1 @84)
+            spending = st_ in ACT_ST and dd > 0 and not any(((h.get('victim_hit') or {}).get('FocusTgt') or 0) != 0 for h in hit_here)
+            if st_ in HIT_ST or (hit_here and not spending):
                 cause = 'hit'
                 h = hit_here[-1] if hit_here else None
                 ck, ch = combo_start(s, j)

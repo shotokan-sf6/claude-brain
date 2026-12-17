@@ -136,8 +136,8 @@ ALL = [
     B('wake_up_n', 'Wake-ups', 'Each knockdown the player woke up from (timings, event "wake-up").'),
     B('jump_ins_free', 'Jumps faced while free to anti-air', 'Opponent jumps (forward / neutral) at this player when the player was not busy.'),
     B('jump_ins', 'Jumps faced', 'All opponent jumps at this player.'),
-    B('punish_windows_close', 'Close block-punish windows', 'Blocked moves at -5 or worse within close range.'),
-    B('punish_windows_mid', 'Mid block-punish windows', 'Blocked moves at -5 or worse at mid range.'),
+    B('punish_windows_close', 'Close block-punish windows', 'Blocked moves at -5 or worse within close range; unpunished windows no starter fast enough could reach are left out (punish.window_reach, 2026-12-16).'),
+    B('punish_windows_mid', 'Mid block-punish windows', 'Blocked moves at -5 or worse at mid range; unpunished windows no starter fast enough could reach are left out (punish.window_reach, 2026-12-16).'),
     B('whiff_chances', 'Whiff-punish chances', 'Opponent whiffs with a window of 15+ frames, the player free and in reach.'),
     C('whiffs', 'Own whiffs', 'Neutral', 'lower', "The player's whiffed ground normals (throws counted apart since 2026-12-12)."),
     B('tech_whiff_chances', 'Whiffed throw techs to punish', "Opponent throw tech attempts that whiffed (out of blockstun or on wake-up), window 15+ frames, the player free and in reach."),
@@ -191,7 +191,7 @@ ALL = [
     Metric('doll_oki_net_per', 'Net damage per doll oki setup', 'Offense', 'ratio', num='doll_oki_net', den='doll_oki', better='higher', since='2026-12-12'),
     C('throw_whiff_punishes', 'Whiffed throws punished', 'Offense', 'higher', "The opponent's whiffed offensive throws the player punished.", since='2026-12-12'),
     R('throw_whiff_punish_pct', 'throw_whiff_chance_punishes', 'throw_whiff_chances', 'Whiffed throws punished, when free to (%)', 'Offense', 'higher', since='2026-12-12'),
-    C('combo_drive_rush_cancel', 'Combo Drive Rush cancels (on hit)', 'Offense', 'higher', 'Drive Rush cancels inside a combo (3 bars).'),
+    C('combo_drive_rush_cancel', 'Combo Drive Rush cancels (on hit)', 'Offense', 'higher', 'Drive Rush cancels inside a combo (3 bars, or the rest of the gauge under 3 bars: a cancel that burns out counts; 2026-12-16).'),
     R('lethal_pct', 'lethals_converted', 'lethal_chances', 'Lethal chances converted (%)', 'Offense', 'higher', aliases=('lethal_rate',)),
     C('lethal_super_unspent', 'Missed lethals: super left unspent', 'Offense', 'lower', 'Missed lethals whose killing route spends a super while the route taken spent none (may be a missed super input).', since='2026-12-13'),
     C('lethal_missed_burnout', 'Missed lethals that burned out', 'Offense', 'lower', 'Missed lethals whose route taken burned the player out.', since='2026-12-13'),
@@ -392,7 +392,7 @@ ALL = [
 
     # ---- drive
     C('raw_drive_rush', 'Raw Drive Rushes', 'Drive', None, 'From neutral, 1 bar (Drive Parry > Drive Rush counts as raw).'),
-    C('pressure_drive_rush_cancel', 'Pressure Drive Rush cancels (on block)', 'Drive', None, 'Drive Rush cancels in a blockstring (3 bars).'),
+    C('pressure_drive_rush_cancel', 'Pressure Drive Rush cancels (on block)', 'Drive', None, 'Drive Rush cancels in a blockstring (3 bars, or the rest of the gauge under 3 bars; 2026-12-16).'),
     C('whiff_drive_rush_cancel', 'Whiff Drive Rush cancels', 'Drive'),
     C('drive_reversals', 'Drive Reversals', 'Drive'),
     C('burnouts', 'Burnouts', 'Drive', 'lower', 'Burnouts, not counting Drive spent on a combo that kills.'),
@@ -501,6 +501,31 @@ ALL += [
 # ---- sweeps (shog approved 2026-12-16; shotokan/sweeps.py, ingest step 'sweeps'): the base of the sweep share of whiff punishes
 ALL += [
     B('wp_hits', 'Whiff-punish hits', "The player's hits with the damage lens 'Whiff punished' (the opponent hit while recovering from a whiffed move, or a mid-range counter-hit that was a punish counter): the base of the sweep share (2026-12-16)."),
+]
+# ---- 2MK~Drive Rush cancels (T-47, shog approved 2026-12-16; shotokan/drc.py compute/store, ingest step 'drc'): the per-set
+# counters of the break-even model (same samples as `cli.py recount drc`), so the combo rate splits by MR band and notables.
+# The bar value and the break-even itself stay per character (drc_breakeven.json, report section drc).
+_DRC = '2026-12-16'
+ALL += [
+    C('drc_2mk_cancels', '2MK Drive Rush cancels', 'Drive', None, num='drc_n', since=_DRC,
+      meaning="The player's Drive Rush cancels from 2MK (events of type combo / pressure / whiff drive rush cancel with the note 'from 2MK'), per round. A cancellable 2MK can't be hit-confirmed, so the cancel is a 3-bar commitment made before the player knows whether 2MK hit."),
+    R('drc_2mk_combo_pct', 'drc_combo', 'drc_n', '2MK Drive Rush cancels that comboed (%)', 'Drive', 'higher', since=_DRC,
+      meaning="Of the 2MK Drive Rush cancels, the ones the analyzer classed as combo drive rush cancels (2MK hit). Compare with the character's break-even (cli.py recount drc, report section drc): below it, the 3 bars cost more than the cancel earns."),
+    R('drc_2mk_pressure_pct', 'drc_pressure', 'drc_n', '2MK Drive Rush cancels into pressure (%)', 'Drive', None, since=_DRC,
+      meaning='Of the 2MK Drive Rush cancels, the ones where 2MK was blocked (pressure drive rush cancel).'),
+    R('drc_2mk_whiff_pct', 'drc_whiff', 'drc_n', '2MK Drive Rush cancels from a whiffed 2MK (%)', 'Drive', 'lower', since=_DRC,
+      meaning='Of the 2MK Drive Rush cancels, the ones where 2MK whiffed (whiff drive rush cancel).'),
+    B('drc_combo_n', '2MK combos with 3 bars of Drive', "The player's combos (hits rows) with starter 2MK, no super and 2.5+ Drive bars spent: the base of the 2MK Drive Rush combo value (2026-12-16)."),
+    B('drc_press_n', '2MK Drive Rush cancels into pressure or a whiff', 'Pressure + whiff 2MK Drive Rush cancels: the base of the pressure value (2026-12-16).'),
+    B('drc_plain_n', 'Plain blocked 2MKs', "The player's blocked 2MKs (press_outcomes) with no 2MK Drive Rush cancel at that second or the one before: the base of the plain blocked 2MK value (2026-12-16)."),
+    Metric('drc_2mk_combo_value', 'Value per 2MK Drive Rush combo', 'Drive', 'ratio', num='drc_combo_value', den='drc_combo_n', better='higher', since=_DRC,
+           meaning="Per combo with starter 2MK, no super and 2.5+ Drive bars spent: its damage plus damage dealt minus taken over the next 1-6 s (round timer seconds)."),
+    Metric('drc_2mk_combo_damage', 'Damage per 2MK Drive Rush combo', 'Drive', 'ratio', num='drc_combo_dmg', den='drc_combo_n', better='higher', since=_DRC,
+           meaning='The combo damage alone of the combos in Value per 2MK Drive Rush combo.'),
+    Metric('drc_2mk_pressure_value', 'Net damage per 2MK Drive Rush cancel into pressure', 'Drive', 'ratio', num='drc_press_value', den='drc_press_n', better='higher', since=_DRC,
+           meaning='Per pressure or whiff 2MK Drive Rush cancel: damage dealt minus taken over the next 0-4 s.'),
+    Metric('drc_2mk_plain_block_value', 'Net damage per plain blocked 2MK', 'Drive', 'ratio', num='drc_plain_value', den='drc_plain_n', better='higher', since=_DRC,
+           meaning="Per blocked 2MK with no Drive Rush cancel: damage dealt minus taken over the next 0-4 s (the break-even model's plain-block value)."),
 ]
 # ---- coaching spots (shog approved 2026-12-16, from a Full review; shotokan/spots.py, ingest step 'spots'): gapped light >
 # non-light pairs in the player's strings, covering wake-ups at a round / game point while the opponent has a reversal ready,

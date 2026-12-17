@@ -174,14 +174,15 @@ CHAR_SPECIALS.update({
     # (236P, Full / Half are likely its charge levels), ZANKU = Zanku Hadoken (j.236P), SHAKKA = Adamant Flame (214P, Ex = OD),
     # HYAKKI = Demon Raid (236K) with GOSHO = Demon Guillotine (P), GOZIN = Demon Blade Kick (K), CANCEL = Demon Swoop (2, likely),
     # GORASEN = OD Demon Gou Rasen; ASURA = Ashura Senku teleport, ASURA_NG* = Oboro Throw (its LPLK follow-up);
-    # MISOGI (214214K) is a level 2 Super Art though it carries the SPA_ prefix.
+    # MISOGI (SPA_MISOGI_AIR / _LAND): a follow-up after Gou Shoryuken (OD or not), no super spent in any of 240 uses
+    # (2026-12-16; was labelled 'Misogi (level 2 super)', which made the combo library ask 2 super bars for its routes).
     'Akuma': [('SYORYU', 'Gou Shoryuken'), ('GOHADO', 'Gou Hadoken'), ('ZANKU', 'Zanku Hadoken'),
               ('SHAKKA_Ex', 'Adamant Flame (OD)'), ('SHAKKA', 'Adamant Flame'),
               ('HYAKKI_GOSHO', 'Demon Raid > Demon Guillotine'), ('HYAKKI_GOZIN', 'Demon Raid > Demon Blade Kick'),
               ('HYAKKI_GORASEN', 'Demon Raid > Demon Gou Rasen'), ('HYAKKI_CANCEL', 'Demon Raid > Demon Swoop'), ('HYAKKI', 'Demon Raid'),
               ('TATSUMAKI_AIR', 'Aerial Tatsumaki Zanku-Kyaku'), ('TATSUMAKI', 'Tatsumaki Zanku-Kyaku'),
               ('ASURA_NG', 'Ashura Senku > Oboro Throw'), ('ASURA_F', 'Ashura Senku (forward)'), ('ASURA_B', 'Ashura Senku (back)'),
-              ('MISOGI', 'Misogi (level 2 super)')],
+              ('MISOGI', 'Misogi (Gou Shoryuken follow-up)')],
 })
 CHAR_SPECIALS.update({
     # Sagat (2026-11-25, checked against SuperCombo's move list): TigerShot_CRH = Low Tiger Shot (236LP), TigerShot_STD = High
@@ -253,7 +254,8 @@ for _c, _rows in {
     'Dhalsim': [('SAA_YOGAINFERNO', 'SA1 Yoga Inferno'), ('SAA_YOGASUNBURST', 'SA2 Yoga Sunburst'), ('SAA_YOGAGAIA', 'SA3 Yoga Gaia')],
     'Kimberly': [('SAA_Lv1', 'SA1 Bushin Beats'), ('SAA_Lv2', 'SA2 Bushin Scramble'), ('SAA_Lv3', 'SA3 Bushin Ninjastar Cypher')],
     'Marisa': [('SAA1', 'SA1 Javelin of Marisa'), ('SAA2', 'SA2 Phalanx'), ('SAA3', 'SA3 Goddess of the Hunt')],
-    'Manon': [('SAA_1', 'SA1'), ('SAA_2', 'SA2'), ('SAA_3', 'SA3')],
+    'Manon': [('SAA_01', 'SA1 Arabesque'), ('SAA_1', 'SA1 Arabesque'), ('SAA_2', 'SA2 Étoile'), ('SAA_3', 'SA3 Pas de Deux'), ('SAD_3', 'SA3 Pas de Deux'),
+              ('CAA', 'Critical Art (Pas de Deux)'), ('CAD', 'Critical Art (Pas de Deux)')],   # SAA_01 read 'Super 01' before 2026-12-16
     'Sagat': [('START_HIT', 'SA3 Tiger Vanquisher')],   # 3 bars spent with it (2026-11-25)
 }.items():
     CHAR_SUPERS.setdefault(_c, [])[:0] = _rows
@@ -356,7 +358,8 @@ for _c, _rows in {
                 ('SAA_RUSSIASLAM', 'SA1 Aerial Russian Slam'), ('SAD_RUSSIASLAM', 'SA1 Aerial Russian Slam')],
     'E Honda': [('SAA_SENSYURAKU', 'SA3 The Final Bout'), ('SAD_SENSYURAKU', 'SA3 The Final Bout'),
                 ('CAA_SENSYURAKU', 'Critical Art (The Final Bout)'), ('CAD_SENSYURAKU', 'Critical Art (The Final Bout)'),
-                ('SAA_ONIMUSOU', 'SA2 Ultimate Killer Head Ram'), ('SAD_ONIMUSOU', 'SA2 Ultimate Killer Head Ram')],
+                ('SAA_ONIMUSOU', 'SA2 Ultimate Killer Head Ram'), ('SAD_ONIMUSOU', 'SA2 Ultimate Killer Head Ram'),
+                ('SAA_Lv1', 'SA1 Show of Force')],   # SAA_Lv1 read 'Super Lv1' before 2026-12-16
     'Lily': [('SAA_RAGINGTYPHOON', 'SA3 Raging Typhoon'), ('SAD_RAGINGTYPHOON', 'SA3 Raging Typhoon'), ('CAA_RAGINGTYPHOON', 'Critical Art (Raging Typhoon)'),
              ('CAD_RAGINGTYPHOON', 'Critical Art (Raging Typhoon)'), ('SAA_THUNDERBIRD', 'SA2 Thunderbird'), ('SAD_THUNDERBIRD', 'SA2 Thunderbird'), ('SAA_BREATHING', 'SA1 Breezing Hawk')],
     'C.Viper': [('SAA_1', 'SA1 Limit Decoupler'), ('SAA_02', 'SA2'), ('SAD_02', 'SA2'), ('SA3_HIT', 'SA3'), ('CA_HIT', 'Critical Art')],   # SAA_1 = the install (buff 700; named 2026-12-16)
@@ -375,7 +378,7 @@ for _c, _rows in {
                 ('SIBERIA', 'Siberian Express'), ('SUPLEX_NGS', 'Russian Suplex (whiff)'), ('SUPLEX', 'Russian Suplex'), ('22HK', 'Tundra Storm')],
     'E Honda': [('S_Headbutt', 'Sumo Headbutt'), ('HyakuretsuHarite', 'Hundred-Hand Slap'), ('Hyakkan', 'Sumo Smash'), ('OICHO_Throw_NGS', 'Oicho Throw (whiff)'), ('OICHO_Throw', 'Oicho Throw'),
                 ('SUMOSTEP_5TC_TC', 'Teppo Triple Slap 2'), ('SUMOSTEP_5TC', 'Teppo Triple Slap 1'), ('SUMOSTEP_2TC', 'Taiho Cannon Lift'), ('SUMOSTEP', 'Sumo Step (236K)'),
-                ('ATK_22P', 'Neko Damashi'), ('ATK_22K', 'Sumo Spirit')],
+                ('ATK_22P', 'Neko Damashi'), ('ATK_22K', 'Sumo Spirit'), ('ATK_TC_22K', 'Sumo Spirit')],   # ATK_TC_22K_S_Y2: unnamed before 2026-12-16
     'Lily': [('CondorSpire_Wind', 'Condor Spire (wind)'), ('CondorSpire', 'Condor Spire'), ('CondorDive_Wind', 'Condor Dive (wind)'),
              ('CondorDive', 'Condor Dive'), ('CondorWind', 'Condor Wind'), ('TomahawkBuster_Wind', 'Tomahawk Buster (wind)'),
              ('TomahawkBuster', 'Tomahawk Buster')],
@@ -452,6 +455,21 @@ def tstr(rnd, timer):
     return f'R{rnd} @{timer}'
 
 
+MOVE_PREFIX = ('ATK_', 'SPA_', 'SA', 'CAA', 'NG')
+NOT_MOVE = re.compile(r'^(NG[DEF]|\d{4}_|_\d|BAS_|DEM_)|(^|_)(DMG|GRD|DRD)(_|$)')   # being thrown / throw escapes, reactions
+
+
+def is_move(n, char=None):
+    """True when the raw action name n is an attack the player chose (2026-12-16, Full review of WH58QS6VK): the game's prefixes
+    (ATK_, SPA_, SA*, CAA, NGA / NGS), or one of the character's specials / supers / unique attacks named without a prefix
+    (E. Honda's S_Headbutt_*, Hyakkan_*, HyakuretsuHarite_*, OICHO_Throw_*; Mai's numpad names; Dee Jay's 1_Airslasher ...).
+    Before, a hit by E. Honda's Sumo Headbutt read as a trade and took the starter from the 2LP cancelled into it ("2LP 1,100"),
+    and a Sumo Smash after a throw escape read "NGE" (the escape's UKEMI action). NGD / NGE / NGF (held, throw escape) are not moves."""
+    if not n or NOT_MOVE.search(n): return False
+    if n.startswith(MOVE_PREFIX): return True
+    return any(n.startswith(k) for k, _ in CHAR_SPECIALS.get(char, []) + CHAR_SUPERS.get(char, []) + CHAR_NORMALS.get(char, []))
+
+
 
 
 def _same_move(a, b):
@@ -463,6 +481,56 @@ def _same_move(a, b):
     sa, sb = split(a), split(b)
     # SPA_SYORYU_START_OD -> SPA_SYORYU_END_OD; a variant can land into the plain landing: SPA_SYORYU_START_FUNJIN_OD -> SPA_SYORYU_END_OD
     return sa[:2] == sb[:2] and set(sb) <= set(sa) and any(t.upper() in parts for t in b.split('_'))
+
+
+def move_family(n):
+    """A move's family, so a special's _LAND / _END recovery isn't read as a new action (SPA_SYORYU_END -> SPA_SYORYU)."""
+    return re.sub(r'_(START|END|LAND|LAND_EX|Loop|HIT|MISS|AIR|\d+)$', '', n or '')
+
+
+FREE_ACTIONS = ('ATK_', 'SPA_', 'SA', 'CAA', 'NG', 'DPA', 'BAS_JUMP', 'BAS_DASH')   # a new action of these: the player chose it
+FREE_CANCELS = ('ATK_CTA_RUSH', 'ATK_CTA_DASH', 'DRIVE_RUSH', 'DPA', 'BAS_JUMP', 'BAS_DASH')   # movement: free even as a cancel
+
+
+def attacker_free(fr, a, k_hit, raw, limit=400):
+    """The attacker's first free frame index after their hit at frame index k_hit, for knockdown advantage (hits.kd_adv and
+    shotokan/safejump.py's knockdowns.kd_adv, one rule for both). raw(j) = the attacker's raw action name at frame index j.
+    Free: a movement state or a guard state (DEF), or a new action the attacker chose (FREE_ACTIONS) that is not a later part of the move in
+    progress (its _End / _LAND / Loop part, any case: Guile's SPA_SOMERSAULT_M_End, Cammy's SPA_CANNONSPIKE_LAND_OD) and
+    did not cancel it: the previous frame's action had reached its margin_frame (the action frame at which it lets go;
+    an action with margin_frame >= end_frame, such as a stance or a loop, has no let-go point and any new action is free).
+    A cancel locks the attacker into the new move until that move lets go in turn; a cancel into movement (Drive Rush,
+    Drive Parry, a jump or dash) is free. 2026-12-16 (Full review of 88CEMEJLD, G1 R3 @77): before, any new action was
+    free, so Ryu's 2HP cancelled into a Hashogeki that whiffed on the falling M. Bison read +73; Ryu was free 19 frames
+    before M. Bison. None when the round ends first or no free frame within `limit` frames."""
+    cur = raw(k_hit); ender = move_family(cur)
+    for j in range(k_hit + 1, min(len(fr), k_hit + limit)):
+        if fr[j]['round'] != fr[k_hit]['round']: return None
+        x, px = fr[j][a], fr[j - 1][a]
+        if x.get('act_st_name') in MOVE_STATES or x.get('act_st_name') == 'DEF': return j   # guarding (a proximity guard) is free
+        if x.get('action_id') == px.get('action_id'): continue
+        n = raw(j)
+        if (not n.startswith(FREE_ACTIONS) or move_family(n) == ender or n.upper().endswith(('_LAND', '_END'))
+                or _same_move(cur, n)):
+            cur = n; continue   # the move's own recovery / landing part, or a state that isn't a choice
+        af, mf, ef = px.get('action_frame'), px.get('margin_frame'), px.get('end_frame')
+        # no separate let-go point (margin_frame == end_frame: a stance, a loop, a part running into the next) -> free, as before
+        if None in (af, mf, ef) or mf >= ef or af >= mf - 1 or n.startswith(FREE_CANCELS) or is_super_jump_start(n): return j
+        cur = n   # cancelled into n: not free until n lets go
+    return None
+
+
+def is_armor_absorb(fr, fidx, h):
+    """True when the capture hit h landed on armor (2026-12-16, Full review of 88CEMEJLD: Ryu's Hashogeki on M. Bison's Drive
+    Impact was a clean hit for 0 and a lethal chance). The capture marks no armor flag; an absorbed hit is a logged hit with
+    no combo damage after which the victim never enters DAMAGE / HOLD or hitstun (this frame and the next 3) and keeps
+    running their own move: Drive Impact, E. Honda's OD Sumo Headbutt, Alex's Heavy Lariat, armored 5HP holds. 37 of 9,795
+    sampled hits (0.4%), every one on armor."""
+    if h.get('attacker_combo_damage'): return False
+    k = fidx.get(h.get('frame')); v = h.get('victim')
+    if k is None or v not in ('p1', 'p2'): return False
+    return not any(fr[j][v].get('act_st_name') in ('DAMAGE', 'HOLD') or (fr[j][v].get('hitstun') or 0) > 0
+                   for j in range(k, min(len(fr), k + 4)))
 
 
 def block_punish_windows(fr, names, side_name, side_char, other, rid):
@@ -495,19 +563,30 @@ def block_punish_windows(fr, names, side_name, side_char, other, rid):
             if not (b0 > 0 and b1 == 0) or s0 is None or fr[k][side].get('act_st_name') == 'DAMAGE': continue
             x = fr[k][o]; aid = x.get('action_id'); ost = x.get('act_st_name')
             if ost in FREE_ST or ost in ('DAMAGE', 'HOLD', 'GETUP', 'DOWN') or ost in JUMP_STATES: continue
-            if any(fr[j][o].get('action_id') != aid or (fr[j][o].get('action_frame') or 0) < (fr[j - 1][o].get('action_frame') or 0) for j in range(s0 + 1, k + 1)):
+            def _part(a0, a1):   # a1 is a later part of the move a0 (a new action id under the same name, or _same_move)
+                n0, n1 = mname(names, o, a0), mname(names, o, a1)
+                return bool(n0) and (n0 == n1 or _same_move(n0, n1))
+            # a move whose action id changes under the same name mid-blockstun is still the same move (Manon SA1 Arabesque,
+            # SAA_01 1200 -> 1201; 2026-12-16, set 65MXMJBX7: its window was skipped and the 3,071 punish of it never counted)
+            if any((fr[j][o].get('action_id') != fr[j - 1][o].get('action_id') and not _part(fr[j - 1][o].get('action_id'), fr[j][o].get('action_id')))
+                   or (fr[j][o].get('action_id') == fr[j - 1][o].get('action_id') and (fr[j][o].get('action_frame') or 0) < (fr[j - 1][o].get('action_frame') or 0))
+                   for j in range(s0 + 1, k + 1)):
                 continue   # cancelled or restarted during the blockstun
             e = None; hit = False; cur = aid
             for j in range(k, min(len(fr), k + 150)):
                 y = fr[j][o]; st = y.get('act_st_name')
                 if st == 'DAMAGE' or (y.get('hitstun') or 0) > 0: e = j; hit = True; break
                 if (fr[j][side].get('blockstun') or 0) > 0: break   # blocked something again (a projectile, a second hit)
-                if st not in FREE_ST and y.get('action_id') != cur and _same_move(mname(names, o, cur), mname(names, o, y.get('action_id'))):
+                if st not in FREE_ST and y.get('action_id') != cur and _part(cur, y.get('action_id')):
                     cur = y.get('action_id'); continue   # the move's own landing / recovery part (SPA_SYORYU_START -> SPA_SYORYU_END, 2026-12-10)
                 if st in FREE_ST or y.get('action_id') != cur or (j > k and (y.get('action_frame') or 0) < (fr[j - 1][o].get('action_frame') or 0)):
                     e = j; break
             if e is None: continue
-            adv = None if hit else -(e - k)
+            # frames the attacker's animation stood still (same action, same action_frame) don't count: a Drive Rush out of a
+            # Drive Parry froze M. Bison's 5MK recovery for 10 frames, so a -3 (wiki, on block) read -13 (88CEMEJLD G1 R1 @93, 2026-12-16)
+            frozen = sum(1 for j in range(k, e) if fr[j][o].get('action_id') == fr[j - 1][o].get('action_id')
+                         and fr[j][o].get('action_frame') is not None and fr[j][o].get('action_frame') == fr[j - 1][o].get('action_frame'))
+            adv = None if hit else -(e - k - frozen)
             if adv is not None and adv > -5: continue
             adv_src = None if hit else 'recovery'
             adv_m = None
@@ -778,10 +857,18 @@ def capture_combos(d, fr, fidx, names):
     # ---- combos from hits (first hit starts a combo)
     hits = sorted(d['hits'], key=lambda h: h['frame'])
     combos = []
-    for h in hits:
+    for i, h in enumerate(hits):
         if h['attacker_combo_count'] is None: continue
-        if h['attacker_combo_count'] == 1 or not combos or combos[-1]['attacker'] != h['attacker'] or combos[-1]['round'] != h['round']:
-            combos.append({'attacker': h['attacker'], 'victim': h['victim'], 'round': h['round'], 'first': h, 'hits': [h]})
+        # a Drive Impact logs a count-0 hit 2 frames before its real (count 1) hit; before 2026-12-16 the count-0 one joined the
+        # attacker's previous combo in the round (routes like "5HP > Drive Impact", damage and kd_adv taken across the gap)
+        if h['attacker_combo_count'] == 0 and any(x['attacker'] == h['attacker'] and 0 < x['frame'] - h['frame'] <= 3 for x in hits[i + 1:i + 4]):
+            continue
+        armor = is_armor_absorb(fr, fidx, h)
+        # an armor absorb is a combo of its own, and the attacker's next hit starts a new one (the game counts on from the
+        # absorb: A.K.I.'s 2LP into Drive Impact armor, then her Critical Art as hits 2-4)
+        if armor or h['attacker_combo_count'] == 1 or not combos or combos[-1]['attacker'] != h['attacker'] or combos[-1]['round'] != h['round'] \
+                or combos[-1].get('armor'):
+            combos.append({'attacker': h['attacker'], 'victim': h['victim'], 'round': h['round'], 'first': h, 'hits': [h], 'armor': armor})
         else:
             combos[-1]['hits'].append(h)
     # damage = victim HP drop over the combo (combo damage counter as fallback)
@@ -894,6 +981,14 @@ def capture_timings(fr, names, side_char, side_name, rid):
     return timings
 
 
+def cancel_drop(before, after):
+    """True when a one-frame Drive drop is a Drive Rush cancel's: 3 bars at once (>= 2.5 bars), or, with less than 3 bars
+    left, a drop of more than half a bar that empties the gauge (the cancel takes what is left and burns out; 2026-12-16:
+    a 2.44-bar 5HP~Drive Rush at G2 R3 @69 of P76QD9WHF was called raw). Drive Parry > Drive Rush drops 0.5 bars a step."""
+    dd = (before or 0) - (after or 0)
+    return dd >= 25000 or (dd > 5000 and (after or 0) <= 0)
+
+
 def analyze(path, game_no, focus):
     d = load_capture(path)
     side_char, names = label_capture(d)
@@ -927,8 +1022,9 @@ def analyze(path, game_no, focus):
                    ('DASH_B', 'back dashing'), ('CRH', 'crouching'), ('STD', 'standing'), ('TECH', 'getting up'), ('DN_', 'getting up')]
     # guard (block) reactions, every character (2026-12-15, the Cheez bundle): act_st_name DEF / JDEF with blockstun, named
     # <id>_DRD_<pose>_<strength>_START / _Loop / _END (5060_DRD_STD_L_START, 5090_DRD_CRH_H_START) and short forms
-    # (5360_DRD_CL_ST, 5430_DRD_DL_ST, DRD_CM). A victim in one of them is blocking.
-    GUARD_RX = re.compile(r'(^|_)DRD_')
+    # (5360_DRD_CL_ST, 5430_DRD_DL_ST, DRD_CM). A victim in one of them is blocking. GRD_ (2026-12-16): the guard poses
+    # (GRD_MH, GRD_CM, 5000_GRD_STD_START proximity guard, 5500_GRD_STD_ZUSA) showed as raw names in victim_move.
+    GUARD_RX = re.compile(r'(^|_)(DRD|GRD)_')
     vname = lambda x, raw: 'blocking' if x.get('act_st_name') in ('DEF', 'JDEF') or GUARD_RX.search(raw or '') else None
     rows = []
     for n, c in enumerate(combos, 1):
@@ -938,7 +1034,7 @@ def analyze(path, game_no, focus):
         timer = f.get('round_timer')
         move = roll_origin(h['frame'], a, mname(names, a, h['attacker_action_id']))
         label = pretty(move, side_char[a])
-        trade = not move.startswith(('ATK_', 'SPA_', 'SA', 'CAA', 'NG'))
+        trade = not is_move(move, side_char[a])
         char = side_char[a]
         vst = (f.get(v) or {}).get('act_st_name')
         vmove_before = ''
@@ -947,6 +1043,20 @@ def analyze(path, game_no, focus):
                 raw = mname(names, v, x.get('action_id'))
                 vst = x.get('act_st_name'); vmove_before = vname(x, raw) or pretty(raw, side_char[v]); break
         v_guard_grab = False   # thrown straight out of a guard state (a throw after a blockstring), 2026-12-15
+        # the frame the situation is read from: the hit, or for a throw the grab itself. A throw's damage lands well into the
+        # throw (Ryu's about 60 frames after the grab), past the 40-frame wake-up and 25-frame blockstun windows, so wake-up
+        # and blockstring throws were stored as 'neutral' (2026-12-16: 19,000 of 26,000 throws; Ryu 99%, Cammy 29%).
+        sit_frame = h['frame']
+        if vst in ('HOLD', 'CATCH'):
+            k_ = fidx.get(h['frame'])
+            if k_ is not None:   # back through the throw's damage frames, then its HOLD / CATCH frames, to the grab
+                held = False
+                while k_ > 0 and h['frame'] - fr[k_ - 1]['i'] <= 300:
+                    st_ = fr[k_ - 1][v].get('act_st_name')
+                    if st_ in ('HOLD', 'CATCH'): held = True
+                    elif not (st_ == 'DAMAGE' and not held): break   # hitstun before the grab is an earlier combo
+                    k_ -= 1
+                sit_frame = fr[k_]['i']
         if vst in ('HOLD', 'CATCH'):
             # thrown: while held, the victim runs the thrower's animation IDs, which the victim's move table misnames
             # (Manon's command grab showed Cammy "in Cannon Spike"). Report what the victim was doing before the grab.
@@ -957,11 +1067,11 @@ def analyze(path, game_no, focus):
                     v_guard_grab = vname(x, raw) is not None
                     vmove_before = vname(x, raw) or (next((w for k, w in BASIC_STATE if k in raw), None) if raw.startswith('BAS_') else None)
                     vmove_before = vmove_before or pretty(raw, side_char[v]); break
-        if not move.startswith(('ATK_', 'SPA_', 'SA', 'CAA', 'NG')):
+        if trade:
             found = False
             for x in reversed(lookback(h['frame'], a, 20)):
                 mv2 = mname(names, a, x.get('action_id'))
-                if mv2.startswith(('ATK_', 'SPA_', 'SA', 'CAA', 'NG')):
+                if is_move(mv2, side_char[a]):
                     move, label = mv2, pretty(mv2, side_char[a]); found = True; break
             # lingering hitboxes set up earlier (Arjun's Divine Pillar and Breathing Ring hit while he walks or jumps)
             if not found and side_char[a] in LINGER:
@@ -969,13 +1079,25 @@ def analyze(path, game_no, focus):
                     mv2 = mname(names, a, x.get('action_id'))
                     if mv2.startswith(LINGER[side_char[a]]):
                         move, label = mv2, pretty(mv2, side_char[a]); trade = False; break
-        ast_prev = [x.get('act_st_name') for x in lookback(h['frame'], a, 40)]
-        vst_prev = [x.get('act_st_name') for x in lookback(h['frame'], v, 40)]
-        vhist_prev = [x.get('blockstun') or 0 for x in lookback(h['frame'], v, 25)]
-        ahist_prev = [x.get('blockstun') or 0 for x in lookback(h['frame'], a, 35)]
-        # a throw pressed while defending (just out of blockstun or getting up) is a throw tech attempt, not an offensive throw
-        if vmove_before == 'Throw attempt' and (any(bb > 0 for bb in vhist_prev) or 'GETUP' in vst_prev[-30:]):
-            vmove_before = 'Throw tech attempt'
+        ast_prev = [x.get('act_st_name') for x in lookback(sit_frame, a, 40)]
+        vst_prev = [x.get('act_st_name') for x in lookback(sit_frame, v, 40)]
+        vhist_prev = [x.get('blockstun') or 0 for x in lookback(sit_frame, v, 25)]
+        ahist_prev = [x.get('blockstun') or 0 for x in lookback(sit_frame, a, 35)]
+        # a throw pressed while defending (just out of blockstun or getting up) is a throw tech attempt, not an offensive throw.
+        # Measured from the throw's first frame, as shared_core_whiffs does (blockstun in the 25 frames before it, or getting up
+        # in the 30 before it; 2026-12-16, set GRXRUW4TJ: the hit row said "Throw attempt" while set_stats counted the same
+        # whiffed throw as a throw tech); from the hit frame when the throw's start isn't in the last 90 frames
+        if vmove_before == 'Throw attempt':
+            V_t = lookback(sit_frame, v, 90)
+            js = [j for j, x in enumerate(V_t) if (mname(names, v, x.get('action_id')) or '').startswith('NGS')]
+            if js:
+                j0 = js[-1]
+                while j0 > 0 and (mname(names, v, V_t[j0 - 1].get('action_id')) or '').startswith('NGS'): j0 -= 1
+                back_ = V_t[max(0, j0 - 30):j0]
+                tech_ = any((x.get('blockstun') or 0) > 0 for x in back_[-25:]) or any(x.get('act_st_name') == 'GETUP' for x in back_)
+            else:
+                tech_ = any(bb > 0 for bb in vhist_prev) or 'GETUP' in vst_prev[-30:]
+            if tech_: vmove_before = 'Throw tech attempt'
         # kind
         is_throw = move.startswith(('NGA', 'NGS')) or any(abs(t - h['frame']) <= 8 for t in throw_frames[a]) \
             or ('Throw' in move and any(0 <= h['frame'] - t <= 240 for t in throw_frames[a])) \
@@ -1004,16 +1126,28 @@ def analyze(path, game_no, focus):
         if not reversal and move.startswith(('SPA_', 'SA', 'CAA')):
             pre = lookback(h['frame'], a, a_frame_in_move + 4)[: 6]
             reversal = any((x.get('blockstun') or 0) > 0 for x in pre[:3])
+        # a wake-up hit that punish-counters a move in its recovery is a punish of that move (2026-12-16, set A65P8U5K5: a Ryu
+        # Shoryuken whiffed on Akuma's wake-up, then Akuma 2MP straight out of the wake-up read "Own offense beaten by a reversal")
+        wake_punish = bool(reversal and hit_src and flags.get('fw') and not is_throw and vst in ATTACK_STATES)
+        if wake_punish:
+            reversal, kind = False, 'punish counter'
         if reversal and not is_throw:
             kind = 'reversal'
+        # counter hit on a victim shown in a guard pose with no blockstun (proximity guard, 5120_DRD_CRH_L_START): a counter hit
+        # needs the victim to be pressing, so the victim pressed out of the guard pose on the hit frame (2026-12-16, sets
+        # 65MXMJBX7 and others: 2,800 such hits were filed "Blocking, opened up")
+        pressed_from_guard = bool(hit_src and kind in ('counter hit', 'punish counter') and vst in ('DEF', 'JDEF') and not is_throw
+                                  and not any(b > 0 for b in vhist_prev[-3:]))
+        if pressed_from_guard:
+            vmove_before = 'pressed out of guard (likely)'
         # situation
         v_recent_getup = 'GETUP' in vst_prev[-40:]
         v_recent_block = any(b > 0 for b in vhist_prev)
         a_recent_block = any(b > 0 for b in ahist_prev)
         # was the move that got hit the one that was blocked (unsafe), or a new press after the attacker was free again?
-        new_press_after_block = False
+        new_press_after_block = whiff_after_block = False
         if a_recent_block:
-            A_, V_ = lookback(h['frame'], a, 35), lookback(h['frame'], v, 35)
+            A_, V_ = lookback(sit_frame, a, 35), lookback(sit_frame, v, 35)
             last_bs = max(j for j, x in enumerate(A_) if (x.get('blockstun') or 0) > 0)
             v_now = next((x for x in reversed(V_) if x.get('act_st_name') != 'DAMAGE'), None)
             if v_now is not None and last_bs < len(V_):
@@ -1025,9 +1159,20 @@ def analyze(path, game_no, focus):
                     if cur not in ATTACK_STATES or V_[j].get('action_id') == V_[j - 1].get('action_id'): return False
                     return prv not in ATTACK_STATES or prv != cur or cur == 'ATCK'
                 new_press_after_block = any(_new(j) for j in range(last_bs + 1, k_now + 1))
+                # the victim's move that got hit was never blocked: it started in the attacker's last blockstun frames and
+                # whiffed (the attacker backdashed out; 2026-12-16, set UMAXP9WYE: a Ryu 6HP frame trap whiffed on a backdash
+                # read "Unsafe move punished")
+                if not new_press_after_block and V_[k_now].get('act_st_name') in ATTACK_STATES:
+                    j0 = k_now
+                    while j0 > 0 and V_[j0 - 1].get('act_st_name') in ATTACK_STATES and not _new(j0): j0 -= 1
+                    if j0 > 0:   # its first frame is inside the 35-frame window
+                        blocked_now = any((A_[j].get('blockstun') or 0) > (A_[j - 1].get('blockstun') or 0)
+                                          for j in range(max(1, j0), min(len(A_), k_now + 1)))
+                        whiff_after_block = not blocked_now
         if reversal: situation = 'defense'
         elif v_recent_getup: situation = 'oki'
         elif v_recent_block or (is_throw and v_guard_grab): situation = 'pressure'
+        elif wake_punish: situation = 'punish'
         elif kind == 'counter hit' and vst in ATTACK_STATES and a_recent_block: situation = 'punish'
         else: situation = 'neutral'
         airborne = vst in JUMP_STATES or (h.get('victim_posY') or 0) > 0.3
@@ -1060,18 +1205,25 @@ def analyze(path, game_no, focus):
         elif skip_by: lens = 'Neutral skip'
         elif attacker_air and not is_throw: lens = 'Jumped in on (no anti-air)'
         elif is_throw: lens = 'Blocking, opened up' if (v_recent_block or v_recent_getup or v_guard_grab) else WALK_LENS['throw'][v_motion()]
-        elif vst in ATTACK_STATES or vst == 'PARRY':
+        elif vst in ATTACK_STATES or vst == 'PARRY' or pressed_from_guard:
             vmove = mname(names, v, (f.get(v) or {}).get('action_id'))
+            v_recent_hit = pressed_from_guard and any((x.get('hitstun') or 0) > 0 for x in lookback(sit_frame, v, 25))
             if vmove.startswith('ATK_CTA'): lens = 'Drive Rush / Impact checked'
+            elif wake_punish: lens = 'Unsafe move punished' if a_recent_block and not whiff_after_block else 'Whiff punished'
             elif a_recent_block and new_press_after_block: lens = 'Pressed after turn ended'   # their move was blocked, then they pressed again once the attacker was free
+            elif a_recent_block and whiff_after_block: lens = 'Whiff punished'   # pressed as the attacker left blockstun, whiffed (backdash)
             elif a_recent_block: lens = 'Unsafe move punished'            # their move was blocked, then punished in its recovery
             elif v_recent_getup: lens = 'Challenging okizeme'             # pressed on wake-up into the oki
-            elif v_recent_block: lens = 'Challenging pressure'            # pressed in their blockstring / pressure
+            elif v_recent_block or v_recent_hit: lens = 'Challenging pressure'   # pressed in their blockstring / pressure (or a frame trap after a hit)
             elif kind == 'punish counter': lens = 'Whiff punished'        # caught in the recovery of a whiffed move
             else: lens = 'Counter-hit at mid range'                       # pressed in neutral, counter-hit on startup
         elif vst in ('DEF', 'JDEF') or v_recent_block: lens = 'Blocking, opened up'
         elif vst in MOVE_STATES: lens = WALK_LENS['strike'][v_motion()]
         else: lens = 'Unclear / super'
+        if c.get('armor'):   # absorbed by armor (is_armor_absorb, 2026-12-16): not a clean hit, a combo starter or a lethal chance
+            kind, lens, anti_air, reversal = 'armor', 'Armor absorbed', False, False
+            vst = (f.get(v) or {}).get('act_st_name')
+            vmove_before = pretty(mname(names, v, (f.get(v) or {}).get('action_id')), side_char[v])
         rows.append(dict(hit_id=f'{rid[:3]}-{n:02d}', set_id='Set 1', game_id=rid, game_no=game_no, round=rnd,
                          round_timer=timer, frame=h['frame'], attacker=side_name[a], victim=side_name[v],
                          damage=c['damage'], recoverable=c.get('recoverable') or 0, white_cashed=c.get('white_cashed') or 0, hits_in_combo=len(c['hits']), starter=label, starter_raw=move,
@@ -1136,8 +1288,9 @@ def analyze(path, game_no, focus):
             if n != prev and n.startswith(('ATK_CTA_RUSH', 'ATK_CTA_DASH', 'DRIVE_RUSH')):   # Chun-Li / C. Viper carry a bare DRIVE_RUSH
                 o = f[opp]
                 st = o.get('act_st_name')
-                # a cancel costs 3 bars in one drop (about 10 frames in); Drive Parry > Drive Rush costs 0.5 + 0.5, even in a blockstring
-                cancel = any((fr[j - 1][side].get('drive') or 0) - (fr[j][side].get('drive') or 0) >= 25000 for j in range(max(1, k - 5), min(len(fr), k + 25)))
+                # a cancel costs 3 bars in one drop (about 10 frames in), or all that is left when under 3 bars (cancel_drop);
+                # Drive Parry > Drive Rush costs 0.5 + 0.5, even in a blockstring
+                cancel = any(cancel_drop(fr[j - 1][side].get('drive'), fr[j][side].get('drive')) for j in range(max(1, k - 5), min(len(fr), k + 25)))
                 typ = ('raw drive rush' if not cancel else 'combo drive rush cancel' if st == 'DAMAGE' else
                        'pressure drive rush cancel' if st == 'DEF' or (o.get('blockstun') or 0) > 0 else 'whiff drive rush cancel')
                 came = next((mname(names, side, fr[j][side]['action_id']) for j in range(k - 1, max(0, k - 40), -1)
@@ -1212,7 +1365,7 @@ def analyze(path, game_no, focus):
                 cat = drive_cat(lab, raw_)
                 if cat == 'other' and dd >= 15000: cat = 'OD specials'   # a 2-bar drop at once is an OD move
                 R['drive'][cat] += dd
-                if cat == 'Drive Rush' and dd >= 25000: R['drc'] += dd      # the 3-bar drop of a Drive Rush cancel
+                if cat == 'Drive Rush' and cancel_drop(pa.get('drive'), a.get('drive')): R['drc'] += dd      # a Drive Rush cancel's drop (3 bars, or the rest of the gauge)
             ds = (pa.get('super') or 0) - (a.get('super') or 0)
             in_super = st_ == 'SUPER'
             if ds >= 5000:
@@ -1331,15 +1484,9 @@ def analyze(path, game_no, focus):
                 if 'TECH_BR' in n_: rise = 'back recovery'; break
                 if 'TECH_FN' in n_: rise = 'normal recovery'; break
                 if 'DN_STD' in n_: rise = 'hard knockdown'
-        # attacker free: first frame after the last hit in a movement state, or starting a new (non-recovery) action
-        ender = fam(mname(names, a, fr[kl][a].get('action_id'))); ka = None
-        for j in range(kl + 1, min(len(fr), kl + 400)):
-            x, px = fr[j][a], fr[j - 1][a]
-            if x.get('act_st_name') in MOVE_STATES: ka = j; break
-            if x.get('action_id') != px.get('action_id'):
-                n_ = mname(names, a, x.get('action_id'))
-                if n_.startswith(('ATK_', 'SPA_', 'SA', 'CAA', 'NG', 'DPA', 'BAS_JUMP', 'BAS_DASH')) and fam(n_) != ender and not n_.endswith(('_LAND', '_END')):
-                    ka = j; break
+        # attacker free: first frame after the last hit in a movement state, or starting a new action they chose that is not
+        # the move's own recovery part and not a cancel (attacker_free, shared with shotokan/safejump.py; 2026-12-16)
+        ka = None if r['hit_kind'] == 'armor' else attacker_free(fr, a, kl, lambda j: mname(names, a, fr[j][a].get('action_id')))
         r['kd_adv'] = (kv - ka) if (kv is not None and ka is not None) else None
         # the victim never got free before the attacker hit again (a split combo / juggle reset): no advantage to measure
         nxt = [k_of(c2['first']['frame']) for c2 in combos if c2['attacker'] == a and k_of(c2['first']['frame']) > kl]
@@ -1347,6 +1494,11 @@ def analyze(path, game_no, focus):
         # outside knockdowns this is plain frame advantage after the combo; very large values come from crumples / Drive Impact
         # clashes the rules above don't model, so they're left out
         if r['kd_adv'] is not None and not knocked and abs(r['kd_adv']) > 60: r['kd_adv'] = None
+        # the combo was cancelled into a move the victim blocked, or the exchange went on (2026-12-16): the frame advantage
+        # belongs to that blockstring, not to the combo (Ryu 5HP > Hashogeki blocked read +28, then -56 from the cancel rule)
+        if r['kd_adv'] is not None and not knocked and ka > kv and any((fr[j][v].get('blockstun') or 0) > 0
+                                                                       or fr[j][a].get('act_st_name') in ('DAMAGE', 'HOLD') for j in range(kv, ka)):
+            r['kd_adv'] = None
         r['knockdown'] = rise or ('knockdown' if knocked else None)
         # spend inside the combo: from 20 frames before the first hit (raw Drive Rush / Drive Impact in) to the attacker being free
         ke = ka or min(len(fr) - 1, kl + 60)
@@ -1369,6 +1521,8 @@ def analyze(path, game_no, focus):
         # combo route (2026-11-30): the attacker's moves from the starter to the last hit, in review notation; resources and
         # life before / after, so the database can hold every combo and a route library can be checked for missed lethals
         r['route'] = combo_route(a, max(0, k0 - 25), kl, r['starter'], sorted(k_of(h['frame']) for h in c['hits']))
+        if r['hit_kind'] == 'armor':   # no combo: no combo_routes row (route library, lethal check, combo efficiency), no knockdown
+            r['route'], r['knockdown'], r['kd_adv'] = None, None, None
         before = fr[max(0, k0 - 1)]
         r['drive_before'] = round((before[a].get('drive') or 0) / 10000, 2)
         r['super_before'] = round((before[a].get('super') or 0) / 10000, 2)
@@ -1424,7 +1578,7 @@ def analyze(path, game_no, focus):
         for kk in ('gain_hit', 'gain_block', 'parry_regain', 'loss_block', 'loss_hit'):
             R[kk] = round(cc.get(kk, 0) / 10000, 2)
         # Drive lost to Drive Impact hits and punish counters (from this round's combos against this player)
-        mine = [r for r in rows if r['round'] == R['round'] and r['victim'] == R['player']]
+        mine = [r for r in rows if r['round'] == R['round'] and r['victim'] == R['player'] and r['hit_kind'] != 'armor']
         R['loss_hit_drive_impact'] = round(sum(r['drive_damage'] or 0 for r in mine if (r['starter'] or '').startswith('Drive Impact')), 2)
         R['loss_hit_punish_counter'] = round(sum(r['drive_damage'] or 0 for r in mine if r['hit_kind'] == 'punish counter'), 2)
 
@@ -1455,8 +1609,10 @@ def analyze(path, game_no, focus):
             k += 1
 
     punish_windows = block_punish_windows(fr, names, side_name, side_char, other, rid)
+    # hits that landed: armor absorbs (hit_kind 'armor') are no outcome for a press, string or punish window (2026-12-16)
+    hit_rows = [r for r in rows if r['hit_kind'] != 'armor']
     # each punished window -> the combo that punished it (frame-exact: the combo's first hit on the frame the attacker was hit, 2026-12-16)
-    for w, r in link_punish_windows(punish_windows, [(r['frame'], r['attacker'], r) for r in rows], fidx):
+    for w, r in link_punish_windows(punish_windows, [(r['frame'], r['attacker'], r) for r in hit_rows], fidx):
         w['punish_hit'], w['punish_frame'], w['punish_starter'], w['punish_damage'] = r['hit_id'], r['frame'], r['starter'], r['damage']
 
     # ---- whiff-punish windows (shared_core_whiffs.py): whiffed ground normals and throws (throws tagged tech / throw, counted apart since 2026-12-12), their recovery window
@@ -1474,10 +1630,10 @@ def analyze(path, game_no, focus):
     import shared_core_turns   # oki strings and after-block decisions (2026-12-13)
     _taken = {}
     wake_ups = []
-    oki_strings = shared_core_turns.oki_strings(fr, names, side_name, side_char, other, mname, pretty, rid, rows, frame_data, _same_move, block_adv, _taken, wake_ups)
-    pressure_strings = shared_core_turns.pressure_strings(fr, names, side_name, side_char, other, mname, pretty, rid, rows, frame_data, _same_move, block_adv, _taken)
-    pokes = shared_core_turns.pokes(fr, names, side_name, side_char, other, mname, pretty, rid, rows, frame_data, _same_move, _taken)
-    after_block = shared_core_turns.after_block(fr, names, side_name, side_char, other, mname, pretty, rid, rows, _same_move, block_adv)
+    oki_strings = shared_core_turns.oki_strings(fr, names, side_name, side_char, other, mname, pretty, rid, hit_rows, frame_data, _same_move, block_adv, _taken, wake_ups)
+    pressure_strings = shared_core_turns.pressure_strings(fr, names, side_name, side_char, other, mname, pretty, rid, hit_rows, frame_data, _same_move, block_adv, _taken)
+    pokes = shared_core_turns.pokes(fr, names, side_name, side_char, other, mname, pretty, rid, hit_rows, frame_data, _same_move, _taken)
+    after_block = shared_core_turns.after_block(fr, names, side_name, side_char, other, mname, pretty, rid, hit_rows, _same_move, block_adv)
     skips = shared_core_antiair.neutral_skips(fr, names, side_name, side_char, other, mname, pretty, rid)   # neutral skips (2026-12-01)
 
     # button economy (Theory #4): new attack / special / super / throw states per player per round. A press is a
@@ -1501,7 +1657,7 @@ def analyze(path, game_no, focus):
     decisions = []
     MOVE_ST = ('ATCK', 'SPECIAL', 'SUPER', 'THROW')
     by_att = C.defaultdict(dict)
-    for r_ in rows: by_att[r_['attacker']].setdefault(r_['frame'], r_)
+    for r_ in hit_rows: by_att[r_['attacker']].setdefault(r_['frame'], r_)
     for side in ('p1', 'p2'):
         o = other[side]
         for k in range(1, len(fr)):
@@ -1615,17 +1771,24 @@ def main():
     for x in parries:
         L.append(f"  {x['game_id'][:3]} R{x['round']} @{x['round_timer']} {x['player']}: {x['frames']}f, cost {x['cost']}, parried {x['hits_parried']} (+{x['regained']}), net {x['net']}{' PERFECT' if x['perfect'] else ''} -> {x['next']}")
     L.append('# Block punish windows (attacker -5 or worse when the defender left blockstun; range close <= %g, mid <= %g training-room squares)' % (PUNISH_CLOSE / 2, PUNISH_MID / 2))
+    # an unpunished window no starter of the defender's reaches in time is "out of reach", not missed (2026-12-16, punish.window_reach)
+    from shotokan.punish import window_reach
+    for x in pwin:
+        x['reach'] = 'yes' if x['result'] == 'punished' else window_reach(x)
     for p in sorted(set(x['defender'] for x in pwin)):
         xs = [x for x in pwin if x['defender'] == p]
         for rg in ('close', 'mid', 'far'):
             ys = [x for x in xs if x['range'] == rg]
             ys = [x for x in ys if not x['check'].startswith('wiki disagrees')]
-            if ys: L.append(f"  {p} {rg}: {len(ys)} windows, punished {sum(x['result'] == 'punished' for x in ys)}, missed {sum(x['result'] != 'punished' for x in ys)} ({dict(C.Counter(x['result'] for x in ys if x['result'] != 'punished'))})")
+            oor = [x for x in ys if x['reach'] == 'no']; ys = [x for x in ys if x['reach'] != 'no']
+            if ys or oor: L.append(f"  {p} {rg}: {len(ys)} windows, punished {sum(x['result'] == 'punished' for x in ys)}, missed {sum(x['result'] != 'punished' for x in ys)} ({dict(C.Counter(x['result'] for x in ys if x['result'] != 'punished'))})"
+                                   + (f"; {len(oor)} more out of every fast-enough starter's reach (not counted)" if oor else ''))
     for x in pwin:
         if x['range'] != 'far':
             pun = (f" with {x.get('defender_char')} {x['punish_starter']} ({x['punish_damage']})" if x.get('punish_starter') else '')
             L.append(f"  {x['game_id'][:3]} R{x['round']} @{x['round_timer']} {x['defender']} blocked {x['attacker']}'s {x.get('attacker_char') or ''} {x['move']}: "
-                     f"{'hit before recovering' if x['adv'] is None else '%d' % x['adv'] + (' (from margin_frame)' if x.get('adv_src') == 'margin' else '')} at {sq(x['distance'])} ({x['range']}) -> {x['result']}{pun}{' ' + x['action'] if x['action'] else ''} [{x['check']}]")
+                     f"{'hit before recovering' if x['adv'] is None else '%d' % x['adv'] + (' (from margin_frame)' if x.get('adv_src') == 'margin' else '')} at {sq(x['distance'])} ({x['range']}) -> {x['result']}{pun}{' ' + x['action'] if x['action'] else ''}"
+                     f"{' (out of reach)' if x['reach'] == 'no' else ''} [{x['check']}]")
     import shared_core_whiffs as WH
     L.append('# Whiff punishes (whiffed ground normals; whiffed throws and throw techs counted apart; a chance = recovery window >= %d frames, punisher free and in reach, likely; edge = in reach after a %.2f-square step)' % (WH.MIN_WINDOW, WH.EDGE / 2))
     for p in sorted(set(x['punisher'] for x in whf)):

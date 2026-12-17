@@ -14,7 +14,10 @@ shows still goes into metrics.py.
   table()          one row per set (date, opponent, ranked / custom, rounds, one cell per item: "num/den value"),
                    then the shown sets pooled, all earlier sets pooled (baseline) and the target
   review_check()   one set for the review step: this set, the previous 5 sets, the baseline (all earlier sets) and
-                   whether the item moved toward its target (met / toward / away / same / no sample / no earlier / no target)
+                   whether the item moved toward its target (met / toward / away / same / no sample / no earlier / no target);
+                   without --player: focus.json's player if they played the set, else the set's focus player
+  Targets: an item's `target` is for focus.json's `char`; `targets: {character: value}` adds others; any other
+  character gets no target ("no targets for Ryu"), never another character's peer target (2026-12-16).
   peers()          every item pooled over the character's notable / 1,900+ peers next to the player (how provisional
                    targets are set)
 """
@@ -306,6 +309,30 @@ def cell(it, nd):
     return f"{_num(nd[0])}/{_num(nd[1])} " + (f'{v:.0f}%' if it.get('show', 'pct') == 'pct' else f'{v:.2f}')
 
 
+def for_char(cfg, items, char):
+    """The items with targets for this character (2026-12-16). An item's `target` is for focus.json's `char` (the
+    character the targets were set from); `targets: {character: value}` adds others. Another character with no target
+    gets target None (status 'no target'), never another character's peer target."""
+    base = (cfg.get('char') or '').lower()
+    out = []
+    for it in items:
+        it = dict(it)
+        per = {k.lower(): v for k, v in (it.get('targets') or {}).items()}
+        if char and char.lower() in per:
+            it['target'] = per[char.lower()]; it.pop('target_note', None)
+        elif char and base and char.lower() != base:
+            it['target'] = None; it.pop('target_note', None)
+        out.append(it)
+    return out
+
+
+def no_targets_note(cfg, items, char):
+    """'no targets for Ryu (focus.json targets are for Cammy)' when none of the items has a target for this character."""
+    if char and not any(it.get('target') is not None for it in items):
+        return f"no targets for {char}" + (f" (focus.json targets are for {cfg['char']})" if cfg.get('char') else '')
+    return None
+
+
 def target_text(it):
     t = it.get('target')
     if t is None: return '-'
@@ -341,7 +368,7 @@ def _context(con, player=None, char=None, path=None):
 
 def table(con, player=None, char=None, last=None, since=None, path=None):
     cfg, pid, char = _context(con, player, char, path)
-    items = cfg['items']
+    items = for_char(cfg, cfg['items'], char)
     allsets = sets_for(con, pid, char)
     shown = [s for s in allsets if not since or s['date'] >= since]
     if last: shown = shown[-last:]
@@ -364,6 +391,8 @@ def table(con, player=None, char=None, last=None, since=None, path=None):
     out.append('')
     out += [f"  {it.get('col') or it['key']}: {it['label']}" + (f" (target {it['target_note']})" if it.get('target_note') else '') for it in items]
     out.append('  * provisional target. Cells: num/den value; earlier = every set before the first one shown.')
+    nt = no_targets_note(cfg, items, char)
+    if nt: out.append('  ' + nt)
     return '\n'.join(out)
 
 
@@ -373,7 +402,7 @@ def peers(con, player=None, char=None, path=None, keys=None):
     1,900+), next to the player's own sets on the character. Returns text."""
     from .reports import sections as SE
     cfg, pid, char = _context(con, player, char, path)
-    items = [it for it in cfg['items'] if not keys or it['key'] in keys]
+    items = for_char(cfg, [it for it in cfg['items'] if not keys or it['key'] in keys], char)
     ctx = {'con': con, 'player_id': pid, 'char': char}
     by = C.defaultdict(list)
     for k, p in SE.select(ctx, 'peers'): by[p].append(k)
@@ -393,14 +422,22 @@ def peers(con, player=None, char=None, path=None, keys=None):
 
 def review_check(con, set_key, player=None, char=None, prev=PREV, path=None):
     """One set for the review step: [dict(key, label, this, prev, baseline (each {num, den, value, text}), target, better,
-    status, note)]. The player defaults to focus.json's; the character to the player's character in this set. Sets matched
-    by key prefix."""
+    status, note)]. The player defaults to focus.json's when they played the set, else the set's focus player (2026-12-16:
+    a set without them no longer fails); the character to the player's character in this set, and targets come from that
+    character only (for_char). Sets matched by key prefix."""
     cfg = load(path)
-    pid = resolve_player(con, player if player is not None else cfg.get('player'))
     keys = [r[0] for r in con.execute('SELECT set_key FROM sets WHERE set_key LIKE ?', (set_key + '%',))]
     if len(keys) != 1:
         raise SystemExit(f'focus: {len(keys)} sets match {set_key!r}')
     set_key = keys[0]
+    if player is not None:
+        pid = resolve_player(con, player)
+        if pid is None:
+            raise SystemExit(f'focus: player {player!r} not found')
+    else:
+        fp, op = con.execute('SELECT focus_player_id, opp_player_id FROM sets WHERE set_key = ?', (set_key,)).fetchone()
+        me = resolve_player(con, cfg.get('player'))
+        pid = me if me in (fp, op) else fp
     if char is None:
         r = con.execute('SELECT CASE WHEN focus_player_id = ? THEN focus_char ELSE opp_char END FROM sets WHERE set_key = ?', (pid, set_key)).fetchone()
         char = r and r[0]
@@ -412,9 +449,10 @@ def review_check(con, set_key, player=None, char=None, prev=PREV, path=None):
         raise SystemExit(f'focus: set {set_key} is not one of player {pid}\'s' + (f' {char}' if char else '') + ' sets (or it is excluded)')
     earlier = [s['set_key'] for s in allsets[:pos]]
     before = earlier[-prev:]
-    V = values(con, pid, earlier + [set_key], cfg['items'])
+    items = for_char(cfg, cfg['items'], char)
+    V = values(con, pid, earlier + [set_key], items)
     out = []
-    for it in cfg['items']:
+    for it in items:
         vs = V[it['key']]
         part = lambda nd: dict(num=nd[0], den=nd[1], value=value(it, nd), text=cell(it, nd))
         this, p5, base = part(vs.get(set_key, (0, 0))), part(pool(vs, before)), part(pool(vs, earlier))
@@ -424,7 +462,7 @@ def review_check(con, set_key, player=None, char=None, prev=PREV, path=None):
     s = allsets[pos]
     name = (con.execute('SELECT name FROM players WHERE player_id = ?', (pid,)).fetchone() or [pid])[0]
     return dict(set_key=set_key, player=name, date=s['date'], opponent=s['opponent'], kind=s['kind'], rounds=s['rounds'], char=char, player_id=pid,
-                prev_sets=len(before), earlier_sets=len(earlier), items=out)
+                prev_sets=len(before), earlier_sets=len(earlier), items=out, targets_note=no_targets_note(cfg, items, char))
 
 
 def check_text(c):
@@ -435,4 +473,6 @@ def check_text(c):
     out = [f"Focus check: {c['player']}, {c['date']} vs {c['opponent']} ({c['kind']}, {c['rounds']} rounds, {c['char'] or 'all characters'})",
            line(head), line(['-' * x for x in w])] + [line(r) for r in rows]
     notes = [f"  {i['label']}: {i['note']}" for i in c['items'] if i.get('note')]
-    return '\n'.join(out + ([''] + notes if notes else []) + ['  * provisional target. Moved: this set against the previous sets (met = at or past the target).'])
+    tail = ['  * provisional target. Moved: this set against the previous sets (met = at or past the target).']
+    if c.get('targets_note'): tail.append('  ' + c['targets_note'])
+    return '\n'.join(out + ([''] + notes if notes else []) + tail)

@@ -131,6 +131,33 @@ def _lib(char):
     return LC.library(char)
 
 
+def window_reach(w):
+    """'yes' / 'no' / 'unknown' for an unpunished block punish window (2026-12-16; a Ryu High Blade Kick (M) blocked at
+    1.1-1.2 squares was counted a missed mid punish though no Ryu starter fast enough reaches that far). w: a punish window
+    (adv or wiki_adv, defender_char, reach_dist as a list or JSON). Each ground starter in the defender's combo library
+    (NOT_STARTER rules) with startup <= |adv| is checked with reaches(): 'yes' if any reaches, 'no' only when every one of
+    them is out of reach, else 'unknown' (no library, advantage, startup or reach data; callers keep those windows)."""
+    adv = w.get('adv') if w.get('adv') is not None else w.get('wiki_adv')
+    char = w.get('defender_char')
+    dist = w.get('reach_dist')
+    if isinstance(dist, str):
+        try: dist = json.loads(dist)
+        except ValueError: dist = None
+    lib = _lib(char) if char else None
+    if adv is None or not lib or not dist: return 'unknown'
+    a, seen, res = abs(adv), set(), []
+    for r in lib:
+        st = r.get('starter') or ''
+        if not st or st in seen or NOT_STARTER.search(st) or not r['route'].startswith(st): continue
+        seen.add(st)
+        s, _ = startup(char, st)
+        if s is None: res.append('unknown'); continue
+        if s > a: continue
+        res.append(reaches(dist, s, a, *reach(char, st, lib)))
+    if 'yes' in res: return 'yes'
+    return 'no' if res and all(x == 'no' for x in res) else 'unknown'
+
+
 def route_value(r):
     """A route's median damage on a punish: punish-counter uses, else counter-hit uses (the same 1.2x first-hit scaling), else
     clean hits; the first kind with MIN_N+ uses. None when no kind has enough."""
@@ -359,10 +386,11 @@ def backfill(db, only=None, workers=None, quiet=False):
             per_set[sk].append((rid, rows))
             if not quiet and i % 500 == 0: con.commit(); print(f'{i}/{len(jobs)} captures read', flush=True)
     # the old counters from the same windows (as punish_backfill.counts / shared_core_db.set_stats)
-    def counts(rows, p):
+    def counts(rows, p):   # rows are PW_COLS tuples; unpunished windows out of every starter's reach are left out (window_reach)
         m = {}
+        oor = lambda x: x[10] != 'punished' and window_reach(dict(adv=x[7], wiki_adv=x[12], defender_char=x[15], reach_dist=x[17])) == 'no'
         for rg in ('close', 'mid'):
-            ws = [x for x in rows if x[4] == p and x[9] == rg and not (x[13] or '').startswith('wiki disagrees')]
+            ws = [x for x in rows if x[4] == p and x[9] == rg and not (x[13] or '').startswith('wiki disagrees') and not oor(x)]
             m[f'punish_windows_{rg}'] = len(ws); m[f'punishes_landed_{rg}'] = sum(x[10] == 'punished' for x in ws)
         return m
     for sk, games_rows in per_set.items():

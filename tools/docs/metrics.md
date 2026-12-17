@@ -26,8 +26,8 @@ Easy to confuse: `jump_ins_*` are jumps the player **faced** (anti-air numbers);
 | `wake_up_n` | Wake-ups | base | wake_up_n | - | Each knockdown the player woke up from (timings, event "wake-up"). |
 | `jump_ins_free` | Jumps faced while free to anti-air | base | jump_ins_free | - | Opponent jumps (forward / neutral) at this player when the player was not busy. |
 | `jump_ins` | Jumps faced | base | jump_ins | - | All opponent jumps at this player. |
-| `punish_windows_close` | Close block-punish windows | base | punish_windows_close | - | Blocked moves at -5 or worse within close range. |
-| `punish_windows_mid` | Mid block-punish windows | base | punish_windows_mid | - | Blocked moves at -5 or worse at mid range. |
+| `punish_windows_close` | Close block-punish windows | base | punish_windows_close | - | Blocked moves at -5 or worse within close range; unpunished windows no starter fast enough could reach are left out (punish.window_reach, 2026-12-16). |
+| `punish_windows_mid` | Mid block-punish windows | base | punish_windows_mid | - | Blocked moves at -5 or worse at mid range; unpunished windows no starter fast enough could reach are left out (punish.window_reach, 2026-12-16). |
 | `whiff_chances` | Whiff-punish chances | base | whiff_chances | - | Opponent whiffs with a window of 15+ frames, the player free and in reach. |
 | `tech_whiff_chances` | Whiffed throw techs to punish | base | tech_whiff_chances | - | Opponent throw tech attempts that whiffed (out of blockstun or on wake-up), window 15+ frames, the player free and in reach. |
 | `throw_whiff_chances` | Whiffed throws to punish | base | throw_whiff_chances | - | Opponent offensive throws that whiffed, window 15+ frames, the player free and in reach. |
@@ -114,6 +114,9 @@ Easy to confuse: `jump_ins_*` are jumps the player **faced** (anti-air numbers);
 | `pst_n` | Punishes judged for the starter | base | pst_n | - | Punished block-punish windows with a starter verdict (optimal or suboptimal): the advantage known, the punish linked frame-exact to its combo, and a library route that reaches (2026-12-16). |
 | `pst_unknown` | Punishes the starter check could not judge | base | pst_unknown | - | Punished block-punish windows left unknown: advantage, link, route row or library missing, or only a starter whose reach or startup is unknown would have done clearly better (2026-12-16). |
 | `wp_hits` | Whiff-punish hits | base | wp_hits | - | The player's hits with the damage lens 'Whiff punished' (the opponent hit while recovering from a whiffed move, or a mid-range counter-hit that was a punish counter): the base of the sweep share (2026-12-16). |
+| `drc_combo_n` | 2MK combos with 3 bars of Drive | base | drc_combo_n | - | The player's combos (hits rows) with starter 2MK, no super and 2.5+ Drive bars spent: the base of the 2MK Drive Rush combo value (2026-12-16). |
+| `drc_press_n` | 2MK Drive Rush cancels into pressure or a whiff | base | drc_press_n | - | Pressure + whiff 2MK Drive Rush cancels: the base of the pressure value (2026-12-16). |
+| `drc_plain_n` | Plain blocked 2MKs | base | drc_plain_n | - | The player's blocked 2MKs (press_outcomes) with no 2MK Drive Rush cancel at that second or the one before: the base of the plain blocked 2MK value (2026-12-16). |
 | `glp_n` | Light > non-light follow-ups judged | base | glp_n | - | Pairs of adjacent presses in the player's oki and pressure strings: a blocked light (5LP, 2LP, 5LK, 2LK) then a strike that is not a light (no throw, Drive Rush, frame kill, jump or press of unknown startup), judged against the light (chained / cancelled, frame trap or gapped). Gaps of 16+ frames are left out (likely deliberate delays, not links; 2026-12-16). |
 | `kr_n` | Keypoint wake-ups with a reversal ready | base | kr_n | - | The opponent's wake-ups (the player attacking) at the player's round point (this round wins the game, from games.round_winners) or game point (this game wins an FTn set, from the games won) while the opponent had 3 super bars or 2+ Drive and wasn't burnt out; or where a reversal the opponent could afford would kill the player (life <= its likely damage: the median damage of that character's wake-up reversals of that level, else of every character's; only levels the character has used as a wake-up reversal). 2026-12-16; lethal added the same day. |
 | `mlt_n` | Opponent's blocked lights at -1 or worse | base | mlt_n | - | Times the player left blockstun from the opponent's light (5LP, 2LP, 5LK, 2LK), not chained or cancelled, measured at -1 or worse for the opponent (a jab beats a throw there; rows without a measured value or with a mismeasure are left out; 2026-12-16). |
@@ -158,7 +161,7 @@ Easy to confuse: `jump_ins_*` are jumps the player **faced** (anti-air numbers);
 | `doll_oki_net_per` | Net damage per doll oki setup | ratio | doll_oki_net / doll_oki | higher |  |
 | `throw_whiff_punishes` | Whiffed throws punished | count per round | throw_whiff_punishes | higher | The opponent's whiffed offensive throws the player punished. |
 | `throw_whiff_punish_pct` | Whiffed throws punished, when free to (%) | rate | throw_whiff_chance_punishes / throw_whiff_chances | higher |  |
-| `combo_drive_rush_cancel` | Combo Drive Rush cancels (on hit) | count per round | combo_drive_rush_cancel | higher | Drive Rush cancels inside a combo (3 bars). |
+| `combo_drive_rush_cancel` | Combo Drive Rush cancels (on hit) | count per round | combo_drive_rush_cancel | higher | Drive Rush cancels inside a combo (3 bars, or the rest of the gauge under 3 bars: a cancel that burns out counts; 2026-12-16). |
 | `lethal_pct` (was `lethal_rate`) | Lethal chances converted (%) | rate | lethals_converted / lethal_chances | higher |  |
 | `lethal_super_unspent` | Missed lethals: super left unspent | count per round | lethal_super_unspent | lower | Missed lethals whose killing route spends a super while the route taken spent none (may be a missed super input). |
 | `lethal_missed_burnout` | Missed lethals that burned out | count per round | lethal_missed_burnout | lower | Missed lethals whose route taken burned the player out. |
@@ -331,7 +334,7 @@ Easy to confuse: `jump_ins_*` are jumps the player **faced** (anti-air numbers);
 | Key | Label | Kind | From | Better | Meaning |
 |---|---|---|---|---|---|
 | `raw_drive_rush` | Raw Drive Rushes | count per round | raw_drive_rush | - | From neutral, 1 bar (Drive Parry > Drive Rush counts as raw). |
-| `pressure_drive_rush_cancel` | Pressure Drive Rush cancels (on block) | count per round | pressure_drive_rush_cancel | - | Drive Rush cancels in a blockstring (3 bars). |
+| `pressure_drive_rush_cancel` | Pressure Drive Rush cancels (on block) | count per round | pressure_drive_rush_cancel | - | Drive Rush cancels in a blockstring (3 bars, or the rest of the gauge under 3 bars; 2026-12-16). |
 | `whiff_drive_rush_cancel` | Whiff Drive Rush cancels | count per round | whiff_drive_rush_cancel | - |  |
 | `drive_reversals` | Drive Reversals | count per round | drive_reversals | - |  |
 | `burnouts` | Burnouts | count per round | burnouts | lower | Burnouts, not counting Drive spent on a combo that kills. |
@@ -365,6 +368,14 @@ Easy to confuse: `jump_ins_*` are jumps the player **faced** (anti-air numbers);
 | `burnout_chip_kos` | Chip KOs while burnt out | count per round | bo_chip_ko | lower | Rounds lost to chip damage while burnt out (the player's life reached 0 on a blocked hit). |
 | `burnout_di_stuns` | Drive Impact stuns while burnt out | count per round | bo_di_stun | lower | Wall splats and crumples from the opponent's Drive Impact during a burnout (the capture's stun flag; older captures: a guard crush). |
 | `burnout_secs_per` | Seconds per burnout | ratio | bo_secs / bo_n | lower | Seconds from the burnout to recovery (or to the round end when it ended first), per burnout. |
+| `drc_2mk_cancels` | 2MK Drive Rush cancels | count per round | drc_n | - | The player's Drive Rush cancels from 2MK (events of type combo / pressure / whiff drive rush cancel with the note 'from 2MK'), per round. A cancellable 2MK can't be hit-confirmed, so the cancel is a 3-bar commitment made before the player knows whether 2MK hit. |
+| `drc_2mk_combo_pct` | 2MK Drive Rush cancels that comboed (%) | rate | drc_combo / drc_n | higher | Of the 2MK Drive Rush cancels, the ones the analyzer classed as combo drive rush cancels (2MK hit). Compare with the character's break-even (cli.py recount drc, report section drc): below it, the 3 bars cost more than the cancel earns. |
+| `drc_2mk_pressure_pct` | 2MK Drive Rush cancels into pressure (%) | rate | drc_pressure / drc_n | - | Of the 2MK Drive Rush cancels, the ones where 2MK was blocked (pressure drive rush cancel). |
+| `drc_2mk_whiff_pct` | 2MK Drive Rush cancels from a whiffed 2MK (%) | rate | drc_whiff / drc_n | lower | Of the 2MK Drive Rush cancels, the ones where 2MK whiffed (whiff drive rush cancel). |
+| `drc_2mk_combo_value` | Value per 2MK Drive Rush combo | ratio | drc_combo_value / drc_combo_n | higher | Per combo with starter 2MK, no super and 2.5+ Drive bars spent: its damage plus damage dealt minus taken over the next 1-6 s (round timer seconds). |
+| `drc_2mk_combo_damage` | Damage per 2MK Drive Rush combo | ratio | drc_combo_dmg / drc_combo_n | higher | The combo damage alone of the combos in Value per 2MK Drive Rush combo. |
+| `drc_2mk_pressure_value` | Net damage per 2MK Drive Rush cancel into pressure | ratio | drc_press_value / drc_press_n | higher | Per pressure or whiff 2MK Drive Rush cancel: damage dealt minus taken over the next 0-4 s. |
+| `drc_2mk_plain_block_value` | Net damage per plain blocked 2MK | ratio | drc_plain_value / drc_plain_n | higher | Per blocked 2MK with no Drive Rush cancel: damage dealt minus taken over the next 0-4 s (the break-even model's plain-block value). |
 | `drive_spent_pr` | Drive bars spent per round | value | - | - | resources table, all categories. Source: mr_bands. |
 | `od_pr` | Drive bars on OD specials per round | value | - | - | resources table. Source: mr_bands. |
 | `drive_lost_block_pr` | Drive bars lost blocking per round | value | - | lower | resources.loss_block. Source: mr_bands. |

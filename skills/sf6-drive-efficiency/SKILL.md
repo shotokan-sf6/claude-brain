@@ -53,7 +53,7 @@ For each combo or pressure sequence that spent Drive or super, compare it with t
 - `drive_spent`, `super_spent`: what the attacker spent from 20 frames before the first hit (raw Drive Rush / Drive Impact in) until they were free;
 - `drive_gained`: what the attacker got back from hitting during the combo;
 - `drive_damage`: the victim's Drive lost during the combo (punish counter, Drive Impact, throws);
-- `knockdown` (hard knockdown / back recovery / normal recovery) and `kd_adv`: frames between the attacker being free and the victim being free. On a knockdown, the victim counts as free on their first frame out of the wake-up, even if that frame blocks or gets hit by a meaty. Without a knockdown, it's plain frame advantage after the combo;
+- `knockdown` (hard knockdown / back recovery / normal recovery) and `kd_adv`: frames between the attacker being free and the victim being free. On a knockdown, the victim counts as free on their first frame out of the wake-up, even if that frame blocks or gets hit by a meaty. Without a knockdown, it's plain frame advantage after the combo (left empty after a trade, or when the combo was cancelled into a move the victim blocked). The attacker isn't free during a move cancelled from the last hit (a whiffed juggle follow-up, a fireball or stance set-up), only once that move recovers, so `kd_adv` is the advantage the attacker actually had when the victim woke up (since 2026-12-16; a Ryu 2HP > whiffed Hashogeki read +73 before, +19 now). A cancel into Drive Rush, Drive Parry, a jump or a dash still counts as free;
 - `corner_dist`: the victim's distance to the corner afterwards (0 = in the corner);
 - `victim_drive_after`: the victim's Drive afterwards.
 
@@ -66,7 +66,8 @@ Then:
 - **Drive Rush value (from the player):** the reward is generally large (the +4 on block and on hit). A **raw drive rush** (1 bar) is generally Drive-efficient and fairly low risk: the downside is the bar plus a clean or counter hit if it's checked, and it's a safe, easy way to start pressure. Only flag it when the opponent keeps checking it and the player doesn't adjust. A **drive rush cancel** (3 bars) is relatively expensive, so it needs a real payoff (a confirmed combo, the corner, burnout pressure). Don't weigh character-specific Drive Rush strength for now.
 - **Pressure spends** (pressure drive rush cancel, OD specials on block, raw drive rush): judge by what came next (hit, throw, blocked and safe, blocked and punished, checked), and count the Drive they took off the blocker plus what the attacker gained from the blocked hits. Report hit rate and average damage per 3-bar Drive Rush over the set.
 - **Drive Impact**: what it bought per bar (hit, punish counter, blocked into corner stun, Drive-Impacted back), including the Drive it took off the victim.
-- `kd_adv` values above ~60 on knockdowns are rare and worth checking on video (long juggles and supers can confuse the rule).
+- `kd_adv` values above ~60 on knockdowns are rare and worth checking on video (long juggles, Drive Impact crumples and supers can confuse the rule).
+- `hit_kind` 'armor' (2026-12-16): a hit absorbed by armor (Drive Impact, E. Honda's OD Sumo Headbutt, Alex's Heavy Lariat), lens 'Armor absorbed', `victim_move` the armored move. It did no damage and started no combo: leave it out of hits, combo starters and lethal chances.
 
 ## 4. Defense: spending to get out vs blocking
 At each defensive spend (wake-up reversal, Drive Reversal, Drive Parry, OD reversal, super reversal), compare it with **blocking / taking the throw** (the baseline in sf6-the-defense-equation-exdojo).

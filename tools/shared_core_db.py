@@ -137,6 +137,7 @@ def drive_impact_stats(mine, took):
             else: out.append(dict(damage=h['damage'] or 0, vs_di=h.get('victim_move') == 'Drive Impact'))
             last[g] = t
         return out
+    mine = [h for h in mine if h.get('hit_kind') != 'armor']; took = [h for h in took if h.get('hit_kind') != 'armor']   # armor absorbs (2026-12-16)
     di = events([h for h in mine if h.get('starter') == 'Drive Impact']); dl = events([h for h in took if h.get('victim_move') == 'Drive Impact'])
     dd, bd = sum(x['damage'] for x in di), sum(x['damage'] for x in dl)
     return dict(drive_impact_hits=len(di), drive_impact_damage=dd, drive_impact_reactions=sum(x['vs_di'] for x in di),
@@ -192,8 +193,12 @@ def set_stats(hits, events, timings, games, pids, presses=None, pwin=None, whf=N
             pr = [x for x in presses if x['player'] == name]
             m['presses'] = sum(x['presses'] for x in pr); m['decision_presses'] = sum(x['decision_presses'] for x in pr); m['press_rounds'] = len(pr)
         if pwin is not None:   # block punishes: windows of -5 or worse in reach (close / mid), and how many were punished
+            # an unpunished window no starter of the defender's could reach in time is not a missed punish (2026-12-16,
+            # shotokan/punish.window_reach; unknown reach stays counted)
+            from shotokan.punish import window_reach as _wr
             for rg in ('close', 'mid'):
-                ws = [x for x in pwin if x['defender'] == name and x['range'] == rg and not (x['check'] or '').startswith('wiki disagrees')]
+                ws = [x for x in pwin if x['defender'] == name and x['range'] == rg and not (x['check'] or '').startswith('wiki disagrees')
+                      and not (x['result'] != 'punished' and _wr(x) == 'no')]
                 m[f'punish_windows_{rg}'] = len(ws); m[f'punishes_landed_{rg}'] = sum(x['result'] == 'punished' for x in ws)
         m.update(defense_metrics(whf, jin, name))
         for t in DR_TYPES:
@@ -247,16 +252,40 @@ def read_json(path):
         return json.loads(raw.decode(locale.getpreferredencoding(False)))
 
 
+def focus_name(con, focus, info, names=None):
+    """The focus player's name as written in this capture (what the analyzer output uses), from meta 'focus' given as a
+    capture name, a CFN ID, or any current / past name of one of the two players (players / player_names). Players rename
+    (2026-12-16): a later sf6.db name must not silently make the other player the focus. Raises when it matches neither side."""
+    f = str(focus or '').strip()
+    side = {s: (info.get(s + '_name'), str(info.get(s + '_cfn_id') or '')) for s in ('p1', 'p2')}
+    for s, (n, cfn) in side.items():
+        if f == n or (f and f == cfn):
+            return n
+    hit = []
+    for s, (n, cfn) in side.items():
+        pid = (names or {}).get(n)
+        if pid is None and cfn:
+            r = con.execute('SELECT player_id FROM players WHERE cfn_id = ?', (cfn,)).fetchone(); pid = r[0] if r else None
+        if pid is not None and con.execute('SELECT 1 FROM players WHERE player_id = ? AND lower(name) = lower(?) UNION '
+                                           'SELECT 1 FROM player_names WHERE player_id = ? AND lower(name) = lower(?)', (pid, f, pid, f)).fetchone():
+            hit.append(n)
+    if len(hit) == 1:
+        return hit[0]
+    raise ValueError(f"focus {focus!r} matches {'both' if hit else 'neither'} of {side['p1'][0]} / {side['p2'][0]}: pass the capture name or CFN ID")
+
+
 def ingest_set(con, outdir, meta):
     """meta: set_key, focus (name), played_date, ranked, review ('Full'/'Quick'), format, note, dashboard,
-    games_missing, game_times [..], focus_mr [..] (per game, optional), reads [rows], habits [rows] (default: review_docs archetypes / habits), source (reads/habits origin),
+    games_missing, game_times [..], focus_mr [..] (per game, optional), capture_infos {replay_id: capture info block} (optional), reads [rows], habits [rows] (default: review_docs archetypes / habits), source (reads/habits origin),
     review_docs {dataset: rows} (hand-written Full-review content, kept across re-ingests), dash {"dashboard": "quick-dashboard", "set_no": N} (stable Set N)."""
     L = lambda n: read_json(os.path.join(outdir, n + '.json'))
     hits, events, timings, games = L('hits'), L('events'), L('timings'), L('games')
     presses = L('presses') if os.path.exists(os.path.join(outdir, 'presses.json')) else None
     infos = {}
     for n, g in enumerate(games):
-        infos[g['game_id']] = load_info(meta['captures_local'][g['game_id']])
+        # capture_infos {replay_id: info}: the info blocks a caller already read (cli.py reanalyze, 2026-12-16), else the capture
+        ci = (meta.get('capture_infos') or {}).get(g['game_id'])
+        infos[g['game_id']] = dict(ci) if ci else load_info(meta['captures_local'][g['game_id']])
         for s_ in ('p1', 'p2'):   # names typed in Move Export for ids the game doesn't name (char_names.json)
             c_ = infos[g['game_id']].get(s_ + '_char') or ''
             if c_.startswith('char_') and c_[5:] in (meta.get('char_names') or {}):
@@ -275,7 +304,7 @@ def ingest_set(con, outdir, meta):
         i = infos[g['game_id']]
         for s in ('p1', 'p2'):
             names[i[s + '_name']] = player(con, i[s + '_name'], i.get(s + '_cfn_id'), seen)
-    focus = meta['focus']; opp = next(n for n in names if n != focus)
+    focus = focus_name(con, meta['focus'], infos[games[0]['game_id']], names); opp = next(n for n in names if n != focus)
     i0 = infos[games[0]['game_id']]
     fs = 'p1' if i0['p1_name'] == focus else 'p2'; os_ = 'p2' if fs == 'p1' else 'p1'
     fg = sum(g['winner'] == focus for g in games) + meta.get('extra_focus_wins', 0)
@@ -295,7 +324,9 @@ def ingest_set(con, outdir, meta):
     for n, g in enumerate(games):
         i = infos[g['game_id']]
         fm = (meta.get('focus_mr') or [None] * len(games))[n] if n < len(meta.get('focus_mr') or []) else None
-        p1mr = i.get('p1_mr') or (fm if fs == 'p1' else None); p2mr = i.get('p2_mr') or (fm if fs == 'p2' else None)
+        # the focus player's side in this game (2026-12-16: was game 1's side, so after a side swap a per-game focus MR went to the opponent)
+        fsg = 'p1' if names.get(i['p1_name']) == names[focus] else 'p2'
+        p1mr = i.get('p1_mr') or (fm if fsg == 'p1' else None); p2mr = i.get('p2_mr') or (fm if fsg == 'p2' else None)
         lp1, lp2 = i.get('p1_lp'), i.get('p2_lp')
         cur.execute('INSERT OR REPLACE INTO games (replay_id, set_key, game_no, played_time, p1_player_id, p2_player_id, p1_char, p2_char, '
                     'p1_control, p2_control, p1_mr, p2_mr, winner_player_id, round_score, round_winners, capture_file, p1_lp, p2_lp, p1_rank, p2_rank) '
@@ -632,9 +663,16 @@ def load_info(path):
 
 
 if __name__ == '__main__':
-    from shotokan import store as _store; _store.backup_cli(__import__('sys').argv, 'shared_core_db')   # Rule 8: back up before writing (2026-12-13)
+    from shotokan import store as _store
     cmd, db = sys.argv[1], sys.argv[2]
-    con = connect(db)
+    # read commands open sf6.db read-only: no backup, no writer lock, no schema ensure (2026-12-16: a `history` lookup during
+    # a review printed "backup: ..." and took the writer lock); sql is read-only too, a writing statement fails
+    READ_CMDS = ('history', 'odds', 'sql', 'flags')
+    if cmd in READ_CMDS:
+        con = _store.connect(db, readonly=True)
+    else:
+        _store.backup_cli(sys.argv, 'shared_core_db')   # Rule 8: back up before writing (2026-12-13)
+        con = connect(db)
     if cmd == 'ingest':   # the ingest pipeline lives in shotokan/review/ingest.py (2026-12-10); this command runs it
         con.close()
         from shotokan.review.ingest import ingest as _ingest

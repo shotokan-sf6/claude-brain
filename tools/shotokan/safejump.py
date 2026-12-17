@@ -292,17 +292,9 @@ def facts_from_capture(path, loaded=None):
                 aid = hit_at[o][kh].get('attacker_action_id')
                 rn = (mn.get(a) or {}).get('%04d' % aid, '') if aid is not None else ''
                 kd_move = f'{char[a]} {A.pretty(rn, char[a])}' if rn else None
-            ka = None
-            if kh is not None:
-                ender = _fam(raw(a, kh))
-                for j in range(kh + 1, min(n_, kh + 400)):
-                    if fr[j]['round'] != rnd: break
-                    if st(a, j) in MOVE: ka = j; break
-                    if fr[j][a].get('action_id') != fr[j - 1][a].get('action_id'):
-                        nn = raw(a, j)
-                        if nn.startswith(('ATK_', 'SPA_', 'SA', 'CAA', 'NG', 'DPA', 'BAS_JUMP', 'BAS_DASH')) and _fam(nn) != ender \
-                                and not nn.endswith(('_LAND', '_END')):
-                            ka = j; break
+            # the analyzer's own rule (shared_core_analyze.attacker_free, 2026-12-16): not free in the move's own recovery
+            # part or in a move cancelled from the knockdown hit (Ryu 2HP > a whiffed Hashogeki read +73, was +19)
+            ka = A.attacker_free(fr, a, kh, lambda j: raw(a, j)) if kh is not None else None
             kind = 'knockdown'
             for j in range(kh if kh is not None else r0, e):
                 nn = raw(o, j)

@@ -1,7 +1,7 @@
 # SHOTOKAN architecture diagram
 
 Hand-maintained with ARCHITECTURE.md (rule 10: a structural change updates both). Mermaid renders on GitHub; edit the
-text, not an image. Last updated 2026-12-16 (the 2MK~Drive Rush break-even recount; sweeps and C. Viper's super jumps; safe jumps on oki; install tracking; burnout events and the shared game state; earlier: the manual; the Discord bot; the capture queue on the MCP; the hourly publish; jump-in context). How a round is split into neutral, pokes, pressure and oki (with its own diagrams): situations.md.
+text, not an image. Last updated 2026-12-16 (the 2MK~Drive Rush per-set counters and MR-band split, T-47; the ticket tracker; the 2MK~Drive Rush break-even recount; sweeps and C. Viper's super jumps; safe jumps on oki; install tracking; burnout events and the shared game state; earlier: the manual; the Discord bot; the capture queue on the MCP; the hourly publish; jump-in context). How a round is split into neutral, pokes, pressure and oki (with its own diagrams): situations.md.
 
 ## Pipeline: capture to site
 
@@ -37,6 +37,8 @@ flowchart LR
   SJB --> DB
   RP -. "C. Viper + Chun-Li captures" .-> SJX["cli.py superjump backfill [--workers N]<br/>analyzer pass on 723 games: resources Drive (super jump),<br/>usage Drive Rush, SJC route steps; then their sets' strings,<br/>wake-ups, burnouts, safe jumps, extras, jump_ins ..."]
   SJX --> DB
+  RP -. "every stored set (2026-12-16)" .-> RAN["cli.py reanalyze [--workers N] [--resume] [--dry]<br/>analyzer + capture facts in N processes,<br/>the normal ingest STEPS serially (review layer kept),<br/>then --post: combos, spectra_calibrate, archetypes,<br/>recount bands, findings, report rebuild, recount drc"]
+  RAN --> DB
   RP -. "all captures" .-> PS["projectile_speeds.py<br/>flight fit per move -> frame_data/projectile_speeds.json"]
   PS -.-> AN
   Q["cli.py queue plan / run<br/>(batches, Quick)"] -.-> REV
@@ -50,7 +52,7 @@ flowchart LR
     S4sj --> S4d["tick-throw economy + throw share of turns (tickthrow.py: set_stats tt_* / ts_*)"]
     S4d --> S4e["punish starters (punish.py: punish_windows verdict, set_stats pst_*)"]
     S4e --> S4f["coaching spots (spots.py: set_stats glp_* / kr_* / mlt_*)"]
-    S4f --> S5["spectra"] --> S6["player baseline"] --> S7["capture extras"] --> S7r["round starts (roundstart.py: set_stats rs_*)"] --> S7i["install tracking (install.py + gamestate.state_at: install_activations, install flag, set_stats / game_stats inst_*)"] --> S7s["sweeps (sweeps.py: set_stats / game_stats wp_hits / wp_sweep / wp_slide)"] --> S7b["combo sheets (character_combos, the set's characters)"] --> S8["player archetypes"] --> S9["export review layer"]
+    S4f --> S7s["sweeps (sweeps.py: set_stats / game_stats wp_hits / wp_sweep / wp_slide)"] --> S5["spectra"] --> S6["player baseline"] --> S7["capture extras"] --> S7r["round starts (roundstart.py: set_stats rs_*)"] --> S7i["install tracking (install.py + gamestate.state_at: install_activations, install flag, set_stats / game_stats inst_*)"] --> S7d["2MK Drive Rush cancels (drc.py store: set_stats / game_stats drc_*; needs press_outcomes)"] --> S7b["combo sheets (character_combos, the set's characters)"] --> S8["player archetypes"] --> S9["export review layer"]
   end
   MT --> S1
   FR --> S1
@@ -77,11 +79,13 @@ flowchart LR
     FJ["focus.json<br/>tracked fixes, targets"]
     CRX["corrections.md<br/>shog's corrections, where routed"]
   end
-  FJ --> FOC["cli.py focus (focus.py)<br/>per set vs earlier sets + target"]
+  FJ --> FOC["cli.py focus (focus.py)<br/>per set vs earlier sets + target<br/>(targets per character; default player from the set)"]
   DB -- "combos, burnout exposure, wake_ups,<br/>burnout_events (insurance: matched round loss)" --> RCAL["cli.py reversal calibrate<br/>tools/reversal_calibration.json<br/>(file backed up first)"]
   FD["frame_data/&lt;char&gt;.json invuln<br/>(invincible supers)"] -.-> RCAL
   RCAL -- "bar / burnout / insurance / oki values<br/>(reversal rescore)" --> S4c
-  DB -- "2MK cancels (events), hits, blocked 2MKs<br/>(read-only)" --> DRCR["cli.py recount drc [--write] (drc.py)<br/>2MK~Drive Rush break-even per character,<br/>win split, per-player split"]
+  DB -- "2MK cancels (events), hits, blocked 2MKs<br/>(read-only)" --> DRCR["cli.py recount drc [--write] [--bands] (drc.py)<br/>2MK~Drive Rush break-even per character,<br/>win split, per-player split,<br/>combo rate by MR band / notables (stored drc_*)"]
+  DB -. "events, hits, press_outcomes (T-47)" .-> DRCB["cli.py drc backfill [--set KEY]<br/>set_stats / game_stats drc_* for stored sets,<br/>no captures (the ingest step drc does the same per set)"]
+  DRCB --> DB
   DRCR -- "--write (file backed up first)" --> DRCJ["tools/drc_breakeven.json<br/>rate, be_damage, be_margin, attempts,<br/>bar, d_hit, d_block, _note"]
   DRCJ -. "read on every review:<br/>2MK cancel combo rate vs break-even" .-> AN
   DB -- "read-only" --> FOC
@@ -126,11 +130,12 @@ flowchart TB
     SJM["safejump.py<br/>safe-jump check: every knockdown's advantage vs the jumper's number<br/>(Chun-Li 46, Zangief 43, A.K.I. 44, others 42, Dhalsim setup),<br/>first oki choice, oki jump class, perfect vs regular parry,<br/>landing advantage, Drive lost, exceptions (Lily wind DP)"]
     GST["gamestate.py<br/>state_at(frames, i): health + white health, Drive,<br/>burnout, super, wall distance, cornered, timer<br/>(shared with the future game-state timeline)"]
     TTE["tickthrow.py<br/>tick-throw economy: plant and harvest;<br/>throw share of turns"]
-    PUN["punish.py<br/>punish starter chosen vs best available:<br/>capture facts backfill, startup calibration, verdicts"]
+    PUN["punish.py<br/>punish starter chosen vs best available:<br/>capture facts backfill, startup calibration, verdicts,<br/>window_reach (missed windows out of reach)"]
     SWP["sweeps.py<br/>sweep marks in frame_data (2HK + approved extras, slides),<br/>sweep share of whiff punishes (wp_*), migration 0013"]
+    RAN2["reanalyze.py<br/>full re-analysis + re-ingest of every set:<br/>meta from the stored rows, session lock, one backup,<br/>progress / resume, --post, summary.json"]
     SJP["superjump.py<br/>C. Viper super jumps (SJUMP state, SJC steps,<br/>jump_ins jump_type / cancel_from, Drive 'Super Jump'),<br/>targeted backfill, migration 0014"]
     SPT["spots.py<br/>coaching spots: gapped light pairs,<br/>keypoint reversal cover, minus-light throws"]
-    DRC["drc.py<br/>2MK~Drive Rush break-even (recount drc):<br/>per character, win split, per player;<br/>writes drc_breakeven.json"]
+    DRC["drc.py<br/>2MK~Drive Rush break-even (recount drc):<br/>per character, win split, per player, by MR band;<br/>per-set counters drc_* (ingest step drc, backfill);<br/>writes drc_breakeven.json"]
     PUBL["publishing.py<br/>publish prepare, fingerprint,<br/>hourly publish, build retention"]
     CLI["cli.py<br/>one entry point"]
   end
@@ -185,15 +190,21 @@ flowchart TB
   CLI --> PUN
   RV -- "ingest step punish" --> PUN
   AN -. "block_punish_windows, capture_combos,<br/>link_punish_windows (punish backfill)" .-> PUN
+  PUN -. "window_reach (report.md out of reach;<br/>set_stats punish_windows_*)" .-> AN
   PUN -. "frame_data/startup_measured.json;<br/>reads combos/<char>.json via lethal_check" .-> FDJ["frame_data, combo libraries"]
   RST -- "rs_* counters (registry metrics)" --> FOC
   CLI --> SPT
   RV -- "ingest step spots" --> SPT
   CLI --> SWP
   RV -- "ingest step sweeps" --> SWP
+  RV -- "ingest step drc (after install)" --> DRC
   SWP -. "sweep / sweep_note" .-> FDJ
   MG -- "0013: sweeps.store" --> SWP
   CLI --> SJP
+  CLI --> RAN2
+  RAN2 -- "ingest(facts, capture_infos, backup=False)" --> RV
+  RAN2 -- "facts_from_capture (one load per game)" --> REC
+  RAN2 -. "session lock, renewed hourly" .-> LCK
   MG -- "0014: jump_type, drive_super_jump" --> SJP
   AN -. "mark_super_jumps, drive_cat 'Super Jump', SJC route step" .-> SJP
   REC -- "wake_ups (keypoint cover)" --> SPT
@@ -235,6 +246,25 @@ flowchart LR
   CRX -. "check new reviews against" .-> CHK
   FOC["cli.py focus<br/>feedback/focus.json"] -. "last session's fixes" .-> REV
   LOC[".claude/agents/shotokan-*.md<br/>(local, private)"] -- "agents export / check" --> PLG["claude-brain agents/<br/>(public, anonymized)"]
+```
+
+## Ticket tracker (2026-12-16)
+
+Its own database, `history/tickets/tickets.db`, never sf6.db. One writer at a time: while the app serves the file, the CLI goes
+through the app's API (SQLite locking doesn't cross the Docker bind mount).
+
+```mermaid
+flowchart LR
+  SES["sessions / agents<br/>(shog says &quot;approve T-12&quot;)"] --> CLI["cli.py ticket<br/>add / list / show / approve / reject / defer /<br/>start / done / reopen / note / decided"]
+  PLAN["TODO-sean.md<br/>work/proposals/concept-ideas.md"] -- "ticket import todo [--dry]<br/>(importer.py, dedupe keys)" --> CLI
+  CLI --> OB{"client.open_backend<br/>healthz instance ==<br/>tickets.db.id ?"}
+  OB -- "yes: app serves the file" --> API["ticket app /api<br/>Docker/shotokan-tickets<br/>127.0.0.1:8200"]
+  OB -- "no: app down<br/>(or serves another file)" --> ST["tickets/store.py<br/>(stdlib, schema.sql, migrations/)"]
+  SEAN["shog's browser<br/>list + detail pages"] -- "Approve / Reject / Defer / note<br/>(who = app; same-origin only)" --> API
+  API --> ST2["tickets/store.py<br/>(mounted read-only)"]
+  ST --> TDB[("history/tickets/tickets.db<br/>tickets, ticket_events (append-only)<br/>WAL, busy timeout")]
+  ST2 --> TDB
+  TDB -- "ticket decided [--since]" --> SES
 ```
 
 ## sf6.db layers

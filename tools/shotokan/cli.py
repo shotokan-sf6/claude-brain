@@ -21,7 +21,8 @@ One set (in this order; see docs\\ARCHITECTURE.md "Review a set")
               [--happened TEXT] [--lessons TEXT] [--source TEXT] [--note TEXT]
   review ingest DIR                       ingest DIR\\review + DIR\\meta.json (every derived step)
   review digest DIR                       quick read of the analyzer output for writing the review
-  review full DIR SPEC.json               hand-written Full review (story, turns, habits, arch, plan, fixes, training)
+  review full DIR SPEC.json [--dry]       hand-written Full review (story, turns, habits, arch, plan, fixes, training);
+                                          --dry: print what it would write, read-only (players matched by player_id)
 
 Batches
   queue plan OUT (--ids-file F | --ids A,B | --zip Z | --since DATE) [--focus CFN|NAME | --focus-char CHAR] [--before "YYYY-MM-DD HH:MM"]
@@ -47,10 +48,13 @@ Database and outputs
                                           --peers: each item pooled over the character's notable / 1,900+ peers (provisional targets)
   report evidence CFN CHAR [--from D --to D --ranked --vs C ...]  coaching evidence (neutral distances, oki, hardest matchups, matchups vs higher MR) as text
   recount bands [args...]                 MR-band gaps (mr_band_gaps.py)
-  recount drc [--write] [--exclude-player CFN|NAME ...] [--min N] [--players [MIN]] [--out FILE]
+  recount drc [--write] [--exclude-player CFN|NAME ...] [--min N] [--players [MIN]] [--bands [CHAR|all]] [--out FILE]
                                           2MK~Drive Rush break-even per character + the win split (shotokan/drc.py); --write backs
                                           up and rewrites tools\\drc_breakeven.json (read by the analyzer on every review);
-                                          --players: the per-player cancel split; read-only on sf6.db
+                                          --players: the per-player cancel split; --bands: combo rate by MR band / notables from
+                                          the stored drc_* counters against each character's break-even (all = pooled); read-only
+  drc backfill [--set KEY]                the per-set 2MK Drive Rush counters (set_stats / game_stats drc_*, ingest step `drc`)
+                                          from the stored events / hits / press_outcomes, no captures (backs up first)
   reversal backfill [--set KEY] [--workers N]   wake_ups + reversal economy / burnout exposure counters from the captures (backs up first)
   reversal calibrate [--dry]              bar / burnout / insurance / oki values from sf6.db -> tools\\reversal_calibration.json (backed up first)
   reversal rescore                        recompute wake-up scores and rev_* counters with the current calibration (DB only)
@@ -89,8 +93,27 @@ Database and outputs
                                           derived tables in rebuild order, jump_ins and reversal rescore (backs up first)
   superjump show SET_KEY [--player NAME]  one set's super jumps, SJC routes and Drive by category
   superjump table                         C. Viper's jumps, anti-airs and Drive per round (as and against her; for sf6-character-notes)
+  reanalyze --live [--limit N] [--sets KEY,...] [--workers N] [--resume] [--skip-post] [--max-errors N] [--out DIR]
+                                          full re-analysis of every stored set (shotokan/reanalyze.py, T-51): the analyzer in N
+                                          processes, the normal ingest serially (one writer) keeping the review layer as stored,
+                                          then --post; one session lock (waits, never forces), one backup, progress in
+                                          work
+eanalyze-<date> (--resume continues; a STOP file there stops it); summary.json;
+                                          --live is required on the real sf6.db (to test, SHOTOKAN_DB=<a copy>)
+  reanalyze --post --live [--out DIR]     only the whole-database steps after it: combos, spectra_calibrate, archetypes, recount
+                                          bands, findings recount, report rebuild, recount drc --write (backs up first)
+  reanalyze --dry [--limit N] [--sets K] [--workers N]  analyze into a temp folder and diff key counts per set; writes nothing
   roundstart backfill [--set KEY]         round-start counters (set_stats rs_*: first hit, opening exchange, carry, opener repeats; backs up first)
   roundstart show SET_KEY [--player NAME] one set's round starts round by round (first hit, opener, exchange, cornered, repeats)
+  ticket add --title T --kind K [--body TEXT|--body-file F] [--options-json JSON|@FILE] [--owner O] [--source S] [--key K]
+              [--tags a,b] [--priority high|normal|low]   a ticket in history\\tickets.db (T-<n>; same --key = no duplicate)
+  ticket list [--status S,S|all] [--kind K] [--owner O] [--tag T] [--q TEXT] [--json] | show N [--json]
+  ticket approve N [--option KEY] [--note T] | reject N | defer N | start N | done N | reopen N [--note T] | note N TEXT
+  ticket decided [--since 24h|7d|ISO] [--json]   tickets decided since then (no --since: approved, not started yet)
+  ticket import todo [--dry]              TODO-sean.md unchecked items + concept-ideas.md open statuses -> tickets
+  ticket backup [LABEL] | where | help    the ticket tracker (shotokan/tickets; app Docker\\shotokan-tickets on 127.0.0.1:8200):
+                                          while the app serves tickets.db every command goes through its API (one writer);
+                                          --by NAME sets who for the event log, --db PATH another file
   skills check | export [--dry]           shared skills vs the tools / claude-brain repo copies (anonymized)
   agents check | export [--dry]           SHOTOKAN agents (.claude\\agents) vs the claude-brain plugin's agents/ (anonymized)
   code changed | sync [FILES] | check    tool code vs the repo copies: list, write anonymized copies, scan for private strings
@@ -133,6 +156,9 @@ def _main(argv=None):
     if not argv or argv[0] in ('-h', '--help', 'help'):
         print(__doc__); return
     cmd, sub, rest = argv[0], (argv[1] if len(argv) > 1 else None), argv[2:]
+    if cmd == 'ticket':   # 2026-12-16: the ticket tracker (shotokan/tickets; its own tickets.db, never sf6.db)
+        from shotokan.tickets import cli as TK
+        sys.exit(TK.main(argv[1:]))
     import paths
     from shotokan import store
 
@@ -224,9 +250,14 @@ def _main(argv=None):
         elif sub == 'digest':
             print(FD.digest(rest[0]))
         elif sub == 'full':
-            sp = json.load(open(rest[1], encoding='utf-8'))
-            print(FD.full_review(rest[0], sp['story'], {int(k): v for k, v in (sp.get('turns') or {}).items()}, sp['habits'], sp['arch'],
-                                 sp['plan'], sp['fixes'], sp['training'], sp.get('findings')))
+            sp = json.load(open(rest[1], encoding='utf-8')); dry = '--dry' in rest
+            r = FD.full_review(rest[0], sp['story'], {int(k): v for k, v in (sp.get('turns') or {}).items()}, sp['habits'], sp['arch'],
+                               sp['plan'], sp['fixes'], sp['training'], sp.get('findings'), dry=dry)
+            if dry:   # read-only: what would be written (story_games and the summary finding in full; counts for the rest)
+                print(json.dumps({'story_games': r['story_games'], 'findings[0]': r['findings'][0],
+                                  'counts': {k: len(v) for k, v in r.items()}}, indent=1, ensure_ascii=False))
+            else:
+                print(r)
         else:
             sys.exit(__doc__)
         return
@@ -342,6 +373,7 @@ def _main(argv=None):
         ap = argparse.ArgumentParser(prog='cli.py recount drc'); ap.add_argument('--write', action='store_true')
         ap.add_argument('--exclude-player', nargs='*', default=[]); ap.add_argument('--min', type=int, default=DRC.MIN_CANCELS)
         ap.add_argument('--players', nargs='?', type=int, const=DRC.MIN_CANCELS, default=None); ap.add_argument('--out')
+        ap.add_argument('--bands', nargs='?', const='', default=None)
         a = ap.parse_args(rest)
         if (a.write or a.out) and (a.exclude_player or a.min != DRC.MIN_CANCELS):
             sys.exit('--write / --out only for the full recount (no --exclude-player, default --min): the analyzer reads that file')
@@ -355,8 +387,9 @@ def _main(argv=None):
         pl = DRC.player_split(con, res, min_cancels=a.players) if a.players is not None else None
         try: old = json.load(open(DRC.BE_FILE, encoding='utf-8'))
         except FileNotFoundError: old = None
+        bs = DRC.band_split(con, res, char=a.bands if a.bands not in ('', 'all') else None, pooled=a.bands == 'all') if a.bands is not None else None
         con.close()
-        print(DRC.text(res, ws, pl, old))
+        print(DRC.text(res, ws, pl, old, bs))
         if a.write or a.out:
             bak, p = DRC.write(res, a.out or DRC.BE_FILE)
             print(f'backup: {bak}' if bak else 'no earlier file'); print('wrote', p)
@@ -582,6 +615,16 @@ def _main(argv=None):
         else:
             sys.exit('spots backfill [--set KEY] | show SET_KEY [--player NAME|CFN]')
         return
+    if cmd == 'drc':   # T-47, 2026-12-16: per-set 2MK Drive Rush counters (shotokan/drc.py store / backfill; ingest step drc)
+        from shotokan import store, drc as DRC
+        db = store.default_db()
+        if sub == 'backfill':
+            ap = argparse.ArgumentParser(prog='cli.py drc backfill'); ap.add_argument('--set'); a = ap.parse_args(rest)
+            print('backup:', store.backup_recent(db, 'drc-backfill'))
+            print(DRC.backfill(db, a.set))
+        else:
+            sys.exit('drc backfill [--set KEY]   (the break-even itself: recount drc)')
+        return
     if cmd == 'sweeps':   # 2026-12-16: sweep marks in frame_data and the sweep share of whiff punishes (shotokan/sweeps.py)
         from shotokan import store, sweeps as SW
         db = store.default_db()
@@ -619,6 +662,18 @@ def _main(argv=None):
             print(SJ.table(con, me[0] if me else None)); con.close()
         else:
             sys.exit('superjump backfill [--workers N] [--steps a,b] | show SET_KEY [--player NAME] | table')
+        return
+    if cmd == 'reanalyze':   # 2026-12-16: full re-analysis + re-ingest of every stored set (shotokan/reanalyze.py; T-51 / T-7)
+        from shotokan import reanalyze as RA
+        ap = argparse.ArgumentParser(prog='cli.py reanalyze'); ap.add_argument('--limit', type=int); ap.add_argument('--sets')
+        ap.add_argument('--workers', type=int); ap.add_argument('--dry', action='store_true'); ap.add_argument('--resume', action='store_true')
+        ap.add_argument('--post', action='store_true'); ap.add_argument('--skip-post', action='store_true')
+        ap.add_argument('--max-errors', type=int); ap.add_argument('--out'); ap.add_argument('--live', action='store_true')
+        a = ap.parse_args(argv[1:])
+        if a.post and (a.dry or a.resume or a.limit or a.sets or a.skip_post):
+            sys.exit('--post runs alone (with --live / --out DIR at most)')
+        RA.main(sets=_ids(a.sets) if a.sets else None, limit=a.limit, dry=a.dry, workers=a.workers, resume=a.resume,
+                post_only=a.post, skip_post=a.skip_post, max_errors=a.max_errors, out=a.out, live=a.live)
         return
     if cmd == 'roundstart':   # 2026-12-15: round starts (shotokan/roundstart.py): set_stats rs_*, from the database
         from shotokan import store, roundstart as RS

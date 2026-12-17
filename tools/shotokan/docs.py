@@ -57,6 +57,24 @@ def data_model_md():
         out.append(f"Tables in schema.sql without a layer (add them to layers.py): {', '.join(missing)}\n\n")
     if views:
         out.append('## Views\n\n' + ', '.join(f'`{v}`' for v in views) + '\n')
+    out.append(tickets_md())
+    return ''.join(out)
+
+
+def tickets_md():
+    """The ticket tracker's own database (2026-12-16): history\\tickets\\tickets.db from tickets/schema.sql."""
+    from .tickets import store as TS
+    ref = sqlite3.connect(':memory:'); ref.executescript(open(TS.SCHEMA_FILE, encoding='utf-8').read())
+    what = {'tickets': 'one row per ticket (T-<id>): title, kind, markdown body, options, status, owner, decision',
+            'ticket_events': 'append-only log of every status change and note, with who did it (app / cli / a session)'}
+    out = ['\n# tickets.db (the ticket tracker)\n\n',
+           'Its own SQLite file, `history\\tickets\\tickets.db`, defined by `tools/shotokan/tickets/schema.sql` and kept in step by '
+           '`tickets.store.ensure()` (migrations in `tickets/migrations`, PRAGMA user_version). Not part of sf6.db, the layers '
+           'or the snapshot. Kinds: ' + ', '.join(TS.KINDS) + '. Statuses: ' + ', '.join(TS.STATUSES) + '. Owners: '
+           + ', '.join(TS.OWNERS) + '.\n\n', '| Table | What | Columns |\n|---|---|---|\n']
+    for (t,) in ref.execute("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY rowid"):
+        cols = ', '.join(r[1] for r in ref.execute(f'PRAGMA table_info("{t}")'))
+        out.append(f"| `{t}` | {what.get(t, '')} | {cols} |\n")
     return ''.join(out)
 
 

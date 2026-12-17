@@ -1,6 +1,11 @@
 """Ingest one reviewed set into sf6.db: the analyzer output + meta.json, then every derived step, in a fixed order.
 
-  ingest(outdir, meta, db=None, skip=())   -> set_key
+  ingest(outdir, meta, db=None, skip=(), quiet=False, facts=None, backup=True, report=None)   -> set_key
+
+facts (2026-12-16, `cli.py reanalyze`): {'reversal' | 'burnout' | 'safejump' | 'install': {replay_id: capture facts}}, read
+from the captures beforehand (in worker processes) so those steps don't read each capture again; a replay missing from it
+is read as usual. backup=False skips the 2-hour ingest backup (a caller that took its own, e.g. reanalyze). report: a list
+that gets (step, message, ok) per step, so a caller sees an optional step that was skipped.
 
 STEPS is the whole pipeline. Each step names the table(s) it writes (see store/layers.py); a failing optional step is
 reported and skipped, a failing required step stops the ingest. `shared_core_db.py ingest` and `cli.py ingest` both
@@ -46,21 +51,21 @@ def _structure(ctx):
 def _reversal(ctx):
     from .. import reversal
     loc = ctx['meta'].get('captures_local')
-    rows = reversal.store(ctx['con'], ctx['key'], extra_dirs=[loc] if isinstance(loc, str) else ())
+    rows = reversal.store(ctx['con'], ctx['key'], extra_dirs=[loc] if isinstance(loc, str) else (), facts=ctx['facts'].get('reversal'))
     return f"reversal economy: {len(rows)} wake-ups, {sum(r['scored'] for r in rows)} scored"
 
 
 def _burnout(ctx):
     from .. import burnout
     loc = ctx['meta'].get('captures_local')
-    rows = burnout.store(ctx['con'], ctx['key'], extra_dirs=[loc] if isinstance(loc, str) else ())
+    rows = burnout.store(ctx['con'], ctx['key'], extra_dirs=[loc] if isinstance(loc, str) else (), facts=ctx['facts'].get('burnout'))
     return f"burnout events: {len(rows)} burnouts, {sum(r['lethal'] for r in rows)} lethal"
 
 
 def _safejump(ctx):
     from .. import safejump
     loc = ctx['meta'].get('captures_local')
-    rows = safejump.store(ctx['con'], ctx['key'], extra_dirs=[loc] if isinstance(loc, str) else ())
+    rows = safejump.store(ctx['con'], ctx['key'], extra_dirs=[loc] if isinstance(loc, str) else (), facts=ctx['facts'].get('safejump'))
     by = {}
     for r in rows: by[r['choice']] = by.get(r['choice'], 0) + 1
     return (f"safe jumps: {len(rows)} knockdowns, {by.get('safe jump', 0)} safe jumps, {by.get('empty jump', 0)} empty, "
@@ -133,10 +138,21 @@ def _install(ctx):
     loc = ctx['meta'].get('captures_local')
     con = sqlite3.connect(ctx['db'])
     try:
-        rows = install.store(con, ctx['key'], extra_dirs=[loc] if isinstance(loc, str) else ()); con.commit()
+        rows = install.store(con, ctx['key'], extra_dirs=[loc] if isinstance(loc, str) else (), facts=ctx['facts'].get('install')); con.commit()
     finally:
         con.close()
     return f"install tracking: {len(rows)} activations" + (f" ({', '.join(sorted({r['install'] for r in rows}))})" if rows else '')
+
+
+def _drc(ctx):
+    import sqlite3
+    from .. import drc
+    con = sqlite3.connect(ctx['db'])
+    try:
+        m = drc.store(con, ctx['key']); con.commit()
+    finally:
+        con.close()
+    return '2MK Drive Rush cancels: ' + ', '.join(f"{int(d['drc_combo'])}/{int(d['drc_n'])} combos" for d in m.values())
 
 
 def _combos(ctx):
@@ -181,28 +197,33 @@ STEPS = [
     ('extras', _extras, False, 'press_outcomes, fireball_rushes'),
     ('roundstart', _roundstart, False, 'set_stats rs_* (round starts: first hit, opening exchange, carry, opener repeats; needs press_outcomes; 2026-12-15)'),
     ('install', _install, False, "install_activations, the install flag on pressure_strings / oki_strings / pokes / press_outcomes, set_stats / game_stats inst_* (Juri, Guile, Blanka, C.Viper, Jamie, Yasmine installs; needs press_outcomes; 2026-12-16)"),
+    ('drc', _drc, False, "set_stats / game_stats drc_* (2MK Drive Rush cancels: combo / pressure / whiff, combo and pressure values, plain blocked 2MKs, as shotokan/drc.py's break-even model; needs press_outcomes; T-47, 2026-12-16)"),
     ('combos', _combos, False, 'character_combos (the characters in the set)'),
     ('archetypes', _archetypes, False, 'player_archetypes'),
     ('export', _export, False, r'history\review-export\sets (file copy of the review layer for this set)'),
 ]
 
 
-def ingest(outdir, meta, db=None, skip=(), quiet=False):
+def ingest(outdir, meta, db=None, skip=(), quiet=False, facts=None, backup=True, report=None):
     from .. import store
     db = db or store.default_db()
     if isinstance(meta, str):
         meta = json.load(open(meta, encoding='utf-8'))
-    store.backup_recent(db, 'ingest')   # Rule 8 (2026-12-13): one backup per 2 hours, so a queue doesn't copy 800 MB per set
-    ctx = dict(db=db, outdir=outdir, meta=meta, con=store.connect(db))
+    if backup:
+        store.backup_recent(db, 'ingest')   # Rule 8 (2026-12-13): one backup per 2 hours, so a queue doesn't copy 800 MB per set
+    ctx = dict(db=db, outdir=outdir, meta=meta, con=store.connect(db), facts=facts or {})
     for name, fn, required, _ in STEPS:
         if name in skip:
             continue
+        ok = True
         try:
             msg = fn(ctx)
         except Exception as ex:
             if required:
                 raise
-            msg = f'{name} skipped: {ex}'
+            ok, msg = False, f'{name} skipped: {type(ex).__name__}: {ex}'
+        if report is not None:
+            report.append((name, msg, ok))
         if msg and not quiet:
             print(msg)
     if ctx.get('con'):

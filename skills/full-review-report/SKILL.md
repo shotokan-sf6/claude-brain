@@ -47,7 +47,7 @@ WebFetch is blocked by the wiki's bot check. Use the built-in browser (load the 
 ## 5. Write the review (review_docs)
 Pass these in META `review_docs`, then re-ingest with `shared_core_db.py ingest` (this replaces the Quick draft's reads and habits with the hand-written ones):
 
-`py tools\cli.py review full DIR full.json` (2026-12-10) writes these from a compact spec (story, turns, habits, arch, plan, fixes, training, findings; formats in `tools\shotokan\review\folder.py full_review`), marks the set Full and re-ingests it.
+`py tools\cli.py review full DIR full.json` (2026-12-10) writes these from a compact spec (story, turns, habits, arch, plan, fixes, training, findings; formats in `tools\shotokan\review\folder.py full_review`), marks the set Full and re-ingests it. Add `--dry` to print what it would write without touching meta.json or sf6.db. It matches players by player_id (CFN), so a player renamed since the set still gets the right round results; the names written are the ones in the captures (2026-12-16).
 
 | Dataset | Rows (today's sets) | What goes in it |
 |---|---|---|

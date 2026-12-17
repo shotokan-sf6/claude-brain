@@ -143,7 +143,7 @@ def check(con, set_keys):
         sit_of = dict(con.execute('SELECT hit_id, situation FROM hits WHERE set_key=?', (sk,)))
         rows = con.execute('''SELECT h.hit_id, h.replay_id, h.attacker_id, h.victim_id, h.round, h.round_timer, h.starter, h.hit_kind, h.damage,
                                      h.attacker_char, r.route, r.drive_before, r.super_before, r.victim_hp_before, r.killed, r.corner_dist_start, r.dist_start, r.stocks_before, r.attacker_hp_before
-                              FROM hits h JOIN combo_routes r USING (hit_id) WHERE h.set_key=? AND h.hit_kind NOT IN ('throw', 'reversal')''', (sk,)).fetchall()
+                              FROM hits h JOIN combo_routes r USING (hit_id) WHERE h.set_key=? AND h.hit_kind NOT IN ('throw', 'reversal', 'armor')''', (sk,)).fetchall()
         per = C.Counter()
         for (hid, rid, a, v, rnd, timer, starter, kind, dmg, char, route, drive, sup, hp, killed, cd, dist, stocks, att_hp) in rows:
             if not hp or hp <= 0 or drive is None or sup is None: continue

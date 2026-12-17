@@ -7,6 +7,8 @@
   SHOTOKAN_FEEDBACK      the review feedback loop (focus.json, corrections.md). Default: $SHOTOKAN_HOME/feedback
   SHOTOKAN_WEB           the site's web repo checkout (publish.py, docs). Default: $SHOTOKAN_HOME/Docker/SF6-SHOTOKAN-WEB
   SHOTOKAN_MANUAL        the site manual's version store (shotokan/manual.py). Default: $SHOTOKAN_HOME/manual
+  SHOTOKAN_TICKETS       the ticket tracker's database (shotokan/tickets). Default: $SHOTOKAN_HOME/history/tickets/tickets.db
+  SHOTOKAN_TICKETS_URL   the ticket app the CLI goes through while it serves that file. Default: http://127.0.0.1:8200
   SHOTOKAN_CAPTURE_DIRS  extra folders to search for captures, separated by os.pathsep (';' on Windows, ':' elsewhere).
   SF6_MOVES              move-name files (data/sf6_moves from the mods repo); read by shared_core_analyze.py.
   SHOTOKAN_PLAYER        the player in focus (your in-game name). Default: player_name in $SHOTOKAN_HOME/shotokan.json.
@@ -41,6 +43,8 @@ FEEDBACK = os.environ.get('SHOTOKAN_FEEDBACK') or os.path.join(HOME, 'feedback')
 # the site's web repo checkout (publisher, docs) and the manual's version store (2026-12-15, shotokan/manual.py)
 WEB = os.environ.get('SHOTOKAN_WEB') or os.path.join(HOME, 'Docker', 'SF6-SHOTOKAN-WEB')
 MANUAL = os.environ.get('SHOTOKAN_MANUAL') or os.path.join(HOME, 'manual')
+# the ticket tracker's own database (2026-12-16, shotokan/tickets): not sf6.db, so it never waits on the sf6.db writer lock
+TICKETS = os.environ.get('SHOTOKAN_TICKETS') or os.path.join(HOME, 'history', 'tickets', 'tickets.db')
 
 
 def _config():

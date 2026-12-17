@@ -75,7 +75,7 @@ def load(con, keys):
         for sk, rid, rd, t, att, st, dmg, vm, bde in con.execute(
                 f"""SELECT h.set_key, h.replay_id, h.round, h.round_timer, h.attacker_id, h.starter, h.damage, h.victim_move, r.back_dist_end
                     FROM hits h LEFT JOIN combo_routes r USING (hit_id)
-                    WHERE h.set_key IN ({q}) AND h.round_timer IS NOT NULL ORDER BY h.replay_id, h.round, h.hit_id""", part):
+                    WHERE h.set_key IN ({q}) AND h.round_timer IS NOT NULL AND COALESCE(h.hit_kind, '') != 'armor' ORDER BY h.replay_id, h.round, h.hit_id""", part):
             r = out[sk]['rounds'].setdefault((gno.get(rid, 0), rid, rd), dict(replay_id=rid, game_no=gno.get(rid, 0), round=rd, hits=[], presses=C.defaultdict(set)))
             r['hits'].append(dict(t=t, attacker=att, starter=st or '', damage=dmg or 0, victim_move=vm or '', back_end=bde))
         for sk, rid, rd, pid, mv in con.execute(

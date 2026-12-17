@@ -97,3 +97,12 @@ Precious (hand-written, never dropped or rebuilt): `capture_queue`, `predictions
 ## Views
 
 `v_char_matchups`, `v_player_matchups`, `v_sets`
+
+# tickets.db (the ticket tracker)
+
+Its own SQLite file, `history\tickets\tickets.db`, defined by `tools/shotokan/tickets/schema.sql` and kept in step by `tickets.store.ensure()` (migrations in `tickets/migrations`, PRAGMA user_version). Not part of sf6.db, the layers or the snapshot. Kinds: question, todo, suggestion, proposal, bug, decision-needed. Statuses: open, approved, rejected, deferred, in-progress, done. Owners: shog, R&D, coaching.
+
+| Table | What | Columns |
+|---|---|---|
+| `tickets` | one row per ticket (T-<id>): title, kind, markdown body, options, status, owner, decision | id, title, kind, body, options, status, priority, owner, source, dedupe_key, tags, created_at, updated_at, decided_at, decision_option, decision_note |
+| `ticket_events` | append-only log of every status change and note, with who did it (app / cli / a session) | event_id, ticket_id, at, who, action, from_status, to_status, option, note |
