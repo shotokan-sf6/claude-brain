@@ -2,7 +2,7 @@
 
   ingest(outdir, meta, db=None, skip=(), quiet=False, facts=None, backup=True, report=None)   -> set_key
 
-facts (2026-12-16, `cli.py reanalyze`): {'reversal' | 'burnout' | 'safejump' | 'install': {replay_id: capture facts}}, read
+facts (2026-12-16, `cli.py reanalyze`): {'reversal' | 'burnout' | 'timeline' | 'safejump' | 'install': {replay_id: capture facts}}, read
 from the captures beforehand (in worker processes) so those steps don't read each capture again; a replay missing from it
 is read as usual. backup=False skips the 2-hour ingest backup (a caller that took its own, e.g. reanalyze). report: a list
 that gets (step, message, ok) per step, so a caller sees an optional step that was skipped.
@@ -36,6 +36,14 @@ def _prediction(ctx):
     return 'prediction linked'
 
 
+def _patch(ctx):
+    from .. import patches
+    m = patches.store(ctx['con'], ctx['key'])
+    by = {}
+    for p, src in m.values(): by[(p, src)] = by.get((p, src), 0) + 1
+    return 'patch: ' + (', '.join(f"{n} games on {p or 'no patch'}" + (f' (from {src})' if src else '') for (p, src), n in by.items()) or 'no games')
+
+
 def _lethal(ctx):
     import lethal_check
     n = lethal_check.check(ctx['con'], [ctx['key']])
@@ -60,6 +68,13 @@ def _burnout(ctx):
     loc = ctx['meta'].get('captures_local')
     rows = burnout.store(ctx['con'], ctx['key'], extra_dirs=[loc] if isinstance(loc, str) else (), facts=ctx['facts'].get('burnout'))
     return f"burnout events: {len(rows)} burnouts, {sum(r['lethal'] for r in rows)} lethal"
+
+
+def _timeline(ctx):
+    from .. import timeline
+    loc = ctx['meta'].get('captures_local')
+    n = timeline.store(ctx['con'], ctx['key'], extra_dirs=[loc] if isinstance(loc, str) else (), facts=ctx['facts'].get('timeline'))
+    return f'game-state timeline: {n} rows'
 
 
 def _safejump(ctx):
@@ -155,6 +170,17 @@ def _drc(ctx):
     return '2MK Drive Rush cancels: ' + ', '.join(f"{int(d['drc_combo'])}/{int(d['drc_n'])} combos" for d in m.values())
 
 
+def _slides(ctx):
+    import sqlite3
+    from .. import slides
+    con = sqlite3.connect(ctx['db'])
+    try:
+        m = slides.store(con, ctx['key']); con.commit()
+    finally:
+        con.close()
+    return 'slides: ' + ', '.join(f"{d['sl_n']} slides ({d['sl_hit']} hit, {d['sl_punished']} punished)" for d in m.values())
+
+
 def _combos(ctx):
     import sqlite3, character_combos
     con = sqlite3.connect(ctx['db'])
@@ -182,10 +208,12 @@ STEPS = [
     ('set', _set, True, 'sets, games, players, facts tables, set_stats, game_stats, reads, habits, review_docs'),
     ('mr', _mr, True, 'games MR changes'),
     ('prediction', _prediction, True, 'predictions.set_key / grade'),
-    ('lethal', _lethal, False, 'lethal_chances'),
+    ('patch', _patch, False, 'games.patch / patch_source, sets.patch (the SF6 patch from the Buckler time, else the played or recording time; patches table; T-65, 2026-12-16)'),
+    ('lethal', _lethal, False, 'lethal_chances, set_stats lethal_*; set_stats / game_stats lcf_* (light confirms: counter-hit, punish-counter and clean ground lights converted when the library had a combo, counter-hit-only routes taken; T-66, 2026-12-16)'),
     ('structure', _structure, False, 'set_stats sc_* (structure and conditioning: early vs late strings)'),
     ('reversal', _reversal, False, 'wake_ups, set_stats / game_stats rev_* (reversal economy) and burnout exposure (2026-12-15)'),
     ('burnout', _burnout, False, "burnout_events, set_stats / game_stats bo_* (burnouts by cause, round loss after a burnout with a health lead, damage, chip, Drive Impact stuns; 2026-12-16)"),
+    ('timeline', _timeline, False, "round_states (the game-state timeline: events and ticks under 40 on the round timer, both players' state from gamestate.state_at; T-36, 2026-12-16)"),
     ('safejump', _safejump, False, "knockdowns, set_stats / game_stats sj_* / sjd_* (knockdown advantage, first oki choice, safe / meaty / late / empty / setup jumps frame by frame, perfect vs regular parry, landing advantage, Drive taken, empty-jump baits; needs wake_ups; 2026-12-16)"),
     ('tickthrow', _tickthrow, False, 'set_stats tt_* (tick-throw economy: plant and harvest; 2026-12-15), ts_* (throw share of turns; 2026-12-16)'),
     ('punish', _punish, False, 'punish_windows verdict columns, set_stats pst_* (punish starter chosen vs best available; 2026-12-16)'),
@@ -198,6 +226,7 @@ STEPS = [
     ('roundstart', _roundstart, False, 'set_stats rs_* (round starts: first hit, opening exchange, carry, opener repeats; needs press_outcomes; 2026-12-15)'),
     ('install', _install, False, "install_activations, the install flag on pressure_strings / oki_strings / pokes / press_outcomes, set_stats / game_stats inst_* (Juri, Guile, Blanka, C.Viper, Jamie, Yasmine installs; needs press_outcomes; 2026-12-16)"),
     ('drc', _drc, False, "set_stats / game_stats drc_* (2MK Drive Rush cancels: combo / pressure / whiff, combo and pressure values, plain blocked 2MKs, as shotokan/drc.py's break-even model; needs press_outcomes; T-47, 2026-12-16)"),
+    ('slides', _slides, False, "set_stats / game_stats sl_* (slides from frame_data `slide`: uses, hit / blocked / parried / whiffed / stuffed, whiff- and block-punished, in neutral; from press_outcomes and punish_windows; needs press_outcomes; T-37, 2026-12-16)"),
     ('combos', _combos, False, 'character_combos (the characters in the set)'),
     ('archetypes', _archetypes, False, 'player_archetypes'),
     ('export', _export, False, r'history\review-export\sets (file copy of the review layer for this set)'),

@@ -26,7 +26,8 @@ def metrics_md():
             continue
         out.append(f'## {g}\n\n| Key | Label | Kind | From | Better | Meaning |\n|---|---|---|---|---|---|\n')
         for m in ms:
-            src = m.num if m.kind in ('count', 'base', 'share') else f'{m.num} / {m.den}' if m.num and m.den else (m.num or '')
+            src = (m.num if m.kind in ('count', 'base', 'share') and not (m.kind == 'count' and m.den)
+                   else f'{m.num} / {m.den}' if m.num and m.den else (m.num or ''))   # a count with den: per round of that base (T-61)
             key = f'`{m.key}`' + (f" (was {', '.join(f'`{a}`' for a in m.aliases)})" if m.aliases else '')
             out.append(f"| {key} | {m.label} | {m.kind}{' per ' + m.per if m.per else ''} | {src or '-'} | {m.better or '-'} | {m.meaning} |\n")
         out.append('\n')

@@ -1,0 +1,4210 @@
+{
+ "character": "Manon",
+ "built_from": "sf6.db combo_routes (1964 combos, routes seen 2+ times)",
+ "notes": "Groups every combo that character landed by route and starter type (clean hit / counter hit / punish counter), and writes\ntools/combos/<char>.json: for each route its starter, the Drive and super it needs (from its steps: DRC 3 bars, DR 1 bar, each\nOD move 2 bars; SA1/SA2/SA3 and CA 1/2/3/3 super bars), where it was landed (corner when the victim started within 2.5 of the\nwall), how often, best and median damage per starter type, how often it killed, and the farthest players' distance at the\nfirst hit it was landed from (max_dist; the lethal check only offers a route inside that range), and the oki it leaves when it\ndoesn't kill (oki: the median frame advantage when both players are free again, hits.kd_adv, its range, how many combos it's\nmeasured on, and the most common way the victim got up: hard knockdown, back recovery, normal recovery or none; 2026-11-30).\nMai: route steps tagged \"(Homura)\" are powered-up specials; `stocks` is how many flame stocks the route uses (2026-12-01).\nA route seen fewer than MIN times is left out.\nThe 'hand' section of an existing file (hand-added routes, e.g. from the wiki) is kept as is.\nSuper levels (2026-12-08): every label style the analyzer uses counts: SA1-3, Critical Art / CA (3), \"Super Lv1\" / \"Super LV3\",\n\"Super 01\" / \"Super 2\", \"Misogi (level 2 super)\" (super_level). Before this, those unnamed styles counted as 0 bars.\nComposed super routes (2026-12-08, the 'composed' section): super-ending routes rarely repeat exactly (each one seen once), so\nnone reached MIN and the lethal check never offered a super. For each route in 'seen' without a super, ending in move X,\na \"route > S\" is added for each super S that the character has gone into from X at least TRANS_MIN times in any combo. Its\ndamage is the route's median plus the super's added damage: the median of (combo damage - the median damage of the same\ncombo without the super) over that character's combos ending X > S, grouped by the steps before the super (1-2, 3-4, 5+;\nfalls back to all lengths). Needs ADD_MIN such pairs. Composed routes carry seen 0, `composed_from` and `super_add`; the\nlethal check marks them 'likely'.\nCounter flags (2026-12-16, T-63): `flagged` per route is {starter type: uses} counted only in games whose capture has the\ncounter flags (shotokan/counterflags.py); lethal_check.drc_needs learns button > DRC > button links from it, since an older\ncapture's \"clean hit\" may have been a punish counter. `damage` keeps every game.",
+ "seen": [
+  {
+   "route": "2HP > 2HP_TC",
+   "starter": "2HP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 11,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 2,
+     "best": 1100,
+     "median": 1100
+    },
+    "counter hit": {
+     "n": 9,
+     "best": 1220,
+     "median": 1220
+    }
+   },
+   "best": 1220,
+   "flagged": {
+    "counter hit": 5,
+    "clean hit": 1
+   },
+   "max_dist": 0.99,
+   "oki": {
+    "adv": 20,
+    "min": 18,
+    "max": 30,
+    "n": 11,
+    "knockdown": "back recovery"
+   }
+  },
+  {
+   "route": "2HP > 2HP_TC",
+   "starter": "2HP",
+   "position": "corner",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 4,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 4,
+     "best": 1220,
+     "median": 1220
+    }
+   },
+   "best": 1220,
+   "flagged": {
+    "counter hit": 3
+   },
+   "max_dist": 0.94,
+   "oki": {
+    "adv": 30,
+    "min": 19,
+    "max": 30,
+    "n": 3,
+    "knockdown": "back recovery"
+   }
+  },
+  {
+   "route": "2LK > 2LP > DRC > 5LP > 4HP > Dégagé (LK)",
+   "starter": "2LK",
+   "position": "midscreen",
+   "drive": 3,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 2,
+     "best": 1445,
+     "median": 1445
+    }
+   },
+   "best": 1445,
+   "flagged": {
+    "clean hit": 2
+   },
+   "max_dist": 1.13,
+   "oki": {
+    "adv": 21,
+    "min": 21,
+    "max": 21,
+    "n": 2,
+    "knockdown": "back recovery"
+   }
+  },
+  {
+   "route": "2LK > 5LP > Dégagé (LK)",
+   "starter": "2LK",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "punish counter": {
+     "n": 2,
+     "best": 1290,
+     "median": 1235
+    }
+   },
+   "best": 1290,
+   "flagged": {
+    "punish counter": 2
+   },
+   "max_dist": 0.77,
+   "oki": {
+    "adv": 26,
+    "min": 21,
+    "max": 31,
+    "n": 2,
+    "knockdown": "back recovery"
+   }
+  },
+  {
+   "route": "2LK > 2LP > Rond-point (M)",
+   "starter": "2LK",
+   "position": "corner",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 1290,
+     "median": 1165
+    }
+   },
+   "best": 1290,
+   "flagged": {
+    "counter hit": 2
+   },
+   "max_dist": 1.13,
+   "oki": {
+    "adv": 35,
+    "min": 34,
+    "max": 37,
+    "n": 2,
+    "knockdown": "back recovery"
+   }
+  },
+  {
+   "route": "2LK > 2LP > Rond-point (H)",
+   "starter": "2LK",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 9,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 5,
+     "best": 1000,
+     "median": 891
+    },
+    "counter hit": {
+     "n": 4,
+     "best": 1040,
+     "median": 1040
+    }
+   },
+   "best": 1040,
+   "flagged": {
+    "clean hit": 4,
+    "counter hit": 4
+   },
+   "max_dist": 1.17,
+   "oki": {
+    "adv": 37,
+    "min": 37,
+    "max": 47,
+    "n": 9,
+    "knockdown": "back recovery"
+   }
+  },
+  {
+   "route": "2LK > 2LP",
+   "starter": "2LK",
+   "position": "corner",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 440,
+     "median": 440
+    },
+    "counter hit": {
+     "n": 1,
+     "best": 480,
+     "median": 480
+    }
+   },
+   "best": 480,
+   "flagged": {
+    "counter hit": 1
+   },
+   "max_dist": 1.13,
+   "oki": {
+    "adv": -45,
+    "min": -45,
+    "max": -45,
+    "n": 1,
+    "knockdown": "none"
+   }
+  },
+  {
+   "route": "2LP > 5MP > DRC > 2MP > 4HP > Renversé (hit grab) (M)",
+   "starter": "2LP",
+   "position": "midscreen",
+   "drive": 3,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 2253,
+     "median": 2253
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 2316,
+     "median": 2316
+    }
+   },
+   "best": 2316,
+   "flagged": {
+    "punish counter": 1
+   },
+   "max_dist": 1.36,
+   "oki": {
+    "adv": 15,
+    "min": 15,
+    "max": 15,
+    "n": 2,
+    "knockdown": "hard knockdown"
+   }
+  },
+  {
+   "route": "2LP > DRC > 5LP > 4HP > Renversé (hit grab) (M)",
+   "starter": "2LP",
+   "position": "midscreen",
+   "drive": 3,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 1690,
+     "median": 1690
+    },
+    "reversal": {
+     "n": 1,
+     "best": 1962,
+     "median": 1962
+    }
+   },
+   "best": 1962,
+   "flagged": {
+    "reversal": 1,
+    "clean hit": 1
+   },
+   "max_dist": 1.38,
+   "oki": {
+    "adv": 15,
+    "min": 15,
+    "max": 15,
+    "n": 2,
+    "knockdown": "hard knockdown"
+   }
+  },
+  {
+   "route": "2LP > DRC > 5LP > 4HP > Renversé (hit grab) (M)",
+   "starter": "2LP",
+   "position": "corner",
+   "drive": 3,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 1843,
+     "median": 1843
+    },
+    "reversal": {
+     "n": 1,
+     "best": 1899,
+     "median": 1899
+    }
+   },
+   "best": 1899,
+   "flagged": {
+    "clean hit": 1,
+    "reversal": 1
+   },
+   "max_dist": 1.38,
+   "oki": {
+    "adv": 20,
+    "min": 15,
+    "max": 25,
+    "n": 2,
+    "knockdown": "hard knockdown"
+   }
+  },
+  {
+   "route": "2LP > Rond-point (OD) > Dégagé (MK) (M)",
+   "starter": "2LP",
+   "position": "midscreen",
+   "drive": 2,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 1890,
+     "median": 1890
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 1880,
+     "median": 1880
+    }
+   },
+   "best": 1890,
+   "flagged": {
+    "counter hit": 1,
+    "punish counter": 1
+   },
+   "max_dist": 0.8,
+   "oki": {
+    "adv": 33,
+    "min": 33,
+    "max": 33,
+    "n": 2,
+    "knockdown": "back recovery"
+   }
+  },
+  {
+   "route": "2LP > 5MP > Dégagé (LK)",
+   "starter": "2LP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "punish counter": {
+     "n": 2,
+     "best": 1540,
+     "median": 1540
+    }
+   },
+   "best": 1540,
+   "flagged": {
+    "punish counter": 2
+   },
+   "max_dist": 1.13,
+   "oki": {
+    "adv": 26,
+    "min": 21,
+    "max": 31,
+    "n": 2,
+    "knockdown": "hard knockdown"
+   }
+  },
+  {
+   "route": "2LP > Rond-point (H)",
+   "starter": "2LP",
+   "position": "corner",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 6,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 1160,
+     "median": 1160
+    },
+    "punish counter": {
+     "n": 2,
+     "best": 1290,
+     "median": 1290
+    },
+    "reversal": {
+     "n": 3,
+     "best": 1230,
+     "median": 1160
+    }
+   },
+   "best": 1290,
+   "flagged": {
+    "reversal": 2,
+    "punish counter": 2
+   },
+   "max_dist": 0.96,
+   "oki": {
+    "adv": 37,
+    "min": 37,
+    "max": 47,
+    "n": 5,
+    "knockdown": "back recovery"
+   }
+  },
+  {
+   "route": "2LP > Rond-point (H)",
+   "starter": "2LP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 4,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 1100,
+     "median": 1100
+    },
+    "counter hit": {
+     "n": 2,
+     "best": 1160,
+     "median": 1160
+    },
+    "reversal": {
+     "n": 1,
+     "best": 1290,
+     "median": 1290
+    }
+   },
+   "best": 1290,
+   "flagged": {
+    "counter hit": 2,
+    "clean hit": 1,
+    "reversal": 1
+   },
+   "max_dist": 0.95,
+   "oki": {
+    "adv": 42,
+    "min": 37,
+    "max": 47,
+    "n": 4,
+    "knockdown": "back recovery"
+   }
+  },
+  {
+   "route": "2LP > 2LK > 2LP > Rond-point (H)",
+   "starter": "2LP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 1150,
+     "median": 1150
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 1210,
+     "median": 1210
+    }
+   },
+   "best": 1210,
+   "flagged": {
+    "clean hit": 1
+   },
+   "max_dist": 0.78,
+   "oki": {
+    "adv": 37,
+    "min": 37,
+    "max": 37,
+    "n": 2,
+    "knockdown": "back recovery"
+   }
+  },
+  {
+   "route": "2LP > 5LK > Rond-point (H)",
+   "starter": "2LP",
+   "position": "corner",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 3,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 1160,
+     "median": 1160
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 1160,
+     "median": 1160
+    }
+   },
+   "best": 1160,
+   "flagged": {
+    "counter hit": 1,
+    "punish counter": 1
+   },
+   "max_dist": 1.35,
+   "oki": {
+    "adv": 37,
+    "min": 37,
+    "max": 47,
+    "n": 3,
+    "knockdown": "hard knockdown"
+   }
+  },
+  {
+   "route": "2LP > 5LK > Rond-point (H)",
+   "starter": "2LP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 3,
+   "killed": 0,
+   "damage": {
+    "punish counter": {
+     "n": 2,
+     "best": 1160,
+     "median": 1160
+    },
+    "reversal": {
+     "n": 1,
+     "best": 1160,
+     "median": 1160
+    }
+   },
+   "best": 1160,
+   "flagged": {
+    "reversal": 1,
+    "punish counter": 2
+   },
+   "max_dist": 1.24,
+   "oki": {
+    "adv": 37,
+    "min": 37,
+    "max": 37,
+    "n": 3,
+    "knockdown": "hard knockdown"
+   }
+  },
+  {
+   "route": "2LP > 5MP",
+   "starter": "2LP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "punish counter": {
+     "n": 2,
+     "best": 840,
+     "median": 840
+    }
+   },
+   "best": 840,
+   "flagged": {
+    "punish counter": 2
+   },
+   "max_dist": 1.45,
+   "oki": {
+    "adv": 2,
+    "min": 2,
+    "max": 2,
+    "n": 1,
+    "knockdown": "none"
+   }
+  },
+  {
+   "route": "2MK > 5MP > DRC > 2MP > 4HP > Renversé (hit grab) (M)",
+   "starter": "2MK",
+   "position": "midscreen",
+   "drive": 3,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 2613,
+     "median": 2613
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 2613,
+     "median": 2613
+    }
+   },
+   "best": 2613,
+   "flagged": {
+    "counter hit": 1,
+    "punish counter": 1
+   },
+   "max_dist": 0.73,
+   "oki": {
+    "adv": 15,
+    "min": 15,
+    "max": 15,
+    "n": 2,
+    "knockdown": "hard knockdown"
+   }
+  },
+  {
+   "route": "2MK > 5LK > Rond-point (H)",
+   "starter": "2MK",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 4,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 4,
+     "best": 1520,
+     "median": 1520
+    }
+   },
+   "best": 1520,
+   "flagged": {
+    "counter hit": 3
+   },
+   "max_dist": 0.8,
+   "oki": {
+    "adv": 42,
+    "min": 37,
+    "max": 47,
+    "n": 4,
+    "knockdown": "hard knockdown"
+   }
+  },
+  {
+   "route": "2MK > 5LK > Rond-point (L)",
+   "starter": "2MK",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 1520,
+     "median": 1520
+    }
+   },
+   "best": 1520,
+   "flagged": {},
+   "max_dist": 0.76,
+   "oki": {
+    "adv": 37,
+    "min": 37,
+    "max": 37,
+    "n": 1,
+    "knockdown": "back recovery"
+   }
+  },
+  {
+   "route": "2MK > 5MP",
+   "starter": "2MK",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 1080,
+     "median": 1080
+    },
+    "counter hit": {
+     "n": 1,
+     "best": 1200,
+     "median": 1200
+    }
+   },
+   "best": 1200,
+   "flagged": {},
+   "max_dist": 0.73,
+   "oki": {
+    "adv": 2,
+    "min": 2,
+    "max": 2,
+    "n": 2,
+    "knockdown": "none"
+   }
+  },
+  {
+   "route": "2MP > 5MP > DRC > 2MP > 4HP > Renversé (hit grab) (M)",
+   "starter": "2MP",
+   "position": "midscreen",
+   "drive": 3,
+   "super": 0,
+   "stocks": 0,
+   "seen": 3,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 2794,
+     "median": 2794
+    },
+    "counter hit": {
+     "n": 2,
+     "best": 3067,
+     "median": 3028
+    }
+   },
+   "best": 3067,
+   "flagged": {
+    "clean hit": 1,
+    "counter hit": 2
+   },
+   "max_dist": 1.25,
+   "oki": {
+    "adv": 15,
+    "min": 15,
+    "max": 38,
+    "n": 3,
+    "knockdown": "hard knockdown"
+   }
+  },
+  {
+   "route": "2MP > 4HP > Renversé (hit grab) (M)",
+   "starter": "2MP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 1,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 3000,
+     "median": 3000
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 2140,
+     "median": 2140
+    }
+   },
+   "best": 3000,
+   "flagged": {
+    "punish counter": 1,
+    "clean hit": 1
+   },
+   "max_dist": 0.79,
+   "oki": {
+    "adv": 15,
+    "min": 15,
+    "max": 15,
+    "n": 1,
+    "knockdown": "hard knockdown"
+   }
+  },
+  {
+   "route": "2MP > DRC > 2MP > 4HP > Renversé (hit grab) (L)",
+   "starter": "2MP",
+   "position": "midscreen",
+   "drive": 3,
+   "super": 0,
+   "stocks": 0,
+   "seen": 4,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 3,
+     "best": 2924,
+     "median": 2747
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 2747,
+     "median": 2747
+    }
+   },
+   "best": 2924,
+   "flagged": {
+    "punish counter": 1,
+    "counter hit": 2
+   },
+   "max_dist": 1.87,
+   "oki": {
+    "adv": 15,
+    "min": 15,
+    "max": 25,
+    "n": 4,
+    "knockdown": "hard knockdown"
+   }
+  },
+  {
+   "route": "2MP > DRC > 2MP > 4HP > Renversé (hit grab) (M)",
+   "starter": "2MP",
+   "position": "midscreen",
+   "drive": 3,
+   "super": 0,
+   "stocks": 0,
+   "seen": 3,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 2600,
+     "median": 2600
+    },
+    "punish counter": {
+     "n": 2,
+     "best": 2865,
+     "median": 2732
+    }
+   },
+   "best": 2865,
+   "flagged": {
+    "punish counter": 2,
+    "counter hit": 1
+   },
+   "max_dist": 1.81,
+   "oki": {
+    "adv": 15,
+    "min": 15,
+    "max": 25,
+    "n": 3,
+    "knockdown": "hard knockdown"
+   }
+  },
+  {
+   "route": "2MP > Dégagé (LK)",
+   "starter": "2MP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 2120,
+     "median": 1920
+    }
+   },
+   "best": 2120,
+   "flagged": {
+    "counter hit": 2
+   },
+   "max_dist": 1.45,
+   "oki": {
+    "adv": 21,
+    "min": 21,
+    "max": 21,
+    "n": 2,
+    "knockdown": "back recovery"
+   }
+  },
+  {
+   "route": "2MP > Rond-point (H)",
+   "starter": "2MP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 3,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 3,
+     "best": 1960,
+     "median": 1520
+    }
+   },
+   "best": 1960,
+   "flagged": {
+    "counter hit": 1
+   },
+   "max_dist": 1.74,
+   "oki": {
+    "adv": 37,
+    "min": 37,
+    "max": 37,
+    "n": 3,
+    "knockdown": "back recovery"
+   }
+  },
+  {
+   "route": "4HP > Renversé > Grand Fouetté (M) > 4HP > Renversé > Grand Fouetté (L) > 5HP > 5HP_TC",
+   "starter": "4HP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "punish counter": {
+     "n": 2,
+     "best": 3416,
+     "median": 2473
+    }
+   },
+   "best": 3416,
+   "flagged": {
+    "punish counter": 2
+   },
+   "max_dist": 0.75,
+   "oki": {
+    "adv": 11,
+    "min": 11,
+    "max": 11,
+    "n": 2,
+    "knockdown": "none"
+   }
+  },
+  {
+   "route": "4HP > Renversé > Grand Fouetté (M) > 4HP > Rond-point (M) > Renversé (hit grab) (M)",
+   "starter": "4HP",
+   "position": "corner",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 3,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 3272,
+     "median": 3272
+    },
+    "counter hit": {
+     "n": 1,
+     "best": 3020,
+     "median": 3020
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 1510,
+     "median": 1510
+    }
+   },
+   "best": 3272,
+   "flagged": {
+    "punish counter": 1,
+    "clean hit": 1
+   },
+   "max_dist": 0.92,
+   "oki": {
+    "adv": 25,
+    "min": 15,
+    "max": 25,
+    "n": 3,
+    "knockdown": "hard knockdown"
+   }
+  },
+  {
+   "route": "4HP > Renversé > Grand Fouetté (M) > 4HP > Rond-point > Renversé (hit grab) (M)",
+   "starter": "4HP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "punish counter": {
+     "n": 2,
+     "best": 3080,
+     "median": 2295
+    }
+   },
+   "best": 3080,
+   "flagged": {
+    "punish counter": 2
+   },
+   "max_dist": 0.7,
+   "oki": {
+    "adv": 15,
+    "min": 15,
+    "max": 15,
+    "n": 2,
+    "knockdown": "hard knockdown"
+   }
+  },
+  {
+   "route": "4HP > Renversé (hit grab) (M)",
+   "starter": "4HP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 4,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 3,
+     "best": 2650,
+     "median": 2500
+    },
+    "counter hit": {
+     "n": 1,
+     "best": 2360,
+     "median": 2360
+    }
+   },
+   "best": 2650,
+   "flagged": {
+    "clean hit": 2,
+    "counter hit": 1
+   },
+   "max_dist": 0.71,
+   "oki": {
+    "adv": 20,
+    "min": 15,
+    "max": 25,
+    "n": 4,
+    "knockdown": "hard knockdown"
+   }
+  },
+  {
+   "route": "4HP > Renversé (hit grab) (L)",
+   "starter": "4HP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 8,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 6,
+     "best": 2300,
+     "median": 2150
+    },
+    "counter hit": {
+     "n": 2,
+     "best": 2610,
+     "median": 2460
+    }
+   },
+   "best": 2610,
+   "flagged": {
+    "counter hit": 1,
+    "clean hit": 5
+   },
+   "max_dist": 0.95,
+   "oki": {
+    "adv": 15,
+    "min": 15,
+    "max": 25,
+    "n": 8,
+    "knockdown": "hard knockdown"
+   }
+  },
+  {
+   "route": "4HP > Renversé (hit grab) (L)",
+   "starter": "4HP",
+   "position": "corner",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 5,
+   "killed": 1,
+   "damage": {
+    "clean hit": {
+     "n": 3,
+     "best": 2600,
+     "median": 2300
+    },
+    "counter hit": {
+     "n": 2,
+     "best": 2310,
+     "median": 2270
+    }
+   },
+   "best": 2600,
+   "flagged": {
+    "clean hit": 2,
+    "counter hit": 1
+   },
+   "max_dist": 1.07,
+   "oki": {
+    "adv": 15,
+    "min": 15,
+    "max": 15,
+    "n": 3,
+    "knockdown": "hard knockdown"
+   }
+  },
+  {
+   "route": "4HP > Renversé (hit grab)",
+   "starter": "4HP",
+   "position": "corner",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 2,
+     "best": 2200,
+     "median": 2140
+    }
+   },
+   "best": 2200,
+   "flagged": {
+    "clean hit": 1
+   },
+   "max_dist": 0.7,
+   "oki": {
+    "adv": 15,
+    "min": 15,
+    "max": 15,
+    "n": 2,
+    "knockdown": "hard knockdown"
+   }
+  },
+  {
+   "route": "4HP > Renversé (hit grab) (M)",
+   "starter": "4HP",
+   "position": "corner",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 2,
+     "best": 1880,
+     "median": 1820
+    }
+   },
+   "best": 1880,
+   "flagged": {
+    "clean hit": 1
+   },
+   "max_dist": 0.7,
+   "oki": {
+    "adv": 15,
+    "min": 15,
+    "max": 15,
+    "n": 2,
+    "knockdown": "hard knockdown"
+   }
+  },
+  {
+   "route": "4HP > Renversé > Grand Fouetté",
+   "starter": "4HP",
+   "position": "corner",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 2,
+     "best": 1216,
+     "median": 1216
+    }
+   },
+   "best": 1216,
+   "flagged": {
+    "clean hit": 2
+   },
+   "max_dist": 0.7,
+   "oki": {
+    "adv": 58,
+    "min": 58,
+    "max": 58,
+    "n": 2,
+    "knockdown": "hard knockdown"
+   }
+  },
+  {
+   "route": "4MK > 4MK_TC > Dégagé (LK)",
+   "starter": "4MK",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 1900,
+     "median": 1900
+    },
+    "counter hit": {
+     "n": 1,
+     "best": 2120,
+     "median": 2120
+    }
+   },
+   "best": 2120,
+   "flagged": {
+    "counter hit": 1
+   },
+   "max_dist": 0.85,
+   "oki": {
+    "adv": 31,
+    "min": 31,
+    "max": 31,
+    "n": 1,
+    "knockdown": "back recovery"
+   }
+  },
+  {
+   "route": "5HK > 5MP > DRC > 2MP > 4HP > Renversé (hit grab) (M)",
+   "starter": "5HK",
+   "position": "midscreen",
+   "drive": 3,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "punish counter": {
+     "n": 2,
+     "best": 3427,
+     "median": 3350
+    }
+   },
+   "best": 3427,
+   "flagged": {
+    "punish counter": 1
+   },
+   "max_dist": 1.02,
+   "oki": {
+    "adv": 20,
+    "min": 15,
+    "max": 25,
+    "n": 2,
+    "knockdown": "hard knockdown"
+   }
+  },
+  {
+   "route": "5HK > Dégagé (MK)",
+   "starter": "5HK",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 3,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 2280,
+     "median": 2280
+    },
+    "punish counter": {
+     "n": 2,
+     "best": 2280,
+     "median": 2280
+    }
+   },
+   "best": 2280,
+   "flagged": {
+    "punish counter": 2
+   },
+   "max_dist": 1.65,
+   "oki": {
+    "adv": 38,
+    "min": 33,
+    "max": 43,
+    "n": 2,
+    "knockdown": "back recovery"
+   }
+  },
+  {
+   "route": "5HK > Dégagé (LK)",
+   "starter": "5HK",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 6,
+   "killed": 1,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 2080,
+     "median": 2080
+    },
+    "punish counter": {
+     "n": 5,
+     "best": 2080,
+     "median": 2080
+    }
+   },
+   "best": 2080,
+   "flagged": {
+    "punish counter": 5
+   },
+   "max_dist": 1.8,
+   "oki": {
+    "adv": 31,
+    "min": 21,
+    "max": 54,
+    "n": 4,
+    "knockdown": "hard knockdown"
+   }
+  },
+  {
+   "route": "5HP > 5HP_TC > Rond-point (OD) > DR > 5LK > Renversé (hit grab) (L)",
+   "starter": "5HP",
+   "position": "midscreen",
+   "drive": 3,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "punish counter": {
+     "n": 2,
+     "best": 3029,
+     "median": 2934
+    }
+   },
+   "best": 3029,
+   "flagged": {
+    "punish counter": 2
+   },
+   "max_dist": 1.3,
+   "oki": {
+    "adv": 15,
+    "min": 15,
+    "max": 15,
+    "n": 2,
+    "knockdown": "hard knockdown"
+   }
+  },
+  {
+   "route": "5HP > 5HP_TC > Rond-point (OD) > Dégagé (MK)",
+   "starter": "5HP",
+   "position": "midscreen",
+   "drive": 2,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 2840,
+     "median": 2840
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 2840,
+     "median": 2840
+    }
+   },
+   "best": 2840,
+   "flagged": {
+    "punish counter": 1
+   },
+   "max_dist": 1.46,
+   "oki": {
+    "adv": 41,
+    "min": 36,
+    "max": 46,
+    "n": 2,
+    "knockdown": "hard knockdown"
+   }
+  },
+  {
+   "route": "5HP > 5HP_TC",
+   "starter": "5HP",
+   "position": "corner",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 25,
+   "killed": 1,
+   "damage": {
+    "clean hit": {
+     "n": 16,
+     "best": 1670,
+     "median": 1400
+    },
+    "counter hit": {
+     "n": 5,
+     "best": 1560,
+     "median": 1560
+    },
+    "punish counter": {
+     "n": 4,
+     "best": 1560,
+     "median": 1560
+    }
+   },
+   "best": 1670,
+   "flagged": {
+    "punish counter": 4,
+    "clean hit": 16,
+    "counter hit": 5
+   },
+   "max_dist": 1.47,
+   "oki": {
+    "adv": 3,
+    "min": 3,
+    "max": 58,
+    "n": 24,
+    "knockdown": "none"
+   }
+  },
+  {
+   "route": "5HP > 5HP_TC",
+   "starter": "5HP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 29,
+   "killed": 1,
+   "damage": {
+    "clean hit": {
+     "n": 8,
+     "best": 1400,
+     "median": 1400
+    },
+    "counter hit": {
+     "n": 15,
+     "best": 1642,
+     "median": 1560
+    },
+    "punish counter": {
+     "n": 6,
+     "best": 1560,
+     "median": 1560
+    }
+   },
+   "best": 1642,
+   "flagged": {
+    "clean hit": 6,
+    "punish counter": 5,
+    "counter hit": 10
+   },
+   "max_dist": 1.54,
+   "oki": {
+    "adv": 3,
+    "min": 3,
+    "max": 48,
+    "n": 28,
+    "knockdown": "none"
+   }
+  },
+  {
+   "route": "5LK > DRC > 2MP > 4HP > Renversé (hit grab) (M)",
+   "starter": "5LK",
+   "position": "corner",
+   "drive": 3,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 2260,
+     "median": 2260
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 1954,
+     "median": 1954
+    }
+   },
+   "best": 2260,
+   "flagged": {},
+   "max_dist": 1.55,
+   "oki": {
+    "adv": 15,
+    "min": 15,
+    "max": 15,
+    "n": 2,
+    "knockdown": "hard knockdown"
+   }
+  },
+  {
+   "route": "5LK > DRC > 2MP > 4HP > Renversé (hit grab)",
+   "starter": "5LK",
+   "position": "midscreen",
+   "drive": 3,
+   "super": 0,
+   "stocks": 0,
+   "seen": 4,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 3,
+     "best": 2157,
+     "median": 2107
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 2030,
+     "median": 2030
+    }
+   },
+   "best": 2157,
+   "flagged": {
+    "punish counter": 1,
+    "counter hit": 2
+   },
+   "max_dist": 1.65,
+   "oki": {
+    "adv": 15,
+    "min": 15,
+    "max": 15,
+    "n": 4,
+    "knockdown": "hard knockdown"
+   }
+  },
+  {
+   "route": "5LK > DRC > 2LP > 5MP > Dégagé (LK)",
+   "starter": "5LK",
+   "position": "midscreen",
+   "drive": 3,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 1368,
+     "median": 1368
+    },
+    "counter hit": {
+     "n": 1,
+     "best": 1428,
+     "median": 1428
+    }
+   },
+   "best": 1428,
+   "flagged": {},
+   "max_dist": 1.72,
+   "oki": {
+    "adv": 31,
+    "min": 31,
+    "max": 31,
+    "n": 2,
+    "knockdown": "hard knockdown"
+   }
+  },
+  {
+   "route": "5LK > Dégagé (LK)",
+   "starter": "5LK",
+   "position": "corner",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 1160,
+     "median": 1160
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 1160,
+     "median": 1160
+    }
+   },
+   "best": 1160,
+   "flagged": {
+    "counter hit": 1,
+    "punish counter": 1
+   },
+   "max_dist": 1.71,
+   "oki": {
+    "adv": 21,
+    "min": 21,
+    "max": 21,
+    "n": 2,
+    "knockdown": "back recovery"
+   }
+  },
+  {
+   "route": "5LP > 5MP > DRC > 2MP > 4HP > Renversé (hit grab) (M)",
+   "starter": "5LP",
+   "position": "midscreen",
+   "drive": 3,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "punish counter": {
+     "n": 2,
+     "best": 2379,
+     "median": 2316
+    }
+   },
+   "best": 2379,
+   "flagged": {
+    "punish counter": 2
+   },
+   "max_dist": 1.34,
+   "oki": {
+    "adv": 15,
+    "min": 15,
+    "max": 15,
+    "n": 2,
+    "knockdown": "hard knockdown"
+   }
+  },
+  {
+   "route": "5LP > 4HP > Renversé (hit grab) (M)",
+   "starter": "5LP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 4,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 1920,
+     "median": 1920
+    },
+    "counter hit": {
+     "n": 2,
+     "best": 1980,
+     "median": 1980
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 2190,
+     "median": 2190
+    }
+   },
+   "best": 2190,
+   "flagged": {
+    "clean hit": 1,
+    "counter hit": 2,
+    "punish counter": 1
+   },
+   "max_dist": 1.07,
+   "oki": {
+    "adv": 20,
+    "min": 15,
+    "max": 25,
+    "n": 4,
+    "knockdown": "hard knockdown"
+   }
+  },
+  {
+   "route": "5LP > Rond-point (H)",
+   "starter": "5LP",
+   "position": "corner",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 1880,
+     "median": 1880
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 1160,
+     "median": 1160
+    }
+   },
+   "best": 1880,
+   "flagged": {
+    "counter hit": 1
+   },
+   "max_dist": 1.1,
+   "oki": {
+    "adv": 42,
+    "min": 37,
+    "max": 47,
+    "n": 2,
+    "knockdown": "back recovery"
+   }
+  },
+  {
+   "route": "5LP > DRC > 5LP > 4HP > Renversé (hit grab) (M)",
+   "starter": "5LP",
+   "position": "midscreen",
+   "drive": 3,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 1836,
+     "median": 1740
+    }
+   },
+   "best": 1836,
+   "flagged": {
+    "counter hit": 1
+   },
+   "max_dist": 0.7,
+   "oki": {
+    "adv": 15,
+    "min": 15,
+    "max": 15,
+    "n": 2,
+    "knockdown": "hard knockdown"
+   }
+  },
+  {
+   "route": "5LP > 2LP > Rond-point (H)",
+   "starter": "5LP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 3,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 1160,
+     "median": 1160
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 1160,
+     "median": 1160
+    },
+    "reversal": {
+     "n": 1,
+     "best": 1160,
+     "median": 1160
+    }
+   },
+   "best": 1160,
+   "flagged": {
+    "punish counter": 1,
+    "reversal": 1,
+    "counter hit": 1
+   },
+   "max_dist": 0.84,
+   "oki": {
+    "adv": 37,
+    "min": 37,
+    "max": 47,
+    "n": 3,
+    "knockdown": "back recovery"
+   }
+  },
+  {
+   "route": "5LP > 5LK > Rond-point (L)",
+   "starter": "5LP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 1160,
+     "median": 1160
+    }
+   },
+   "best": 1160,
+   "flagged": {},
+   "max_dist": 1.02,
+   "oki": {
+    "adv": 37,
+    "min": 37,
+    "max": 37,
+    "n": 2,
+    "knockdown": "back recovery"
+   }
+  },
+  {
+   "route": "5LP > DRC > 5LP",
+   "starter": "5LP",
+   "position": "corner",
+   "drive": 3,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 930,
+     "median": 930
+    },
+    "reversal": {
+     "n": 1,
+     "best": 930,
+     "median": 930
+    }
+   },
+   "best": 930,
+   "flagged": {
+    "counter hit": 1,
+    "reversal": 1
+   },
+   "max_dist": 0.91,
+   "oki": {
+    "adv": 4,
+    "min": 4,
+    "max": 4,
+    "n": 2,
+    "knockdown": "none"
+   }
+  },
+  {
+   "route": "5LP > 2LP",
+   "starter": "5LP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 750,
+     "median": 750
+    },
+    "counter hit": {
+     "n": 1,
+     "best": 600,
+     "median": 600
+    }
+   },
+   "best": 750,
+   "flagged": {
+    "counter hit": 1,
+    "clean hit": 1
+   },
+   "max_dist": 0.76,
+   "oki": {
+    "adv": 13,
+    "min": 3,
+    "max": 24,
+    "n": 2,
+    "knockdown": "none"
+   }
+  },
+  {
+   "route": "5LP > 2LK",
+   "starter": "5LP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 460,
+     "median": 460
+    },
+    "counter hit": {
+     "n": 1,
+     "best": 520,
+     "median": 520
+    }
+   },
+   "best": 520,
+   "flagged": {
+    "clean hit": 1,
+    "counter hit": 1
+   },
+   "max_dist": 1.18,
+   "oki": {
+    "adv": -1,
+    "min": -1,
+    "max": -1,
+    "n": 2,
+    "knockdown": "none"
+   }
+  },
+  {
+   "route": "5MK > DRC > 2MP > 4HP > Renversé (hit grab) (M)",
+   "starter": "5MK",
+   "position": "midscreen",
+   "drive": 3,
+   "super": 0,
+   "stocks": 0,
+   "seen": 3,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 2480,
+     "median": 2480
+    },
+    "counter hit": {
+     "n": 1,
+     "best": 2600,
+     "median": 2600
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 2600,
+     "median": 2600
+    }
+   },
+   "best": 2600,
+   "flagged": {
+    "punish counter": 1,
+    "clean hit": 1
+   },
+   "max_dist": 1.8,
+   "oki": {
+    "adv": 15,
+    "min": 15,
+    "max": 25,
+    "n": 3,
+    "knockdown": "hard knockdown"
+   }
+  },
+  {
+   "route": "5MP > DRC (burnout) > 2MP > 4HP > Rond-point (L) > SA3 Pas de Deux",
+   "starter": "5MP",
+   "position": "midscreen",
+   "drive": 3,
+   "super": 3,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 2,
+   "damage": {
+    "punish counter": {
+     "n": 2,
+     "best": 4223,
+     "median": 3734
+    }
+   },
+   "best": 4223,
+   "flagged": {
+    "punish counter": 1
+   },
+   "max_dist": 0.95,
+   "oki": null
+  },
+  {
+   "route": "5MP > DRC > 4HP > Renversé > Grand Fouetté (M) > 4HP > Renversé (hit grab) (M)",
+   "starter": "5MP",
+   "position": "midscreen",
+   "drive": 3,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 3220,
+     "median": 3159
+    }
+   },
+   "best": 3220,
+   "flagged": {
+    "counter hit": 1
+   },
+   "max_dist": 1.33,
+   "oki": {
+    "adv": 15,
+    "min": 15,
+    "max": 15,
+    "n": 2,
+    "knockdown": "hard knockdown"
+   }
+  },
+  {
+   "route": "5MP > DRC > 2MP > 4HP > Renversé (hit grab) (M)",
+   "starter": "5MP",
+   "position": "corner",
+   "drive": 3,
+   "super": 0,
+   "stocks": 0,
+   "seen": 10,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 2480,
+     "median": 2480
+    },
+    "counter hit": {
+     "n": 8,
+     "best": 3200,
+     "median": 2688
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 2688,
+     "median": 2688
+    }
+   },
+   "best": 3200,
+   "flagged": {
+    "counter hit": 6,
+    "punish counter": 1,
+    "clean hit": 1
+   },
+   "max_dist": 1.34,
+   "oki": {
+    "adv": 20,
+    "min": 15,
+    "max": 25,
+    "n": 10,
+    "knockdown": "hard knockdown"
+   }
+  },
+  {
+   "route": "5MP > DRC > 4HP > Renversé > Grand Fouetté (M) > 4HP > Renversé (hit grab) (M)",
+   "starter": "5MP",
+   "position": "corner",
+   "drive": 3,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 2973,
+     "median": 2973
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 3162,
+     "median": 3162
+    }
+   },
+   "best": 3162,
+   "flagged": {
+    "punish counter": 1
+   },
+   "max_dist": 1.51,
+   "oki": {
+    "adv": 15,
+    "min": 15,
+    "max": 15,
+    "n": 2,
+    "knockdown": "hard knockdown"
+   }
+  },
+  {
+   "route": "5MP > DRC > 2MP > 4HP > Renversé (hit grab) (M)",
+   "starter": "5MP",
+   "position": "midscreen",
+   "drive": 3,
+   "super": 0,
+   "stocks": 0,
+   "seen": 33,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 6,
+     "best": 2745,
+     "median": 2568
+    },
+    "counter hit": {
+     "n": 15,
+     "best": 3067,
+     "median": 2600
+    },
+    "punish counter": {
+     "n": 12,
+     "best": 2865,
+     "median": 2688
+    }
+   },
+   "best": 3067,
+   "flagged": {
+    "punish counter": 9,
+    "clean hit": 6,
+    "counter hit": 13
+   },
+   "max_dist": 1.67,
+   "oki": {
+    "adv": 15,
+    "min": 15,
+    "max": 48,
+    "n": 33,
+    "knockdown": "hard knockdown"
+   }
+  },
+  {
+   "route": "5MP > DRC > 4HP > Renversé > Grand Fouetté (M) > 4HP > Renversé (hit grab)",
+   "starter": "5MP",
+   "position": "midscreen",
+   "drive": 3,
+   "super": 0,
+   "stocks": 0,
+   "seen": 3,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 2790,
+     "median": 2790
+    },
+    "counter hit": {
+     "n": 2,
+     "best": 3036,
+     "median": 3004
+    }
+   },
+   "best": 3036,
+   "flagged": {
+    "counter hit": 2,
+    "clean hit": 1
+   },
+   "max_dist": 0.91,
+   "oki": {
+    "adv": 15,
+    "min": 15,
+    "max": 15,
+    "n": 3,
+    "knockdown": "hard knockdown"
+   }
+  },
+  {
+   "route": "5MP > DRC > 2MP > 4HP > Renversé (hit grab)",
+   "starter": "5MP",
+   "position": "midscreen",
+   "drive": 3,
+   "super": 0,
+   "stocks": 0,
+   "seen": 12,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 8,
+     "best": 2865,
+     "median": 2688
+    },
+    "punish counter": {
+     "n": 4,
+     "best": 2777,
+     "median": 2688
+    }
+   },
+   "best": 2865,
+   "flagged": {
+    "counter hit": 6,
+    "punish counter": 2
+   },
+   "max_dist": 1.62,
+   "oki": {
+    "adv": 15,
+    "min": 15,
+    "max": 25,
+    "n": 12,
+    "knockdown": "hard knockdown"
+   }
+  },
+  {
+   "route": "5MP > DRC > 2MP > 4HP > Renversé (hit grab)",
+   "starter": "5MP",
+   "position": "corner",
+   "drive": 3,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 2865,
+     "median": 2732
+    }
+   },
+   "best": 2865,
+   "flagged": {
+    "counter hit": 1
+   },
+   "max_dist": 1.34,
+   "oki": {
+    "adv": 15,
+    "min": 15,
+    "max": 15,
+    "n": 2,
+    "knockdown": "hard knockdown"
+   }
+  },
+  {
+   "route": "5MP > DRC > 2MP > 4HP > Renversé (hit grab) (L)",
+   "starter": "5MP",
+   "position": "midscreen",
+   "drive": 3,
+   "super": 0,
+   "stocks": 0,
+   "seen": 3,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 3,
+     "best": 2658,
+     "median": 2658
+    }
+   },
+   "best": 2658,
+   "flagged": {
+    "counter hit": 2
+   },
+   "max_dist": 1.34,
+   "oki": {
+    "adv": 25,
+    "min": 25,
+    "max": 25,
+    "n": 3,
+    "knockdown": "hard knockdown"
+   }
+  },
+  {
+   "route": "5MP > 2LP > DRC > 5LP > 4HP > Renversé (hit grab) (M)",
+   "starter": "5MP",
+   "position": "midscreen",
+   "drive": 3,
+   "super": 0,
+   "stocks": 0,
+   "seen": 3,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 2290,
+     "median": 2290
+    },
+    "counter hit": {
+     "n": 1,
+     "best": 2639,
+     "median": 2639
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 2486,
+     "median": 2486
+    }
+   },
+   "best": 2639,
+   "flagged": {
+    "counter hit": 1,
+    "punish counter": 1,
+    "clean hit": 1
+   },
+   "max_dist": 1.07,
+   "oki": {
+    "adv": 15,
+    "min": 15,
+    "max": 25,
+    "n": 3,
+    "knockdown": "hard knockdown"
+   }
+  },
+  {
+   "route": "5MP > DRC > 4HP > Renversé (hit grab) (M)",
+   "starter": "5MP",
+   "position": "midscreen",
+   "drive": 3,
+   "super": 0,
+   "stocks": 0,
+   "seen": 4,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 2538,
+     "median": 2538
+    },
+    "counter hit": {
+     "n": 3,
+     "best": 2556,
+     "median": 2352
+    }
+   },
+   "best": 2556,
+   "flagged": {
+    "counter hit": 1
+   },
+   "max_dist": 1.3,
+   "oki": {
+    "adv": 20,
+    "min": 15,
+    "max": 25,
+    "n": 4,
+    "knockdown": "hard knockdown"
+   }
+  },
+  {
+   "route": "5MP > 5LP > Rond-point (OD) > Dégagé (MK) (L)",
+   "starter": "5MP",
+   "position": "midscreen",
+   "drive": 2,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 2500,
+     "median": 2500
+    }
+   },
+   "best": 2500,
+   "flagged": {
+    "counter hit": 2
+   },
+   "max_dist": 0.7,
+   "oki": {
+    "adv": 43,
+    "min": 43,
+    "max": 43,
+    "n": 2,
+    "knockdown": "back recovery"
+   }
+  },
+  {
+   "route": "5MP > 2LP > Rond-point (OD) > Dégagé (MK)",
+   "starter": "5MP",
+   "position": "midscreen",
+   "drive": 2,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 1,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 2500,
+     "median": 2283
+    }
+   },
+   "best": 2500,
+   "flagged": {
+    "counter hit": 2
+   },
+   "max_dist": 1.05,
+   "oki": {
+    "adv": 33,
+    "min": 33,
+    "max": 33,
+    "n": 1,
+    "knockdown": "hard knockdown"
+   }
+  },
+  {
+   "route": "5MP > DRC > 2MP > 4HP > Dégagé (MK)",
+   "starter": "5MP",
+   "position": "midscreen",
+   "drive": 3,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 2362,
+     "median": 2362
+    },
+    "counter hit": {
+     "n": 1,
+     "best": 2482,
+     "median": 2482
+    }
+   },
+   "best": 2482,
+   "flagged": {
+    "clean hit": 1,
+    "counter hit": 1
+   },
+   "max_dist": 1.3,
+   "oki": {
+    "adv": 33,
+    "min": 33,
+    "max": 33,
+    "n": 2,
+    "knockdown": "back recovery"
+   }
+  },
+  {
+   "route": "5MP > DRC > 4HP > Renversé > Grand Fouetté (M) > 5HP > 5HP_TC",
+   "starter": "5MP",
+   "position": "midscreen",
+   "drive": 3,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 2436,
+     "median": 2436
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 2436,
+     "median": 2436
+    }
+   },
+   "best": 2436,
+   "flagged": {
+    "counter hit": 1,
+    "punish counter": 1
+   },
+   "max_dist": 0.75,
+   "oki": {
+    "adv": 6,
+    "min": 5,
+    "max": 7,
+    "n": 2,
+    "knockdown": "none"
+   }
+  },
+  {
+   "route": "5MP > DRC > 2MK > 4HP > Renversé (hit grab)",
+   "starter": "5MP",
+   "position": "midscreen",
+   "drive": 3,
+   "super": 0,
+   "stocks": 0,
+   "seen": 3,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 2358,
+     "median": 2358
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 2408,
+     "median": 2408
+    },
+    "reversal": {
+     "n": 1,
+     "best": 2358,
+     "median": 2358
+    }
+   },
+   "best": 2408,
+   "flagged": {
+    "clean hit": 1,
+    "reversal": 1,
+    "punish counter": 1
+   },
+   "max_dist": 1.34,
+   "oki": {
+    "adv": 25,
+    "min": 15,
+    "max": 25,
+    "n": 3,
+    "knockdown": "hard knockdown"
+   }
+  },
+  {
+   "route": "5MP > DRC > 4HP > 5MP > Dégagé (LK)",
+   "starter": "5MP",
+   "position": "midscreen",
+   "drive": 3,
+   "super": 0,
+   "stocks": 0,
+   "seen": 3,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 2,
+     "best": 2278,
+     "median": 2278
+    },
+    "counter hit": {
+     "n": 1,
+     "best": 2398,
+     "median": 2398
+    }
+   },
+   "best": 2398,
+   "flagged": {
+    "counter hit": 1,
+    "clean hit": 2
+   },
+   "max_dist": 1.26,
+   "oki": {
+    "adv": 21,
+    "min": 21,
+    "max": 21,
+    "n": 2,
+    "knockdown": "back recovery"
+   }
+  },
+  {
+   "route": "5MP > DRC > 4HP > Renversé > Grand Fouetté (L) > Dégagé (MK)",
+   "starter": "5MP",
+   "position": "midscreen",
+   "drive": 3,
+   "super": 0,
+   "stocks": 0,
+   "seen": 4,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 2388,
+     "median": 2388
+    },
+    "punish counter": {
+     "n": 3,
+     "best": 2388,
+     "median": 2388
+    }
+   },
+   "best": 2388,
+   "flagged": {
+    "punish counter": 3,
+    "counter hit": 1
+   },
+   "max_dist": 1.15,
+   "oki": {
+    "adv": 33,
+    "min": 33,
+    "max": 43,
+    "n": 4,
+    "knockdown": "back recovery"
+   }
+  },
+  {
+   "route": "5MP > DRC > 4HP > Renversé > Grand Fouetté > Dégagé (MK)",
+   "starter": "5MP",
+   "position": "midscreen",
+   "drive": 3,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "punish counter": {
+     "n": 2,
+     "best": 2388,
+     "median": 2388
+    }
+   },
+   "best": 2388,
+   "flagged": {
+    "punish counter": 2
+   },
+   "max_dist": 1.35,
+   "oki": {
+    "adv": 34,
+    "min": 34,
+    "max": 34,
+    "n": 2,
+    "knockdown": "back recovery"
+   }
+  },
+  {
+   "route": "5MP > Renversé (hit grab) (L)",
+   "starter": "5MP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 12,
+   "killed": 1,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 2370,
+     "median": 2220
+    },
+    "punish counter": {
+     "n": 10,
+     "best": 2370,
+     "median": 2145
+    }
+   },
+   "best": 2370,
+   "flagged": {
+    "punish counter": 6,
+    "counter hit": 2
+   },
+   "max_dist": 1.41,
+   "oki": {
+    "adv": 15,
+    "min": 15,
+    "max": 25,
+    "n": 11,
+    "knockdown": "hard knockdown"
+   }
+  },
+  {
+   "route": "5MP > DRC > 2MP > 4HP > Dégagé (LK)",
+   "starter": "5MP",
+   "position": "midscreen",
+   "drive": 3,
+   "super": 0,
+   "stocks": 0,
+   "seen": 7,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 4,
+     "best": 2364,
+     "median": 2364
+    },
+    "punish counter": {
+     "n": 3,
+     "best": 2364,
+     "median": 2364
+    }
+   },
+   "best": 2364,
+   "flagged": {
+    "counter hit": 4,
+    "punish counter": 2
+   },
+   "max_dist": 1.4,
+   "oki": {
+    "adv": 21,
+    "min": 21,
+    "max": 46,
+    "n": 6,
+    "knockdown": "back recovery"
+   }
+  },
+  {
+   "route": "5MP > Renversé (hit grab) (L)",
+   "starter": "5MP",
+   "position": "corner",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 2070,
+     "median": 2070
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 2220,
+     "median": 2220
+    }
+   },
+   "best": 2220,
+   "flagged": {
+    "punish counter": 1,
+    "counter hit": 1
+   },
+   "max_dist": 1.18,
+   "oki": {
+    "adv": 20,
+    "min": 15,
+    "max": 25,
+    "n": 2,
+    "knockdown": "hard knockdown"
+   }
+  },
+  {
+   "route": "5MP > DRC > 2MP > 4HP",
+   "starter": "5MP",
+   "position": "midscreen",
+   "drive": 3,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 1,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 1774,
+     "median": 1564
+    }
+   },
+   "best": 1774,
+   "flagged": {
+    "counter hit": 1
+   },
+   "max_dist": 0.82,
+   "oki": {
+    "adv": 3,
+    "min": 3,
+    "max": 3,
+    "n": 1,
+    "knockdown": "none"
+   }
+  },
+  {
+   "route": "5MP > Dégagé (HK, overhead)",
+   "starter": "5MP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 1600,
+     "median": 1600
+    },
+    "counter hit": {
+     "n": 1,
+     "best": 1720,
+     "median": 1720
+    }
+   },
+   "best": 1720,
+   "flagged": {
+    "clean hit": 1,
+    "counter hit": 1
+   },
+   "max_dist": 1.09,
+   "oki": {
+    "adv": 18,
+    "min": 3,
+    "max": 33,
+    "n": 2,
+    "knockdown": "hard knockdown"
+   }
+  },
+  {
+   "route": "5MP > 2LP > Rond-point (H)",
+   "starter": "5MP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 4,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 4,
+     "best": 1660,
+     "median": 1660
+    }
+   },
+   "best": 1660,
+   "flagged": {
+    "counter hit": 3
+   },
+   "max_dist": 0.92,
+   "oki": {
+    "adv": 37,
+    "min": 37,
+    "max": 47,
+    "n": 4,
+    "knockdown": "back recovery"
+   }
+  },
+  {
+   "route": "5MP > DRC > 2MP",
+   "starter": "5MP",
+   "position": "midscreen",
+   "drive": 3,
+   "super": 0,
+   "stocks": 0,
+   "seen": 5,
+   "killed": 1,
+   "damage": {
+    "counter hit": {
+     "n": 4,
+     "best": 1230,
+     "median": 1230
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 1230,
+     "median": 1230
+    }
+   },
+   "best": 1230,
+   "flagged": {
+    "counter hit": 1,
+    "punish counter": 1
+   },
+   "max_dist": 1.35,
+   "oki": {
+    "adv": 10,
+    "min": 10,
+    "max": 10,
+    "n": 4,
+    "knockdown": "none"
+   }
+  },
+  {
+   "route": "5MP > 5MP_MK",
+   "starter": "5MP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 6,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 2,
+     "best": 1100,
+     "median": 1100
+    },
+    "counter hit": {
+     "n": 4,
+     "best": 1220,
+     "median": 1220
+    }
+   },
+   "best": 1220,
+   "flagged": {
+    "clean hit": 2,
+    "counter hit": 1
+   },
+   "max_dist": 1.32,
+   "oki": {
+    "adv": 2,
+    "min": 2,
+    "max": 32,
+    "n": 6,
+    "knockdown": "none"
+   }
+  },
+  {
+   "route": "Drive Impact > Manège Doré (command grab, Lv3)",
+   "starter": "Drive Impact",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 3,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 3,
+     "best": 3120,
+     "median": 3120
+    }
+   },
+   "best": 3120,
+   "flagged": {
+    "clean hit": 2
+   },
+   "max_dist": 0.84,
+   "oki": {
+    "adv": 19,
+    "min": 19,
+    "max": 29,
+    "n": 3,
+    "knockdown": "hard knockdown"
+   }
+  },
+  {
+   "route": "Drive Impact > Manège Doré (command grab, Lv3)",
+   "starter": "Drive Impact",
+   "position": "corner",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 3,
+   "killed": 2,
+   "damage": {
+    "clean hit": {
+     "n": 3,
+     "best": 3120,
+     "median": 1944
+    }
+   },
+   "best": 3120,
+   "flagged": {
+    "clean hit": 2
+   },
+   "max_dist": 0.78,
+   "oki": {
+    "adv": 19,
+    "min": 19,
+    "max": 19,
+    "n": 1,
+    "knockdown": "hard knockdown"
+   }
+  },
+  {
+   "route": "Drive Impact > 4HP > Renversé (hit grab) (M)",
+   "starter": "Drive Impact",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 5,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 5,
+     "best": 2790,
+     "median": 2685
+    }
+   },
+   "best": 2790,
+   "flagged": {
+    "clean hit": 3
+   },
+   "max_dist": 1.38,
+   "oki": {
+    "adv": 15,
+    "min": 15,
+    "max": 15,
+    "n": 5,
+    "knockdown": "hard knockdown"
+   }
+  },
+  {
+   "route": "Drive Impact > 3HK",
+   "starter": "Drive Impact",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 3,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 3,
+     "best": 1760,
+     "median": 1760
+    }
+   },
+   "best": 1760,
+   "flagged": {
+    "clean hit": 3
+   },
+   "max_dist": 1.51,
+   "oki": {
+    "adv": 30,
+    "min": 30,
+    "max": 30,
+    "n": 3,
+    "knockdown": "back recovery"
+   }
+  },
+  {
+   "route": "Drive Impact > 4HP",
+   "starter": "Drive Impact",
+   "position": "corner",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 2,
+     "best": 1600,
+     "median": 1600
+    }
+   },
+   "best": 1600,
+   "flagged": {
+    "clean hit": 2
+   },
+   "max_dist": 0.74,
+   "oki": null
+  },
+  {
+   "route": "Dégagé (HK, overhead) > 5LK > Rond-point (H)",
+   "starter": "Dégagé (HK, overhead)",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 2140,
+     "median": 2140
+    }
+   },
+   "best": 2140,
+   "flagged": {
+    "counter hit": 2
+   },
+   "max_dist": 0.6,
+   "oki": {
+    "adv": 42,
+    "min": 37,
+    "max": 47,
+    "n": 2,
+    "knockdown": "back recovery"
+   }
+  },
+  {
+   "route": "Renversé > Grand Fouetté (L) > Dégagé (MK)",
+   "starter": "Renversé > Grand Fouetté (L)",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 3,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 2,
+     "best": 1920,
+     "median": 1840
+    },
+    "counter hit": {
+     "n": 1,
+     "best": 1920,
+     "median": 1920
+    }
+   },
+   "best": 1920,
+   "flagged": {
+    "clean hit": 1,
+    "counter hit": 1
+   },
+   "max_dist": 1.6,
+   "oki": {
+    "adv": 34,
+    "min": 34,
+    "max": 36,
+    "n": 3,
+    "knockdown": "back recovery"
+   }
+  },
+  {
+   "route": "Rond-point (OD) > Renversé (hit grab) (L)",
+   "starter": "Rond-point (OD)",
+   "position": "corner",
+   "drive": 2,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 2250,
+     "median": 2250
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 2850,
+     "median": 2850
+    }
+   },
+   "best": 2850,
+   "flagged": {
+    "counter hit": 1,
+    "punish counter": 1
+   },
+   "max_dist": 1.01,
+   "oki": {
+    "adv": 15,
+    "min": 15,
+    "max": 15,
+    "n": 2,
+    "knockdown": "hard knockdown"
+   }
+  },
+  {
+   "route": "Rond-point (OD) > Renversé (hit grab) (L)",
+   "starter": "Rond-point (OD)",
+   "position": "midscreen",
+   "drive": 2,
+   "super": 0,
+   "stocks": 0,
+   "seen": 6,
+   "killed": 1,
+   "damage": {
+    "counter hit": {
+     "n": 6,
+     "best": 2700,
+     "median": 2325
+    }
+   },
+   "best": 2700,
+   "flagged": {
+    "counter hit": 6
+   },
+   "max_dist": 1.11,
+   "oki": {
+    "adv": 15,
+    "min": 15,
+    "max": 25,
+    "n": 5,
+    "knockdown": "hard knockdown"
+   }
+  },
+  {
+   "route": "Rond-point (OD) > Renversé (hit grab) (M)",
+   "starter": "Rond-point (OD)",
+   "position": "midscreen",
+   "drive": 2,
+   "super": 0,
+   "stocks": 0,
+   "seen": 7,
+   "killed": 1,
+   "damage": {
+    "clean hit": {
+     "n": 6,
+     "best": 2450,
+     "median": 1960
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 2450,
+     "median": 2450
+    }
+   },
+   "best": 2450,
+   "flagged": {
+    "punish counter": 1,
+    "clean hit": 5
+   },
+   "max_dist": 1.42,
+   "oki": {
+    "adv": 15,
+    "min": 15,
+    "max": 15,
+    "n": 6,
+    "knockdown": "hard knockdown"
+   }
+  },
+  {
+   "route": "Rond-point (OD) > Dégagé (MK)",
+   "starter": "Rond-point (OD)",
+   "position": "midscreen",
+   "drive": 2,
+   "super": 0,
+   "stocks": 0,
+   "seen": 3,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 2100,
+     "median": 2100
+    },
+    "punish counter": {
+     "n": 2,
+     "best": 2100,
+     "median": 2010
+    }
+   },
+   "best": 2100,
+   "flagged": {
+    "punish counter": 2
+   },
+   "max_dist": 1.31,
+   "oki": {
+    "adv": 35,
+    "min": 33,
+    "max": 37,
+    "n": 2,
+    "knockdown": "back recovery"
+   }
+  },
+  {
+   "route": "j.HK > 4HP > Renversé > Grand Fouetté > 4HP > Renversé (hit grab) (H)",
+   "starter": "j.HK",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 3700,
+     "median": 3700
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 3775,
+     "median": 3775
+    }
+   },
+   "best": 3775,
+   "flagged": {
+    "punish counter": 1
+   },
+   "max_dist": 0.89,
+   "oki": {
+    "adv": 38,
+    "min": 38,
+    "max": 38,
+    "n": 2,
+    "knockdown": "hard knockdown"
+   }
+  },
+  {
+   "route": "j.HK > 5MP > DRC > 2MP > 4HP > Renversé (hit grab)",
+   "starter": "j.HK",
+   "position": "midscreen",
+   "drive": 3,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 1,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 2660,
+     "median": 2660
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 3154,
+     "median": 3154
+    }
+   },
+   "best": 3154,
+   "flagged": {
+    "counter hit": 1,
+    "punish counter": 1
+   },
+   "max_dist": 1.72,
+   "oki": {
+    "adv": 25,
+    "min": 25,
+    "max": 25,
+    "n": 1,
+    "knockdown": "hard knockdown"
+   }
+  },
+  {
+   "route": "j.HK > 4HP > Renversé (hit grab) (M)",
+   "starter": "j.HK",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "punish counter": {
+     "n": 2,
+     "best": 3000,
+     "median": 3000
+    }
+   },
+   "best": 3000,
+   "flagged": {
+    "punish counter": 2
+   },
+   "max_dist": 1.09,
+   "oki": {
+    "adv": 20,
+    "min": 15,
+    "max": 25,
+    "n": 2,
+    "knockdown": "hard knockdown"
+   }
+  },
+  {
+   "route": "j.HK > 5MP",
+   "starter": "j.HK",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 1,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 1560,
+     "median": 1560
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 1126,
+     "median": 1126
+    }
+   },
+   "best": 1560,
+   "flagged": {
+    "punish counter": 1,
+    "counter hit": 1
+   },
+   "max_dist": 1.01,
+   "oki": {
+    "adv": 2,
+    "min": 2,
+    "max": 2,
+    "n": 1,
+    "knockdown": "none"
+   }
+  },
+  {
+   "route": "j.LK > 2LP > 2LK > 2LP > Rond-point (H)",
+   "starter": "j.LK",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "punish counter": {
+     "n": 2,
+     "best": 1510,
+     "median": 1510
+    }
+   },
+   "best": 1510,
+   "flagged": {
+    "punish counter": 2
+   },
+   "max_dist": 0.43,
+   "oki": {
+    "adv": 37,
+    "min": 37,
+    "max": 37,
+    "n": 2,
+    "knockdown": "back recovery"
+   }
+  },
+  {
+   "route": "j.LK > 5LP > Rond-point (M)",
+   "starter": "j.LK",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 1460,
+     "median": 1460
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 1460,
+     "median": 1460
+    }
+   },
+   "best": 1460,
+   "flagged": {
+    "punish counter": 1
+   },
+   "max_dist": 0.6,
+   "oki": {
+    "adv": 34,
+    "min": 34,
+    "max": 34,
+    "n": 2,
+    "knockdown": "back recovery"
+   }
+  },
+  {
+   "route": "j.MK > 4HP",
+   "starter": "j.MK",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 1400,
+     "median": 1400
+    }
+   },
+   "best": 1400,
+   "flagged": {
+    "counter hit": 2
+   },
+   "max_dist": 1.13,
+   "oki": {
+    "adv": 4,
+    "min": 4,
+    "max": 4,
+    "n": 1,
+    "knockdown": "none"
+   }
+  },
+  {
+   "route": "j.MK > 5MK",
+   "starter": "j.MK",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 1200,
+     "median": 1200
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 1200,
+     "median": 1200
+    }
+   },
+   "best": 1200,
+   "flagged": {
+    "counter hit": 1,
+    "punish counter": 1
+   },
+   "max_dist": 1.26,
+   "oki": {
+    "adv": 0,
+    "min": 0,
+    "max": 0,
+    "n": 2,
+    "knockdown": "none"
+   }
+  },
+  {
+   "route": "j.MK > 4MK",
+   "starter": "j.MK",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 3,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 1200,
+     "median": 1200
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 1200,
+     "median": 1200
+    }
+   },
+   "best": 1200,
+   "flagged": {
+    "punish counter": 1,
+    "counter hit": 1
+   },
+   "max_dist": 0.6,
+   "oki": {
+    "adv": -1,
+    "min": -1,
+    "max": -1,
+    "n": 3,
+    "knockdown": "none"
+   }
+  }
+ ],
+ "composed": [
+  {
+   "route": "2LK > 2LP > Rond-point (H) > SA3 Pas de Deux",
+   "starter": "2LK",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 5,
+     "best": 2271,
+     "median": 2162
+    },
+    "counter hit": {
+     "n": 4,
+     "best": 2311,
+     "median": 2311
+    }
+   },
+   "flagged": {
+    "clean hit": 4,
+    "counter hit": 4
+   },
+   "best": 2311,
+   "max_dist": 1.17,
+   "oki": null,
+   "composed_from": "2LK > 2LP > Rond-point (H)",
+   "super_add": 1271,
+   "super_add_n": 2,
+   "transition_seen": 2
+  },
+  {
+   "route": "2LP > Rond-point (H) > SA3 Pas de Deux",
+   "starter": "2LP",
+   "position": "corner",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 2431,
+     "median": 2431
+    },
+    "punish counter": {
+     "n": 2,
+     "best": 2561,
+     "median": 2561
+    },
+    "reversal": {
+     "n": 3,
+     "best": 2501,
+     "median": 2431
+    }
+   },
+   "flagged": {
+    "reversal": 2,
+    "punish counter": 2
+   },
+   "best": 2561,
+   "max_dist": 0.96,
+   "oki": null,
+   "composed_from": "2LP > Rond-point (H)",
+   "super_add": 1271,
+   "super_add_n": 2,
+   "transition_seen": 2
+  },
+  {
+   "route": "2LP > Rond-point (H) > SA3 Pas de Deux",
+   "starter": "2LP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 2371,
+     "median": 2371
+    },
+    "counter hit": {
+     "n": 2,
+     "best": 2431,
+     "median": 2431
+    },
+    "reversal": {
+     "n": 1,
+     "best": 2561,
+     "median": 2561
+    }
+   },
+   "flagged": {
+    "counter hit": 2,
+    "clean hit": 1,
+    "reversal": 1
+   },
+   "best": 2561,
+   "max_dist": 0.95,
+   "oki": null,
+   "composed_from": "2LP > Rond-point (H)",
+   "super_add": 1271,
+   "super_add_n": 2,
+   "transition_seen": 2
+  },
+  {
+   "route": "2LP > 2LK > 2LP > Rond-point (H) > SA3 Pas de Deux",
+   "starter": "2LP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 2421,
+     "median": 2421
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 2481,
+     "median": 2481
+    }
+   },
+   "flagged": {
+    "clean hit": 1
+   },
+   "best": 2481,
+   "max_dist": 0.78,
+   "oki": null,
+   "composed_from": "2LP > 2LK > 2LP > Rond-point (H)",
+   "super_add": 1271,
+   "super_add_n": 2,
+   "transition_seen": 2
+  },
+  {
+   "route": "2LP > 5LK > Rond-point (H) > SA3 Pas de Deux",
+   "starter": "2LP",
+   "position": "corner",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 2431,
+     "median": 2431
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 2431,
+     "median": 2431
+    }
+   },
+   "flagged": {
+    "counter hit": 1,
+    "punish counter": 1
+   },
+   "best": 2431,
+   "max_dist": 1.35,
+   "oki": null,
+   "composed_from": "2LP > 5LK > Rond-point (H)",
+   "super_add": 1271,
+   "super_add_n": 2,
+   "transition_seen": 2
+  },
+  {
+   "route": "2LP > 5LK > Rond-point (H) > SA3 Pas de Deux",
+   "starter": "2LP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "punish counter": {
+     "n": 2,
+     "best": 2431,
+     "median": 2431
+    },
+    "reversal": {
+     "n": 1,
+     "best": 2431,
+     "median": 2431
+    }
+   },
+   "flagged": {
+    "reversal": 1,
+    "punish counter": 2
+   },
+   "best": 2431,
+   "max_dist": 1.24,
+   "oki": null,
+   "composed_from": "2LP > 5LK > Rond-point (H)",
+   "super_add": 1271,
+   "super_add_n": 2,
+   "transition_seen": 2
+  },
+  {
+   "route": "2MK > 5LK > Rond-point (H) > SA3 Pas de Deux",
+   "starter": "2MK",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 4,
+     "best": 2791,
+     "median": 2791
+    }
+   },
+   "flagged": {
+    "counter hit": 3
+   },
+   "best": 2791,
+   "max_dist": 0.8,
+   "oki": null,
+   "composed_from": "2MK > 5LK > Rond-point (H)",
+   "super_add": 1271,
+   "super_add_n": 2,
+   "transition_seen": 2
+  },
+  {
+   "route": "2MP > DRC > 2MP > 4HP > Renversé (hit grab) (L) > SA3 Pas de Deux",
+   "starter": "2MP",
+   "position": "midscreen",
+   "drive": 3,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 3,
+     "best": 4654,
+     "median": 4477
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 4477,
+     "median": 4477
+    }
+   },
+   "flagged": {
+    "punish counter": 1,
+    "counter hit": 2
+   },
+   "best": 4654,
+   "max_dist": 1.87,
+   "oki": null,
+   "composed_from": "2MP > DRC > 2MP > 4HP > Renversé (hit grab) (L)",
+   "super_add": 1730,
+   "super_add_n": 3,
+   "transition_seen": 3
+  },
+  {
+   "route": "2MP > Rond-point (H) > SA3 Pas de Deux",
+   "starter": "2MP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 3,
+     "best": 3231,
+     "median": 2791
+    }
+   },
+   "flagged": {
+    "counter hit": 1
+   },
+   "best": 3231,
+   "max_dist": 1.74,
+   "oki": null,
+   "composed_from": "2MP > Rond-point (H)",
+   "super_add": 1271,
+   "super_add_n": 2,
+   "transition_seen": 2
+  },
+  {
+   "route": "4HP > Renversé (hit grab) (L) > SA3 Pas de Deux",
+   "starter": "4HP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 6,
+     "best": 3650,
+     "median": 3500
+    },
+    "counter hit": {
+     "n": 2,
+     "best": 3960,
+     "median": 3810
+    }
+   },
+   "flagged": {
+    "counter hit": 1,
+    "clean hit": 5
+   },
+   "best": 3960,
+   "max_dist": 0.95,
+   "oki": null,
+   "composed_from": "4HP > Renversé (hit grab) (L)",
+   "super_add": 1350,
+   "super_add_n": 2,
+   "transition_seen": 3
+  },
+  {
+   "route": "4HP > Renversé (hit grab) (L) > SA3 Pas de Deux",
+   "starter": "4HP",
+   "position": "corner",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 3,
+     "best": 3950,
+     "median": 3650
+    },
+    "counter hit": {
+     "n": 2,
+     "best": 3660,
+     "median": 3620
+    }
+   },
+   "flagged": {
+    "clean hit": 2,
+    "counter hit": 1
+   },
+   "best": 3950,
+   "max_dist": 1.07,
+   "oki": null,
+   "composed_from": "4HP > Renversé (hit grab) (L)",
+   "super_add": 1350,
+   "super_add_n": 2,
+   "transition_seen": 3
+  },
+  {
+   "route": "5HP > 5HP_TC > Rond-point (OD) > DR > 5LK > Renversé (hit grab) (L) > SA3 Pas de Deux",
+   "starter": "5HP",
+   "position": "midscreen",
+   "drive": 3,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "punish counter": {
+     "n": 2,
+     "best": 4759,
+     "median": 4664
+    }
+   },
+   "flagged": {
+    "punish counter": 2
+   },
+   "best": 4759,
+   "max_dist": 1.3,
+   "oki": null,
+   "composed_from": "5HP > 5HP_TC > Rond-point (OD) > DR > 5LK > Renversé (hit grab) (L)",
+   "super_add": 1730,
+   "super_add_n": 3,
+   "transition_seen": 3
+  },
+  {
+   "route": "5LP > Rond-point (H) > SA3 Pas de Deux",
+   "starter": "5LP",
+   "position": "corner",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 3151,
+     "median": 3151
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 2431,
+     "median": 2431
+    }
+   },
+   "flagged": {
+    "counter hit": 1
+   },
+   "best": 3151,
+   "max_dist": 1.1,
+   "oki": null,
+   "composed_from": "5LP > Rond-point (H)",
+   "super_add": 1271,
+   "super_add_n": 2,
+   "transition_seen": 2
+  },
+  {
+   "route": "5LP > 2LP > Rond-point (H) > SA3 Pas de Deux",
+   "starter": "5LP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 2431,
+     "median": 2431
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 2431,
+     "median": 2431
+    },
+    "reversal": {
+     "n": 1,
+     "best": 2431,
+     "median": 2431
+    }
+   },
+   "flagged": {
+    "punish counter": 1,
+    "reversal": 1,
+    "counter hit": 1
+   },
+   "best": 2431,
+   "max_dist": 0.84,
+   "oki": null,
+   "composed_from": "5LP > 2LP > Rond-point (H)",
+   "super_add": 1271,
+   "super_add_n": 2,
+   "transition_seen": 2
+  },
+  {
+   "route": "5MP > DRC > 2MP > 4HP > Renversé (hit grab) (L) > SA3 Pas de Deux",
+   "starter": "5MP",
+   "position": "midscreen",
+   "drive": 3,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 3,
+     "best": 4388,
+     "median": 4388
+    }
+   },
+   "flagged": {
+    "counter hit": 2
+   },
+   "best": 4388,
+   "max_dist": 1.34,
+   "oki": null,
+   "composed_from": "5MP > DRC > 2MP > 4HP > Renversé (hit grab) (L)",
+   "super_add": 1730,
+   "super_add_n": 3,
+   "transition_seen": 3
+  },
+  {
+   "route": "5MP > Renversé (hit grab) (L) > SA3 Pas de Deux",
+   "starter": "5MP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 3720,
+     "median": 3570
+    },
+    "punish counter": {
+     "n": 10,
+     "best": 3720,
+     "median": 3495
+    }
+   },
+   "flagged": {
+    "punish counter": 6,
+    "counter hit": 2
+   },
+   "best": 3720,
+   "max_dist": 1.41,
+   "oki": null,
+   "composed_from": "5MP > Renversé (hit grab) (L)",
+   "super_add": 1350,
+   "super_add_n": 2,
+   "transition_seen": 3
+  },
+  {
+   "route": "5MP > Renversé (hit grab) (L) > SA3 Pas de Deux",
+   "starter": "5MP",
+   "position": "corner",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 3420,
+     "median": 3420
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 3570,
+     "median": 3570
+    }
+   },
+   "flagged": {
+    "punish counter": 1,
+    "counter hit": 1
+   },
+   "best": 3570,
+   "max_dist": 1.18,
+   "oki": null,
+   "composed_from": "5MP > Renversé (hit grab) (L)",
+   "super_add": 1350,
+   "super_add_n": 2,
+   "transition_seen": 3
+  },
+  {
+   "route": "5MP > 2LP > Rond-point (H) > SA3 Pas de Deux",
+   "starter": "5MP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 4,
+     "best": 2931,
+     "median": 2931
+    }
+   },
+   "flagged": {
+    "counter hit": 3
+   },
+   "best": 2931,
+   "max_dist": 0.92,
+   "oki": null,
+   "composed_from": "5MP > 2LP > Rond-point (H)",
+   "super_add": 1271,
+   "super_add_n": 2,
+   "transition_seen": 2
+  },
+  {
+   "route": "Dégagé (HK, overhead) > 5LK > Rond-point (H) > SA3 Pas de Deux",
+   "starter": "Dégagé (HK, overhead)",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 3411,
+     "median": 3411
+    }
+   },
+   "flagged": {
+    "counter hit": 2
+   },
+   "best": 3411,
+   "max_dist": 0.6,
+   "oki": null,
+   "composed_from": "Dégagé (HK, overhead) > 5LK > Rond-point (H)",
+   "super_add": 1271,
+   "super_add_n": 2,
+   "transition_seen": 2
+  },
+  {
+   "route": "Rond-point (OD) > Renversé (hit grab) (L) > SA3 Pas de Deux",
+   "starter": "Rond-point (OD)",
+   "position": "corner",
+   "drive": 2,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 3600,
+     "median": 3600
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 4200,
+     "median": 4200
+    }
+   },
+   "flagged": {
+    "counter hit": 1,
+    "punish counter": 1
+   },
+   "best": 4200,
+   "max_dist": 1.01,
+   "oki": null,
+   "composed_from": "Rond-point (OD) > Renversé (hit grab) (L)",
+   "super_add": 1350,
+   "super_add_n": 2,
+   "transition_seen": 3
+  },
+  {
+   "route": "Rond-point (OD) > Renversé (hit grab) (L) > SA3 Pas de Deux",
+   "starter": "Rond-point (OD)",
+   "position": "midscreen",
+   "drive": 2,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 6,
+     "best": 4050,
+     "median": 3675
+    }
+   },
+   "flagged": {
+    "counter hit": 6
+   },
+   "best": 4050,
+   "max_dist": 1.11,
+   "oki": null,
+   "composed_from": "Rond-point (OD) > Renversé (hit grab) (L)",
+   "super_add": 1350,
+   "super_add_n": 2,
+   "transition_seen": 3
+  },
+  {
+   "route": "j.LK > 2LP > 2LK > 2LP > Rond-point (H) > SA3 Pas de Deux",
+   "starter": "j.LK",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "punish counter": {
+     "n": 2,
+     "best": 2781,
+     "median": 2781
+    }
+   },
+   "flagged": {
+    "punish counter": 2
+   },
+   "best": 2781,
+   "max_dist": 0.43,
+   "oki": null,
+   "composed_from": "j.LK > 2LP > 2LK > 2LP > Rond-point (H)",
+   "super_add": 1271,
+   "super_add_n": 2,
+   "transition_seen": 2
+  }
+ ],
+ "hand": []
+}

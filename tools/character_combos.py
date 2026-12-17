@@ -98,11 +98,13 @@ def drc_key(route):
 def learn_drc_links(rows):
     """What a button > DRC > button opening needs (shog, 2026-12-02: Cammy 5LK > DRC > 5MP only on a counter hit or better).
     Frame data can't say: it depends on how early the button is cancelled. Natural when it's been landed on a clean hit (not
-    meaty, no raw Drive Rush before) 2+ times and in 10%+ of its uses; else the weakest of counter hit / punish counter seen."""
+    meaty, no raw Drive Rush before) 2+ times and in 10%+ of its uses; else the weakest of counter hit / punish counter seen.
+    Clean and counter hits count only from captures with the counter flags (2026-12-16, T-63: E.link_cond; an older
+    capture's use counts as a punish counter)."""
     cnt = C.defaultdict(C.Counter)
     for r in rows:
         k = drc_key(r['route'])
-        if k: cnt[(r['char'], k)][r['cond']] += 1
+        if k: cnt[(r['char'], k)][E.link_cond(r)] += 1
     for key, c in cnt.items():
         tot = sum(c.values())
         if c['natural'] >= 2 and c['natural'] >= 0.1 * tot: DRC_REQ[key] = 'natural'

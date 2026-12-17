@@ -2,6 +2,18 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.4.6 (2026-12-16 night: full re-analysis, arc specials, slides, counter-hit confirms, route libraries)
+- Full live re-analysis of every set (2,701 sets, 0 failed) with the day's analyzer changes; post phase rebuilt spectra cut points, archetypes, MR bands, findings, reports and `drc_breakeven.json`.
+- Throw situations read from the grab, not the damage frame (T-7): neutral throws 17,484 -> 7,212, oki 3,522 -> 8,921, pressure 2,145 -> 7,012. Sub-3-bar combo Drive Rush cancels counted.
+- Arc specials (`jump_ins.jump_type = 'arc special'`, kept out of the default anti-air counters; `*_all` / `arc_*` counters): dive kicks and jump-arc changers only (Cammy Cannon Strike, Jamie Luminous Dive Kick, Lily Condor Dive, C. Viper aerial Burn Kick, Mai Musasabi no Mai, Dhalsim Yoga Float / Comet / drills, Blanka Rainbow Rolling, ...); rising DP-like specials are never arc specials.
+- Slides (`shotokan/slides.py`, `cli.py slides mark`): Blanka 3HP, Dhalsim slides, Elena / M. Bison / Manon 3HK, Kimberly 3MK. A.K.I. Sinister Slide and JP 3HP are not slides.
+- Kimberly's air command grab is named Nue Twister (was Tengu Stone).
+- Damage lens 'Drive Rush / Impact checked' reads the victim's move before the hit (it had only caught armor-absorbed hits since the armor fix).
+- Counter-hit confirm rates for ground lights (T-66): `lethal_check.light_confirm`, `lcf_*` metrics, `cli.py counterflags lights-backfill | lights`. Notables convert 47% of counter-hit lights, 80% of punish-counter lights.
+- Combo link learning only from captures with counter flags (T-63): `combo_efficiency.link_cond`, `character_combos.learn_drc_links`, `lethal_check.drc_needs`; `combo_library` writes a per-route `flagged` count. Route libraries rebuilt (7,925 seen routes) and the lethal check re-run on every set (T-60).
+- Patch tagging (migration 0016 `patches`), round states (0015), report spec `exclude` option, counter metrics only from flagged captures (T-61), safe-jump classes, T-36 / T-37 / T-56 / T-29 / T-53 / T-65 changes (ARCHITECTURE.md).
+- Skills: sf6-character-notes (Cammy 2HP frame advantage follow-ups, 2026-12-17 rules), sf6-coach-shog safe-jump classes, shotokan-report `exclude`. Web checkout path is `Docker\web`.
+
 ## 0.4.5 (2026-12-16, ticket tracker, reanalyze, review and analyzer fixes, 2MK counters)
 - Ticket tracker (`shotokan/tickets`, own `history/tickets/tickets.db`, append-only event log): `cli.py ticket add/list/show/approve/reject/defer/start/done/reopen/note/decided/import todo/backup`; goes through the local ticket app's API while it serves the file (SQLite locking doesn't cross Docker bind mounts). The app lives in its own private repo (ticket-tracker).
 - `cli.py reanalyze` (`shotokan/reanalyze.py`): re-analyzes and re-ingests every stored set through the normal ingest, keeping the review layer; one session lock (waits, renews), one backup, `--resume` / STOP file, error limit, `--dry`, `--workers`, `--limit`, `--sets`, a `--post` phase (combos, spectra_calibrate, archetypes, recount bands, findings, report rebuild, recount drc --write) and summary.json. Writing the live sf6.db needs `--live`. `review.ingest` takes precomputed capture facts; `store.lock.renew()`.

@@ -2,7 +2,9 @@
 
 Each Metric says what it is (label, group, meaning), how it is computed from the stored per-set counters in
 set_stats / game_stats (num, den), and how it is scaled:
-  count  a counter, shown per round by default (sum(num) / sum(rounds)); per='game' or per='set' when a page needs it
+  count  a counter, shown per round by default (sum(num) / sum(rounds)); per='game' or per='set' when a page needs it.
+         A count with `den` is per round over that base instead of all rounds (2026-12-16, T-61: the counter-hit and
+         punish-counter counts are per round of the games whose capture has the counter flags, den 'cf_rounds')
   rate   a percentage: 100 * sum(num) / sum(den), pooled over sets (not a mean of per-set rates)
   ratio  a plain ratio: sum(num) / sum(den) (e.g. damage per decision press)
   share  a stored per-set share (0-1) of damage taken, shown as a percentage
@@ -127,15 +129,24 @@ LENSES = ["Counter-hit at mid range", "Walked in", "Hit walking back", "Hit stan
           "Unsafe move punished", "Drive Rush / Impact checked", "Whiff punished", "Neutral skip", "Unclear / super"]
 SITUATIONS = ["neutral", "pressure", "oki", "punish", "defense"]
 
+# the light-confirm rates' shared meaning (T-66, 2026-12-16); {how}: how the light landed
+_LC = ("A chance is a ground light (5LP, 2LP, 5LK, 2LK) of the player's that landed {how}, in a game whose capture carries the "
+       "counter flags (capture_replay v3.6, 2026-12-04, on), not on oki and not right after a raw Drive Rush or perfect parry, "
+       "where the character's route library had a combo from that light (a step past lights) that the start allows "
+       "(clean hit < counter hit < punish counter), the position, the distance and the player's Drive and super fit "
+       "(lethal_check.light_confirm, the same rule as the T-53 measurement). Converted: the route taken has a step past lights.")
+
 ALL = [
     # ---- base counters (denominators and exposure)
     B('rounds', 'Rounds played', 'Rounds in the set, from games.round_winners. The denominator for every per-round count.'),
     B('games', 'Games played'),
+    B('cf_rounds', 'Rounds with counter flags', "Rounds in games whose capture carries the game's counter flags (capture_replay v3.6, 2026-12-04, on): the per-round base of Counter hits, Punish counters and Burnouts from being hit: punish counter (T-61, 2026-12-16)."),
+    B('cf_games', 'Games with counter flags', "Games whose capture carries the game's counter flags (game_stats: 1 or 0 per game; shotokan/counterflags.py, T-61, 2026-12-16)."),
     B('press_rounds', 'Rounds with presses counted', 'Rounds the press counter covered (normally = rounds).'),
     B('after_block_n', 'Times out of blockstun', 'Each time the player left blockstun after a blocked string (timings, event "after block").'),
     B('wake_up_n', 'Wake-ups', 'Each knockdown the player woke up from (timings, event "wake-up").'),
-    B('jump_ins_free', 'Jumps faced while free to anti-air', 'Opponent jumps (forward / neutral) at this player when the player was not busy.'),
-    B('jump_ins', 'Jumps faced', 'All opponent jumps at this player.'),
+    B('jump_ins_free', 'Jumps faced while free to anti-air', 'Opponent jumps (forward / neutral) at this player when the player was not busy. Arc specials left out since 2026-12-16 (arc_faced_free).'),
+    B('jump_ins', 'Jumps faced', 'All opponent jumps at this player (arc specials left out since 2026-12-16: arc_faced).'),
     B('punish_windows_close', 'Close block-punish windows', 'Blocked moves at -5 or worse within close range; unpunished windows no starter fast enough could reach are left out (punish.window_reach, 2026-12-16).'),
     B('punish_windows_mid', 'Mid block-punish windows', 'Blocked moves at -5 or worse at mid range; unpunished windows no starter fast enough could reach are left out (punish.window_reach, 2026-12-16).'),
     B('whiff_chances', 'Whiff-punish chances', 'Opponent whiffs with a window of 15+ frames, the player free and in reach.'),
@@ -165,7 +176,7 @@ ALL = [
     # ---- button economy
     C('decision_presses', 'Decision presses', 'Button economy', None,
       'Button presses while the opponent was not being hit or knocked down (Theory #4).', aliases=('decision_presses_pr', 'decision_presses_per_round')),
-    C('jumps_in', 'Own jumps at the opponent', 'Neutral', None, "This player's forward / neutral jumps at the opponent (not jumps faced). Since 2026-12-16 C. Viper's super jump cancels are left out (her super jumps from neutral count)."),
+    C('jumps_in', 'Own jumps at the opponent', 'Neutral', None, "This player's forward / neutral jumps at the opponent (not jumps faced). Since 2026-12-16 C. Viper's super jump cancels are left out (her super jumps from neutral count), and so are arc specials (arc_own)."),
     C('super_jump_cancels', 'Super jump cancels', 'Neutral', None, since='2026-12-16',
       meaning="C. Viper's High Jump (super jump, 1 Drive bar) cancelled out of a normal or Seismic Hammer that left the ground: combo and "
               "blockstring extensions, not jump-ins (jump_ins.cancel_from). 0 for every other character (no super jump in the game's move lists)."),
@@ -178,8 +189,10 @@ ALL = [
     C('presses', 'All presses', 'Button economy'),
 
     # ---- offense
-    C('counter_hits', 'Counter hits', 'Offense', 'higher'),
-    C('punish_counters', 'Punish counters', 'Offense', 'higher'),
+    C('counter_hits', 'Counter hits', 'Offense', 'higher', num='cf_counter_hits', den='cf_rounds',
+      meaning="Hits that landed as a counter hit (the game's counter_dm_flag), per round (T-61, 2026-12-16): only games whose capture carries the game's counter flags (capture_replay v3.6, 2026-12-04, on); older captures' estimate is left out, so the base is Rounds with counter flags (cf_rounds)."),
+    C('punish_counters', 'Punish counters', 'Offense', 'higher', num='cf_punish_counters', den='cf_rounds',
+      meaning="Hits that landed as a punish counter (the game's counter_fw_flag: the victim caught in a move's recovery), per round (T-61, 2026-12-16): only games whose capture carries the game's counter flags (capture_replay v3.6, 2026-12-04, on); older captures' estimate is left out, so the base is Rounds with counter flags (cf_rounds)."),
     C('throws', 'Throws landed', 'Offense', 'higher', 'Throws that connected (offensive throws; not throw techs).'),
     C('tech_whiff_punishes', 'Throw techs punished', 'Offense', 'higher', "The opponent's whiffed throw tech attempts the player punished (shimmy punishes; any window).", since='2026-12-12'),
     R('throw_tech_punish_pct', 'tech_whiff_chance_punishes', 'tech_whiff_chances', 'Throw techs punished, when free to (%)', 'Offense', 'higher', since='2026-12-12'),
@@ -197,6 +210,24 @@ ALL = [
     C('lethal_missed_burnout', 'Missed lethals that burned out', 'Offense', 'lower', 'Missed lethals whose route taken burned the player out.', since='2026-12-13'),
     C('lethal_missed_confirm', 'Missed lethals: no confirm', 'Offense', 'lower', 'Missed lethals where the hit was not confirmed into a combo (lethal_check.py miss_kind).', since='2026-12-13'),
     C('lethal_wrong_route', 'Missed lethals: wrong route', 'Offense', 'lower', 'Missed lethals where a combo was done but a library route would have killed.', since='2026-12-13'),
+    # Light confirms (T-66, 2026-12-16; lethal_check.light_confirm, written with the lethal check): ground lights turned into a combo
+    # when the library had one, by how the light landed. Flagged captures only.
+    B('lcf_ch_n', 'Counter-hit light confirm chances', "Ground lights that landed as a counter hit with a combo available (the base of Counter-hit lights confirmed; T-66, 2026-12-16)."),
+    B('lcf_pc_n', 'Punish-counter light confirm chances', "Ground lights that landed as a punish counter with a combo available (the base of Punish-counter lights confirmed; T-66, 2026-12-16)."),
+    B('lcf_clean_n', 'Clean light confirm chances', "Ground lights that landed as a clean hit with a combo available (the base of Clean lights confirmed; T-66, 2026-12-16)."),
+    B('lcf_ch_route_n', 'Counter-hit lights with a counter-hit-only route', "Counter-hit light confirm chances where the library had a route whose links need exactly a counter hit (the base of Counter-hit-only routes taken; T-66, 2026-12-16)."),
+    R('ch_light_confirm_pct', 'lcf_ch_combo', 'lcf_ch_n', 'Counter-hit lights confirmed (%)', 'Offense', 'higher', since='2026-12-16',
+      meaning=_LC.format(how='as a counter hit (the counter hit gives more hitstun than a clean hit, so a bigger confirm window)') +
+              ' Notables convert about half; a skill gap even at the top.'),
+    R('pc_light_confirm_pct', 'lcf_pc_combo', 'lcf_pc_n', 'Punish-counter lights confirmed (%)', 'Offense', 'higher', since='2026-12-16',
+      meaning=_LC.format(how='as a punish counter (caught in a recovery: the biggest window, easy to see)')),
+    R('clean_light_confirm_pct', 'lcf_clean_combo', 'lcf_clean_n', 'Clean lights confirmed (%)', 'Offense', 'higher', since='2026-12-16',
+      meaning=_LC.format(how='as a clean hit') + ' For comparing with the counter-hit and punish-counter rates.'),
+    R('ch_route_pct', 'lcf_ch_route_took', 'lcf_ch_route_n', 'Counter-hit-only routes taken (%)', 'Offense', 'higher', since='2026-12-16',
+      meaning="Of the counter-hit light confirm chances where the library had a route whose links need exactly a counter hit "
+              "(e.g. a light linking into a slower button only on counter hit), the share where the player's combo used a route "
+              "that needs a counter hit (or more): the bigger route the counter hit opened, not the clean-hit route "
+              "(lethal_check.route_need; T-66, 2026-12-16)."),
     R('oki_frame_trap_pct', 'oki_frame_traps', 'oki_followups', 'Oki follow-ups that frame trap (%)', 'Offense', 'higher', since='2026-12-13',
       meaning='Follow-up presses in an oki string that beat or trade with a 4f button (startup <= 4 + block advantage) or came as a blockstring.'),
     R('oki_gapped_pct', 'oki_gapped', 'oki_followups', 'Oki follow-ups with a gap (%)', 'Offense', None, since='2026-12-13',
@@ -437,9 +468,10 @@ ALL = [
      for _k, _lab in (('rush', 'Drive Rush'), ('od', 'OD special'), ('parry', 'Drive Parry'), ('drev', 'Drive Reversal'), ('di', 'Drive Impact'),
                       ('sjump', "super jump (C. Viper's High Jump, 1 bar; 2026-12-16)"))] + [
     C(f'burnouts_hit_{_k}', f'Burnouts from being hit: {_lab}', 'Drive', 'lower', num=f'bo_hit_{_k}', since='2026-12-16',
+       den='cf_rounds' if _k == 'pc' else None,   # T-61: per round of the games with counter flags
        meaning=f'Burnouts whose emptying Drive drop came from {_what}.')
      for _k, _lab, _what in (('di', 'Drive Impact', 'a Drive Impact hit (or a combo it started)'),
-                             ('pc', 'punish counter', 'a punish-counter combo (counter flags from capture v3.6 on; older captures read "other")'),
+                             ('pc', 'punish counter', 'a punish-counter combo (counter flags from capture v3.6 on; older captures read "other", so per round of the games with counter flags, cf_rounds; T-61)'),
                              ('throw', 'throw', 'a throw'))] + [
     B('bo_decided', 'Burnouts in decided rounds', 'Burnouts (lethal left out) in rounds with a winner: the base of Rounds lost after a burnout.'),
     B('bo_lead', 'Burnouts with a health lead', 'Burnouts (lethal left out, decided rounds) with a health lead of 5+ percentage points at the burnout.'),
@@ -479,7 +511,8 @@ ALL = [
     C('jump_ins_blocked_opened', 'Jump-ins blocked, then opened up', 'Defense', 'lower', 'Blocked jump-ins (free to anti-air) after which the defender was hit within 2 s.', since='2026-12-13'),
     C('jump_ins_busy', 'Jump-ins faced while busy', 'Defense', None, 'Jumps at the player while they were in a move, blockstun, hitstun or a knockdown (not a failure to anti-air).', since='2026-12-13'),
     R('anti_air_pct', 'jump_ins_anti_aired', 'jump_ins_free', 'Jump-ins anti-aired, when free to (%)', 'Defense', 'higher',
-      'Opponent jumps this player anti-aired, out of the jumps they were free to anti-air. Not the same as jumps_in_anti_aired (own jumps that got anti-aired).',
+      'Opponent jumps this player anti-aired, out of the jumps they were free to anti-air. Not the same as jumps_in_anti_aired (own jumps that got anti-aired). '
+      'Since 2026-12-16 arc specials (E. Honda Sumo Smash, M. Bison Devil Reverse, C. Viper Burn Kick ...) are left out: anti_air_arc_pct, anti_air_all_pct.',
       aliases=('anti_air_rate', 'jump_ins_anti_aired')),
     R('jump_in_stopped_pct', 'jump_ins_stopped', 'jump_ins_free', 'Jump-ins stopped (anti-air, parry or landing punish), when free to (%)', 'Defense', 'higher',
       aliases=('jump_in_stopped', 'jump_ins_stopped')),
@@ -500,7 +533,54 @@ ALL += [
 ]
 # ---- sweeps (shog approved 2026-12-16; shotokan/sweeps.py, ingest step 'sweeps'): the base of the sweep share of whiff punishes
 ALL += [
-    B('wp_hits', 'Whiff-punish hits', "The player's hits with the damage lens 'Whiff punished' (the opponent hit while recovering from a whiffed move, or a mid-range counter-hit that was a punish counter): the base of the sweep share (2026-12-16)."),
+    B('wp_hits', 'Whiff-punish hits', "The player's hits with the damage lens 'Whiff punished' (the opponent hit while recovering from a whiffed move, or a mid-range counter-hit that was a punish counter): the base of the sweep share (2026-12-16). Since T-61 (2026-12-16) only games whose capture has the counter flags."),
+]
+# ---- slides (T-37, shog approved 2026-12-16; shotokan/slides.py, ingest step 'slides'): decision presses of the character's slides
+# (frame_data `slide`, independent of `sweep`) and their first outcome; the whiff punishes started with a slide come from the sweeps step
+_SLIDES = ("Blanka 3HP, Dhalsim 2HK, Elena 3HK, Kimberly 3MK, M. Bison 3HK, Manon 3HK (frame_data `slide`, shotokan/slides.py; "
+           "shog, 2026-12-16)")
+_SL = '2026-12-16'
+ALL += [
+    C('slides', 'Slides', 'Neutral', None, num='sl_n', since=_SL,
+      meaning=f"Decision presses (the opponent not being hit or knocked down) of the character's slides: {_SLIDES}. Per round; 0 for characters without a slide."),
+    R('slide_hit_pct', 'sl_hit', 'sl_n', 'Slides that hit (%)', 'Neutral', 'higher', since=_SL,
+      meaning='Of the slides pressed, those whose first outcome was a hit (clean hit, counter hit or punish counter).'),
+    R('slide_blocked_pct', 'sl_blocked', 'sl_n', 'Slides blocked (%)', 'Neutral', None, since=_SL),
+    R('slide_whiffed_pct', 'sl_whiffed', 'sl_n', 'Slides that whiffed (%)', 'Neutral', 'lower', since=_SL,
+      meaning='Nothing connected either way before the slide ended (including whiffs that were then punished).'),
+    R('slide_stuffed_pct', 'sl_stuffed', 'sl_n', 'Slides beaten (hit during the slide) (%)', 'Neutral', 'lower', since=_SL,
+      meaning='The slide was hit before it ended: stuffed, checked or reversaled.'),
+    R('slide_punished_pct', 'sl_punished', 'sl_n', 'Slides punished (%)', 'Neutral', 'lower', since=_SL,
+      meaning='Whiffed and punished (hit within 25 frames after the slide ended) plus blocked and punished (a block-punish window the defender punished).'),
+    R('slide_neutral_pct', 'sl_neutral', 'sl_n', 'Slides pressed in neutral (%)', 'Neutral', None, since=_SL,
+      meaning='Slides pressed in neutral (close, mid or far), not after blocking, on oki, in own pressure or against a jump: slides as an approach tool.'),
+    R('whiff_punish_slide_pct', 'wp_slide', 'wp_hits', 'Whiff punishes landed with a slide (%)', 'Neutral', None, since=_SL,
+      meaning=f"Of the player's whiff-punish hits (damage lens 'Whiff punished'), the share whose starter is one of the character's slides: {_SLIDES}."),
+]
+# ---- arc specials (T-56, shog 2026-12-16, option C; shared_core_antiair.ARC_SPECIALS): jumps whose first air attack is a special
+# that changes or replaces the jump arc (E. Honda Sumo Smash, M. Bison Shadow Rise > Devil Reverse, C. Viper Burn Kick, ...) have
+# jump_type 'arc special'. The default jump-in / anti-air counters leave them out; arc_* counts them, *_all counts both.
+_ARCS = ("E. Honda Sumo Smash, M. Bison Shadow Rise / Devil Reverse / Head Press, C. Viper Burn Kick, Guile Flash Kick, Blanka "
+         "Vertical / Rainbow / Aerial Rolling, Dee Jay Jackknife Maximum, Chun-Li Spinning Bird Kick and Aerial Hundred Lightning Kicks, "
+         "Zangief Borscht Dynamite, Rashid Arabian Skyhigh, Mai Ryuuenjin, Ingrid Sun Rise / Solar Burst, Ken / Ryu / Akuma air "
+         "Tatsumaki, Kimberly Aerial Bushin Senpukyaku, Luke Air Flash Knuckle")
+_ARC = '2026-12-16'
+ALL += [
+    C('arc_faced', 'Arc specials faced', 'Defense', None, since=_ARC,
+      meaning=f"Opponent jumps at this player whose first air attack was an arc special ({_ARCS}); not in Jumps faced since 2026-12-16."),
+    B('arc_faced_free', 'Arc specials faced while free to anti-air', 'Arc specials at this player while the player was not busy (T-56, 2026-12-16).'),
+    R('anti_air_arc_pct', 'arc_faced_aa', 'arc_faced_free', 'Arc specials anti-aired, when free to (%)', 'Defense', 'higher', since=_ARC,
+      meaning='Anti-air, air-to-air or trade against arc specials, out of the ones the player was free to anti-air.'),
+    R('arc_stopped_pct', 'arc_faced_stopped', 'arc_faced_free', 'Arc specials stopped (anti-air, parry or landing punish), when free to (%)', 'Defense', 'higher', since=_ARC),
+    C('arc_own', 'Own arc specials at the opponent', 'Neutral', None, since=_ARC,
+      meaning="This player's jumps at the opponent that went into an arc special; not in Own jumps at the opponent since 2026-12-16."),
+    R('own_arc_anti_aired_pct', 'arc_own_aa', 'arc_own', 'Own arc specials that got anti-aired (%)', 'Neutral', 'lower', since=_ARC),
+    B('jump_ins_free_all', 'Jumps faced while free to anti-air, arc specials included', 'jump_ins_free + arc_faced_free (T-56, 2026-12-16): the old jump_ins_free.'),
+    R('anti_air_all_pct', 'jump_ins_anti_aired_all', 'jump_ins_free_all', 'Jump-ins anti-aired, when free to, arc specials included (%)', 'Defense', 'higher', since=_ARC,
+      meaning='The anti-air rate counted the way it was before 2026-12-16: arc specials count as jump-ins.'),
+    R('jump_in_stopped_all_pct', 'jump_ins_stopped_all', 'jump_ins_free_all', 'Jump-ins stopped, when free to, arc specials included (%)', 'Defense', 'higher', since=_ARC),
+    C('jumps_in_all', 'Own jumps at the opponent, arc specials included', 'Neutral', None, since=_ARC),
+    R('own_jumps_anti_aired_all_pct', 'jumps_in_anti_aired_all', 'jumps_in_all', 'Own jumps that got anti-aired, arc specials included (%)', 'Neutral', 'lower', since=_ARC),
 ]
 # ---- 2MK~Drive Rush cancels (T-47, shog approved 2026-12-16; shotokan/drc.py compute/store, ingest step 'drc'): the per-set
 # counters of the break-even model (same samples as `cli.py recount drc`), so the combo rate splits by MR band and notables.
@@ -778,7 +858,7 @@ def compute(m, totals):
     m = get(m) if isinstance(m, str) else m
     g = lambda k: totals.get(k) or 0
     if m.kind == 'count':
-        d = {'round': g('rounds'), 'game': g('games'), 'set': totals.get('_sets', 1)}[m.per or 'round']
+        d = g(m.den) if m.den else {'round': g('rounds'), 'game': g('games'), 'set': totals.get('_sets', 1)}[m.per or 'round']
         return g(m.num) / d if d else None
     if m.kind in ('rate', 'ratio'):
         d = g(m.den)

@@ -5,7 +5,7 @@
   SHOTOKAN_REPLAYS       capture files and videos. Default: $SHOTOKAN_HOME/replays
   SHOTOKAN_DB            the history database. Default: $SHOTOKAN_HOME/history/sf6.db
   SHOTOKAN_FEEDBACK      the review feedback loop (focus.json, corrections.md). Default: $SHOTOKAN_HOME/feedback
-  SHOTOKAN_WEB           the site's web repo checkout (publish.py, docs). Default: $SHOTOKAN_HOME/Docker/SF6-SHOTOKAN-WEB
+  SHOTOKAN_WEB           the site's web repo checkout (publish.py, docs). Default: $SHOTOKAN_HOME/Docker/web
   SHOTOKAN_MANUAL        the site manual's version store (shotokan/manual.py). Default: $SHOTOKAN_HOME/manual
   SHOTOKAN_TICKETS       the ticket tracker's database (shotokan/tickets). Default: $SHOTOKAN_HOME/history/tickets/tickets.db
   SHOTOKAN_TICKETS_URL   the ticket app the CLI goes through while it serves that file. Default: http://127.0.0.1:8200
@@ -41,7 +41,7 @@ REPLAYS = os.environ.get('SHOTOKAN_REPLAYS') or os.path.join(HOME, 'replays')
 DB = os.environ.get('SHOTOKAN_DB') or os.path.join(HOME, 'history', 'sf6.db')
 FEEDBACK = os.environ.get('SHOTOKAN_FEEDBACK') or os.path.join(HOME, 'feedback')   # focus.json + corrections.md (2026-12-15)
 # the site's web repo checkout (publisher, docs) and the manual's version store (2026-12-15, shotokan/manual.py)
-WEB = os.environ.get('SHOTOKAN_WEB') or os.path.join(HOME, 'Docker', 'SF6-SHOTOKAN-WEB')
+WEB = os.environ.get('SHOTOKAN_WEB') or os.path.join(HOME, 'Docker', 'web')
 MANUAL = os.environ.get('SHOTOKAN_MANUAL') or os.path.join(HOME, 'manual')
 # the ticket tracker's own database (2026-12-16, shotokan/tickets): not sf6.db, so it never waits on the sf6.db writer lock
 TICKETS = os.environ.get('SHOTOKAN_TICKETS') or os.path.join(HOME, 'history', 'tickets', 'tickets.db')

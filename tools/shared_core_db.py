@@ -115,11 +115,20 @@ def defense_metrics(whf, jin, name):
         sjc = [x for x in jin if x['jumper'] == name and not shared_core_antiair.counted(x)]
         m['super_jump_cancels'] = len(sjc)
         m['super_jumps_raw'] = sum(x['jumper'] == name and x.get('jump_type') == 'super jump' and shared_core_antiair.counted(x) for x in jin)
-        jin = [x for x in jin if shared_core_antiair.counted(x)]
+        # arc specials (T-56, 2026-12-16: E. Honda Sumo Smash, M. Bison Shadow Rise > Devil Reverse, C. Viper Burn Kick, ...):
+        # left out of the default jump-in counters below, counted apart (arc_*), and both together in the *_all counters
+        arc = shared_core_antiair.arc_counts(jin, name)
+        m.update(arc)
+        jin = [x for x in jin if shared_core_antiair.default(x)]
         m.update(shared_core_antiair.summary(jin, name))
         m['jumps_in'] = sum(x['jumper'] == name for x in jin)
         m['jumps_in_anti_aired'] = sum(x['jumper'] == name and x['result'] in shared_core_antiair.ANTI_AIRED for x in jin)
         m.update(shared_core_antiair.context_counts([x for x in jin if x['jumper'] == name], 'jumps_in'))   # own jumps by context (2026-12-15)
+        m['jump_ins_free_all'] = m['jump_ins_free'] + arc['arc_faced_free']
+        m['jump_ins_anti_aired_all'] = m['jump_ins_anti_aired'] + arc['arc_faced_aa']
+        m['jump_ins_stopped_all'] = m['jump_ins_stopped'] + arc['arc_faced_stopped']
+        m['jumps_in_all'] = m['jumps_in'] + arc['arc_own']
+        m['jumps_in_anti_aired_all'] = m['jumps_in_anti_aired'] + arc['arc_own_aa']
     return m
 
 
@@ -188,6 +197,10 @@ def set_stats(hits, events, timings, games, pids, presses=None, pwin=None, whf=N
                  throw_techs=sum(e['player'] == name and e['type'] == 'throw tech' for e in events),
                  perfect_parries=sum(e['player'] == name and e['type'] == 'perfect parry' for e in events),
                  drive_reversals=sum(e['player'] == name and e['type'] == 'drive reversal' for e in events))
+        # counter flags (T-61, 2026-12-16): cf_games / cf_rounds and the counter hits / punish counters of the games whose capture
+        # carries the victim counter flags; the registry's counter metrics read these (shotokan/counterflags.py)
+        from shotokan import counterflags as _CF
+        m.update(_CF.stats(games, hits, name))
         m.update(drive_impact_stats(mine, took))   # Drive Impact results (2026-12-10); presses: drive_impact_counts()
         if presses:   # button economy (Theory #4): all presses and decision presses (opponent not being hit / knocked down)
             pr = [x for x in presses if x['player'] == name]

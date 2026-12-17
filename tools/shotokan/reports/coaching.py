@@ -245,7 +245,8 @@ def matchup(ctx, vs, who=None, starters=4):
             o = meta[(k, p)][0]
             for s_, d in con.execute('select starter, damage from hits where set_key=? and attacker_id=? and victim_id=?', (k, o, p)):
                 opp_st[s_] += d or 0; tot += d or 0
-            for (r,) in con.execute('select result from jump_ins where set_key=? and jumper_id=? and defender_id=? and defender_free=1 and cancel_from is null', (k, o, p)):
+            for (r,) in con.execute("select result from jump_ins where set_key=? and jumper_id=? and defender_id=? and defender_free=1 and cancel_from is null "
+                                  "and coalesce(jump_type, 'jump') != 'arc special'", (k, o, p)):   # arc specials apart (T-56)
                 jumps[r] += 1
         H.append(f"{g.get('label')} ({len(pairs)} sets, {T.get('rounds', 0):,.0f} rd)")
         cols.append(dict(T=T, gw=gw, gl=gl, st=sorted(opp_st.items(), key=lambda kv: -kv[1])[:starters], tot=tot, jumps=jumps, n=len(pairs)))

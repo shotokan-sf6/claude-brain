@@ -55,6 +55,16 @@ CREATE TABLE IF NOT EXISTS capture_queue (   -- replays wanted for capture, from
   added_at TEXT, updated_at TEXT);
 CREATE INDEX IF NOT EXISTS ix_capture_queue_status ON capture_queue(status, priority, list, pos);
 
+CREATE TABLE IF NOT EXISTS patches (          -- SF6 patches (T-65, 2026-12-16; shotokan/patches.py, cli.py patches): games.patch comes from these
+  version TEXT PRIMARY KEY,                   -- Buckler's battle_change version id (e.g. '20261217'; '202506' for month-only versions)
+  title TEXT,                                 -- e.g. '12.17.2026 update'
+  version_date TEXT,                          -- the date in the version id (YYYY-MM-DD; the 1st for a month-only id)
+  go_live_utc TEXT,                           -- when it went live, UTC ('YYYY-MM-DDTHH:MM:SSZ'): games from then on are on it
+  approx INTEGER DEFAULT 1,                   -- 1: the default (version date at 02:00 UTC), not a known time; 0: set by hand
+  note TEXT,                                  -- where the go-live came from
+  source TEXT,                                -- seed | page (patches import) | hand (patches set / add)
+  updated_at TEXT);
+
 CREATE TABLE IF NOT EXISTS dashboard_sets (   -- stable "Set N" numbering per dashboard
   dashboard TEXT, set_key TEXT, set_no INTEGER, PRIMARY KEY (dashboard, set_key));
 
@@ -63,13 +73,16 @@ CREATE TABLE IF NOT EXISTS games (
   p1_player_id INTEGER REFERENCES players, p2_player_id INTEGER REFERENCES players, p1_char TEXT, p2_char TEXT,
   p1_control INTEGER, p2_control INTEGER, p1_mr INTEGER, p2_mr INTEGER,
   winner_player_id INTEGER REFERENCES players, round_score TEXT, round_winners TEXT, capture_file TEXT,
-  p1_lp INTEGER, p2_lp INTEGER, p1_rank TEXT, p2_rank TEXT, p1_mr_change INTEGER, p2_mr_change INTEGER, mr_change_source TEXT, battle_version INTEGER);
+  p1_lp INTEGER, p2_lp INTEGER, p1_rank TEXT, p2_rank TEXT, p1_mr_change INTEGER, p2_mr_change INTEGER, mr_change_source TEXT, battle_version INTEGER,
+  patch TEXT,                                 -- the SF6 patch it was played on (patches.version; T-65, 2026-12-16), from patch_source's time
+  patch_source TEXT);                         -- the time the tag came from: uploaded_at | queue_uploaded_at | played_time | recorded_at | played_date
 
 CREATE TABLE IF NOT EXISTS sets (
   set_key TEXT PRIMARY KEY, played_date TEXT, ranked INTEGER, format TEXT, review TEXT,
   focus_player_id INTEGER REFERENCES players, opp_player_id INTEGER REFERENCES players,
   focus_char TEXT, opp_char TEXT, focus_games INTEGER, opp_games INTEGER, winner_player_id INTEGER REFERENCES players,
-  focus_mr_start INTEGER, games_missing INTEGER DEFAULT 0, note TEXT, dashboard TEXT, analyzer TEXT, ingested_at TEXT, opp_mr_start INTEGER, focus_mr_end INTEGER, opp_mr_end INTEGER, reviewed_at TEXT, excluded TEXT);
+  focus_mr_start INTEGER, games_missing INTEGER DEFAULT 0, note TEXT, dashboard TEXT, analyzer TEXT, ingested_at TEXT, opp_mr_start INTEGER, focus_mr_end INTEGER, opp_mr_end INTEGER, reviewed_at TEXT, excluded TEXT,
+  patch TEXT);                                -- its games' patch (T-65); 'mixed' if they differ (cli.py patches check lists those)
 CREATE INDEX IF NOT EXISTS ix_sets_chars ON sets(focus_char, opp_char);
 CREATE INDEX IF NOT EXISTS ix_sets_opp ON sets(opp_player_id);
 
@@ -126,7 +139,7 @@ CREATE TABLE IF NOT EXISTS jump_ins (             -- forward / neutral jumps at 
   direction TEXT, jump_attack TEXT, result TEXT, defender_free INTEGER, pressed TEXT, anti_air_with TEXT, opened INTEGER, distance REAL, land_distance REAL,
   context TEXT, context_gap INTEGER, context_side TEXT,   -- what came right before the jump, frame-exact (2026-12-15; shared_core_antiair.jump_context):
   -- out_of_pressure / own_pressure / knockdown / throw / neutral; gap = jump start - the frame out of that state (negative = still in it); side = jumper / defender / both
-  jump_type TEXT, cancel_from TEXT);   -- 2026-12-16: 'jump' or 'super jump' (C. Viper's High Jump); cancel_from = the move a super jump was cancelled from
+  jump_type TEXT, cancel_from TEXT);   -- 2026-12-16: 'jump', 'super jump' (C. Viper's High Jump) or 'arc special' (T-56: shared_core_antiair.ARC_SPECIALS, e.g. Sumo Smash, Devil Reverse, Burn Kick; left out of the default jump-in counters); cancel_from = the move a super jump was cancelled from
   -- (a super jump cancel, SJC), NULL for a super jump from neutral; jump-in counters leave super jump cancels out
 
 CREATE TABLE IF NOT EXISTS lethal_chances (
@@ -368,6 +381,22 @@ CREATE INDEX IF NOT EXISTS ix_knockdowns_set ON knockdowns(set_key);
 CREATE INDEX IF NOT EXISTS ix_knockdowns_att ON knockdowns(attacker_id, attacker_char);
 CREATE INDEX IF NOT EXISTS ix_knockdowns_def ON knockdowns(defender_id, defender_char);
 CREATE INDEX IF NOT EXISTS ix_knockdowns_wake ON knockdowns(replay_id, wake_frame);
+CREATE TABLE IF NOT EXISTS round_states (         -- the game-state timeline (T-36, 2026-12-16, shotokan/timeline.py): one row per event (round start / end, combo end, knockdown, wake-up, burnout start / end, super, Drive Impact, Drive spend, neutral reset) plus a tick every 60 live frames while the round timer is under 40; both players' state from gamestate.state_at
+  set_key TEXT REFERENCES sets ON DELETE CASCADE, replay_id TEXT,
+  round INTEGER, frame INTEGER, round_timer INTEGER,   -- frame: the capture's frame number ('i')
+  trigger TEXT,            -- round_start, combo_end, knockdown, wakeup, burnout_start, burnout_end, super, drive_impact, drive_spend, neutral_reset, tick, round_end
+  side TEXT,               -- p1 / p2: whose event (combo_end: the attacker; knockdown / wakeup / burnout: the player it happened to; super / Drive: the spender); NULL for round / neutral / tick rows
+  detail TEXT,             -- combo_end 'N hits'; knockdown the down state; wakeup getup / down; super its name; drive_spend Drive Rush / OD / Drive Reversal / Super Jump; round_end ko / time
+  value INTEGER,           -- combo_end damage; drive_spend / drive_impact Drive spent (10,000 = 1 bar); super gauge spent; wakeup frames down; burnout_end frames burnt out
+  p1_hp INTEGER, p1_hp_max INTEGER, p1_hp_white INTEGER,   -- life, the round's starting life, recoverable (white) life
+  p1_drive INTEGER, p1_burnout INTEGER, p1_super INTEGER,  -- Drive 0-60,000, burnout 0 / 1, super 0-30,000
+  p1_x REAL, p1_wall REAL, p1_cornered INTEGER, p1_dizzy INTEGER,   -- posX, units to the wall behind (squares = units / 2), corner_time's cornered, stunned
+  p2_hp INTEGER, p2_hp_max INTEGER, p2_hp_white INTEGER, p2_drive INTEGER, p2_burnout INTEGER, p2_super INTEGER,
+  p2_x REAL, p2_wall REAL, p2_cornered INTEGER, p2_dizzy INTEGER,
+  dist REAL,               -- centre to centre, units
+  p1_rounds INTEGER, p2_rounds INTEGER,   -- rounds won in this game before this round
+  winner TEXT);            -- p1 / p2: who won this round (capture round_results by side); NULL: no winner
+CREATE INDEX IF NOT EXISTS ix_round_states_set ON round_states(set_key);
 CREATE TABLE IF NOT EXISTS whiff_windows (        -- whiffed ground normals / throws and whether the other player punished them
   set_key TEXT REFERENCES sets ON DELETE CASCADE, replay_id TEXT, round INTEGER, round_timer INTEGER, whiffer_id INTEGER, punisher_id INTEGER,
   move TEXT, window INTEGER, distance REAL, punisher_state TEXT, result TEXT, why TEXT, punish TEXT, pressed TEXT, best TEXT, chance INTEGER, in_reach INTEGER,

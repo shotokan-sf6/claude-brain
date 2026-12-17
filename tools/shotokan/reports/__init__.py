@@ -103,7 +103,7 @@ def build(spec, db=None, out_dir=None, keep_spec=True):
     cols = spec.get('columns')
     if cols:   # "@" in a group's player means the report's player
         cols = [dict(c, player=pid if c.get('player') == '@' else c.get('player')) if isinstance(c, dict) else c for c in cols]
-    ctx = dict(con=con, player_id=pid, name=name, char=spec.get('char'), columns=cols, date_from=spec.get('date_from'), date_to=spec.get('date_to'), opponent=spec.get('opponent'))
+    ctx = dict(con=con, player_id=pid, name=name, char=spec.get('char'), columns=cols, date_from=spec.get('date_from'), date_to=spec.get('date_to'), opponent=spec.get('opponent'), exclude=set(spec.get('exclude') or []))
     fill = lambda s: s.format(char=sections.CHAR_NAME.get(ctx['char'] or '', ctx['char'] or ''), player=name or '')
     tmpl = [(fill(a), list(b)) for a, b in TEMPLATES[spec.get('template', 'player')]]
     extra = dict(spec.get('sections') or {})

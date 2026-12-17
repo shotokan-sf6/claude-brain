@@ -67,7 +67,7 @@ At 1800+ the view 1 fundamentals are mostly in place: anti-air rate (37% against
    - Drill: from their top three starters in sf6.db (`hits` by starter), the max-damage route with and without Drive, both sides.
 2. **Take less damage.** Notables take 6,626 a round against 7,943; the loser takes more in 91% of sets. No single lens explains it (the shares are about the same), so it's fewer bad interactions overall: fewer presses into counter hits, fewer whiffs, fewer opened-up guesses. Look at the player's own top lenses and the opponent's top starters.
 3. **Counter hits and punish counters.**
-   - Counter hits 1.64 against 1.98 a round (winner higher 70%); punish counters 0.54 against 0.64 (72%); whiff punish rate 26% against 33% (winner higher in 61% of 218 top-level sets, 2026-12-12 recount without throws); throw techs punished 0.12 against 0.17 a round (63%).
+   - Counter hits 1.64 against 1.98 a round (winner higher 70%); punish counters 0.54 against 0.64 (72%) (2026-12-12 numbers, which included older captures' estimate; since T-61, 2026-12-16, both count only captures with the game's counter flags, so recount before quoting them); whiff punish rate 26% against 33% (winner higher in 61% of 218 top-level sets, 2026-12-12 recount without throws); throw techs punished 0.12 against 0.17 a round (63%).
    - Tell them: frame traps in pressure and buttons out where the opponent presses (`sf6-stagger-pressure-exdojo`, `sf6-spacing-traps-exdojo`, `sf6-coach-dualkevin` poke sequencing).
 4. **Throw more, and take the corner.**
    - Throws 0.68 against 0.83 a round (winner higher 66%). Cornering share 15% against 21% (winner higher 73%).

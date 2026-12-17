@@ -67,6 +67,10 @@ Database and outputs
   burnout show SET_KEY [--player NAME]    one set's burnouts: cause, both players' state, recovery, damage / chip / stuns, round result
   burnout table [--player CFN|NAME] [--char C] [--control] [--workers N]  round loss after a burnout by health lead (+ causes);
                                           --control adds the not-burnt-out health leaders from every capture (reads captures)
+  timeline backfill [--set KEY] [--workers N]  round_states (the game-state timeline: events + ticks under 40 on the round timer, both
+                                          players' state) from the captures without a re-analysis (backs up first)
+  timeline show SET_KEY [--game G] [--round R] [--trigger T]  one set's timeline rows (@timer, health %, Drive, super, wall in squares)
+  timeline size                           round_states rows, rows per round and per trigger, MB on disk
   safejump backfill [--set KEY] [--workers N]  knockdowns + sj_* / sjd_* counters from the captures, no re-analysis; all sets also
                                           remeasure tools\\safejump_calibration.json (air-attack windows, oki-jump reach, walk speed) (backs up first)
   safejump rescore [--set KEY]            reclassify stored knockdowns with the current calibration and rewrite the counters (DB only; backs up first)
@@ -88,6 +92,27 @@ Database and outputs
   sweeps mark [--dry] | backfill [--set KEY] | table  sweeps: write the sweep marks into frame_data\\<char>.json (and list the
                                           approved ones that don't knock down), the wp_* counters from the database (backs up first),
                                           the sweep share of whiff punishes by MR band
+  slides mark [--dry] | backfill [--set KEY] | table  slides (T-37): write the slide marks into frame_data\\<char>.json, the
+                                          sl_* counters (and the sweeps step's wp_slide) from the database (backs up first), slides by character
+  jumps retype [--set KEY] | table        jump types (T-56): jump_ins.jump_type 'arc special' from the stored labels
+                                          (shared_core_antiair.ARC_SPECIALS) and the jump-in counters recounted, no re-analysis (backs up
+                                          first); arc specials by character and the anti-air rate with / without them by MR band
+  counterflags backfill [--set KEY] [--workers N] [--no-backup]  the per-game counter-flags fact (set_stats / game_stats cf_games,
+                                          cf_rounds, cf_counter_hits, cf_punish_counters) from the captures and hits, then the sweeps
+                                          and lethal steps of those sets (backs up first; T-61)
+  patches [list]                          SF6 patches (T-65): version, title, go-live (UTC; approx = the default hour), games and sets per patch
+  patches set VERSION --live ISO [--note T]  correct a go-live by hand (e.g. 2026-12-16T19:52-07:00) and retag every game (backs up first)
+  patches add VERSION [--title T] [--live ISO] | import PAGE.html   a new patch by hand, or the new versions of a saved Buckler
+                                          battle_change page (approximate go-lives until set); both retag (backs up first)
+  patches backfill                        seed the table if needed and retag every game (games.patch / patch_source, sets.patch; backs up first)
+  patches check [--ids A,B] [--hours N] [--json]  recorder sanity check, read-only: Buckler time vs recording time across a go-live
+                                          (a replay plays only on its own patch), clocks, untagged / date-only / mixed sets, Buckler
+                                          battle_version per patch, wanted replays from before the newest go-live
+  counterflags table                      counter-hit / punish-counter shares of hits with and without the counter flags, by group
+  counterflags lights                     lights turned into a combo by kind and group (T-53: the counter-hit light rule in lethal_check)
+  counterflags lights-backfill [--set KEY]  the per-player light-confirm counters (set_stats / game_stats lcf_*: counter-hit,
+                                          punish-counter and clean ground lights converted when the library had a combo, counter-hit-only
+                                          routes taken; T-66) from the database, without the rest of the lethal check (backs up first)
   superjump backfill [--workers N] [--steps a,b]  C. Viper's super jumps and the bare DRIVE_RUSH (Chun-Li, C. Viper): analyzer pass on
                                           their games only (resources Drive, usage Drive Rush, SJC route steps), then their sets'
                                           derived tables in rebuild order, jump_ins and reversal rescore (backs up first)
@@ -502,6 +527,24 @@ def _main(argv=None):
         else:
             sys.exit('burnout backfill [--set KEY] [--workers N] | show SET_KEY [--player NAME] | table [--player CFN|NAME] [--char C] [--control] [--workers N]')
         return
+    if cmd == 'timeline':   # 2026-12-16: the game-state timeline (T-36; shotokan/timeline.py, state from shotokan/gamestate.py)
+        from shotokan import store, timeline as TL
+        db = store.default_db()
+        if sub == 'backfill':
+            ap = argparse.ArgumentParser(prog='cli.py timeline backfill'); ap.add_argument('--set'); ap.add_argument('--workers', type=int)
+            a = ap.parse_args(rest)
+            print('backup:', store.backup_recent(db, 'timeline-backfill'))
+            print(TL.backfill(db, a.set, a.workers))
+        elif sub == 'show':
+            ap = argparse.ArgumentParser(prog='cli.py timeline show'); ap.add_argument('set_key')
+            ap.add_argument('--game', type=int); ap.add_argument('--round', type=int); ap.add_argument('--trigger', choices=TL.TRIGGERS)
+            a = ap.parse_args(rest)
+            con = store.connect(readonly=True); print(TL.show(con, a.set_key, a.game, a.round, a.trigger)); con.close()
+        elif sub == 'size':
+            con = store.connect(readonly=True); print(TL.size(con)); con.close()
+        else:
+            sys.exit('timeline backfill [--set KEY] [--workers N] | show SET_KEY [--game G] [--round R] [--trigger T] | size')
+        return
     if cmd == 'safejump':   # 2026-12-16: safe-jump check on oki (shotokan/safejump.py)
         from shotokan import store, safejump as SJ
         db = store.default_db()
@@ -641,6 +684,100 @@ def _main(argv=None):
             con = store.connect(readonly=True); print(SW.table(con)); con.close()
         else:
             sys.exit('sweeps mark [--dry] | backfill [--set KEY] | table')
+        return
+    if cmd == 'patches':   # T-65 (2026-12-16): SF6 patches and each game's patch (shotokan/patches.py)
+        from shotokan import store, patches as PT
+        db = store.default_db()
+
+        def _ro():
+            con = store.connect(readonly=True)
+            if not con.execute("SELECT 1 FROM sqlite_master WHERE name = 'patches'").fetchone():
+                sys.exit('no patches table yet: py tools' + os.sep + 'cli.py db migrate')
+            return con
+
+        def _writer(label):
+            print('backup:', store.backup_recent(db, label)); return store.connect(db)
+
+        def _retag(con):
+            n = PT.tag(con); con.commit()
+            print('retagged: ' + ', '.join(f"{p or 'none'} ({s or '-'}) {k}" for (p, s), k in sorted(n.items(), key=lambda x: (str(x[0][0]), str(x[0][1])))))
+
+        if sub in (None, 'list'):
+            con = _ro()
+            for v, title, live, approx, g, n_sets, src in PT.summary(con):
+                print(f"{v or 'untagged':10} {title or '':20} {live or '':22} {'approx' if approx else ('' if approx is None else 'set')!s:7} "
+                      f"{g:5} games {n_sets:5} sets" + (f"  ({', '.join(f'{k}: {n}' for k, n in sorted(src.items(), key=lambda x: str(x[0])))})" if src else ''))
+        elif sub == 'set':
+            ap = argparse.ArgumentParser(prog='cli.py patches set'); ap.add_argument('version'); ap.add_argument('--live', required=True)
+            ap.add_argument('--note'); a = ap.parse_args(rest)
+            con = _writer('patches-set'); print(f'{a.version} goes live {PT.set_live(con, a.version, a.live, a.note)}'); _retag(con)
+        elif sub == 'add':
+            ap = argparse.ArgumentParser(prog='cli.py patches add'); ap.add_argument('version'); ap.add_argument('--title')
+            ap.add_argument('--live'); ap.add_argument('--note'); a = ap.parse_args(rest)
+            con = _writer('patches-add'); PT.add(con, a.version, a.title, a.live, a.note); print(f'added {a.version}'); _retag(con)
+        elif sub == 'import':
+            vs = PT.page_versions(rest[0]); con = _writer('patches-import')
+            print(f'{PT.seed(con, vs, source="page")} new versions of {len(vs)} on the page'); _retag(con)
+        elif sub == 'backfill':
+            con = _writer('patches-backfill'); print(f'{PT.seed(con)} seeded'); _retag(con)
+        elif sub == 'check':
+            ap = argparse.ArgumentParser(prog='cli.py patches check'); ap.add_argument('--ids'); ap.add_argument('--hours', type=float, default=24)
+            ap.add_argument('--json', action='store_true'); a = ap.parse_args(rest)
+            res = PT.check(_ro(), _ids(a.ids) or None, a.hours)
+            print(json.dumps(res, indent=1, default=str) if a.json else PT.format_check(res))
+        else:
+            sys.exit('patches [list] | set VERSION --live ISO [--note T] | add VERSION [--title T] [--live ISO] | import PAGE.html | backfill | check [--ids A,B] [--hours N] [--json]')
+        return
+    if cmd == 'counterflags':   # T-61 (2026-12-16): counter metrics only over captures with the counter flags (shotokan/counterflags.py)
+        from shotokan import store, counterflags as CF
+        db = store.default_db()
+        if sub == 'backfill':
+            ap = argparse.ArgumentParser(prog='cli.py counterflags backfill'); ap.add_argument('--set'); ap.add_argument('--workers', type=int, default=8)
+            ap.add_argument('--no-backup', action='store_true'); a = ap.parse_args(rest)
+            if not a.no_backup: print('backup:', store.backup_recent(db, 'counterflags-backfill'))
+            print(CF.backfill(db, a.set, workers=a.workers))
+        elif sub == 'table':
+            con = store.connect(readonly=True); print(CF.table(con)); con.close()
+        elif sub == 'lights':   # T-53: the counter-hit light confirm rates behind lethal_check.LONE_LIGHT_CH
+            import lethal_check
+            con = store.connect(readonly=True); print(lethal_check.counter_hit_light_table(con)); con.close()
+        elif sub == 'lights-backfill':   # T-66 (2026-12-16): the per-player light-confirm counters lcf_* (written by the lethal step)
+            import lethal_check
+            ap = argparse.ArgumentParser(prog='cli.py counterflags lights-backfill'); ap.add_argument('--set'); a = ap.parse_args(rest)
+            print('backup:', store.backup_recent(db, 'lights-backfill'))
+            print(lethal_check.backfill_light_confirms(db, a.set))
+        else:
+            sys.exit('counterflags backfill [--set KEY] [--workers N] [--no-backup] | table | lights | lights-backfill [--set KEY]')
+        return
+    if cmd == 'slides':   # 2026-12-16 (T-37): slide marks in frame_data and the slide counters (shotokan/slides.py)
+        from shotokan import store, slides as SL
+        db = store.default_db()
+        if sub == 'mark':
+            dry = '--dry' in rest
+            m = SL.mark(dry=dry)
+            print(f"{'would mark' if dry else 'marked'}: {sum(len(v) for v in m.values())} slide labels in {len(m)} frame_data files")
+            for st, mv in sorted(SL.PENDING.items()):
+                for k, why in mv.items(): print(f'  pending shog: {SL.char_name(st)} {k} ({why})')
+        elif sub == 'backfill':
+            ap = argparse.ArgumentParser(prog='cli.py slides backfill'); ap.add_argument('--set'); a = ap.parse_args(rest)
+            print('backup:', store.backup_recent(db, 'slides-backfill'))
+            print(SL.backfill(db, a.set))
+        elif sub == 'table':
+            con = store.connect(readonly=True); print(SL.table(con)); con.close()
+        else:
+            sys.exit('slides mark [--dry] | backfill [--set KEY] | table')
+        return
+    if cmd == 'jumps':   # 2026-12-16 (T-56): arc specials as their own jump type, from the database (shotokan/jumptypes.py)
+        from shotokan import store, jumptypes as JT
+        db = store.default_db()
+        if sub == 'retype':
+            ap = argparse.ArgumentParser(prog='cli.py jumps retype'); ap.add_argument('--set'); a = ap.parse_args(rest)
+            print('backup:', store.backup_recent(db, 'jumps-retype'))
+            print(JT.backfill(db, a.set))
+        elif sub == 'table':
+            con = store.connect(readonly=True); print(JT.table(con)); con.close()
+        else:
+            sys.exit('jumps retype [--set KEY] | table')
         return
     if cmd == 'superjump':   # 2026-12-16: C. Viper's super jumps, DRIVE_RUSH in usage (shotokan/superjump.py)
         from shotokan import store, superjump as SJ

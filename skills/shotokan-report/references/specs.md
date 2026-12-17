@@ -10,6 +10,7 @@ Code: `tools\shotokan\reports\` (`__init__.py` formats and build, `sections.py` 
  "char": "Blanka",                          // the subject's character (sf6.db spelling: "M Bison", "E Honda", "C.Viper", "A.K.I.")
  "opponent": "the player",                       // head-to-head only
  "date_from": "2026-12-01", "date_to": "2026-12-10",   // limits the sets table; self_before compares with sets before date_from
+ "exclude": ["punish_counters"],   // optional: drops these metrics from every metric table (glance, bands, metrics), template sections included
  "columns": ["player", "peers", "notable"],            // comparison groups for every data table (default shown)
  "out": "someplayer-blanka-report-2026-12-10.html",
  "date": "2026-12-10", "title": "...", "heading": "...", "byline": "...", "players": "SomePlayer, Shigematsu", "summary": "...",
@@ -28,9 +29,9 @@ Code: `tools\shotokan\reports\` (`__init__.py` formats and build, `sections.py` 
 |---|---|---|
 | `subject` | | One line: sets, rounds and MR median on the character |
 | `sets` | | The subject's sets on the character (within date_from / date_to): date, opponent, type, games, top damage starter each side |
-| `glance` | `keys`, `columns` | 18 headline metrics against the columns |
+| `glance` | `keys`, `columns`, `exclude` | 18 headline metrics against the columns; `exclude` drops listed metrics (e.g. `["punish_counters"]` while T-61 is open) |
 | `metrics` | `group` (Neutral, Offense, Defense, Button economy, Drive, Damage taken, Position) or `keys`, `columns` | A registry group or a list of metrics against the columns |
-| `bands` | `keys`, `same_char` | The subject against ≤1600 / 1601-1799 / 1800+ / notables (notables kept out of the bands, like mr_band_gaps.py) |
+| `bands` | `keys`, `same_char`, `exclude` | The subject against ≤1600 / 1601-1799 / 1800+ / notables (notables kept out of the bands, like mr_band_gaps.py) |
 | `roster` | `char`, `notable_only`, `min_sets` (5), `keys`, `limit` (20) | The players of a character: sets, MR median, archetype, a few metrics |
 | `h2h` | `a`, `b` (default the subject and `opponent`) | Every set between two players, with set winners |
 | `matchups` | `min_sets` (2) | The subject's sets by opponent character: sets, games won-lost, damage per press both ways |

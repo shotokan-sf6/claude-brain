@@ -245,6 +245,15 @@ def inbox_import(src, db=None, keep_json=False):
         print(f"capture queue synced: {dict(wanted.sync(con)) or 'no changes'}")
     except Exception as e:   # bookkeeping, as in batch_record.py: never fail an import over it
         print(f'capture queue not synced ({e})')
+    try:   # patch sanity check (T-65, 2026-12-16): Buckler time vs recording time across a go-live, for what came in
+        from .. import patches
+        got = [os.path.basename(p).split('.')[0] for p in glob.glob(os.path.join(folder, '*.json*'))
+               if not p.endswith('.meta.json') and os.path.basename(p) != 'bundle.json']
+        res = patches.check(con, got)
+        print('patch check: ' + (patches.format_check(res) if res['flags'] else f"{len(got)} captures, no flags"
+                                 + (f"; within the go-live window: {res['near']}" if res['near'] else '')))
+    except Exception as e:   # bookkeeping: never fail an import over it
+        print(f'patch check not run ({e})')
     con.close()
     if tmp and not n['conflict']:
         shutil.rmtree(tmp, ignore_errors=True)

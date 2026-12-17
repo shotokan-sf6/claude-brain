@@ -19,8 +19,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import spectra as SP
 
 STATS = [  # (metric, label, numerator, denominator)  denominator 'games' = per game
-    ('counter_hits_pg', 'Counter hits per game', 'counter_hits', 'games'),
-    ('punish_counters_pg', 'Punish counters per game', 'punish_counters', 'games'),
+    ('counter_hits_pg', 'Counter hits per game', 'cf_counter_hits', 'cf_games'),   # T-61: games with counter flags only
+    ('punish_counters_pg', 'Punish counters per game', 'cf_punish_counters', 'cf_games'),
     ('throws_pg', 'Throws landed per game', 'throws', 'games'),
     ('throw_techs_pg', 'Throw techs per game', 'throw_techs', 'games'),
     ('anti_airs_pg', 'Anti-airs per game', 'anti_airs', 'games'),

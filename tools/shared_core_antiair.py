@@ -22,6 +22,9 @@ Anti-air rate = anti-air + air-to-air + trade over the jump-ins the defender was
 as free: pressing the anti-air isn't being busy). Stopped rate adds parried and landing punished (the jump got nothing).
 Jumps hit during their pre-jump frames never leave the ground and aren't counted. A jump whose first attack is a neutral
 skip (an air Yoga Teleport) isn't a jump-in either (2026-12-01).
+jump_type: 'jump', 'super jump' (C. Viper's High Jump, 2026-12-16) or 'arc special' (T-56, 2026-12-16: the first air attack is
+one of ARC_SPECIALS, e.g. E. Honda Sumo Smash, M. Bison Shadow Rise > Devil Reverse, C. Viper Burn Kick). The default
+jump-in and anti-air counters (summary, jumps_in) leave arc specials out (`default`); arc_counts() counts them apart.
 `pressed` notes an attack the defender started after reacting (an anti-air attempt that didn't land, or that traded).
 Context (2026-12-15, shog via Discord): what came right before the jump, from the frames (`jump_context`). Every jump-in
 gets one of
@@ -61,10 +64,73 @@ ANSWERED = ANTI_AIRED + ('parried', 'landing punished')   # stopped: the jump-in
 SUPER_JUMP = 'BAS_Hi_JUMP'   # C. Viper's High Jump (shared_core_analyze.SUPER_JUMP)
 
 
+# Arc specials (T-56, shog 2026-12-16, option C: "we'll count this like other 'jump arc' changing specials (bison devil reverse,
+# burn kick etc)"): a jump whose first air attack is one of these gets jump_type 'arc special'. Two kinds: specials that start
+# from a jump input and leave the ground (charge down-up and similar: the jump reader saw BAS_JUMP_*_START, but it is not a
+# jump arc at all), and air specials that throw the jumper off the normal arc. Matched against the analyzer's move label
+# (the label starts with the name: "Burn Kick (OD)"), per character (file-stem form: ehonda, mbison, cviper). The default jump-in and
+# anti-air counters leave them out; their own counters (arc_faced_* / arc_own_*) and the *_all counters include them.
+# shog's rule (2026-12-16): a move that changes a jump's arc is an arc special (dive kicks, air fireballs, Yoga Float, air
+# tatsus); rising DP-like specials (Flash Kick, Spinning Bird Kick, Vertical Rolling, Ryuuenjin, Sun Rise) and Blanka Aerial
+# Rolling (blocked and punished) are not. Kimberly Nue Twister (air command grab) stays an ordinary jump.
+ARC = 'arc special'
+ARC_SPECIALS = {
+    'ehonda': r'Sumo Smash',                                  # shog, 2026-12-16 (T-56)
+    'mbison': r'Shadow Rise|Devil Reverse|Head Press',        # shog: Devil Reverse (Shadow Rise is its start)
+    'cviper': r'Burn Kick|ATK_Aerial_J',                      # ATK_Aerial_J: likely her aerial Burn Kick from a neutral jump (shog, 2026-12-16)
+    'blanka': r'Rainbow Rolling',                             # shog 2026-12-16: Rainbow yes; Vertical (DP-like) and Aerial Rolling (block and punish) no
+    'deejay': r'Jackknife Maximum',
+    'chunli': r'Hundred Lightning Kicks',                     # air HLK (label has no "Aerial"); shog 2026-12-16: Spinning Bird Kick no
+    'zangief': r'Borscht Dynamite',                           # jumping command grab
+    'rashid': r'Arabian Skyhigh',
+    'ingrid': r'Solar Burst',                                 # shog 2026-12-16: Sun Rise is DP-like (punished on landing), not an arc special
+    'ken': r'(Air )?Tatsumaki',                               # air tatsus change the arc like Burn Kick
+    'ryu': r'(Air )?Tatsumaki',
+    'akuma': r'(Aerial )?Tatsumaki|Zanku Hadoken|Tenmaku Blade Kick',            # air fireball: shog 2026-12-16, counted apart from normal jump-ins
+    'kimberly': r'(Aerial )?Bushin Senpukyaku',
+    'luke': r'Air Flash Knuckle',
+    'dhalsim': r'Yoga Float|Yoga Comet|j\.2[KP] \(drill\)',                      # shog 2026-12-16: float and air fireball counted apart
+    'juri': r'Shiku-sen',                                     # dive kicks: shog 2026-12-16
+    'jamie': r'Luminous Dive Kick',
+    'lily': r'Condor Dive',
+    'mai': r'8PP',                                            # Musasabi no Mai (air dive; capture label 8PP, frame data 214P air): shog 2026-12-16, rare outside combos
+    'cammy': r'Cannon Strike',                                # shog 2026-12-16: the dive kick counts
+}
+_ARC_RE = {k: re.compile(rf'^(?:{v})', re.I) for k, v in ARC_SPECIALS.items()}   # the label starts with the name
+
+
+def _cstem(char):
+    return re.sub(r'[^a-z0-9]', '', (char or '').lower())
+
+
+def is_arc_special(label, char):
+    """True when `label` (the analyzer's move label of a jump's first air attack) is an arc special of `char`."""
+    r = _ARC_RE.get(_cstem(char))
+    return bool(r and label and r.match(label.strip()))
+
+
 def counted(x):
     """A jump-in the counters use: every jump except a super jump cancel (cancel_from set: a combo or blockstring extension,
     not a jump at the defender from neutral; 2026-12-16). Rows without the field (older analyzer output) all count."""
     return not x.get('cancel_from')
+
+
+def default(x):
+    """A jump-in the default jump-in / anti-air counters use (T-56, 2026-12-16): counted() and not an arc special."""
+    return counted(x) and x.get('jump_type') != ARC
+
+
+def arc_counts(rows, name):
+    """Arc specials (jump_type 'arc special') faced and thrown by one player: arc_faced (all faced), arc_faced_free, arc_faced_aa
+    (anti-aired / air-to-air / trade over the free ones), arc_faced_stopped, arc_faced_hit, arc_faced_blocked; arc_own,
+    arc_own_aa (own ones that got anti-aired). Same rules as summary()."""
+    xs = [x for x in rows if x.get('jump_type') == ARC and counted(x)]
+    fa = [x for x in xs if x['defender'] == name]; f_ = [x for x in fa if x['defender_free']]
+    own = [x for x in xs if x['jumper'] == name]
+    return dict(arc_faced=len(fa), arc_faced_free=len(f_), arc_faced_aa=sum(x['result'] in ANTI_AIRED for x in f_),
+                arc_faced_stopped=sum(x['result'] in ANSWERED for x in f_), arc_faced_hit=sum(x['result'] == 'hit' for x in f_),
+                arc_faced_blocked=sum(x['result'] == 'blocked' for x in f_),
+                arc_own=len(own), arc_own_aa=sum(x['result'] in ANTI_AIRED for x in own))
 
 
 def _dir(name):
@@ -109,6 +175,7 @@ def jump_ins(fr, names, side_name, side_char, other, mname, pretty, rid):
                 if res: at = x; break
             if jmove and is_neutral_skip(pretty(jmove, side_char[j])):   # e.g. a jump into an air Yoga Teleport: a neutral skip, not a jump-in
                 k = land; continue
+            jtype = 'super jump' if sj else (ARC if jmove and is_arc_special(pretty(jmove, side_char[j]), side_char[j]) else 'jump')
             dx = abs((fr[land][j].get('posX') or 0) - (fr[land][d].get('posX') or 0))
             if res is None:
                 if dx > IN_RANGE or dirn is None: k = land; continue
@@ -137,7 +204,7 @@ def jump_ins(fr, names, side_name, side_char, other, mname, pretty, rid):
                             anti_air_with=pretty(aa_by, side_char[d]) if aa_by else None, opened=opened,
                             distance=round(abs((fr[s0][j].get('posX') or 0) - (fr[s0][d].get('posX') or 0)), 2), land_distance=round(dx, 2),
                             context=ctx, context_gap=gap, context_side=cside,
-                            jump_type='super jump' if sj else 'jump', cancel_from=cancel_from))
+                            jump_type=jtype, cancel_from=cancel_from))
             k = land
     return out
 

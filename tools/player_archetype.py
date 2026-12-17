@@ -130,7 +130,9 @@ def features(keys, char, rounds, st, use, res):
         'parries on defense': d(s['after_block_parry'] + s['wake_up_parry'], nd),
         'raw Drive Rush': d(s['raw_drive_rush'], R), 'pressure DRC': d(s['pressure_drive_rush_cancel'], R), 'combo DRC': d(s['combo_drive_rush_cancel'], R),
         'throws': d(s['throws'], R), 'throw techs': d(s['throw_techs'], R),
-        'counter hits': d(s['counter_hits'], R), 'punish counters': d(s['punish_counters'], R),
+        # T-61 (2026-12-16): only games whose capture has the counter flags; None (no deviation) when the pool has none
+        'counter hits': s['cf_counter_hits'] / s['cf_rounds'] if s['cf_rounds'] else None,
+        'punish counters': s['cf_punish_counters'] / s['cf_rounds'] if s['cf_rounds'] else None,
         'anti-air rate': d(s['jump_ins_anti_aired'], s['jump_ins_free']), 'perfect parries': d(s['perfect_parries'], R),
         'Drive Reversals': d(s['drive_reversals'], R), 'Drive Impacts': d(r['di'], R), 'OD specials (not fireballs)': d(od_other, R),
         'own whiffs': d(s['whiffs'], R), 'whiff punish rate': d(s['whiff_punishes'], s['whiff_chances']),
@@ -152,7 +154,9 @@ def matrix(con):
 
     def rel(pc, keys):
         f = features([(k, pc[0]) for k in keys], pc[1], rounds, st, use, res)
-        return None if not f or not cm.get(pc[1]) else {a: f[a] - (0 if a in ABSOLUTE else cm[pc[1]][a]) for a in f}
+        if not f or not cm.get(pc[1]): return None
+        c = cm[pc[1]]   # a feature with no sample (None: counter hits without counter-flag captures) reads as the character's value
+        return {a: 0 if f[a] is None or c[a] is None else f[a] - (0 if a in ABSOLUTE else c[a]) for a in f}
     X = {}
     for pc, v in pools.items():
         if len(v) >= 3:

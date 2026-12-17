@@ -20,9 +20,11 @@ The marker lives in frame_data only (frame_data isn't copied to the repos by `co
 
 **The metric.** A whiff punish is a `hits` row with the lens 'Whiff punished' (the analyzer's damage lens: the victim was
 hit while recovering from a whiffed move, or a counter-hit at mid range that turned out to be a punish counter); the
-attacker gets `wp_hits`, and `wp_sweep` when the combo's starter is one of the attacker character's sweeps (`wp_slide`
-for a slide). Registry `whiff_punish_sweep_pct` = wp_sweep / wp_hits (pooled). Per set (set_stats) and per game
+attacker gets `wp_hits`, and `wp_sweep` when the combo's starter is one of the attacker character's sweeps; `wp_slide` when it
+is one of the character's slides (shotokan/slides.py's list since 2026-12-16, T-37: a slide need not be a sweep). Registry `whiff_punish_sweep_pct` = wp_sweep / wp_hits (pooled). Per set (set_stats) and per game
 (game_stats, so a character split works). Database only: rerun `backfill` after the marks change.
+Since T-61 (2026-12-16) only games whose capture has the counter flags count (shotokan/counterflags.py): on older captures
+the punish-counter estimate misses most punish counters, so most whiff punishes there never get the lens.
 """
 import collections as C
 import json, os
@@ -126,6 +128,13 @@ def is_sweep(char, move):
     return (move or '') in sweeps_of(char)
 
 
+def _slide(char, move):
+    """1 when the move is one of the character's slides (shotokan/slides.py, T-37: slides are their own class since 2026-12-16,
+    so a slide that isn't a sweep, Kimberly 3MK, counts too; before that wp_slide counted only sweeps marked slide)."""
+    from . import slides
+    return int(slides.is_slide(char, move))
+
+
 def compute(con, set_key):
     out = C.defaultdict(lambda: dict.fromkeys(KEYS, 0))
     pids = [r[0] for r in con.execute('SELECT focus_player_id FROM sets WHERE set_key=? UNION SELECT opp_player_id FROM sets WHERE set_key=?', (set_key, set_key)) if r[0] is not None]
@@ -133,12 +142,15 @@ def compute(con, set_key):
     for p in pids:
         out[(None, p)]
         for g in games: out[(g, p)]
+    from .counterflags import flagged
+    fl = flagged(con, set_key=set_key)   # T-61 (2026-12-16): the lens counts punish counters, so only games with the counter flags
     for rid, att, ch, st in con.execute('SELECT replay_id, attacker_id, attacker_char, starter FROM hits WHERE set_key=? AND lens=?', (set_key, LENS)):
-        sw = sweeps_of(ch)
+        if rid not in fl: continue
+        sw = sweeps_of(ch); sl = _slide(ch, st)
         for key in ((None, att), (rid, att)):
             m = out[key]; m['wp_hits'] += 1
-            if (st or '') in sw:
-                m['wp_sweep'] += 1; m['wp_slide'] += int(sw[st])
+            if (st or '') in sw: m['wp_sweep'] += 1
+            m['wp_slide'] += sl
     return out
 
 
@@ -194,7 +206,8 @@ def table(con):
     for k, f, o, fm, om in con.execute("SELECT set_key, focus_player_id, opp_player_id, focus_mr_start, opp_mr_start FROM sets WHERE COALESCE(excluded,'')=''"):
         mr[(k, f)] = fm; mr[(k, o)] = om
     T = C.defaultdict(C.Counter)
-    for k, att, ch, st in con.execute('SELECT set_key, attacker_id, attacker_char, starter FROM hits WHERE lens=?', (LENS,)):
+    from .counterflags import flagged_sql
+    for k, att, ch, st in con.execute(f'SELECT set_key, attacker_id, attacker_char, starter FROM hits h WHERE lens=? AND {flagged_sql("h.replay_id")}', (LENS,)):
         if (k, att) not in mr: continue
         b = band(mr[(k, att)], att in notable)
         if not b: continue

@@ -135,6 +135,8 @@ def fmt(m, v):
 def metric_table(ctx, keys=None, group=None, columns=('player', 'peers', 'notable')):
     """One row per registry metric: each column a group (preset or dict), pooled over its sets."""
     ms = [M.get(k) for k in keys] if keys else [m for m in M.ALL if m.group == group and m.kind in ('count', 'rate', 'ratio')]
+    ex = ctx.get('exclude') or set()   # top-level spec `exclude` (2026-12-16): drops these metrics from every metric table
+    ms = [m for m in ms if m.key not in ex]
     cols = list(columns); T = [M.pooled(group_rows(ctx, c)) for c in cols]; H = [label(ctx, c) for c in cols]
     rows = []
     for m in ms:
@@ -143,6 +145,12 @@ def metric_table(ctx, keys=None, group=None, columns=('player', 'peers', 'notabl
     sets_n = '; '.join(f"{h} {t['_sets']:,} sets, {t.get('rounds', 0):,.0f} rounds" for h, t in zip(H, T))
     small = [h for h, t in zip(H, T) if t.get('rounds', 0) < 100]
     note = f'Pooled over sets ({sets_n}). Counts are per round; rates pool every chance.' + (f" Under 100 rounds ({', '.join(small)}): a hint, not a norm." if small else '')
+    # counts over a smaller base (T-61, 2026-12-16: counter hits / punish counters only from captures with the counter flags)
+    for den in sorted({m.den for m in ms if m.kind == 'count' and m.den}):
+        b = M.get(den) if den in M.BY_KEY else None
+        names = ', '.join(m.label for m in ms if m.kind == 'count' and m.den == den)
+        note += (f" {names}: per round of the {(b.label if b else den).lower()} only ("
+                 + '; '.join(f"{h} {t.get(den, 0):,.0f}" for h, t in zip(H, T)) + ' rounds).')
     return [['table', ['Stat'] + H, rows], ['note', note]]
 
 
@@ -232,12 +240,19 @@ def matchup_table(ctx, min_sets=2):
     return [['table', ['Opponent character', 'Sets', 'Games won-lost', 'Damage per press', "Opponents' damage per press"], rows]]
 
 
+
+def _keys(a):
+    """The glance / bands metric list: the spec's `keys`, else GLANCE, minus the spec's `exclude` (2026-12-16). Since T-61 the
+    counter metrics pool only captures with the counter flags, so they no longer need excluding."""
+    ex = set(a.get('exclude') or [])
+    return [k for k in (a.get('keys') or GLANCE) if k not in ex]
+
 SECTIONS = {
     'sets': lambda ctx, **a: sets_table(ctx),
     'subject': lambda ctx, **a: subject(ctx),
-    'glance': lambda ctx, **a: metric_table(ctx, keys=a.get('keys') or GLANCE, columns=columns(ctx, a)),
+    'glance': lambda ctx, **a: metric_table(ctx, keys=_keys(a), columns=columns(ctx, a)),
     'metrics': lambda ctx, **a: metric_table(ctx, keys=a.get('keys'), group=a.get('group'), columns=columns(ctx, a)),
-    'bands': lambda ctx, **a: metric_table(ctx, keys=a.get('keys') or GLANCE, columns=(['player'] if ctx.get('player_id') else []) + [
+    'bands': lambda ctx, **a: metric_table(ctx, keys=_keys(a), columns=(['player'] if ctx.get('player_id') else []) + [
         {'label': f'{b} MR' + (' (' + CHAR_NAME.get(ctx['char'], ctx['char']) + ')' if a.get('same_char') else ''), 'band': k, 'char': '@' if a.get('same_char') else None,
          'exclude_subject': True} for b, k in (('<=1600', 'low'), ('1601-1799', 'mid'), ('1800+', 'high'))] + ['notable']),
     'roster': lambda ctx, **a: roster(ctx, **a),

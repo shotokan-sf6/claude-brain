@@ -265,7 +265,7 @@ for _c, _rows in {
                ('ARABIAN_SKYHIGH', 'Arabian Skyhigh'), ('WING_STROKE', 'Wing Stroke')],
     'Dhalsim': [('YOGAFIRE', 'Yoga Fire'), ('YOGAFRAME', 'Yoga Flame'), ('YOGABLAST', 'Yoga Blast'), ('YOGAARCH', 'Yoga Arch'), ('YOGACOMET', 'Yoga Comet'),
                 ('YOGAFLOAT', 'Yoga Float'), ('YOGATELEPORT', 'Yoga Teleport')],
-    'Kimberly': [('Hayagake', 'Sprint (Hayagake)'), ('Tengu', 'Tengu Stone')],
+    'Kimberly': [('Hayagake', 'Sprint (Hayagake)'), ('Tengu', 'Nue Twister')],   # SPA_Tengu: air command grab (punch inputs, _DMG / _MISS parts); was 'Tengu Stone' until 2026-12-16 (shog)
     'Marisa': [('Scutum_NGA', 'Scutum (counter-throw)'), ('Gradius_MAX', 'Gladius (charged)')],
 }.items():
     CHAR_SPECIALS.setdefault(_c, [])[:0] = _rows
@@ -390,7 +390,7 @@ for _c, _rows in {
     'Kimberly': [('Hayagake_IZUNA', 'Sprint > Bushin Izuna Otoshi'), ('Hayagake_Jump_Kick', 'Sprint > jump kick'), ('Hayagake_Jump', 'Sprint > jump'),
                  ('Hayagake_LP', 'Sprint > LP'), ('Hayagake_LK', 'Sprint > LK'), ('Hayagake_MK', 'Sprint > MK'), ('Hayagake_HK', 'Sprint > HK'),
                  ('BushinSenpu', 'Bushin Senpukyaku'), ('ChargeChop', 'Vagabond Edge'), ('SprayBomb', 'Spray can'),
-                 ('SpraySmoke', 'Spray can (smoke)'), ('Tengu', 'Tengu Stone')],
+                 ('SpraySmoke', 'Spray can (smoke)'), ('Tengu', 'Nue Twister')],
     'Marisa': [('Scutum_NGA', 'Scutum (counter-throw)'), ('Gradius_MAX', 'Gladius (charged)'), ('Gradius', 'Gladius'), ('Dimachaerus', 'Dimachaerus'), ('Quadriga', 'Quadriga'), ('Phalanx', 'Phalanx'),
                ('Scutum_Step', 'Scutum > step'), ('Scutum_P', 'Scutum > P'), ('Scutum_K', 'Scutum > K'), ('Scutum', 'Scutum')],
     'Guile': [('SOMERSAULT', 'Flash Kick')],
@@ -1208,7 +1208,9 @@ def analyze(path, game_no, focus):
         elif vst in ATTACK_STATES or vst == 'PARRY' or pressed_from_guard:
             vmove = mname(names, v, (f.get(v) or {}).get('action_id'))
             v_recent_hit = pressed_from_guard and any((x.get('hitstun') or 0) > 0 for x in lookback(sit_frame, v, 25))
-            if vmove.startswith('ATK_CTA'): lens = 'Drive Rush / Impact checked'
+            # the victim's move just before the hit (vmove_before): on the hit frame a checked Drive Impact already shows hitstun, so
+            # the old test on vmove only caught armor-absorbed hits (now 'Armor absorbed', 2026-12-16)
+            if vmove.startswith('ATK_CTA') or (vmove_before or '').startswith('Drive Impact'): lens = 'Drive Rush / Impact checked'
             elif wake_punish: lens = 'Unsafe move punished' if a_recent_block and not whiff_after_block else 'Whiff punished'
             elif a_recent_block and new_press_after_block: lens = 'Pressed after turn ended'   # their move was blocked, then they pressed again once the attacker was free
             elif a_recent_block and whiff_after_block: lens = 'Whiff punished'   # pressed as the attacker left blockstun, whiffed (backdash)
@@ -1723,7 +1725,8 @@ def main():
         score[winner] += 1
         games.append(dict(game_id=A['info']['replay_id'], set_id='Set 1', game_no=g, winner=winner,
                           round_score=f"{rs[focus]}-{rs[opp]}", round_winners=', '.join(A['winners']),
-                          set_score_after=f"{score[focus]}-{score[opp]}", projectile_log=A.get('projectiles') is not None))
+                          set_score_after=f"{score[focus]}-{score[opp]}", projectile_log=A.get('projectiles') is not None,
+                          counter_flags=any(r.get('first_hit_type') == 'capture' for r in A['rows'])))   # T-61: capture v3.6+ victim counter flags (shotokan/counterflags.py)
         hits += A['rows']; events += A['events']; timings += A['timings']; resources += [dict(r, set_id='Set 1') for r in A['resources']]; parries += [dict(x, set_id='Set 1') for x in A['parries']]; presses += [dict(x, set_id='Set 1') for x in A['presses']]; pwin += [dict(x, set_id='Set 1') for x in A['punish_windows']]; whf += A['whiffs']; jin += A['jump_ins']; skp += A['neutral_skips']; corner += A['corner']; dol += A.get('dolls', []); oks += A.get('oki_strings', []); wku += A.get('wake_ups', []); abl += A.get('after_block', []); prs += A.get('pressure_strings', []); pks += A.get('pokes', []); prj += A.get('projectiles') or []
         report.append((A, g))
     key = lambda n: re.sub(r'[^a-z0-9]', '', n.lower())
@@ -1806,8 +1809,12 @@ def main():
     import shared_core_antiair as AA
     L.append('# Jump-ins (forward / neutral jumps at the defender; free = could have anti-aired; busy = in their own move, stun or knockdown)')
     for p in sorted(set(x['defender'] for x in jin)):
-        m = AA.summary(jin, p)
+        m = AA.summary([x for x in jin if AA.default(x)], p)   # arc specials and super jump cancels apart (T-56, 2026-12-16)
         rate = lambda a, b: f"{a}/{b} ({100 * a / b:.0f}%)" if b else '0/0'
+        ac = AA.arc_counts(jin, p)
+        if ac['arc_faced']:
+            L.append(f"  {p}: arc specials faced (Sumo Smash, Devil Reverse, Burn Kick ...; not in the jump-ins below) {ac['arc_faced']}, free for {ac['arc_faced_free']}: "
+                     f"anti-aired {rate(ac['arc_faced_aa'], ac['arc_faced_free'])}, stopped {rate(ac['arc_faced_stopped'], ac['arc_faced_free'])}")
         L.append(f"  {p}: faced {m['jump_ins']}, free for {m['jump_ins_free']}: anti-aired {rate(m['jump_ins_anti_aired'], m['jump_ins_free'])}, stopped {rate(m['jump_ins_stopped'], m['jump_ins_free'])}; "
                  f"hit {m['jump_ins_hit']}, blocked {m['jump_ins_blocked']} (opened afterwards {m['jump_ins_blocked_opened']}), empty {m['jump_ins_empty']}; busy {m['jump_ins_busy']} (hit {m['jump_ins_busy_hit']}, blocked {m['jump_ins_busy_blocked']})")
         if 'jump_ins_ctx_n' in m:   # by context (2026-12-15): what came right before the jump (jumper's view)

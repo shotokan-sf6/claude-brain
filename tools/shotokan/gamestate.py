@@ -1,8 +1,8 @@
 """The game state at one capture frame, one definition for every reader (2026-12-16).
 
-Built with the burnout events (shotokan/burnout.py) so the future game-state timeline (work\\proposals\\game-state-timeline.md,
-a proposal, not approved) reuses the same definitions of health, white health, health lead, Drive, burnout, super, wall
-distance and cornered instead of redefining them.
+Built with the burnout events (shotokan/burnout.py); the game-state timeline (shotokan/timeline.py, table round_states, T-36,
+2026-12-16), the install activations and the safe-jump check use the same definitions of health, white health, health lead,
+Drive, burnout, super, wall distance and cornered instead of redefining them.
 
   max_hp(frames)                  {(round, side): the side's health on the round's first frame} (10,000 for most characters;
                                   10,500 / 9,000 for a few). round is 1-based, side 'p1' / 'p2'.

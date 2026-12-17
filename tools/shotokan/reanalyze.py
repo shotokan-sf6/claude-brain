@@ -13,7 +13,7 @@ Per set
            (meta_json_diffs in the summary; sf6.db wins); a set without a folder (claude.ai era) needs nothing else, and
            history\\review-export holds the same review layer as sf6.db.
   workers  N processes (default 4: the serial ingest, about 1.4 s a set, is the limit): the analyzer (a subprocess, as review.folder.analyze) into OUT\\out\\<first id>_<n>g, then each
-           capture loaded once for its info block and the capture facts of the reversal / burnout / safejump / install steps
+           capture loaded once for its info block and the capture facts of the reversal / burnout / timeline / safejump / install steps
   ingest   serial, one writer: review.ingest (facts and info blocks from the worker; no 2-hour backup; baseline, combos and
            archetypes skipped: they are global and run once in --post); then restored as stored: review_docs `updated` for
            unchanged datasets, the prediction row (set_key, grade, graded_at), reads and habits (verbatim; a Quick set whose
@@ -208,8 +208,8 @@ def _work(j):
     try:
         import paths  # noqa: F401  loads tools\.env (SF6_MOVES) before the analyzer reads it
         import shared_core_analyze as A
-        from . import reversal as RV, burnout as BO, safejump as SJ, install as IN
-        infos, facts = {}, {'reversal': {}, 'burnout': {}, 'safejump': {}, 'install': {}}
+        from . import reversal as RV, burnout as BO, safejump as SJ, install as IN, timeline as TL
+        infos, facts = {}, {'reversal': {}, 'burnout': {}, 'timeline': {}, 'safejump': {}, 'install': {}}
         first = A.load_capture(j['caps'][0])
         focus = (first.get('info') or {}).get(f"{j['side']}_name") if j['side'] else None
         if not focus:
@@ -230,6 +230,7 @@ def _work(j):
             ld = (d, char, mn)
             wakes, exp, _ = RV.facts_from_capture(cap, ld); facts['reversal'][rid] = (wakes, exp)
             facts['burnout'][rid] = BO.facts_from_capture(cap, ld)
+            facts['timeline'][rid] = TL.facts_from_capture(cap, ld)
             facts['safejump'][rid] = SJ.facts_from_capture(cap, ld)[0]
             if {infos[rid].get('p1_char'), infos[rid].get('p2_char')} & set(IN.INSTALLS):
                 facts['install'][rid] = IN.facts_from_capture(cap, ld)

@@ -226,7 +226,10 @@ def full_review(d, story, turns, habits, arch, plan, fixes, training, findings=N
     g = lambda p, k: int(st[p].get(k) or 0)
     dmg = {p: sum(v for (v,) in c.execute('select damage from hits where set_key=? and attacker_id=?', (K, pid))) for p, pid in (('S', f), ('O', o))}
     out['findings'] = [dict(finding_id='Set 1-F1', set_id='Set 1', skill='game data', category='Summary', applies_to='both', confidence='High',
-        finding=f"Damage: {F} dealt {dmg['S']:,}, took {dmg['O']:,}. Counter hits {g('S','counter_hits')}/{g('O','counter_hits')}, punish counters {g('S','punish_counters')}/{g('O','punish_counters')}, "
+        finding=f"Damage: {F} dealt {dmg['S']:,}, took {dmg['O']:,}. " + (   # T-61: counter hits only from captures with the counter flags
+                f"Counter hits {g('S','cf_counter_hits')}/{g('O','cf_counter_hits')}, punish counters {g('S','cf_punish_counters')}/{g('O','cf_punish_counters')}"
+                + (f" (in {g('S','cf_games')} of {g('S','games')} games with counter flags)" if g('S', 'cf_games') < g('S', 'games') else '') + ', '
+                if g('S', 'cf_games') else 'Counter hits and punish counters: unclear (captures without the counter flags), ') +
                 f"throws {g('S','throws')}/{g('O','throws')}, burnouts {g('S','burnouts')}/{g('O','burnouts')}, decision presses {g('S','decision_presses')}/{g('O','decision_presses')} ({F} / {O}). "
                 f"Cornered {g('S','cornered_frames')//60} s / {g('O','cornered_frames')//60} s.", evidence='hits, set_stats')] + (findings or [])
     c.close()

@@ -1,7 +1,7 @@
 # SHOTOKAN architecture diagram
 
 Hand-maintained with ARCHITECTURE.md (rule 10: a structural change updates both). Mermaid renders on GitHub; edit the
-text, not an image. Last updated 2026-12-16 (the 2MK~Drive Rush per-set counters and MR-band split, T-47; the ticket tracker; the 2MK~Drive Rush break-even recount; sweeps and C. Viper's super jumps; safe jumps on oki; install tracking; burnout events and the shared game state; earlier: the manual; the Discord bot; the capture queue on the MCP; the hourly publish; jump-in context). How a round is split into neutral, pokes, pressure and oki (with its own diagrams): situations.md.
+text, not an image. Last updated 2026-12-16 (combo link learning from flagged captures only, T-63; light confirms per player, T-66; SF6 patches: the patches table, the ingest step patch and the recorder check, T-65; the game-state timeline, T-36; slides as their own move class, T-37, and arc specials as their own jump type, T-56; counter flags per game, T-61, and the lone punish-counter light in the lethal check, T-53; the 2MK~Drive Rush per-set counters and MR-band split, T-47; the ticket tracker; the 2MK~Drive Rush break-even recount; sweeps and C. Viper's super jumps; safe jumps on oki; install tracking; burnout events and the shared game state; earlier: the manual; the Discord bot; the capture queue on the MCP; the hourly publish; jump-in context). How a round is split into neutral, pokes, pressure and oki (with its own diagrams): situations.md.
 
 ## Pipeline: capture to site
 
@@ -18,6 +18,7 @@ flowchart LR
   F -. "same PC" .-> RP
   IN --> RP[("replays/<br/>captures + sidecars + videos")]
   IN --> CT["captures table"]
+  IN -. "patch check on what it imported (T-65)" .-> PTC["cli.py patches check<br/>Buckler time vs recording time across a go-live,<br/>clocks, untagged / mixed, battle_version per patch,<br/>wanted replays from an older patch"]
   IN -. "wanted sync at import<br/>and at cli.py publish<br/>(another PC's captures -> recorded)" .-> WQ
 
   subgraph REV["Review one set (review/folder.py)"]
@@ -31,6 +32,8 @@ flowchart LR
   DBF --> DB
   RP -. "every capture" .-> BOB["cli.py burnout backfill [--workers N]<br/>burnout_events + bo_* counters; no re-analysis"]
   BOB --> DB
+  RP -. "every capture" .-> TLB["cli.py timeline backfill [--workers N]<br/>round_states (events + ticks under 40 on the timer);<br/>no re-analysis"]
+  TLB --> DB
   RP -. "install characters' captures" .-> INB["cli.py install backfill [--workers N]<br/>install_activations, install flag on strings / pokes /<br/>press_outcomes, inst_* counters; no re-analysis"]
   INB --> DB
   RP -. "every capture" .-> SJB["cli.py safejump backfill [--workers N]<br/>knockdowns + sj_* / sjd_* counters, remeasures<br/>safejump_calibration.json; no re-analysis"]
@@ -45,14 +48,15 @@ flowchart LR
 
   subgraph ING["Ingest pipeline (review/ingest.py STEPS)"]
     direction TB
-    S1["set: sets, games, facts, set_stats"] --> S2["MR changes"] --> S3["prediction link"] --> S4["lethal check"] --> S4b["structure and conditioning (set_stats sc_*)"]
+    S1["set: sets, games, facts, set_stats<br/>(+ counter flags per game: cf_games / cf_rounds / cf_counter_hits / cf_punish_counters, T-61)"] --> S2["MR changes"] --> S3["prediction link"] --> S3p["patch (patches.py: games.patch / patch_source, sets.patch from the Buckler time; T-65)"] --> S4["lethal check<br/>(lone punish-counter light counts on flagged games, T-53;<br/>light confirms per player: set_stats / game_stats lcf_*, T-66)"] --> S4b["structure and conditioning (set_stats sc_*)"]
     S4b --> S4c["reversal economy + wake-up options and EV (reversal.py + wakeup.py: wake_ups def_* / ev_*, rev_*, wev_*, burnout exposure)"]
     S4c --> S4bo["burnout events (burnout.py + gamestate.state_at: burnout_events, set_stats / game_stats bo_*)"]
-    S4bo --> S4sj["safe jumps on oki (safejump.py + gamestate.state_at: knockdowns, set_stats / game_stats sj_* / sjd_*; joins wake_ups)"]
+    S4bo --> S4tl["game-state timeline (timeline.py + gamestate.state_at: round_states; T-36)"]
+    S4tl --> S4sj["safe jumps on oki (safejump.py + gamestate.state_at: knockdowns, set_stats / game_stats sj_* / sjd_*; joins wake_ups)"]
     S4sj --> S4d["tick-throw economy + throw share of turns (tickthrow.py: set_stats tt_* / ts_*)"]
     S4d --> S4e["punish starters (punish.py: punish_windows verdict, set_stats pst_*)"]
     S4e --> S4f["coaching spots (spots.py: set_stats glp_* / kr_* / mlt_*)"]
-    S4f --> S7s["sweeps (sweeps.py: set_stats / game_stats wp_hits / wp_sweep / wp_slide)"] --> S5["spectra"] --> S6["player baseline"] --> S7["capture extras"] --> S7r["round starts (roundstart.py: set_stats rs_*)"] --> S7i["install tracking (install.py + gamestate.state_at: install_activations, install flag, set_stats / game_stats inst_*)"] --> S7d["2MK Drive Rush cancels (drc.py store: set_stats / game_stats drc_*; needs press_outcomes)"] --> S7b["combo sheets (character_combos, the set's characters)"] --> S8["player archetypes"] --> S9["export review layer"]
+    S4f --> S7s["sweeps (sweeps.py: set_stats / game_stats wp_hits / wp_sweep / wp_slide)"] --> S5["spectra"] --> S6["player baseline"] --> S7["capture extras"] --> S7r["round starts (roundstart.py: set_stats rs_*)"] --> S7i["install tracking (install.py + gamestate.state_at: install_activations, install flag, set_stats / game_stats inst_*)"] --> S7d["2MK Drive Rush cancels (drc.py store: set_stats / game_stats drc_*; needs press_outcomes)"] --> S7sl["slides (slides.py: set_stats / game_stats sl_*; press_outcomes + punish_windows)"] --> S7b["combo sheets (character_combos, the set's characters)"] --> S8["player archetypes"] --> S9["export review layer"]
   end
   MT --> S1
   FR --> S1
@@ -128,10 +132,15 @@ flowchart TB
     BOE["burnout.py<br/>burnout events: cause, state at the burnout,<br/>recovery, damage / chip / Drive Impact stuns, round result"]
     INS["install.py<br/>install tracking: Juri / Guile / Blanka / Jamie / Yasmine SA2,<br/>C.Viper SA1: activations, context, start / end frames,<br/>install flag, relabel (migration 0011)"]
     SJM["safejump.py<br/>safe-jump check: every knockdown's advantage vs the jumper's number<br/>(Chun-Li 46, Zangief 43, A.K.I. 44, others 42, Dhalsim setup),<br/>first oki choice, oki jump class, perfect vs regular parry,<br/>landing advantage, Drive lost, exceptions (Lily wind DP)"]
-    GST["gamestate.py<br/>state_at(frames, i): health + white health, Drive,<br/>burnout, super, wall distance, cornered, timer<br/>(shared with the future game-state timeline)"]
+    GST["gamestate.py<br/>state_at(frames, i): health + white health, Drive,<br/>burnout, super, wall distance, cornered, timer<br/>(shared with the game-state timeline)"]
+    TLM["timeline.py (T-36)<br/>game-state timeline: round_states rows at events<br/>(round start / end, combo end, knockdown, wake-up, burnout,<br/>super, Drive Impact, Drive spend, neutral reset)<br/>+ a tick every 60 frames under 40 on the timer; local only"]
     TTE["tickthrow.py<br/>tick-throw economy: plant and harvest;<br/>throw share of turns"]
     PUN["punish.py<br/>punish starter chosen vs best available:<br/>capture facts backfill, startup calibration, verdicts,<br/>window_reach (missed windows out of reach)"]
     SWP["sweeps.py<br/>sweep marks in frame_data (2HK + approved extras, slides),<br/>sweep share of whiff punishes (wp_*), migration 0013"]
+    SLP["slides.py (T-37)<br/>slide marks in frame_data (independent of sweep),<br/>uses / outcomes / punished (sl_*), wp_slide list"]
+    JTP["jumptypes.py (T-56)<br/>arc specials (shared_core_antiair.ARC_SPECIALS):<br/>jump_ins.jump_type from labels, jump-in counters recounted"]
+    PTM["patches.py (T-65)<br/>patches table (seed from Buckler battle_change, go-lives by hand),<br/>games.patch / sets.patch from the Buckler / played / recording time,<br/>recorder sanity check, migration 0016"]
+    CFL["counterflags.py (T-61)<br/>per-game counter-flags fact (capture v3.6+),<br/>cf_* counters, flagged_sql(), backfill,<br/>CH / PC share table; CLI lights / lights-backfill<br/>(lethal_check.light_confirm, T-53 / T-66)"]
     RAN2["reanalyze.py<br/>full re-analysis + re-ingest of every set:<br/>meta from the stored rows, session lock, one backup,<br/>progress / resume, --post, summary.json"]
     SJP["superjump.py<br/>C. Viper super jumps (SJUMP state, SJC steps,<br/>jump_ins jump_type / cancel_from, Drive 'Super Jump'),<br/>targeted backfill, migration 0014"]
     SPT["spots.py<br/>coaching spots: gapped light pairs,<br/>keypoint reversal cover, minus-light throws"]
@@ -177,7 +186,11 @@ flowchart TB
   MG -- "0011: install.relabel()" --> INS
   BOE -- "state_at, health_lead" --> GST
   CLI --> SJM
-  RV -- "ingest step safejump (after burnout)" --> SJM
+  RV -- "ingest step safejump (after timeline)" --> SJM
+  CLI --> TLM
+  RV -- "ingest step timeline (after burnout)" --> TLM
+  TLM -- "state_at; burnout.round_winners, _drive_cat" --> GST
+  AN -. "label_capture (move names for Drive kinds, supers)" .-> TLM
   SJM -- "state_at (corner at the wake-up)" --> GST
   SJM -- "wake_ups def_option / def_move / ev_*" --> REC
   AN -. "label_capture, shared_core_turns._presses<br/>(same move names, same press rule)" .-> SJM
@@ -198,8 +211,22 @@ flowchart TB
   CLI --> SWP
   RV -- "ingest step sweeps" --> SWP
   RV -- "ingest step drc (after install)" --> DRC
+  CLI --> SLP
+  RV -- "ingest step slides (after drc)" --> SLP
+  SLP -. "slide / slide_note" .-> FDJ
+  SWP -. "wp_slide: is_slide" .-> SLP
+  CLI --> JTP
+  JTP -. "defense_metrics (same counters as the ingest)" .-> DB
   SWP -. "sweep / sweep_note" .-> FDJ
   MG -- "0013: sweeps.store" --> SWP
+  CLI --> CFL
+  CLI --> PTM
+  RV -- "ingest step patch (after prediction)" --> PTM
+  MG -- "0016: seed + tag every game" --> PTM
+  INT -. "inbox import: patch check" .-> PTM
+  AN -. "games.json counter_flags<br/>(hits first_hit_type 'capture')" .-> CFL
+  CFL -- "cf_* in set_stats / game_stats<br/>(ingest step set, shared_core_db.set_stats)" --> RV
+  CFL -. "flagged games: lone-light rule and light confirms (lethal_check),<br/>whiff punishes (sweeps), counter metrics' base cf_rounds,<br/>combo link learning (combo_efficiency link_cond, combo_library flagged, T-63)" .-> SWP
   CLI --> SJP
   CLI --> RAN2
   RAN2 -- "ingest(facts, capture_infos, backup=False)" --> RV
@@ -274,6 +301,6 @@ flowchart LR
 | meta | schema_tables, metric_defs | layers.py, metrics.py |
 | identity | players, names, flags, settings | captures (flags are hand-set and exported with the review layer) |
 | record | sets, games, captures | re-ingesting meta.json + captures |
-| review | review_docs, predictions, matchup notes, archetype overrides, capture_queue | **not rebuildable**: history/review-export/ |
+| review | review_docs, predictions, matchup notes, archetype overrides, capture_queue, patches (go-lives; seed in patches.py) | **not rebuildable**: history/review-export/ |
 | facts | hits, events, timings, windows, combo routes | captures |
 | aggregates | set_stats, spectra, baselines, archetypes | facts |

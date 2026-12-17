@@ -19,10 +19,15 @@ damage is the route's median plus the super's added damage: the median of (combo
 combo without the super) over that character's combos ending X > S, grouped by the steps before the super (1-2, 3-4, 5+;
 falls back to all lengths). Needs ADD_MIN such pairs. Composed routes carry seen 0, `composed_from` and `super_add`; the
 lethal check marks them 'likely'.
+Counter flags (2026-12-16, T-63): `flagged` per route is {starter type: uses} counted only in games whose capture has the
+counter flags (shotokan/counterflags.py); lethal_check.drc_needs learns button > DRC > button links from it, since an older
+capture's "clean hit" may have been a punish counter. `damage` keeps every game.
 
 usage: combo_library.py DB CHARACTER|--all [--min 2]   (--all: every character with combos in combo_routes)
 """
 import json, os, re, sqlite3, statistics as S, sys, collections as C
+import os as _os_, sys as _sys_; _sys_.path.insert(0, _os_.path.dirname(_os_.path.abspath(__file__)))
+from shotokan import counterflags as CF   # noqa: E402  counter flags per game (T-63, 2026-12-16)
 
 CORNER = 2.5
 SUPER = {'SA1': 1, 'SA2': 2, 'SA3': 3, 'CA': 3, 'Critical Art': 3}   # the analyzer labels CA 'Critical Art' (fix 2026-12-01)
@@ -65,13 +70,14 @@ def main():
 
 
 def build(con, char, mn):
-    rows = con.execute('''SELECT r.route, h.starter, h.hit_kind, h.damage, r.killed, r.corner_dist_start, r.dist_start, h.kd_adv, h.knockdown
+    rows = con.execute(f'''SELECT r.route, h.starter, h.hit_kind, h.damage, r.killed, r.corner_dist_start, r.dist_start, h.kd_adv, h.knockdown,
+                                 {CF.flagged_sql('h.replay_id')}
                           FROM combo_routes r JOIN hits h USING (hit_id) JOIN sets s ON s.set_key = h.set_key
                           WHERE r.attacker_char = ? AND COALESCE(s.excluded, '') = '' AND h.hit_kind != 'throw' AND r.route != '' ''', (char,)).fetchall()
     g = C.defaultdict(list)
-    for route, starter, kind, dmg, killed, cd, dist, kd, kdn in rows:
+    for route, starter, kind, dmg, killed, cd, dist, kd, kdn, flg in rows:
         pos = 'corner' if cd is not None and cd <= CORNER else 'midscreen'
-        g[(route, pos)].append((starter, kind, dmg, killed, dist, kd, kdn))
+        g[(route, pos)].append((starter, kind, dmg, killed, dist, kd, kdn, bool(flg)))
     out = []
     for (route, pos), xs in g.items():
         if len(xs) < mn or ' > ' not in route: continue
@@ -83,6 +89,7 @@ def build(con, char, mn):
         out.append(dict(route=route, starter=C.Counter(x[0] for x in xs).most_common(1)[0][0], position=pos, drive=drive, super=sup,
                         stocks=route.count('(Homura)'),
                         seen=len(xs), killed=sum(bool(x[3]) for x in xs), damage=by, best=max(x[2] for x in xs),
+                        flagged=dict(C.Counter(x[1] for x in xs if x[7])),   # uses in flagged captures by starter type (T-63, 2026-12-16)
                         max_dist=max([x[4] for x in xs if x[4] is not None] or [None]) if any(x[4] is not None for x in xs) else None,
                         oki=oki(xs)))
     out.sort(key=lambda r: (r['starter'], -r['best']))
@@ -134,7 +141,7 @@ def compose(g, out):
             drive, sup = needs(route)
             dmg = {k: dict(n=v['n'], best=v['best'] + a, median=v['median'] + a) for k, v in r['damage'].items()}
             res.append(dict(route=route, starter=r['starter'], position=r['position'], drive=drive, super=sup, stocks=r['stocks'],
-                            seen=0, killed=0, damage=dmg, best=r['best'] + a, max_dist=r['max_dist'], oki=None,
+                            seen=0, killed=0, damage=dmg, flagged=r['flagged'], best=r['best'] + a, max_dist=r['max_dist'], oki=None,
                             composed_from=r['route'], super_add=a, super_add_n=len(inc), transition_seen=n))
     res.sort(key=lambda r: (r['starter'], -r['best']))
     return res

@@ -20,8 +20,10 @@ Start condition of each combo (what made the route possible):
   DR/meaty   raw Drive Rush starter (+4 on hit) or a hit in oki (likely meaty)     jump-in  starter is a jump attack
 Route requirement: the weakest condition the route has been seen to work from (natural needs 2+ natural uses and 10%+ of
 its uses), raised by the first link's frame data (link_need: wiki hit advantage vs the next button's startup) and REQUIRES
-(known links, from shog). standing_only: a move in the route whiffs on crouching opponents and nothing before it forces
-stand (wiki Notes, frame_data "stand").
+(known links, from shog). Link learning uses the counter flags (T-63, 2026-12-16): a natural or counter-hit use counts as
+such only in a game whose capture has them (shotokan/counterflags.py); in an older capture it proves at most a punish counter
+(the estimate there misses most punish counters), so link_cond() counts it as PC. standing_only: a move in the route
+whiffs on crouching opponents and nothing before it forces stand (wiki Notes, frame_data "stand").
 Utility the score doesn't measure is flagged instead: side_switch (% of uses where the players swapped sides: a corner escape,
 or giving the corner up) and low_starter (2LK / 2MK / 2HK, which hit players who stand or walk back).
 Route table: combos of MIN_HITS (3) or more hits only (DR / DRC steps don't count); 2-hit routes are often dropped combos.
@@ -30,6 +32,8 @@ Kills, throws and reversals are left out: a combo that kills is worth the round 
 usage: python tools/combo_efficiency.py [DB] [--char Mai] [--starter 2MK] [--json out.json]
 """
 import bisect, collections as C, json, os, re, sqlite3, statistics as S, sys
+import os as _os_, sys as _sys_; _sys_.path.insert(0, _os_.path.dirname(_os_.path.abspath(__file__)))
+from shotokan import counterflags as CF   # noqa: E402  counter flags per game (T-63, 2026-12-16)
 
 CORNERED = 1.5; CORNER = 2.5; STAGE = 15.3   # stage width (2 x STAGE_EDGE in the analyzer)
 MIN_USES = 3   # uses before a route is ranked (character_combos.py lowers it and flags the small samples)
@@ -187,6 +191,13 @@ def calibrate(con):
     return OKI, POS, DRIVE_BAR, SUPER_BAR, PER
 
 
+def link_cond(r):
+    """The start a combo proves for link learning (2026-12-16, T-63): clean-hit and counter-hit labels count only in games
+    whose capture has the counter flags; in an older capture the hit may have been a punish counter, so it proves PC at most.
+    Jump-in and DR/meaty don't depend on the flags. Used by the route requirement here and character_combos.learn_drc_links."""
+    return r['cond'] if r.get('flagged') or r['cond'] not in ('natural', 'CH') else 'PC'
+
+
 def build(con):
     OKI, POS, DRIVE_BAR, SUPER_BAR, PER = calibrate(con)
 
@@ -198,9 +209,10 @@ def build(con):
     for rid, rnd, pid, t in con.execute("SELECT replay_id, round, player_id, round_timer FROM events WHERE type IN ('raw drive rush', 'perfect parry')"):
         rush.add((rid, rnd, pid, t))
     rows = []
-    for (hid, rid, rnd, t, aid, ch, st, kind, sit, dmg, ds, dg, ss, kn, kd, bs, be, carry, route, sw, dst, inst, stn, vstate) in con.execute(f"""
+    for (hid, rid, rnd, t, aid, ch, st, kind, sit, dmg, ds, dg, ss, kn, kd, bs, be, carry, route, sw, dst, inst, stn, vstate, flg) in con.execute(f"""
             SELECT h.hit_id, h.replay_id, h.round, h.round_timer, h.attacker_id, h.attacker_char, h.starter, h.hit_kind, h.situation, h.damage,
-                   h.drive_spent, h.drive_gained, h.super_spent, h.knockdown, h.kd_adv, r.back_dist_start, r.back_dist_end, r.carry, r.route, r.side_switch, r.dist_start, r.install, r.stun, h.victim_state
+                   h.drive_spent, h.drive_gained, h.super_spent, h.knockdown, h.kd_adv, r.back_dist_start, r.back_dist_end, r.carry, r.route, r.side_switch, r.dist_start, r.install, r.stun, h.victim_state,
+                   {CF.flagged_sql('h.replay_id')}
             FROM hits h JOIN combo_routes r USING (hit_id) JOIN sets s ON s.set_key = h.set_key
             WHERE {X} AND h.hit_kind NOT IN ('throw', 'reversal') AND r.killed = 0 AND r.carry IS NOT NULL"""):
         ds, dg, ss = ds or 0, dg or 0, ss or 0
@@ -211,7 +223,7 @@ def build(con):
         value = dmg + POS[pos_bucket(be)] - POS[pos_bucket(bs)] + oki
         db, sb = PER.get(ch, (DRIVE_BAR, SUPER_BAR))
         cost = max(0, ds - dg) * db + ss * sb
-        rows.append(dict(hit_id=hid, char=ch, starter=st, kind=kind, cond=cond, install=bool(inst), stun=bool(stn), victim_state=vstate, position=position(bs, dst), route=route,
+        rows.append(dict(hit_id=hid, char=ch, starter=st, kind=kind, cond=cond, flagged=bool(flg), install=bool(inst), stun=bool(stn), victim_state=vstate, position=position(bs, dst), route=route,
                          damage=dmg, carry=carry, side_switch=bool(sw), ends_cornered=be <= CORNERED, knockdown=kn, kd_adv=kd, oki=round(oki),
                          drive=ds, super=ss, value=round(value), cost=round(cost), net=round(value - cost)))
     # percentile scores among combos with the same character, starter, condition and start position
@@ -221,9 +233,10 @@ def build(con):
         for m in ('damage', 'carry', 'oki', 'net'):
             vals = sorted(x[m] for x in grp)
             for x in grp: x[m + '_score'] = round(100 * bisect.bisect_left(vals, x[m]) / max(1, len(vals) - 1)) if len(vals) > 1 else 50
-    # route requirement: weakest condition seen to work (natural: 2+ uses and 10%+ of them), then the known-link overrides
+    # route requirement: weakest condition seen to work (natural: 2+ uses and 10%+ of them), then the known-link overrides;
+    # natural / CH only from captures with the counter flags (2026-12-16, T-63: link_cond)
     uses = C.defaultdict(C.Counter)
-    for r in rows: uses[(r['char'], r['route'])][r['cond']] += 1
+    for r in rows: uses[(r['char'], r['route'])][link_cond(r)] += 1
     req = {}
     for (ch, route), cnt in uses.items():
         tot = sum(cnt.values())
