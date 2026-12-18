@@ -62,7 +62,7 @@ registry (`metrics.py`, copied into sf6.db `metric_defs` and the site snapshot),
 | `tools\shotokan\burnout.py` | burnout events (2026-12-16): the ingest step `burnout` (after `reversal`; table `burnout_events`, counters `bo_*`), `cli.py burnout backfill / show / table` (see "Burnout events") |
 | `tools\shotokan\install.py` | install tracking (2026-12-16): the ingest step `install` (after `roundstart`; table `install_activations`, the `install` flag on `pressure_strings` / `oki_strings` / `pokes` / `press_outcomes`, counters `inst_*`) for the six installs (Juri SA2 Feng Shui Engine, Guile SA2 Solid Puncher, Blanka SA2 Lightning Beast, C.Viper SA1 Limit Decoupler, Jamie SA2 The Devil's Song, Yasmine SA2 Nakatagong Lakas), `relabel()` (migration 0011), `cli.py install backfill / show / table / relabel` (see "Install tracking") |
 | `tools\shotokan\rekka.py` | rekka chains (2026-12-17, T-110): `REKKAS` (the per-character rekka definition, the one place: the game's action ids of each stage -> stage, branch, strength, plus whether the rekka branches and how its enhanced version is told; Jamie's Freeflow Strikes, kind rekka; Yasmine's Daloy ng Tubig, kind rekka-like, since T-125), the ingest step `rekka` (after `safejump`; table `rekka_chains`: per blocked stage the defender's real choice, what came of it and its damage since T-125; counters `rk_*` / `rkd_*`, and `rkl_*` / `rkld_*` for rekka-like chains), `cli.py rekka backfill / show / table` (see "Special names and rekka chains" and "Rekka: the defender's real choice") |
-| `tools\shotokan\moveframes.py` | our own move property reference (2026-12-17, T-114; one normal value per move, the state formula, varies marks, X(Y), active frames from the meaty spread, T-128): the ingest step `moveframes` (after `rekka`; table `move_obs`, per set, player and move id), `cli.py frames backfill / build / check / formula / show / modern-sets / patchmap / verify-labels`, the roll-up into table `move_frames` and `tools\frame_data\move_frames.json` + `action_ids.json`, the wiki / FAT check (`history\frames-check.txt`) and the formula check (`history\frames-formula.txt`), both internal, and the publish gate (see "Move property reference") |
+| `tools\shotokan\moveframes.py` | our own move property reference (2026-12-17, T-114; one normal value per move, the state formula, varies marks, X(Y), active frames from the meaty spread, T-128; damage by formula, per-state damage internal, T-130): the ingest step `moveframes` (after `rekka`; table `move_obs`, per set, player and move id), `cli.py frames backfill / build / check / formula / show / modern-sets / patchmap / verify-labels`, the roll-up into table `move_frames` and `tools\frame_data\move_frames.json` + `action_ids.json`, the wiki / FAT check (`history\frames-check.txt`) and the formula check (`history\frames-formula.txt`), both internal, and the publish gate (see "Move property reference") |
 | `tools\shotokan\actionids.py` | the move id map (2026-12-17, T-114 / T-117): `tools\frame_data\action_ids.json` per patch and character (action id -> strength from the Classic input vote, OD from the 2-bar drain), `decide` (the rule), `vote_tag`, `strength(char, id, patch)` (read by `shared_core_analyze.label_capture` for special strengths), `patch_of_replay` (the sidecar's time against the go-lives) |
 | `tools\shotokan\safejump.py` | the safe-jump check on oki (2026-12-16): the ingest step `safejump` (after `burnout`; it needs `wake_ups` from `reversal`; table `knockdowns`, counters `sj_*` / `sjd_*`), the calibration `tools\safejump_calibration.json` (air-attack active windows, oki-jump reach, walk speed), `cli.py safejump backfill / rescore / show / table` (see "Safe jumps on oki") |
 | `tools\shotokan\sweeps.py` | sweeps (2026-12-16): the marks in `tools\frame_data\<char>.json` `sweep` / `sweep_note` (`cli.py sweeps mark`; the approved list is `EXTRA` plus every 2HK), `sweeps_of(char)` / `is_sweep`, the ingest step `sweeps` (set_stats / game_stats `wp_hits`, `wp_sweep`, `wp_slide`, from `hits`), migration 0013, `cli.py sweeps backfill / table` (see "Sweeps") |
@@ -604,6 +604,16 @@ normalised advantage and the per-state columns above:
   samples miss an active frame, active and recovery stay "not measured yet" (T-124's frame-meter probe may fill them).
 - **Best meaty** (`meaty_block_adv` / `meaty_hit_adv` = normal value + active - 1): stored for back-end analysis (oki
   setups, like `okiflow` SETUP_ADV), never on the moves page or in the public MCP (shog, M1).
+- **Damage by formula (2026-12-18, T-130).** Only the normal damage (`damage`, `damage_first`) is published, like the
+  advantage. `moveframes.damage_state_value` / `DAMAGE_FORMULA_NOTE`: a counter hit and a punish counter do 1.2 times the
+  damage (`DAMAGE_BONUS`); on most multi-hit moves only the first hit is raised. Measured on patch 20261013 over the moves
+  with both values measured (n >= 3, not few or carried): x 1.2 on 610 of 612 counter hits and 519 of 521 punish counters
+  (multi-hit moves: first hit alone 21 / 17, every hit 8 / 4). `damage_ch`, `damage_pc` and `drive_damage_pc` join
+  `INTERNAL_FIELDS` (kept in sf6.db's `move_frames`, left out of the export, its `fields` and `gate` lists and each move's
+  `withheld` list); `formula_report` adds the damage check (counts, the multipliers seen and the moves off it, kind
+  `damage`) to `history\frames-formula.txt`. The export carries `damage_formula`; the web repo's derive/reference.py drops
+  the three fields from an older export and copies `damage_formula` into `move_frames_meta`, and the API drops them from
+  an older snapshot and returns `damage_formula` on the moves page and in `get_frame_data`.
 - **Check.** `frames check` adds active (wiki frames[1], FAT active) and recovery (frames[2], FAT recovery; a
   projectile's own recovery isn't compared); total and recovery match on the contact or the whiff value (the references
   give one number); a field that varies has no one value and isn't compared. A throw's or command grab's total is its
@@ -614,6 +624,8 @@ normalised advantage and the per-state columns above:
   counter-hit / punish-counter columns and the "more" list.
 - **After landing:** `py tools\cli.py db migrate` (0024), `py tools\cli.py frames backfill --workers 10`, `py tools\cli.py
   frames build`, then a publish with snapshot 1.13 and a server rebuild.
+- **After landing T-130:** no migration; `py tools\cli.py frames build` (re-exports `move_frames.json` without the per-state
+  damage, with `damage_formula`; rewrites `history\frames-formula.txt`), then a publish and a server rebuild (web repo).
 
 ## Tests (2026-12-17, T-89)
 

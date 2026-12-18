@@ -50,7 +50,9 @@ formula's check (formula_report -> history\frames-formula.txt). Air normals: a r
 same-stun samples spread over more than 2 frames: the median and the best case, varies 'spacing', with a fit against the
 distance (internal). Active frames from the meaty spread (active_field: the contact offsets that keep the normal value),
 recovery = total - startup - active + 1 on contact and on whiff; the best meaty (normal + active - 1) is stored, never
-published (shog, M1).
+published (shog, M1). Damage (T-130): only the normal damage is published; counter hit and punish counter damage come by
+the damage formula (damage_state_value: the move's first hit x 1.2, DAMAGE_FORMULA_NOTE), the measured damage_ch /
+damage_pc and the punish counter's Drive damage stay internal, and formula_report lists the moves that break it.
 
 Per set: table move_obs, one row per (set, player, character, root id) with the counts as JSON (`store`, the ingest step
 'moveframes' after 'rekka', inside its savepoint; `backfill` from the captures, like rekka.py). Per patch: `build` rolls
@@ -813,10 +815,34 @@ FORMULA_CHECKS = (('ch_adv', 'hit_adv', ('ch',), 'hit'), ('pc_adv', 'hit_adv', (
 # measured but not exported (T-128): the formula's check values, the hit effects (for the exceptions report) and the best
 # meaty values (shog 2026-12-18, M1: stored for back-end analysis, never on the moves page or in the public MCP)
 INTERNAL_FIELDS = ('ch_adv', 'pc_adv', 'block_adv_dr', 'hit_adv_dr', 'block_adv_burnout', 'effect_hit', 'effect_ch', 'effect_pc',
-                   'meaty_block_adv', 'meaty_hit_adv')
+                   'meaty_block_adv', 'meaty_hit_adv',
+                   # T-130 (shog 2026-12-18): the per-state damage (counter hit, punish counter; the punish counter's Drive
+                   # damage), like the per-state advantage: stored in sf6.db, the damage formula stands in publicly
+                   'damage_ch', 'damage_pc', 'drive_damage_pc')
 INTERNAL_KEYS = ('fit', 'stun', 'later', 'counts', 'first', 'late', 'beyond')
 MEATY_NOTE = ("A meaty (the move connecting on its active frame k) adds k - 1 on block and on hit, so the best meaty is the normal "
               "value + (active - 1); counter hit, punish counter and Drive Rush add on top.")
+
+
+# the damage bonus (T-130, shog 2026-12-18): measured on patch 20261013 over every move with damage and damage_ch /
+# damage_pc measured (n >= 3, not few / carried): x 1.2 on 610 of 612 counter hits and 519 of 521 punish counters
+# (multi-hit moves: the first hit alone on 21 / 17, every hit on 8 / 4); the exceptions go to the formula report, never
+# published
+DAMAGE_BONUS = {'ch': 1.2, 'pc': 1.2}
+DAMAGE_CHECKS = (('damage_ch', 'ch'), ('damage_pc', 'pc'))
+DAMAGE_FORMULA_NOTE = ("Counter hit and punish counter damage come from the normal damage by formula: 1.2 times, on a counter "
+                       "hit and on a punish counter alike (Cammy 2HP: 700, 840 on both). On most multi-hit moves only the "
+                       "first hit is raised. A counter hit or punish counter that launches into extra hits is its own result.")
+
+
+def damage_state_value(damage, state, first=None):
+    """The damage on a counter hit ('ch') or punish counter ('pc') by formula (T-130): the move's first hit (`first`,
+    the whole move when None) x DAMAGE_BONUS, rounded down, plus the rest of the move unchanged. None when the damage is
+    unknown."""
+    if damage is None:
+        return None
+    first = damage if first is None else first
+    return int(first * DAMAGE_BONUS[state] + 1e-9) + (damage - first)
 
 
 def state_value(normal, on, states=(), frame=1):
@@ -848,9 +874,11 @@ def formula_report(chars, patch=None):
     """The state formula's internal check (T-128, for shog; never published): per character (on REFERENCE_PATCH, else
     its newest), each move whose measured counter-hit / punish-counter / Drive Rush value breaks the formula, and each
     move whose counter hit or punish counter has another hit effect than a clean hit (the formula can't hold there), with
-    the capture-read effects on clean / counter hit / punish counter; then the spacing moves with their fits.
-    Returns dict(rows, spacing, checked, lines)."""
+    the capture-read effects on clean / counter hit / punish counter; the damage bonus (T-130: the counter-hit /
+    punish-counter damage against damage_state_value, the first-hit multipliers seen, the moves off it, kind 'damage');
+    then the spacing moves with their fits. Returns dict(rows, spacing, checked, lines, damage)."""
     rows, spacing, checked = [], [], C.Counter()
+    damage_ratio, damage_kind = C.defaultdict(C.Counter), C.defaultdict(C.Counter)
     eff = lambda f, hk: (f.get(f'effect_{hk}') or {})
     for ch, by in sorted(chars.items()):
         pt = patch if patch in by else (REFERENCE_PATCH if REFERENCE_PATCH in by else (sorted(by)[-1] if by else None))
@@ -868,6 +896,27 @@ def formula_report(chars, patch=None):
                 want = state_value(b['value'], on, states)
                 if m['value'] != want:
                     rows.append(dict(base, kind='value', field=fk, measured=m['value'], n=m['n'], formula=want, normal=b['value']))
+            # the damage bonus (T-130): the measured counter-hit / punish-counter damage against the first hit x 1.2
+            d = f.get('damage') or {}
+            for fk, st in DAMAGE_CHECKS:
+                m = f.get(fk) or {}
+                if (not d.get('value') or m.get('value') is None or d.get('few') or m.get('few') or d.get('carried')
+                        or m.get('carried') or d.get('n', 0) < MIN_N or m.get('n', 0) < MIN_N):
+                    continue
+                checked[fk] += 1
+                first = (f.get('damage_first') or {}).get('value')
+                first = d['value'] if first is None else first
+                if m['value'] == damage_state_value(d['value'], st):
+                    damage_kind[fk]['whole' if first == d['value'] else 'every hit'] += 1
+                    damage_ratio[fk][round(m['value'] / d['value'], 2)] += 1
+                elif m['value'] == damage_state_value(d['value'], st, first):
+                    damage_kind[fk]['first hit'] += 1
+                    damage_ratio[fk][round((m['value'] - (d['value'] - first)) / first, 2)] += 1
+                else:
+                    if first:   # the bonus the data shows on the first hit
+                        damage_ratio[fk][round((m['value'] - (d['value'] - first)) / first, 2)] += 1
+                    rows.append(dict(base, kind='damage', field=fk, measured=m['value'], n=m['n'],
+                                     formula=damage_state_value(d['value'], st, first), normal=d['value'], first=first))
             eh = eff(f, 'hit')
             for hk in ('ch', 'pc'):
                 e = eff(f, hk)
@@ -888,9 +937,23 @@ def formula_report(chars, patch=None):
          f"Moves that break the formula ({sum(1 for r in rows if r['kind'] == 'value')} values, "
          f"{sum(1 for r in rows if r['kind'] == 'effect')} hit effects):"]
     for r in rows:
+        if r['kind'] == 'damage': continue
         what = (f"{r['field']}: measured {sg(r['measured'])} (n {r['n']}) vs formula {sg(r['formula'])} (normal {sg(r['normal'])})"
                 if r['kind'] == 'value' else f"{r['field']}: {r['measured']} (n {r['n']}) where a clean hit is {r['formula']}")
         L.append(f"  {r['char']} {r['input'] or '-'} ({r['label']}, id {r['id']}) {what} | effects {fx(r['effects'])}")
+    # the damage bonus (T-130): what the data shows, then the moves off it
+    L += ['', 'Damage bonus (T-130): ' + DAMAGE_FORMULA_NOTE]
+    for fk, _st in DAMAGE_CHECKS:
+        n = checked.get(fk, 0)
+        top = ', '.join(f'x{k:.2f} {v}' for k, v in damage_ratio[fk].most_common(5))
+        L.append(f"  {fk}: {n} moves checked; x1.2 on a one-hit move {damage_kind[fk]['whole']}, on every hit of a multi-hit "
+                 f"move {damage_kind[fk]['every hit']}, on its first hit only {damage_kind[fk]['first hit']}, off the formula {sum(1 for r in rows if r['kind'] == 'damage' and r['field'] == fk)}; "
+                 f"multiplier seen (the hit it raised): {top or '-'}")
+    dmg = [r for r in rows if r['kind'] == 'damage']
+    L.append(f'Moves whose damage breaks the damage formula ({len(dmg)}):')
+    for r in dmg:
+        L.append(f"  {r['char']} {r['input'] or '-'} ({r['label']}, id {r['id']}) {r['field']}: measured {r['measured']} (n {r['n']}) "
+                 f"vs formula {r['formula']} (damage {r['normal']}, first hit {r['first']}) | effects {fx(r['effects'])}")
     L += ['', f'Specials that vary with spacing ({len(spacing)}): typical (median) / best, first-active-frame value, fit adv = a + b x squares at the start:']
     for x in spacing:
         ft = x['fit']
@@ -898,7 +961,8 @@ def formula_report(chars, patch=None):
         prop = ' -> clean linear pattern: proposed formula, not applied' if ft and ft['r2'] >= 0.8 and ft['n'] >= 10 else ''
         L.append(f"  {x['char']} {x['input'] or '-'} ({x['label']}, id {x['id']}) {x['field']}: {sg(x['typical'])} / best {sg(x['best'])} "
                  f"(low {sg(x['lo'])}, n {x['n']}, stun {x['stun']}, first frame {sg(x['first'])}); {fit}{prop}")
-    return dict(rows=rows, spacing=spacing, checked=dict(checked), lines=L)
+    return dict(rows=rows, spacing=spacing, checked=dict(checked), lines=L,
+                damage={fk: dict(kinds=dict(damage_kind[fk]), ratios=dict(damage_ratio[fk])) for fk, _st in DAMAGE_CHECKS})
 
 
 def xy(contact, whiff):
@@ -1307,7 +1371,7 @@ def build(con=None, patches=None, folder=FRAME_DATA, write_files=True, write_tab
                   source='SHOTOKAN: measured from replay captures (T-114). Keyed by the game action id; values per patch.',
                   thresholds=dict(min_n=MIN_N, min_agree=MIN_AGREE, min_n_dist=MIN_N_DIST, carry_n=CARRY_N, publish_agree=PUBLISH_AGREE),
                   fields={k: v for k, v in FIELDS if k not in INTERNAL_FIELDS}, not_measured=list(NOT_MEASURED),
-                  formula=FORMULA_NOTE, characters=chars)
+                  formula=FORMULA_NOTE, damage_formula=DAMAGE_FORMULA_NOTE, characters=chars)
     rep = check(export, fat=fat, folder=folder)
     if write_table and con is not None:
         _write_table(con, chars)   # the table is internal (sf6.db): it keeps the withheld fields; the export drops them
@@ -1326,6 +1390,8 @@ def build(con=None, patches=None, folder=FRAME_DATA, write_files=True, write_tab
                 for fk in mv['withheld']:
                     mv['fields'].pop(fk, None)
                 public_fields(mv['fields'])
+                mv['withheld'] = [fk for fk in mv['withheld'] if fk not in INTERNAL_FIELDS]   # T-130: not even the names
+    export['gate'] = {fk: g for fk, g in export['gate'].items() if fk not in INTERNAL_FIELDS}
     if write_files:
         os.makedirs(folder, exist_ok=True)
         _write_json(os.path.join(folder, EXPORT), export)

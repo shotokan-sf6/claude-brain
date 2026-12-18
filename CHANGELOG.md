@@ -2,6 +2,9 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.5.6 (2026-12-18, damage formula)
+- Frame data: counter-hit / punish-counter damage by formula (1.2x; on most multi-hit moves the first hit only; 610 of 612 moves on counter hit, 519 of 521 on punish counter); damage_ch / damage_pc / drive_damage_pc stay internal, the export carries damage_formula; the formula report lists damage exceptions (T-130).
+
 ## 0.5.5 (2026-12-18, frame data: one normal value per move)
 - T-128: frame data, one normal value per move (a clean hit on the first active frame; few samples, never a meaty fallback). Counter hit / punish counter / Drive Rush by formula (+2 / +4 on hit, +4 on block and hit, additive), with the measured values kept as an internal check and `frames formula` listing exceptions and hit effects (crumple, wall splat, spin, launch, knockdown from the victim's reaction id). Air normals and dive kicks vary with height; specials vary with spacing (typical + best; distance fit proposed only). Total and recovery shown X(Y), on contact (whiff); active frames from the meaty spread for ground normals (94.5% agreement with references). Best meaty value stored internally only. `move_frames.varies`, migration 0024.
 

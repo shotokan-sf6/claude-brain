@@ -89,7 +89,9 @@ Database and outputs
   frames check [--fat FAT_JSON]           the check report alone, from the current move_frames.json (internal, never published)
   frames formula [--fat FAT_JSON]         the state formula's internal check from move_obs, read-only (T-128): moves whose measured
                                           counter-hit / punish-counter / Drive Rush value breaks the formula or whose counter hit
-                                          has another hit effect, and the spacing specials with their fits -> history\\frames-formula.txt
+                                          has another hit effect, the damage bonus (counter hit / punish counter x 1.2,
+                                          the multipliers seen and the moves off it, T-130) and the spacing specials with their
+                                          fits -> history\\frames-formula.txt
   frames show CHAR [--patch P]            a character's measured moves as text (input, label, id, startup, active, recovery X(Y), total X(Y),
                                           block / hit normal value with the varies marks, damage)
   frames modern-sets                      set keys with a Modern-control side (re-analyze them after landing T-117), read-only

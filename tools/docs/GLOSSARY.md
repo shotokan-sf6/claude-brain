@@ -127,6 +127,7 @@ _Avoid_: base advantage, the advantage range
 
 **State formula**:
 How the other states follow from the normal value: counter hit +2 and punish counter +4, on hit only (a blocked move can't counter hit); out of a Drive Rush +4, on block and on hit; they add up (punish counter out of a Drive Rush = +8); a meaty on active frame k adds k - 1 and the states add on top. It holds while the hit leaves the opponent standing; a counter hit that knocks down, crumples, launches, spins or wall splats is its own result.
+Damage follows the same way (T-130): a counter hit and a punish counter both do 1.2 times the normal damage (Cammy 2HP: 700, 840 on both); on most multi-hit moves only the first hit is raised. Only the normal damage is published; the measured counter-hit and punish-counter damage are stored as the formula's check, and the moves that break it are listed internally.
 
 **Meaty value**:
 The advantage of a move that connects on a later active frame k: the normal value + (k - 1); the best meaty is the normal value + (active - 1). Stored for back-end analysis (oki setups), not shown on the moves page or in the public MCP.

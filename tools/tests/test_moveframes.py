@@ -22,6 +22,11 @@ T-128 (shog 2026-12-18), each failing on the T-114 code:
   - X(Y): total and recovery on contact with the whiff value in brackets; active frames from the meaty spread
   - under 3 first-frame samples: 'few samples', never a meaty fallback
   - hit effects read from the victim's reaction animation
+T-130 (shog 2026-12-18), each failing on the T-128 code:
+  - the per-state damage (damage_ch, damage_pc, drive_damage_pc) stays in move_frames and out of the export
+  - the damage formula: counter hit / punish counter = the move's first hit x 1.2, the rest of a multi-hit move unchanged;
+    the export carries the note (damage_formula)
+  - the formula report lists the moves whose measured counter-hit / punish-counter damage breaks it
 """
 import json
 import os
@@ -458,3 +463,56 @@ def test_hit_effects_from_the_victims_reaction(monkeypatch, tmp_path):
     hit(120, dict(dm=True, fw=False), 252, air=True)       # BUTT_B_START_45: blown into the air
     f = _facts(c.capture(NAMES), monkeypatch, tmp_path)
     assert f['p1']['moves'][600]['obs']['fx'] == {'hit|ground': 1, 'pc|crumple': 1, 'ch|launch': 1}
+
+
+# ---------------------------------------------------------------- T-130: the damage bonus by formula, per-state damage internal
+
+def test_damage_formula():
+    assert MF.damage_state_value(700, 'ch') == 840 and MF.damage_state_value(700, 'pc') == 840      # Cammy-like 2HP
+    assert MF.damage_state_value(1300, 'pc', first=700) == 1440                 # a two-hit move: only the first hit x 1.2
+    assert MF.damage_state_value(1170, 'ch', first=450) == 1260
+    assert MF.damage_state_value(None, 'ch') is None
+    assert '1.2' in MF.DAMAGE_FORMULA_NOTE and 'first hit' in MF.DAMAGE_FORMULA_NOTE
+
+
+def test_per_state_damage_is_internal():
+    pub = MF.public_fields(dict(damage=_F(700), damage_first=_F(400), damage_ch=_F(840), damage_pc=_F(840),
+                                drive_damage_hit=_F(5000), drive_damage_pc=_F(5000), drive_damage_block=_F(2000)))
+    assert set(pub) == {'damage', 'damage_first', 'drive_damage_hit', 'drive_damage_block'}
+
+
+def test_damage_formula_exception_listing():
+    single = dict(id=640, input='2HP', label='2HP', fields=dict(damage=_F(700), damage_ch=_F(840), damage_pc=_F(840)))
+    multi = dict(id=900, input='623MP', label='Test Upper (M)', fields=dict(damage=_F(1300), damage_first=_F(700),
+                 damage_ch=_F(1440), damage_pc=_F(1440)))
+    off = dict(id=644, input='4HK', label='4HK', fields=dict(damage=_F(600), damage_ch=_F(720), damage_pc=_F(1080),
+               effect_hit=_E('launch'), effect_pc=_E('launch')))
+    every = dict(id=661, input='6MP', label='6MP', fields=dict(damage=_F(600), damage_first=_F(200), damage_ch=_F(720)))
+    few = dict(id=641, input='2LP', label='2LP', fields=dict(damage=_F(300), damage_ch=_F(500, n=2, few=True)))
+    rep = MF.formula_report({'Testchar': {'20261013': [single, multi, off, every, few]}})
+    dmg = [r for r in rep['rows'] if r['kind'] == 'damage']
+    assert [(r['id'], r['field'], r['measured'], r['formula']) for r in dmg] == [(644, 'damage_pc', 1080, 720)]
+    assert rep['checked']['damage_ch'] == 4 and rep['checked']['damage_pc'] == 3   # the few sample is left out
+    assert rep['damage']['damage_ch']['kinds'] == {'whole': 2, 'first hit': 1, 'every hit': 1}   # a multi-hit move: either way
+    assert rep['damage']['damage_ch']['ratios'] == {1.2: 4}
+    assert any(line.startswith('Moves whose damage breaks the damage formula (1)') for line in rep['lines'])
+    assert any('4HK' in line and 'damage_pc: measured 1080' in line for line in rep['lines'])
+
+
+def test_build_keeps_per_state_damage_in_the_table_not_the_export(tiny_db, tmp_path):
+    con, _ = tiny_db
+    folder = str(tmp_path / 'fd')
+    os.makedirs(folder)
+    ob = {'start': {'classic': 6}, 'vote': {'HP': 6}, 'contact': {'hit|9': 6}, 'total': {'hit|28': 6},
+          'dmg_total': {'hit|700': 6, 'ch|840': 4, 'pc|840': 3}, 'drv': {'hit_dmg|-5000': 6, 'pc_dmg|-10000': 3}}
+    _obs_row(con, 'S-A', '20261013', 640, 'ATK_2HP', ob, 6)
+    ex = MF.build(con, folder=folder, fat=None)
+    f = ex['characters']['Testchar']['20261013'][0]['fields']
+    assert f['damage']['value'] == 700 and f['drive_damage_hit']['value'] == 5000
+    assert not {'damage_ch', 'damage_pc', 'drive_damage_pc'} & set(f)
+    assert not {'damage_ch', 'damage_pc', 'drive_damage_pc'} & set(ex['fields'])
+    assert ex['damage_formula'] == MF.DAMAGE_FORMULA_NOTE and ex['formula'] == MF.FORMULA_NOTE
+    saved = json.load(open(os.path.join(folder, 'move_frames.json'), encoding='utf-8'))
+    assert 'damage_ch' not in json.dumps(saved) and saved['damage_formula'] == MF.DAMAGE_FORMULA_NOTE
+    table = dict(con.execute("SELECT field, value FROM move_frames WHERE move_id = 640 AND field LIKE '%damage%'").fetchall())
+    assert table == {'damage': 700, 'damage_ch': 840, 'damage_pc': 840, 'drive_damage_hit': 5000, 'drive_damage_pc': 10000}
