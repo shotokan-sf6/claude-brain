@@ -1,6 +1,6 @@
 ---
 name: "shared-core-review"
-description: "Shared core of every SF6 replay review (Quick and Full): setup, played order, blind prediction, the analyzer, capture storage, the sf6.db ingest, grading the prediction, and the wording and data rules every review follows. Loaded by sf6-replay-analysis before quick-review-report."
+description: "Shared core of every SF6 review: setup, played order, blind prediction, the analyzer, capture storage, the sf6.db ingest, grading, and the wording and data rules. Loaded by sf6-replay-analysis."
 ---
 
 # Shared core: every SF6 review

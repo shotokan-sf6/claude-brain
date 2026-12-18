@@ -1,6 +1,6 @@
 ---
 name: "full-review-report"
-description: "Third tier of an SF6 replay review, for Full and Tournament reviews only: after shared-core-review and quick-review-report, load the guideline skills, pull frame data, check story moments on video, and write the hand-written review (story, habits, reads, gameplan, fixes, training) into sf6.db's review_docs. Loaded by sf6-replay-analysis."
+description: "Third tier of an SF6 review, Full and Tournament only: the loading map of guideline skills, frame data, video checks and the hand-written review in review_docs. Loaded by sf6-replay-analysis."
 ---
 
 # Full review: the hand-written layer
@@ -9,12 +9,13 @@ Runs after `shared-core-review` and `quick-review-report`, for Full and Tourname
 
 **Reference files** live in `%SHOTOKAN_HOME%\skill-refs\full-review-report\` (mirror in the tools repo under `skills/full-review-report/references/`). Read one with the device tools (`device_bash cat` on `$HOME/mnt/<coaching folder>/skill-refs/full-review-report/<file>`) before the step that names it. The video reference is in `skill-refs\shared-core-review\`.
 
-## 1. Guideline skills
-Before analysing, load each of these with the Skill tool and apply them alongside this one. What each one checks in a review: `full-review-guideline-checks.md` (read it at the start of each Full review).
+## 1. Guideline skills: the loading map
+Read `full-review-guideline-checks.md` first: it is the loading map, the one list of guideline skills, grouped, with each one's trigger and one-line check (T-100, 2026-12-18).
+- **Always load:** `sf6-coach-shog`, `sf6-character-notes` (the core plus the two characters' files), `sf6-drive-efficiency`, `sf6-replay-feedback`, and the reviewed player's own coach skill (`sf6-coach-doctaafrikan` for the player). Also the skills behind the datasets the review writes: `shotokan-player-styles` (the player reads), `sf6-player-archetypes-exdojo` (local add-on: counter families) and `sf6-mr-band-coaching` (band check).
+- **Topic groups:** load each group whose trigger shows in the Quick numbers or the story (neutral, jumps and anti-air, Drive system, throws and oki, pressure, defense, game plan, opponent type, fireballs, terms). **When in doubt, load it.** Skim every one-line check in the map, loaded or not.
+- Name the groups loaded in the review's notes.
 
-`sf6-the-defense-equation-exdojo`, `sf6-improving-shimmy-exdojo`, `sf6-stagger-pressure-exdojo`, `shotokan-player-styles` (the player reads), `sf6-player-archetypes-exdojo` (local add-on: counter families), `sf6-structuring-offense-defense-exdojo`, `sf6-consistency-exdojo`, `sf6-how-to-jump-exdojo`, `sf6-jab-strings-exdojo`, `sf6-footsies-101-exdojo`, `sf6-spacing-traps-exdojo`, `sf6-defense-offense-101-exdojo`, `sf6-air-footsies-exdojo`, `sf6-dps-and-divekicks-exdojo`, `sf6-holistic-lens-exdojo`, `sf6-drive-parry-mindgames-exdojo`, `sf6-dealing-with-drive-rush-exdojo`, `sf6-drive-rush-blockstrings-exdojo`, `sf6-delay-option-selects-exdojo`, `sf6-drive-reversal-exdojo`, `sf6-back-recovery-exdojo`, `sf6-beating-unstable-players-exdojo`, `sf6-matchups-gameplans-exdojo`, `sf6-using-pokes-exdojo`, `sf6-fireball-101-exdojo`, `sf6-hit-confirms-exdojo`, `sf6-simple-gameplan-exdojo`, `sf6-delayed-throw-offense-exdojo`, `sf6-reactions-exdojo`, `sf6-coach-doctaafrikan`, `sf6-coach-coosco`, `sf6-coach-dualkevin`, `sf6-coach-christ`, `highspeedwara-coaching`, `sf6-coach-shog`, `sf6-character-notes`, `sf6-mr-band-coaching` (band check for each player by MR), `sf6-footsies-handbook-maj`, `sf6-fgc-glossary` (when needed), `sf6-drive-efficiency`, `sf6-replay-feedback`.
-
-`sf6-coach-shog` is the player's own coaching rules; it overrides the others where they conflict. When the player adds another guideline skill, add it to this list.
+`sf6-coach-shog` is the player's own coaching rules; it overrides the others where they conflict. When the player adds another guideline skill, add it to one group in the map.
 
 ## 2. Frame data (SuperCombo wiki)
 WebFetch is blocked by the wiki's bot check. Use the built-in browser (load the built-in-browser skill first; request_access if the site isn't allowed yet).
@@ -45,7 +46,7 @@ WebFetch is blocked by the wiki's bot check. Use the built-in browser (load the 
 - Apply `sf6-coach-shog`'s rules (2MK confirms, wake-up options, when taking a throw is correct, read vs react, risk vs skill gap). In every Full review include the conditioning check (Structure note #3) and the Structure and Conditioning read (Theory #2, with the set's structure and conditioning numbers) in the gameplan.
 
 ## 5. Write the review (review_docs)
-Pass these in META `review_docs`, then re-ingest with `shared_core_db.py ingest` (this replaces the Quick draft's reads and habits with the hand-written ones):
+Dataset ids and columns: `review-datasets.md`; lens groups and the Story of the Set: `lens-and-story.md` (both in this skill's references). Pass these in META `review_docs`, then re-ingest with `shared_core_db.py ingest` (this replaces the Quick draft's reads and habits with the hand-written ones):
 
 `py tools\cli.py review full DIR full.json` (2026-12-10) writes these from a compact spec (story, turns, habits, arch, plan, fixes, training, findings; formats in `tools\shotokan\review\folder.py full_review`), marks the set Full and re-ingests it. Add `--dry` to print what it would write without touching meta.json or sf6.db. It matches players by player_id (CFN), so a player renamed since the set still gets the right round results; the names written are the ones in the captures (2026-12-16).
 
@@ -86,5 +87,5 @@ For tournament sets, or when the player asks. On top of a Full review:
 - **Longer training plan:** several weeks, with drills, minutes and something measurable.
 - Store these as the `tournament` dataset (set_id, part, order, title, body, evidence, verdict) in review_docs (shown as a "Tournament review" section on the set's review page) and set the review to Tournament.
 
-## 8. Dashboards for another player
-When the player asks for a dashboard copy from the other player's side (e.g. "obi1-dash"), run the analyzer with that player as the focus, write the hand-written datasets from their side (format: `sf6-review-dashboard`), and keep it out of the player's database views.
+## 8. A review from the other player's side
+When the player asks for a review from the other player's side, run the analyzer with that player as the focus, write the hand-written datasets from their side (`review-datasets.md`), and keep it out of the player's database views.

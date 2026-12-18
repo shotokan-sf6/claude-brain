@@ -147,9 +147,13 @@ ALL = [
     B('wake_up_n', 'Wake-ups', 'Each knockdown the player woke up from (timings, event "wake-up").'),
     B('jump_ins_free', 'Jumps faced while free to anti-air', 'Opponent jumps (forward / neutral) at this player when the player was not busy. Arc specials left out since 2026-12-16 (arc_faced_free).'),
     B('jump_ins', 'Jumps faced', 'All opponent jumps at this player (arc specials left out since 2026-12-16: arc_faced).'),
-    B('punish_windows_close', 'Close block-punish windows', 'Blocked moves at -5 or worse within close range; unpunished windows no starter fast enough could reach are left out (punish.window_reach, 2026-12-16).'),
-    B('punish_windows_mid', 'Mid block-punish windows', 'Blocked moves at -5 or worse at mid range; unpunished windows no starter fast enough could reach are left out (punish.window_reach, 2026-12-16).'),
-    B('whiff_chances', 'Whiff-punish chances', 'Opponent whiffs with a window of 15+ frames, the player free and in reach.'),
+    B('punish_windows_close', 'Close block-punish windows (stand-still)', 'Blocked moves at -5 or worse within close range; unpunished windows no starter fast enough could reach from where the defender stood are left out (punish.window_reach, 2026-12-16). With movement: punish_windows_close_mv.'),
+    B('punish_windows_mid', 'Mid block-punish windows (stand-still)', 'Blocked moves at -5 or worse at mid range; unpunished windows no starter fast enough could reach from where the defender stood are left out (punish.window_reach, 2026-12-16). With movement: punish_windows_mid_mv.'),
+    B('punish_windows_close_mv', 'Close block-punish windows (with movement)', 'The close windows again, an unpunished one left out only when no starter reaches even after the defender walks, forward dashes or (with a Drive bar) Drive Rushes in first, movement and startup inside the window (punish.window_reach moving=True, shotokan/approach.py; T-106, 2026-12-18).'),
+    B('punish_windows_mid_mv', 'Mid block-punish windows (with movement)', 'The mid windows again, an unpunished one left out only when no starter reaches even after the defender walks, forward dashes or (with a Drive bar) Drive Rushes in first, movement and startup inside the window (punish.window_reach moving=True, shotokan/approach.py; T-106, 2026-12-18).'),
+    B('whiff_chances', 'Whiff-punish chances', 'Opponent whiffs with a window of 15+ frames, the player free and in reach, or punished '
+      '(T-137, 2026-12-18: a landed punish counts whatever the reach estimate says; reach to the whiffed limb, from the box '
+      'libraries or a learned front for whiffers without one).'),
     C('whiffs', 'Own whiffs', 'Neutral', 'lower', "The player's whiffed ground normals (throws counted apart since 2026-12-12)."),
     C('neutral_pokes', 'Neutral pokes', 'Neutral', None, "Medium and heavy normals that can't be cancelled, pressed in neutral outside an oki or pressure string, per round: the raw value of the Poke volume spectrum (scored there against the character's average; T-76, 2026-12-17).", num='pokes', since='2026-12-17'),
     C('uncancelled_2mk', 'Uncancelled 2MK', 'Neutral', None, "A cancellable 2MK (that character's 2MK has been seen cancelled in the captures) pressed in neutral and not cancelled, per round: its cancel can't be hit-confirmed, so a single 2MK is a poke-like use of an offense starter. Counted apart from Poke volume, which leaves cancellable mediums out. Other mediums count only when named as unconfirmable (behavior.UNCONFIRMABLE, empty so far). shog, 2026-12-17.", since='2026-12-17'),
@@ -519,8 +523,14 @@ ALL = [
       aliases=('anti_air_rate', 'jump_ins_anti_aired')),
     R('jump_in_stopped_pct', 'jump_ins_stopped', 'jump_ins_free', 'Jump-ins stopped (anti-air, parry or landing punish), when free to (%)', 'Defense', 'higher',
       aliases=('jump_in_stopped', 'jump_ins_stopped')),
-    R('close_punish_pct', 'punishes_landed_close', 'punish_windows_close', 'Close punish windows punished (%)', 'Defense', 'higher', aliases=('punish_close',)),
-    R('mid_punish_pct', 'punishes_landed_mid', 'punish_windows_mid', 'Mid punish windows punished (%)', 'Defense', 'higher'),
+    R('close_punish_pct', 'punishes_landed_close', 'punish_windows_close', 'Close punish windows punished, stand-still (%)', 'Defense', 'higher',
+      'Windows counted where a starter reaches from where the defender stood (T-104). With movement: close_punish_mv_pct.', aliases=('punish_close',)),
+    R('mid_punish_pct', 'punishes_landed_mid', 'punish_windows_mid', 'Mid punish windows punished, stand-still (%)', 'Defense', 'higher',
+      'Windows counted where a starter reaches from where the defender stood (T-104). With movement: mid_punish_mv_pct.'),
+    R('close_punish_mv_pct', 'punishes_landed_close_mv', 'punish_windows_close_mv', 'Close punish windows punished, with movement (%)', 'Defense', 'higher',
+      'Windows counted where a starter reaches after the defender walks, forward dashes or (with a Drive bar) Drive Rushes in first (T-106). More windows than stand-still, the same punishes.', since='2026-12-18'),
+    R('mid_punish_mv_pct', 'punishes_landed_mid_mv', 'punish_windows_mid_mv', 'Mid punish windows punished, with movement (%)', 'Defense', 'higher',
+      'Windows counted where a starter reaches after the defender walks, forward dashes or (with a Drive bar) Drive Rushes in first (T-106). More windows than stand-still, the same punishes.', since='2026-12-18'),
     R('own_jumps_anti_aired_pct', 'jumps_in_anti_aired', 'jumps_in', "Own jumps that got anti-aired (%)", 'Neutral', 'lower'),
 ]
 # ---- punish starter chosen vs best available (2026-12-16, shog via Discord; shotokan/punish.py, ingest step 'punish'):
@@ -816,7 +826,9 @@ ALL += [
 ALL += [
     # ---- neutral
     R('whiff_punish_pct', 'whiff_punishes', 'whiff_chances', 'Whiff-punish chances converted (%)', 'Neutral', 'higher', aliases=('whiff_punish_rate',),
-      meaning='Whiffed ground normals only; whiffed throws and throw techs are counted apart since 2026-12-12 (Throw techs punished, Whiffed throws punished).'),
+      meaning='Whiffed ground normals only; whiffed throws and throw techs are counted apart since 2026-12-12 (Throw techs punished, Whiffed throws punished). '
+              'Since T-137 (2026-12-18) every punished 15f+ window the player was free for is a chance, and whiffers without a box '
+              'library get a learned limb reach, so the chances went up (more reachable misses) and the rate moved with them.'),
     R('whiff_punish_sweep_pct', 'wp_sweep', 'wp_hits', 'Whiff punishes landed with a sweep (%)', 'Neutral', None, since='2026-12-16',
       meaning="Of the player's whiff-punish hits (hits with the damage lens 'Whiff punished'), the share whose starter is one of the "
               "character's sweeps: every 2HK but A.K.I.'s and Ed's, plus A.K.I. 2HP, Arjun 2MP, Blanka 3HP (slide), Dee Jay 2MK, Dhalsim "
@@ -842,6 +854,11 @@ ALL += [
      for s in ('neutral', 'pressure', 'oki', 'punish')] + [
     Metric(f'taken_share: {l}', f'Damage taken: {l} (%)', 'Damage taken', 'share', num=f'taken_share: {l}', better='lower',
            meaning=f'Share of damage taken through the "{l}" lens (hits.lens).') for l in LENSES] + [
+    # T-107 (2026-12-18): the raw damage behind each share (stored since 2026-12-10 for weighting), per game as the findings
+    # recount reports it ("Damage taken by lens: winner vs loser")
+    Metric(f'taken_dmg: {l}', f'Damage taken per game: {l}', 'Damage taken', 'count', num=f'taken_dmg: {l}', per='game', better='lower',
+           since='2026-12-18', meaning=f'Damage taken through the "{l}" lens (hits.lens; a hit with no lens counts as "Unclear / super"), per game.')
+    for l in LENSES] + [
     Metric(f'taken_situation_share: {s}', f'Damage taken in {s} (%)', 'Damage taken', 'share', num=f'taken_situation_share: {s}',
            meaning=f'Share of damage taken in the {s} situation (hits.situation).') for s in SITUATIONS]
 

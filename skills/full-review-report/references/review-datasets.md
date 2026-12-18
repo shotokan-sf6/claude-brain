@@ -1,6 +1,6 @@
 # Datasets and page calcs
 
-Part of the sf6-review-dashboard skill (section 3). Read when the skill points here.
+Part of the full-review-report skill (moved from the retired sf6-review-dashboard skill 2026-12-18, T-100): the review_docs dataset ids and columns. Read it when writing section 5's datasets.
 
 ## 3. Datasets (ids, columns)
 | id | one row per | columns |
@@ -14,7 +14,7 @@ Part of the sf6-review-dashboard skill (section 3). Read when the skill points h
 | `parries` | Drive Parry | `parry_id`, `set_id`, `game_id`, `game_no`, `round`, `round_timer`, `player`, `frames`, `drive_before`, `cost`, `hits_parried`, `regained`, `net`, `perfect`, `next` (nothing / raw drive rush / punished them / hit / thrown) |
 | `habits` | habit | `habit_id`, `player`, `kind` (Strength / Leak / Pattern), `area` (Neutral/Offense/Defense/Drive/Anti-air…), `habit`, `seen` (game, round, timer list), `times`, `fix` (for a Strength, "keep doing" advice), `origin` (which check or skill found it), `confidence` |
 | `story_games` | game | `game_id`, `set_id`, `game_no`, `result` (winner + round score), `set_score_after`, `summary` (3-5 sentences), `turning_point` |
-| `story` | finding in the Story of the Set | see section 6 |
+| `story` | finding in the Story of the Set | see `lens-and-story.md`, Story of the Set |
 | `punish` | punish | `punish_id`, `punisher`, `what_was_punished`, `example`, `punish_used`, `damage`, `verdict` (log missed punishes with punisher "none (missed)") |
 | `findings` | skill check | `finding_id`, `skill`, `category`, `finding`, `evidence`, `confidence`, `applies_to` (player or both) |
 | `fixes` | fix | `fix_id`, `player`, `rank`, `fix`, `drill`, `why` |

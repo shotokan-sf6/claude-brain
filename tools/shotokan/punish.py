@@ -47,16 +47,30 @@ and this module (the ingest step 'punish', from the database only) adds the best
                  the punish, starter choice and execution together.
   bands          |adv_used| 4-6, 7-10, 11+ (adv_band); under 4 or unknown: no band.
 
+Moving first (T-106, shog approved 2026-12-18; grill R1-R3): a defender can close distance before pressing: walk forward,
+forward dash, or a raw Drive Rush with at least one Drive bar at the window start (punish_windows.defender_drive; 0 in
+burnout). shotokan/approach.py measures each character's walk speed, dash frames and distance, and rush lead / first attack
+frame / travel per frame from the captures (frame_data\\movement_measured.json, written by the backfill) and lists the
+(press frame p, units gained M) options. reaches_moving(): a starter of startup s reaches 'with movement' when for some
+option the hit frame p + s - 1 is still inside the window (<= |adv| - 1) and the distance there less M is within its reach;
+the same yes / no / unknown thresholds as reaches(). Standing still is one of the options, so 'with movement' is never
+stricter. window_reach(w, moving=True) applies it over the starters; the stand-still rule and its counters are unchanged.
+Stored per window (the punish step): reach_still, reach_moving ('yes' / 'no' / 'unknown', every window, punished ones too).
+Counters beside the stand-still ones (window_counts, MV_KEYS): punish_windows_close_mv / punish_windows_mid_mv and
+punishes_landed_close_mv / punishes_landed_mid_mv (the same punishes, so a set has both halves of the rate); registry
+close_punish_mv_pct / mid_punish_mv_pct next to close_punish_pct / mid_punish_pct (stand-still).
+
 Counters per defender in set_stats (set-level, like tt_*): pst_n (judged), pst_opt, pst_gap, pst_unknown, and per band
 pst_n_46 / pst_opt_46 / pst_gap_46, _710, _11. Registry: punish_starter_optimal_pct, punish_damage_gap and their band splits.
 
   compute(con, set_key) -> {player_id: counters}; writes the verdict columns
   store(con, set_key)   -> compute + set_stats (the ingest step 'punish')
-  rescore(db)           -> every set from the database (cli.py punish rescore): the verdicts and pst_*, and (T-104) the
-                           window counters punish_windows_close|mid / punishes_landed_close|mid in set_stats and
-                           game_stats recounted from the stored punish_windows rows (window_counts); the audit file
-  backfill(db, ...)     -> the capture facts (adv, reach_dist, link, characters) for sets already in sf6.db, the startup
-                           calibration, then rescore (cli.py punish backfill)
+  rescore(db)           -> every set from the database (cli.py punish rescore): the verdicts, reach_still / reach_moving
+                           and pst_*, and (T-104) the window counters punish_windows_close|mid / punishes_landed_close|mid
+                           in set_stats and game_stats recounted from the stored punish_windows rows (window_counts),
+                           with (T-106) their _mv twins; the audit file
+  backfill(db, ...)     -> the capture facts (adv, reach_dist, link, characters, defender_drive) for sets already in sf6.db,
+                           the startup and (T-106) movement calibrations, then rescore (cli.py punish backfill)
   audit()               -> (T-104) library routes landed past their starter's reach + REACH_SLACK (suspect max_dist) and
                            starters with no startup, written to AUDIT_FILE (history\\punish-reach-audit.txt)
   show(con, set_key)    -> text, one line per punished window
@@ -83,6 +97,7 @@ AUDIT_FILE = ('history', 'punish-reach-audit.txt')   # under paths.HOME (T-104):
 KEYS = ('pst_n', 'pst_opt', 'pst_gap', 'pst_unknown') + tuple(f'pst_{s}_{b}' for _, b, _, _ in BANDS for s in ('n', 'opt', 'gap'))
 VERDICT_COLS = ('adv_used', 'adv_band', 'best_starter', 'best_route', 'best_damage', 'best_meterless_starter', 'best_meterless_damage',
                 'used_damage', 'damage_gap', 'starter_verdict', 'verdict_note')
+REACH_COLS = ('reach_still', 'reach_moving')   # T-106: window_reach stand-still / with movement, every window
 _startup = None
 
 
@@ -163,12 +178,31 @@ def reaches(dist, s, a, conf, far):
     return 'unknown'
 
 
+def reaches_moving(dist, s, a, conf, far, opts):
+    """T-106: reaches() after moving first. opts: [(press frame p, units gained M)] (approach.options); the starter pressed
+    on frame p hits on frame p + s - 1, which must be <= a - 1; the distance there (past the list: the last seen; None:
+    airborne, skipped) less M, not below 0, is judged with reaches()' thresholds over every option."""
+    if conf is None or not dist: return 'unknown'
+    last = next((d for d in reversed(dist) if d is not None), None)
+    ds = []
+    for p, m in opts:
+        t = p + s - 1
+        if t > a - 1: break
+        d = dist[t] if t < len(dist) else last
+        if d is not None: ds.append(max(0.0, d - m))
+    if not ds: return 'unknown'
+    d = min(ds)
+    if d <= conf + 0.1: return 'yes'
+    if d > (far or conf) + REACH_SLACK: return 'no'
+    return 'unknown'
+
+
 def _lib(char):
     import lethal_check as LC
     return LC.library(char)
 
 
-def window_reach(w):
+def window_reach(w, moving=False):
     """'yes' / 'no' / 'unknown' for an unpunished block punish window (2026-12-16; a Ryu High Blade Kick (M) blocked at
     1.1-1.2 squares was counted a missed mid punish though no Ryu starter fast enough reaches that far). w: a punish window
     (adv or wiki_adv, defender_char, reach_dist as a list or JSON). Each ground starter in the defender's combo library
@@ -176,7 +210,9 @@ def window_reach(w):
     them is out of reach, else 'unknown' (no library, advantage or reach data; callers keep those windows).
     T-104 (shog 2026-12-17): raw action names are not starters (is_starter), and a starter with no startup (wiki or
     measured) is left out of the check instead of turning the window 'unknown' (Ken's Dragonlash Kick (OD) did for every Ken
-    window); audit() lists those starters so their startup can be added."""
+    window); audit() lists those starters so their startup can be added.
+    moving=True (T-106): each starter is checked with reaches_moving() over the defender's approach options (walk, forward
+    dash, and a raw Drive Rush when w's defender_drive is at least one bar); without movement data it equals stand-still."""
     adv = w.get('adv') if w.get('adv') is not None else w.get('wiki_adv')
     char = w.get('defender_char')
     dist = w.get('reach_dist')
@@ -186,13 +222,16 @@ def window_reach(w):
     lib = _lib(char) if char else None
     if adv is None or not lib or not dist: return 'unknown'
     a, seen, res = abs(adv), set(), []
+    if moving:
+        from . import approach as AP
+        opts = AP.options(char, a, AP.drive_ok(w.get('defender_drive')))
     for r in lib:
         st = r.get('starter') or ''
         if st in seen or not is_starter(st) or not r['route'].startswith(st): continue
         seen.add(st)
         s, _ = startup(char, st)
         if s is None or s > a: continue
-        res.append(reaches(dist, s, a, *reach(char, st, lib)))
+        res.append(reaches_moving(dist, s, a, *reach(char, st, lib), opts) if moving else reaches(dist, s, a, *reach(char, st, lib)))
     if 'yes' in res: return 'yes'
     return 'no' if res and all(x == 'no' for x in res) else 'unknown'
 
@@ -279,7 +318,7 @@ def _rows(con, where, args):
                    w.range, w.result, w.reach_dist, w.punish_hit_id, w.punish_starter, w.punish_damage,
                    coalesce(w.defender_char, CASE WHEN g.p1_player_id = w.defender_id THEN g.p1_char ELSE g.p2_char END) defender_char,
                    coalesce(w.attacker_char, CASE WHEN g.p1_player_id = w.attacker_id THEN g.p1_char ELSE g.p2_char END) attacker_char,
-                   h.drive_spent, h.super_spent, r.drive_before, r.super_before, r.stocks_before, r.attacker_hp_before, r.corner_dist_start, g.game_no
+                   w.defender_drive, h.drive_spent, h.super_spent, r.drive_before, r.super_before, r.stocks_before, r.attacker_hp_before, r.corner_dist_start, g.game_no
             FROM punish_windows w JOIN games g USING (replay_id)
             LEFT JOIN hits h ON h.hit_id = w.punish_hit_id LEFT JOIN combo_routes r ON r.hit_id = w.punish_hit_id {where}'''
     cur = con.execute(q, args)
@@ -292,9 +331,12 @@ def compute(con, set_key, write=True):
     players = {r[0] for r in con.execute('SELECT DISTINCT player_id FROM set_stats WHERE set_key = ?', (set_key,))}
     out = {p: dict.fromkeys(KEYS, 0) for p in players}
     for w in rows:
-        v = judge(w); w.update(v)
+        v = judge(w)
+        v['reach_still'], v['reach_moving'] = window_reach(w), window_reach(w, moving=True)   # T-106
+        w.update(v)
         if write:
-            con.execute(f"UPDATE punish_windows SET {', '.join(c + ' = ?' for c in VERDICT_COLS)} WHERE rowid = ?", (*[v[c] for c in VERDICT_COLS], w['rowid']))
+            cols = VERDICT_COLS + REACH_COLS
+            con.execute(f"UPDATE punish_windows SET {', '.join(c + ' = ?' for c in cols)} WHERE rowid = ?", (*[v[c] for c in cols], w['rowid']))
         if w['result'] != 'punished': continue
         m = out.setdefault(w['defender_id'], dict.fromkeys(KEYS, 0))
         if v['starter_verdict'] == 'unknown': m['pst_unknown'] += 1; continue
@@ -313,6 +355,7 @@ def store(con, set_key):
 
 
 PW_KEYS = ('punish_windows_close', 'punish_windows_mid', 'punishes_landed_close', 'punishes_landed_mid')
+MV_KEYS = tuple(k + '_mv' for k in PW_KEYS)   # T-106: the same windows counted 'with movement'
 
 
 def window_counts(ws, player_id):
@@ -320,37 +363,54 @@ def window_counts(ws, player_id):
     check_note, adv, wiki_adv, defender_char, reach_dist): close / mid windows, less those the wiki disagrees with and the
     unpunished ones out of every fast-enough starter's reach (window_reach 'no'; unknown stays counted), and how many were
     punished. A row may carry its window_reach already ('reach'). The ingest's shared_core_db.set_stats applies the same
-    rule to the analyzer's windows."""
+    rule to the analyzer's windows (rows there say 'defender' / 'check' instead of 'defender_id' / 'check_note').
+    T-106: the MV_KEYS twins count the same way with window_reach(moving=True) ('reach_mv' when the row carries it): an
+    unpunished window is left out only when no starter reaches even after walking, dashing or (with a bar) Drive Rushing in."""
     m = {}
+    who = lambda x: x['defender_id'] if 'defender_id' in x else x.get('defender')
+    note = lambda x: (x.get('check_note') if 'check_note' in x else x.get('check')) or ''
     for rg in ('close', 'mid'):
-        xs = [x for x in ws if x['defender_id'] == player_id and x['range'] == rg and not (x.get('check_note') or '').startswith('wiki disagrees')
-              and not (x['result'] != 'punished' and (x['reach'] if 'reach' in x else window_reach(x)) == 'no')]
+        base = [x for x in ws if who(x) == player_id and x['range'] == rg and not note(x).startswith('wiki disagrees')]
+        xs = [x for x in base if not (x['result'] != 'punished' and (x['reach'] if 'reach' in x else window_reach(x)) == 'no')]
+        mv = [x for x in base if not (x['result'] != 'punished' and (x['reach_mv'] if 'reach_mv' in x else window_reach(x, moving=True)) == 'no')]
         m[f'punish_windows_{rg}'] = len(xs); m[f'punishes_landed_{rg}'] = sum(x['result'] == 'punished' for x in xs)
+        m[f'punish_windows_{rg}_mv'] = len(mv); m[f'punishes_landed_{rg}_mv'] = sum(x['result'] == 'punished' for x in mv)
     return m
 
 
-def recount(con, set_key):
+def recount(con, set_key, stored=False):
     """T-104: punish_windows_* / punishes_landed_* of one set from its stored punish_windows rows (no capture read), into
-    the set_stats and game_stats rows that hold them (UPDATE: a set without the counters keeps none). Returns
-    {metric: (old total, new total)} over the set's players and games (set_stats)."""
-    q = '''SELECT w.replay_id, w.defender_id, w.range, w.result, w.check_note, w.adv, w.wiki_adv, w.reach_dist,
+    the set_stats and game_stats rows that hold them (UPDATE: a set without the counters keeps none). T-106: the MV_KEYS
+    twins are written (INSERT OR REPLACE) beside every stand-still counter row there is. Returns {metric: (old total, new
+    total)} over the set's players and games (set_stats). stored=True (rescore, right after store()): the reach verdicts
+    come from the reach_still / reach_moving columns store() just wrote instead of being worked out again."""
+    q = '''SELECT w.replay_id, w.defender_id, w.range, w.result, w.check_note, w.adv, w.wiki_adv, w.reach_dist, w.defender_drive, w.reach_still, w.reach_moving,
                   coalesce(w.defender_char, CASE WHEN g.p1_player_id = w.defender_id THEN g.p1_char ELSE g.p2_char END) defender_char
            FROM punish_windows w JOIN games g USING (replay_id) WHERE w.set_key = ?'''
     cur = con.execute(q, (set_key,)); cols = [c[0] for c in cur.description]
     ws = [dict(zip(cols, x)) for x in cur]
-    for w in ws: w['reach'] = window_reach(w) if w['result'] != 'punished' else 'yes'   # once per window
+    for w in ws:   # once per window
+        still, mv = (w.pop('reach_still'), w.pop('reach_moving')) if stored else (None, None)
+        w['reach'] = 'yes' if w['result'] == 'punished' else still or window_reach(w)
+        w['reach_mv'] = 'yes' if w['result'] == 'punished' else mv or window_reach(w, moving=True)
     counts = window_counts
-    tot = {k: [0, 0] for k in PW_KEYS}
+    tot = {k: [0, 0] for k in PW_KEYS + MV_KEYS}
     ph = ','.join('?' * len(PW_KEYS))
+    oldmv = dict(((p, k), v) for p, k, v in con.execute(f"SELECT player_id, metric, value FROM set_stats WHERE set_key = ? AND metric IN ({ph})", (set_key, *MV_KEYS)))
     for p, metric, old in con.execute(f'SELECT player_id, metric, value FROM set_stats WHERE set_key = ? AND metric IN ({ph})', (set_key, *PW_KEYS)).fetchall():
-        new = counts(ws, p)[metric]
+        c = counts(ws, p); new = c[metric]
         tot[metric][0] += old or 0; tot[metric][1] += new
         if old != new: con.execute('UPDATE set_stats SET value = ? WHERE set_key = ? AND player_id = ? AND metric = ?', (new, set_key, p, metric))
+        mk = metric + '_mv'
+        tot[mk][0] += oldmv.get((p, mk)) or 0; tot[mk][1] += c[mk]
+        con.execute('INSERT OR REPLACE INTO set_stats (set_key, player_id, metric, value) VALUES (?,?,?,?)', (set_key, p, mk, c[mk]))
     by_game = C.defaultdict(list)
     for w in ws: by_game[w['replay_id']].append(w)
-    for rid, p, metric, old in con.execute(f'SELECT replay_id, player_id, metric, value FROM game_stats WHERE set_key = ? AND metric IN ({ph})', (set_key, *PW_KEYS)).fetchall():
-        new = counts(by_game.get(rid, []), p)[metric]
+    for rid, p, ch, metric, old in con.execute(f'SELECT replay_id, player_id, character, metric, value FROM game_stats WHERE set_key = ? AND metric IN ({ph})', (set_key, *PW_KEYS)).fetchall():
+        c = counts(by_game.get(rid, []), p); new = c[metric]
         if old != new: con.execute('UPDATE game_stats SET value = ? WHERE replay_id = ? AND player_id = ? AND metric = ?', (new, rid, p, metric))
+        con.execute('INSERT OR REPLACE INTO game_stats (set_key, replay_id, player_id, character, metric, value) VALUES (?,?,?,?,?,?)',
+                    (set_key, rid, p, ch, metric + '_mv', c[metric + '_mv']))
     return {k: tuple(v) for k, v in tot.items()}
 
 
@@ -362,10 +422,10 @@ def rescore(db, only=None, quiet=False):
     from . import store as STORE
     con = sqlite3.connect(db); STORE.ensure(con, db)
     keys = [r[0] for r in con.execute('SELECT set_key FROM sets' + (' WHERE set_key LIKE ?' if only else ''), ((only + '%',) if only else ()))]
-    tot = {k: [0, 0] for k in PW_KEYS}
+    tot = {k: [0, 0] for k in PW_KEYS + MV_KEYS}
     for n, k in enumerate(keys, 1):
         store(con, k)
-        for m, (o, nw) in recount(con, k).items(): tot[m][0] += o; tot[m][1] += nw
+        for m, (o, nw) in recount(con, k, stored=True).items(): tot[m][0] += o; tot[m][1] += nw
         if n % 200 == 0:
             con.commit()
             if not quiet: print(f'{n}/{len(keys)} sets', flush=True)
@@ -415,7 +475,8 @@ def audit(path=None):
 # ---------------------------------------------------------------- capture facts (backfill)
 
 def _job(job):
-    """One game's capture -> (rid, windows, combo starts, startup observations, error). Nothing here reads the database."""
+    """One game's capture -> (rid, windows, combo count, (startup observations, movement samples), error). Nothing here
+    reads the database."""
     rid, path = job
     try:
         import paths  # noqa: F401  loads tools\.env (SF6_MOVES) before the analyzer reads it
@@ -443,7 +504,8 @@ def _job(job):
         side_of = {v: s for s, v in side_name.items()}
         if len(side_of) < 2: return rid, None, None, None, 'both players have the same name'
         for w in pw: w['_dside'], w['_aside'] = side_of[w['defender']], side_of[w['attacker']]
-        return rid, pw, len(combos), dict(obs), None
+        from . import approach as AP
+        return rid, pw, len(combos), (dict(obs), AP.samples(d, sc, names)), None
     except Exception as e:
         return rid, None, None, None, f'{type(e).__name__}: {e}'
 
@@ -461,8 +523,8 @@ def calibrate(obs):
 
 def backfill(db, only=None, workers=None, quiet=False):
     """Rebuild punish_windows (with the capture facts) for every set (or one) from the captures, refresh the measured
-    startups (every set only), then rescore (the verdicts and, from the new rows, the punish_windows_* counters). Back up
-    first (the CLI does)."""
+    startups and (T-106) the approach movement table (every set only), then rescore (the verdicts and, from the new rows,
+    the punish_windows_* counters). Back up first (the CLI does)."""
     import sqlite3
     from concurrent.futures import ProcessPoolExecutor
     from . import store as STORE
@@ -476,13 +538,16 @@ def backfill(db, only=None, workers=None, quiet=False):
         p = (cap if cap and os.path.exists(cap) else None) or paths.find_capture(cap or rid) or paths.find_capture(rid)
         if p: jobs.append((rid, p)); meta[rid] = (sk, {'p1': p1, 'p2': p2}, {'p1': c1, 'p2': c2})
         else: miss += 1
-    obs_all = C.defaultdict(list); stat = C.Counter()
+    from . import approach as AP
+    obs_all = C.defaultdict(list); stat = C.Counter(); mv_all = dict(walk=[], dash=[], rush=[])
     with ProcessPoolExecutor(max_workers=workers or max(1, (os.cpu_count() or 2) - 1)) as ex:
-        for i, (rid, pw, ncomb, obs, err) in enumerate(ex.map(_job, jobs, chunksize=4), 1):
+        for i, (rid, pw, ncomb, cal_in, err) in enumerate(ex.map(_job, jobs, chunksize=4), 1):
             if err:
                 if not quiet: print('skip', rid, err)
                 miss += 1; continue
+            obs, mv = cal_in
             for k, v in obs.items(): obs_all[k].extend(v)
+            for k in mv_all: mv_all[k] += mv[k]
             sk, pid, ch = meta[rid]
             hits = con.execute('SELECT hit_id, round, round_timer, attacker_id FROM hits WHERE replay_id = ? ORDER BY hit_id', (rid,)).fetchall()
             aligned = len(hits) == ncomb
@@ -521,6 +586,8 @@ def backfill(db, only=None, workers=None, quiet=False):
         global _startup
         _startup = None
         stat['startup starters'] = sum(len(v) for v in cal.values())
+        mcal = AP.calibrate(mv_all); AP.write(mcal)   # T-106: before rescore, which reads it
+        stat['movement characters'] = len(mcal)
     con.close()
     r = rescore(db, only, quiet=True)
     return dict(games=len(jobs), skipped=miss, **stat, **r)

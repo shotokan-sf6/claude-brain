@@ -1,6 +1,6 @@
 {
  "character": "E Honda",
- "built_from": "sf6.db combo_routes (2794 combos, routes seen 2+ times)",
+ "built_from": "sf6.db combo_routes (2822 combos, routes seen 2+ times)",
  "notes": "Groups every combo that character landed by route and starter type (clean hit / counter hit / punish counter), and writes\ntools/combos/<char>.json: for each route its starter, the Drive and super it needs (from its steps: DRC 3 bars, DR 1 bar, each\nOD move 2 bars; SA1/SA2/SA3 and CA 1/2/3/3 super bars), where it was landed (corner when the victim started within 2.5 of the\nwall), how often, best and median damage per starter type, how often it killed, and the farthest players' distance at the\nfirst hit it was landed from (max_dist; the lethal check only offers a route inside that range), and the oki it leaves when it\ndoesn't kill (oki: the median frame advantage when both players are free again, hits.kd_adv, its range, how many combos it's\nmeasured on, and the most common way the victim got up: hard knockdown, back recovery, normal recovery or none; 2026-11-30).\nMai: route steps tagged \"(Homura)\" are powered-up specials; `stocks` is how many flame stocks the route uses (2026-12-01).\nA route seen fewer than MIN times is left out.\nThe 'hand' section of an existing file (hand-added routes, e.g. from the wiki) is kept as is.\nSuper levels (2026-12-08): every label style the analyzer uses counts: SA1-3, Critical Art / CA (3), \"Super Lv1\" / \"Super LV3\",\n\"Super 01\" / \"Super 2\", \"Misogi (level 2 super)\" (super_level). Before this, those unnamed styles counted as 0 bars.\nComposed super routes (2026-12-08, the 'composed' section): super-ending routes rarely repeat exactly (each one seen once), so\nnone reached MIN and the lethal check never offered a super. For each route in 'seen' without a super, ending in move X,\na \"route > S\" is added for each super S that the character has gone into from X at least TRANS_MIN times in any combo. Its\ndamage is the route's median plus the super's added damage: the median of (combo damage - the median damage of the same\ncombo without the super) over that character's combos ending X > S, grouped by the steps before the super (1-2, 3-4, 5+;\nfalls back to all lengths). Needs ADD_MIN such pairs. Composed routes carry seen 0, `composed_from` and `super_add`; the\nlethal check marks them 'likely'.\nCounter flags (2026-12-16, T-63): `flagged` per route is {starter type: uses} counted only in games whose capture has the\ncounter flags (shotokan/counterflags.py); lethal_check.drc_needs learns button > DRC > button links from it, since an older\ncapture's \"clean hit\" may have been a punish counter. `damage` keeps every game.\nStarters and max_dist (2026-12-17, T-104): a route's starter is the most common starter among its uses that the analyzer\nnamed; a raw action name (RAW_NAME: ASSAULT_ROLE, BAS_STD_CRH, 5220_DRD_ML_ST, 623K_START_OD, _237 ...) never is, and a route\nwhose every use has one is left out (the full move vocabulary is T-90). max_dist is the farthest first-hit distance among the\nuses that starter opened: a use labelled with another starter doesn't set it (Mai 2MP > Ryuuenbu (H) > Hissatsu Shinobi\nBachi (L) read 2.42 units from one use whose first hit was an OD Kachousen landing during a forward dash, starter\nBAS_FORWARD_START, the route read from the 2MP after it; the starter's other 47 uses reach 1.05).",
  "seen": [
   {
@@ -56,41 +56,6 @@
    }
   },
   {
-   "route": "2HP > Hundred-Hand Slap (H) > 2LP > Sumo Smash",
-   "starter": "2HP",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 3,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 2,
-     "best": 3140,
-     "median": 3120
-    },
-    "punish counter": {
-     "n": 1,
-     "best": 3300,
-     "median": 3300
-    }
-   },
-   "best": 3300,
-   "flagged": {
-    "punish counter": 1,
-    "clean hit": 2
-   },
-   "max_dist": 1.57,
-   "oki": {
-    "adv": 40,
-    "min": 33,
-    "max": 48,
-    "n": 2,
-    "knockdown": "hard knockdown"
-   }
-  },
-  {
    "route": "2HP > Hundred-Hand Slap (H) > 2LP > Sumo Headbutt (M)",
    "starter": "2HP",
    "position": "midscreen",
@@ -122,6 +87,41 @@
     "max": 40,
     "n": 3,
     "knockdown": "back recovery"
+   }
+  },
+  {
+   "route": "2HP > Hundred-Hand Slap (H) > 2LP > Sumo Smash",
+   "starter": "2HP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 3,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 2,
+     "best": 3140,
+     "median": 3120
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 3300,
+     "median": 3300
+    }
+   },
+   "best": 3300,
+   "flagged": {
+    "clean hit": 2,
+    "punish counter": 1
+   },
+   "max_dist": 1.57,
+   "oki": {
+    "adv": 40,
+    "min": 33,
+    "max": 48,
+    "n": 2,
+    "knockdown": "hard knockdown"
    }
   },
   {
@@ -240,8 +240,8 @@
    },
    "best": 2380,
    "flagged": {
-    "counter hit": 1,
-    "punish counter": 1
+    "punish counter": 1,
+    "counter hit": 1
    },
    "max_dist": 1.07,
    "oki": {
@@ -250,35 +250,6 @@
     "max": 50,
     "n": 4,
     "knockdown": "back recovery"
-   }
-  },
-  {
-   "route": "2HP > 2LP > Sumo Smash",
-   "starter": "2HP",
-   "position": "corner",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 2,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 2,
-     "best": 2380,
-     "median": 2380
-    }
-   },
-   "best": 2380,
-   "flagged": {
-    "counter hit": 2
-   },
-   "max_dist": 1.1,
-   "oki": {
-    "adv": 23,
-    "min": 23,
-    "max": 23,
-    "n": 2,
-    "knockdown": "hard knockdown"
    }
   },
   {
@@ -317,6 +288,35 @@
    }
   },
   {
+   "route": "2HP > 2LP > Sumo Smash",
+   "starter": "2HP",
+   "position": "corner",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 2380,
+     "median": 2380
+    }
+   },
+   "best": 2380,
+   "flagged": {
+    "counter hit": 2
+   },
+   "max_dist": 1.1,
+   "oki": {
+    "adv": 23,
+    "min": 23,
+    "max": 23,
+    "n": 2,
+    "knockdown": "hard knockdown"
+   }
+  },
+  {
    "route": "2HP > 2LP",
    "starter": "2HP",
    "position": "corner",
@@ -339,8 +339,8 @@
    },
    "best": 1500,
    "flagged": {
-    "counter hit": 1,
-    "punish counter": 1
+    "punish counter": 1,
+    "counter hit": 1
    },
    "max_dist": 1.16,
    "oki": {
@@ -444,52 +444,11 @@
    },
    "best": 2172,
    "flagged": {
-    "counter hit": 1,
-    "clean hit": 1
+    "clean hit": 1,
+    "counter hit": 1
    },
    "max_dist": 1.18,
    "oki": null
-  },
-  {
-   "route": "2LK > 2LP > Sumo Smash",
-   "starter": "2LK",
-   "position": "corner",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 13,
-   "killed": 1,
-   "damage": {
-    "clean hit": {
-     "n": 8,
-     "best": 1490,
-     "median": 1420
-    },
-    "counter hit": {
-     "n": 4,
-     "best": 1530,
-     "median": 1530
-    },
-    "reversal": {
-     "n": 1,
-     "best": 1420,
-     "median": 1420
-    }
-   },
-   "best": 1530,
-   "flagged": {
-    "counter hit": 4,
-    "reversal": 1,
-    "clean hit": 8
-   },
-   "max_dist": 1.3,
-   "oki": {
-    "adv": 23,
-    "min": 23,
-    "max": 33,
-    "n": 7,
-    "knockdown": "hard knockdown"
-   }
   },
   {
    "route": "2LK > 2LP > Sumo Smash",
@@ -498,12 +457,12 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 6,
+   "seen": 7,
    "killed": 0,
    "damage": {
     "clean hit": {
-     "n": 3,
-     "best": 1420,
+     "n": 4,
+     "best": 1490,
      "median": 1420
     },
     "counter hit": {
@@ -519,7 +478,7 @@
    },
    "best": 1530,
    "flagged": {
-    "clean hit": 2,
+    "clean hit": 3,
     "punish counter": 2,
     "counter hit": 1
    },
@@ -528,7 +487,48 @@
     "adv": 23,
     "min": 23,
     "max": 33,
-    "n": 6,
+    "n": 7,
+    "knockdown": "hard knockdown"
+   }
+  },
+  {
+   "route": "2LK > 2LP > Sumo Smash",
+   "starter": "2LK",
+   "position": "corner",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 15,
+   "killed": 1,
+   "damage": {
+    "clean hit": {
+     "n": 10,
+     "best": 1490,
+     "median": 1455
+    },
+    "counter hit": {
+     "n": 4,
+     "best": 1530,
+     "median": 1530
+    },
+    "reversal": {
+     "n": 1,
+     "best": 1420,
+     "median": 1420
+    }
+   },
+   "best": 1530,
+   "flagged": {
+    "clean hit": 10,
+    "counter hit": 4,
+    "reversal": 1
+   },
+   "max_dist": 1.3,
+   "oki": {
+    "adv": 23,
+    "min": 23,
+    "max": 33,
+    "n": 9,
     "knockdown": "hard knockdown"
    }
   },
@@ -555,8 +555,8 @@
    },
    "best": 1490,
    "flagged": {
-    "counter hit": 1,
-    "clean hit": 2
+    "clean hit": 2,
+    "counter hit": 1
    },
    "max_dist": 1.21,
    "oki": {
@@ -595,8 +595,8 @@
    },
    "best": 1460,
    "flagged": {
-    "punish counter": 1,
     "counter hit": 1,
+    "punish counter": 1,
     "clean hit": 1
    },
    "max_dist": 1.29,
@@ -753,8 +753,8 @@
    },
    "best": 480,
    "flagged": {
-    "counter hit": 1,
-    "punish counter": 1
+    "punish counter": 1,
+    "counter hit": 1
    },
    "max_dist": 1.04,
    "oki": {
@@ -914,10 +914,10 @@
    },
    "best": 2080,
    "flagged": {
-    "counter hit": 32,
     "punish counter": 10,
-    "clean hit": 3,
-    "reversal": 1
+    "counter hit": 32,
+    "reversal": 1,
+    "clean hit": 3
    },
    "max_dist": 1.72,
    "oki": {
@@ -957,8 +957,8 @@
    "best": 1820,
    "flagged": {
     "punish counter": 6,
-    "clean hit": 1,
-    "counter hit": 3
+    "counter hit": 3,
+    "clean hit": 1
    },
    "max_dist": 1.36,
    "oki": {
@@ -1113,10 +1113,10 @@
    },
    "best": 1580,
    "flagged": {
+    "reversal": 1,
     "counter hit": 19,
     "clean hit": 5,
-    "punish counter": 4,
-    "reversal": 1
+    "punish counter": 4
    },
    "max_dist": 1.67,
    "oki": {
@@ -1134,7 +1134,7 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 31,
+   "seen": 33,
    "killed": 1,
    "damage": {
     "clean hit": {
@@ -1143,13 +1143,13 @@
      "median": 1420
     },
     "counter hit": {
-     "n": 15,
-     "best": 1480,
+     "n": 16,
+     "best": 1580,
      "median": 1480
     },
     "punish counter": {
-     "n": 2,
-     "best": 1480,
+     "n": 3,
+     "best": 1580,
      "median": 1480
     },
     "reversal": {
@@ -1160,9 +1160,9 @@
    },
    "best": 1580,
    "flagged": {
+    "punish counter": 3,
+    "counter hit": 15,
     "clean hit": 13,
-    "counter hit": 14,
-    "punish counter": 2,
     "reversal": 1
    },
    "max_dist": 1.77,
@@ -1170,7 +1170,7 @@
     "adv": 50,
     "min": 40,
     "max": 50,
-    "n": 30,
+    "n": 32,
     "knockdown": "back recovery"
    }
   },
@@ -1203,8 +1203,8 @@
    "best": 1520,
    "flagged": {
     "counter hit": 8,
-    "punish counter": 1,
-    "clean hit": 1
+    "clean hit": 1,
+    "punish counter": 1
    },
    "max_dist": 1.61,
    "oki": {
@@ -1213,6 +1213,41 @@
     "max": 50,
     "n": 10,
     "knockdown": "back recovery"
+   }
+  },
+  {
+   "route": "2LP > Hundred-Hand Slap (M)",
+   "starter": "2LP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 8,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 2,
+     "best": 1100,
+     "median": 1100
+    },
+    "counter hit": {
+     "n": 6,
+     "best": 1300,
+     "median": 1160
+    }
+   },
+   "best": 1300,
+   "flagged": {
+    "clean hit": 2,
+    "counter hit": 6
+   },
+   "max_dist": 1.91,
+   "oki": {
+    "adv": 2,
+    "min": 2,
+    "max": 2,
+    "n": 8,
+    "knockdown": "none"
    }
   },
   {
@@ -1245,41 +1280,6 @@
    }
   },
   {
-   "route": "2LP > Hundred-Hand Slap (M)",
-   "starter": "2LP",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 8,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 2,
-     "best": 1100,
-     "median": 1100
-    },
-    "counter hit": {
-     "n": 6,
-     "best": 1300,
-     "median": 1160
-    }
-   },
-   "best": 1300,
-   "flagged": {
-    "counter hit": 6,
-    "clean hit": 2
-   },
-   "max_dist": 1.91,
-   "oki": {
-    "adv": 2,
-    "min": 2,
-    "max": 2,
-    "n": 8,
-    "knockdown": "none"
-   }
-  },
-  {
    "route": "2LP > Hundred-Hand Slap (L)",
    "starter": "2LP",
    "position": "midscreen",
@@ -1302,8 +1302,8 @@
    },
    "best": 1290,
    "flagged": {
-    "clean hit": 2,
-    "counter hit": 8
+    "counter hit": 8,
+    "clean hit": 2
    },
    "max_dist": 1.61,
    "oki": {
@@ -1471,8 +1471,8 @@
    "best": 2160,
    "flagged": {
     "counter hit": 1,
-    "clean hit": 1,
-    "punish counter": 1
+    "punish counter": 1,
+    "clean hit": 1
    },
    "max_dist": 0.83,
    "oki": {
@@ -1541,8 +1541,8 @@
    },
    "best": 3675,
    "flagged": {
-    "counter hit": 1,
-    "punish counter": 1
+    "punish counter": 1,
+    "counter hit": 1
    },
    "max_dist": 1.82,
    "oki": {
@@ -1647,7 +1647,7 @@
    }
   },
   {
-   "route": "2MP > Taiho Cannon Lift (OD) > 5HK > Teppo Triple Slap 1 > Teppo Triple Slap 2",
+   "route": "2MP > Taiho Cannon Lift (OD) > 5HK > Teppo Double Slap > Teppo Triple Slap",
    "starter": "2MP",
    "position": "midscreen",
    "drive": 2,
@@ -1682,7 +1682,7 @@
    }
   },
   {
-   "route": "2MP > Teppo Triple Slap 1 (OD) > Teppo Triple Slap 2 (OD)",
+   "route": "2MP > Teppo Double Slap (OD) > Teppo Triple Slap (OD)",
    "starter": "2MP",
    "position": "midscreen",
    "drive": 4,
@@ -2012,35 +2012,6 @@
    }
   },
   {
-   "route": "5HP > DR > 5HP > Taiho Cannon Lift (H) > 3HK > Sumo Headbutt (H)",
-   "starter": "5HP",
-   "position": "midscreen",
-   "drive": 1,
-   "super": 0,
-   "stocks": 0,
-   "seen": 2,
-   "killed": 0,
-   "damage": {
-    "punish counter": {
-     "n": 2,
-     "best": 3491,
-     "median": 3491
-    }
-   },
-   "best": 3491,
-   "flagged": {
-    "punish counter": 2
-   },
-   "max_dist": 1.78,
-   "oki": {
-    "adv": 42,
-    "min": 42,
-    "max": 42,
-    "n": 2,
-    "knockdown": "hard knockdown"
-   }
-  },
-  {
    "route": "5HP > DR > 5HP > Taiho Cannon Lift > 3HK > Sumo Headbutt (H)",
    "starter": "5HP",
    "position": "corner",
@@ -2070,6 +2041,35 @@
    }
   },
   {
+   "route": "5HP > DR > 5HP > Taiho Cannon Lift (H) > 3HK > Sumo Headbutt (H)",
+   "starter": "5HP",
+   "position": "midscreen",
+   "drive": 1,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "punish counter": {
+     "n": 2,
+     "best": 3491,
+     "median": 3491
+    }
+   },
+   "best": 3491,
+   "flagged": {
+    "punish counter": 2
+   },
+   "max_dist": 1.78,
+   "oki": {
+    "adv": 42,
+    "min": 42,
+    "max": 42,
+    "n": 2,
+    "knockdown": "hard knockdown"
+   }
+  },
+  {
    "route": "5HP > Taiho Cannon Lift > DR > 5MP > 5MP_3HK",
    "starter": "5HP",
    "position": "midscreen",
@@ -2092,8 +2092,8 @@
    },
    "best": 3234,
    "flagged": {
-    "punish counter": 4,
-    "counter hit": 1
+    "counter hit": 1,
+    "punish counter": 4
    },
    "max_dist": 1.3,
    "oki": {
@@ -2105,7 +2105,7 @@
    }
   },
   {
-   "route": "5HP > DR > 5HP > Taiho Cannon Lift > Teppo Triple Slap 1 > Teppo Triple Slap 2",
+   "route": "5HP > DR > 5HP > Taiho Cannon Lift > Teppo Double Slap > Teppo Triple Slap",
    "starter": "5HP",
    "position": "midscreen",
    "drive": 1,
@@ -2134,7 +2134,7 @@
    }
   },
   {
-   "route": "5HP > DR > 5HP > Taiho Cannon Lift (H) > Teppo Triple Slap 1 (H) > Teppo Triple Slap 2 (H)",
+   "route": "5HP > DR > 5HP > Taiho Cannon Lift (H) > Teppo Double Slap (H) > Teppo Triple Slap (H)",
    "starter": "5HP",
    "position": "midscreen",
    "drive": 1,
@@ -2226,7 +2226,7 @@
    }
   },
   {
-   "route": "5HP > Teppo Triple Slap 1 (H)",
+   "route": "5HP > Teppo Double Slap (H)",
    "starter": "5HP",
    "position": "midscreen",
    "drive": 0,
@@ -2600,7 +2600,7 @@
    }
   },
   {
-   "route": "5MP > DRC > 5MP > 5HP > Taiho Cannon Lift (M) > DR > 5HP > DRC (burnout) > 5HP > Hundred-Hand Slap (H) > SA1 Show of Force",
+   "route": "5MP > DRC > 5MP > 5HP > Taiho Cannon Lift (H) > DR > 5HP > DRC (burnout) > 5HP > Hundred-Hand Slap (H) > SA1 Show of Force",
    "starter": "5MP",
    "position": "corner",
    "drive": 6,
@@ -2623,7 +2623,7 @@
    "oki": null
   },
   {
-   "route": "5MP > DRC > 5MP > 5HP > Taiho Cannon Lift > Neko Damashi > Hundred-Hand Slap (H) > Sumo Headbutt (H)",
+   "route": "5MP > DRC > 5MP > 5HP > Taiho Cannon Lift (H) > Neko Damashi > Hundred-Hand Slap (H) > Sumo Headbutt (H)",
    "starter": "5MP",
    "position": "midscreen",
    "drive": 3,
@@ -2645,7 +2645,7 @@
    },
    "best": 3719,
    "flagged": {
-    "counter hit": 1,
+    "counter hit": 2,
     "clean hit": 1
    },
    "max_dist": 1.67,
@@ -2722,35 +2722,6 @@
    }
   },
   {
-   "route": "5MP > 5HP > Taiho Cannon Lift > DR > 5HP > Teppo Triple Slap 1 > Teppo Triple Slap 2",
-   "starter": "5MP",
-   "position": "midscreen",
-   "drive": 1,
-   "super": 0,
-   "stocks": 0,
-   "seen": 2,
-   "killed": 0,
-   "damage": {
-    "punish counter": {
-     "n": 2,
-     "best": 3571,
-     "median": 3571
-    }
-   },
-   "best": 3571,
-   "flagged": {
-    "punish counter": 2
-   },
-   "max_dist": 0.8,
-   "oki": {
-    "adv": 22,
-    "min": 22,
-    "max": 22,
-    "n": 2,
-    "knockdown": "back recovery"
-   }
-  },
-  {
    "route": "5MP > 2MP > DRC > 5MP > 5HP > Taiho Cannon Lift (H) > 3HK > Sumo Headbutt (H)",
    "starter": "5MP",
    "position": "corner",
@@ -2776,7 +2747,7 @@
     "min": 42,
     "max": 42,
     "n": 2,
-    "knockdown": "hard knockdown"
+    "knockdown": "back recovery"
    }
   },
   {
@@ -2814,17 +2785,17 @@
    }
   },
   {
-   "route": "5MP > DRC > 5MP > 5HP > Taiho Cannon Lift > Teppo Triple Slap 1 > Teppo Triple Slap 2",
+   "route": "5MP > DRC > 5MP > 5HP > Taiho Cannon Lift > Teppo Double Slap > Teppo Triple Slap",
    "starter": "5MP",
    "position": "midscreen",
    "drive": 3,
    "super": 0,
    "stocks": 0,
-   "seen": 7,
+   "seen": 5,
    "killed": 0,
    "damage": {
     "clean hit": {
-     "n": 2,
+     "n": 1,
      "best": 3039,
      "median": 3039
     },
@@ -2834,7 +2805,7 @@
      "median": 3179
     },
     "punish counter": {
-     "n": 4,
+     "n": 3,
      "best": 3495,
      "median": 3179
     }
@@ -2842,16 +2813,57 @@
    "best": 3495,
    "flagged": {
     "counter hit": 1,
-    "punish counter": 3,
-    "clean hit": 2
+    "punish counter": 2,
+    "clean hit": 1
    },
-   "max_dist": 1.79,
+   "max_dist": 1.73,
    "oki": {
     "adv": 22,
     "min": 22,
     "max": 22,
-    "n": 7,
+    "n": 5,
     "knockdown": "back recovery"
+   }
+  },
+  {
+   "route": "5MP > Hundred-Hand Slap (H) > 2LP > Sumo Smash",
+   "starter": "5MP",
+   "position": "corner",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 5,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 2,
+     "best": 3280,
+     "median": 3160
+    },
+    "counter hit": {
+     "n": 2,
+     "best": 3430,
+     "median": 3305
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 3430,
+     "median": 3430
+    }
+   },
+   "best": 3430,
+   "flagged": {
+    "clean hit": 1,
+    "counter hit": 2,
+    "punish counter": 1
+   },
+   "max_dist": 1.52,
+   "oki": {
+    "adv": 23,
+    "min": 23,
+    "max": 33,
+    "n": 5,
+    "knockdown": "hard knockdown"
    }
   },
   {
@@ -2892,47 +2904,6 @@
     "min": 23,
     "max": 33,
     "n": 6,
-    "knockdown": "hard knockdown"
-   }
-  },
-  {
-   "route": "5MP > Hundred-Hand Slap (H) > 2LP > Sumo Smash",
-   "starter": "5MP",
-   "position": "corner",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 5,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 2,
-     "best": 3280,
-     "median": 3160
-    },
-    "counter hit": {
-     "n": 2,
-     "best": 3430,
-     "median": 3305
-    },
-    "punish counter": {
-     "n": 1,
-     "best": 3430,
-     "median": 3430
-    }
-   },
-   "best": 3430,
-   "flagged": {
-    "counter hit": 2,
-    "punish counter": 1,
-    "clean hit": 1
-   },
-   "max_dist": 1.52,
-   "oki": {
-    "adv": 23,
-    "min": 23,
-    "max": 33,
-    "n": 5,
     "knockdown": "hard knockdown"
    }
   },
@@ -3029,8 +3000,8 @@
    },
    "best": 3320,
    "flagged": {
-    "counter hit": 2,
-    "punish counter": 3
+    "punish counter": 3,
+    "counter hit": 2
    },
    "max_dist": 1.67,
    "oki": {
@@ -3042,7 +3013,7 @@
    }
   },
   {
-   "route": "5MP > DRC > 5MP > 5HP > Taiho Cannon Lift > DR > 5HP > Teppo Triple Slap 1",
+   "route": "5MP > DRC > 5MP > 5HP > Taiho Cannon Lift > DR > 5HP > Teppo Double Slap",
    "starter": "5MP",
    "position": "midscreen",
    "drive": 4,
@@ -3081,32 +3052,37 @@
    }
   },
   {
-   "route": "5MP > 5HP > Taiho Cannon Lift > Teppo Triple Slap 1 > Teppo Triple Slap 2",
+   "route": "5MP > DRC > 5MP > 5HP > Taiho Cannon Lift (H) > Sumo Headbutt (H)",
    "starter": "5MP",
    "position": "midscreen",
-   "drive": 0,
+   "drive": 3,
    "super": 0,
    "stocks": 0,
    "seen": 2,
    "killed": 0,
    "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 3284,
+     "median": 3284
+    },
     "punish counter": {
-     "n": 2,
-     "best": 3300,
-     "median": 3300
+     "n": 1,
+     "best": 3284,
+     "median": 3284
     }
    },
-   "best": 3300,
+   "best": 3284,
    "flagged": {
-    "punish counter": 2
+    "counter hit": 1
    },
-   "max_dist": 0.8,
+   "max_dist": 1.79,
    "oki": {
-    "adv": 22,
-    "min": 22,
-    "max": 22,
+    "adv": 42,
+    "min": 40,
+    "max": 44,
     "n": 2,
-    "knockdown": "hard knockdown"
+    "knockdown": "back recovery"
    }
   },
   {
@@ -3167,8 +3143,8 @@
    "best": 3270,
    "flagged": {
     "clean hit": 1,
-    "punish counter": 1,
-    "counter hit": 1
+    "counter hit": 1,
+    "punish counter": 1
    },
    "max_dist": 1.63,
    "oki": {
@@ -3180,13 +3156,13 @@
    }
   },
   {
-   "route": "5MP > DRC > 5MP > 5HP > Taiho Cannon Lift > Sumo Smash",
+   "route": "5MP > DRC > 5MP > 5HP > Taiho Cannon Lift (H) > Sumo Smash",
    "starter": "5MP",
    "position": "midscreen",
    "drive": 3,
    "super": 0,
    "stocks": 0,
-   "seen": 8,
+   "seen": 5,
    "killed": 0,
    "damage": {
     "clean hit": {
@@ -3195,7 +3171,48 @@
      "median": 3093
     },
     "counter hit": {
-     "n": 4,
+     "n": 2,
+     "best": 3233,
+     "median": 3233
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 3233,
+     "median": 3233
+    }
+   },
+   "best": 3233,
+   "flagged": {
+    "clean hit": 2,
+    "punish counter": 1,
+    "counter hit": 2
+   },
+   "max_dist": 1.64,
+   "oki": {
+    "adv": 23,
+    "min": 22,
+    "max": 23,
+    "n": 4,
+    "knockdown": "hard knockdown"
+   }
+  },
+  {
+   "route": "5MP > DRC > 5MP > 5HP > Taiho Cannon Lift > Sumo Smash",
+   "starter": "5MP",
+   "position": "midscreen",
+   "drive": 3,
+   "super": 0,
+   "stocks": 0,
+   "seen": 5,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 3093,
+     "median": 3093
+    },
+    "counter hit": {
+     "n": 2,
      "best": 3233,
      "median": 3233
     },
@@ -3208,15 +3225,15 @@
    "best": 3233,
    "flagged": {
     "punish counter": 2,
-    "clean hit": 2,
-    "counter hit": 4
+    "clean hit": 1,
+    "counter hit": 2
    },
    "max_dist": 1.56,
    "oki": {
     "adv": 23,
     "min": 23,
     "max": 23,
-    "n": 6,
+    "n": 4,
     "knockdown": "hard knockdown"
    }
   },
@@ -3256,7 +3273,48 @@
    }
   },
   {
-   "route": "5MP > DRC > 5MP > 5HP > Taiho Cannon Lift > Teppo Triple Slap 1",
+   "route": "5MP > DRC > 5MP > 5HP > Taiho Cannon Lift (H) > Teppo Double Slap (H) > Teppo Triple Slap (H)",
+   "starter": "5MP",
+   "position": "midscreen",
+   "drive": 3,
+   "super": 0,
+   "stocks": 0,
+   "seen": 3,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 3039,
+     "median": 3039
+    },
+    "counter hit": {
+     "n": 1,
+     "best": 3179,
+     "median": 3179
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 3179,
+     "median": 3179
+    }
+   },
+   "best": 3179,
+   "flagged": {
+    "punish counter": 1,
+    "clean hit": 1,
+    "counter hit": 1
+   },
+   "max_dist": 1.79,
+   "oki": {
+    "adv": 22,
+    "min": 22,
+    "max": 22,
+    "n": 3,
+    "knockdown": "hard knockdown"
+   }
+  },
+  {
+   "route": "5MP > DRC > 5MP > 5HP > Taiho Cannon Lift > Teppo Double Slap",
    "starter": "5MP",
    "position": "midscreen",
    "drive": 3,
@@ -3291,7 +3349,7 @@
    }
   },
   {
-   "route": "5MP > DRC > 5MP > 5HP > Taiho Cannon Lift (H) > Teppo Triple Slap 1 (H)",
+   "route": "5MP > DRC > 5MP > 5HP > Taiho Cannon Lift (H) > Teppo Double Slap (H)",
    "starter": "5MP",
    "position": "midscreen",
    "drive": 3,
@@ -3326,7 +3384,7 @@
    }
   },
   {
-   "route": "5MP > Teppo Triple Slap 1 > Teppo Triple Slap 2",
+   "route": "5MP > Teppo Double Slap > Teppo Triple Slap",
    "starter": "5MP",
    "position": "corner",
    "drive": 0,
@@ -3351,7 +3409,7 @@
     "min": 22,
     "max": 32,
     "n": 2,
-    "knockdown": "hard knockdown"
+    "knockdown": "back recovery"
    }
   },
   {
@@ -3361,7 +3419,7 @@
    "drive": 1,
    "super": 0,
    "stocks": 0,
-   "seen": 2,
+   "seen": 3,
    "killed": 0,
    "damage": {
     "counter hit": {
@@ -3370,13 +3428,14 @@
      "median": 2588
     },
     "punish counter": {
-     "n": 1,
+     "n": 2,
      "best": 2588,
-     "median": 2588
+     "median": 1939
     }
    },
    "best": 2588,
    "flagged": {
+    "punish counter": 1,
     "counter hit": 1
    },
    "max_dist": 1.84,
@@ -3384,7 +3443,7 @@
     "adv": 13,
     "min": 13,
     "max": 13,
-    "n": 2,
+    "n": 3,
     "knockdown": "hard knockdown"
    }
   },
@@ -3415,41 +3474,6 @@
     "max": 13,
     "n": 3,
     "knockdown": "hard knockdown"
-   }
-  },
-  {
-   "route": "5MP > Hundred-Hand Slap (H)",
-   "starter": "5MP",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 9,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 1,
-     "best": 2040,
-     "median": 2040
-    },
-    "punish counter": {
-     "n": 8,
-     "best": 2500,
-     "median": 2270
-    }
-   },
-   "best": 2500,
-   "flagged": {
-    "counter hit": 1,
-    "punish counter": 8
-   },
-   "max_dist": 1.98,
-   "oki": {
-    "adv": 2,
-    "min": 2,
-    "max": 2,
-    "n": 4,
-    "knockdown": "none"
    }
   },
   {
@@ -3490,6 +3514,41 @@
     "min": 2,
     "max": 2,
     "n": 6,
+    "knockdown": "none"
+   }
+  },
+  {
+   "route": "5MP > Hundred-Hand Slap (H)",
+   "starter": "5MP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 9,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 2040,
+     "median": 2040
+    },
+    "punish counter": {
+     "n": 8,
+     "best": 2500,
+     "median": 2270
+    }
+   },
+   "best": 2500,
+   "flagged": {
+    "punish counter": 8,
+    "counter hit": 1
+   },
+   "max_dist": 1.98,
+   "oki": {
+    "adv": 2,
+    "min": 2,
+    "max": 2,
+    "n": 4,
     "knockdown": "none"
    }
   },
@@ -3642,9 +3701,9 @@
    },
    "best": 2340,
    "flagged": {
-    "punish counter": 1,
     "counter hit": 2,
-    "clean hit": 1
+    "clean hit": 1,
+    "punish counter": 1
    },
    "max_dist": 1.61,
    "oki": {
@@ -3691,7 +3750,42 @@
    }
   },
   {
-   "route": "5MP > Teppo Triple Slap 1 (OD) > Teppo Triple Slap 2 (OD)",
+   "route": "5MP > 5HK > Teppo Double Slap (H) > Teppo Triple Slap (H)",
+   "starter": "5MP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 2160,
+     "median": 2160
+    },
+    "counter hit": {
+     "n": 1,
+     "best": 2300,
+     "median": 2300
+    }
+   },
+   "best": 2300,
+   "flagged": {
+    "counter hit": 1,
+    "clean hit": 1
+   },
+   "max_dist": 1.41,
+   "oki": {
+    "adv": 22,
+    "min": 22,
+    "max": 22,
+    "n": 2,
+    "knockdown": "hard knockdown"
+   }
+  },
+  {
+   "route": "5MP > Teppo Double Slap (OD) > Teppo Triple Slap (OD)",
    "starter": "5MP",
    "position": "midscreen",
    "drive": 4,
@@ -3727,11 +3821,11 @@
     "min": 1,
     "max": 54,
     "n": 4,
-    "knockdown": "back recovery"
+    "knockdown": "hard knockdown"
    }
   },
   {
-   "route": "5MP > Teppo Triple Slap 1 (OD) > Teppo Triple Slap 2 (OD)",
+   "route": "5MP > Teppo Double Slap (OD) > Teppo Triple Slap (OD)",
    "starter": "5MP",
    "position": "corner",
    "drive": 4,
@@ -3900,6 +3994,41 @@
    }
   },
   {
+   "route": "5MP > Teppo Double Slap (H)",
+   "starter": "5MP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 2040,
+     "median": 2040
+    },
+    "counter hit": {
+     "n": 1,
+     "best": 1868,
+     "median": 1868
+    }
+   },
+   "best": 2040,
+   "flagged": {
+    "clean hit": 1,
+    "counter hit": 1
+   },
+   "max_dist": 1.64,
+   "oki": {
+    "adv": 42,
+    "min": 42,
+    "max": 42,
+    "n": 2,
+    "knockdown": "back recovery"
+   }
+  },
+  {
    "route": "5MP > 2LP > Neko Damashi",
    "starter": "5MP",
    "position": "midscreen",
@@ -3987,6 +4116,40 @@
    }
   },
   {
+   "route": "5MP > Hundred-Hand Slap (L)",
+   "starter": "5MP",
+   "position": "corner",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 1500,
+     "median": 1500
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 1640,
+     "median": 1640
+    }
+   },
+   "best": 1640,
+   "flagged": {
+    "clean hit": 1
+   },
+   "max_dist": 1.55,
+   "oki": {
+    "adv": 2,
+    "min": 2,
+    "max": 2,
+    "n": 2,
+    "knockdown": "none"
+   }
+  },
+  {
    "route": "5MP > 5MP_3HK",
    "starter": "5MP",
    "position": "midscreen",
@@ -4018,40 +4181,6 @@
     "min": 3,
     "max": 3,
     "n": 4,
-    "knockdown": "none"
-   }
-  },
-  {
-   "route": "5MP > Hundred-Hand Slap (L)",
-   "starter": "5MP",
-   "position": "corner",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 2,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 1,
-     "best": 1500,
-     "median": 1500
-    },
-    "punish counter": {
-     "n": 1,
-     "best": 1640,
-     "median": 1640
-    }
-   },
-   "best": 1640,
-   "flagged": {
-    "clean hit": 1
-   },
-   "max_dist": 1.55,
-   "oki": {
-    "adv": 2,
-    "min": 2,
-    "max": 2,
-    "n": 2,
     "knockdown": "none"
    }
   },
@@ -4091,31 +4220,31 @@
    }
   },
   {
-   "route": "5MP > 5HP > Taiho Cannon Lift (M) > DR > 5MP > 5MP_3HK",
+   "route": "5MP > 5HP > Taiho Cannon Lift (H) > DR > 5MP > 5MP_3HK",
    "starter": "5MP",
    "position": "midscreen",
    "drive": 1,
    "super": 0,
    "stocks": 0,
-   "seen": 2,
+   "seen": 3,
    "killed": 0,
    "damage": {
     "punish counter": {
-     "n": 2,
+     "n": 3,
      "best": 1593,
      "median": 1593
     }
    },
    "best": 1593,
    "flagged": {
-    "punish counter": 2
+    "punish counter": 3
    },
-   "max_dist": 0.8,
+   "max_dist": 0.81,
    "oki": {
     "adv": 13,
     "min": 13,
     "max": 13,
-    "n": 1,
+    "n": 2,
     "knockdown": "hard knockdown"
    }
   },
@@ -4263,7 +4392,7 @@
    }
   },
   {
-   "route": "Sumo Smash > 5HK > Taiho Cannon Lift > DR > 5MP > 5MP_3HK",
+   "route": "Sumo Smash > 5HK > Taiho Cannon Lift (H) > DR > 5MP > 5MP_3HK",
    "starter": "Sumo Smash",
    "position": "midscreen",
    "drive": 1,
@@ -4284,9 +4413,38 @@
    },
    "max_dist": 0.59,
    "oki": {
-    "adv": 12,
-    "min": 11,
+    "adv": 14,
+    "min": 14,
     "max": 14,
+    "n": 2,
+    "knockdown": "hard knockdown"
+   }
+  },
+  {
+   "route": "Sumo Smash > 5HK > Taiho Cannon Lift (H) > Sumo Smash",
+   "starter": "Sumo Smash",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "punish counter": {
+     "n": 2,
+     "best": 2550,
+     "median": 2550
+    }
+   },
+   "best": 2550,
+   "flagged": {
+    "punish counter": 2
+   },
+   "max_dist": 0.38,
+   "oki": {
+    "adv": 23,
+    "min": 23,
+    "max": 23,
     "n": 2,
     "knockdown": "hard knockdown"
    }
@@ -4298,31 +4456,31 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 3,
+   "seen": 2,
    "killed": 0,
    "damage": {
     "punish counter": {
-     "n": 3,
+     "n": 2,
      "best": 2550,
      "median": 2550
     }
    },
    "best": 2550,
    "flagged": {
-    "punish counter": 3
+    "punish counter": 2
    },
    "max_dist": 0.47,
    "oki": {
     "adv": 23,
     "min": 23,
     "max": 23,
-    "n": 3,
+    "n": 2,
     "knockdown": "hard knockdown"
    }
   },
   {
-   "route": "Teppo Triple Slap 1 (OD) > 2LP > Sumo Smash",
-   "starter": "Teppo Triple Slap 1",
+   "route": "Teppo Double Slap (OD) > 2LP > Sumo Smash",
+   "starter": "Teppo Double Slap",
    "position": "midscreen",
    "drive": 2,
    "super": 0,
@@ -4350,8 +4508,8 @@
    }
   },
   {
-   "route": "Teppo Triple Slap 1 > Teppo Triple Slap 2",
-   "starter": "Teppo Triple Slap 1",
+   "route": "Teppo Double Slap > Teppo Triple Slap",
+   "starter": "Teppo Double Slap",
    "position": "corner",
    "drive": 0,
    "super": 0,
@@ -4379,8 +4537,8 @@
    }
   },
   {
-   "route": "Teppo Triple Slap 1 (OD) > Teppo Triple Slap 2 (OD)",
-   "starter": "Teppo Triple Slap 1",
+   "route": "Teppo Double Slap (OD) > Teppo Triple Slap (OD)",
+   "starter": "Teppo Double Slap",
    "position": "midscreen",
    "drive": 4,
    "super": 0,
@@ -4414,8 +4572,8 @@
    }
   },
   {
-   "route": "Teppo Triple Slap 1 > Teppo Triple Slap 2",
-   "starter": "Teppo Triple Slap 1",
+   "route": "Teppo Double Slap > Teppo Triple Slap",
+   "starter": "Teppo Double Slap",
    "position": "midscreen",
    "drive": 0,
    "super": 0,
@@ -4441,8 +4599,8 @@
    },
    "best": 1756,
    "flagged": {
-    "counter hit": 1,
     "clean hit": 3,
+    "counter hit": 1,
     "punish counter": 1
    },
    "max_dist": 1.71,
@@ -4455,8 +4613,8 @@
    }
   },
   {
-   "route": "Teppo Triple Slap 1 (OD) > Teppo Triple Slap 2 (OD)",
-   "starter": "Teppo Triple Slap 1",
+   "route": "Teppo Double Slap (OD) > Teppo Triple Slap (OD)",
+   "starter": "Teppo Double Slap",
    "position": "corner",
    "drive": 4,
    "super": 0,
@@ -4484,37 +4642,8 @@
    }
   },
   {
-   "route": "Teppo Triple Slap 1 (H) > Teppo Triple Slap 2 (H)",
-   "starter": "Teppo Triple Slap 1 (H)",
-   "position": "corner",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 2,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 2,
-     "best": 1560,
-     "median": 1560
-    }
-   },
-   "best": 1560,
-   "flagged": {
-    "counter hit": 2
-   },
-   "max_dist": 0.8,
-   "oki": {
-    "adv": 22,
-    "min": 22,
-    "max": 22,
-    "n": 2,
-    "knockdown": "hard knockdown"
-   }
-  },
-  {
-   "route": "Teppo Triple Slap 1 (M) > Teppo Triple Slap 2 (M)",
-   "starter": "Teppo Triple Slap 1 (M)",
+   "route": "Teppo Double Slap (H) > Teppo Triple Slap (H)",
+   "starter": "Teppo Double Slap (H)",
    "position": "midscreen",
    "drive": 0,
    "super": 0,
@@ -4554,6 +4683,35 @@
    }
   },
   {
+   "route": "Teppo Double Slap (H) > Teppo Triple Slap (H)",
+   "starter": "Teppo Double Slap (H)",
+   "position": "corner",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 3,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 3,
+     "best": 1560,
+     "median": 1560
+    }
+   },
+   "best": 1560,
+   "flagged": {
+    "counter hit": 3
+   },
+   "max_dist": 0.8,
+   "oki": {
+    "adv": 22,
+    "min": 22,
+    "max": 22,
+    "n": 3,
+    "knockdown": "hard knockdown"
+   }
+  },
+  {
    "route": "j.HK > 5HP > Taiho Cannon Lift (H) > 3HK > Sumo Headbutt (H)",
    "starter": "j.HK",
    "position": "corner",
@@ -4577,7 +4735,7 @@
     "min": 42,
     "max": 42,
     "n": 2,
-    "knockdown": "back recovery"
+    "knockdown": "hard knockdown"
    }
   },
   {
@@ -4616,7 +4774,7 @@
    }
   },
   {
-   "route": "j.HP > 5MP > DRC > 5MP > 5HP > Taiho Cannon Lift (H) > Teppo Triple Slap 1 (H) > Teppo Triple Slap 2 (H)",
+   "route": "j.HP > 5MP > DRC > 5MP > 5HP > Taiho Cannon Lift (H) > Teppo Double Slap (H) > Teppo Triple Slap (H)",
    "starter": "j.HP",
    "position": "midscreen",
    "drive": 3,
@@ -4750,7 +4908,7 @@
    }
   },
   {
-   "route": "j.HP > 5MP > 5LP > 5LP_5MP > Teppo Triple Slap 1 > Teppo Triple Slap 2",
+   "route": "j.HP > 5MP > 5LP > 5LP_5MP > Teppo Double Slap > Teppo Triple Slap",
    "starter": "j.HP",
    "position": "midscreen",
    "drive": 0,
@@ -4806,8 +4964,8 @@
    },
    "best": 2620,
    "flagged": {
-    "clean hit": 1,
-    "punish counter": 1
+    "punish counter": 1,
+    "clean hit": 1
    },
    "max_dist": 1.69,
    "oki": {
@@ -4848,6 +5006,93 @@
    "transition_seen": 22
   },
   {
+   "route": "2HP > 5HP > Taiho Cannon Lift > DR > 5HP > DRC > 5HP > DRC (burnout) > 5HP > Hundred-Hand Slap (H) > Critical Art (The Final Bout)",
+   "starter": "2HP",
+   "position": "corner",
+   "drive": 6,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "punish counter": {
+     "n": 2,
+     "best": 5874,
+     "median": 5798
+    }
+   },
+   "flagged": {
+    "punish counter": 2
+   },
+   "best": 5874,
+   "max_dist": 0.8,
+   "oki": null,
+   "composed_from": "2HP > 5HP > Taiho Cannon Lift > DR > 5HP > DRC > 5HP > DRC (burnout) > 5HP > Hundred-Hand Slap (H)",
+   "super_add": 1754,
+   "super_add_n": 2,
+   "transition_seen": 5
+  },
+  {
+   "route": "2HP > 5HP > Taiho Cannon Lift > DR > 5HP > DRC > 5HP > DRC (burnout) > 5HP > Hundred-Hand Slap (H) > SA3 The Final Bout",
+   "starter": "2HP",
+   "position": "corner",
+   "drive": 6,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "punish counter": {
+     "n": 2,
+     "best": 5364,
+     "median": 5288
+    }
+   },
+   "flagged": {
+    "punish counter": 2
+   },
+   "best": 5364,
+   "max_dist": 0.8,
+   "oki": null,
+   "composed_from": "2HP > 5HP > Taiho Cannon Lift > DR > 5HP > DRC > 5HP > DRC (burnout) > 5HP > Hundred-Hand Slap (H)",
+   "super_add": 1244,
+   "super_add_n": 2,
+   "transition_seen": 19
+  },
+  {
+   "route": "2HP > Hundred-Hand Slap (OD) > 5LP > 5LP_5MP > Hundred-Hand Slap (H) > Critical Art (The Final Bout)",
+   "starter": "2HP",
+   "position": "midscreen",
+   "drive": 2,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 3,
+     "best": 4784,
+     "median": 4784
+    },
+    "counter hit": {
+     "n": 1,
+     "best": 4944,
+     "median": 4944
+    }
+   },
+   "flagged": {
+    "clean hit": 2,
+    "counter hit": 1
+   },
+   "best": 4944,
+   "max_dist": 1.57,
+   "oki": null,
+   "composed_from": "2HP > Hundred-Hand Slap (OD) > 5LP > 5LP_5MP > Hundred-Hand Slap (H)",
+   "super_add": 1754,
+   "super_add_n": 2,
+   "transition_seen": 5
+  },
+  {
    "route": "2HP > 5HP > Taiho Cannon Lift > DR > 5HP > DRC > 5HP > DRC (burnout) > 5HP > Hundred-Hand Slap (H) > SA1 Show of Force",
    "starter": "2HP",
    "position": "corner",
@@ -4859,20 +5104,53 @@
    "damage": {
     "punish counter": {
      "n": 2,
-     "best": 4369,
-     "median": 4293
+     "best": 4451,
+     "median": 4375
     }
    },
    "flagged": {
     "punish counter": 2
    },
-   "best": 4369,
+   "best": 4451,
    "max_dist": 0.8,
    "oki": null,
    "composed_from": "2HP > 5HP > Taiho Cannon Lift > DR > 5HP > DRC > 5HP > DRC (burnout) > 5HP > Hundred-Hand Slap (H)",
-   "super_add": 249,
-   "super_add_n": 2,
+   "super_add": 331,
+   "super_add_n": 3,
    "transition_seen": 17
+  },
+  {
+   "route": "2HP > Hundred-Hand Slap (OD) > 5LP > 5LP_5MP > Hundred-Hand Slap (H) > SA3 The Final Bout",
+   "starter": "2HP",
+   "position": "midscreen",
+   "drive": 2,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 3,
+     "best": 4274,
+     "median": 4274
+    },
+    "counter hit": {
+     "n": 1,
+     "best": 4434,
+     "median": 4434
+    }
+   },
+   "flagged": {
+    "clean hit": 2,
+    "counter hit": 1
+   },
+   "best": 4434,
+   "max_dist": 1.57,
+   "oki": null,
+   "composed_from": "2HP > Hundred-Hand Slap (OD) > 5LP > 5LP_5MP > Hundred-Hand Slap (H)",
+   "super_add": 1244,
+   "super_add_n": 2,
+   "transition_seen": 19
   },
   {
    "route": "2HP > Hundred-Hand Slap (OD) > 5LP > 5LP_5MP > Hundred-Hand Slap (H) > SA1 Show of Force",
@@ -4886,25 +5164,25 @@
    "damage": {
     "clean hit": {
      "n": 3,
-     "best": 3279,
-     "median": 3279
+     "best": 3361,
+     "median": 3361
     },
     "counter hit": {
      "n": 1,
-     "best": 3439,
-     "median": 3439
+     "best": 3521,
+     "median": 3521
     }
    },
    "flagged": {
     "clean hit": 2,
     "counter hit": 1
    },
-   "best": 3439,
+   "best": 3521,
    "max_dist": 1.57,
    "oki": null,
    "composed_from": "2HP > Hundred-Hand Slap (OD) > 5LP > 5LP_5MP > Hundred-Hand Slap (H)",
-   "super_add": 249,
-   "super_add_n": 2,
+   "super_add": 331,
+   "super_add_n": 3,
    "transition_seen": 17
   },
   {
@@ -4973,30 +5251,30 @@
    "damage": {
     "clean hit": {
      "n": 2,
-     "best": 4090,
-     "median": 4040
+     "best": 3930,
+     "median": 3880
     },
     "counter hit": {
      "n": 8,
-     "best": 4050,
-     "median": 3730
+     "best": 3890,
+     "median": 3570
     },
     "punish counter": {
      "n": 1,
-     "best": 4050,
-     "median": 4050
+     "best": 3890,
+     "median": 3890
     }
    },
    "flagged": {
     "counter hit": 8,
-    "punish counter": 1,
-    "clean hit": 1
+    "clean hit": 1,
+    "punish counter": 1
    },
-   "best": 4090,
+   "best": 3930,
    "max_dist": 1.61,
    "oki": null,
    "composed_from": "2LP > Sumo Headbutt (L)",
-   "super_add": 2570,
+   "super_add": 2410,
    "super_add_n": 3,
    "transition_seen": 3
   },
@@ -5055,8 +5333,8 @@
     }
    },
    "flagged": {
-    "clean hit": 2,
-    "counter hit": 8
+    "counter hit": 8,
+    "clean hit": 2
    },
    "best": 3310,
    "max_dist": 1.61,
@@ -5154,8 +5432,8 @@
    },
    "flagged": {
     "counter hit": 1,
-    "clean hit": 1,
-    "punish counter": 1
+    "punish counter": 1,
+    "clean hit": 1
    },
    "best": 4872,
    "max_dist": 0.83,
@@ -5164,6 +5442,72 @@
    "super_add": 2712,
    "super_add_n": 2,
    "transition_seen": 22
+  },
+  {
+   "route": "2MK > 5MP > Hundred-Hand Slap (H) > Critical Art (The Final Bout)",
+   "starter": "2MK",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 3654,
+     "median": 3654
+    },
+    "counter hit": {
+     "n": 2,
+     "best": 3754,
+     "median": 3754
+    }
+   },
+   "flagged": {
+    "counter hit": 2,
+    "clean hit": 1
+   },
+   "best": 3754,
+   "max_dist": 1.4,
+   "oki": null,
+   "composed_from": "2MK > 5MP > Hundred-Hand Slap (H)",
+   "super_add": 1754,
+   "super_add_n": 2,
+   "transition_seen": 5
+  },
+  {
+   "route": "2MK > 5MP > Hundred-Hand Slap (H) > SA3 The Final Bout",
+   "starter": "2MK",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 3144,
+     "median": 3144
+    },
+    "counter hit": {
+     "n": 2,
+     "best": 3244,
+     "median": 3244
+    }
+   },
+   "flagged": {
+    "counter hit": 2,
+    "clean hit": 1
+   },
+   "best": 3244,
+   "max_dist": 1.4,
+   "oki": null,
+   "composed_from": "2MK > 5MP > Hundred-Hand Slap (H)",
+   "super_add": 1244,
+   "super_add_n": 2,
+   "transition_seen": 19
   },
   {
    "route": "2MK > 5MP > Hundred-Hand Slap (H) > SA1 Show of Force",
@@ -5177,25 +5521,25 @@
    "damage": {
     "clean hit": {
      "n": 1,
-     "best": 2149,
-     "median": 2149
+     "best": 2231,
+     "median": 2231
     },
     "counter hit": {
      "n": 2,
-     "best": 2249,
-     "median": 2249
+     "best": 2331,
+     "median": 2331
     }
    },
    "flagged": {
     "counter hit": 2,
     "clean hit": 1
    },
-   "best": 2249,
+   "best": 2331,
    "max_dist": 1.4,
    "oki": null,
    "composed_from": "2MK > 5MP > Hundred-Hand Slap (H)",
-   "super_add": 249,
-   "super_add_n": 2,
+   "super_add": 331,
+   "super_add_n": 3,
    "transition_seen": 17
   },
   {
@@ -5226,6 +5570,72 @@
    "transition_seen": 22
   },
   {
+   "route": "2MP > Taiho Cannon Lift (OD) > Neko Damashi > Hundred-Hand Slap (H) > Critical Art (The Final Bout)",
+   "starter": "2MP",
+   "position": "midscreen",
+   "drive": 2,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 5429,
+     "median": 5429
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 5429,
+     "median": 5429
+    }
+   },
+   "flagged": {
+    "punish counter": 1,
+    "counter hit": 1
+   },
+   "best": 5429,
+   "max_dist": 1.82,
+   "oki": null,
+   "composed_from": "2MP > Taiho Cannon Lift (OD) > Neko Damashi > Hundred-Hand Slap (H)",
+   "super_add": 1754,
+   "super_add_n": 2,
+   "transition_seen": 5
+  },
+  {
+   "route": "2MP > Taiho Cannon Lift (OD) > Neko Damashi > Hundred-Hand Slap (H) > SA3 The Final Bout",
+   "starter": "2MP",
+   "position": "midscreen",
+   "drive": 2,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 4919,
+     "median": 4919
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 4919,
+     "median": 4919
+    }
+   },
+   "flagged": {
+    "punish counter": 1,
+    "counter hit": 1
+   },
+   "best": 4919,
+   "max_dist": 1.82,
+   "oki": null,
+   "composed_from": "2MP > Taiho Cannon Lift (OD) > Neko Damashi > Hundred-Hand Slap (H)",
+   "super_add": 1244,
+   "super_add_n": 2,
+   "transition_seen": 19
+  },
+  {
    "route": "2MP > Taiho Cannon Lift (OD) > Neko Damashi > Hundred-Hand Slap (H) > SA1 Show of Force",
    "starter": "2MP",
    "position": "midscreen",
@@ -5237,25 +5647,25 @@
    "damage": {
     "counter hit": {
      "n": 1,
-     "best": 3924,
-     "median": 3924
+     "best": 4006,
+     "median": 4006
     },
     "punish counter": {
      "n": 1,
-     "best": 3924,
-     "median": 3924
+     "best": 4006,
+     "median": 4006
     }
    },
    "flagged": {
-    "counter hit": 1,
-    "punish counter": 1
+    "punish counter": 1,
+    "counter hit": 1
    },
-   "best": 3924,
+   "best": 4006,
    "max_dist": 1.82,
    "oki": null,
    "composed_from": "2MP > Taiho Cannon Lift (OD) > Neko Damashi > Hundred-Hand Slap (H)",
-   "super_add": 249,
-   "super_add_n": 2,
+   "super_add": 331,
+   "super_add_n": 3,
    "transition_seen": 17
   },
   {
@@ -5363,33 +5773,6 @@
    "transition_seen": 22
   },
   {
-   "route": "5HP > DR > 5HP > Taiho Cannon Lift (H) > 3HK > Sumo Headbutt (H) > SA3 The Final Bout",
-   "starter": "5HP",
-   "position": "midscreen",
-   "drive": 1,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "punish counter": {
-     "n": 2,
-     "best": 6203,
-     "median": 6203
-    }
-   },
-   "flagged": {
-    "punish counter": 2
-   },
-   "best": 6203,
-   "max_dist": 1.78,
-   "oki": null,
-   "composed_from": "5HP > DR > 5HP > Taiho Cannon Lift (H) > 3HK > Sumo Headbutt (H)",
-   "super_add": 2712,
-   "super_add_n": 2,
-   "transition_seen": 22
-  },
-  {
    "route": "5HP > DR > 5HP > Taiho Cannon Lift > 3HK > Sumo Headbutt (H) > SA3 The Final Bout",
    "starter": "5HP",
    "position": "corner",
@@ -5412,6 +5795,33 @@
    "max_dist": 1.71,
    "oki": null,
    "composed_from": "5HP > DR > 5HP > Taiho Cannon Lift > 3HK > Sumo Headbutt (H)",
+   "super_add": 2712,
+   "super_add_n": 2,
+   "transition_seen": 22
+  },
+  {
+   "route": "5HP > DR > 5HP > Taiho Cannon Lift (H) > 3HK > Sumo Headbutt (H) > SA3 The Final Bout",
+   "starter": "5HP",
+   "position": "midscreen",
+   "drive": 1,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "punish counter": {
+     "n": 2,
+     "best": 6203,
+     "median": 6203
+    }
+   },
+   "flagged": {
+    "punish counter": 2
+   },
+   "best": 6203,
+   "max_dist": 1.78,
+   "oki": null,
+   "composed_from": "5HP > DR > 5HP > Taiho Cannon Lift (H) > 3HK > Sumo Headbutt (H)",
    "super_add": 2712,
    "super_add_n": 2,
    "transition_seen": 22
@@ -5623,7 +6033,7 @@
    "transition_seen": 22
   },
   {
-   "route": "5MP > DRC > 5MP > 5HP > Taiho Cannon Lift > Neko Damashi > Hundred-Hand Slap (H) > Sumo Headbutt (H) > SA3 The Final Bout",
+   "route": "5MP > DRC > 5MP > 5HP > Taiho Cannon Lift (H) > Neko Damashi > Hundred-Hand Slap (H) > Sumo Headbutt (H) > SA3 The Final Bout",
    "starter": "5MP",
    "position": "midscreen",
    "drive": 3,
@@ -5644,13 +6054,13 @@
     }
    },
    "flagged": {
-    "counter hit": 1,
+    "counter hit": 2,
     "clean hit": 1
    },
    "best": 6431,
    "max_dist": 1.67,
    "oki": null,
-   "composed_from": "5MP > DRC > 5MP > 5HP > Taiho Cannon Lift > Neko Damashi > Hundred-Hand Slap (H) > Sumo Headbutt (H)",
+   "composed_from": "5MP > DRC > 5MP > 5HP > Taiho Cannon Lift (H) > Neko Damashi > Hundred-Hand Slap (H) > Sumo Headbutt (H)",
    "super_add": 2712,
    "super_add_n": 2,
    "transition_seen": 22
@@ -5781,6 +6191,38 @@
    "transition_seen": 22
   },
   {
+   "route": "5MP > DRC > 5MP > 5HP > Taiho Cannon Lift (H) > Sumo Headbutt (H) > SA3 The Final Bout",
+   "starter": "5MP",
+   "position": "midscreen",
+   "drive": 3,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 5996,
+     "median": 5996
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 5996,
+     "median": 5996
+    }
+   },
+   "flagged": {
+    "counter hit": 1
+   },
+   "best": 5996,
+   "max_dist": 1.79,
+   "oki": null,
+   "composed_from": "5MP > DRC > 5MP > 5HP > Taiho Cannon Lift (H) > Sumo Headbutt (H)",
+   "super_add": 2712,
+   "super_add_n": 2,
+   "transition_seen": 22
+  },
+  {
    "route": "5MP > 5HK > Sumo Headbutt (H) > SA3 The Final Bout",
    "starter": "5MP",
    "position": "midscreen",
@@ -5839,9 +6281,9 @@
     }
    },
    "flagged": {
-    "punish counter": 1,
     "counter hit": 2,
-    "clean hit": 1
+    "clean hit": 1,
+    "punish counter": 1
    },
    "best": 5052,
    "max_dist": 1.61,
@@ -5896,24 +6338,24 @@
    "damage": {
     "clean hit": {
      "n": 1,
-     "best": 4270,
-     "median": 4270
+     "best": 4110,
+     "median": 4110
     },
     "counter hit": {
      "n": 1,
-     "best": 4810,
-     "median": 4810
+     "best": 4650,
+     "median": 4650
     }
    },
    "flagged": {
     "counter hit": 1,
     "clean hit": 1
    },
-   "best": 4810,
+   "best": 4650,
    "max_dist": 1.61,
    "oki": null,
    "composed_from": "5MP > Sumo Headbutt (L)",
-   "super_add": 2570,
+   "super_add": 2410,
    "super_add_n": 3,
    "transition_seen": 3
   },
@@ -5972,6 +6414,105 @@
    "transition_seen": 2
   },
   {
+   "route": "5MP > Hundred-Hand Slap (H) > Critical Art (The Final Bout)",
+   "starter": "5MP",
+   "position": "corner",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 4114,
+     "median": 4114
+    },
+    "counter hit": {
+     "n": 2,
+     "best": 4254,
+     "median": 4254
+    },
+    "punish counter": {
+     "n": 3,
+     "best": 4254,
+     "median": 3794
+    }
+   },
+   "flagged": {
+    "punish counter": 2,
+    "counter hit": 2,
+    "clean hit": 1
+   },
+   "best": 4254,
+   "max_dist": 1.68,
+   "oki": null,
+   "composed_from": "5MP > Hundred-Hand Slap (H)",
+   "super_add": 1754,
+   "super_add_n": 2,
+   "transition_seen": 5
+  },
+  {
+   "route": "5MP > Hundred-Hand Slap (H) > Critical Art (The Final Bout)",
+   "starter": "5MP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 3794,
+     "median": 3794
+    },
+    "punish counter": {
+     "n": 8,
+     "best": 4254,
+     "median": 4024
+    }
+   },
+   "flagged": {
+    "punish counter": 8,
+    "counter hit": 1
+   },
+   "best": 4254,
+   "max_dist": 1.98,
+   "oki": null,
+   "composed_from": "5MP > Hundred-Hand Slap (H)",
+   "super_add": 1754,
+   "super_add_n": 2,
+   "transition_seen": 5
+  },
+  {
+   "route": "5MP > 2MP > Hundred-Hand Slap (H) > Critical Art (The Final Bout)",
+   "starter": "5MP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 9,
+     "best": 4194,
+     "median": 4154
+    }
+   },
+   "flagged": {
+    "counter hit": 8
+   },
+   "best": 4194,
+   "max_dist": 1.42,
+   "oki": null,
+   "composed_from": "5MP > 2MP > Hundred-Hand Slap (H)",
+   "super_add": 1754,
+   "super_add_n": 2,
+   "transition_seen": 5
+  },
+  {
    "route": "5MP > Hundred-Hand Slap (L) > SA3 The Final Bout",
    "starter": "5MP",
    "position": "midscreen",
@@ -5996,6 +6537,33 @@
    "composed_from": "5MP > Hundred-Hand Slap (L)",
    "super_add": 2020,
    "super_add_n": 3,
+   "transition_seen": 5
+  },
+  {
+   "route": "5MP > 2MP > Hundred-Hand Slap (H) > Critical Art (The Final Bout)",
+   "starter": "5MP",
+   "position": "corner",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 3,
+     "best": 4154,
+     "median": 4154
+    }
+   },
+   "flagged": {
+    "counter hit": 2
+   },
+   "best": 4154,
+   "max_dist": 1.2,
+   "oki": null,
+   "composed_from": "5MP > 2MP > Hundred-Hand Slap (H)",
+   "super_add": 1754,
+   "super_add_n": 2,
    "transition_seen": 5
   },
   {
@@ -6059,6 +6627,105 @@
    "transition_seen": 5
   },
   {
+   "route": "5MP > Hundred-Hand Slap (H) > SA3 The Final Bout",
+   "starter": "5MP",
+   "position": "corner",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 3604,
+     "median": 3604
+    },
+    "counter hit": {
+     "n": 2,
+     "best": 3744,
+     "median": 3744
+    },
+    "punish counter": {
+     "n": 3,
+     "best": 3744,
+     "median": 3284
+    }
+   },
+   "flagged": {
+    "punish counter": 2,
+    "counter hit": 2,
+    "clean hit": 1
+   },
+   "best": 3744,
+   "max_dist": 1.68,
+   "oki": null,
+   "composed_from": "5MP > Hundred-Hand Slap (H)",
+   "super_add": 1244,
+   "super_add_n": 2,
+   "transition_seen": 19
+  },
+  {
+   "route": "5MP > Hundred-Hand Slap (H) > SA3 The Final Bout",
+   "starter": "5MP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 3284,
+     "median": 3284
+    },
+    "punish counter": {
+     "n": 8,
+     "best": 3744,
+     "median": 3514
+    }
+   },
+   "flagged": {
+    "punish counter": 8,
+    "counter hit": 1
+   },
+   "best": 3744,
+   "max_dist": 1.98,
+   "oki": null,
+   "composed_from": "5MP > Hundred-Hand Slap (H)",
+   "super_add": 1244,
+   "super_add_n": 2,
+   "transition_seen": 19
+  },
+  {
+   "route": "5MP > 2MP > Hundred-Hand Slap (H) > SA3 The Final Bout",
+   "starter": "5MP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 9,
+     "best": 3684,
+     "median": 3644
+    }
+   },
+   "flagged": {
+    "counter hit": 8
+   },
+   "best": 3684,
+   "max_dist": 1.42,
+   "oki": null,
+   "composed_from": "5MP > 2MP > Hundred-Hand Slap (H)",
+   "super_add": 1244,
+   "super_add_n": 2,
+   "transition_seen": 19
+  },
+  {
    "route": "5MP > Hundred-Hand Slap (L) > SA3 The Final Bout",
    "starter": "5MP",
    "position": "corner",
@@ -6091,37 +6758,31 @@
    "transition_seen": 5
   },
   {
-   "route": "5MP > Hundred-Hand Slap (H) > SA1 Show of Force",
+   "route": "5MP > 2MP > Hundred-Hand Slap (H) > SA3 The Final Bout",
    "starter": "5MP",
-   "position": "midscreen",
+   "position": "corner",
    "drive": 0,
-   "super": 1,
+   "super": 3,
    "stocks": 0,
    "seen": 0,
    "killed": 0,
    "damage": {
     "counter hit": {
-     "n": 1,
-     "best": 2289,
-     "median": 2289
-    },
-    "punish counter": {
-     "n": 8,
-     "best": 2749,
-     "median": 2519
+     "n": 3,
+     "best": 3644,
+     "median": 3644
     }
    },
    "flagged": {
-    "counter hit": 1,
-    "punish counter": 8
+    "counter hit": 2
    },
-   "best": 2749,
-   "max_dist": 1.98,
+   "best": 3644,
+   "max_dist": 1.2,
    "oki": null,
-   "composed_from": "5MP > Hundred-Hand Slap (H)",
-   "super_add": 249,
+   "composed_from": "5MP > 2MP > Hundred-Hand Slap (H)",
+   "super_add": 1244,
    "super_add_n": 2,
-   "transition_seen": 17
+   "transition_seen": 19
   },
   {
    "route": "5MP > Hundred-Hand Slap (H) > SA1 Show of Force",
@@ -6135,18 +6796,18 @@
    "damage": {
     "clean hit": {
      "n": 1,
-     "best": 2609,
-     "median": 2609
+     "best": 2691,
+     "median": 2691
     },
     "counter hit": {
      "n": 2,
-     "best": 2749,
-     "median": 2749
+     "best": 2831,
+     "median": 2831
     },
     "punish counter": {
      "n": 3,
-     "best": 2749,
-     "median": 2289
+     "best": 2831,
+     "median": 2371
     }
    },
    "flagged": {
@@ -6154,12 +6815,45 @@
     "counter hit": 2,
     "clean hit": 1
    },
-   "best": 2749,
+   "best": 2831,
    "max_dist": 1.68,
    "oki": null,
    "composed_from": "5MP > Hundred-Hand Slap (H)",
-   "super_add": 249,
-   "super_add_n": 2,
+   "super_add": 331,
+   "super_add_n": 3,
+   "transition_seen": 17
+  },
+  {
+   "route": "5MP > Hundred-Hand Slap (H) > SA1 Show of Force",
+   "starter": "5MP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 1,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 2371,
+     "median": 2371
+    },
+    "punish counter": {
+     "n": 8,
+     "best": 2831,
+     "median": 2601
+    }
+   },
+   "flagged": {
+    "punish counter": 8,
+    "counter hit": 1
+   },
+   "best": 2831,
+   "max_dist": 1.98,
+   "oki": null,
+   "composed_from": "5MP > Hundred-Hand Slap (H)",
+   "super_add": 331,
+   "super_add_n": 3,
    "transition_seen": 17
   },
   {
@@ -6174,19 +6868,19 @@
    "damage": {
     "counter hit": {
      "n": 9,
-     "best": 2689,
-     "median": 2649
+     "best": 2771,
+     "median": 2731
     }
    },
    "flagged": {
     "counter hit": 8
    },
-   "best": 2689,
+   "best": 2771,
    "max_dist": 1.42,
    "oki": null,
    "composed_from": "5MP > 2MP > Hundred-Hand Slap (H)",
-   "super_add": 249,
-   "super_add_n": 2,
+   "super_add": 331,
+   "super_add_n": 3,
    "transition_seen": 17
   },
   {
@@ -6201,19 +6895,19 @@
    "damage": {
     "counter hit": {
      "n": 3,
-     "best": 2649,
-     "median": 2649
+     "best": 2731,
+     "median": 2731
     }
    },
    "flagged": {
     "counter hit": 2
    },
-   "best": 2649,
+   "best": 2731,
    "max_dist": 1.2,
    "oki": null,
    "composed_from": "5MP > 2MP > Hundred-Hand Slap (H)",
-   "super_add": 249,
-   "super_add_n": 2,
+   "super_add": 331,
+   "super_add_n": 3,
    "transition_seen": 17
   },
   {
@@ -6302,6 +6996,82 @@
    "transition_seen": 22
   },
   {
+   "route": "j.HP > 5MP > Hundred-Hand Slap (H) > Critical Art (The Final Bout)",
+   "starter": "j.HP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 4214,
+     "median": 4214
+    },
+    "counter hit": {
+     "n": 1,
+     "best": 4374,
+     "median": 4374
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 4374,
+     "median": 4374
+    }
+   },
+   "flagged": {
+    "punish counter": 1,
+    "clean hit": 1
+   },
+   "best": 4374,
+   "max_dist": 1.69,
+   "oki": null,
+   "composed_from": "j.HP > 5MP > Hundred-Hand Slap (H)",
+   "super_add": 1754,
+   "super_add_n": 2,
+   "transition_seen": 5
+  },
+  {
+   "route": "j.HP > 5MP > Hundred-Hand Slap (H) > SA3 The Final Bout",
+   "starter": "j.HP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 3704,
+     "median": 3704
+    },
+    "counter hit": {
+     "n": 1,
+     "best": 3864,
+     "median": 3864
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 3864,
+     "median": 3864
+    }
+   },
+   "flagged": {
+    "punish counter": 1,
+    "clean hit": 1
+   },
+   "best": 3864,
+   "max_dist": 1.69,
+   "oki": null,
+   "composed_from": "j.HP > 5MP > Hundred-Hand Slap (H)",
+   "super_add": 1244,
+   "super_add_n": 2,
+   "transition_seen": 19
+  },
+  {
    "route": "j.HP > 5MP > Hundred-Hand Slap (H) > SA1 Show of Force",
    "starter": "j.HP",
    "position": "midscreen",
@@ -6313,30 +7083,30 @@
    "damage": {
     "clean hit": {
      "n": 1,
-     "best": 2709,
-     "median": 2709
+     "best": 2791,
+     "median": 2791
     },
     "counter hit": {
      "n": 1,
-     "best": 2869,
-     "median": 2869
+     "best": 2951,
+     "median": 2951
     },
     "punish counter": {
      "n": 1,
-     "best": 2869,
-     "median": 2869
+     "best": 2951,
+     "median": 2951
     }
    },
    "flagged": {
-    "clean hit": 1,
-    "punish counter": 1
+    "punish counter": 1,
+    "clean hit": 1
    },
-   "best": 2869,
+   "best": 2951,
    "max_dist": 1.69,
    "oki": null,
    "composed_from": "j.HP > 5MP > Hundred-Hand Slap (H)",
-   "super_add": 249,
-   "super_add_n": 2,
+   "super_add": 331,
+   "super_add_n": 3,
    "transition_seen": 17
   }
  ],

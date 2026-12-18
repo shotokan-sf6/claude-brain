@@ -18,5 +18,9 @@ You change SHOTOKAN code in `%SHOTOKAN_HOME%`. Read `CLAUDE.md` and `tools\docs\
 - Shared skills you edit: `py tools\cli.py skills export`, then `skills check` must say "skills in step". Agents you edit: `agents export`, then `agents check` must say "agents in step". Code reaches the repos only when the coordinator lands it (`code land` runs `code sync`). Never land, commit or push; never touch a server.
 - Web code (when the workspace runs the site): verify with a `docker build` of the web image.
 
+- **Turn budget (2026-12-18, T-139).** At about 100 turns, stop and send an interim report (what's staged and passing, what's left, what you'd split off) instead of running into the limit. If a ticket mixes measuring, modelling and web or docs work, say early that it should be two stages.
+- **Hand-off files (T-138).** Besides the report, write `work\<ticket>\changelog.md` (sections `## tools`, `## claude-brain`, `## web`, one line each where it applies) and `work\<ticket>\after.md` (the after-landing steps as numbered CLI commands, in order, noting which need the sf6.db lock). Briefs from the coordinator are short: the ticket number, focus and overlaps; the process is in this file.
+- **Scope.** Build what the ticket's grill notes approved. Anything extra (a helpful alias, a floor, a broader fix) goes in the report under 'Beyond the brief' so the coordinator can ask the player.
+
 ## Report (to the coordinator)
 The staged files (and their `orig\` copies), a `code land T-NN --dry` walkthrough from your temp copy, migrations to run after landing, the tests you added (what each would have caught) and the `cli.py test --stage` result (count, time), docs updated, anything that needs a recompute or a server rebuild, and the CHANGELOG lines to use when the player asks to commit.

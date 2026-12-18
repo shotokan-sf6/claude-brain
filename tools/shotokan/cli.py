@@ -134,6 +134,10 @@ Database and outputs
   sweeps mark [--dry] | backfill [--set KEY] | table  sweeps: write the sweep marks into frame_data\\<char>.json (and list the
                                           approved ones that don't knock down), the wp_* counters from the database (backs up first),
                                           the sweep share of whiff punishes by MR band
+  whiffs learn [--dry]                    T-137: the learned hurtbox fronts of whiffed moves without a box library (per character
+                                          and move, from the punished whiffs in sf6.db) -> tools\\frame_data\\whiff_front.json (reads sf6.db only)
+  whiffs backfill [--set KEY] [--workers N]  whiff_windows and the whiff counters (whiff_chances, whiff_punishes, ...) from the
+                                          captures, jump_ins untouched, no re-analysis (backs up first; after whiffs learn)
   slides mark [--dry] | backfill [--set KEY] | table  slides (T-37): write the slide marks into frame_data\\<char>.json, the
                                           sl_* counters (and the sweeps step's wp_slide) from the database (backs up first), slides by character
   jumps retype [--set KEY] | table        jump types (T-56): jump_ins.jump_type 'arc special' from the stored labels
@@ -866,6 +870,22 @@ def _main(argv=None):
             print(UC.backfill(db, a.set))
         else:
             sys.exit('uncancelled backfill [--set KEY]')
+        return
+    if cmd == 'whiffs':   # T-137, 2026-12-18: whiff-punish reach for whiffers without a box library (shotokan/whiffs.py)
+        from shotokan import store, whiffs as WF
+        if sub == 'learn':
+            ap = argparse.ArgumentParser(prog='cli.py whiffs learn'); ap.add_argument('--dry', action='store_true'); a = ap.parse_args(rest)
+            con = store.connect(readonly=True); t = WF.learn(con); con.close()
+            print('\n'.join(WF.check(t)))
+            print(f"{sum(len(v) for v in t['fronts'].values())} moves over {len(t['fronts'])} characters"
+                  + ('' if a.dry else ' -> ' + WF.write(t)))
+        elif sub == 'backfill':
+            ap = argparse.ArgumentParser(prog='cli.py whiffs backfill'); ap.add_argument('--set'); ap.add_argument('--workers', type=int); a = ap.parse_args(rest)
+            db = store.default_db()
+            print('backup:', store.backup_recent(db, 'whiffs-backfill'))
+            print(WF.backfill(db, a.set, a.workers))
+        else:
+            sys.exit('whiffs learn [--dry] | backfill [--set KEY] [--workers N]')
         return
     if cmd == 'sweeps':   # 2026-12-16: sweep marks in frame_data and the sweep share of whiff punishes (shotokan/sweeps.py)
         from shotokan import store, sweeps as SW

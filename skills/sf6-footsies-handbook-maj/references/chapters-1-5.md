@@ -1,0 +1,34 @@
+# Footsies Handbook (Maj): Chapters 1-5 (Elements 01-15)
+
+Part of `sf6-footsies-handbook-maj` (split out 2026-12-18, T-100). The rules, the element index and how to apply it are in the SKILL.md.
+
+## Chapter 1: footsies 101
+- **01 Step into poke range and back out.** Step briefly into their poke range and retreat at once to draw a poke, then punish the whiff. Best in tense, cautious stretches and against charge characters who rarely walk forward. **SF6:** the core of neutral. Against charge characters (Guile, Blanka, Dee Jay, E. Honda, M. Bison), a step in and out also tests whether they'll give up charge. Cammy's long whiff punishes (5MK, 2MK~Drive Rush, 5HP) are the payoff.
+- **02 Sit just outside their reversal range.** Make your offense or position look punishable while staying just out of their reversal's reach, so they waste meter or a reversal. **SF6:** play at the edge of OD DP, Level 3 and Drive Impact range. A whiffed DI or super leaves them burnt out or without meter. Note their Drive and SA stock first (Rule #3).
+- **03 Walk up and throw once they hesitate.** After poking enough that they hesitate to press at a range, walk in and throw. It doesn't work at round start, before you've earned that hesitation. **SF6:** same idea. The throw is 5f with short range (about 0.8 in the capture's distance units), and throw loops in SF6 make it worth more. Pairs with sf6-improving-shimmy-exdojo (throw until they answer it).
+
+## Chapter 2: light feints and reading meter
+- **04 Whiff a 2LK just outside their sweep range.** The opponent may mistake it for a bigger poke and counter-poke into nothing; punish the whiff or walk up and throw. Best in mirrors and against players who react well to your medium pokes. **SF6:** whiff a light at the edge of their 2MK or sweep range to draw 2MK~Drive Rush or a sweep, then whiff-punish. Fast-recovering lights (Cammy 2LK, 5LP) are the feint.
+- **05 Punish an overused feint.** If they keep feinting, step in and hit with your best combo on their rhythm. **SF6:** a repeated whiffed light at the same range is a whiff-punish window for a medium or 2MK~Drive Rush, especially when they whiff it in the same spot every time.
+- **06 Watch behaviour change when they have meter.** Mid-range back-and-forth movement with a full bar often means they're fishing for a super. Test with fast normals, not slow specials, or put them in blockstun and bait the super from a range that looks safe but isn't. **SF6:** watch for players fishing with SA3 or CA (most SA3s are invincible) and for buffered Level 1/2 off pokes. Test with lights and blocked strings, not committal specials.
+
+## Chapter 3: the corner
+A cornered player can't retreat, so the attacker decides when the fight is in or out of range. Two approaches: rush them down (your pokes can't whiff), or hold your ground and answer every escape (a war of attrition the attacker wins). The longer someone stays cornered, the more often they lose, and high-level corner exchanges can be 5-10 seconds of nothing because neither player will open a gap.
+- **07 Poke the cornered player's toes, then punish the counter-poke.** Stay just outside their reach, poke when they look ready to move or relax, and punish the counter-poke when it whiffs. Veterans step forward before counter-poking, so leave a little extra room.
+- **08 Shimmy after a tick throw.** In the corner they can't walk out of throw range, so they must act, which makes them easy to bait.
+- **09 Max-range light after a string.** In the corner a max-range light can't whiff, so you lose nothing. It beats their button, and if they block it you can walk up and throw. If they jump, anti-air on reaction.
+- **SF6:** the corner matters even more in SF6. A blocked DI in the corner is a wall splat, and a burnt-out player in the corner is close to checkmate. Their escapes are jump, Drive Reversal (2 bars), OD reversal, DI, and back jump against a throw (sf6-the-defense-equation-exdojo). For Cammy, holding the corner with 5LP/2LP checks and throws, and punishing jump-outs with 5HK or Cannon Spike, is the attrition approach.
+
+## Chapter 4: baiting supers
+With a life lead and a meter-holding opponent, have eight to ten answers ready per matchup. Ignoring the super threat invites comebacks.
+- **10 Bait the fishing opponent.** Stay out for a while, then walk into their 2MK range and immediately block low. If the super comes, punish it; if not, you've neutralised the threat. Keep baits simple: an elaborate bait the opponent doesn't read can eat a Level 3.
+- **11 Exploit reversal-super attempts in your strings.** If they try to super at the gaps or link points of your long strings, put a deliberate gap in your string where your counter to their super fits.
+- **12 Test their reset before committing.** When an aggressive opponent pushes you out to reset neutral, don't rush back in with a big move. Test with one low jab, or just block, and see what they do.
+- **SF6:** "meter" is both Drive (Drive Impact, OD reversals, Drive Reversal) and the SA gauge (SA3/CA). For 10, block and punish a whiffed or blocked SA3, and walk in then block against DI fishing (or answer a seen DI with your own DI or a jab with armor-break timing). For 11, leave a gap where their OD DP or super would come out and block, or use a DP option select (sf6-drive-rush-blockstrings-exdojo). For 12, after a Drive Reversal or pushback reset, check with a jab before committing to Drive Rush.
+
+## Chapter 5: when to jump
+"Don't jump" is the default: a jump gives up control for about two seconds and stakes the round's momentum on one guess. Before jumping, ask what you intend to land on. If the answer is "my combo", you're jumping into an uppercut. Jump only when you know what the opponent will do and a jump is the best answer to it.
+- **13 Jump over a fireball you've made them want to throw.** Stay grounded long enough (Daigo waited most of two rounds) that they believe you won't jump, then jump the fireball you invited.
+- **14 Bait a sweep up close, then cross up.** This works from inside their sweep range, even in the corner. It's a high-commitment read, so learn their sweep habit first.
+- **15 Know your jump-in ranges and mix up around them.** Example: a long-reaching jump-in done from max range with no button makes their DP whiff. Air-to-ground footsies (dive kicks, air fireballs) shouldn't be overused; the grounded player usually has better options. Some jumps are fine against characters who force you to the air (zoners).
+- **SF6:** jumping is also how you lose to Drive Impact and anti-airs. Use sf6-how-to-jump-exdojo and sf6-air-footsies-exdojo for SF6 specifics. Cammy's j.HP/j.MK and dive kick spacing are the practical versions of Element 15. Jumping a fireball works best against slow, committal projectiles from far away.

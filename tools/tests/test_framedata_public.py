@@ -77,6 +77,7 @@ def test_unknown_field_stays_internal():
 
 @pytest.mark.parametrize('name, ships_whole', [
     ('testchar_boxes.json', True), ('projectile_speeds.json', True), ('startup_measured.json', True), ('README.md', True),
+    ('movement_measured.json', True),   # T-106: ours, ships whole (before: filtered as a character file, emptied)
     ('testchar.json', False)])
 def test_public_text_by_file(name, ships_whole):
     text = json.dumps(full()) if name.endswith('.json') else '# notes\n'

@@ -1,4 +1,4 @@
-"""Turn capture_replay.lua files into review datasets (sf6-review-dashboard schema) plus a report.
+"""Turn capture_replay.lua files into review datasets (schema: full-review-report's review-datasets.md) plus a report.
 
 usage: shared_core_analyze.py OUTDIR FOCUS_NAME SET_FORMAT capture1.json [capture2.json ...]
   OUTDIR      : where sets/games/hits/events/timings json + report.md go
@@ -7,6 +7,7 @@ usage: shared_core_analyze.py OUTDIR FOCUS_NAME SET_FORMAT capture1.json [captur
 """
 import json, os, re, sys, collections as C
 import mai_stocks   # Mai flame stocks (Homura) from action IDs, 2026-12-01
+import kimberly_stocks   # Kimberly's spray cans from action IDs, names and can hits (T-136, 2026-12-18)
 import shared_core_antiair   # jump-ins, and the neutral-skip moves (2026-12-01)
 
 BASE_DAMAGE = {}   # base damage by character and move, from base_damage.json (SuperCombo wiki); used to spot counter hits (first hit x1.15+)
@@ -153,9 +154,12 @@ CHAR_SPECIALS.update({
                 ('3_H_DowbleRollingSobat', 'Double Rolling Sobat'), ('3_M_RollingSobat', 'Double Rolling Sobat'),
                 ('3_L_FakeRollingstep', 'Double Rolling Sobat (feint)'), ('3_EX_DowbleRollingSobat', 'Double Rolling Sobat'),
                 ('5_EX_Joschool', 'Jus Cool (OD)'), ('5_Joschool', 'Jus Cool'), ('4_H_Macinegunapper', 'Machine Gun Upper (H)'), ('4_Macinegunapper', 'Machine Gun Upper'), ('4_MachineGun', 'Machine Gun Upper')],
+    # Terry (T-135, shog 2026-12-18; checked against frame_data\terry.json and the captures' motion + button votes):
+    # SP5 = Power Charge (236K: SPA_SP5_L is LK / MK, SPA_SP5_H HK / OD KK), SP4_EX = Quick Burn (214LP, OD 214LP+MP; its _EX
+    # is not OD, see NAME_EX_NOT_OD: the Drive drain decides), SP3 = Burning Knuckle (214MP / HP, OD MP+HP). Before T-135
+    # SP5 read Quick Burn / Burning Knuckle, SP3 Power Charge and SP4_EX 'Power Charge (OD)' (every LP Quick Burn read OD).
     'Terry': [('SP0_H', 'Round Wave'), ('SP0_L_M', 'Power Wave'), ('SP0_EX', 'Power Wave (OD)'), ('SP0', 'Power Wave'),
-              ('SP5_L', 'Quick Burn'), ('SP5_H', 'Burning Knuckle'), ('SP5', 'Burning Knuckle'),
-              ('SP3', 'Power Charge'), ('SP4_EX', 'Power Charge (OD)'), ('SP2_M', 'Crack Shoot'), ('SP2', 'Crack Shoot'),
+              ('SP5', 'Power Charge'), ('SP4_EX', 'Quick Burn'), ('SP3', 'Burning Knuckle'), ('SP2_M', 'Crack Shoot'), ('SP2', 'Crack Shoot'),
               ('ATK_SPA_SP1_L', 'Rising Tackle (L)'), ('ATK_SPA_SP1_M_H_EX', 'Rising Tackle'), ('ATK_SPA_SP1_END', 'Rising Tackle'),
               ('ATK_SPA_SP2_M', 'Crack Shoot'),
               ('ATK_SPA_SP1', 'Rising Tackle'), ('ATK_SPA_SP2', 'Crack Shoot')],   # the OD / strength passes' names (ATK_SPA_SP1_START_OD, ATK_SPA_SP1_M_START, ATK_SPA_SP2_OD; T-112 Y4)
@@ -187,10 +191,15 @@ CHAR_SPECIALS.update({
 })
 CHAR_SPECIALS.update({
     # Sagat (2026-11-25, checked against SuperCombo's move list): TigerShot_CRH = Low Tiger Shot (236LP), TigerShot_STD = High
-    # Tiger Shot (236MP / HP), TigerKnee = Tiger Knee Crush (236K), 03 = Tiger Nexus (214K); 3_x_HIT is likely its connected
-    # version (its 6K follow-ups are Mighty / Greedy / Nova Tiger)
+    # Tiger Shot (236MP / HP), TigerKnee = Tiger Knee Crush (236K), 03 = Tiger Nexus (214K). T-127 (shog 2026-12-18): 3_L_HIT /
+    # 3_M_HIT / 3_H_HIT are its 6K follow-ups, picked by the kick pressed after the starter whatever its strength: LK Mighty
+    # Tiger, MK Greedy Tiger, HK Nova Tiger (frame_data\sagat.json 214K > 6LK / 6MK / 6HK). Before T-127 all four read 'Tiger
+    # Nexus', the follow-ups with the follow-up button's strength. 3_HIT_L / _M / _H: the names the strength pass made then.
     'Sagat': [('TigerUppercut', 'Tiger Uppercut'), ('TigerShot_CRH', 'Low Tiger Shot'), ('TigerShot_STD', 'High Tiger Shot'),
-              ('TigerShot', 'Tiger Shot'), ('TigerKnee', 'Tiger Knee Crush'), ('03', 'Tiger Nexus'), ('3_', 'Tiger Nexus')],
+              ('TigerShot', 'Tiger Shot'), ('TigerKnee', 'Tiger Knee Crush'), ('03', 'Tiger Nexus'),
+              ('3_L_HIT', 'Tiger Nexus > Mighty Tiger'), ('3_M_HIT', 'Tiger Nexus > Greedy Tiger'), ('3_H_HIT', 'Tiger Nexus > Nova Tiger'),
+              ('3_HIT_L', 'Tiger Nexus > Mighty Tiger'), ('3_HIT_M', 'Tiger Nexus > Greedy Tiger'), ('3_HIT_H', 'Tiger Nexus > Nova Tiger'),
+              ('3_', 'Tiger Nexus')],
     # Ingrid (2026-11-25): 236P = Sun Shot, 236K = Sun Rise, 214P = Sun Flare (_Air = Solar Burst, Stock1/2 = meter stocks),
     # 22P_DAGEKI / 22P_Tama are taken to be Sun Veil (the wiki's 22K counter) catching a strike / a projectile: the wiki has no 22P,
     # and DAGEKI is "strike", Tama "ball" (inferred, not confirmed)
@@ -384,7 +393,9 @@ for _c, _rows in {
                 ('BORSCHT_NGS', 'Borscht Dynamite (whiff)'), ('BORSCHT', 'Borscht Dynamite'), ('SIBERIA_NGS', 'Siberian Express (whiff)'),
                 ('SIBERIA', 'Siberian Express'), ('SUPLEX_NGS', 'Russian Suplex (whiff)'), ('SUPLEX', 'Russian Suplex'), ('22HK', 'Tundra Storm')],
     'E Honda': [('S_Headbutt', 'Sumo Headbutt'), ('HyakuretsuHarite', 'Hundred-Hand Slap'), ('Hyakkan', 'Sumo Smash'), ('OICHO_Throw_NGS', 'Oicho Throw (whiff)'), ('OICHO_Throw', 'Oicho Throw'),
-                ('SUMOSTEP_5TC_TC', 'Teppo Triple Slap 2'), ('SUMOSTEP_5TC', 'Teppo Triple Slap 1'), ('SUMOSTEP_2TC', 'Taiho Cannon Lift'), ('SUMOSTEP', 'Sumo Step (236K)'),
+                # Sumo Step follow-ups (T-127, shog 2026-12-18, the cache's names): 5TC (and 5TC_Y4) is the first P, Teppo Double
+                # Slap; 5TC_TC the second P after it, Teppo Triple Slap; 2TC (2P) Taiho Cannon Lift. Before T-127: 'Teppo Triple Slap 1 / 2'.
+                ('SUMOSTEP_5TC_TC', 'Teppo Triple Slap'), ('SUMOSTEP_5TC', 'Teppo Double Slap'), ('SUMOSTEP_2TC', 'Taiho Cannon Lift'), ('SUMOSTEP', 'Sumo Step (236K)'),
                 ('ATK_22P', 'Neko Damashi'), ('ATK_22K', 'Sumo Spirit'), ('ATK_TC_22K', 'Sumo Spirit')],   # ATK_TC_22K_S_Y2: unnamed before 2026-12-16
     'Lily': [('CondorSpire_Wind', 'Condor Spire (wind)'), ('CondorSpire', 'Condor Spire'), ('CondorDive_Wind', 'Condor Dive (wind)'),
              ('CondorDive', 'Condor Dive'), ('CondorWind', 'Condor Wind'), ('TomahawkBuster_Wind', 'Tomahawk Buster (wind)'),
@@ -396,8 +407,12 @@ for _c, _rows in {
            ('PsychoFlicker', 'Psycho Flicker'), ('KILLSTEP_P', 'Kill Rush > Kill Switch'), ('KILLSTEP_B', 'Kill Rush (backward)'), ('KILLSTEP', 'Kill Rush'), ('SP_01_PsychoFlicker', 'Psycho Flicker'), ('SP_01_PsychoAnchor', 'Psycho Anchor')],
     'Kimberly': [('Hayagake_IZUNA', 'Sprint > Bushin Izuna Otoshi'), ('Hayagake_Jump_Kick', 'Sprint > jump kick'), ('Hayagake_Jump', 'Sprint > jump'),
                  ('Hayagake_LP', 'Sprint > LP'), ('Hayagake_LK', 'Sprint > LK'), ('Hayagake_MK', 'Sprint > MK'), ('Hayagake_HK', 'Sprint > HK'),
-                 ('BushinSenpu', 'Bushin Senpukyaku'), ('ChargeChop', 'Vagabond Edge'), ('SprayBomb', 'Spray can'),
-                 ('SpraySmoke', 'Spray can (smoke)'), ('Tengu', 'Nue Twister')],
+                 ('BushinSenpu', 'Bushin Senpukyaku'), ('ChargeChop', 'Vagabond Edge'),
+                 # T-136 (shog 2026-12-18, K2; the cache's names): kimberly_stocks.rename gives the double throws (981-983) and the
+                 # refill (973 / 974, SPA_SprayBomb_R) their own raw names. SpraySmoke is 214P Hidden Variable (her teleport), not a
+                 # can: 'Spray can (smoke)' before T-136, and the refill read 'Spray can (L)' from its LK input.
+                 ('SprayBombSpread', 'Double Spray Cans'), ('SprayRefill', 'Refill Spray Cans'), ('SprayBomb', 'Spray can'),
+                 ('SpraySmoke', 'Hidden Variable'), ('Tengu', 'Nue Twister')],
     'Marisa': [('Scutum_NGA', 'Scutum (counter-throw)'), ('Gradius_MAX', 'Gladius (charged)'), ('Gradius', 'Gladius'), ('Dimachaerus', 'Dimachaerus'), ('Quadriga', 'Quadriga'), ('Phalanx', 'Phalanx'),
                ('Scutum_Step', 'Scutum > step'), ('Scutum_P', 'Scutum > P'), ('Scutum_K', 'Scutum > K'), ('Scutum', 'Scutum')],
     'Guile': [('SOMERSAULT', 'Flash Kick')],
@@ -663,7 +678,9 @@ def block_punish_windows(fr, names, side_name, side_char, other, rid):
             punish_windows.append(dict(game_id=rid, round=fr[k]['round'] + 1, round_timer=fr[k]['round_timer'], defender=side_name[side], attacker=side_name[o],
                                        move=move, adv=adv, distance=round(dist, 2), range=('close' if dist <= PUNISH_CLOSE else 'mid' if dist <= PUNISH_MID else 'far'),
                                        result=res, action=act, wiki_adv=wiki, check=check, adv_src=adv_src, reach_dist=rd,
-                                       attacker_char=side_char[o], defender_char=side_char[side], hit_frame=fr[e]['i'] if hit else None))
+                                       attacker_char=side_char[o], defender_char=side_char[side], hit_frame=fr[e]['i'] if hit else None,
+                                       # T-106: the defender's Drive on the first free frame (0 in burnout): a raw Drive Rush in needs a bar
+                                       defender_drive=0 if fr[k][side].get('burnout') else fr[k][side].get('drive')))
     return punish_windows
 
 
@@ -722,6 +739,9 @@ SPECIAL_STYLES = (('ATK_SPA_', re.compile(r'(ATK_SPA_)(.+)$')), ('SPA_', re.comp
 # names whose _EX is the game's enhanced version, not OD (no Drive spent): Jamie's rekka (T-109). OD there still comes from
 # the Drive drain (enhanced OD: SPA2_EX_P -> SPA2_EX_P_OD, 'Freeflow Strikes (enhanced) (OD)').
 ENHANCED_EX = {'Jamie': ('SPA2_EX',)}
+# names whose _EX is neither OD nor enhanced, only part of the game's motion name: Terry's SPA_SP4_EX_1_2 is LP Quick Burn and
+# OD Quick Burn alike (T-135), so the Drive drain decides OD there, as for any special, and the input gives the LP its strength
+NAME_EX_NOT_OD = {'Terry': ('SPA_SP4_EX',)}
 # an _EX after a list of two or more strengths is shared by them, not OD by name: Terry's ATK_SPA_SP1_M_H_EX_START is the M, H
 # and OD Rising Tackle (only the OD one drains 2 bars), so the drain decides (Y4)
 SHARED_EX = re.compile(r'_[LMH](_[LMH])+_EX(?=_|$)')
@@ -757,6 +777,7 @@ def od_name(n, char=None):
     """True when the raw name itself says OD: _OD, or _EX unless that _EX is an enhanced version (ENHANCED_EX) or shared by
     several strengths (SHARED_EX)."""
     if re.search(r'_OD(_|$)', n or ''): return True
+    if any((n or '').startswith(p) for p in NAME_EX_NOT_OD.get(char, ())): return False
     return bool(re.search(r'_EX(_|$)', n or '')) and not enhanced_name(n, char) and not SHARED_EX.search(n)
 
 
@@ -855,6 +876,7 @@ def label_capture(d):
     for s in ('p1', 'p2'):
         nm = names.get(s) or {}
         ch = side_char.get(s)
+        if kimberly_stocks.is_kimberly(ch): kimberly_stocks.rename(nm)   # double cans and the refill by id (T-136)
         strengths = C.defaultdict(set)   # prefix + core before the strength ('SPA_CANNONSPIKE', 'SPA3', 'ATK_SPA_236P_01') -> strengths
         def str_split(v):
             pre, core = special_split(v)
@@ -1159,6 +1181,10 @@ def analyze(path, game_no, focus):
         return nm
 
     combos, _ev = capture_combos(d, fr, fidx, names)
+    # Kimberly's cans (T-136, K3): the hit log names the action she is in when a can lands (the next button), so a hit on a can's
+    # contact frame is the can's: CAN[(side, hit frame)] = (the throw's name, the throw's first frame index)
+    CANS = {s_: kimberly_stocks.capture_throws(d, fr, fidx, s_) for s_ in ('p1', 'p2') if kimberly_stocks.is_kimberly(side_char[s_])}
+    CAN = {(s_, fr[t['kc']]['i']): (mname(names, s_, fr[t['k']][s_].get('action_id')), t['k']) for s_, ts in CANS.items() for t in ts if t['outcome'] == 'hit'}
     throw_frames, tech_events, perfect_events, dr_events, throw_parry_frames = (_ev[k] for k in ('throw_frames', 'tech_events', 'perfect_events', 'dr_events', 'throw_parry_frames'))
 
     BASIC_STATE = [('JUMP', 'jumping / landing'), ('FORWARD', 'walking forward'), ('BACKWARD', 'walking back'), ('DASH_F', 'dashing forward'),
@@ -1176,6 +1202,7 @@ def analyze(path, game_no, focus):
         rnd = c['round'] + 1
         timer = f.get('round_timer')
         move = roll_origin(h['frame'], a, mname(names, a, h['attacker_action_id']))
+        if (a, h['frame']) in CAN: move = CAN[(a, h['frame'])][0]   # a Kimberly can landed (T-136)
         label = pretty(move, side_char[a])
         trade = not is_move(move, side_char[a])
         char = side_char[a]
@@ -1572,11 +1599,13 @@ def analyze(path, game_no, focus):
     ROUTE_SKIP = re.compile(r'^(BAS_|DMG|\d{4}_|DRD|GRD|NGD|DEM|COM|WIN|LOSE|_\d+)|_LAND$|LAND$|Landing')
     # Mai's flame stocks per frame (2026-12-01, tools/mai_stocks.py); powered specials are tagged "(Homura)" in combo routes
     STK = {s_: mai_stocks.timeline(fr, s_, 'p2' if s_ == 'p1' else 'p1') for s_ in ('p1', 'p2') if mai_stocks.is_mai(side_char[s_])}
+    CANSTK = {s_: kimberly_stocks.timeline(fr, s_) for s_ in CANS}   # Kimberly's spray cans (T-136): route steps 'Spray can' / 'Double Spray Cans'
 
-    def combo_route(a, ks, ke_, starter, hit_ks=()):
+    def combo_route(a, ks, ke_, starter, hit_ks=(), cans=()):
         """Route steps between frames ks..ke_: move labels, DR (1-bar Drive Rush from a Drive Parry) / DRC (Drive Rush cancel,
         3 bars; 'DRC (burnout)' when it drains the gauge), SJC (C. Viper's super jump cancel, 1 bar; 2026-12-16), the Drive
-        Parry tap dropped, repeats collapsed.
+        Parry tap dropped, repeats collapsed. cans: [(frame index, label)] of Kimberly's spray cans that hit in the combo, a step each
+        where it landed (thrown earlier, so not a step of its own; T-136).
         With hit_ks (frame indexes of the combo's hits), a move step is kept only if one of those hits lands between its start and
         the next step's start (2026-11-30: drops moves that whiffed inside the combo window); Drive Rush steps are always kept."""
         steps, prev, prev_raw = [], None, ''
@@ -1604,11 +1633,12 @@ def analyze(path, game_no, focus):
             prev_raw = nm
             if lab == 'Drive Parry' or (steps and steps[-1][1] == lab): continue
             steps.append((j, lab))
-        if hit_ks:
+        if cans: steps = sorted(steps + list(cans))
+        if hit_ks or cans:
             kept = []
             for n_, (j, lab) in enumerate(steps):
                 end = steps[n_ + 1][0] if n_ + 1 < len(steps) else ke_ + 1
-                if lab.startswith(('DR', 'DRC', 'SJC')) or any(j <= h < end for h in hit_ks): kept.append(lab)
+                if lab.startswith(('DR', 'DRC', 'SJC')) or (j, lab) in cans or any(j <= h < end for h in hit_ks): kept.append(lab)
             out = [x for i, x in enumerate(kept) if not i or kept[i - 1] != x]
             while out and out[-1].startswith(('DR', 'DRC', 'SJC')): out.pop()   # a rush (or super jump) after the last hit isn't part of the combo
         else:
@@ -1671,7 +1701,9 @@ def analyze(path, game_no, focus):
         r['victim_drive_after'] = round((fr[min(len(fr) - 1, kv or ke)][v].get('drive') or 0) / 10000, 2)
         # combo route (2026-11-30): the attacker's moves from the starter to the last hit, in review notation; resources and
         # life before / after, so the database can hold every combo and a route library can be checked for missed lethals
-        r['route'] = combo_route(a, max(0, k0 - 25), kl, r['starter'], sorted(k_of(h['frame']) for h in c['hits']))
+        # Kimberly's cans that hit in the combo (T-136): a step where each one landed, and their hits aren't the button's she was in
+        cans_ = [(k_of(h['frame']), pretty(CAN[(a, h['frame'])][0], side_char[a]), CAN[(a, h['frame'])][1]) for h in c['hits'] if (a, h['frame']) in CAN]
+        r['route'] = combo_route(a, max(0, k0 - 25), kl, r['starter'], sorted(k_of(h['frame']) for h in c['hits'] if (a, h['frame']) not in CAN), [x[:2] for x in cans_])
         if r['hit_kind'] == 'armor':   # no combo: no combo_routes row (route library, lethal check, combo efficiency), no knockdown
             r['route'], r['knockdown'], r['kd_adv'] = None, None, None
         before = fr[max(0, k0 - 1)]
@@ -1679,11 +1711,12 @@ def analyze(path, game_no, focus):
         r['super_before'] = round((before[a].get('super') or 0) / 10000, 2)
         r['victim_hp_before'] = before[v].get('hp')
         r['attacker_hp_before'] = before[a].get('hp')   # Critical Art needs the attacker at 25% life or less (lethal check, 2026-12-01)
-        if a in STK:   # stocks in hand when the starter began: walk back through an opening special so its own stock counts
+        if a in STK or a in CANSTK:   # stocks in hand when the starter began: walk back through an opening special so its own stock counts
             js = max(0, k0 - 1)
             while js > 0 and k0 - js < 90 and fr[js][a].get('act_st_name') in ('SPECIAL', 'SUPER') and fr[js - 1]['round'] == fr[js]['round']:
                 js -= 1
-            r['stocks_before'] = STK[a][js]
+            if cans_: js = min([js] + [x[2] for x in cans_])   # before the throw of a can that hit in it, so that can counts (T-136)
+            r['stocks_before'] = (STK.get(a) or CANSTK[a])[js]
         else:
             r['stocks_before'] = None
         end_ = fr[min(len(fr) - 1, kv or ke)]
@@ -1781,9 +1814,9 @@ def analyze(path, game_no, focus):
     import shared_core_turns   # oki strings and after-block decisions (2026-12-13)
     _taken = {}
     wake_ups = []
-    oki_strings = shared_core_turns.oki_strings(fr, names, side_name, side_char, other, mname, pretty, rid, hit_rows, frame_data, _same_move, block_adv, _taken, wake_ups)
-    pressure_strings = shared_core_turns.pressure_strings(fr, names, side_name, side_char, other, mname, pretty, rid, hit_rows, frame_data, _same_move, block_adv, _taken)
-    pokes = shared_core_turns.pokes(fr, names, side_name, side_char, other, mname, pretty, rid, hit_rows, frame_data, _same_move, _taken)
+    oki_strings = shared_core_turns.oki_strings(fr, names, side_name, side_char, other, mname, pretty, rid, hit_rows, frame_data, _same_move, block_adv, _taken, wake_ups, cans=CANS)
+    pressure_strings = shared_core_turns.pressure_strings(fr, names, side_name, side_char, other, mname, pretty, rid, hit_rows, frame_data, _same_move, block_adv, _taken, cans=CANS)
+    pokes = shared_core_turns.pokes(fr, names, side_name, side_char, other, mname, pretty, rid, hit_rows, frame_data, _same_move, _taken, cans=CANS)   # CANS: Kimberly's spray cans (T-136)
     after_block = shared_core_turns.after_block(fr, names, side_name, side_char, other, mname, pretty, rid, hit_rows, _same_move, block_adv)
     skips = shared_core_antiair.neutral_skips(fr, names, side_name, side_char, other, mname, pretty, rid)   # neutral skips (2026-12-01)
 
@@ -1927,6 +1960,7 @@ def main():
     from shotokan.punish import window_reach
     for x in pwin:
         x['reach'] = 'yes' if x['result'] == 'punished' else window_reach(x)
+        x['reach_mv'] = 'yes' if x['result'] == 'punished' else window_reach(x, moving=True)   # T-106: after walking / dashing / Drive Rushing in
     for p in sorted(set(x['defender'] for x in pwin)):
         xs = [x for x in pwin if x['defender'] == p]
         for rg in ('close', 'mid', 'far'):
@@ -1934,15 +1968,16 @@ def main():
             ys = [x for x in ys if not x['check'].startswith('wiki disagrees')]
             oor = [x for x in ys if x['reach'] == 'no']; ys = [x for x in ys if x['reach'] != 'no']
             if ys or oor: L.append(f"  {p} {rg}: {len(ys)} windows, punished {sum(x['result'] == 'punished' for x in ys)}, missed {sum(x['result'] != 'punished' for x in ys)} ({dict(C.Counter(x['result'] for x in ys if x['result'] != 'punished'))})"
-                                   + (f"; {len(oor)} more out of every fast-enough starter's reach (not counted)" if oor else ''))
+                                   + (f"; {len(oor)} more out of every fast-enough starter's reach (not counted)" if oor else '')
+                                   + (f"; with movement {len(ys) + sum(x['reach_mv'] != 'no' for x in oor)} windows" if oor else ''))
     for x in pwin:
         if x['range'] != 'far':
             pun = (f" with {x.get('defender_char')} {x['punish_starter']} ({x['punish_damage']})" if x.get('punish_starter') else '')
             L.append(f"  {x['game_id'][:3]} R{x['round']} @{x['round_timer']} {x['defender']} blocked {x['attacker']}'s {x.get('attacker_char') or ''} {x['move']}: "
                      f"{'hit before recovering' if x['adv'] is None else '%d' % x['adv'] + (' (from margin_frame)' if x.get('adv_src') == 'margin' else '')} at {sq(x['distance'])} ({x['range']}) -> {x['result']}{pun}{' ' + x['action'] if x['action'] else ''}"
-                     f"{' (out of reach)' if x['reach'] == 'no' else ''} [{x['check']}]")
+                     f"{(' (out of reach' + (', in reach after moving in)' if x['reach_mv'] != 'no' else ')')) if x['reach'] == 'no' else ''} [{x['check']}]")
     import shared_core_whiffs as WH
-    L.append('# Whiff punishes (whiffed ground normals; whiffed throws and throw techs counted apart; a chance = recovery window >= %d frames, punisher free and in reach, likely; edge = in reach after a %.2f-square step)' % (WH.MIN_WINDOW, WH.EDGE / 2))
+    L.append('# Whiff punishes (whiffed ground normals; whiffed throws and throw techs counted apart; a chance = recovery window >= %d frames, punisher free and in reach, or punished (T-137), likely; edge = in reach after a %.2f-square step)' % (WH.MIN_WINDOW, WH.EDGE / 2))
     for p in sorted(set(x['punisher'] for x in whf)):
         xs = [x for x in whf if x['punisher'] == p and x['move'] != 'LPLK']; ch = [x for x in xs if x['chance']]
         th = [x for x in whf if x['punisher'] == p and x['move'] == 'LPLK']

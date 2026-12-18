@@ -12,10 +12,25 @@ Parts:
   2. Spectra: winner vs loser mean score per axis and the share of sets where the winner scored higher.
   3. Higher MR: how often the higher-MR player won (both MRs known, decided sets), and the stored predictions' accuracy.
   4. Notables vs everyone else: each metric pooled over notable players' sets and over the rest.
-  5. Per notable: for each notable with min_sets+ sets against non-notable opponents, which side was higher on each metric;
-     the share of those notables higher than their opponents (the consistency check).
+  5. Notables vs their same-set opponents (T-107 widened it, 2026-12-18): each metric pooled over notables' sets against
+     non-notable opponents and over those opponents' side of the same sets, the sets where both sides have a value, and
+     for each notable with min_sets+ such sets which side was higher (the consistency check).
+  Added by T-107 (2026-12-18, from the 2026-12-17 scratch scripts in work\findings-2026-12-17-extra\):
+  6. Spectra by MR band: mean score per axis for player-sets in each band (MR at the start of the set; notables apart).
+  7. Spectra, notables vs their same-set opponents: means, and the share of sets where the notable scored higher (all /
+     notable won / notable lost; ties left out).
+  8. Damage taken by lens, winner vs loser: the registry's per-game lens damage (taken_dmg: <lens>) pooled over winners and
+     losers, and the share of sets where the loser took more (ties left out).
+  9. Style labels: player-sets per label and the share won, all and without the player in focus (paths.player_id).
+  10. Player archetypes (player_archetype.MIN_SETS+ sets): players, sets won of decided, confidence words
+     (player_archetype.confidence), A / B splits, and the player in focus's rows.
+  11. Set styles (reads.archetype): player-sets and share won, all and ranked, without the player in focus (20+ player-sets).
+  Spectra, labels and archetypes are records, not metrics: their means and win shares are counted here; every metric
+  number goes through the registry (ADR 0003).
 """
 import collections as C
+
+import paths
 
 from . import metrics as M
 
@@ -35,7 +50,23 @@ def _metrics():
 
 
 def _v(m, row):
-    return M.compute(m, M.pooled([row])) if row else None
+    """The metric for one player-set. A stored row is already the pooled sum of one set, so compute() reads it directly
+    (the same value as M.compute(m, M.pooled([row])) without copying the row; T-107)."""
+    return M.compute(m, row) if row else None
+
+
+BANDS = ('<=1600', '1601-1799', '1800+', 'notable', 'MR unknown')
+
+
+def band(mr, is_notable):
+    """The player-set's band: notables apart, then the MR at the start of the set (mr_band_gaps.py's cut points)."""
+    if is_notable: return 'notable'
+    if not mr: return 'MR unknown'
+    return '1800+' if mr >= 1800 else '1601-1799' if mr > 1600 else '<=1600'
+
+
+def _fmt0(v):
+    return '-' if v is None else f'{v:,.0f}'
 
 
 def _fmt(m, v):
@@ -44,7 +75,9 @@ def _fmt(m, v):
     return f'{v:,.0f}' if abs(v) >= 100 else f'{v:.2f}'
 
 
-def recount(con, min_sets=5):
+def recount(con, min_sets=5, player=None):
+    """The findings recount as markdown. player: the player in focus's player_id for the 'without' columns of parts 9-11
+    (default paths.player_id(con))."""
     sets, st, notable = _load(con)
     out = [f'# Findings recount', '', f'{len(sets):,} decided sets (excluded sets left out).', '']
     pairs = [(st.get((k, w)), st.get((k, f if w == o else o))) for k, f, o, w, fm, om in sets]
@@ -52,8 +85,9 @@ def recount(con, min_sets=5):
     # 1. winner vs loser
     out += ['## 1. Winner vs loser of the same set', '', '| Metric | Winners | Losers | Winner higher | Sets |', '|---|---|---|---|---|']
     rows = []
+    WP, LP = M.pooled([a for a, _ in pairs]), M.pooled([b for _, b in pairs])   # pooled once, not per metric (T-107)
     for m in _metrics():
-        W = M.compute(m, M.pooled([a for a, _ in pairs])); L = M.compute(m, M.pooled([b for _, b in pairs]))
+        W = M.compute(m, WP); L = M.compute(m, LP)
         hi = n = 0
         for a, b in pairs:
             x, y = _v(m, a), _v(m, b)
@@ -65,7 +99,7 @@ def recount(con, min_sets=5):
     # 2. spectra
     sp = C.defaultdict(dict)
     for k, p, ax, s in con.execute('SELECT set_key, player_id, axis, score FROM spectra'):
-        sp[(k, p)][ax] = s
+        if s is not None: sp[(k, p)][ax] = s
     out += ['', '## 2. Spectra: winner vs loser', '', '| Axis | Winners | Losers | Winner higher | Sets |', '|---|---|---|---|---|']
     for ax in sorted({a for d in sp.values() for a in d}):
         w, l, hi, n = [], [], 0, 0
@@ -96,23 +130,117 @@ def recount(con, min_sets=5):
     for m in _metrics():
         a, b = M.compute(m, N), M.compute(m, R)
         if a is not None and b is not None: out.append(f'| {m.label} | {_fmt(m, a)} | {_fmt(m, b)} |')
-    # 5. per notable
+    # 5. notables vs their same-set (non-notable) opponents
     by = C.defaultdict(list)
     for k, f, o, w, fm, om in sets:
         for p, q in ((f, o), (o, f)):
             if p in notable and q not in notable and (k, p) in st and (k, q) in st:
-                by[p].append((st[(k, p)], st[(k, q)]))
+                by[p].append((k, q, w == p))
     ok = {p: v for p, v in by.items() if len(v) >= min_sets}
-    out += ['', f'## 5. Per notable ({len(ok)} notables with {min_sets}+ sets against non-notable opponents)', '',
-            '| Metric | Notables higher than their opponents |', '|---|---|']
+    npairs = sum(len(v) for v in by.values())
+    out += ['', f'## 5. Notables vs their same-set opponents ({npairs:,} sets of {len(by)} notables against non-notable opponents; '
+                f'"higher": the {len(ok)} notables with {min_sets}+ such sets)', '',
+            '| Metric | Notables | Opponents | Sets with a value | Notables higher than their opponents |', '|---|---|---|---|---|']
+    NP = M.pooled([st[(k, p)] for p, v in by.items() for k, q, won in v])
+    OP = M.pooled([st[(k, q)] for p, v in by.items() for k, q, won in v])
     rows = []
+    okp = {p: (M.pooled([st[(k, p)] for k, q, won in v]), M.pooled([st[(k, q)] for k, q, won in v])) for p, v in ok.items()}
     for m in _metrics():
         hi = n = 0
-        for p, v in ok.items():
-            a, b = M.compute(m, M.pooled([x for x, _ in v])), M.compute(m, M.pooled([y for _, y in v]))
+        for p, (pp, qp) in okp.items():
+            a, b = M.compute(m, pp), M.compute(m, qp)
             if a is None or b is None or a == b: continue
             n += 1; hi += a > b
-        if n >= 5: rows.append((abs(hi / n - 0.5), m, hi, n))
-    for _, m, hi, n in sorted(rows, key=lambda r: -r[0]):
-        out.append(f'| {m.label} | {hi} of {n} ({100 * hi / n:.0f}%) |')
+        if n < 5: continue
+        nv = sum(1 for p, v in by.items() for k, q, won in v if _v(m, st[(k, p)]) is not None and _v(m, st[(k, q)]) is not None)
+        rows.append((abs(hi / n - 0.5), m, hi, n, nv))
+    for _, m, hi, n, nv in sorted(rows, key=lambda r: -r[0]):
+        out.append(f'| {m.label} | {_fmt(m, M.compute(m, NP))} | {_fmt(m, M.compute(m, OP))} | {nv:,} | {hi} of {n} ({100 * hi / n:.0f}%) |')
+    # 6. spectra by MR band
+    mrof = {}
+    for k, f, o, w, fm, om in sets:
+        mrof[(k, f)] = fm; mrof[(k, o)] = om
+    sg = C.defaultdict(lambda: C.defaultdict(list))
+    for k, f, o, w, fm, om in sets:
+        for p in (f, o):
+            for ax, x in sp.get((k, p), {}).items():
+                sg[ax][band(mrof[(k, p)], p in notable)].append(x)
+    out += ['', '## 6. Spectra by MR band', '', 'Mean score (player-sets), decided sets; MR at the start of the set, notables apart.', '',
+            '| Axis | ' + ' | '.join(BANDS) + ' |', '|---' * (len(BANDS) + 1) + '|']
+    for ax in sorted(sg):
+        out.append(f'| {ax} | ' + ' | '.join(f'{sum(v) / len(v):.2f} ({len(v):,})' if v else '-' for v in (sg[ax][g] for g in BANDS)) + ' |')
+    # 7. spectra: notables vs their same-set opponents
+    out += ['', '## 7. Spectra: notables vs their same-set opponents', '',
+            'Sets where the two scored differently: the share where the notable scored higher, in all such sets / sets the notable won / lost.', '',
+            '| Axis | Notables | Opponents | Notable higher | Notable won | Notable lost |', '|---|---|---|---|---|---|']
+    for ax in sorted(sg):
+        a, b = [], []; c = {'all': [0, 0], 'won': [0, 0], 'lost': [0, 0]}
+        for p, v in by.items():
+            for k, q, won in v:
+                x, y = sp.get((k, p), {}).get(ax), sp.get((k, q), {}).get(ax)
+                if x is None or y is None: continue
+                a.append(x); b.append(y)
+                if x != y:
+                    for g in ('all', 'won' if won else 'lost'):
+                        c[g][0] += x > y; c[g][1] += 1
+        if a:
+            out.append(f'| {ax} | {sum(a) / len(a):.2f} | {sum(b) / len(b):.2f} | ' +
+                       ' | '.join(f'{100 * h / n:.0f}% of {n:,}' if n else '-' for h, n in c.values()) + ' |')
+    # 8. damage taken by lens, winner vs loser (registry: taken_dmg: <lens>, per game)
+    out += ['', '## 8. Damage taken by lens: winner vs loser', '',
+            '| Lens | Winners took per game | Losers took per game | Loser took more | Sets |', '|---|---|---|---|---|']
+    for lens in M.LENSES:
+        m = M.get(f'taken_dmg: {lens}')
+        lo = n = 0
+        for a, b in pairs:
+            x, y = _v(m, a), _v(m, b)
+            if x is None or y is None or x == y: continue
+            n += 1; lo += y > x
+        out.append(f'| {lens} | {_fmt0(M.compute(m, WP))} | {_fmt0(M.compute(m, LP))} | {100 * lo / n:.0f}% | {n:,} |' if n else f'| {lens} | - | - | - | 0 |')
+    # 9-11. labels and archetypes (records); "without": the player in focus left out
+    me = paths.player_id(con) if player is None else player
+    who = paths.PLAYER or 'the player in focus'
+    win = {k: w for k, f, o, w, fm, om in sets}
+    cnt = C.defaultdict(lambda: [0, 0, 0, 0]); pairname = {}
+    for k, p, lab, pair in con.execute('SELECT set_key, player_id, label, pair FROM style_labels'):
+        if k not in win: continue
+        c = cnt[lab]; pairname[lab] = pair
+        c[0] += 1; c[1] += win[k] == p
+        if p != me: c[2] += 1; c[3] += win[k] == p
+    out += ['', '## 9. Style labels: share won', '', f'Player-sets in decided sets; "without": {who}\'s player-sets left out.', '',
+            f'| Pair | Label | Player-sets | Won | Without {who} | Won |', '|---|---|---|---|---|---|']
+    for lab, c in sorted(cnt.items(), key=lambda x: (pairname[x[0]] or '', -x[1][0])):
+        out.append(f'| {pairname[lab] or "-"} | {lab} | {c[0]:,} | {100 * c[1] / c[0]:.0f}% | {c[2]:,} | ' + (f'{100 * c[3] / c[2]:.0f}% |' if c[2] else '- |'))
+    import player_archetype as PA
+    arch = [r for r in con.execute('SELECT player_id, character, archetype, secondary, score, sets, sets_won, sets_decided FROM player_archetypes')
+            if (r[5] or 0) >= PA.MIN_SETS]
+    ag = C.defaultdict(lambda: [0, 0, 0, C.Counter()])
+    for p, ch, a, sec, sc, n, w, d in arch:
+        g = ag[a]; g[0] += 1; g[1] += w or 0; g[2] += d or 0; g[3][PA.confidence(sc or 0)] += 1
+    tot = C.Counter(PA.confidence(r[4] or 0) for r in arch)
+    out += ['', f'## 10. Player archetypes ({PA.MIN_SETS}+ sets on a character)', '',
+            f"{len(arch):,} player-characters; confidence High {tot['High']}, Medium {tot['Medium']}, Low {tot['Low']}; "
+            f"{sum(1 for r in arch if r[3])} split A / B.", '',
+            '| Archetype | Players | Sets won | Sets decided | Won | High / Medium / Low |', '|---|---|---|---|---|---|']
+    for a, g in sorted(ag.items(), key=lambda x: -x[1][0]):
+        out.append(f"| {a} | {g[0]} | {g[1]:,} | {g[2]:,} | " + (f'{100 * g[1] / g[2]:.0f}%' if g[2] else '-') +
+                   f" | {g[3]['High']} / {g[3]['Medium']} / {g[3]['Low']} |")
+    for p, ch, a, sec, sc, n, w, d in arch:
+        if p == me:
+            out.append(f"- {who}: {ch} {a + (' / ' + sec if sec else '')} ({PA.confidence(sc or 0)}, {sc or 0:.2f}), "
+                       f"{w or 0} of {d or 0} decided sets won ({n} sets).")
+    ranked = {k: r for k, r in con.execute('SELECT set_key, ranked FROM sets')}
+    rd = {(k, p): a for k, p, a in con.execute('SELECT set_key, player_id, archetype FROM reads')}
+    fs = C.defaultdict(lambda: [0, 0, 0, 0])
+    for k, f, o, w, fm, om in sets:
+        for p in (f, o):
+            a = rd.get((k, p))
+            if not a or p == me: continue
+            g = fs[a]; g[0] += 1; g[1] += w == p
+            if ranked.get(k): g[2] += 1; g[3] += w == p
+    out += ['', f'## 11. Set styles: share won (without {who})', '', 'Player-sets in decided sets (styles with 20+), all and ranked only.', '',
+            '| Set style | Player-sets | Won | Ranked | Won |', '|---|---|---|---|---|']
+    for a, g in sorted(fs.items(), key=lambda x: -x[1][0]):
+        if g[0] >= 20:
+            out.append(f'| {a} | {g[0]:,} | {100 * g[1] / g[0]:.0f}% | {g[2]:,} | ' + (f'{100 * g[3] / g[2]:.0f}% |' if g[2] else '- |'))
     return '\n'.join(out) + '\n'

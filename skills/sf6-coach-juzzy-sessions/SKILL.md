@@ -1,6 +1,6 @@
 ---
 name: "sf6-coach-juzzy-sessions"
-description: "Recurring coaching themes from Juzzy's 'Sit Down and Shut Up' sessions and set reviews (juzz87, 1600 MR Ken coach): play grounded, don't give up space walking back, corner control, shimmy punishes and interactions-to-kill, block more on defense, Drive discipline, and set-review lessons (Zangief, Marisa, Cammy v JP, Akuma v Ken). Load during every SF6 replay review."
+description: "Juzzy's session themes (1600 MR Ken coach): play grounded, keep space, corner control, shimmy punishes, block more, Drive discipline, set-review lessons. Core for Juzzy students' Full reviews; use for those topics."
 ---
 
 # Sit Down and Shut Up sessions and set reviews (Coach Juzzy)

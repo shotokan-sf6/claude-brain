@@ -36,17 +36,19 @@ DR_TYPES = ('raw drive rush', 'pressure drive rush cancel', 'combo drive rush ca
 
 
 PW_COLS = ('set_key', 'replay_id', 'round', 'round_timer', 'defender_id', 'attacker_id', 'move', 'adv', 'distance', 'range', 'result', 'action',
-           'wiki_adv', 'check_note', 'attacker_char', 'defender_char', 'adv_src', 'reach_dist', 'punish_hit_id', 'punish_starter', 'punish_damage')
+           'wiki_adv', 'check_note', 'attacker_char', 'defender_char', 'adv_src', 'reach_dist', 'punish_hit_id', 'punish_starter', 'punish_damage',
+           'defender_drive')
 PW_INSERT = f"INSERT INTO punish_windows ({', '.join(PW_COLS)}) VALUES ({','.join('?' * len(PW_COLS))})"
 
 
 def pw_row(k, x, defender_id, attacker_id, defender_char, attacker_char, hit_id):
     """One punish_windows row (PW_COLS) from an analyzer punish window (2026-12-16: names the columns, so added columns don't
-    shift; analyzer output from before 2026-12-16 has no characters, reach profile or punish link: NULL)."""
+    shift; analyzer output from before 2026-12-16 has no characters, reach profile or punish link: NULL; from before T-106,
+    2026-12-18, no defender_drive: NULL)."""
     rd = x.get('reach_dist')
     return (k, x['game_id'], x['round'], x['round_timer'], defender_id, attacker_id, x['move'], x['adv'], x['distance'], x['range'], x['result'],
             x['action'], x['wiki_adv'], x['check'], attacker_char, defender_char, x.get('adv_src'), json.dumps(rd) if rd is not None else None,
-            hit_id, x.get('punish_starter'), x.get('punish_damage'))
+            hit_id, x.get('punish_starter'), x.get('punish_damage'), x.get('defender_drive'))
 
 def connect(db):
     """Open sf6.db for writing; store.ensure() brings its schema up to date first (tables, columns, migrations)."""
@@ -207,12 +209,10 @@ def set_stats(hits, events, timings, games, pids, presses=None, pwin=None, whf=N
             m['presses'] = sum(x['presses'] for x in pr); m['decision_presses'] = sum(x['decision_presses'] for x in pr); m['press_rounds'] = len(pr)
         if pwin is not None:   # block punishes: windows of -5 or worse in reach (close / mid), and how many were punished
             # an unpunished window no starter of the defender's could reach in time is not a missed punish (2026-12-16,
-            # shotokan/punish.window_reach; unknown reach stays counted)
-            from shotokan.punish import window_reach as _wr
-            for rg in ('close', 'mid'):
-                ws = [x for x in pwin if x['defender'] == name and x['range'] == rg and not (x['check'] or '').startswith('wiki disagrees')
-                      and not (x['result'] != 'punished' and _wr(x) == 'no')]
-                m[f'punish_windows_{rg}'] = len(ws); m[f'punishes_landed_{rg}'] = sum(x['result'] == 'punished' for x in ws)
+            # shotokan/punish.window_reach; unknown reach stays counted). One rule with punish.recount (window_counts): the
+            # stand-still counters and (T-106) their _mv twins, where the defender may walk, dash or Drive Rush in first
+            from shotokan.punish import window_counts as _wc
+            m.update(_wc(pwin, name))
         m.update(defense_metrics(whf, jin, name))
         for t in DR_TYPES:
             m[t.replace(' ', '_')] = sum(e['player'] == name and e['type'] == t for e in events)

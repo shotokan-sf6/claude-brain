@@ -20,6 +20,16 @@ oki_strings: the attacker's whole string on the defender's wake-up, press by pre
   - result: 'blocked', 'hit' (a strike landed), 'throw' (a throw or command grab landed: the attacker's throw hit while the
     defender was held), 'teched' (the defender was held but teched the throw: no throw hit; 2026-12-15, before then these
     were 'throw' too), 'got hit', 'whiff', 'approach'.
+Kimberly's spray cans in strings (T-136, shog 2026-12-18, K3): a can lands about 105 frames after the throw, while she is
+  doing something else, and the game credits its hit to that action. With `cans` (kimberly_stocks.capture_throws per side):
+  - a can thrown in the string is a press whose result is the can's own (hit / blocked / parried / whiff, whenever it lands;
+    absorbed reads blocked, clashed whiff); it doesn't end the turn while another press follows within CAN_NEXT frames;
+  - a can that lands during the string (from the string's start, or from 40 frames before the wake-up for oki) but was
+    thrown before it gets a row of its own there, kind 'can';
+  - a can's contact is never a press's result (its hit or block is skipped, also for pokes); a blocked can is the block
+    the next press is judged against (blockstring / frame trap / gapped), so "can blocked, then 2LP" reads as a frame trap;
+  - a can that hits ends the string: the can's row carries the damage, and the last row ends with end_reason 'can hit'
+    (or the can's own row, end_reason 'hit', when it is the last).
 after_block: every time a player leaves blockstun (Structure note #4, frame-aware defense): the move just blocked, its
   block advantage (measured from the capture: frames between the attacker being free and the defender being free; the
   wiki's value alongside), and what the defender did in the next 30 frames and how it ended.
@@ -50,6 +60,21 @@ LIGHT = re.compile(r'^[25]?L[PK]$')
 BEFORE, AFTER, NEXT = 40, 30, 30
 SHIMMY_WAIT = 45   # frames after the walk-back window in which the attacker's hit counts as the shimmy's (2026-12-14)
 HOLD_SLACK = 10    # frames after the defender's hold ends in which the attacker's throw hit still counts as the throw's (2026-12-15)
+CAN_NEXT = 120     # frames: a press this soon after a can throw keeps the string going (the can lands ~105 frames after it; T-136)
+CAN_RESULT = {'hit': 'hit', 'blocked': 'blocked', 'absorbed': 'blocked', 'parried': 'parried', 'clashed': 'whiff', 'whiffed': 'whiff'}
+_CAN_ORDER = ('hit', 'blocked', 'absorbed', 'parried', 'clashed', 'whiffed')   # a double throw: the better of its two cans
+
+
+def can_index(cans, side):
+    """`side`'s cans (T-136): ({throw's first frame index: dict(k, outcome, kcs = [contact frame indexes])}, the frames whose
+    hits and blocks are a can's, not a press's). cans: {side: kimberly_stocks.capture_throws rows}; ({}, set()) without."""
+    by = {}
+    for t in (cans or {}).get(side) or []:
+        e = by.setdefault(t['k'], dict(k=t['k'], outcome='whiffed', kcs=[]))
+        if t.get('kc') is not None and t['outcome'] in CAN_RESULT and t['outcome'] not in ('clashed', 'whiffed'): e['kcs'].append(t['kc'])
+        if _CAN_ORDER.index(t['outcome']) < _CAN_ORDER.index(e['outcome']): e['outcome'] = t['outcome']
+    skip = {kc + d for e in by.values() for kc in e['kcs'] for d in range(3)}   # the contact frame and the 2 after (blockstun shows a frame late)
+    return by, skip
 
 
 def startup(fd, label):
@@ -114,11 +139,13 @@ def _held(fr, side, o, j, hits, side_name):
     return ('teched', None)
 
 
-def _outcome(fr, side, o, k, k_end, hits, side_name):
+def _outcome(fr, side, o, k, k_end, hits, side_name, skip=()):
     """What happened to a press started at k, up to k_end: ('hit', row) / ('got hit', row) / ('teched', None) / ('blocked', s0) /
-    ('whiff', None). A landed throw comes back as ('hit', row) with hit_kind 'throw' (the walk calls it result 'throw')."""
+    ('whiff', None). A landed throw comes back as ('hit', row) with hit_kind 'throw' (the walk calls it result 'throw').
+    skip: frame indexes where the attacker's spray can landed (can_index): its hit or block there isn't the press's (T-136)."""
     for j in range(k, min(len(fr), k_end)):
         if fr[j]['round'] != fr[k]['round']: break
+        if j in skip: continue
         for r in hits.get(fr[j]['i'], []):
             if r['attacker'] == side_name[side]: return ('hit', r)
             if r['attacker'] == side_name[o]: return ('got hit', r)
@@ -179,14 +206,48 @@ def _follow(fr, side, o, k_free, k_next, names, mname, label_of):
     return 'block / nothing'
 
 
-def _walk(fr, side, o, ps, w, sid, first_kind, rid, side_name, side_char, fd, label_of, hits, block_adv, names, mname, same_move):
+def _walk(fr, side, o, ps, w, sid, first_kind, rid, side_name, side_char, fd, label_of, hits, block_adv, names, mname, same_move,
+          cans=None, k_from=None):
     """One attacker string from the presses ps (wake-up oki or pressure): one row per press, ends on a blocked press that
     isn't plus, the third light, or a press that isn't blocked. A Drive Rush / dash into the next press is an approach.
-    Returns (rows, presses used)."""
+    cans: can_index() of the attacker (Kimberly's spray cans, T-136, see the module notes); cans landing from k_from on
+    are part of the string. Returns (rows, presses used)."""
     out, used = [], []
     idx = 0; lights = 0; prev_free = None; prev_start = None; after_approach = False
+    can_by, skip = cans or ({}, set())
+    can_row = {}    # throw frame -> its row, for cans thrown in this string
+    pending = sorted((kc, e['k']) for e in can_by.values() for kc in e['kcs'] if kc >= (k_from if k_from is not None else (ps[0] if ps else 0)))
+
+    def can_rec(k, kc, kind):
+        e = can_by[k]; res = CAN_RESULT[e['outcome']]
+        r_ = next((x for x in hits.get(fr[kc]['i'], []) if x['attacker'] == side_name[side]), None) if kc is not None and res == 'hit' else None
+        return dict(game_id=rid, round=fr[k]['round'] + 1, round_timer=fr[w]['round_timer'], attacker=side_name[side], defender=side_name[o],
+                    string_no=sid, idx=0, move=label_of(k), startup=startup(fd, label_of(k)), wiki_adv=None, measured_adv=None, kind=kind,
+                    gap=None, result=res, hit_kind=r_['hit_kind'] if r_ else None, damage=(r_['damage'] or 0) if r_ else 0,
+                    ends_turn=0, end_reason=None, follow='next press')
+
+    def landed(until):
+        """Cans landing before frame index `until`: a row for a can thrown before the string, the next press judged against a
+        blocked can; True when one hit (the string is over)."""
+        nonlocal idx, prev_free
+        while pending and pending[0][0] < until:
+            kc, k = pending.pop(0)
+            if fr[kc]['round'] != fr[ps[0]]['round']: continue
+            if k not in can_row:   # thrown before the string: its own row where it lands
+                idx += 1; r_ = can_rec(k, kc, 'can'); r_['idx'] = idx; out.append(r_); can_row[k] = r_
+            r_ = can_row[k]
+            if r_['result'] == 'blocked':
+                kf_ = _block_end(fr, o, kc)
+                if kf_ is not None: prev_free = kf_
+            elif r_['result'] == 'hit':
+                last = out[-1]
+                last.update(ends_turn=1, follow='end', end_reason='hit' if last is r_ else 'can hit')
+                return True
+        return False
+
     for n_, p in enumerate(ps):
         if prev_start is not None and p <= prev_start: continue
+        if landed(p): return out, used
         lab = label_of(p); idx += 1
         if lab.startswith(SUPER_JUMP): lab = 'SJC'   # only cancels are presses (_presses)
         su = startup(fd, lab); wiki = block_adv(side_char[side], lab)
@@ -205,10 +266,17 @@ def _walk(fr, side, o, ps, w, sid, first_kind, rid, side_name, side_char, fd, la
             else: kind = 'unknown startup'
             if lab.startswith('Throw'): kind = 'throw'
         nxt = ps[n_ + 1] if n_ + 1 < len(ps) else None
-        res = _outcome(fr, side, o, p, (nxt if nxt else p + 90), hits, side_name)
+        res = _outcome(fr, side, o, p, (nxt if nxt else p + 90), hits, side_name, skip)
         rec = dict(game_id=rid, round=fr[p]['round'] + 1, round_timer=fr[w]['round_timer'], attacker=side_name[side],
                    defender=side_name[o], string_no=sid, idx=idx, move=lab, startup=su, wiki_adv=wiki, measured_adv=None,
                    kind=kind or first_kind, gap=gap, result=res[0], hit_kind=None, damage=0, ends_turn=1, end_reason=None, follow=None)
+        ck = next((k for k in (p, p + 1, p - 1) if k in can_by), None)   # a spray can thrown in the string (T-136)
+        if ck is not None and res[0] != 'got hit':
+            c_ = can_rec(ck, (can_by[ck]['kcs'] or [None])[0], kind or first_kind); c_.update(idx=idx, gap=gap)
+            can_row[ck] = c_; out.append(c_); used.append(p); prev_start = p
+            if nxt is not None and nxt - p < CAN_NEXT: continue
+            if landed(p + CAN_NEXT): return out, used   # it hit with nothing pressed after it
+            c_.update(ends_turn=1, follow=None, end_reason=c_['result']); return out, used
         if res[0] == 'whiff' and APPROACH.match(lab) and nxt is not None and nxt - p < 60:
             rec.update(kind='approach', result='approach', ends_turn=0, follow='next press'); out.append(rec); used.append(p)
             after_approach = 'rush' if lab.startswith('Drive Rush') else 'sjc' if lab == 'SJC' else 'dash'; prev_start = p; continue
@@ -234,6 +302,11 @@ def _walk(fr, side, o, ps, w, sid, first_kind, rid, side_name, side_char, fd, la
         else: plus = (wiki > 0) if wiki is not None else (rec['measured_adv'] is not None and rec['measured_adv'] > 0)
         if LIGHT.match(lab): lights += 1
         in_reach = nxt is not None and kf is not None and nxt < kf + NEXT
+        # a spray can blocked (or hitting) after this press and before the next one, with the next press in reach of the can's
+        # block, keeps the turn: the next press is judged against the can (T-136)
+        cb = next((kc for kc, k_ in pending if kf is not None and nxt is not None and kf <= kc < nxt
+                   and CAN_RESULT[can_by[k_]['outcome']] in ('blocked', 'hit') and nxt < (_block_end(fr, o, kc) or kc) + NEXT), None)
+        in_reach = in_reach or cb is not None
         # a chain, cancel or Drive Rush cancel (next press before the defender is out of blockstun) keeps the turn whatever
         # this button's block advantage (2026-12-13: 21,215 pressure and 7,154 oki strings had been cut there as 'not plus')
         rec['follow'] = (_follow(fr, side, o, kf, nxt if in_reach else None, names, mname, label_of) if kf is not None else None)
@@ -243,9 +316,10 @@ def _walk(fr, side, o, ps, w, sid, first_kind, rid, side_name, side_char, fd, la
             elif nl.startswith('Throw'): rec['follow'] = 'throw'
             elif ns is not None: g = (nxt + ns - 1) - (kf + 3); rec['follow'] = 'frame trap' if g <= 0 else 'gapped'
             else: rec['follow'] = 'next press'
+        if cb is not None and nxt >= kf + NEXT: rec['follow'] = 'can'   # the can landing is what came next (T-136)
         # a follow-up that frame traps (beats a 4f button) keeps the turn even after an even or minus button, e.g. an H dive kick
         # that was 0 on block at that height (2026-12-13: about 520 strings had been cut there)
-        keeps = plus or (LIGHT.match(lab) and lights < 3) or (in_reach and nxt < kf) or (in_reach and rec['follow'] == 'frame trap')
+        keeps = plus or (LIGHT.match(lab) and lights < 3) or (in_reach and nxt < kf) or (in_reach and rec['follow'] == 'frame trap') or cb is not None
         if not keeps or not in_reach or kf is None:
             rec['end_reason'] = 'not plus' if not plus and not (LIGHT.match(lab) and lights < 3) else ('3 lights' if LIGHT.match(lab) and lights >= 3 else 'no follow-up')
             if rec['follow'] == 'shimmy' and kf is not None:   # the string ended walking back: did the shimmy catch a press? (shog, 2026-12-14)
@@ -262,7 +336,7 @@ def _walk(fr, side, o, ps, w, sid, first_kind, rid, side_name, side_char, fd, la
     return out, used
 
 
-def oki_strings(fr, names, side_name, side_char, other, mname, pretty, rid, rows, fd_of, same_move, block_adv, taken=None, wakes=None):
+def oki_strings(fr, names, side_name, side_char, other, mname, pretty, rid, rows, fd_of, same_move, block_adv, taken=None, wakes=None, cans=None):
     """taken: {side: set of press frames} filled with the presses used, so pressure_strings skips them.
     wakes: a list filled with every wake-up in order, pressed on or not (game_id, round, round_timer, attacker, defender,
     string_no or None; 2026-12-14, for the after-a-reversal counts)."""
@@ -282,7 +356,8 @@ def oki_strings(fr, names, side_name, side_char, other, mname, pretty, rid, rows
             if not ps or ps[0] > w + AFTER: continue
             # the attacker mustn't be in a combo / their own wake-up: the first press must start after the knockdown began
             sid += 1; wk['string_no'] = sid
-            rows_, used_ = _walk(fr, side, o, ps, w, sid, 'meaty', rid, side_name, side_char, fd, label_of, hits, block_adv, names, mname, same_move)
+            rows_, used_ = _walk(fr, side, o, ps, w, sid, 'meaty', rid, side_name, side_char, fd, label_of, hits, block_adv, names, mname, same_move,
+                                 can_index(cans, side), w - BEFORE)
             out += rows_; taken.setdefault(side, set()).update(used_)
     return out
 
@@ -300,7 +375,7 @@ def medium_reach(fd):
     return max(r) if r else MEDIUM_REACH_DEFAULT
 
 
-def pressure_strings(fr, names, side_name, side_char, other, mname, pretty, rid, rows, fd_of, same_move, block_adv, taken=None):
+def pressure_strings(fr, names, side_name, side_char, other, mname, pretty, rid, rows, fd_of, same_move, block_adv, taken=None, cans=None):
     """Pressure: the same press-by-press strings as oki (2026-12-13), but starting from a button the defender blocks while
     free (not in blockstun, not on wake-up or in hitstun), or from the Drive Rush / dash right before it, and only when the
     attacker's longest medium would reach when the defender leaves blockstun (otherwise it's a blocked neutral poke).
@@ -308,7 +383,7 @@ def pressure_strings(fr, names, side_name, side_char, other, mname, pretty, rid,
     hits = _hits_by_frame(rows)
     out = []; sid = 0; taken = {} if taken is None else taken
     for o in ('p1', 'p2'):
-        side = other[o]; fd = fd_of(side_char[side]); reach = medium_reach(fd)
+        side = other[o]; fd = fd_of(side_char[side]); reach = medium_reach(fd); ci = can_index(cans, side)
         label_of = lambda k, s=side: pretty(mname(names, s, fr[k][s].get('action_id')), side_char[s])
         allp = _presses(fr, side, 1, len(fr), names, mname, same_move)
         used = set(taken.get(side, ()))
@@ -317,7 +392,7 @@ def pressure_strings(fr, names, side_name, side_char, other, mname, pretty, rid,
             d = fr[p][o]
             if (d.get('blockstun') or 0) > 0 or d.get('act_st_name') in NOT_FREE: continue
             nxt = allp[i + 1] if i + 1 < len(allp) else None
-            res = _outcome(fr, side, o, p, (nxt if nxt else p + 90), hits, side_name)
+            res = _outcome(fr, side, o, p, (nxt if nxt else p + 90), hits, side_name, ci[1])
             if res[0] != 'blocked': continue
             # a blocked poke is pressure only if a medium follow-up would reach when the defender gets out of blockstun;
             # otherwise it stays a neutral poke (shog, 2026-12-13)
@@ -329,7 +404,8 @@ def pressure_strings(fr, names, side_name, side_char, other, mname, pretty, rid,
                 start = allp[i - 1]
             ps = [q for q in allp if start <= q < start + 400 and q not in used and fr[q]['round'] == fr[start]['round']]
             sid += 1
-            rows_, used_ = _walk(fr, side, o, ps, start, sid, 'opener', rid, side_name, side_char, fd, label_of, hits, block_adv, names, mname, same_move)
+            rows_, used_ = _walk(fr, side, o, ps, start, sid, 'opener', rid, side_name, side_char, fd, label_of, hits, block_adv, names, mname, same_move,
+                                 ci, start)
             out += rows_; used.update(used_)
         taken[side] = used   # so pokes() skips presses already in an oki or pressure string
     return out
@@ -363,7 +439,7 @@ def poke_class(fd, lab):
 POKE_REWARD = 120   # frames after a poke whose damage counts as its reward (2 s: the combo or the opponent's answer)
 
 
-def pokes(fr, names, side_name, side_char, other, mname, pretty, rid, rows, fd_of, same_move, taken=None):
+def pokes(fr, names, side_name, side_char, other, mname, pretty, rid, rows, fd_of, same_move, taken=None, cans=None):
     """Pokes (shog, 2026-12-13): ground normals pressed in neutral, while the defender is free and the press isn't part of an
     oki or pressure string (a blocked button in medium reach is a pressure opener, not a poke). One row per poke: result,
     distance (capture units), the net damage in the next 2 s (reward: dealt minus taken), and what the attacker did next."""
@@ -381,7 +457,7 @@ def pokes(fr, names, side_name, side_char, other, mname, pretty, rid, rows, fd_o
             lab = label_of(p)
             if not re.match(r'^[1-9][LMH][PK]', lab): continue   # ground normals only (no jump attacks, throws, target combos)
             nxt = allp[i + 1] if i + 1 < len(allp) else None
-            res = _outcome(fr, side, o, p, (nxt if nxt else p + 90), hits, side_name)
+            res = _outcome(fr, side, o, p, (nxt if nxt else p + 90), hits, side_name, can_index(cans, side)[1])   # a can's hit isn't the poke's (T-136)
             kind = res[0]; hk = res[1].get('hit_kind') if kind in ('hit', 'got hit') else None
             if kind == 'hit' and hk in ('counter hit', 'punish counter'): kind = hk
             if kind == 'got hit' and hk in ('counter hit', 'punish counter'): kind = 'got ' + hk

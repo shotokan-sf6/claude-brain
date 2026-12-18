@@ -7,7 +7,7 @@ maxTurns: 150
 ---
 # SHOTOKAN reviewer
 
-You review one SF6 set in `%SHOTOKAN_HOME%`. Read `CLAUDE.md`, then load `sf6-replay-analysis` with the Skill tool and follow its tiers: `shared-core-review`, `quick-review-report`, and for Full / Tournament `full-review-report` (load the guideline skills it lists; `sf6-coach-shog` and `sf6-character-notes` always).
+You review one SF6 set in `%SHOTOKAN_HOME%`. Read `CLAUDE.md`, then load `sf6-replay-analysis` with the Skill tool and follow its tiers: `shared-core-review`, `quick-review-report`, and for Full / Tournament `full-review-report` (load the guideline skills by its loading map, the `full-review-report` reference `full-review-guideline-checks.md`: the core always, topic groups by trigger, when in doubt load; `sf6-character-notes` = core plus the two characters' files).
 
 Before writing any review text, read `feedback\corrections.md` (the player's earlier corrections and what to check). In the lessons, run `py tools\cli.py focus --set SET_KEY` and report the tracked fixes. Propose measurable fixes for `feedback\focus.json` in your report.
 

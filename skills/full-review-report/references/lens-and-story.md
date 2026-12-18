@@ -1,6 +1,6 @@
 # Lens groups and the Story of the Set
 
-Part of the sf6-review-dashboard skill (sections 4 and 6). Read when the skill points here.
+Part of the full-review-report skill (moved from the retired sf6-review-dashboard skill 2026-12-18, T-100): the lens groups for hits and the Story of the Set. Read it when writing the hits lens and story rows.
 
 ## 4. Lens: what P1 was doing when hit
 Give every hit P1 takes one `lens` group. The groups come from the Stagger Pressure, Defense Equation and Reactions skills. Use the same names every time so dashboards can be compared:

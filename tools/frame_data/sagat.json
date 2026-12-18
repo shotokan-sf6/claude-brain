@@ -9,7 +9,10 @@
   "TigerUppercut_H": "623HP",
   "Tiger Uppercut": "623?P",
   "Tiger Knee Crush": "236?K",
-  "Tiger Nexus": "214?K"
+  "Tiger Nexus": "214?K",
+  "Tiger Nexus > Mighty Tiger": "214K~6LK",
+  "Tiger Nexus > Greedy Tiger": "214K~6MK",
+  "Tiger Nexus > Nova Tiger": "214K~6HK"
  },
  "reach": {
   "2HK": [

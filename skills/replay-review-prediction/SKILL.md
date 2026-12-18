@@ -1,6 +1,6 @@
 ---
 name: "replay-review-prediction"
-description: "Before analyzing any SF6 set, predict both players' gameplans, the winner, score and path to victory, then grade the prediction after the review. Run it for every replay review, even when the player doesn't ask."
+description: "Blind pre-set prediction for every SF6 set review: both gameplans, winner, score and path to victory, written before any capture or result is opened, graded after the review."
 ---
 
 # Replay review prediction

@@ -1,6 +1,6 @@
 ---
 name: "sf6-fgc-glossary"
-description: "FGC and Street Fighter vocabulary from Infil's Fighting Game Glossary (General and Street Fighter terms), paraphrased and grouped for SF6 replay reviews. Use to define or check a term, keep review wording consistent, or explain a concept to the player."
+description: "FGC and Street Fighter terms from Infil's glossary, grouped for SF6. Use to define or check a term, keep review wording consistent, or explain a concept."
 ---
 
 # FGC glossary (Infil): General + Street Fighter terms
@@ -11,7 +11,7 @@ The site's separate "Commonly Used" category (92 terms: footsies, frame trap, me
 
 ## How to use this in reviews
 - Use these terms consistently in reports, dashboards and story items, and define a term in a few words the first time it appears if the player might not use it.
-- The player's own definitions win where they differ. From the sf6-review-dashboard skill:
+- The player's own definitions win where they differ (the review datasets' terms, `full-review-report` references):
   - **round** = one life bar;
   - **game** = one replay;
   - **set** = a group of games (FT2/FT3/FT5).

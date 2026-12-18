@@ -7,7 +7,8 @@ For each combo (a hits row with a combo_routes row; throws and reversals left ou
   - fit the attacker's resources at the first hit: super bars >= the route's super; Drive >= the route's Drive, except that the
     last Drive Rush cancel can be done with less than 3 bars (it burns the player out, which doesn't count when it kills);
   - for Mai, use no more flame stocks (route steps tagged "(Homura)") than she had (combo_routes.stocks_before; NULL counts
-    as none, 2026-12-01);
+    as none, 2026-12-01); for Kimberly, no more spray cans ('Spray can' 1, 'Double Spray Cans' 2; the library's `stocks`)
+    than she held (T-136, 2026-12-18: the same stocks_before, from kimberly_stocks.timeline; likely, the game shows no count);
   - use Critical Art (labelled 'CA' or 'Critical Art') only when the attacker was at 25% life or less (CA_HP) before the combo
     (combo_routes.attacker_hp_before, 2026-12-01; NULL = unknown, so no CA routes) and had 3 bars (the route's super);
   - do enough damage: the route's median damage for the same starter type (counter hit / punish counter fall back to clean hit,
@@ -141,7 +142,7 @@ def route_damage(r, kind):
 
 def affordable(r, drive, sup, stocks=None):
     if (r.get('super') or 0) > int(sup + 1e-6): return False
-    if (r.get('stocks') or 0) > (stocks or 0): return False   # Mai: a route with powered specials needs that many flame stocks
+    if (r.get('stocks') or 0) > (stocks or 0): return False   # Mai's flame stocks / Kimberly's spray cans (T-136): the route needs that many
     need = r.get('drive') or 0
     if drive + 1e-6 >= need: return True
     return 'DRC' in r['route'] and drive > 0 and drive + 1e-6 >= need - 3 + 0.01   # last DRC on what's left (burns out)

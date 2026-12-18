@@ -150,6 +150,17 @@ Where a move's input came from: ours (the move's own name or label, our aliases)
 The stronger version of a special that a character state unlocks (Jamie's drink level), as the game names it. Not an OD move: it spends no Drive, and an enhanced move can be OD as well.
 _Avoid_: OD, EX (for the enhanced version)
 
+**Block punish window**:
+A move the player blocked at -5 or worse, at close or mid range, counted as a chance to punish. Two counts (T-106): stand-still, where a starter fast enough reaches from where the player stood, and with movement, where it still reaches after walking, forward dashing or (with a Drive bar) Drive Rushing in first, the movement and the startup inside the window. Unknown reach stays counted in both. Always say which one a rate uses.
+_Avoid_: missed punish (for a window no starter could reach), a punish rate without saying stand-still or with movement
+
+**Spray can** (Kimberly):
+One of Kimberly's can bombs: 22P throws one (Spray Can, L / M / H by distance), 22PP throws two at once (Double Spray Cans), 22K refills one (Refill Spray Cans) and 22KK fills them (OD Refill Spray Cans). She starts a game with 2, holds at most 3 and keeps them between rounds. The count is inferred from her moves (likely): the game shows it but the capture has no field for it (T-136).
+_Avoid_: Spray can (smoke) (that was Hidden Variable, her teleport), Spray can (L) for a refill
+
+**Can in a string**:
+A spray can that is part of a pressure or oki string: thrown in it (a press whose result is the can's, whenever it lands) or thrown before and landing in it (its own row, kind can). A blocked can is the block the next press is judged against; a can that hits ends the string (end reason can hit) (T-136).
+
 ## Offense
 
 **2HP flow**:

@@ -1,6 +1,6 @@
 ---
 name: "sf6-coach-juzzy-tips"
-description: "SF6 lessons from Juzzy's 'Juzz the Tip' videos (juzz87, 1600 MR Ken coach): neutral skips before footsies, pressing with intention, meter management and cashing out, enforcing plus frames, delay timing, overextending in the corner, defensive decision making, autopilot, turns and pushback, the don't-whiff drill, landing minus buttons too close. Load during every SF6 replay review."
+description: "Juzzy's 'Juzz the Tip' lessons: neutral skips, pressing with intention, cashing out meter, enforcing plus frames, delay timing, autopilot, pushback. Core for Juzzy students' Full reviews; use for those topics."
 ---
 
 # Juzz the Tip (Coach Juzzy)

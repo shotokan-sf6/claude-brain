@@ -176,7 +176,11 @@ CREATE TABLE IF NOT EXISTS punish_windows (       -- defender left blockstun wit
   used_damage INTEGER,   -- the best library route value from the starter actually used (same resources), NULL when the library hasn't that starter
   damage_gap INTEGER,    -- max(0, best_damage - punish_damage) on judged punishes
   starter_verdict TEXT,  -- optimal / suboptimal / unknown (punished windows only)
-  verdict_note TEXT);    -- why unknown, or what decided it
+  verdict_note TEXT,     -- why unknown, or what decided it
+  -- T-106 (2026-12-18, moving first): from the capture, and the punish step's reach check stand-still / after walking, dashing or Drive Rushing in
+  defender_drive INTEGER,   -- the defender's Drive gauge on the first free frame (1 bar = 10,000; 0 in burnout); a raw Drive Rush in needs a bar. NULL = not read (before T-106)
+  reach_still TEXT,         -- punish.window_reach: 'yes' / 'no' / 'unknown', from where the defender stood (the stand-still counters)
+  reach_moving TEXT);       -- the same after moving first (walk, forward dash, raw Drive Rush with a bar; shotokan/approach.py): the _mv counters
 
 CREATE TABLE IF NOT EXISTS resources (            -- Drive / super spent per player per round, by category (bars; 1 bar = 10,000)
   set_key TEXT REFERENCES sets ON DELETE CASCADE, replay_id TEXT, round INTEGER, player_id INTEGER,
@@ -225,21 +229,21 @@ CREATE INDEX IF NOT EXISTS ix_projectiles_set ON projectiles(set_key);
 CREATE TABLE IF NOT EXISTS oki_strings (          -- the attacker's whole string on the defender's wake-up, press by press (2026-12-13, shared_core_turns.py)
   set_key TEXT REFERENCES sets ON DELETE CASCADE, replay_id TEXT, round INTEGER, round_timer INTEGER, attacker_id INTEGER, defender_id INTEGER,
   string_no INTEGER, idx INTEGER, move TEXT, startup INTEGER, wiki_adv INTEGER, measured_adv INTEGER,
-  kind TEXT,          -- against the press before: meaty (first press), blockstring, frame trap (gap <= 0), gapped, throw, unknown startup
+  kind TEXT,          -- against the press before: meaty (first press), blockstring, frame trap (gap <= 0), gapped, throw, unknown startup, frame kill, approach; can (a Kimberly spray can thrown before the string that landed in it, its own row; T-136)
   gap INTEGER,        -- frames between this press becoming active and a 4f button pressed on the defender's first free frame (<= 0 beats or trades)
-  result TEXT,        -- blocked, hit (a strike landed), throw (a throw / command grab landed: its hit landed while the defender was held; damage = the throw's), teched (held but no throw hit: the defender teched it; 2026-12-15, 'throw' before), got hit, whiff, approach
+  result TEXT,        -- blocked, hit (a strike landed), throw (a throw / command grab landed: its hit landed while the defender was held; damage = the throw's), teched (held but no throw hit: the defender teched it; 2026-12-15, 'throw' before), got hit, whiff, approach; a Kimberly spray can's row: the can's own outcome whenever it lands, hit / blocked / parried / whiff (T-136)
   hit_kind TEXT, damage INTEGER, ends_turn INTEGER,
-  end_reason TEXT,    -- not plus, 3 lights, no follow-up, hit, got hit, throw, teched, whiff, shimmy hit
-  follow TEXT,        -- what the attacker did right after this press: blockstring, frame trap, gapped, throw, shimmy, walk forward, jump, drive rush, block / nothing, end (the round moved on: hit, knockdown, landed or teched throw)
+  end_reason TEXT,    -- not plus, 3 lights, no follow-up, hit, got hit, throw, teched, whiff, shimmy hit, can hit (a Kimberly spray can hit after this press and ended the string; T-136), parried / blocked (a can row with no press after it)
+  follow TEXT,        -- what the attacker did right after this press: blockstring, frame trap, gapped, throw, shimmy, walk forward, jump, drive rush, block / nothing, next press, can (a Kimberly spray can landed before the next press and kept the turn; T-136), end (the round moved on: hit, knockdown, landed or teched throw)
   install INTEGER);   -- 1: the string started while the attacker's install was running (one value per string; shotokan/install.py, 2026-12-16)
 CREATE INDEX IF NOT EXISTS ix_oki_strings_set ON oki_strings(set_key);
 CREATE TABLE IF NOT EXISTS pressure_strings (     -- the attacker's string from a button blocked in neutral, press by press (same columns as oki_strings; 2026-12-13)
   set_key TEXT REFERENCES sets ON DELETE CASCADE, replay_id TEXT, round INTEGER, round_timer INTEGER, attacker_id INTEGER, defender_id INTEGER,
   string_no INTEGER, idx INTEGER, move TEXT, startup INTEGER, wiki_adv INTEGER, measured_adv INTEGER,
-  kind TEXT,          -- opener (the first blocked button), approach (Drive Rush / dash into it), blockstring, frame trap, gapped, throw, unknown startup
+  kind TEXT,          -- opener (the first blocked button), approach (Drive Rush / dash into it), blockstring, frame trap, gapped, throw, unknown startup, can (as oki_strings; T-136)
   gap INTEGER,
-  result TEXT,        -- as oki_strings: blocked, hit, throw (landed), teched (held, no throw hit; 2026-12-15), got hit, whiff, approach
-  hit_kind TEXT, damage INTEGER, ends_turn INTEGER, end_reason TEXT, follow TEXT,
+  result TEXT,        -- as oki_strings: blocked, hit, throw (landed), teched (held, no throw hit; 2026-12-15), got hit, whiff, approach; a spray can's own outcome (T-136)
+  hit_kind TEXT, damage INTEGER, ends_turn INTEGER, end_reason TEXT, follow TEXT,   -- end_reason / follow as oki_strings (with can hit / can, T-136)
   install INTEGER);   -- as oki_strings: the string started during the attacker's install (2026-12-16)
 CREATE INDEX IF NOT EXISTS ix_pressure_strings_set ON pressure_strings(set_key);
 CREATE TABLE IF NOT EXISTS pokes (                -- ground normals pressed in neutral, not part of an oki or pressure string: pokes, neutral lights and cancellable normals by class (2026-12-13, shared_core_turns.py)

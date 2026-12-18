@@ -1,6 +1,6 @@
 ---
 name: "shotokan-report"
-description: "Build a SHOTOKAN report for the site's Reports page from a reusable format: a JSON spec (format + subject + comparison groups + hand-written text) that tools\\shotokan\\reports fills from sf6.db and renders. Formats: player (one player on one character vs peers), mr-band (MR band coaching: next MR step, neutral distances, oki, hardest matchups), character (the players of one character), head-to-head (two players), progress (one player over time), session (one day's sets vs the usual), matchups (by opponent character), free (a topic study). Use whenever the player asks for a report, write-up, comparison or overview of players, characters or a stretch of sets, or to rebuild reports after a data fix."
+description: "Build a SHOTOKAN report for the site's Reports page from a JSON spec (player, mr-band, character, head-to-head, progress, session, matchups, free). Use for any report, write-up, comparison or overview, or a rebuild after a data fix."
 ---
 
 # SHOTOKAN reports

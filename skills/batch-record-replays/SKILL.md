@@ -1,6 +1,6 @@
 ---
 name: batch-record-replays
-description: Record a list of SF6 replays by replay ID with no one at the controls, using tools\batch\batch_record.py (batch_replays.lua plays each replay in SF6, capture_replay.lua saves the frame capture, OBS records the video) and file them as <ID>.mp4 + <ID>.json in the replays folder. Use after pull-buckler-replays, or when the player gives replay IDs to record or capture.
+description: "Record SF6 replays by ID unattended with batch_record.py (SF6 plays, the capture script saves frames, OBS records) and file the .mp4 + .json. Use after pull-buckler-replays or when given replay IDs to record."
 ---
 
 # Batch record replays

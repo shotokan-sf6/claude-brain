@@ -8,6 +8,8 @@ first hit it was landed from (max_dist; the lethal check only offers a route ins
 doesn't kill (oki: the median frame advantage when both players are free again, hits.kd_adv, its range, how many combos it's
 measured on, and the most common way the victim got up: hard knockdown, back recovery, normal recovery or none; 2026-11-30).
 Mai: route steps tagged "(Homura)" are powered-up specials; `stocks` is how many flame stocks the route uses (2026-12-01).
+Kimberly (T-136, 2026-12-18): `stocks` is how many spray cans the route throws (a 'Spray can' step 1, 'Double Spray Cans' 2,
+kimberly_stocks.cans_in; a can that opened the combo counts, since combo_routes.stocks_before is read before its throw).
 A route seen fewer than MIN times is left out.
 The 'hand' section of an existing file (hand-added routes, e.g. from the wiki) is kept as is.
 Super levels (2026-12-08): every label style the analyzer uses counts: SA1-3, Critical Art / CA (3), "Super Lv1" / "Super LV3",
@@ -34,6 +36,7 @@ usage: combo_library.py DB CHARACTER|--all [--min 2]   (--all: every character w
 import json, os, re, sqlite3, statistics as S, sys, collections as C
 import os as _os_, sys as _sys_; _sys_.path.insert(0, _os_.path.dirname(_os_.path.abspath(__file__)))
 from shotokan import counterflags as CF   # noqa: E402  counter flags per game (T-63, 2026-12-16)
+import kimberly_stocks   # noqa: E402  Kimberly's spray cans in a route (T-136)
 
 CORNER = 2.5
 SUPER = {'SA1': 1, 'SA2': 2, 'SA3': 3, 'CA': 3, 'Critical Art': 3}   # the analyzer labels CA 'Critical Art' (fix 2026-12-01)
@@ -51,6 +54,12 @@ def super_level(step):
         m = rx.search(step)
         if m: return fixed or int(m.groups()[-1])
     return 0
+
+
+def route_stocks(route):
+    """The character resource a route spends, matched against combo_routes.stocks_before: Mai's flame stocks ('(Homura)'
+    steps) or Kimberly's spray cans (T-136). The step labels are each character's own, so one count serves both."""
+    return (route or '').count('(Homura)') + kimberly_stocks.cans_in(route)
 
 
 def needs(route):
@@ -99,7 +108,7 @@ def build(con, char, mn):
             d = [x[2] for x in xs if x[1] == kind]
             by[kind] = dict(n=len(d), best=max(d), median=int(S.median(d)))
         out.append(dict(route=route, starter=starter, position=pos, drive=drive, super=sup,
-                        stocks=route.count('(Homura)'),
+                        stocks=route_stocks(route),
                         seen=len(xs), killed=sum(bool(x[3]) for x in xs), damage=by, best=max(x[2] for x in xs),
                         flagged=dict(C.Counter(x[1] for x in xs if x[7])),   # uses in flagged captures by starter type (T-63, 2026-12-16)
                         max_dist=max(dists) if dists else None,
