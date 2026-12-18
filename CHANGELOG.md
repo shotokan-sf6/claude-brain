@@ -2,6 +2,9 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.5.5 (2026-12-18, frame data: one normal value per move)
+- T-128: frame data, one normal value per move (a clean hit on the first active frame; few samples, never a meaty fallback). Counter hit / punish counter / Drive Rush by formula (+2 / +4 on hit, +4 on block and hit, additive), with the measured values kept as an internal check and `frames formula` listing exceptions and hit effects (crumple, wall splat, spin, launch, knockdown from the victim's reaction id). Air normals and dive kicks vary with height; specials vary with spacing (typical + best; distance fit proposed only). Total and recovery shown X(Y), on contact (whiff); active frames from the meaty spread for ground normals (94.5% agreement with references). Best meaty value stored internally only. `move_frames.varies`, migration 0024.
+
 ## 0.5.4 (2026-12-18, rekka outcomes, Yasmine rekka-like)
 - Rekka chains (T-125): the defender's real choice after each blocked stage is kept ('hit by next stage' is now an outcome); walked forward / walked back split from waited; per-stage outcome and damage columns (`s<n>_out`, `s<n>_out_dmg`, `s<n>_def_wait`, `s<n>_next_lead`); a press wins within 30 frames (was 90); every press counts, with continued / stopped counters and metrics; `rekka table` prints continued / stopped x choice with outcomes; migration 0023.
 - Yasmine's Daloy ng Tubig > Alon > Alon 2 is stored as a rekka-like chain (`rekka_chains.kind`) with its own counters `rkl_*` / `rkld_*` and metrics `rekkalike_*`, never pooled with Jamie's rekka; per-character rekka definition (branched, enhanced, kind).

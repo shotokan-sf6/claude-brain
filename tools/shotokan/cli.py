@@ -85,8 +85,13 @@ Database and outputs
                                           tools\\frame_data\\move_frames.json (ours, ships) and the move id map frame_data\\action_ids.json
                                           (the analyzer's special strengths, T-117); the wiki / FAT check report to history\\frames-check.txt
                                           and its publish gate (P4: a checked field exports at 85%+ agreement); backs up first
+                                          and the state formula's check to history\\frames-formula.txt (T-128)
   frames check [--fat FAT_JSON]           the check report alone, from the current move_frames.json (internal, never published)
-  frames show CHAR [--patch P]            a character's measured moves as text (input, label, id, startup, total, block / hit adv, damage)
+  frames formula [--fat FAT_JSON]         the state formula's internal check from move_obs, read-only (T-128): moves whose measured
+                                          counter-hit / punish-counter / Drive Rush value breaks the formula or whose counter hit
+                                          has another hit effect, and the spacing specials with their fits -> history\\frames-formula.txt
+  frames show CHAR [--patch P]            a character's measured moves as text (input, label, id, startup, active, recovery X(Y), total X(Y),
+                                          block / hit normal value with the varies marks, damage)
   frames modern-sets                      set keys with a Modern-control side (re-analyze them after landing T-117), read-only
   frames patchmap NOTES.json --patch P [--out FILE]  draft frame_data\\patch_moves_<P>.json from a saved Buckler battle_change JSON:
                                           each patch-notes move matched to move ids by input, uncertain matches marked for a hand check
@@ -602,6 +607,7 @@ def _main(argv=None):
         from shotokan import store, moveframes as MF
         db = store.default_db()
         report_path = os.path.join(os.path.dirname(os.path.abspath(db)), 'frames-check.txt')
+        formula_path = os.path.join(os.path.dirname(os.path.abspath(db)), 'frames-formula.txt')   # T-128, internal
         if sub == 'backfill':
             ap = argparse.ArgumentParser(prog='cli.py frames backfill'); ap.add_argument('--set'); ap.add_argument('--workers', type=int)
             a = ap.parse_args(rest)
@@ -615,9 +621,18 @@ def _main(argv=None):
             ex = MF.build(con, patches=a.patch.split(',') if a.patch else None, write_files=not a.no_files, fat=a.fat or MF.default_fat())
             con.commit(); con.close()
             open(report_path, 'w', encoding='utf-8').write('\n'.join(ex['_check']['lines']) + '\n')
+            open(formula_path, 'w', encoding='utf-8').write('\n'.join(ex['_formula']['lines']) + '\n')
             n = sum(len(m) for by in ex['characters'].values() for m in by.values())
             print(f"move_frames: {len(ex['characters'])} characters, {n} moves over patches {', '.join(ex['patches'])}; "
-                  f"withheld fields: {', '.join(k for k, v in ex['gate'].items() if v == 'withheld') or 'none'}; check report: {report_path}")
+                  f"withheld fields: {', '.join(k for k, v in ex['gate'].items() if v == 'withheld') or 'none'}; check report: {report_path}; "
+                  f"formula check: {formula_path}")
+        elif sub == 'formula':
+            ap = argparse.ArgumentParser(prog='cli.py frames formula'); ap.add_argument('--fat'); a = ap.parse_args(rest)
+            con = store.connect(readonly=True)
+            ex = MF.build(con, write_files=False, write_table=False, fat=a.fat or MF.default_fat())
+            con.close()
+            open(formula_path, 'w', encoding='utf-8').write('\n'.join(ex['_formula']['lines']) + '\n')
+            print('\n'.join(ex['_formula']['lines'][:40])); print(f'... full report: {formula_path}')
         elif sub == 'check':
             ap = argparse.ArgumentParser(prog='cli.py frames check'); ap.add_argument('--fat'); a = ap.parse_args(rest)
             ex = MF.load_export()
@@ -645,7 +660,7 @@ def _main(argv=None):
             ap.add_argument('--seed', type=int, default=17); a = ap.parse_args(rest)
             print(MF.verify_labels(a.limit, a.seed))
         else:
-            sys.exit('frames backfill [--set KEY] [--workers N] | build [--patch P] [--fat F] [--no-files] | check [--fat F] | show CHAR [--patch P] '
+            sys.exit('frames backfill [--set KEY] [--workers N] | build [--patch P] [--fat F] [--no-files] | check [--fat F] | formula [--fat F] | show CHAR [--patch P] '
                      '| modern-sets | patchmap NOTES.json --patch P [--out F] | verify-labels [--limit N] [--seed S]')
         return
     if cmd == 'burnout':   # 2026-12-16: burnout events (shotokan/burnout.py, shared state in shotokan/gamestate.py)

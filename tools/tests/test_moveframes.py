@@ -13,6 +13,15 @@ Synthetic captures and made-up move_obs rows only (ADR 0006): no real player, re
   - projectile moves (Q6): startup from the spawn, recovery = total - startup, no advantage
   - thresholds (F3), carry-forward (F4) and the patch-notes 'changed' mark (Q9) in build()
   - the export files pass framedata's public filter unchanged (they are ours)
+T-128 (shog 2026-12-18), each failing on the T-114 code:
+  - the normal value is the first-active-frame clean sample, never a meaty one normalised back
+  - the state formula (counter hit +2 / punish counter +4 on hit, Drive Rush +4, added up, + (k - 1) for a meaty)
+  - the formula-exception listing (a measured value off the formula; a counter-hit effect unlike a clean hit's)
+  - air normals: a landing-based range marked 'varies with height'
+  - specials whose clean same-stun samples spread over 2 frames: median + best, 'varies with spacing', with a fit
+  - X(Y): total and recovery on contact with the whiff value in brackets; active frames from the meaty spread
+  - under 3 first-frame samples: 'few samples', never a meaty fallback
+  - hit effects read from the victim's reaction animation
 """
 import json
 import os
@@ -228,9 +237,10 @@ def test_projectile_startup_recovery_and_no_advantage():
     assert 'block_adv' not in m and 'hit_adv' not in m
 
 
-def test_strike_recovery_not_measured():
+def test_strike_recovery_not_measured_without_active_frames():
+    # no advantage samples, so no meaty spread: active and recovery stay 'not measured yet' (T-128)
     m = MF.measure({'start': {'classic': 3}, 'contact': {'block|5': 3}, 'total': {'block|22': 3}})
-    assert 'recovery' not in m and 'recovery (strikes)' in MF.NOT_MEASURED
+    assert 'recovery' not in m and 'active' not in m and any(x.startswith('active and recovery') for x in MF.NOT_MEASURED)
 
 
 # ---------------------------------------------------------------- build: thresholds, carry-forward, changed
@@ -259,7 +269,7 @@ def test_build_thresholds_carry_and_changed(tiny_db, tmp_path):
     ex = MF.build(con, folder=folder, fat=None)
     by = ex['characters']['Testchar']
     a = {m['id']: m for m in by['20261013']}
-    assert a[600]['fields']['block_adv'] == dict(value=-2, n=4, agree=1.0, few=False, lo=-2, hi=-2)
+    assert a[600]['fields']['block_adv'] == dict(value=-2, n=4, agree=1.0, few=False)   # T-128: one normal value, no range
     assert a[600]['input'] == '5MP'
     assert a[606]['fields']['block_adv']['few'] is True                        # n < 3
     assert a[601]['fields']['total']['few'] is True and a[601]['fields']['total']['agree'] == 0.75   # under 80%
@@ -297,3 +307,154 @@ def test_export_files_pass_the_public_filter(name):
     text = json.dumps({'characters': {'Testchar': {'20261013': [{'id': 600, 'fields': {'block_adv': {'value': -2}}}]}}})
     assert not framedata.is_character_file(name)
     assert framedata.public_text(name, text) == text
+
+
+# ---------------------------------------------------------------- T-128: one normal value, the state formula, variable moves
+
+def _ob(**kinds):
+    ob = {'start': {'classic': 30}}
+    ob.update(kinds)
+    return ob
+
+
+def test_normal_value_is_the_first_frame_clean_sample_not_a_meaty():
+    # startup 6 (first contact rel 5); 10 meaty blocks on rel 8 with another stun (+0 there, -3 when normalised back)
+    ob = _ob(contact={'block|5': 3, 'block|8': 10, 'hit|5': 4, 'hit|7': 9}, total={'block|22': 13},
+             block={'normal|-1|5': 3, 'normal|0|8': 10}, hit={'normal|6|5': 4, 'normal|6|7': 9})
+    m = MF.measure(ob)
+    assert m['startup']['value'] == 6
+    assert m['block_adv']['value'] == -1 and m['block_adv']['n'] == 3     # T-114 normalised the meaties: -3 on 13
+    assert m['hit_adv']['value'] == 6 and m['hit_adv']['n'] == 4          # T-114: +4 on 13
+    assert 'lo' not in m['block_adv'] and m['block_adv']['later'] == 10
+
+
+def test_state_formula():
+    assert MF.state_value(1, 'hit', ('ch',)) == 3 and MF.state_value(1, 'hit', ('pc',)) == 5
+    assert MF.state_value(1, 'hit', ('pc', 'dr')) == 9                      # they add up: +8
+    assert MF.state_value(-2, 'block', ('dr',)) == 2
+    assert MF.state_value(-2, 'block', ('ch',)) is None                     # a blocked move can't counter hit
+    assert MF.state_value(None, 'hit', ('ch',)) is None
+    # a meaty on active frame k adds k - 1; the states add on top (Cammy 2HP: +1..+4 on block, +7..+10 on hit)
+    assert [MF.state_value(1, 'block', (), frame=k) for k in (1, 2, 3, 4)] == [1, 2, 3, 4]
+    assert MF.state_value(7, 'hit', ('pc',), frame=4) == 14
+
+
+def _F(v, n=10, **kw):
+    d = dict(value=v, n=n, agree=1.0, few=False)
+    d.update(kw)
+    return d
+
+
+def _E(v, n=10, **counts):
+    return dict(value=v, n=n, few=False, counts=counts or {v: n})
+
+
+def test_formula_exception_listing():
+    ok = dict(id=600, input='5MP', label='5MP', fields=dict(hit_adv=_F(1), ch_adv=_F(3), pc_adv=_F(5), block_adv=_F(-2),
+              block_adv_dr=_F(2), effect_hit=_E('ground'), effect_ch=_E('ground'), effect_pc=_E('ground')))
+    crumple = dict(id=606, input='5HP', label='5HP', fields=dict(hit_adv=_F(2), ch_adv=_F(4), effect_hit=_E('ground'),
+                   effect_ch=_E('ground'), effect_pc=_E('crumple', 6, crumple=6)))
+    dr_off = dict(id=601, input='2MK', label='2MK', fields=dict(block_adv=_F(-5), block_adv_dr=_F(0)))
+    few = dict(id=602, input='2LP', label='2LP', fields=dict(hit_adv=_F(4), ch_adv=_F(9, n=2, few=True)))
+    rep = MF.formula_report({'Testchar': {'20261013': [ok, crumple, dr_off, few]}})
+    got = {(r['id'], r['field'], r['kind']) for r in rep['rows']}
+    assert got == {(606, 'effect_pc', 'effect'), (601, 'block_adv_dr', 'value')}
+    r = next(r for r in rep['rows'] if r['id'] == 601)
+    assert r['measured'] == 0 and r['formula'] == -1
+    assert next(r for r in rep['rows'] if r['id'] == 606)['effects']['pc'] == {'crumple': 6}
+    assert any('break the formula' in line for line in rep['lines'])
+    # the measured state values and effects stay internal: the export drops them
+    pub = MF.public_fields(dict(ok['fields']))
+    assert set(pub) == {'hit_adv', 'block_adv'}
+
+
+def test_air_normal_range_varies_with_height(monkeypatch, tmp_path):
+    c = Cap()
+    # a jump normal blocked at three heights (contact on action frames 7, 10, 9), landing let-go 3 frames after landing
+    for k0, kc in ((20, 7), (80, 10), (140, 9)):
+        c.move(k0, 650, 12, 38, 38, inp=MK)
+        for j in range(12): c.fr[k0 + j]['p1']['posY'] = 1.0 - j * 0.08
+        c.move(k0 + 12, 30, 5, 3, 23, st='JUMP_LAND')
+        c.block(k0 + kc, 15)
+    f = _facts(c.capture({'0650': 'ATK_8MK', '0030': 'BAS_JUMP_N_LAND'}), monkeypatch, tmp_path)
+    ob = f['p1']['moves'][650]['obs']
+    assert ob['air'] == {'block|normal|7|7': 1, 'block|normal|10|10': 1, 'block|normal|9|9': 1}   # stun 15 - (15 - kc) ... +7 / +10 / +9
+    m = MF.measure(ob, air=True)
+    b = m['block_adv']
+    assert b['varies'] == 'height' and (b['lo'], b['hi'], b['value'], b['n']) == (7, 10, 9, 3)
+    assert MF.fmt_adv(b) == '+7 to +10 (varies with height)'
+
+
+def test_special_varies_with_spacing():
+    sp = {'block|normal|-12|8|20|0|1.0': 3, 'block|normal|-3|17|20|0|5.0': 5, 'block|normal|-2|18|20|0|5.5': 4,
+          'block|normal|-1|19|20|0|6.0': 6, 'block|normal|5|25|20|1|2.0': 3}   # the last: a meaty, left out
+    ob = _ob(contact={'block|8': 3, 'block|17': 5, 'block|18': 4, 'block|19': 6, 'block|25': 3}, total={'block|40': 21},
+             block={'normal|-12|8': 3, 'normal|-3|17': 5, 'normal|-2|18': 4, 'normal|-1|19': 6, 'normal|5|25': 3}, sp=sp)
+    m = MF.measure(ob, special=True)
+    b = m['block_adv']
+    assert b['varies'] == 'spacing' and b['value'] == -2 and b['best'] == -1 and b['first'] == -12 and b['n'] == 18
+    assert b['fit']['n'] == 18 and b['fit']['b'] > 0                        # more plus from farther away
+    assert MF.fmt_adv(b) == '-2 (best -1, varies with spacing)'
+    # a spread of 2 frames or less is one value (the first-frame rule)
+    tight = _ob(contact={'block|8': 5, 'block|9': 4}, total={'block|40': 9}, block={'normal|-12|8': 5, 'normal|-11|9': 4},
+                sp={'block|normal|-12|8|20|0|1.0': 5, 'block|normal|-11|9|20|0|1.5': 4})
+    t = MF.measure(tight, special=True)['block_adv']
+    assert 'varies' not in t and t['value'] == -12
+    # a wide spread that doesn't follow the distance (a DP's later active frames) is no spacing mark: the first-frame rule
+    flat = {'block|normal|-39|4|16|0|1.0': 3, 'block|normal|-36|4|16|0|1.6': 6, 'block|normal|-35|5|16|0|1.0': 3,
+            'block|normal|-36|5|16|0|0.8': 4}
+    f = MF.measure(_ob(contact={'block|4': 9, 'block|5': 7}, total={'block|56': 16}, sp=flat,
+                       block={'normal|-39|4': 3, 'normal|-36|4': 6, 'normal|-35|5': 3, 'normal|-36|5': 4}), special=True)['block_adv']
+    assert 'varies' not in f and f['value'] == -36
+    # the same spread on a special started in the air (a dive kick) is its height: a range, no fit needed
+    h = MF.measure(_ob(contact={'block|4': 9, 'block|5': 7}, total={'block|56': 16}, sp=flat,
+                       block={'normal|-39|4': 3, 'normal|-36|4': 6, 'normal|-35|5': 3, 'normal|-36|5': 4}), special=True, aerial=True)['block_adv']
+    assert h['varies'] == 'height' and (h['lo'], h['hi']) == (-39, -35)
+
+
+def test_xy_total_recovery_and_active_from_the_meaty_spread():
+    assert MF.xy(23, 26) == '23(26)' and MF.xy(23, 23) == '23' and MF.xy(23, None) == '23' and MF.xy(None, 26) == '(26)'
+    # Cammy-like 2MP: startup 7, contacts on active frames 1-3, total 23 on contact, 26 on a whiff that ran out
+    # (a whiff cancelled before its let-go reads 23 and is left out)
+    ob = _ob(contact={'block|6': 20, 'block|7': 6, 'block|8': 5}, total={'block|23': 31, 'whiff|23': 9, 'whiff|26': 5},
+             run={'whiff|26': 5}, block={'normal|-2|6': 20, 'normal|-1|7': 6, 'normal|0|8': 5})
+    m = MF.measure(ob)
+    assert m['total']['value'] == 23 and m['total_whiff']['value'] == 26
+    assert m['active']['value'] == 3 and m['active']['cover'] == 5 and not m['active']['few']
+    assert m['recovery']['value'] == 14 and m['recovery_whiff']['value'] == 17
+    assert m['meaty_block_adv']['value'] == 0                               # -2 + (3 - 1), internal
+    ex = {'characters': {'Testchar': {'20261013': [dict(id=622, input='2MP', label='2MP', name='ATK_2MP', starts=30, fields=m)]}}}
+    line = MF.show(ex, 'Testchar').splitlines()[-1]
+    assert '14(17)' in line and '23(26)' in line
+    # thin coverage of the later frames: active is 'few samples' and recovery isn't derived from it
+    thin = MF.measure(_ob(contact={'block|6': 20, 'block|7': 2}, total={'block|23': 22}, block={'normal|-2|6': 20, 'normal|-1|7': 2}))
+    assert thin['active']['few'] and 'recovery' not in thin
+    # no later frame seen: nothing is known past the first, no active field at all
+    assert 'active' not in MF.measure(_ob(contact={'block|6': 20}, total={'block|23': 20}, block={'normal|-2|6': 20}))
+
+
+def test_few_samples_never_fall_back_to_a_meaty():
+    two = MF.measure(_ob(contact={'block|5': 2, 'block|8': 20}, total={'block|22': 22}, block={'normal|-1|5': 2, 'normal|2|8': 20}))
+    assert two['block_adv']['value'] == -1 and two['block_adv']['n'] == 2 and two['block_adv']['few'] is True
+    # first contacts were parries: no clean first-frame block at all, only meaties
+    none = MF.measure(_ob(contact={'parry|5': 3, 'block|8': 20}, total={'block|22': 20}, block={'normal|2|8': 20}))
+    assert none['block_adv']['value'] is None and none['block_adv']['few'] is True and none['block_adv']['later'] == 20
+    assert MF.fmt_adv(two['block_adv']) == MF.fmt_adv(none['block_adv']) == 'few samples'
+
+
+def test_hit_effects_from_the_victims_reaction(monkeypatch, tmp_path):
+    c = Cap()
+
+    def hit(k0, counter, react, air=False):
+        c.move(k0, 600, 30, 22, 30, inp=MP)
+        k = k0 + 5
+        for j in range(20):
+            c.fr[k + j]['p2'].update(act_st_name='DAMAGE', hitstun=20 - j, action_id=react, posY=0.5 if air and j > 2 else 0.0)
+        c.hits.append(dict(attacker='p1', victim='p2', frame=k, round=0, attacker_action_id=600, attacker_action_frame=5,
+                           attacker_combo_count=1, victim_posY=0.0, victim_counter=counter,
+                           victim_hit=dict(DmgValue=600, HitStun=20, HitStopTarget=0)))
+    hit(20, dict(dm=False, fw=False), 205)                 # DMG_STD_M_FR_M: a standing reaction
+    hit(70, dict(dm=False, fw=True), 276)                  # KUZURE: a crumple on punish counter
+    hit(120, dict(dm=True, fw=False), 252, air=True)       # BUTT_B_START_45: blown into the air
+    f = _facts(c.capture(NAMES), monkeypatch, tmp_path)
+    assert f['p1']['moves'][600]['obs']['fx'] == {'hit|ground': 1, 'pc|crumple': 1, 'ch|launch': 1}

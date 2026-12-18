@@ -384,7 +384,7 @@ CREATE TABLE IF NOT EXISTS move_frames (          -- our own move property refer
   label TEXT,              -- the analyzer's label with the strength from the id map ("Spiral Arrow (M)")
   kind TEXT,               -- normal / special / super / throw / drive / unique / other
   strength TEXT,           -- L / M / H / OD from the id map (shotokan/actionids.py), NULL when not pinned
-  field TEXT,              -- startup, total, block_adv, hit_adv, ch_adv, pc_adv, damage, drive_*, super_*, hitstop_*, kd_adv*, reach, cancels ... (moveframes.FIELDS)
+  field TEXT,              -- startup, active, total, total_whiff, recovery, recovery_whiff, block_adv, hit_adv (the normal value: a clean hit on the first active frame, T-128), ch_adv, pc_adv, *_dr, meaty_* (internal), effect_* (internal), damage, drive_*, super_*, hitstop_*, kd_adv*, reach, cancels ... (moveframes.FIELDS)
   value,                   -- the value (frames, damage, gauge units: 10,000 = one Drive bar; reach in units, squares = units / 2; text for on_hit / cancels)
   n INTEGER,               -- samples
   agree REAL,              -- share of samples at the value (constants)
@@ -392,6 +392,7 @@ CREATE TABLE IF NOT EXISTS move_frames (          -- our own move property refer
   few INTEGER,             -- 1: few samples (F3: constants n < 3 or under 80% agreement, distances n < 30)
   carried_from TEXT,       -- the older patch the value was carried from (F4: under 3 agreeing samples on this patch), else NULL
   changed_in TEXT,         -- the patch whose notes changed the move while the value is still carried ('changed, not re-measured', Q9)
+  varies TEXT,             -- T-128 (2026-12-18): 'height' (an air normal: value = median, lo / hi = the range) or 'spacing' (a special: value = the typical (median), hi = the best case), else NULL
   PRIMARY KEY (patch, char, move_id, field));
 CREATE TABLE IF NOT EXISTS knockdowns (           -- one row per knockdown: knockdown advantage, the attacker's first oki choice, the oki jump frame by frame (safe jump check), the defender's parry and what the attacker got (2026-12-16, shotokan/safejump.py)
   set_key TEXT REFERENCES sets ON DELETE CASCADE, replay_id TEXT, round INTEGER, round_timer INTEGER,   -- round timer at the knockdown hit

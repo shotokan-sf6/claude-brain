@@ -34,6 +34,23 @@ Per capture (facts_from_capture), each side's move instances:
              DmgValue sum as a combo's first move; its first hit apart), the next hit's damage after it (starter scaling), the projectile spawn
              frame (Q6: startup of a projectile move), the cancel the player used after a contact, the chain parts
   knockdown  from the knockdowns table (safejump step: kd_adv per kd_kind) joined on the knockdown hit's frame, at store
+  T-128 (shog 2026-12-18) adds four kinds: run (total of a whiff / contact that reached its let-go, not cancelled first:
+             the whiff value of X(Y)), sp (specials and supers: outcome|state|adv|rel_first|stun|meaty|distance at the start,
+             units; meaty = the defender was still down after the move started), air (air normals: outcome|state|adv|
+             rel_first, the advantage from the landing: contact + hitstop + stun minus the landing's let-go) and fx (a fresh
+             first hit on a standing opponent: clean / ch / pc | crumple, wall splat, spin, launch, knockdown or ground, from
+             the victim's reaction animation ids, REACTION)
+
+The normal value (T-128): block_adv / hit_adv come only from clean samples on the first active frame (first contact rel ==
+startup - 1) in the normal state; meaty (later active frame), counter hit, punish counter, Drive Rush and burnt-out samples
+never stand in for it, and under 3 such samples the field is 'few samples' (value None when there are none). Other states
+by formula (state_value: counter hit +2 / punish counter +4 on hit, Drive Rush +4 on block and hit, added up; + (k - 1) on
+active frame k); the measured ch / pc / Drive Rush values and the hit effects stay internal (INTERNAL_FIELDS) as the
+formula's check (formula_report -> history\frames-formula.txt). Air normals: a range, varies 'height'. Specials whose clean,
+same-stun samples spread over more than 2 frames: the median and the best case, varies 'spacing', with a fit against the
+distance (internal). Active frames from the meaty spread (active_field: the contact offsets that keep the normal value),
+recovery = total - startup - active + 1 on contact and on whiff; the best meaty (normal + active - 1) is stored, never
+published (shog, M1).
 
 Per set: table move_obs, one row per (set, player, character, root id) with the counts as JSON (`store`, the ingest step
 'moveframes' after 'rekka', inside its savepoint; `backfill` from the captures, like rekka.py). Per patch: `build` rolls
@@ -70,6 +87,10 @@ PATCH_MOVES = 'patch_moves_{patch}.json'
 MIN_N = 3            # F3: constants with fewer samples are 'few samples'
 MIN_AGREE = 0.8      # F3: constants under this agreement are 'few samples'
 MIN_N_DIST = 30      # F3: distances with fewer contacts are 'few samples'
+SPREAD = 2           # T-128: a special whose clean, same-stun samples spread over more frames varies with spacing
+SPACING_R2 = 0.4     # T-128: ... and only when advantage rises with the distance at least this cleanly (least squares r2)
+ACTIVE_COVER = 3     # T-128: active frames need this many samples on every later active frame ...
+ACTIVE_LATE = 10     # ... and this many on later frames in all, else 'few samples'
 CARRY_N = 3          # F4: agreeing samples a new patch needs before its own value replaces the carried one
 PUBLISH_AGREE = 0.85  # P4: a field with a cross-check exports when this share of compared moves agrees
 REFERENCE_PATCH = '20261013'   # the patch the local wiki / FAT copies describe (pulled 2026-11 / FAT file 2026-10-22): the check compares it
@@ -87,10 +108,11 @@ DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT = 0x1, 0x2, 0x4, 0x8
 # fields of a move_frames row, in the order they are shown; kind: const (a game constant: F3 n / agreement), dist (a
 # distance: F3 n < 30), text (a list such as the cancels seen)
 FIELDS = (
-    ('startup', 'const'), ('total', 'const'), ('total_whiff', 'const'), ('total_block', 'const'), ('total_hit', 'const'),
-    ('recovery', 'const'),
+    ('startup', 'const'), ('active', 'range'), ('total', 'const'), ('total_whiff', 'const'), ('total_block', 'const'), ('total_hit', 'const'),
+    ('recovery', 'const'), ('recovery_whiff', 'const'),
     ('block_adv', 'const'), ('block_adv_dr', 'const'), ('block_adv_burnout', 'const'),
     ('hit_adv', 'const'), ('hit_adv_dr', 'const'), ('ch_adv', 'const'), ('pc_adv', 'const'), ('on_hit', 'text'),
+    ('meaty_block_adv', 'range'), ('meaty_hit_adv', 'range'), ('effect_hit', 'text'), ('effect_ch', 'text'), ('effect_pc', 'text'),
     ('damage', 'const'), ('damage_ch', 'const'), ('damage_pc', 'const'), ('damage_first', 'const'), ('starter_scaling', 'const'),
     ('drive_damage_block', 'const'), ('drive_gain_block', 'const'), ('drive_gain_hit', 'const'), ('drive_damage_hit', 'const'),
     ('drive_damage_pc', 'const'),
@@ -101,7 +123,9 @@ FIELDS = (
     ('cancels', 'text'),
 )
 FIELD_KIND = dict(FIELDS)
-NOT_MEASURED = ('active', 'recovery (strikes)', 'invincibility', 'armor', 'hit / hurt boxes')   # box probe, Phase 2
+# T-128: active frames come from the meaty spread where the samples cover every active frame, recovery from them; the rest
+# waits for the box probe / frame-meter probe (T-124)
+NOT_MEASURED = ('active and recovery (strikes) where the samples miss an active frame', 'invincibility', 'armor', 'hit / hurt boxes')
 KD_FIELD = {'normal recovery': 'kd_adv_normal', 'back recovery': 'kd_adv_back', 'hard knockdown': 'kd_adv_hard', 'knockdown': 'kd_adv'}
 
 
@@ -178,6 +202,59 @@ def _cancel_class(n, A, char):
     return 'special' if A.is_move(n, char) else None
 
 
+def _air_adv(fr, s, kc, def_free, part_ids, name, af, rnd, window=90):
+    """An air normal's advantage (T-128): the defender's first free frame (contact + hitstop + stun) minus the attacker's
+    first free frame after landing (the landing's let-go: action_frame reaches margin_frame; or the next ground action
+    starts). None when the attacker was hit, the round ended, the move was cancelled in the air or no landing was seen."""
+    for j in range(kc + 1, min(len(fr), kc + window)):
+        if fr[j]['round'] != rnd:
+            return None
+        a = fr[j].get(s) or {}
+        if a.get('act_st_name') in HIT_ST | DOWN_ST:
+            return None
+        if a.get('raw_action_id', a.get('action_id')) in part_ids:
+            continue
+        if (a.get('posY') or 0) > GROUND_Y:
+            return None            # an air special, a double jump: not this move's landing
+        if 'LAND' in (name(j) or '').upper():
+            m, e = a.get('margin_frame'), a.get('end_frame')
+            if m is not None and e is not None and m < e and (af(j) or 0) >= m:
+                return def_free - j
+            continue
+        return def_free - j        # the next action started: the attacker was free
+    return None
+
+
+# T-128: the victim's reaction animations that name a hit effect (the game's nBattle.ACT_ID, the same ids for every
+# character: mods repo data/sf6_moves/enums.json). Anything airborne is a launch (BUTT_* blow-aways, BOUND_* bounces);
+# down animations and getting up are a knockdown. DMG_*_UPPER / DMG_*_DOWN are standing reactions (checked: never airborne).
+REACTION = {276: 'crumple', 356: 'crumple',                                         # KUZURE, KUZURE_DIE
+            279: 'spin', 280: 'spin', 281: 'spin', 282: 'spin',                     # DMG_H_SPIN_* / DMG_V_SPIN_*
+            284: 'wall splat', 285: 'wall splat', 286: 'wall splat', 287: 'wall splat',   # WALL_HIT_* / WALL_DOWN_*
+            291: 'wall splat', 293: 'wall splat', 294: 'wall splat'}                # WALL_GROUND_FR, WALL_PIYO_*
+KD_IDS = {258, 273, 274, 277} | set(range(330, 348))   # KNOCK_DOWN_BK, ASHIBARAI(_BACK), FLOP_DOWN, HARDDOWN .. AIR_RECOVERY
+KD_ST = {'GETUP', 'UKEMI'}
+EFFECTS = ('crumple', 'wall splat', 'spin', 'launch', 'knockdown', 'ground')   # the first one seen in this order wins
+
+
+def _effect(fr, o, k1, kl, kn, rnd, window=150):
+    """What a hit did to the victim (T-128): crumple / wall splat / spin / launch / knockdown, else 'ground' (stayed on
+    their feet), from the first hit (k1) until the attacker's next hit (kn) or the victim is free after the last (kl)."""
+    seen = set()
+    for q in range(k1, min(len(fr), kn, kl + window)):
+        if fr[q]['round'] != rnd:
+            break
+        V = fr[q].get(o) or {}
+        r = V.get('raw_action_id', V.get('action_id'))
+        if r in REACTION: seen.add(REACTION[r])
+        if (V.get('posY') or 0) > 0.05: seen.add('launch')
+        if r in KD_IDS or V.get('act_st_name') in KD_ST: seen.add('knockdown')
+        if (q > kl + 3 and not V.get('hitstun') and not V.get('hitstop') and V.get('act_st_name') not in HIT_ST | KD_ST
+                and r not in KD_IDS and r not in REACTION and (V.get('posY') or 0) <= GROUND_Y):
+            break
+    return next((e for e in EFFECTS if e in seen), 'ground')
+
+
 def facts_from_capture(path, loaded=None):
     """One game's capture -> {'p1' / 'p2': {'char', 'control', 'moves': {root id: {'name', 'obs': {kind: Counter}}},
     'hit_roots': {hit frame (capture 'i'): root id}}, 'counter_flags': bool}. loaded: (d, char, names) when labelled."""
@@ -210,6 +287,7 @@ def facts_from_capture(path, loaded=None):
     for h in d.get('hits') or []:
         k = fidx.get(h.get('frame'))
         if k is not None: hits_at[(h.get('attacker'), k)].append(h)
+    hit_ks = {sd: sorted(k for (a, k) in hits_at if a == sd) for sd in ('p1', 'p2')}
     proj = SP.instances(d.get('projectiles') or [], fidx)
     pcontact = C.defaultdict(set)
     spawns = C.defaultdict(list)    # side -> [(frame index, master raw id)]
@@ -259,6 +337,10 @@ def facts_from_capture(path, loaded=None):
                 parts.append([rid(kk, s), af(kk) or 0, a.get('margin_frame'), a.get('end_frame'), kk])
 
             open_part(k0)
+            ran = False        # the let-go was reached while the instance ran (not cancelled first: whiff totals, T-128)
+            air0 = ((a0.get('posY') or 0) > GROUND_Y and n0.startswith('ATK_') and not n0.startswith('ATK_CTA')
+                    and not A.special_split(n0)[0] and not n0.startswith(VOTE_PREFIX))   # an air normal (T-128: varies with height)
+            dist0 = round(abs((a0.get('posX') or 0) - ((fr[k0].get(o) or {}).get('posX') or 0)), 1)   # units at the start
             # a super's flash freezes the opponent while the super's own action_frame runs on: those frames are left out
             # of rel and total (frame data counts a super's startup after the freeze); frozen = the opponent's action and
             # action_frame unchanged with no hitstop and no change in hit / blockstun
@@ -299,6 +381,7 @@ def facts_from_capture(path, loaded=None):
                 rel = cum + x - p[1] - freeze
                 if total is None and p[2] is not None and p[3] is not None and p[2] < p[3] and x >= p[2]:
                     total = cum + p[2] - p[1] - freeze
+                    ran = True
                 # contacts at j
                 if j > 0 and j not in pcontact[s]:
                     V, PV = fr[j][o], fr[j - 1][o]
@@ -337,6 +420,8 @@ def facts_from_capture(path, loaded=None):
             outcome = 'whiff' if not contacts else ('hit' if 'hit' in kinds else 'grab' if 'grab' in kinds else kinds[0])
             if total is not None:
                 obs(root, 'total', outcome, total)
+                if ran:
+                    obs(root, 'run', outcome, total)   # T-128: let-go reached, not cancelled (the whiff total in X(Y))
             for sk, master in spawns[s]:
                 if k0 <= sk < kend and master in {q[0] for q in parts}:
                     pp = next((q for q in reversed(parts) if q[4] <= sk), parts[0])
@@ -346,12 +431,23 @@ def facts_from_capture(path, loaded=None):
                 first = contacts[0]
                 obs(root, 'contact', first['kind'], first['rel'])
                 state = 'dr' if dr else 'normal'
+                # T-128: a meaty = the defender was still down (waking up) after the move started; spacing samples of
+                # specials carry it with the stun and the distance at the start
+                meaty = int(any((fr[q].get(o) or {}).get('act_st_name') in DOWN_ST for q in range(k0, first['k'])))
                 blocks = [c for c in contacts if c['kind'] == 'block']
                 if blocks and len(blocks) == len(contacts):
                     last = blocks[-1]
                     bstate = ('dr+burnout' if dr else 'burnout') if last['burnout'] else state
                     if total is not None and last['stun']:
-                        obs(root, 'block', bstate, last['stun'] - (total - last['rel']), first['rel'])
+                        adv_b = last['stun'] - (total - last['rel'])
+                        obs(root, 'block', bstate, adv_b, first['rel'])
+                        if special:
+                            obs(root, 'sp', 'block', bstate, adv_b, first['rel'], last['stun'], meaty, dist0)
+                    if air0 and last['stun']:
+                        ja = _air_adv(fr, s, last['k'], last['k'] + (fr[last['k']][s].get('hitstop') or 0) + last['stun'],
+                                      {q[0] for q in parts}, name, af, rnd)
+                        if ja is not None:
+                            obs(root, 'air', 'block', bstate, ja, first['rel'])
                     b1 = first['k']
                     dd = sum(((fr[c['k'] - 1][o].get('drive') or 0) - (fr[c['k']][o].get('drive') or 0)) for c in blocks)
                     dg = sum(((fr[c['k']][s].get('drive') or 0) - (fr[c['k'] - 1][s].get('drive') or 0)) for c in blocks)
@@ -386,7 +482,13 @@ def facts_from_capture(path, loaded=None):
                             v1 = (n1.get('victim_hit') or {}).get('DmgValue')
                             if v1 is not None and len(hits) == 1:
                                 obs(root, 'scale2', n1.get('attacker_raw_action_id', n1.get('attacker_action_id')), v1)
-                    if fresh and not grab and out['counter_flags'] and total is not None and len(hits) == len(contacts):
+                    if fresh and not grab and out['counter_flags'] and (h1.get('victim_posY') or 0) <= GROUND_Y:
+                        # T-128: what the hit did to the opponent (clean / counter hit / punish counter), read from the
+                        # victim's reaction animation (the game's ACT_ID: KUZURE, WALL_HIT, *_SPIN_*) until the attacker's
+                        # next hit or the victim is free
+                        kn = next((kk for kk in hit_ks[s] if kk > hits[-1]['k']), N)
+                        obs(root, 'fx', hk, _effect(fr, o, hits[0]['k'], hits[-1]['k'], kn, rnd))
+                    if fresh and not grab and out['counter_flags'] and (total is not None or air0) and len(hits) == len(contacts):
                         lh = hits[-1]['h']; lv = lh.get('victim_hit') or {}
                         kl = hits[-1]['k']
                         after = 'ground'
@@ -400,14 +502,24 @@ def facts_from_capture(path, loaded=None):
                                 if (V.get('posY') or 0) > 0.05: after = 'air'; break
                                 if (V.get('hitstun') or 0) == 0 and (V.get('hitstop') or 0) == 0 and V.get('act_st_name') not in HIT_ST:
                                     break
-                        obs(root, 'onhit', after)
+                        if total is not None:
+                            obs(root, 'onhit', after)
                         if after == 'ground' and lv.get('HitStun') is not None:
                             # the hit row's HitStun leaves out the Drive Rush +4 the victim's own hitstun shows (checked on
                             # 60 captures: 16 of 16 hits out of a Drive Rush +4, 508 of 528 other ground hits equal): the
                             # larger of the two
                             seen = max(((fr[q][o].get('hitstun') or 0) for q in range(kl, min(N, kl + (lv.get('HitStopTarget') or 0) + 3))), default=0)
                             stun = seen if seen >= lv['HitStun'] else lv['HitStun']
-                            obs(root, hk, state, stun - (total - hits[-1]['rel']), hits[0]['rel'])
+                            if total is not None:
+                                adv_h = stun - (total - hits[-1]['rel'])
+                                obs(root, hk, state, adv_h, hits[0]['rel'])
+                                if special:
+                                    obs(root, 'sp', hk, state, adv_h, hits[0]['rel'], stun, meaty, dist0)
+                            if air0:
+                                hs = (fr[kl][o].get('hitstop') or lv.get('HitStopTarget') or 0)
+                                ja = _air_adv(fr, s, kl, kl + hs + stun, {q[0] for q in parts}, name, af, rnd)
+                                if ja is not None:
+                                    obs(root, 'air', hk, state, ja, hits[0]['rel'])
                 # the player's cancel after a contact, before the let-go
                 if end_reason == 'next' and next_name and total is not None:
                     p = parts[-1]
@@ -556,7 +668,9 @@ def _mode(cnt):
 
 
 def _field(value, nmode, n, kind='const', lo=None, hi=None, **kw):
-    agree = round(nmode / n, 3) if n else None
+    """kind: const (n and agreement), dist (n < 30), range (a value that varies by design, T-128: n only, no agreement),
+    text."""
+    agree = round(nmode / n, 3) if n and kind != 'range' else None
     few = (n < MIN_N_DIST) if kind == 'dist' else (n < MIN_N or (agree is not None and agree < MIN_AGREE)) if kind == 'const' else n < MIN_N
     d = dict(value=value, n=n, agree=agree, few=bool(few))
     if lo is not None: d['lo'] = lo
@@ -591,24 +705,256 @@ def startup_of(obs):
 
 
 def adv_field(obs, kind, states, s_rel):
-    """The advantage field from obs[kind] (keys state|adv|rel_first) in the given states, normalised to the first active
-    frame (s_rel = startup - 1): mode, agreement, and the range seen among the samples that agree on the stun."""
-    norm = C.Counter(); raw = C.defaultdict(list)
+    """The normal value (T-128, shog 2026-12-18): the advantage from obs[kind] (keys state|adv|rel_first) in the given
+    states, only from samples whose first contact was on the move's first active frame (rel_first == s_rel = startup - 1):
+    a contact on a later active frame is a meaty (or a late hit) and never stands in for it. Mode and agreement; under
+    MIN_N such samples the field is 'few samples' (value None when there are none, `later` = the samples left out)."""
+    if s_rel is None:
+        return None
+    first, later = C.Counter(), 0
     for key, n in (obs.get(kind) or {}).items():
         st, adv, rf = _parse(key)[:3]
         if st not in states or adv is None or rf is None: continue
-        a0 = adv - (rf - s_rel) if s_rel is not None else adv
-        norm[a0] += n
-        raw[a0].append(adv)
-    v, nm, n = _mode(norm)
-    if v is None: return None
-    return _field(v, nm, n, lo=min(raw[v]), hi=max(raw[v]))
+        if rf == s_rel: first[adv] += n
+        else: later += n
+    if not first:
+        return _field(None, 0, 0, later=later) if later else None
+    v, nm, n = _mode(first)
+    d = _field(v, nm, n)
+    if later: d['later'] = later
+    return d
 
 
-def measure(obs, char=None, scale_raw=None):
+def _median(vals):
+    """The median of a list of ints (the lower middle one for an even count: a frame value, never a half frame)."""
+    s = sorted(vals)
+    return s[(len(s) - 1) // 2] if s else None
+
+
+def _pct(vals, p):
+    s = sorted(vals)
+    return s[min(len(s) - 1, max(0, int(round(p * (len(s) - 1)))))] if s else None
+
+
+def _fit(points):
+    """Least squares adv = a + b * squares over [(squares, adv)]: dict(n, a, b, r2) or None (under 5 points, no spread)."""
+    n = len(points)
+    if n < 5: return None
+    mx = sum(x for x, _ in points) / n; my = sum(y for _, y in points) / n
+    sxx = sum((x - mx) ** 2 for x, _ in points); syy = sum((y - my) ** 2 for _, y in points)
+    if not sxx: return None
+    b = sum((x - mx) * (y - my) for x, y in points) / sxx
+    a = my - b * mx
+    r2 = (b * b * sxx / syy) if syy else 1.0
+    return dict(n=n, a=round(a, 2), b=round(b, 2), r2=round(r2, 3), x_lo=round(min(x for x, _ in points), 2), x_hi=round(max(x for x, _ in points), 2))
+
+
+def spacing_field(obs, outcome, mark='spacing'):
+    """A special whose advantage varies with spacing (T-128, shog 2026-12-18): its 'sp' samples (outcome|state|adv|
+    rel_first|stun|meaty|dist) in the normal state, not meaty, with the most common stun; when they spread over more than
+    SPREAD frames (values seen at least twice once there are 10+ samples, so one misread sample can't flag a move): the
+    typical value (median) and the best case (max), marked varies='spacing', with the fit of advantage against the distance
+    at the start in squares (internal, `fit`). Only when the fit shows the advantage rising with the distance (slope > 0,
+    r2 >= SPACING_R2): a spread that isn't spacing (a DP's later active frames, a multi-hit move) keeps the first-frame
+    rule (2026-12-18: Cammy's Cannon Spikes spread 3-4 frames with a flat or falling fit). None when there are no such
+    samples, they don't spread, or the spread doesn't follow the distance. mark='height': a special started in the air
+    (a dive kick), whose spread is its height, not the distance: no fit needed, shown as a range like an air normal."""
+    by_stun = C.defaultdict(list)
+    for key, n in (obs.get('sp') or {}).items():
+        p = _parse(key)
+        if len(p) < 7 or p[0] != outcome or p[1] != 'normal' or p[2] is None or p[5] == 1: continue
+        try: dist = float(p[6]) if p[6] is not None else None
+        except (TypeError, ValueError): dist = None
+        by_stun[p[4]].extend([(p[2], dist)] * n)
+    if not by_stun: return None
+    stun, pts = max(by_stun.items(), key=lambda kv: len(kv[1]))
+    advs = [a for a, _ in pts]
+    cnt = C.Counter(advs)
+    core = [a for a in advs if cnt[a] >= 2] if len(advs) >= 10 else advs
+    if len(advs) < MIN_N or not core or max(core) - min(core) <= SPREAD:
+        return None
+    fit = _fit([(d / 2.0, a) for a, d in pts if d is not None])
+    if mark == 'height':
+        return _field(_median(advs), cnt[_median(advs)], len(advs), kind='range', lo=min(core), hi=max(core),
+                      varies='height', stun=stun, fit=fit)
+    if not fit or fit['b'] <= 0 or fit['r2'] < SPACING_R2:
+        return None
+    return _field(_median(advs), cnt[_median(advs)], len(advs), kind='range', lo=min(core), hi=max(core), best=max(core),
+                  varies='spacing', stun=stun, fit=fit)
+
+
+def height_field(obs, outcome):
+    """An air normal's advantage (T-128): the 'air' samples (outcome|state|adv|rel_first, landing-based) in the normal
+    state: the typical value (median) and the range (5th to 95th percentile once there are 20+ samples, else min to max),
+    marked varies='height'."""
+    vals = []
+    for key, n in (obs.get('air') or {}).items():
+        p = _parse(key)
+        if len(p) < 3 or p[0] != outcome or p[1] != 'normal' or p[2] is None: continue
+        vals.extend([p[2]] * n)
+    if not vals: return None
+    lo, hi = (_pct(vals, 0.05), _pct(vals, 0.95)) if len(vals) >= 20 else (min(vals), max(vals))
+    m = _median(vals)
+    return _field(m, vals.count(m), len(vals), kind='range', lo=lo, hi=hi, varies='height')
+
+
+# ---------------------------------------------------------------- the state formula (T-128, shog 2026-12-18)
+
+STATE_BONUS = {'ch': 2, 'pc': 4, 'dr': 4}                                    # frames added to the normal value
+STATE_ON = {'ch': ('hit',), 'pc': ('hit',), 'dr': ('block', 'hit')}         # a blocked move can't counter hit
+STATE_NAMES = {'ch': 'counter hit', 'pc': 'punish counter', 'dr': 'out of a Drive Rush'}
+FORMULA_NOTE = ("Other states come from the normal value by formula: counter hit +2 and punish counter +4, on hit only (a "
+                "blocked move can't counter hit); out of a Drive Rush +4, on block and on hit; they add up (a punish counter "
+                "out of a Drive Rush is +8). The formula holds while the hit leaves the opponent standing: a counter hit or "
+                "punish counter that knocks down, crumples, launches, spins or wall splats is its own result.")
+# measured state values kept as the formula's internal check (sf6.db move_frames; never exported): field -> (normal field, states, on)
+FORMULA_CHECKS = (('ch_adv', 'hit_adv', ('ch',), 'hit'), ('pc_adv', 'hit_adv', ('pc',), 'hit'),
+                  ('block_adv_dr', 'block_adv', ('dr',), 'block'), ('hit_adv_dr', 'hit_adv', ('dr',), 'hit'))
+# measured but not exported (T-128): the formula's check values, the hit effects (for the exceptions report) and the best
+# meaty values (shog 2026-12-18, M1: stored for back-end analysis, never on the moves page or in the public MCP)
+INTERNAL_FIELDS = ('ch_adv', 'pc_adv', 'block_adv_dr', 'hit_adv_dr', 'block_adv_burnout', 'effect_hit', 'effect_ch', 'effect_pc',
+                   'meaty_block_adv', 'meaty_hit_adv')
+INTERNAL_KEYS = ('fit', 'stun', 'later', 'counts', 'first', 'late', 'beyond')
+MEATY_NOTE = ("A meaty (the move connecting on its active frame k) adds k - 1 on block and on hit, so the best meaty is the normal "
+              "value + (active - 1); counter hit, punish counter and Drive Rush add on top.")
+
+
+def state_value(normal, on, states=(), frame=1):
+    """The advantage in a state by formula: normal + 2 (counter hit) / + 4 (punish counter) / + 4 (Drive Rush), added up,
+    and + (frame - 1) when the move connects on its active frame `frame` (a meaty; shog 2026-12-18: the states add on top
+    of the meaty value). on: 'block' or 'hit'. None when the normal value is unknown or a state doesn't apply (a counter
+    hit on block)."""
+    if normal is None:
+        return None
+    normal += max(0, (frame or 1) - 1)
+    for st in states:
+        if on not in STATE_ON[st]:
+            return None
+        normal += STATE_BONUS[st]
+    return normal
+
+
+def public_fields(fields):
+    """Drop what stays internal (T-128) from one move's fields, in place: INTERNAL_FIELDS and each field's INTERNAL_KEYS."""
+    for fk in INTERNAL_FIELDS:
+        fields.pop(fk, None)
+    for fv in fields.values():
+        for k in INTERNAL_KEYS:
+            fv.pop(k, None)
+    return fields
+
+
+def formula_report(chars, patch=None):
+    """The state formula's internal check (T-128, for shog; never published): per character (on REFERENCE_PATCH, else
+    its newest), each move whose measured counter-hit / punish-counter / Drive Rush value breaks the formula, and each
+    move whose counter hit or punish counter has another hit effect than a clean hit (the formula can't hold there), with
+    the capture-read effects on clean / counter hit / punish counter; then the spacing moves with their fits.
+    Returns dict(rows, spacing, checked, lines)."""
+    rows, spacing, checked = [], [], C.Counter()
+    eff = lambda f, hk: (f.get(f'effect_{hk}') or {})
+    for ch, by in sorted(chars.items()):
+        pt = patch if patch in by else (REFERENCE_PATCH if REFERENCE_PATCH in by else (sorted(by)[-1] if by else None))
+        for mv in by.get(pt, []):
+            if mv.get('variant_of'): continue
+            f = mv['fields']
+            effects = {hk: eff(f, hk).get('counts') or ({eff(f, hk)['value']: eff(f, hk)['n']} if eff(f, hk) else {}) for hk in ('hit', 'ch', 'pc')}
+            base = dict(char=ch, id=mv['id'], input=mv.get('input'), label=mv.get('label'), effects=effects)
+            for fk, bk, states, on in FORMULA_CHECKS:
+                m, b = f.get(fk) or {}, f.get(bk) or {}
+                if (m.get('value') is None or b.get('value') is None or m.get('few') or b.get('few') or m.get('varies')
+                        or b.get('varies') or m.get('carried') or b.get('carried')):
+                    continue
+                checked[fk] += 1
+                want = state_value(b['value'], on, states)
+                if m['value'] != want:
+                    rows.append(dict(base, kind='value', field=fk, measured=m['value'], n=m['n'], formula=want, normal=b['value']))
+            eh = eff(f, 'hit')
+            for hk in ('ch', 'pc'):
+                e = eff(f, hk)
+                if e.get('n', 0) >= MIN_N and eh.get('n', 0) >= MIN_N:
+                    checked[f'effect_{hk}'] += 1
+                    if e['value'] != eh['value']:
+                        rows.append(dict(base, kind='effect', field=f'effect_{hk}', measured=e['value'], n=e['n'], formula=eh['value']))
+            for fk in ('block_adv', 'hit_adv'):
+                x = f.get(fk) or {}
+                if x.get('varies') == 'spacing':
+                    spacing.append(dict(base, field=fk, typical=x['value'], best=x.get('best'), lo=x.get('lo'), n=x['n'],
+                                        first=x.get('first'), stun=x.get('stun'), fit=x.get('fit')))
+    sg = lambda v: '-' if v is None else (f'{v:+d}' if isinstance(v, int) else str(v))
+    fx = lambda e: '; '.join(f"{hk if hk != 'hit' else 'clean'}: " + (', '.join(f'{k} {n}' for k, n in c.items()) or '-') for hk, c in e.items())
+    L = ['frames formula check (T-128, internal: never published)', FORMULA_NOTE, '',
+         'Checked (moves with both values measured, n >= 3, not few / varying / carried): '
+         + ', '.join(f'{k} {n}' for k, n in sorted(checked.items())), '',
+         f"Moves that break the formula ({sum(1 for r in rows if r['kind'] == 'value')} values, "
+         f"{sum(1 for r in rows if r['kind'] == 'effect')} hit effects):"]
+    for r in rows:
+        what = (f"{r['field']}: measured {sg(r['measured'])} (n {r['n']}) vs formula {sg(r['formula'])} (normal {sg(r['normal'])})"
+                if r['kind'] == 'value' else f"{r['field']}: {r['measured']} (n {r['n']}) where a clean hit is {r['formula']}")
+        L.append(f"  {r['char']} {r['input'] or '-'} ({r['label']}, id {r['id']}) {what} | effects {fx(r['effects'])}")
+    L += ['', f'Specials that vary with spacing ({len(spacing)}): typical (median) / best, first-active-frame value, fit adv = a + b x squares at the start:']
+    for x in spacing:
+        ft = x['fit']
+        fit = (f"fit n {ft['n']}: adv = {ft['a']:+.1f} {ft['b']:+.2f} x sq (r2 {ft['r2']:.2f}, {ft['x_lo']}-{ft['x_hi']} sq)" if ft else 'no fit (under 5 samples with a distance)')
+        prop = ' -> clean linear pattern: proposed formula, not applied' if ft and ft['r2'] >= 0.8 and ft['n'] >= 10 else ''
+        L.append(f"  {x['char']} {x['input'] or '-'} ({x['label']}, id {x['id']}) {x['field']}: {sg(x['typical'])} / best {sg(x['best'])} "
+                 f"(low {sg(x['lo'])}, n {x['n']}, stun {x['stun']}, first frame {sg(x['first'])}); {fit}{prop}")
+    return dict(rows=rows, spacing=spacing, checked=dict(checked), lines=L)
+
+
+def xy(contact, whiff):
+    """The X(Y) notation (T-128): the value on contact with the whiff value in brackets when it differs ('23(26)'),
+    '23' when they're the same or the whiff is unknown, '(26)' when only the whiff is known."""
+    if contact is None and whiff is None: return None
+    if contact is None: return f'({whiff})'
+    if whiff is None or whiff == contact: return str(contact)
+    return f'{contact}({whiff})'
+
+
+def active_field(obs, f, s_rel):
+    """Active frames from meaty samples (T-128, shog 2026-12-18): a contact on active frame k adds k - 1 to the normal
+    value, so among the samples of a kind and state whose advantage minus (rel_first - s_rel) equals that state's normal
+    value (the same stun), the contact offsets 0, 1, 2 ... show which active frames connected. active = 1 + the longest run
+    of offsets from 0 with a sample on every frame; None when no later frame was seen (nothing is known past the first).
+    `cover` = the fewest samples on one of the later frames, `late` = the samples on later frames; the value is 'few
+    samples' unless cover >= ACTIVE_COVER and late >= ACTIVE_LATE (checked 2026-12-18 on patch 20261013: 123 of 132 such
+    moves equal the wiki / FAT active frames, the other 9 lower, none higher: a frame no sample reached can't show, so
+    the value is a lower bound). `beyond` = samples past a gap, left out."""
+    if s_rel is None:
+        return None
+    offs = C.Counter()
+    for kind, field, states in (('block', 'block_adv', ('normal',)), ('block', 'block_adv_dr', ('dr',)),
+                                ('block', 'block_adv_burnout', ('burnout',)), ('hit', 'hit_adv', ('normal',)),
+                                ('hit', 'hit_adv_dr', ('dr',)), ('ch', 'ch_adv', ('normal',)), ('pc', 'pc_adv', ('normal',))):
+        v0 = (f.get(field) or {}).get('value')
+        if v0 is None or (f.get(field) or {}).get('varies'): continue
+        for key, n in (obs.get(kind) or {}).items():
+            st, adv, rf = _parse(key)[:3]
+            if st not in states or adv is None or rf is None or rf < s_rel: continue
+            if adv - (rf - s_rel) == v0: offs[rf - s_rel] += n
+    if not offs.get(0) or not offs.get(1):
+        return None
+    m = 0
+    while offs.get(m + 1): m += 1
+    run = [offs[k] for k in range(m + 1)]
+    beyond = sum(n for k, n in offs.items() if k > m)
+    late = sum(run[1:])
+    d = _field(m + 1, min(run[1:]), sum(run), kind='range', cover=min(run[1:]), late=late)
+    d['few'] = bool(min(run[1:]) < ACTIVE_COVER or late < ACTIVE_LATE)
+    if beyond: d['beyond'] = beyond
+    return d
+
+
+def measure(obs, char=None, scale_raw=None, air=None, special=None, kind=None, aerial=False):
     """Fields from one move's merged obs (one patch). scale_raw: {move id: clean damage} of the character, for the
-    starter scaling. Returns {field: {value, n, agree, few, lo?, hi?}}."""
+    starter scaling. air: an air normal (advantage varies with height, T-128); special: a special or super (advantage may
+    vary with spacing). Both default to what the obs show ('air' / 'sp' samples). kind: moveframes.kind_of (active frames,
+    recovery and the best meaty only for ground normals: on 2026-12-18 recovery from the meaty spread agreed with the wiki /
+    FAT on 117 of 128 normals but 27 of 66 other moves, whose multi-hit and travelling active windows the rule doesn't
+    model). aerial: a special started in the air (input 'j.'), whose spread varies with height. Returns {field: {value, n, agree, few, lo?, hi?, varies?, ...}}."""
     f = {}
+    mkind = kind   # (the loops below reuse the name `kind`)
+    air = bool(obs.get('air')) if air is None else air
+    special = bool(obs.get('sp')) if special is None else special
     starts = sum((obs.get('start') or {}).values())
     spawn = _vals(obs, 'spawn', idx=1)
     is_proj = starts and sum(spawn.values()) / starts >= 0.5
@@ -618,32 +964,100 @@ def measure(obs, char=None, scale_raw=None):
     else:
         su, nm, n = startup_of(obs)
         if su is not None: f['startup'] = _field(su, nm, n)
-    # total: on whiff or block (a hit can run into a longer action: a super's or throw's cinematic, a hit version), else on hit;
-    # an outcome whose own mode differs is shown apart (total_whiff / total_block / total_hit)
-    tot = _vals(obs, 'total', 'whiff') + _vals(obs, 'total', 'block') + _vals(obs, 'total', 'parry')
-    if not tot:
-        tot = _vals(obs, 'total', 'hit') + _vals(obs, 'total', 'grab')
-    v, nm, n = _mode(tot)
-    if v is not None:
-        f['total'] = _field(v, nm, n)
-        for oc in ('whiff', 'block', 'hit'):
-            vo, no, n2 = _mode(_vals(obs, 'total', oc) + (_vals(obs, 'total', 'grab') if oc == 'hit' else C.Counter()))
-            if vo is not None and vo != v: f[f'total_{oc}'] = _field(vo, no, n2)
+    if is_proj:
+        # projectiles unchanged (T-128 point 7): total on whiff or block, else on hit
+        tot = _vals(obs, 'total', 'whiff') + _vals(obs, 'total', 'block') + _vals(obs, 'total', 'parry')
+        if not tot:
+            tot = _vals(obs, 'total', 'hit') + _vals(obs, 'total', 'grab')
+        v, nm, n = _mode(tot)
+        if v is not None:
+            f['total'] = _field(v, nm, n)
+            for oc in ('whiff', 'block', 'hit'):
+                vo, no, n2 = _mode(_vals(obs, 'total', oc) + (_vals(obs, 'total', 'grab') if oc == 'hit' else C.Counter()))
+                if vo is not None and vo != v: f[f'total_{oc}'] = _field(vo, no, n2)
+    else:
+        # T-128: total on contact (block or parry, else hit: a hit can run into a longer action, a cinematic), and the whiff
+        # total in brackets when it differs: X(Y). The whiff value counts only whiffs that ran to their let-go ('run'; a
+        # whiff cancelled first never got the whiff recovery), from the plain totals in older move_obs rows.
+        # with no block, the whiff total is the move's (a throw's or command grab's hit runs into its cinematic); a move
+        # that mostly grabs takes its whiff total first too
+        contact = _vals(obs, 'total', 'block') + _vals(obs, 'total', 'parry')
+        grabs = sum(_vals(obs, 'contact', 'grab').values())
+        if mkind == 'throw' or grabs > sum(_vals(obs, 'contact', 'block').values()) + sum(_vals(obs, 'contact', 'parry').values()):
+            contact = C.Counter()
+        whiff = _vals(obs, 'run', 'whiff') if 'run' in obs else _vals(obs, 'total', 'whiff')
+        whiff = C.Counter({k: n for k, n in whiff.items() if isinstance(k, int) and k > 0})   # a super's freeze can read below 0
+        v, nm, n = _mode(contact)
+        vw, nw, n2 = _mode(whiff)
+        if v is not None:
+            f['total'] = _field(v, nm, n)
+            if vw is not None and vw != v: f['total_whiff'] = _field(vw, nw, n2)
+        elif vw is not None:
+            f['total'] = _field(vw, nw, n2, whiff_only=True)
+        else:
+            v, nm, n = _mode(_vals(obs, 'total', 'hit') + _vals(obs, 'total', 'grab'))
+            if v is not None: f['total'] = _field(v, nm, n)
+        if v is not None:
+            for oc in ('block', 'hit'):
+                vo, no, n3 = _mode(_vals(obs, 'total', oc) + (_vals(obs, 'total', 'grab') if oc == 'hit' else C.Counter()))
+                if vo is not None and vo != v: f[f'total_{oc}'] = _field(vo, no, n3)
     if is_proj and 'startup' in f and 'total' in f:
         f['recovery'] = _field(f['total']['value'] - f['startup']['value'], min(f['total']['agree'] * f['total']['n'], f['startup']['agree'] * f['startup']['n']),
                                min(f['total']['n'], f['startup']['n']), note='frames after the projectile appears until the owner can act (total - startup)')
     s_rel = f['startup']['value'] - 1 if 'startup' in f and not is_proj else None
     if not is_proj:
-        for name, kind, states in (('block_adv', 'block', ('normal',)), ('block_adv_dr', 'block', ('dr',)),
-                                   ('block_adv_burnout', 'block', ('burnout',)), ('hit_adv', 'hit', ('normal',)),
-                                   ('hit_adv_dr', 'hit', ('dr',)), ('ch_adv', 'ch', ('normal',)), ('pc_adv', 'pc', ('normal',))):
-            x = adv_field(obs, kind, states, s_rel)
-            if x: f[name] = x
-        oh = _vals(obs, 'onhit', idx=0)
-        if oh:
-            v, nm, n = _mode(oh)
-            if v in ('kd', 'air'):
-                f['on_hit'] = _field({'kd': 'knockdown', 'air': 'launch'}[v], nm, n, kind='text')
+        if air:
+            # an air normal: the landing-based advantage, a range that varies with height (T-128); the ground formula's
+            # values (the air part's own let-go, not the landing) are never used
+            for name, oc in (('block_adv', 'block'), ('hit_adv', 'hit'), ('ch_adv', 'ch'), ('pc_adv', 'pc')):
+                x = height_field(obs, oc)
+                if x: f[name] = x
+        else:
+            for name, kind, states in (('block_adv', 'block', ('normal',)), ('block_adv_dr', 'block', ('dr',)),
+                                       ('block_adv_burnout', 'block', ('burnout',)), ('hit_adv', 'hit', ('normal',)),
+                                       ('hit_adv_dr', 'hit', ('dr',)), ('ch_adv', 'ch', ('normal',)), ('pc_adv', 'pc', ('normal',))):
+                x = adv_field(obs, kind, states, s_rel)
+                if x: f[name] = x
+            if special:
+                for name, oc in (('block_adv', 'block'), ('hit_adv', 'hit')):
+                    x = spacing_field(obs, oc, 'height' if aerial else 'spacing')
+                    if x:
+                        if (f.get(name) or {}).get('value') is not None: x['first'] = f[name]['value']
+                        f[name] = x
+            # active frames from the meaty spread, recovery from them (T-128): total = startup + active + recovery - 1
+            # (the convention margin_frame follows), so recovery = total - startup - active + 1, on contact and on whiff
+            act = active_field(obs, f, s_rel) if mkind in (None, 'normal') and not special else None
+            if act:
+                f['active'] = act
+                if not act['few'] and 'total' in f and 'startup' in f and not f['total'].get('whiff_only'):
+                    rec = f['total']['value'] - f['startup']['value'] - act['value'] + 1
+                    n_r = min(f['total']['n'], act['n'])
+                    f['recovery'] = _field(rec, n_r, n_r, kind='range', note='total - startup - active + 1 (on contact)')
+                    if 'total_whiff' in f:
+                        f['recovery_whiff'] = _field(f['total_whiff']['value'] - f['startup']['value'] - act['value'] + 1,
+                                                     f['total_whiff']['n'], f['total_whiff']['n'], kind='range', note='total on whiff - startup - active + 1')
+                # the best meaty: the move's last active frame, k - 1 = active - 1 frames on top of the normal value
+                # (internal until shog decides on showing 'meaty up to +X')
+                for name, base in (('meaty_block_adv', 'block_adv'), ('meaty_hit_adv', 'hit_adv')):
+                    b = f.get(base) or {}
+                    if b.get('value') is not None and not b.get('varies') and not b.get('few'):
+                        f[name] = _field(state_value(b['value'], 'block' if base == 'block_adv' else 'hit', (), frame=act['value']),
+                                         act['n'], act['n'], kind='range', few=act['few'], active=act['value'])
+        fx = {hk: _vals(obs, 'fx', hk, idx=1) for hk in ('hit', 'ch', 'pc')}
+        for hk, cnt in fx.items():
+            if cnt:
+                v, nm, n = _mode(cnt)
+                f[f'effect_{hk}'] = _field(v, nm, n, kind='text', counts=dict(cnt.most_common()))
+        if fx['hit']:
+            v, nm, n = _mode(fx['hit'])
+            if v != 'ground':
+                f['on_hit'] = _field(v, nm, n, kind='text')
+        else:
+            oh = _vals(obs, 'onhit', idx=0)
+            if oh:
+                v, nm, n = _mode(oh)
+                if v in ('kd', 'air'):
+                    f['on_hit'] = _field({'kd': 'knockdown', 'air': 'launch'}[v], nm, n, kind='text')
     # damage: the whole move's (dmg_total, every hit of the instance); damage_first: its first hit, when that differs
     for name, tag in (('damage', 'hit'), ('damage_ch', 'ch'), ('damage_pc', 'pc')):
         v, nm, n = _mode(_vals(obs, 'dmg_total', tag) or _vals(obs, 'dmg', tag))
@@ -842,13 +1256,15 @@ def build(con=None, patches=None, folder=FRAME_DATA, write_files=True, write_tab
             mot = motion[0] if motion[0] and motion[2] >= MIN_N and motion[1] / motion[2] >= 0.6 else None
             fd = A.frame_data(ch) or {}
             inp = notation(ch, name, label, st, od, e.get('button'), mot, pnames, fd.get('aliases'))
-            fields = measure(ob, ch, raw_dmg.get(ch))
+            knd = kind_of(name, A, ch)
+            fields = measure(ob, ch, raw_dmg.get(ch), air=bool(name and name.startswith('ATK_8')) or bool(ob.get('air')),
+                             special=knd in ('special', 'super'), kind=knd, aerial=bool(inp and str(inp).startswith('j.')))
             for fk in ('reach', 'reach_vs_move'):
                 r = (fd.get(fk) or {}).get(inp) if inp else None
                 if r and isinstance(r, list) and len(r) >= 3:
                     fields[fk] = _field(r[0], r[2], r[2], kind='dist', hi=r[1], note='p90 / max contact distance (units; 2 units = 1 square), all patches (whiff_reach.py)')
             modern = (ob.get('start') or {}).get('modern', 0)
-            here[(ch, mv)] = dict(id=mv, name=name, label=label, input=inp, kind=kind_of(name, A, ch), strength=st, od=od,
+            here[(ch, mv)] = dict(id=mv, name=name, label=label, input=inp, kind=knd, strength=st, od=od,
                                   id_status=e.get('status'), starts=starts, modern_share=round(modern / starts, 3) if starts else 0,
                                   parts=sorted((chain_of.get((p, ch), {}).get(mv) or {}), key=lambda q: -chain_of[(p, ch)][mv][q])[:8],
                                   fields=fields, patch=patch)
@@ -890,7 +1306,8 @@ def build(con=None, patches=None, folder=FRAME_DATA, write_files=True, write_tab
     export = dict(version=VERSION, built=dt.date.today().isoformat(), patches=order,
                   source='SHOTOKAN: measured from replay captures (T-114). Keyed by the game action id; values per patch.',
                   thresholds=dict(min_n=MIN_N, min_agree=MIN_AGREE, min_n_dist=MIN_N_DIST, carry_n=CARRY_N, publish_agree=PUBLISH_AGREE),
-                  fields={k: v for k, v in FIELDS}, not_measured=list(NOT_MEASURED), characters=chars)
+                  fields={k: v for k, v in FIELDS if k not in INTERNAL_FIELDS}, not_measured=list(NOT_MEASURED),
+                  formula=FORMULA_NOTE, characters=chars)
     rep = check(export, fat=fat, folder=folder)
     if write_table and con is not None:
         _write_table(con, chars)   # the table is internal (sf6.db): it keeps the withheld fields; the export drops them
@@ -899,6 +1316,8 @@ def build(con=None, patches=None, folder=FRAME_DATA, write_files=True, write_tab
     # withheld from the export (Q5 / P4: publish nothing whose cause is unknown): a field under the 85% gate, and a move's
     # value that disagrees with its wiki / FAT reference (the same value on any patch); the table keeps both
     bad = rep.get('bad') or {}
+    # the state formula's internal check (T-128): before the internal fields leave the export
+    formula = formula_report(chars)
     for ch, by in chars.items():
         for mvs in by.values():
             for mv in mvs:
@@ -906,6 +1325,7 @@ def build(con=None, patches=None, folder=FRAME_DATA, write_files=True, write_tab
                                         or (ch, mv['id'], fk) in bad and bad[(ch, mv['id'], fk)] == fv.get('value'))
                 for fk in mv['withheld']:
                     mv['fields'].pop(fk, None)
+                public_fields(mv['fields'])
     if write_files:
         os.makedirs(folder, exist_ok=True)
         _write_json(os.path.join(folder, EXPORT), export)
@@ -915,6 +1335,7 @@ def build(con=None, patches=None, folder=FRAME_DATA, write_files=True, write_tab
                  'status (pure / shared / od / unknown / part) and the counts. Built by cli.py frames build (T-114 / T-117).',
             patches=ids))
     export['_check'] = rep
+    export['_formula'] = formula
     return export
 
 
@@ -927,7 +1348,7 @@ def _write_json(path, obj):
 
 
 TABLE_COLS = ('patch', 'char', 'move_id', 'input', 'label', 'kind', 'strength', 'field', 'value', 'n', 'agree', 'lo', 'hi',
-              'few', 'carried_from', 'changed_in')
+              'few', 'carried_from', 'changed_in', 'varies')
 
 
 def _write_table(con, chars):
@@ -941,7 +1362,8 @@ def _write_table(con, chars):
                     val = fv.get('value')
                     rows.append((patch, ch, mv['id'], mv['input'], mv['label'], mv['kind'], st, fk,
                                  val if not isinstance(val, (dict, list)) else json.dumps(val), fv.get('n'), fv.get('agree'),
-                                 fv.get('lo'), fv.get('hi'), int(bool(fv.get('few'))), fv.get('carried'), fv.get('changed')))
+                                 fv.get('lo'), fv.get('hi'), int(bool(fv.get('few'))), fv.get('carried'), fv.get('changed'),
+                                 fv.get('varies')))
     con.executemany(f"INSERT INTO move_frames ({','.join(TABLE_COLS)}) VALUES ({','.join('?' * len(TABLE_COLS))})", rows)
     return len(rows)
 
@@ -951,6 +1373,7 @@ def _write_table(con, chars):
 CHECK_FIELDS = {
     # our field: (wiki source in frame_data, FAT key)
     'startup': ('frames:0', 'startup'), 'total': ('frames:total', 'total'), 'block_adv': ('block_adv', 'onBlock'),
+    'active': ('frames:1', 'active'), 'recovery': ('frames:2', 'recovery'),   # T-128: from the meaty spread
     'hit_adv': ('hit:1', 'onHit'), 'pc_adv': (None, 'onPC'),
     # out of a Drive Rush: the normal value + 4 (the game's rule; FAT's DRoB / DRoH are a Drive Rush cancel's advantage,
     # another thing, never compared)
@@ -1036,10 +1459,14 @@ def check(export, fat=None, folder=FRAME_DATA):
             if not mv.get('input') or mv.get('variant_of'): continue
             for fk in CHECK_FIELDS:
                 fv = mv['fields'].get(fk)
-                if not fv or fv.get('carried') or fv.get('few'): continue
+                if not fv or fv.get('carried') or fv.get('few') or fv.get('varies'): continue   # T-128: a range has no one value to compare
+                if fk == 'recovery' and (mv['fields'].get('startup') or {}).get('source_kind'): continue   # a projectile's own convention (unchanged, T-128 point 7)
                 refs = _ref(ch, mv['input'], fk, fat_by)
                 if not refs: continue
-                ok = any(v == fv['value'] for _, v in refs)
+                # total / recovery: ours on contact with the whiff value apart (T-128); the references give one number with
+                # either convention, so a match on either counts
+                alt = (mv['fields'].get(fk + '_whiff') or {}).get('value') if fk in ('total', 'recovery') else None
+                ok = any(v == fv['value'] or (alt is not None and v == alt) for _, v in refs)
                 per_field[fk][0] += ok; per_field[fk][1] += 1
                 per_char[ch][fk][0] += ok; per_char[ch][fk][1] += 1
                 if not ok:
@@ -1071,22 +1498,47 @@ def load_export(folder=FRAME_DATA):
     return json.load(open(p, encoding='utf-8')) if os.path.exists(p) else {}
 
 
+def fmt_adv(v):
+    """One advantage field as the page shows it (T-128): '+3', 'few samples', '-3 (best 0, varies with spacing)',
+    '+2 to +6 (varies with height)'. None for no field."""
+    if not v: return None
+    sg = lambda x: f'{x:+d}' if isinstance(x, int) else str(x)
+    if v.get('varies') == 'height':
+        rng = sg(v['lo']) if v['lo'] == v['hi'] else f"{sg(v['lo'])} to {sg(v['hi'])}"
+        return f"{rng} (varies with height)" + (' few samples' if v.get('few') else '')
+    if v.get('varies') == 'spacing':
+        return f"{sg(v['value'])} (best {sg(v.get('best'))}, varies with spacing)" + (' few samples' if v.get('few') else '')
+    if v.get('few') or v.get('value') is None:
+        return 'few samples'
+    return sg(v['value'])
+
+
 def show(export, char, patch=None):
     by = (export.get('characters') or {}).get(char)
     if not by: return f'no measured moves for {char}'
     patch = patch or sorted(by)[-1]
-    L = [f'{char}, patch {patch}: {len(by[patch])} moves (measured from captures; * few samples, ~ carried, ! changed in patch)']
-    def fmt(f, k):
+    L = [f'{char}, patch {patch}: {len(by[patch])} moves (measured from captures; X(Y) = on contact (on whiff); * few samples, '
+         f'~ carried, ! changed in patch)']
+
+    def num(f, k):
         v = f.get(k)
-        if not v: return '-'
-        s = f"{v['value']:+d}" if k.endswith('_adv') and isinstance(v['value'], int) else str(v['value'])
-        if v.get('lo') is not None and v.get('hi') is not None and v['lo'] != v['hi'] and k.endswith('adv'): s += f"..{v['hi']:+d}"
-        return s + ('*' if v.get('few') else '') + ('~' if v.get('carried') else '') + ('!' if v.get('changed') else '')
-    L.append(f"  {'input':<10} {'label':<34} {'id':>5} {'start':>6} {'total':>6} {'block':>8} {'hit':>8} {'dmg':>6} {'n':>5}")
+        if not v or v.get('value') is None: return None
+        return v['value']
+
+    def mark(f, *ks):
+        vs = [f.get(k) or {} for k in ks]
+        return ('*' if any(v.get('few') for v in vs if v) else '') + ('~' if any(v.get('carried') for v in vs) else '') + ('!' if any(v.get('changed') for v in vs) else '')
+
+    L.append(f"  {'input':<10} {'label':<30} {'id':>5} {'start':>6} {'active':>6} {'recovery':>9} {'total':>9} {'block':>26} {'hit':>26} {'dmg':>6} {'n':>5}")
     for mv in by[patch]:
         f = mv['fields']
-        L.append(f"  {(mv['input'] or '-'):<10} {(mv['label'] or mv['name'] or '')[:34]:<34} {mv['id']:>5} {fmt(f, 'startup'):>6} "
-                 f"{fmt(f, 'total'):>6} {fmt(f, 'block_adv'):>8} {fmt(f, 'hit_adv'):>8} {fmt(f, 'damage'):>6} {mv['starts']:>5}"
+        tot = f.get('total') or {}
+        total = (f"({tot['value']})" if tot.get('whiff_only') else xy(num(f, 'total'), num(f, 'total_whiff'))) if tot else None
+        rec = xy(num(f, 'recovery'), num(f, 'recovery_whiff'))
+        L.append(f"  {(mv['input'] or '-'):<10} {(mv['label'] or mv['name'] or '')[:30]:<30} {mv['id']:>5} "
+                 f"{(str(num(f, 'startup') or '-') + mark(f, 'startup')):>6} {(str(num(f, 'active') or '-') + mark(f, 'active')):>6} "
+                 f"{((rec or '-') + mark(f, 'recovery')):>9} {((total or '-') + mark(f, 'total')):>9} "
+                 f"{(fmt_adv(f.get('block_adv')) or '-'):>26} {(fmt_adv(f.get('hit_adv')) or '-'):>26} {str(num(f, 'damage') or '-'):>6} {mv['starts']:>5}"
                  + (f"  (variant of {mv['variant_of']})" if mv.get('variant_of') else ''))
     return '\n'.join(L)
 

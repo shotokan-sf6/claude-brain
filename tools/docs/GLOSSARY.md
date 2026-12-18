@@ -119,7 +119,24 @@ A measured value shown on a new patch that still comes from an older patch, beca
 _Avoid_: old value, stale value
 
 **Few samples**:
-A measured value seen too rarely to trust: fewer than 3 samples or under 80% of them agreeing (frame counts, damage, gauges), fewer than 30 contacts (distances). Shown, but marked.
+A measured value seen too rarely to trust: fewer than 3 samples or under 80% of them agreeing (frame counts, damage, gauges), fewer than 30 contacts (distances). Shown, but marked. For an advantage (T-128) the count is of clean samples on the move's first active frame; a meaty's value never stands in, so with none the move reads "few samples" with no number.
+
+**Normal value**:
+A move's frame advantage on a clean hit (or block) on its first active frame: not a meaty, counter hit, punish counter, out of a Drive Rush or against a burnt-out opponent. One number for block and one for hit; the other states come from it by the state formula.
+_Avoid_: base advantage, the advantage range
+
+**State formula**:
+How the other states follow from the normal value: counter hit +2 and punish counter +4, on hit only (a blocked move can't counter hit); out of a Drive Rush +4, on block and on hit; they add up (punish counter out of a Drive Rush = +8); a meaty on active frame k adds k - 1 and the states add on top. It holds while the hit leaves the opponent standing; a counter hit that knocks down, crumples, launches, spins or wall splats is its own result.
+
+**Meaty value**:
+The advantage of a move that connects on a later active frame k: the normal value + (k - 1); the best meaty is the normal value + (active - 1). Stored for back-end analysis (oki setups), not shown on the moves page or in the public MCP.
+_Avoid_: normal value (that is the first active frame)
+
+**X(Y)**:
+Recovery and total frames written on contact, with the whiff value in brackets when a whiff takes longer: Cammy 2MP recovery 14(17), total 23(26).
+
+**Varies with height / varies with spacing**:
+Marks on an advantage that has no one value. Height: an air normal, shown as the range its hits gave with the typical value. Spacing: a special whose advantage depends on the distance it connected from (Cammy Spiral Arrow), shown as the typical (median) value with the best case.
 
 **Enhanced version**:
 The stronger version of a special that a character state unlocks (Jamie's drink level), as the game names it. Not an OD move: it spends no Drive, and an enhanced move can be OD as well.

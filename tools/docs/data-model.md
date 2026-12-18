@@ -88,7 +88,7 @@ Precious (hand-written, never dropped or rebuilt): `capture_queue`, `patches`, `
 
 | Table | Written by | Rebuilt from | What | Columns |
 |---|---|---|---|---|
-| `move_frames` | cli.py frames build (shotokan/moveframes.py) | move_obs (cli.py frames build) | Our own move property reference per patch, character and move id, one row per field, with samples, agreement, range, few-samples, carried and changed marks (T-114); exported to tools/frame_data/move_frames.json for the site and the MCP (2026-12-17) | patch, char, move_id, input, label, kind, strength, field, value, n, agree, lo, hi, few, carried_from, changed_in |
+| `move_frames` | cli.py frames build (shotokan/moveframes.py) | move_obs (cli.py frames build) | Our own move property reference per patch, character and move id, one row per field, with samples, agreement, range, few-samples, carried and changed marks (T-114), and varies (height / spacing: T-128; the state values, hit effects and best meaty values are internal, never exported); exported to tools/frame_data/move_frames.json for the site and the MCP (2026-12-17) | patch, char, move_id, input, label, kind, strength, field, value, n, agree, lo, hi, few, carried_from, changed_in, varies |
 | `set_stats` | ingest | facts | per set and player, one row per metric (see metric_defs) | set_key, player_id, metric, value |
 | `game_stats` | ingest | facts | set_stats per game, with the character | set_key, replay_id, player_id, character, metric, value |
 | `spectra` | spectra_backfill / quick_review_reads | facts | behaviour spectra 1-5 per set and player | set_key, player_id, axis, score, label, evidence |

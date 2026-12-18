@@ -1,6 +1,6 @@
 {
  "version": 1,
- "built": "2026-12-17",
+ "built": "2026-12-18",
  "rules": {
   "min_votes": 3,
   "min_share": 0.8,

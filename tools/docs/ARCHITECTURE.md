@@ -62,7 +62,7 @@ registry (`metrics.py`, copied into sf6.db `metric_defs` and the site snapshot),
 | `tools\shotokan\burnout.py` | burnout events (2026-12-16): the ingest step `burnout` (after `reversal`; table `burnout_events`, counters `bo_*`), `cli.py burnout backfill / show / table` (see "Burnout events") |
 | `tools\shotokan\install.py` | install tracking (2026-12-16): the ingest step `install` (after `roundstart`; table `install_activations`, the `install` flag on `pressure_strings` / `oki_strings` / `pokes` / `press_outcomes`, counters `inst_*`) for the six installs (Juri SA2 Feng Shui Engine, Guile SA2 Solid Puncher, Blanka SA2 Lightning Beast, C.Viper SA1 Limit Decoupler, Jamie SA2 The Devil's Song, Yasmine SA2 Nakatagong Lakas), `relabel()` (migration 0011), `cli.py install backfill / show / table / relabel` (see "Install tracking") |
 | `tools\shotokan\rekka.py` | rekka chains (2026-12-17, T-110): `REKKAS` (the per-character rekka definition, the one place: the game's action ids of each stage -> stage, branch, strength, plus whether the rekka branches and how its enhanced version is told; Jamie's Freeflow Strikes, kind rekka; Yasmine's Daloy ng Tubig, kind rekka-like, since T-125), the ingest step `rekka` (after `safejump`; table `rekka_chains`: per blocked stage the defender's real choice, what came of it and its damage since T-125; counters `rk_*` / `rkd_*`, and `rkl_*` / `rkld_*` for rekka-like chains), `cli.py rekka backfill / show / table` (see "Special names and rekka chains" and "Rekka: the defender's real choice") |
-| `tools\shotokan\moveframes.py` | our own move property reference (2026-12-17, T-114): the ingest step `moveframes` (after `rekka`; table `move_obs`, per set, player and move id), `cli.py frames backfill / build / check / show / modern-sets / patchmap / verify-labels`, the roll-up into table `move_frames` and `tools\frame_data\move_frames.json` + `action_ids.json`, the wiki / FAT check (`history\frames-check.txt`, internal) and its publish gate (see "Move property reference") |
+| `tools\shotokan\moveframes.py` | our own move property reference (2026-12-17, T-114; one normal value per move, the state formula, varies marks, X(Y), active frames from the meaty spread, T-128): the ingest step `moveframes` (after `rekka`; table `move_obs`, per set, player and move id), `cli.py frames backfill / build / check / formula / show / modern-sets / patchmap / verify-labels`, the roll-up into table `move_frames` and `tools\frame_data\move_frames.json` + `action_ids.json`, the wiki / FAT check (`history\frames-check.txt`) and the formula check (`history\frames-formula.txt`), both internal, and the publish gate (see "Move property reference") |
 | `tools\shotokan\actionids.py` | the move id map (2026-12-17, T-114 / T-117): `tools\frame_data\action_ids.json` per patch and character (action id -> strength from the Classic input vote, OD from the 2-bar drain), `decide` (the rule), `vote_tag`, `strength(char, id, patch)` (read by `shared_core_analyze.label_capture` for special strengths), `patch_of_replay` (the sidecar's time against the go-lives) |
 | `tools\shotokan\safejump.py` | the safe-jump check on oki (2026-12-16): the ingest step `safejump` (after `burnout`; it needs `wake_ups` from `reversal`; table `knockdowns`, counters `sj_*` / `sjd_*`), the calibration `tools\safejump_calibration.json` (air-attack active windows, oki-jump reach, walk speed), `cli.py safejump backfill / rescore / show / table` (see "Safe jumps on oki") |
 | `tools\shotokan\sweeps.py` | sweeps (2026-12-16): the marks in `tools\frame_data\<char>.json` `sweep` / `sweep_note` (`cli.py sweeps mark`; the approved list is `EXTRA` plus every 2HK), `sweeps_of(char)` / `is_sweep`, the ingest step `sweeps` (set_stats / game_stats `wp_hits`, `wp_sweep`, `wp_slide`, from `hits`), migration 0013, `cli.py sweeps backfill / table` (see "Sweeps") |
@@ -517,7 +517,7 @@ ship (T-118) and to give the site a moves page.
   side not hit or held, while the part hasn't let go yet or the names are one move (a landing part, a throw attempt into
   its throw, a special's or super's own next part even with buttons mashed). A press before the next id makes it a new
   move (a cancel, target combo, follow-up). Totals and advantage cover the whole chain.
-- **Measured (per character, patch, move id; `moveframes.FIELDS`):** startup (first contact, rel + 1; a projectile move:
+- **Measured (per character, patch, move id; `moveframes.FIELDS`; T-128 below replaced the advantage rules):** startup (first contact, rel + 1; a projectile move:
   the spawn, Q6), total (rel at the let-go point: action_frame reaching margin_frame; whiff and block first, a hit's
   cinematic shown apart; a super's flash freeze left out), recovery only for projectile moves (total - startup: strike
   recovery needs active frames, from the box probe in Phase 2, so it stays "not measured yet" with active frames,
@@ -561,6 +561,59 @@ ship (T-118) and to give the site a moves page.
   for 6,589 captures), `py tools\cli.py frames build` (about 30 s), a re-analysis of the sets with a Modern side
   (`frames modern-sets` lists them) so their stored special labels take the id's strength, then a publish with the web
   repo's snapshot 1.12 and a server rebuild.
+
+### One normal value per move (2026-12-18, T-128)
+
+shog approved it after a full grill (G1-G4, H1-H6, then M1 on the meaty value), building on T-114. It replaces the
+normalised advantage and the per-state columns above:
+
+- **Normal value.** `block_adv` / `hit_adv` come only from clean samples whose first contact was on the move's first
+  active frame (`rel_first == startup - 1`) in the normal state. A meaty (a later active frame), counter hit, punish
+  counter, Drive Rush or burnt-out sample never stands in for it; under 3 such samples the field is *few samples* (value
+  None when there are none, `later` = the samples left out). No range: one number for block, one for hit.
+- **States by formula** (`moveframes.state_value`, `FORMULA_NOTE`): counter hit +2 and punish counter +4 on hit only, Drive
+  Rush +4 on block and hit, added up (punish counter + Drive Rush = +8); a meaty on active frame k adds k - 1 and the
+  states add on top. The measured `ch_adv` / `pc_adv` / `*_dr` / `block_adv_burnout` stay in sf6.db's `move_frames` as the
+  formula's internal check (`INTERNAL_FIELDS`, never exported); `formula_report` lists the moves whose measured value breaks
+  the formula, and those whose counter hit / punish counter has another hit effect than a clean hit, with the effects on
+  clean / counter hit / punish counter -> `history\frames-formula.txt` (`cli.py frames build`, or `frames formula`
+  read-only; internal).
+- **Hit effects** (move_obs kind `fx`, fields `effect_hit` / `effect_ch` / `effect_pc`, internal): the victim's reaction
+  animation ids after a fresh first hit on a standing opponent, until the attacker's next hit or the victim is free. The
+  ids are the game's `nBattle.ACT_ID` enum, the same for every character (mods repo `data/sf6_moves/enums.json`):
+  KUZURE = crumple, WALL_HIT / WALL_DOWN / WALL_PIYO = wall splat, DMG_H_SPIN / DMG_V_SPIN = spin, airborne = launch
+  (BUTT_* blow-aways, BOUND_* bounces), HARDDOWN / ASHIBARAI / FLOP_DOWN / getting up = knockdown, else 'ground'.
+  DMG_*_UPPER and DMG_*_DOWN are standing reactions (never airborne on 60 sampled captures).
+- **Air normals** (move_obs kind `air`): the advantage from the landing (contact + hitstop + stun minus the landing's
+  let-go, or the next ground action), a range (5th to 95th percentile at 20+ samples) with the median, `varies = 'height'`.
+- **Spacing specials** (kind `sp`: outcome, state, adv, rel_first, stun, meaty, distance at the start): the clean,
+  not-meaty samples with the most common stun; when they spread over more than 2 frames (values seen twice at 10+
+  samples) and the least squares fit of advantage against the distance in squares rises (slope > 0, r2 >= 0.4): the
+  median and the best case, `varies = 'spacing'`, the first-active-frame value kept as `first`, the fit internal (formula
+  report; a formula is only proposed, never applied, shog H6). A spread that doesn't follow the distance (Cammy's Cannon
+  Spikes: flat or falling) keeps the first-frame rule. A special started in the air (input `j.`, dive kicks) varies with
+  height instead: a range, no fit needed.
+- **Total and recovery X(Y).** Total on contact (block / parry, else hit), the whiff total in brackets when it differs,
+  from whiffs that ran to their let-go (kind `run`: a whiff cancelled first never got the whiff recovery). **Active
+  frames** from the meaty spread (`active_field`): among a kind's samples whose advantage minus the contact offset equals
+  its normal value (the same stun), the offsets 0, 1, 2 ... that connected; active = 1 + the longest run from 0 with a
+  sample on every frame, ground normals only (multi-hit and travelling specials don't fit the rule), 'few samples' under
+  3 samples on any later frame or 10 on later frames in all. A lower bound: a frame no sample reached can't show (on
+  patch 20261013, 121 of 128 compared normals equal the wiki / FAT active frames, the rest lower). Recovery = total - startup - active + 1
+  (the convention margin_frame follows: total = startup + active + recovery - 1), on contact and on whiff. Where the
+  samples miss an active frame, active and recovery stay "not measured yet" (T-124's frame-meter probe may fill them).
+- **Best meaty** (`meaty_block_adv` / `meaty_hit_adv` = normal value + active - 1): stored for back-end analysis (oki
+  setups, like `okiflow` SETUP_ADV), never on the moves page or in the public MCP (shog, M1).
+- **Check.** `frames check` adds active (wiki frames[1], FAT active) and recovery (frames[2], FAT recovery; a
+  projectile's own recovery isn't compared); total and recovery match on the contact or the whiff value (the references
+  give one number); a field that varies has no one value and isn't compared. A throw's or command grab's total is its
+  whiff (its hit runs into the cinematic).
+- **Storage.** `move_frames.varies` (schema.sql; migration 0024 reports); move_obs kinds `run`, `sp`, `air`, `fx`. The
+  export carries `formula` and drops the internal fields and keys. Snapshot 1.13 (web repo): `move_frames.varies`, the
+  API's `notation` (X(Y)) on total / recovery, `formula` in the moves page and `get_frame_data`; the moves page drops the
+  counter-hit / punish-counter columns and the "more" list.
+- **After landing:** `py tools\cli.py db migrate` (0024), `py tools\cli.py frames backfill --workers 10`, `py tools\cli.py
+  frames build`, then a publish with snapshot 1.13 and a server rebuild.
 
 ## Tests (2026-12-17, T-89)
 
