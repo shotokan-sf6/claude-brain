@@ -139,6 +139,13 @@ Recovery and total frames written on contact, with the whiff value in brackets w
 **Varies with height / varies with spacing**:
 Marks on an advantage that has no one value. Height: an air normal, shown as the range its hits gave with the typical value. Spacing: a special whose advantage depends on the distance it connected from (Cammy Spiral Arrow), shown as the typical (median) value with the best case.
 
+**Input notation**:
+How a move's input is written everywhere (shog, T-132): numpad direction, then strength and button (5MP, 2HK, j.HP, 236LK); the OD version doubles the button (236KK, 214PP); a charge puts the held direction in brackets ([4]6P, [2]8K); a held button is in brackets (236[HK]: Cammy's held heavy Spiral Arrow); a move with strength versions shows the strength on every one (236LP, not 236P beside 236MP / 236HP; only a move without strengths is written without one); a follow-up comes after its starter with `>` (236P > 2K: Hooligan Combination into Reverse Edge); a target combo joins its parts with `~`, each part with its direction (4MP~4HK, 5HP~5HK). A move with no known input shows its name, marked "input unknown".
+_Avoid_: `~` for a follow-up, `>` for a target combo, 236HK (hold), 4MP~HK (the direction left off)
+
+**Input source**:
+Where a move's input came from: ours (the move's own name or label, our aliases), the cache (the internal frame data cache's list of move names and inputs, matched by the move's name), guessed (built from the cache's other versions of the move: a strength filled in or dropped, a hold put in brackets) or the captures (the motion and button players used). When the captures and a name match disagree, the captures win: a label can be wrong.
+
 **Enhanced version**:
 The stronger version of a special that a character state unlocks (Jamie's drink level), as the game names it. Not an OD move: it spends no Drive, and an enhanced move can be OD as well.
 _Avoid_: OD, EX (for the enhanced version)

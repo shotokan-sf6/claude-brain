@@ -85,7 +85,9 @@ Database and outputs
                                           tools\\frame_data\\move_frames.json (ours, ships) and the move id map frame_data\\action_ids.json
                                           (the analyzer's special strengths, T-117); the wiki / FAT check report to history\\frames-check.txt
                                           and its publish gate (P4: a checked field exports at 85%+ agreement); backs up first
-                                          and the state formula's check to history\\frames-formula.txt (T-128)
+                                          and the state formula's check to history\\frames-formula.txt (T-128); T-132: inputs in one
+                                          notation (236[HK] held, 236P > 2K follow-up, 4MP~4HK target combo), missing ones filled from
+                                          the cache's move names, the frame data tab's order, normals named for the hover
   frames check [--fat FAT_JSON]           the check report alone, from the current move_frames.json (internal, never published)
   frames formula [--fat FAT_JSON]         the state formula's internal check from move_obs, read-only (T-128): moves whose measured
                                           counter-hit / punish-counter / Drive Rush value breaks the formula or whose counter hit
@@ -113,7 +115,8 @@ Database and outputs
   install show SET_KEY [--player NAME]    one set's install activations: context, the super's result, time installed, damage, pressure
   install table [--char C] [--notable | --others]  activations by context, and pressure / pokes / presses in vs out of the install
   install relabel                         name the generic install supers in the stored rows (Blanka SA2, C.Viper SA1, Jamie SA2; migration 0011 runs it)
-  invuln build FAT_JSON [--dry] | show CHAR  move invincibility into frame_data\\<char>.json (invuln, invuln_moves) from the wiki notes
+  invuln build FAT_JSON [--dry] | show CHAR  move invincibility into frame_data\\<char>.json (invuln, invuln_moves) from the wiki notes,
+                                          and every normal's name (move_names, T-132: the frame data tab's hover; internal)
   tickthrow backfill [--set KEY]          tick-throw economy and throw share of turns counters (set_stats tt_*, ts_*) from the database (backs up first; after turns_backfill.py)
   tickthrow show SET_KEY [--player NAME]  one set's tick throws, frame traps / delayed buttons and their exchange values (for a review)
   punish backfill [--set KEY] [--workers N]  punish windows from the captures (measured advantage, reach, frame-exact punish link), startup calibration, then rescore (backs up first)

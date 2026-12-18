@@ -9,6 +9,8 @@ fetches). The downloaded file stays outside the repos (work\fat-framedata-2026-1
   invuln_moves  {"<wiki input>": {"name", "cmn", "startup", "full": [a, b], "strike": [a, b], "throw": [a, b],
                 "air": [a, b], "projectile": [a, b], "armor": [1, b], "counter": [1, b], "reversal": bool}} for every special and super (no range = the wiki
                 notes no invincibility: not a reversal) and every other move with an invincibility note
+  move_names    {"<FAT input>": "<move name>"} for every normal (target combos and command normals included: "6HK": its
+                name), T-132: the name the frame data tab shows on hover (moveframes.common_name); names only, no values
 
 A move is a **reversal** (beats a meaty strike from frame 1) when its notes say fully, strike-and-throw or strike invincible
 starting at frame 1 (whole body). Anti-air-only ("invincible to airborne attacks"), projectile-only, partial-body ("lower
@@ -98,9 +100,11 @@ def build(fat_path, dry=False, pulled=None, file_date=None):
         path = os.path.join(FRAME_DATA, _slug(char) + '.json')
         if not os.path.exists(path):
             summary[char] = 'no frame_data file'; continue
-        moves, levels = {}, {}
+        moves, levels, names = {}, {}, {}
         for sec in blk.get('moves', {}).values():
             for name, m in sec.items():
+                if m.get('moveType') == 'normal' and m.get('numCmd'):
+                    names.setdefault(m['numCmd'], m.get('moveName') or name)   # T-132
                 inv = parse(m.get('extraInfo'))
                 cmn = m.get('cmnName') or ''
                 lvl = level_of(cmn)
@@ -115,10 +119,12 @@ def build(fat_path, dry=False, pulled=None, file_date=None):
         fd = json.load(open(path, encoding='utf-8'))
         fd['invuln'] = levels
         fd['invuln_moves'] = moves
+        fd['move_names'] = names
         fd['invuln_note'] = SOURCE.format(date=file_date, pulled=pulled) + (
             '. invuln: per super level, true when the super beats a meaty from frame 1 (fully or strike invincible from frame 1); '
             'invuln_moves: every move with an invincibility note, ranges in frames from the move start; reversal = fully or strike '
-            'invincible from frame 1 (anti-air-only, projectile-only, partial-body and conditional notes are not).')
+            'invincible from frame 1 (anti-air-only, projectile-only, partial-body and conditional notes are not). '
+            'move_names: every normal name by input (T-132: the hover names on the frame data tab).')
         summary[char] = dict(levels=levels, moves=len(moves), reversals=sorted(v['name'] for v in moves.values() if v['reversal']))
         if not dry:
             with open(path, 'w', encoding='utf-8') as f:

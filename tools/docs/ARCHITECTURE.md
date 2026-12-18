@@ -479,6 +479,7 @@ hand-set fields leave it. The local `tools\frame_data\` keeps everything: the an
 | `poke_class`, `sweep`, `slide` | ours (hand marks) | repos yes (`sweep` entries without `knockdown`, read from the wiki); snapshot only `poke_class` |
 | `block_adv`, `frames`, `hit`, `stand`, `source`, `note` | SuperCombo wiki | no |
 | `invuln`, `invuln_moves` | wiki invincibility notes via FAT | no (W5) |
+| `move_names` (every normal's name by input; T-132, the frame data tab's hover) | FAT | no (the names reach the snapshot only as `move_frames.json` labels) |
 | any key not listed in `framedata.PUBLIC` | | no (internal until added there) |
 
 Whole files that are ours ship as they are: `<char>_boxes.json` (`box_probe.lua`), `projectile_speeds.json` (fitted
@@ -626,6 +627,63 @@ normalised advantage and the per-state columns above:
   frames build`, then a publish with snapshot 1.13 and a server rebuild.
 - **After landing T-130:** no migration; `py tools\cli.py frames build` (re-exports `move_frames.json` without the per-state
   damage, with `damage_formula`; rewrites `history\frames-formula.txt`), then a publish and a server rebuild (web repo).
+
+### Inputs and the frame data tab's order (2026-12-18, T-132)
+
+shog approved T-132 on 2026-12-18 (grill O1-O5). Glossary: "Input notation", "Input source".
+
+- **One notation** (`moveframes.tc_notation`, `ref_keys`): 236LK, OD doubling the button, a charge [4]6P, a held button in
+  brackets (236[HK]), a follow-up as starter > follow-up (236P > 2K), a target combo's parts each with its direction
+  (4MP~4HK, 5HP~5HK; the label "5MP~HP target combo" is read too). An alias without "?" doubles its button for the OD
+  version (j.214K -> j.214KK); a special's alias with `~` is a follow-up and is written with `>`.
+- **Inputs filled** (`assign_input`, the move's `input_how` in the export): ours (normals, target combos, throws, Drive, the
+  aliases), cache (`from_cache`: the internal cache's move names and inputs, `frame_data\<char>.json` `invuln_moves` as FAT
+  carries them, matched by the label's name: a strength version, the OD version, a hold from a `HOLD` action name or a
+  "(hold)" label, a follow-up by its starter's and follow-up's names, a super by its level SA1 / SA2 / SA3 / Critical Art),
+  guess (from the cache's other versions: a strength filled in or dropped, a hold put in brackets), motion (the captures'
+  vote). The captures beat a name match that disagrees (labels can be wrong: Terry's Power Charge / Burn Knuckle), except
+  supers (the vote misses double motions: a super's vote counts only with a super motion, without a strength), follow-ups
+  (the vote sees the starter's motion), holds (the vote can't see one) and a half circle read as a quarter circle
+  (41236P -> 236P, when the character has no move on 41236). A name match needs the names equal, or ours inside theirs
+  (5+ letters: Hooligan / Hooligan Combination); a state in brackets ("(stock)", "(enhanced)") keeps a move apart, a
+  descriptor ("(fireball)", "(DP)") doesn't. The cache's state rows ((stock), (Charge), (hold level 2)) aren't inputs. Only
+  inputs and names are read from the cache, never a value. Still unknown: `input` None; the site shows the label with
+  "input unknown". The filled list for shog: `work\t132\inputs-assigned.md` (531 assigned or changed on the 20261217
+  build, 353 from the cache, 75 guessed; 435 moves still unknown, mostly raw action names like 5HP_TC).
+- **Every strength shown** (O1; `with_strength`, `fill_strengths`): when a special's label (or its id) carries a
+  strength, the input carries it too (236P labelled (L) -> 236LP, held 236[HP]); a cache input that took the captures'
+  strength counts as motion. Per character and patch, before the variant pass, a strength-less one-button special in a
+  group (label, motion, button, ground or air, held or not) that has strengths takes its own most-voted L / M / H (the id
+  map's votes), the OD version when its top vote is the doubled button and the OD row exists, else the one strength the
+  group lacks (guess), else it becomes a variant of the group's most-started row (never the leader). A group has
+  strengths when a row has one, when its ids vote two different strengths (the game gives each strength its own id), or
+  when the cache lists a strength version of the move; otherwise the move stays strength-less (one id taking any button:
+  Jus Cool). On the 20261217 build: 21 labels with a strength over a strength-less input and 47 strength-less rows beside
+  strength rows before, none after; 29 strength-less one-button specials left (88 before). `ONE_MOVE` (shog,
+  2026-12-18) lists the moves that are one whatever the button (Ryu's Denjin Charge: one 22P row, its other ids variants);
+  `one_move` runs after `fill_strengths`. Add a move there when its L / M / H do the same thing.
+- **Hover names:** `invuln build` also writes `move_names` (every normal's FAT name by its input; internal, never shipped:
+  `framedata.PUBLIC` doesn't list it) and `frames build` labels normals with it (`common_name`: 6HK "Delayed Ripper", 5LP
+  "Stand LP"; jump normals are 8LP there); without it a target combo's label drops its "(4MP~HK)". The site shows the
+  label when the input is hovered.
+- **Variants:** an id with the same input as one with more starts, as before; a super's level is part of the key, so the
+  Critical Art isn't hidden under the SA3 it shares 236236P with.
+- **Order** (`order_key`, the export's list order, which the web repo's derive/reference.py keeps): normals standing,
+  crouching, jumping, command normals, target combos, LP MP HP LK MK HK in each; throws and Drive by input; specials
+  grouped by motion and button, groups in numpad order (236, 214, 623, 421, 41236, 63214, 22, 46, 28, then the rest), punch
+  before kick, ground before air, in a group a strength-less row, L, M, H (a hold after its strength), OD, then the
+  follow-ups (punch, kick, throw follow-ups) right under their starter's group; supers SA1, SA2, SA3, CA; no input last.
+- **The check doesn't move.** `check` compares each move by the input and variant flag the notation before T-132 gave
+  (`notation_t114`, build's `_cmp` / `_cmp_variant`, popped before the export), so the publish gate and the per-move
+  withholding stay as they were (checked: the same 514 disagreements and the same agreement per field on a scratch build).
+  Comparing the new inputs moves the gate (supers count the cinematic, the references don't; projectiles' hitstop, multi-hit
+  target combos' Drive damage), so it is its own change; a saved export is checked by its input in the old notation
+  (`legacy_input`).
+- **Hold detection from the captures** isn't built: no capture field shows a button held, and the T-114 obs don't record
+  one. The seam is `facts_from_capture`'s start obs (a `held` count per start, then a backfill).
+- **After landing:** no migration. `py tools\cli.py invuln build work\fat-framedata-2026-12-16\SF6FrameData.json` (adds
+  `move_names` to the cache), `py tools\cli.py db backup t132`, `py tools\cli.py frames build` (writes `move_frames.json`,
+  `action_ids.json` and sf6.db's `move_frames`), then a publish and a server rebuild (web repo: the tab and reference.py).
 
 ## Tests (2026-12-17, T-89)
 

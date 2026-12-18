@@ -287,7 +287,8 @@ def test_build_thresholds_carry_and_changed(tiny_db, tmp_path):
     rows = con.execute("SELECT value, carried_from, changed_in, few FROM move_frames WHERE patch = '20261217' AND move_id = 600 AND field = 'block_adv'").fetchone()
     assert rows == (-2, '20261013', '20261217', 0)
     saved = json.load(open(os.path.join(folder, 'move_frames.json'), encoding='utf-8'))
-    assert saved['characters']['Testchar']['20261217'][0]['fields']['block_adv']['carried'] == '20261013'
+    saved_600 = next(m for m in saved['characters']['Testchar']['20261217'] if m['id'] == 600)   # T-132: by id, the order is the tab's
+    assert saved_600['fields']['block_adv']['carried'] == '20261013'
     idm = json.load(open(os.path.join(folder, 'action_ids.json'), encoding='utf-8'))
     assert idm['patches']['20261013']['Testchar']['0600']['status'] == 'pure'
 

@@ -54,6 +54,16 @@ published (shog, M1). Damage (T-130): only the normal damage is published; count
 the damage formula (damage_state_value: the move's first hit x 1.2, DAMAGE_FORMULA_NOTE), the measured damage_ch /
 damage_pc and the punish counter's Drive damage stay internal, and formula_report lists the moves that break it.
 
+Inputs (T-132, shog 2026-12-18): one notation (tc_notation, ref_keys): 236LK, OD doubling the button (236KK), a held button in
+brackets (236[HK]), a charge [4]6P, a follow-up as starter > follow-up (236P > 2K), a target combo's parts each with a
+direction (4MP~4HK). assign_input says where each came from: ours (normals, target combos, throws, Drive, the aliases),
+cache (from_cache: the internal cache's move names and inputs, frame_data invuln_moves, matched by name: specials,
+follow-ups, holds, supers by level), guess (built from the cache's other versions), motion (voted from the captures; the
+captures beat a name match that disagrees, except supers, follow-ups, holds and a half circle read as 236). Still unknown:
+None (the site shows the label, flagged 'input unknown'). Normals take the cache's common name as their label
+(common_name, frame_data move_names) for the tab's hover. The export is in the tab's order (order_key). The cross-check
+still compares by the notation before T-132 (notation_t114, build's _cmp), so the publish gate doesn't move.
+
 Per set: table move_obs, one row per (set, player, character, root id) with the counts as JSON (`store`, the ingest step
 'moveframes' after 'rekka', inside its savepoint; `backfill` from the captures, like rekka.py). Per patch: `build` rolls
 move_obs up per (patch, character, root id) into table move_frames (one row per field) and writes
@@ -1169,8 +1179,458 @@ def base_label(label):
     return re.sub(r' \((L|M|H|OD)\)$', '', label or '')
 
 
-def notation(char, name, label, strength, od, button, motion, parts_names=(), aliases=None):
-    """Input notation (P3: 5MP, 236LK, 623KK, LPLK) for a root id, or None. Ours: the normal's own name, the label's input
+# T-132 (shog 2026-12-18): one notation everywhere. Numpad direction + strength + button (5MP, 236LK; OD doubles the button:
+# 623KK); a held button in brackets (236[HK]); a follow-up after its starter with ' > ' (236P > 2K); a target combo's parts
+# joined with '~', each part with its direction (4MP~4HK, 5HP~5HK). The references key some moves another way (the wiki:
+# 236P~2K, 4MP~HK; FAT: 236HK (hold), 236P > 2K, 4MP > HK, 214K (air)): ref_keys gives those forms for a lookup.
+BUTTON_END = re.compile(r'^(?P<air>j\.)?(?P<motion>[1-9\[\]]*?)(?P<open>\[)?(?P<st>[LMH]?)(?P<btn>PP|KK|PK|P|K)(?(open)\])$')
+NORMAL_INPUT = re.compile(r'(j\.)?[1-9]?[LMH][PK]')
+CHARGE = {'46': '[4]6', '28': '[2]8', '4646': '[4]646', '2828': '[2]828'}
+CACHE_QUALS = {'hold', 'air', 'ca'}   # the cache's input qualifiers that are inputs; (stock), (Charge), (hold level 2) ... are states
+SUPER_MOTION = re.compile(r'^(236236|214214|4646|2828|\[4\]646|\[2\]828|\d{6,})$')   # a super's motion; anything shorter is a missed double motion
+
+
+def tc_notation(s):
+    """A target combo's input with every part's direction written: '4MP~HK' -> '4MP~4HK', '5HP~HK' -> '5HP~5HK' (shog,
+    T-132); a part with its own direction keeps it ('5MP~6HP')."""
+    parts = [p.strip() for p in (s or '').split('~')]
+    if not parts or not parts[0]:
+        return s
+    m = re.match(r'(j\.)?([1-9])?', parts[0])
+    lead = (m.group(1) or '') + (m.group(2) or ('' if m.group(1) else '5'))
+    out = [parts[0] if re.match(r'(j\.)?[1-9]', parts[0]) or parts[0].startswith('j.') else lead + parts[0]]
+    for p in parts[1:]:
+        out.append(lead + p if re.fullmatch(r'[LMH]?(PP|KK|P|K)', p) else p)
+    return '~'.join(out)
+
+
+def ref_keys(inp):
+    """The input followed by the same move in the references' notations (wiki and FAT keys, internal lookups only):
+    '4MP~4HK' -> '4MP~HK', '4MP > HK'; '236P > 2K' -> '236P~2K'; '236[HK]' -> '236HK (hold)'; 'j.214K' -> '214K (air)'."""
+    if not inp:
+        return []
+    out = [inp]
+
+    def add(x):
+        if x and x not in out:
+            out.append(x)
+    if '~' in inp and ' > ' not in inp:
+        parts = inp.split('~')
+        lead = re.match(r'(j\.)?[1-9]?', parts[0]).group(0)
+        short = '~'.join([parts[0]] + [p[len(lead):] if lead and p.startswith(lead) and re.fullmatch(r'[LMH]?(PP|KK|P|K)', p[len(lead):]) else p
+                                       for p in parts[1:]])
+        add(short)
+        add(short.replace('~', ' > '))
+    if ' > ' in inp:
+        add(inp.replace(' > ', '~'))
+    for x in list(out):
+        m = re.match(r'^(.*?)\[([LMH]?(?:PP|KK|P|K))\](.*)$', x)
+        if m:
+            add(f'{m.group(1)}{m.group(2)} (hold){m.group(3)}')
+        if re.search(r'\[[1-9]\]', x):
+            add(re.sub(r'\[([1-9])\]', r'\1', x))   # a charge: [4]6P -> 46P
+        if x.startswith('j.') and not NORMAL_INPUT.fullmatch(x):
+            first, sep, rest = x[2:].partition(' > ')
+            add(f'{first} (air){sep}{rest}')
+    return out
+
+
+def legacy_input(inp):
+    """The input as the notation before T-132 wrote it, the key the cross-check (check) compares by, so the publish gate
+    keeps comparing the same moves: a target combo without the repeated direction ('4MP~4HK' -> '4MP~HK'), a follow-up from
+    an alias with '~' ('236LP > 6P' -> '236LP~6P')."""
+    if not inp:
+        return inp
+    if ' > ' in inp:
+        return inp.replace(' > ', '~')
+    keys = ref_keys(inp)
+    return keys[1] if '~' in inp and len(keys) > 1 else inp
+
+
+def ref_get(d, inp):
+    """d[inp] under any of the input's reference notations (ref_keys), or None."""
+    for k in ref_keys(inp):
+        if k in (d or {}):
+            return d[k]
+    return None
+
+
+def _strength_of(first, name=''):
+    """'L' / 'M' / 'H' / 'OD' / None for an input's first part ('214MP', '236[HK]', '236PP'), else from the name's prefix."""
+    m = BUTTON_END.match(first or '')
+    if m:
+        if m.group('btn') in ('PP', 'KK'):   # OD, unless the name says otherwise (A.K.I.'s Sinister Slide is 2PP)
+            return 'OD' if not name or re.match(r'^(OD|EX) ', name) else None
+        if m.group('st'):
+            return m.group('st')
+    n = re.match(r'^(OD|EX|[LMH][PK]|Light|Medium|Heavy) ', name or '')
+    if n:
+        t = n.group(1)
+        return 'OD' if t in ('OD', 'EX') else {'Light': 'L', 'Medium': 'M', 'Heavy': 'H'}.get(t, t[0])
+    return None
+
+
+def catalogue(fd):
+    """The cache's named moves in our notation (internal: tools\\frame_data\\<char>.json invuln_moves, the names and inputs
+    FAT carries): [dict(input, name, strength, held, air, ca, follow, level)]. Rows with a state qualifier ((stock),
+    (Charge), (hold level 2)) or an either-or input ('6 or 3KKK') are left out: they aren't an input of their own."""
+    from . import invuln as IV
+    out = []
+    for key, e in ((fd or {}).get('invuln_moves') or {}).items():
+        if not isinstance(e, dict):
+            continue
+        k = re.sub(r'\s*\[[^\]]*\]$', '', key).strip()   # "214P [Electric Thunder]": a second row of one input
+        if not k or ' or ' in k:
+            continue
+        conv, held, air, ca, ok = [], False, False, False, True
+        for i, seg in enumerate(s.strip() for s in k.split(' > ')):
+            quals = [q.strip().lower() for q in re.findall(r'\(([^)]*)\)', seg)]
+            core = re.sub(r'\s*\([^)]*\)', '', seg).strip()
+            if any(q not in CACHE_QUALS for q in quals) or not core:
+                ok = False
+                break
+            if 'hold' in quals:
+                m = re.match(r'^(.*?)([LMH]?(?:PP|KK|P|K))$', core)
+                if not m:
+                    ok = False
+                    break
+                core = f'{m.group(1)}[{m.group(2)}]'
+                held = held or i == 0
+            if i == 0:   # SF6's 46 and 28 motions are always charges: written [4]6 / [2]8, as the captures' vote writes them
+                core = re.sub(r'^(4646|2828|46|28)(?=\[?[LMH]?(?:PP|KK|P|K))', lambda x: CHARGE[x.group(1)], core)
+            if 'air' in quals and i == 0:
+                core, air = 'j.' + core, True
+            ca = ca or 'ca' in quals
+            conv.append(core)
+        if not ok:
+            continue
+        name = e.get('name') or ''
+        out.append(dict(input=' > '.join(conv), name=name, strength=_strength_of(conv[0], name), held=held, air=air, ca=ca,
+                        follow=len(conv) > 1, level=IV.level_of(e.get('cmn'))))
+    return out
+
+
+DESCRIPTOR = re.compile(r'^(fireball|dp|dive kick|command grab|hit grab|projectile|overhead|anti-air)$', re.I)
+
+
+def _nm(s):
+    """A cache name, normalised as invuln does (no strength prefix, no parentheses, letters and digits)."""
+    from . import invuln as IV
+    return IV._norm(s)
+
+
+def _nm_ours(s):
+    """Our label's name normalised: a descriptor in brackets ('(fireball)', '(DP)') dropped, a state kept ('Fuhajin (stock)',
+    'Freeflow Strikes 2 (enhanced)' stay apart from the plain move)."""
+    s = re.sub(r'\s*\(([^)]*)\)', lambda m: '' if DESCRIPTOR.match(m.group(1).strip()) else ' ' + m.group(1), s or '')
+    s = re.sub(r'^(?:OD|EX|[LMH][PK]|Light|Medium|Heavy) ', '', s.strip())
+    return re.sub(r'[^a-z0-9]', '', s.lower())
+
+
+def _names_match(ours, theirs, char=None):
+    """Our label's move name against a cache name: 2 when equal (strengths, descriptors and the cache's brackets dropped),
+    1 when ours is inside theirs (5+ letters: 'Hooligan' / 'Hooligan Combination', 'Ryuuenjin' / 'Hishou Ryuuenjin'), else
+    0; a name of ours that holds more ('Freeflow Strikes 2' / 'Freeflow Strikes') never matches. invuln.NAME_ALIASES maps
+    the names that differ."""
+    from . import invuln as IV
+    a, b = _nm_ours(IV.NAME_ALIASES.get((char, ours), ours)), _nm(theirs)
+    if not a or not b:
+        return 0
+    if a == b:
+        return 2
+    return 1 if len(a) >= 5 and a in b else 0
+
+
+def _best(cands, score):
+    """The candidates with the best name score (2 = equal beats 1 = one inside the other); one name only, else []."""
+    sc = [(score(c), c) for c in cands]
+    top = max((s for s, _ in sc), default=0)
+    hit = [c for s, c in sc if s == top and s > 0]
+    return hit if len({_nm(c['name'].split(' > ')[-1]) for c in hit}) <= 1 or top == 2 else []
+
+
+def _template(entry):
+    """'214?P' from a strength version's input ('214MP', '214PP', '236[HK]'), else None."""
+    m = BUTTON_END.match(entry['input'].split(' > ')[0])
+    if not m or m.group('btn') == 'PK':
+        return None
+    return f"{m.group('air') or ''}{m.group('motion')}?{m.group('btn')[0]}"
+
+
+def _fill(tpl, st, held=False):
+    if st == 'OD':
+        return re.sub(r'\?([PK])', lambda x: x.group(1) * 2, tpl)
+    if held and st in ('L', 'M', 'H'):
+        return re.sub(r'\?([PK])', lambda x: f'[{st}{x.group(1)}]', tpl)
+    if held:
+        return re.sub(r'\?([PK])', lambda x: f'[{x.group(1)}]', tpl)
+    return tpl.replace('?', st if st in ('L', 'M', 'H') else '')
+
+
+def from_cache(char, label, name, kind, strength, od, fd):
+    """(input, how) for a special or super from the cache's names and inputs (T-132), or (None, None). how: 'cache' (the
+    input the cache lists for this version), 'guess' (built from the cache's other versions: a strength filled in or dropped,
+    a hold put in brackets). Only inputs and names are read, never a value."""
+    cat = catalogue(fd)
+    if not cat or not label:
+        return None, None
+    st = 'OD' if od else strength
+    base = base_label(label)
+    held = 'HOLD' in (name or '').upper() or '(hold)' in label.lower()
+    uniq = lambda cs: cs[0]['input'] if cs and len({c['input'] for c in cs}) == 1 else None
+    if kind == 'super':
+        m = re.match(r'^SA([123])\b\s*(.*)$', base)
+        mc = re.match(r'^Critical Art\b\s*(?:\((.*)\))?', base)
+        level = f'SA{m.group(1)}' if m else 'CA' if mc else None
+        inner = re.sub(r'\s*\([^)]*\)$', '', (m.group(2) if m else mc.group(1) if mc else base) or '').strip()
+        pool = [c for c in cat if not c['air'] and not c['follow'] and (c['ca'] or c['level'] == 'CA') == (level == 'CA')]
+        by_name = [c for c in pool if inner and _names_match(inner, re.sub(r'\s*\([^)]*\)', '', c['name']), char) == 2]
+        got = uniq(by_name) or uniq([c for c in pool if level and (c['level'] == level or (level == 'CA' and c['ca']))])
+        return (got, 'cache') if got else (None, None)
+    if ' > ' in base:
+        a, b = (x.strip() for x in base.split(' > ', 1))
+        hits = []
+        for c in cat:
+            if not c['follow']:
+                continue
+            parts = c['name'].split(' > ')
+            na, nb = (parts[0], parts[-1]) if len(parts) > 1 else (None, parts[0])
+            if _names_match(b, nb, char) and (na is None or _names_match(a, na, char)):
+                hits.append(c)
+        od_start = [c for c in hits if not c['held'] and _strength_of(c['input'].split(' > ')[0]) == 'OD']
+        plain = [c for c in hits if not c['held'] and c not in od_start]
+        got = uniq(od_start) if st == 'OD' and od_start else uniq(plain or hits)
+        return (got, 'cache') if got else (None, None)
+    pool = [c for c in cat if not c['follow'] and c['level'] is None and not c['ca']]
+    named = _best(pool, lambda c: _names_match(base, c['name'], char))
+    if not named:
+        return None, None
+    ground = [c for c in named if not c['air']]
+    named = ground or named
+    tpl = next((t for t in map(_template, [c for c in named if c['strength'] in ('L', 'M', 'H', 'OD')]) if t), None)
+    if held:
+        hc = [c for c in named if c['held'] and (c['strength'] == st or not st)]
+        got = uniq(hc) or uniq([c for c in named if c['held']])
+        if got:
+            return got, 'cache'
+        return (_fill(tpl, st, held=True), 'guess') if tpl else (None, None)
+    flat = [c for c in named if not c['held']]
+    if st:
+        got = uniq([c for c in flat if c['strength'] == st])
+        if got:
+            return got, 'cache'
+        if tpl and any(c['strength'] in ('L', 'M', 'H') for c in flat) or (tpl and st == 'OD'):
+            return _fill(tpl, st), 'guess'
+        got = uniq([c for c in flat if c['strength'] is None])
+        return (got, 'cache') if got else (None, None)
+    got = uniq([c for c in flat if c['strength'] is None])
+    if got:
+        return got, 'cache'
+    return (_fill(tpl, None), 'guess') if tpl else (None, None)
+
+
+def _cache_beats_vote(got, vote, fd):
+    """Whether the cache's input replaces the one voted from the captures for a special (T-132). The captures win (the label
+    the cache was matched by can be wrong) unless the two are one input: the cache's adds a hold in brackets (the vote can't
+    see one), or the vote's motion only adds directions in front of the cache's (41236P read as 236P: a half circle for a
+    quarter circle) and the cache has no move on the longer motion. A charge the vote saw ([2]8K) is kept."""
+    plain = lambda x: (x or '').replace('[', '').replace(']', '')
+    if plain(got) == plain(vote):
+        return '[' in got and '[' not in vote
+    g, v = _special_parts(got), _special_parts(vote)
+    if not g or not v or g[1:4] != v[1:4] or '[' in v[0]:
+        return False
+    if not (len(v[0]) > len(g[0]) and v[0].endswith(g[0])):
+        return False
+    return not any((_special_parts(c['input']) or ('',))[0] == v[0] for c in catalogue(fd))
+
+
+LABEL_STRENGTH = re.compile(r' \((L|M|H)\)$')
+
+
+def with_strength(inp, st):
+    """The input with the strength written into a one-button starter that has none (T-132, O1: when a move's label carries
+    a strength, the input carries it too): ('236P', 'L') -> '236LP', ('236[P]', 'H') -> '236[HP]', ('j.214K', 'M') ->
+    'j.214MK'. A follow-up, a doubled or two-button input and one that already has a strength stay as they are."""
+    if not inp or st not in ('L', 'M', 'H') or ' > ' in inp:
+        return inp
+    m = BUTTON_END.match(inp)
+    if not m or m.group('st') or m.group('btn') not in ('P', 'K'):
+        return inp
+    o, c = ('[', ']') if m.group('open') else ('', '')
+    return f"{m.group('air') or ''}{m.group('motion')}{o}{st}{m.group('btn')}{c}"
+
+
+def assign_input(char, name, label, strength, od, button, motion, parts_names=(), fd=None, kind=None):
+    """(input, how) for a root id: _assign_input, with a special's strength (the id map's, else the label's '(L)') written
+    into a starter that has none (with_strength); a cache input that took a strength that way counts as 'motion' (the
+    strength is the captures' vote)."""
+    inp, how = _assign_input(char, name, label, strength, od, button, motion, parts_names, fd, kind)
+    if kind == 'special' and inp:
+        m = LABEL_STRENGTH.search(label or '')
+        got = with_strength(inp, strength if strength in ('L', 'M', 'H') else m.group(1) if m else None)
+        if got != inp and how == 'cache':
+            how = 'motion'   # the cache lists it without the strength: the strength is the captures' (the id's vote)
+        inp = got
+    return inp, how
+
+
+# One move whatever the button (shog, 2026-12-18, T-132): specials whose L / M / H versions do the same thing. Listed as
+# one row without a strength (22P); their other ids become variants of it. Keyed by (character, label without strength);
+# add more here as they come up.
+ONE_MOVE = {
+    ('Ryu', 'Denjin Charge'),
+}
+
+
+def one_move(mvs, char):
+    """ONE_MOVE: drop the strength from those specials' inputs and labels (22MP / 22HP -> 22P), after fill_strengths, so
+    the variant pass keeps one row (the most started) and makes the rest its variants. Returns the number changed."""
+    n = 0
+    for mv in mvs:
+        if mv.get('kind') != 'special' or (char, base_label(mv.get('label'))) not in ONE_MOVE:
+            continue
+        mv.pop('_variant_to', None)
+        mv['label'] = base_label(mv['label'])
+        m = BUTTON_END.match(mv.get('input') or '')
+        if m and m.group('st') and m.group('btn') in ('P', 'K'):
+            o, c = ('[', ']') if m.group('open') else ('', '')
+            mv['input'] = f"{m.group('air') or ''}{m.group('motion')}{o}{m.group('btn')}{c}"
+            n += 1
+    return n
+
+
+def fill_strengths(mvs, fd=None, char=None):
+    """T-132 (O1, every strength shown): one character's specials on one patch. A special whose one-button starter has no
+    strength, in a group (same label, motion, button, ground or air, held or not) that has strengths, takes one: its own
+    most-voted L / M / H (the captures' button votes, '_votes'), the OD version when its top vote is the doubled button
+    and the character has that OD row, else the one strength the group lacks (a guess), else it becomes a variant of the
+    group's most-started move ('_variant_to', for the variant pass). A group has strengths when one of its moves has one in
+    its input, when its ids vote for two different strengths (the game gives each strength its own id), or when the cache
+    lists a strength version of the move (fd: catalogue, names only). Otherwise it stays strength-less: one id taking any
+    button is a move without strengths (Jus Cool, Denjin Charge's like). The label takes the strength too. Returns the
+    number changed."""
+    cat = [c for c in catalogue(fd) if not c['follow'] and not c['held'] and c['level'] is None and not c['ca']] if fd else []
+    od_rows = {mv['input'] for mv in mvs if mv.get('kind') == 'special' and mv.get('input') and ' > ' not in mv['input']}
+    groups = C.defaultdict(list)
+    for mv in mvs:
+        inp = mv.get('input')
+        if mv.get('kind') != 'special' or not inp or ' > ' in inp:
+            continue
+        m = BUTTON_END.match(inp)
+        if m and m.group('btn') in ('P', 'K'):
+            groups[(base_label(mv.get('label')), m.group('air') or '', m.group('motion'), bool(m.group('open')), m.group('btn'))].append(mv)
+
+    def st_of(mv):
+        return BUTTON_END.match(mv['input']).group('st') or None
+
+    def relabel(mv, tag):
+        if mv.get('label'):
+            mv['label'] = f"{base_label(mv['label'])} ({tag})"
+
+    changed = 0
+    for (lab, air, motion, held, btn), g in groups.items():
+        def top_vote(mv):
+            v = {k: n for k, n in (mv.get('_votes') or {}).items() if re.fullmatch(f'[LMH]{btn}', k) or k == btn * 2 and not held}
+            return max(v, key=lambda k: (v[k], -len(k))) if v else None
+        lone = sorted((mv for mv in g if not st_of(mv)), key=lambda mv: (-(mv.get('starts') or 0), mv['id']))
+        if not lone:
+            continue
+        od_inp = f'{air}{motion}{btn * 2}'
+        voted = {tv[0] for tv in map(top_vote, g) if tv and tv != btn * 2}
+        if not (any(st_of(mv) for mv in g) or len(voted) >= 2
+                or any(c['strength'] in ('L', 'M', 'H') and _names_match(lab, c['name'], char) for c in cat)):
+            if od_inp not in od_rows:
+                continue
+            lone = [mv for mv in lone if top_vote(mv) == btn * 2]   # only an OD vote to act on
+        rest = []
+        for mv in lone:
+            tv = top_vote(mv)
+            if tv == btn * 2 and od_inp not in od_rows:
+                tv = None
+            if tv == btn * 2:
+                mv['input'] = f'{air}{motion}{tv}'
+                relabel(mv, 'OD')
+            elif tv:
+                mv['input'] = with_strength(mv['input'], tv[0])
+                relabel(mv, tv[0])
+                if mv.get('input_how') == 'cache':
+                    mv['input_how'] = 'motion'   # the strength is the captures' vote, not the cache's
+            else:
+                rest.append(mv)
+                continue
+            changed += 1
+        present = {st_of(mv) for mv in g if BUTTON_END.match(mv['input']).group('btn') == btn} - {None}
+        for mv in rest:
+            missing = [s for s in 'LMH' if s not in present]
+            if len(missing) == 1:
+                mv['input'] = with_strength(mv['input'], missing[0])
+                relabel(mv, missing[0])
+                present.add(missing[0])
+            else:
+                tops = [x for x in g if x is not mv and BUTTON_END.match(x['input']).group('btn') == btn and st_of(x)]
+                if not tops:
+                    continue   # only an OD vote in the group: nothing to take a strength from
+                top = max(tops, key=lambda x: (x.get('starts') or 0, -x['id']))
+                mv['input'], mv['label'], mv['_variant_to'] = top['input'], top['label'], top['id']
+            mv['input_how'] = 'guess'
+            changed += 1
+    return changed
+
+
+def _assign_input(char, name, label, strength, od, button, motion, parts_names=(), fd=None, kind=None):
+    """(input, how) for a root id (P3 / T-132). how says where it came from:
+      ours     the normal's own name, a target combo's input in its label (each part with its direction), the throw's or
+               Drive move's input, the character's aliases (frame_data aliases: our hand mapping; '?' takes the strength,
+               OD doubles the button, '~' in a special's alias is a follow-up: ' > ')
+      cache    the cache's input for the move's name and version (catalogue: specials, follow-ups, holds, supers)
+      guess    built from the cache's other versions of the move (from_cache)
+      motion   the motion and button voted from the captures (a super only with a super motion, and without a strength);
+               after assign_input / fill_strengths also a cache input with the captures' strength written in
+    (None, None) when nothing gives one: the site shows the label, flagged 'input unknown'."""
+    fd = fd or {}
+    lab = label or ''
+    if NORMAL_INPUT.fullmatch(lab):
+        return lab, 'ours'
+    m = re.search(r'\(([1-9j][^()]*~[^()]*)\)', lab) or re.match(r'^((?:j\.)?[1-9]?[LMH][PK](?:\s*[~>]\s*[1-9]?[LMH]?[PK])+)\s+target combo', lab, re.I)
+    if m:
+        return tc_notation(re.sub(r'\s*[~>]\s*', '~', m.group(1))), 'ours'
+    if name and name.startswith('NG'):
+        names = [name] + list(parts_names)
+        if any(n.startswith('NGA_4') for n in names): return '4LPLK', 'ours'
+        if any(n.startswith(('NGA_8', 'NGS_AIR')) for n in names): return 'j.LPLK', 'ours'
+        return 'LPLK', 'ours'
+    if name and name.startswith('ATK_CTA_4'): return '6HPHK', 'ours'
+    if name and re.fullmatch(r'ATK_CTA(_\w+)?', name) and not DRIVE_RUSH.search(name): return 'HPHK', 'ours'
+    aliases = fd.get('aliases') or {}
+    al = aliases.get(base_label(lab)) or aliases.get(lab)
+    if al:
+        al = al.replace('~', ' > ') if kind in (None, 'special') else al
+        first, sep, rest = al.partition(' > ')
+        if '?' in first:
+            first = _fill(first, 'OD' if od else strength)
+        elif od and re.search(r'(?<![PK])[PK]$', first):
+            first = first + first[-1]   # 'j.214K' -> 'j.214KK': an OD version doubles the button
+        return first + sep + rest, 'ours'
+    btn = button if button in ('P', 'K') else None
+    motion = str(motion) if motion is not None else None   # the vote's mode can come back as a number (236)
+    vote = None
+    if motion and btn:
+        if kind != 'super':
+            vote = _fill(f'{motion}?{btn}', 'OD' if od else strength)
+        elif SUPER_MOTION.match(motion):
+            vote = f'{motion}{btn}'
+    got, how = from_cache(char, lab, name, kind, strength, od, fd) if kind in ('special', 'super', None) else (None, None)
+    if got and (not vote or kind == 'super' or ' > ' in base_label(lab) or how == 'cache' and _cache_beats_vote(got, vote, fd)):
+        return got, how
+    if vote:
+        return vote, 'motion'
+    return None, None
+
+
+def notation_t114(char, name, label, strength, od, button, motion, parts_names=(), aliases=None):
+    """The notation before T-132, kept only as the cross-check's key (check: a move is compared only where T-132 left its
+    input as it was, so the publish gate compares the same moves; drop it when the gate is re-baselined). P3: 5MP, 236LK, 623KK, LPLK, or None. Ours: the normal's own name, the label's input
     in parentheses (target combos), the throw's direction, the character's aliases (frame_data, ours) with the strength
     from the id map, else the motion and button voted from the captures."""
     lab = label or ''
@@ -1199,6 +1659,92 @@ def notation(char, name, label, strength, od, button, motion, parts_names=(), al
             return al.replace('?', strength)
         return al.replace('?', '')
     return al
+
+
+def notation(char, name, label, strength, od, button, motion, parts_names=(), aliases=None, kind=None, fd=None):
+    """Input notation (P3, T-132) for a root id, or None: assign_input without where it came from."""
+    if fd is None:
+        fd = {'aliases': aliases or {}}
+    return assign_input(char, name, label, strength, od, button, motion, parts_names, fd, kind)[0]
+
+
+def common_name(fd, inp, kind, label):
+    """The name the site shows on hover for a normal or target combo (T-132): the cache's move name for its input
+    (frame_data move_names, from FAT, internal; jump normals are 8LP there), else our label without the input in brackets."""
+    names = (fd or {}).get('move_names') or {}
+    if inp:
+        keys = ref_keys(inp) + ([('8' + inp[2:])] if inp.startswith('j.') else [])
+        for k in keys:
+            if names.get(k):
+                return names[k]
+    return re.sub(r'\s*\([^()]*~[^()]*\)', '', label or '').strip() or label
+
+
+def super_level(label):
+    """'SA1' / 'SA2' / 'SA3' / 'CA' from a super's label, else None."""
+    m = re.match(r'^SA([123])\b', label or '')
+    return f'SA{m.group(1)}' if m else 'CA' if (label or '').startswith('Critical Art') else None
+
+
+# ---------------------------------------------------------------- display order (T-132)
+KIND_ORDER = ('normal', 'throw', 'drive', 'unique', 'special', 'super', 'other')
+MOTION_ORDER = ('236', '214', '623', '421', '41236', '63214', '22', '46', '28')   # numpad order first (shog), then the rest by text
+BUTTON_ORDER = ('LP', 'MP', 'HP', 'LK', 'MK', 'HK')
+STRENGTH_ORDER = {None: 0, '': 0, 'L': 1, 'M': 2, 'H': 3, 'OD': 5}
+
+
+def _special_parts(inp):
+    """(motion, air, button 'P' / 'K' / 'PK', strength, held) of an input's starter, or None when it doesn't parse."""
+    m = BUTTON_END.match((inp or '').split(' > ')[0])
+    if not m:
+        return None
+    btn = m.group('btn')
+    st = 'OD' if btn in ('PP', 'KK') else (m.group('st') or None)
+    return m.group('motion'), bool(m.group('air')), btn if btn == 'PK' else btn[0], st, bool(m.group('open'))
+
+
+def _follow_key(f):
+    """A follow-up's place under its starter: punch follow-ups, then kicks, then throws (LPLK) and two-button ones, then
+    the rest (a direction alone); by text inside each."""
+    if not f:
+        return (0, '')
+    last = f.split(' > ')[-1].rstrip(']')
+    fam = 2 if 'LPLK' in last or re.search(r'PK$', last) else 0 if last.endswith('P') else 1 if last.endswith('K') else 3
+    return (fam, f)
+
+
+def order_key(mv):
+    """The frame data tab's order (shog, T-132). Specials: grouped by motion and button, groups in numpad order (236, 214,
+    623, then the rest), punches before kicks, ground before air; in a group the strength-less row, L, M, H (a hold after
+    its strength), OD, then the follow-ups (starter > follow-up) right under their starter's group. Supers: SA1, SA2, SA3,
+    CA. Normals: standing, crouching, jumping, command normals, target combos; LP MP HP LK MK HK in each. Throws, Drive and
+    the rest by input. Moves without an input go last in their kind."""
+    kind, inp, ident = mv.get('kind'), mv.get('input'), mv.get('id') or 0
+    k0 = KIND_ORDER.index(kind) if kind in KIND_ORDER else len(KIND_ORDER)
+    if not inp:
+        return (k0, 9, (), mv.get('label') or '', ident)
+    if kind == 'special':
+        sp = _special_parts(inp)
+        if not sp:
+            return (k0, 8, (), inp, ident)
+        motion, air, btn, st, held = sp
+        plain = motion.replace('[', '').replace(']', '')
+        mr = MOTION_ORDER.index(plain) if plain in MOTION_ORDER else len(MOTION_ORDER)
+        follow = inp.split(' > ', 1)[1] if ' > ' in inp else ''
+        return (k0, 0, (mr, plain, motion, air, ('P', 'K', 'PK').index(btn), 1 if follow else 0, _follow_key(follow),
+                        STRENGTH_ORDER.get(st, 4) + (0.5 if held else 0)), inp, ident)
+    if kind == 'super':
+        lv = super_level(mv.get('label'))
+        return (k0, 0, (('SA1', 'SA2', 'SA3', 'CA').index(lv) if lv else 5,), inp, ident)
+    if kind == 'normal':
+        first = inp.split('~')[0]
+        m = re.fullmatch(r'(j\.)?([1-9])?([LMH][PK])', first)
+        if not m:
+            return (k0, 6, (), inp, ident)
+        d = m.group(2) or ''
+        stance = 4 if '~' in inp else 2 if m.group(1) else 0 if d in ('5', '') else 1 if d == '2' else 3
+        return (k0, stance, (d if stance in (3, 4) else '', BUTTON_ORDER.index(m.group(3))), inp, ident)
+    return (k0, 0, (), inp, ident)
 
 
 def kind_of(name, A, char):
@@ -1319,16 +1865,22 @@ def build(con=None, patches=None, folder=FRAME_DATA, write_files=True, write_tab
             motion = _mode(_vals(ob, 'motion', idx=0))
             mot = motion[0] if motion[0] and motion[2] >= MIN_N and motion[1] / motion[2] >= 0.6 else None
             fd = A.frame_data(ch) or {}
-            inp = notation(ch, name, label, st, od, e.get('button'), mot, pnames, fd.get('aliases'))
             knd = kind_of(name, A, ch)
+            inp, how = assign_input(ch, name, label, st, od, e.get('button'), mot, pnames, fd, knd)   # T-132
+            before = notation_t114(ch, name, label, st, od, e.get('button'), mot, pnames, fd.get('aliases'))
+            if knd == 'normal' and inp:
+                label = common_name(fd, inp, knd, label)   # T-132: the name the site shows on hover (6HK: its common name)
+            elif inp and label and re.search(r'\[[LMH]?(PP|KK|P|K)\]', inp) and '(hold)' not in label:
+                label = f'{base_label(label)} (hold)' + label[len(base_label(label)):]   # T-132: 236[HP] Hooligan Combination (hold)
             fields = measure(ob, ch, raw_dmg.get(ch), air=bool(name and name.startswith('ATK_8')) or bool(ob.get('air')),
                              special=knd in ('special', 'super'), kind=knd, aerial=bool(inp and str(inp).startswith('j.')))
             for fk in ('reach', 'reach_vs_move'):
-                r = (fd.get(fk) or {}).get(inp) if inp else None
+                r = ref_get(fd.get(fk), inp) if inp else None
                 if r and isinstance(r, list) and len(r) >= 3:
                     fields[fk] = _field(r[0], r[2], r[2], kind='dist', hi=r[1], note='p90 / max contact distance (units; 2 units = 1 square), all patches (whiff_reach.py)')
             modern = (ob.get('start') or {}).get('modern', 0)
-            here[(ch, mv)] = dict(id=mv, name=name, label=label, input=inp, kind=knd, strength=st, od=od,
+            here[(ch, mv)] = dict(id=mv, name=name, label=label, input=inp, input_how=how, kind=knd, strength=st, od=od,
+                                  _cmp=before, _votes=e.get('votes') or {},
                                   id_status=e.get('status'), starts=starts, modern_share=round(modern / starts, 3) if starts else 0,
                                   parts=sorted((chain_of.get((p, ch), {}).get(mv) or {}), key=lambda q: -chain_of[(p, ch)][mv][q])[:8],
                                   fields=fields, patch=patch)
@@ -1357,16 +1909,32 @@ def build(con=None, patches=None, folder=FRAME_DATA, write_files=True, write_tab
         prev = {k: dict(v) for k, v in here.items()}
         for (ch, mvid), mv in here.items():
             chars.setdefault(ch, {}).setdefault(patch, []).append(mv)
-    # variants: two ids with one input -> the one with fewer starts is a variant of the other
+    # variants: two ids with one input -> the one with fewer starts is a variant of the other (T-132: a super's level too, so
+    # the Critical Art isn't hidden under the SA3 it shares an input with)
     for ch, by in chars.items():
         for patch, mvs in by.items():
+            fill_strengths(mvs, A.frame_data(ch) or {}, ch)   # T-132 (O1): every strength shown
+            one_move(mvs, ch)                                 # ... except a move that is one whatever the button (shog)
             seen = {}
             for mv in sorted(mvs, key=lambda m: -m['starts']):
-                if mv['input'] and mv['input'] in seen:
-                    mv['variant_of'] = seen[mv['input']]
+                key = (mv['input'], super_level(mv['label']) if mv['kind'] == 'super' else None)
+                if mv.get('_variant_to'):
+                    continue   # fill_strengths made it a variant: never the leader
+                if mv['input'] and key in seen:
+                    mv['variant_of'] = seen[key]
                 elif mv['input']:
-                    seen.setdefault(mv['input'], mv['id'])
-            mvs.sort(key=lambda m: (('normal', 'throw', 'drive', 'unique', 'special', 'super', 'other').index(m['kind']), m['input'] or '~', m['id']))
+                    seen.setdefault(key, mv['id'])
+            for mv in mvs:
+                if mv.get('_variant_to'):
+                    mv['variant_of'] = seen.get((mv['input'], None)) or mv['_variant_to']
+                mv.pop('_variant_to', None)
+            mvs.sort(key=order_key)   # T-132: the frame data tab's order (the snapshot keeps it)
+            seen = {}   # the variant flags of the notation before T-132, for the cross-check (_cmp)
+            for mv in sorted(mvs, key=lambda m: -m['starts']):
+                if mv.get('_cmp') and mv['_cmp'] in seen:
+                    mv['_cmp_variant'] = seen[mv['_cmp']]
+                elif mv.get('_cmp'):
+                    seen.setdefault(mv['_cmp'], mv['id'])
     export = dict(version=VERSION, built=dt.date.today().isoformat(), patches=order,
                   source='SHOTOKAN: measured from replay captures (T-114). Keyed by the game action id; values per patch.',
                   thresholds=dict(min_n=MIN_N, min_agree=MIN_AGREE, min_n_dist=MIN_N_DIST, carry_n=CARRY_N, publish_agree=PUBLISH_AGREE),
@@ -1391,6 +1959,7 @@ def build(con=None, patches=None, folder=FRAME_DATA, write_files=True, write_tab
                     mv['fields'].pop(fk, None)
                 public_fields(mv['fields'])
                 mv['withheld'] = [fk for fk in mv['withheld'] if fk not in INTERNAL_FIELDS]   # T-130: not even the names
+                mv.pop('_cmp', None); mv.pop('_cmp_variant', None); mv.pop('_votes', None)   # T-132: build-internal
     export['gate'] = {fk: g for fk, g in export['gate'].items() if fk not in INTERNAL_FIELDS}
     if write_files:
         os.makedirs(folder, exist_ok=True)
@@ -1522,12 +2091,20 @@ def check(export, fat=None, folder=FRAME_DATA):
         # compared on the patch the references describe (REFERENCE_PATCH), else the character's newest
         pt = REFERENCE_PATCH if REFERENCE_PATCH in by else (sorted(by)[-1] if by else None)
         for mv in by.get(pt, []):
-            if not mv.get('input') or mv.get('variant_of'): continue
+            # T-132: compared by the input and variant flag the notation before T-132 gave (build's _cmp / _cmp_variant), so
+            # the publish gate and the per-move withholding stay exactly as they were; a saved export (no _cmp) by its input in
+            # the old notation. Comparing the T-132 inputs (supers, follow-ups, holds) is its own change: it moves the gate.
+            if '_cmp' in mv:
+                key = mv['_cmp']
+                if not key or mv.get('_cmp_variant'): continue
+            else:
+                if not mv.get('input') or mv.get('variant_of'): continue
+                key = legacy_input(mv['input'])
             for fk in CHECK_FIELDS:
                 fv = mv['fields'].get(fk)
                 if not fv or fv.get('carried') or fv.get('few') or fv.get('varies'): continue   # T-128: a range has no one value to compare
                 if fk == 'recovery' and (mv['fields'].get('startup') or {}).get('source_kind'): continue   # a projectile's own convention (unchanged, T-128 point 7)
-                refs = _ref(ch, mv['input'], fk, fat_by)
+                refs = _ref(ch, key, fk, fat_by)
                 if not refs: continue
                 # total / recovery: ours on contact with the whiff value apart (T-128); the references give one number with
                 # either convention, so a match on either counts
@@ -1700,7 +2277,7 @@ def draft_patch_moves(notes_path, patch, export):
             core, inputs, sts, note = _title_inputs(e.get('title') or '')
             ids = []
             if inputs:
-                ids = [mv['id'] for mv in mvs if mv.get('input') in inputs or (note == 'target combo' and mv.get('input') and mv['input'].endswith(inputs[0].split('~', 1)[1]) and inputs[0].split('~')[0] in mv['input'])]
+                ids = [mv['id'] for mv in mvs if any(k in inputs for k in ref_keys(mv.get('input'))) or (note == 'target combo' and mv.get('input') and mv['input'].endswith(inputs[0].split('~', 1)[1]) and inputs[0].split('~')[0] in mv['input'])]
             sa = re.match(r'Super Art (\d)', core)
             if not ids and sa:
                 ids = [mv['id'] for mv in mvs if (mv.get('label') or '').startswith(f'SA{sa.group(1)} ') and not mv.get('variant_of')]

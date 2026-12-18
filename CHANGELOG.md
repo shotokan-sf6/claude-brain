@@ -2,6 +2,9 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.5.7 (2026-12-18, frame data inputs and order)
+- Frame data inputs in one notation (236[HP] held, 236P > 2K follow-up, 4MP~4HK target combo, [4]6P charge); missing inputs filled from the cached move names (specials, follow-ups, holds, supers by level), the captures winning a disagreement; every strength version shows its strength (236LP / 236MP / 236HP, j.214LK); a strength-less row beside its strength versions takes its voted strength, the missing one, or becomes a variant; a move that is one whatever the button is listed once (Ryu's Denjin Charge: 22P; moveframes.ONE_MOVE); export in the frame data tab's order; normals named for the hover (`invuln build` writes `move_names`); the cross-check keeps the old keys so the publish gate doesn't move (T-132).
+
 ## 0.5.6 (2026-12-18, damage formula)
 - Frame data: counter-hit / punish-counter damage by formula (1.2x; on most multi-hit moves the first hit only; 610 of 612 moves on counter hit, 519 of 521 on punish counter); damage_ch / damage_pc / drive_damage_pc stay internal, the export carries damage_formula; the formula report lists damage exceptions (T-130).
 
