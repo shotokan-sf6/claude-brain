@@ -1,531 +1,248 @@
 {
  "character": "Dhalsim",
- "source": "SuperCombo wiki https://wiki.supercombo.gg/w/Street_Fighter_6/Dhalsim/Frame_data, pulled 2026-11-24",
- "note": "block_adv: wiki Block Adv by input (first number when the cell has several). aliases: analyzer label -> input; \"?\" takes the strength from the label (L/M/H), OD doubles the button.",
- "block_adv": {
-  "5LP": -1,
-  "5MP": -5,
-  "5HP": -11,
-  "5LK": -6,
-  "5MK": -6,
-  "5HK": -6,
-  "2LP": -1,
-  "2MP": -4,
-  "2HP": -8,
-  "2LK": -10,
-  "2MK": -10,
-  "2HK": -16,
-  "j.LP": 0,
-  "j.MP": -1,
-  "j.HP": -9,
-  "j.LK": -15,
-  "j.MK": -11,
-  "j.HK": 1,
-  "4MP": -3,
-  "4HP": -16,
-  "4MK": 0,
-  "4HK": -9,
-  "1HP": -3,
-  "1LK": -3,
-  "1MK": -7,
-  "1HK": -7,
-  "j.2LP": -22,
-  "j.2LK": -30,
-  "j.2MK": -20,
-  "j.2HK": -22,
-  "HPHK": -3,
-  "6HPHK": -6,
-  "236P": -6,
-  "236[P]": -1,
-  "236PP": -3,
-  "236LK": -1,
-  "236KK": -3,
-  "63214LP": -4,
-  "63214MP": -4,
-  "63214HP": -4,
-  "63214PP": -11,
-  "63214LK": -6,
-  "63214MK": -3,
-  "63214HK": -1,
-  "63214KK": 0,
-  "j.63214LP": -2,
-  "j.63214PP": 6,
-  "236236LP": -10,
-  "236236MP": -10,
-  "236236HP": -22,
-  "214214K": -4,
-  "236236K": -62
- },
+ "source": "SHOTOKAN: measured from replay captures (reach, reach_vs_move, cancel) and marked by hand (poke_class, sweep, slide). Wiki and FAT values (block advantage, startup / active / recovery, hit advantage, stand notes, invincibility) are not shipped: see README.md in this folder.",
+ "note": "aliases: analyzer label -> input; \"?\" takes the strength from the label (L/M/H), OD doubles the button. Distances are capture units (2 units = 1 training-room square).",
  "aliases": {},
- "frames": {
-  "1HK": [
-   9,
-   3,
-   22
-  ],
-  "1HP": [
-   10,
-   4,
-   20
-  ],
-  "1LK": [
-   5,
-   3,
-   10
-  ],
-  "1MK": [
-   8,
-   3,
-   20
-  ],
-  "2HK": [
-   12,
-   16,
-   20
-  ],
-  "2HP": [
-   19,
-   4,
-   20
-  ],
-  "2LK": [
-   4,
-   7,
-   16
-  ],
-  "2LP": [
-   5,
-   3,
-   9
-  ],
-  "2LPLK": [
-   5,
-   3,
-   23
-  ],
-  "2MK": [
-   10,
-   13,
-   14
-  ],
-  "2MP": [
-   12,
-   3,
-   16
-  ],
-  "4HK": [
-   14,
-   6,
-   20
-  ],
-  "4HP": [
-   14,
-   7,
-   29
-  ],
-  "4LPLK": [
-   5,
-   3,
-   23
-  ],
-  "4MK": [
-   7,
-   4,
-   17
-  ],
-  "4MP": [
-   8,
-   6,
-   16
-  ],
-  "5HK": [
-   17,
-   3,
-   20
-  ],
-  "5HP": [
-   16,
-   4,
-   27
-  ],
-  "5LK": [
-   9,
-   4,
-   11
-  ],
-  "5LP": [
-   4,
-   3,
-   8
-  ],
-  "5MK": [
-   12,
-   3,
-   18
-  ],
-  "5MP": [
-   14,
-   3,
-   19
-  ],
-  "LPLK": [
-   5,
-   3,
-   23
-  ]
- },
- "frames_note": "frames: wiki Startup / Active / Recovery for ground normals and throws (LPLK), pulled 2026-11-27. Startup = first number, active = all active frames including gaps (recovery starts after the last), recovery = first number. Hold moves use the unheld startup.",
  "reach": {
   "1HP": [
-   1.81,
-   1.84,
-   21
+   1.85,
+   2.3,
+   350
   ],
   "2HP": [
-   3.3,
-   3.41,
-   14
+   3.28,
+   3.58,
+   180
   ],
   "2LK": [
+   1.21,
    1.45,
-   1.45,
-   8
+   45
   ],
   "2LP": [
-   1.53,
-   1.6,
-   61
+   1.54,
+   1.96,
+   368
   ],
   "2MK": [
-   1.08,
-   1.08,
-   7
+   1.29,
+   1.43,
+   62
   ],
   "2MP": [
-   2.3,
-   2.42,
-   37
+   2.33,
+   2.65,
+   423
   ],
   "3HK": [
-   0.7,
-   0.7,
-   1
+   1.64,
+   1.75,
+   14
   ],
   "3LK": [
-   0.94,
-   0.94,
-   2
+   2.68,
+   3.07,
+   23
   ],
   "3MK": [
-   1.75,
+   1.77,
    2.7,
-   26
+   207
   ],
   "4HP": [
-   1.46,
-   1.46,
-   4
+   1.53,
+   1.53,
+   11
   ],
   "4MK": [
-   1.54,
-   1.63,
-   45
+   1.53,
+   4.2,
+   560
   ],
   "4MP": [
+   0.83,
    0.93,
-   0.93,
-   3
+   29
   ],
   "5HK": [
-   3.24,
-   3.59,
-   21
+   3.5,
+   3.82,
+   245
   ],
   "5HP": [
-   3.31,
-   4.51,
-   30
+   3.28,
+   4.78,
+   363
   ],
   "5LK": [
-   1.67,
-   1.67,
-   1
+   2.0,
+   2.5,
+   124
   ],
   "5LP": [
-   1.24,
-   1.3,
-   45
+   1.23,
+   3.22,
+   359
+  ],
+  "5MK": [
+   2.82,
+   4.32,
+   645
+  ],
+  "5MP": [
+   2.74,
+   3.15,
+   536
+  ],
+  "8HK": [
+   1.8,
+   4.9,
+   107
+  ],
+  "8HP": [
+   1.96,
+   2.24,
+   290
+  ],
+  "8LK": [
+   1.23,
+   1.38,
+   89
+  ],
+  "8LP": [
+   1.04,
+   1.45,
+   63
+  ],
+  "8MK": [
+   2.2,
+   4.5,
+   66
+  ],
+  "8MP": [
+   2.65,
+   2.88,
+   191
+  ]
+ },
+ "reach_note": "reach: posX distance (centre to centre) when the normal made contact (hit or block), [90th percentile, max, contacts], measured by whiff_reach.py from 8702 captures. reach_vs_move: the same, only hits on an opponent who was attacking (their limb out, as when whiff punishing)",
+ "reach_vs_move": {
+  "1HP": [
+   1.85,
+   2.16,
+   56
+  ],
+  "2HP": [
+   2.87,
+   3.19,
+   12
+  ],
+  "2LK": [
+   0.95,
+   0.95,
+   3
+  ],
+  "2LP": [
+   1.56,
+   1.96,
+   81
+  ],
+  "2MK": [
+   1.07,
+   1.07,
+   2
+  ],
+  "2MP": [
+   2.25,
+   2.63,
+   64
+  ],
+  "3LK": [
+   2.0,
+   2.0,
+   9
+  ],
+  "3MK": [
+   1.93,
+   1.98,
+   13
+  ],
+  "4HP": [
+   1.19,
+   1.19,
+   1
+  ],
+  "4MK": [
+   1.58,
+   1.83,
+   78
+  ],
+  "4MP": [
+   0.82,
+   0.82,
+   1
+  ],
+  "5HK": [
+   3.26,
+   3.82,
+   30
+  ],
+  "5HP": [
+   2.9,
+   2.9,
+   10
+  ],
+  "5LK": [
+   2.14,
+   2.5,
+   28
+  ],
+  "5LP": [
+   1.19,
+   1.63,
+   61
   ],
   "5MK": [
    2.86,
-   2.96,
-   26
+   3.15,
+   70
   ],
   "5MP": [
-   2.66,
-   2.83,
-   50
+   2.77,
+   2.97,
+   22
   ],
   "8HK": [
-   3.22,
-   3.54,
+   1.27,
+   2.84,
    20
   ],
   "8HP": [
-   1.75,
-   2.04,
-   32
+   1.98,
+   2.11,
+   39
   ],
   "8LK": [
-   1.36,
-   1.36,
-   8
+   1.13,
+   1.27,
+   25
   ],
   "8LP": [
-   1.21,
+   1.2,
    1.45,
-   12
+   13
   ],
   "8MK": [
-   2.12,
-   2.12,
-   7
-  ],
-  "8MP": [
-   2.6,
-   2.66,
-   17
-  ]
- },
- "reach_note": "reach: posX distance (centre to centre) when the normal made contact (hit or block), [90th percentile, max, contacts], measured by whiff_reach.py from 720 captures. reach_vs_move: the same, only hits on an opponent who was attacking (their limb out, as when whiff punishing)",
- "reach_vs_move": {
-  "1HP": [
-   1.65,
-   1.65,
-   4
-  ],
-  "2LK": [
-   0.81,
-   0.81,
-   1
-  ],
-  "2LP": [
-   1.53,
-   1.53,
-   12
-  ],
-  "2MK": [
-   1.07,
-   1.07,
-   1
-  ],
-  "2MP": [
-   1.75,
-   1.75,
-   3
-  ],
-  "3LK": [
-   0.87,
-   0.87,
-   1
-  ],
-  "4HP": [
-   1.19,
-   1.19,
-   1
-  ],
-  "4MK": [
-   1.54,
-   1.54,
+   2.42,
+   2.42,
    9
   ],
-  "5HK": [
-   1.59,
-   1.59,
-   3
-  ],
-  "5LP": [
-   1.24,
-   1.24,
-   6
-  ],
-  "5MK": [
-   2.86,
-   2.86,
-   2
-  ],
-  "5MP": [
-   2.79,
-   2.79,
-   1
-  ],
-  "8HK": [
-   0.47,
-   0.47,
-   4
-  ],
-  "8HP": [
-   2.04,
-   2.04,
-   5
-  ],
-  "8LK": [
-   1.07,
-   1.07,
-   1
-  ],
-  "8LP": [
-   1.45,
-   1.45,
-   2
-  ],
-  "8MK": [
-   2.11,
-   2.11,
-   4
+  "8MP": [
+   2.18,
+   2.46,
+   12
   ]
  },
- "hit": {
-  "5LP": [
-   4,
-   4,
-   false,
-   "Chn Sp SA"
-  ],
-  "5MP": [
-   14,
-   0,
-   false,
-   "-"
-  ],
-  "5HP": [
-   16,
-   -6,
-   false,
-   "-"
-  ],
-  "5LK": [
-   9,
-   2,
-   false,
-   "Sp SA"
-  ],
-  "5MK": [
-   12,
-   -2,
-   false,
-   "-"
-  ],
-  "5HK": [
-   17,
-   3,
-   false,
-   "Sp SA"
-  ],
-  "2LP": [
-   5,
-   4,
-   false,
-   "Chn Sp SA"
-  ],
-  "2MP": [
-   12,
-   0,
-   false,
-   "Sp SA"
-  ],
-  "2HP": [
-   19,
-   3,
-   false,
-   "-"
-  ],
-  "2LK": [
-   4,
-   -5,
-   false,
-   "-"
-  ],
-  "2MK": [
-   10,
-   -3,
-   false,
-   "-"
-  ],
-  "2HK": [
-   12,
-   null,
-   true,
-   "-"
-  ],
-  "4MP": [
-   8,
-   2,
-   false,
-   "Sp SA"
-  ],
-  "4HP": [
-   14,
-   -9,
-   false,
-   "Sp SA"
-  ],
-  "4MK": [
-   7,
-   3,
-   false,
-   "Sp SA"
-  ],
-  "4HK": [
-   14,
-   0,
-   false,
-   "-"
-  ],
-  "1HP": [
-   10,
-   3,
-   false,
-   "Sp SA"
-  ],
-  "1LK": [
-   5,
-   1,
-   false,
-   "Chn"
-  ],
-  "1MK": [
-   8,
-   -3,
-   false,
-   "Sp SA"
-  ],
-  "1HK": [
-   9,
-   null,
-   true,
-   "-"
-  ]
- },
- "hit_note": "hit: wiki Startup / Hit Adv / Cancel for ground normals and target combos, pulled 2026-12-01: [startup (first number), hit advantage (first number; null on a knockdown), knockdown, cancel column]. combo_efficiency.py uses it to find links that need a counter hit (+2), punish counter or Drive Rush (+4).",
- "stand": {
-  "whiffs_crouch": [
-   "5HK",
-   "4HP",
-   "63214LK",
-   "63214MK",
-   "63214HK",
-   "63214KK",
-   "236236HP"
-  ],
-  "whiffs_crouch_partly": [
-   "4MP"
-  ],
-  "forces_stand": [
-   "4MP"
-  ]
- },
- "stand_note": "stand: from the wiki Notes column, pulled 2026-12-02. whiffs_crouch: the move whiffs on crouching opponents (unless they extend a vertical hurtbox); whiffs_crouch_partly: only some active frames or a later hit whiff on crouchers (timing, not standing only); forces_stand: puts a crouching opponent into standing hitstun, so moves after it that whiff on crouchers connect (e.g. Mai 4HK > H Ryuuenbu, Cammy 2HP > 4HK). Inputs as the wiki writes them.",
  "cancel": {
   "1HP": [
    363,
@@ -588,5 +305,41 @@
    0
   ]
  },
- "cancel_note": "cancel: [times something followed the button in a combo route, times it was a Drive Rush cancel, special or super] from sf6.db combo_routes (cancel_measure.py, 2026-12-13)"
+ "cancel_note": "cancel: [times something followed the button in a combo route, times it was a Drive Rush cancel, special or super] from sf6.db combo_routes (cancel_measure.py, 2026-12-13)",
+ "sweep": {
+  "2HK": {
+   "slide": true
+  },
+  "1HK": {
+   "slide": false
+  }
+ },
+ "sweep_note": "sweep: moves marked as sweeps (shog, 2026-12-16; list from satorha): every character's 2HK except A.K.I. and Ed (their 2HK doesn't knock down; their sweep is 2HP), plus A.K.I. 2HP, Arjun 2MP, Blanka 3HP (slide), Dee Jay 2MK, Dhalsim 1HK and 2HK (slide), Ed 2HP, Elena 3HK (slide), JP 3HP, M. Bison 3HK (slide), Manon 3HK (slide); Dee Jay 3HK withdrawn, Kimberly 3MK left out (shog, 2026-12-16). Per move: slide (true for a slide), knockdown (the wiki's knockdown column in `hit`, normal hit; null when the move isn't in `hit`). Written by shotokan/sweeps.py (cli.py sweeps mark).",
+ "slide": {
+  "2HK": {
+   "move": "2HK",
+   "sweep": true
+  },
+  "3HK": {
+   "move": "2HK",
+   "sweep": true
+  },
+  "2LK": {
+   "move": "2LK",
+   "sweep": false
+  },
+  "3LK": {
+   "move": "2LK",
+   "sweep": false
+  },
+  "2MK": {
+   "move": "2MK",
+   "sweep": false
+  },
+  "3MK": {
+   "move": "2MK",
+   "sweep": false
+  }
+ },
+ "slide_note": "slide: moves marked as slides (shog, 2026-12-16, T-37), independent of `sweep`: Blanka 3HP, Dhalsim 2HK (analyzer label 3HK too), Elena 3HK, Kimberly 3MK, M. Bison 3HK, Manon 3HK. Per analyzer label: move (the frame-data move it is), sweep (also a sweep in `sweep`). Dhalsim 2LK / 2MK added (shog, 2026-12-16). Written by shotokan/slides.py (cli.py slides mark)."
 }

@@ -1,6 +1,6 @@
 {
 "character": "E Honda",
-"source": "box_probe.lua (training mode), box_probe_4_20261210_093640.json",
+"source": "box_probe.lua (training mode), box_probe_4_20261210_093640.json, box_probe_4_20261210_093827.json",
 "units": "capture units from the character centre, forward = facing direction; *_sq = training-room squares (units / 2)",
 "moves": {
 "1": {

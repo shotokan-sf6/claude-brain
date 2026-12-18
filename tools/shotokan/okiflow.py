@@ -12,8 +12,13 @@ The rows
   setup     the string's earlier rows (a Drive Rush approach, a 5LK frame kill, an earlier 2HP) or, for the first press,
             the knockdown (wake_ups -> knockdowns: kd_move, frame_kill).
   advantage measured_adv when plausible (ADV_OK: 2HP is +1 on block, a meaty adds up to +3 over its 4 active frames, a Drive
-            Rush +4, so +1..+8; anything else is a mismeasure); otherwise inferred from the setup and marked "likely":
-            the most common measured value for that setup over every Cammy (MIN_SETUP measured cases), else SETUP_ADV.
+            Rush +4, so +1..+8; anything else is a mismeasure): what the defender faced, so it decides the class and the
+            gap. Otherwise the setup's possible advantage (SETUP_ADV, the properly executed value from the spec: heavy
+            Spiral Arrow > dash +3, 5LK frame kill +4, Drive Rush about +5, else the wiki's +1), marked "likely" (T-121,
+            shog 2026-12-17: H arrow > dash > 2HP is +3 done right; a lower measured value is a late dash or 2HP).
+  execution a measured value below the setup's possible one is an execution note on the row ("late dash or 2HP: +1
+            measured, +3 possible"), not another setup. Typical execution per setup = the most common measured value
+            and how often it was done right (measured >= possible): a coaching stat in the summary only (execution_stats).
   choice    the next row of the string, by move + kind: frame trap (FRAME_TRAP buttons pressed tight), frame trap + Drive
             Rush (2MP then a Drive Rush approach: 2MP~DRC), true blockstring (either of those with a gap below 0: it
             connects while the defender is still in blockstun), gap 0 (a gap of exactly 0: it connects on the defender's
@@ -60,8 +65,11 @@ import statistics as S
 
 CHAR, MOVE = 'Cammy', '2HP'
 ADV_OK = (1, 8)
-SETUP_ADV = {'Drive Rush': 5, '5LK frame kill': 4, 'H arrow > dash': 3}   # the spec's setup values (shog); else the wiki's +1
-MIN_SETUP = 20
+# The blocked 2HP's advantage when the setup is executed properly (the spec's Situations line, shog; T-121) and what a lower
+# measured value means. Inferred advantages use it ("likely", ?); any other setup is the wiki's +1 (NORMAL_ADV).
+SETUP_ADV = {'H arrow > dash': (3, 'late dash or 2HP'), '5LK frame kill': (4, 'late 5LK or 2HP'),
+             'Drive Rush': (5, 'late 2HP out of the Drive Rush')}
+NORMAL_ADV = 1
 FRAME_TRAP = ('5LP', '2LP', '4MP', '5MP', '2MP', '5HP')   # tight buttons after a blocked 2HP (2LP: same 4f, -2 as 5LP)
 STARTUP = {'5LP': 4, '2LP': 4, '4MP': 5, '5MP': 6, '2MP': 7, '5HP': 8, '2HP': 10}   # frame_data/cammy.json, when a row has none
 LIGHT = re.compile(r'^[25]?L[PK]$')   # as shared_core_turns.LIGHT: lights chain into lights
@@ -116,14 +124,47 @@ def setup_of(rows, i, kd_move=None, frame_kill=None):
     return 'first press', short + (f" > {frame_kill.replace('Cammy ', '')}" if frame_kill else '')
 
 
-def advantage(row, setup_key, setup_adv=None):
-    """(adv, source): measured when plausible, else inferred from the setup ('likely')."""
+def plausible(m):
+    return m is not None and ADV_OK[0] <= m <= ADV_OK[1]
+
+
+def possible_adv(setup_key, wiki_adv=None):
+    """The setup's properly executed advantage (SETUP_ADV), else the wiki's (+1)."""
+    s = SETUP_ADV.get(setup_key)
+    return s[0] if s else (wiki_adv or NORMAL_ADV)
+
+
+def advantage(row, setup_key):
+    """(adv, source): measured when plausible (what the defender faced), else the setup's possible advantage ('likely').
+    Never the measured mode: that is execution (T-121)."""
     m = row.get('measured_adv')
-    if m is not None and ADV_OK[0] <= m <= ADV_OK[1]:
+    if plausible(m):
         return m, 'measured'
-    learned = (setup_adv or {}).get(setup_key)
-    if learned: return learned[0], 'likely'
-    return SETUP_ADV.get(setup_key, row.get('wiki_adv') or 1), 'likely'
+    return possible_adv(setup_key, row.get('wiki_adv')), 'likely'
+
+
+def execution_note(adv, src, setup_key, possible):
+    """'late dash or 2HP: +1 measured, +3 possible' when the capture measured less than the setup's possible advantage;
+    None when it was done right or the advantage is inferred (the slip isn't guessed)."""
+    if src != 'measured' or adv >= possible:
+        return None
+    what = (SETUP_ADV.get(setup_key) or (None, 'late 2HP'))[1]
+    return f'{what}: +{adv} measured, +{possible} possible'
+
+
+def execution_stats(rows):
+    """{setup_key: dict(possible, typical, n, right)} over rows on a SETUP_ADV setup with a measured advantage: typical =
+    the most common measured value (ties: the higher), right = measured >= possible. A coaching stat, never an input."""
+    by = C.defaultdict(C.Counter)
+    for x in rows:
+        if x['setup_key'] in SETUP_ADV and x.get('adv_src') == 'measured':
+            by[x['setup_key']][x['adv']] += 1
+    out = {}
+    for k, c in by.items():
+        p = SETUP_ADV[k][0]
+        out[k] = dict(possible=p, typical=max(c, key=lambda v: (c[v], v)), n=sum(c.values()),
+                      right=sum(n for v, n in c.items() if v >= p))
+    return out
 
 
 def gap_of(nx, adv):
@@ -425,19 +466,16 @@ def build(con, char=CHAR, cal=None):
                              setup_key=skey, setup=slabel, measured_adv=r['measured_adv'], wiki_adv=r['wiki_adv'],
                              _rows=rs, _i=i, nx=nx, att_hp=w[1] if w else None, link=link, net=net, end=state,
                              end_value=endv, bars=bars, ev=net + endv - bars * ctx['drive_bar']))
-    # setup -> advantage learned from the measured rows (every Cammy)
-    learn = C.defaultdict(C.Counter)
     for x in rows:
-        m = x['measured_adv']
-        if m is not None and ADV_OK[0] <= m <= ADV_OK[1]: learn[x['setup_key']][m] += 1
-    ctx['setup_adv'] = {k: (c.most_common(1)[0][0], sum(c.values())) for k, c in learn.items() if sum(c.values()) >= MIN_SETUP}
-    for x in rows:
-        x['adv'], x['adv_src'] = advantage(x, x['setup_key'], ctx['setup_adv'])
+        x['adv'], x['adv_src'] = advantage(x, x['setup_key'])   # measured, else the properly executed value (T-121)
+        x['possible'] = possible_adv(x['setup_key'], x['wiki_adv'])
+        x['exec_note'] = execution_note(x['adv'], x['adv_src'], x['setup_key'], x['possible'])
         x['option'], x['choice'], x['gap'] = classify(x['_rows'], x['_i'], x['adv'], x['adv_src'])
         x['shown'] = shown_of(x['option'], x['_rows'][x['_i']], x['nx'])
         x['result'] = _result_text(x)
         punish = ctx['punish'].get(x['def_char'], ctx['punish'].get('_pooled'))
         x['risky'] = bool(x['att_hp'] is not None and punish and x['att_hp'] <= punish)
+    ctx['execution'] = execution_stats(rows)   # typical execution per setup, every Cammy: a coaching stat only
     _flow(rows, ctx)
     for x in rows:
         del x['_rows'], x['_i'], x['nx']
@@ -544,6 +582,32 @@ def _cols(head, rows, right=()):
     return [line(head), line(['-' * x for x in w])] + [line(r) for r in rows]
 
 
+def execution_text(rows, base, everyone=False):
+    """The summary's setup execution lines: per SETUP_ADV setup the possible advantage, the typical execution over every
+    Cammy (base = execution_stats of all rows) and done right N of M, these rows' count beside it; then the execution line:
+    how many of these rows' measured 2HPs after a timed setup lost frames."""
+    mine = execution_stats(rows)
+    out = [f'Setup execution (possible = properly executed; typical = most common measured, every {CHAR}; '
+           'done right = measured >= possible)']
+    for k in SETUP_ADV:
+        b = base.get(k)
+        if not b:
+            continue
+        m = mine.get(k)
+        line = f"  {k}: possible +{b['possible']}, typical +{b['typical']} ({b['n']} measured), done right {b['right']} of {b['n']}"
+        if not everyone:
+            line += f"; these: done right {m['right']} of {m['n']}" if m else '; these: none measured'
+        out.append(line)
+    if len(out) == 1:
+        out.append('  no measured 2HP after a timed setup')
+    n = sum(s['n'] for s in mine.values())
+    lost = sum(s['n'] - s['right'] for s in mine.values())
+    parts = ', '.join(f"{k} {mine[k]['n'] - mine[k]['right']} of {mine[k]['n']}" for k in SETUP_ADV if k in mine)
+    out.append(f"  Execution: {lost} of {n} measured 2HPs after a timed setup lost frames" + (f" ({parts})" if parts else '')
+               + '; inferred rows (?) carry the possible value, the slip isn\'t guessed')
+    return out
+
+
 def _mixcell(m, pick):
     return '/'.join(f"{round(100 * m[o])}" for o in OPTIONS) + ' > ' + '|'.join(SHORT[o] for o in pick)
 
@@ -558,7 +622,7 @@ def text(rep, table=None):
         return '\n'.join(out + ['  no blocked oki 2HP'])
     meas = sum(x['adv_src'] == 'measured' for x in rows)
     linked = sum(x['link'] is not None for x in rows)
-    out.append(f"  Advantage measured {meas}, inferred from the setup {len(rows) - meas} (\"likely\", marked ?). "
+    out.append(f"  Advantage measured {meas}, inferred from the setup {len(rows) - meas} (its properly executed value, \"likely\", marked ?). "
                f"Defender response linked (after_block, unambiguous only) {linked} of {len(rows)} ({100 * linked / len(rows):.0f}%).")
     by_opp = C.OrderedDict()
     for x in rows: by_opp.setdefault((x['set_key'], x['defender_id']), []).append(x)
@@ -569,15 +633,16 @@ def text(rep, table=None):
             out += ['', f"vs {x0['opponent']} ({x0['def_char']}, {x0['def_band'] or 'MR unknown'}), set {sk}",
                     f"  prior ({pr['source']}, {' + '.join(pr['bands'])}, n {pr['n']}): {share}"]
             body = []
+            notes = any(x['exec_note'] for x in xs)
             for x in xs:
                 adv = f"+{x['adv']}" + ('' if x['adv_src'] == 'measured' else '?')
                 resp = x['link']['cls'] + (f", {x['link']['result']}" if x['link'].get('result') else '') if x['link'] else '-'
                 body.append([f"G{x['game_no'] or '?'} R{x['round']} @{x['round_timer']}", x['setup'], adv,
                              f"{SHORT[x['option']]} {x['choice']}".strip(), resp, x['result'], _fmt(x['ev']),
                              _mixcell(x['mix'], x['pick']) + (' (risky by life state)' if x['risky'] else ''),
-                             'yes' if x['followed'] else 'no'])
+                             'yes' if x['followed'] else 'no'] + ([x['exec_note'] or ''] if notes else []))
             out += ['  ' + l for l in _cols(['Time', 'Setup', 'Adv', 'Choice', 'Defender response', 'Result', 'EV',
-                                             'Mix FT/St/Th/Sh > pick', 'Flow'], body, right=(2, 6))]
+                                             'Mix FT/St/Th/Sh > pick', 'Flow'] + (['Execution'] if notes else []), body, right=(2, 6))]
     # the session's mix against the model's, per opponent
     out += ['', 'Mix: chosen vs the model (mean of the rows\' mixes); shown = what the follow-ups showed; linked = after_block']
     groups = by_opp.items() if not rep.get('everyone') else [(('all', None), rows)]
@@ -595,6 +660,7 @@ def text(rep, table=None):
         out.append(f"  {who} ({n}): " + ', '.join(parts) + f"; followed the flow {sum(x['followed'] for x in xs)} of {n}")
         out.append('    shown: ' + (', '.join(f'{k} {v}' for k, v in shown.most_common()) or '-')
                    + ' | linked: ' + (', '.join(f'{k} {v}' for k, v in link.most_common()) or '-'))
+    out += ['', *execution_text(rows, ctx['execution'], everyone=rep.get('everyone'))]
     # option EVs by advantage
     mine, base = _ev_table(rows), _ev_table(rep['all'])
     cell = lambda xs: (f"{len(xs)}", _fmt(S.mean(xs)) + (' early read' if len(xs) < EARLY else '')) if xs else ('0', '-')
@@ -629,13 +695,14 @@ def text(rep, table=None):
 
 def as_json(rep):
     keep = ('set_key', 'replay_id', 'game_no', 'round', 'round_timer', 'opponent', 'def_char', 'def_band', 'setup', 'adv', 'adv_src',
-            'option', 'choice', 'gap', 'shown', 'link', 'result', 'net', 'end', 'end_value', 'bars', 'ev', 'mix', 'pick', 'reason',
+            'possible', 'exec_note', 'option', 'choice', 'gap', 'shown', 'link', 'result', 'net', 'end', 'end_value', 'bars', 'ev', 'mix', 'pick', 'reason',
             'updated', 'risky', 'att_hp', 'followed')
     if rep.get('none'): return dict(title=rep['title'], rows=[])
     c = rep['ctx']
     return dict(title=rep['title'], rows=[{k: x.get(k) for k in keep} for x in rep['rows']],
                 context=dict(turn=c['turn'], punish=c['punish'], prior={str(k): v for k, v in c['prior'].items()}, kv=c['kv'],
-                             drive_bar=c['drive_bar'], setup_adv=c['setup_adv']))
+                             drive_bar=c['drive_bar'], setup_adv={k: v[0] for k, v in SETUP_ADV.items()},
+                             execution=c['execution']))
 
 
 def main(argv):

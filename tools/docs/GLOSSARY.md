@@ -104,6 +104,14 @@ _Avoid_: OD, EX (for the enhanced version)
 The order in which a Cammy player picks the follow-up after their oki 2HP is blocked: the cheap check first (a frame trap), then the option that beats what the defender has shown (stagger, throw or shimmy), switching once the same response shows 2 of the last 3 times. Reviews judge the mix over many blocked 2HPs, not each choice.
 _Avoid_: 2HP pressure (also neutral), 2HP mixup
 
+**Possible advantage**:
+The frame advantage a setup gives when it is executed properly (heavy Spiral Arrow > forward dash > 2HP is +3, with a 5LK frame kill +4, after a Drive Rush about +5, otherwise +1). When the capture didn't measure the advantage, the possible advantage stands in for it, marked likely. A lower measured value means the dash or the button came out late: an execution note, not a weaker setup.
+_Avoid_: setup advantage taken from the most common measured value, "+1 setup" (for a late +3 setup)
+
+**Typical execution**:
+The advantage a setup most often measures in the captures, next to how often it was done right (measured at or above the possible advantage). A coaching stat about execution; it never replaces the possible advantage.
+_Avoid_: setup value, real advantage
+
 **Stagger**:
 A follow-up pressed with a gap the defender could act in, so it steals a new turn from a defender who keeps holding block and beats delayed presses, but loses to an early press or a jump. After a blocked oki 2HP, every 2HP > 2HP is a stagger, pressed at once or late; the more advantage, the smaller the defender's gap.
 _Avoid_: frame trap (a tight follow-up that beats an early press)

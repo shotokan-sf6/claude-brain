@@ -1,7 +1,7 @@
 # SHOTOKAN architecture diagram
 
 Hand-maintained with ARCHITECTURE.md (rule 10: a structural change updates both). Mermaid renders on GitHub; edit the
-text, not an image. Last updated 2026-12-17 (rekka chains: the ingest step rekka, table rekka_chains, and one special-name rule for the analyzer's OD / strength passes, T-109 / T-110 / T-112; punish reach from frame data, raw starters dropped, the window recount and the reach audit, T-104; frozen code for long runs and the code version per set, T-84; ingest steps all or nothing, T-85; earlier: combo link learning from flagged captures only, T-63; light confirms per player, T-66; SF6 patches: the patches table, the ingest step patch and the recorder check, T-65; the game-state timeline, T-36; slides as their own move class, T-37, and arc specials as their own jump type, T-56; counter flags per game, T-61, and the lone punish-counter light in the lethal check, T-53; the 2MK~Drive Rush per-set counters and MR-band split, T-47; the ticket tracker; the 2MK~Drive Rush break-even recount; sweeps and C. Viper's super jumps; safe jumps on oki; install tracking; burnout events and the shared game state; earlier: the manual; the Discord bot; the capture queue on the MCP; the hourly publish; jump-in context). How a round is split into neutral, pokes, pressure and oki (with its own diagrams): situations.md.
+text, not an image. Last updated 2026-12-17 (frame data out of public places: code sync and the snapshot ship only our own fields, T-118; rekka chains: the ingest step rekka, table rekka_chains, and one special-name rule for the analyzer's OD / strength passes, T-109 / T-110 / T-112; punish reach from frame data, raw starters dropped, the window recount and the reach audit, T-104; frozen code for long runs and the code version per set, T-84; ingest steps all or nothing, T-85; earlier: combo link learning from flagged captures only, T-63; light confirms per player, T-66; SF6 patches: the patches table, the ingest step patch and the recorder check, T-65; the game-state timeline, T-36; slides as their own move class, T-37, and arc specials as their own jump type, T-56; counter flags per game, T-61, and the lone punish-counter light in the lethal check, T-53; the 2MK~Drive Rush per-set counters and MR-band split, T-47; the ticket tracker; the 2MK~Drive Rush break-even recount; sweeps and C. Viper's super jumps; safe jumps on oki; install tracking; burnout events and the shared game state; earlier: the manual; the Discord bot; the capture queue on the MCP; the hourly publish; jump-in context). How a round is split into neutral, pokes, pressure and oki (with its own diagrams): situations.md.
 
 ## Pipeline: capture to site
 
@@ -109,6 +109,7 @@ flowchart LR
   end
   MST -- "publish.json manual_dir<br/>manual_versions / manual_blobs / manual_timeline" --> PB
   PB -- "/manual, /manual/history" --> WEB
+  FDL["tools/frame_data/&lt;char&gt;.json<br/>(local: wiki + FAT + our own fields)"] -. "derive/reference.py: own fields only<br/>(measured reach, reach_vs_move, startup, cancel, poke_class, aliases; T-118)" .-> PB
   BRK["Buckler rankings pull<br/>rankings_hourly.ps1, every 12 h"] -- "rankings.json<br/>(not in the snapshot)" --> WEB
   BRK -. "shotokan-local volume" .-> LMCP["local MCP<br/>(Docker, stdio)"]
   PB -. "local snapshot" .-> LMCP
@@ -276,6 +277,7 @@ flowchart TB
   TST -. "--local" .-> TSL["work/tests-local<br/>(real captures, skip when missing;<br/>not in any repo)"]
   CGT -- "fingerprint of approved code" --> CAP[("history/code-approved.json")]
   CGT -. "after landing: code sync" .-> RPOS
+  CGT -. "code sync: frame_data through framedata.public<br/>(no block_adv / frames / hit / stand / invuln; T-118)" .-> RFD["tools repo / claude-brain<br/>tools/frame_data (own fields)"]
   PUBL -. "publish auto defers / publish needs --force<br/>on unapproved code" .-> CGT
   MG -. "ensure(): pending migrations on the live sf6.db<br/>only on approved code" .-> CGT
   SKL -- "anonymized copies" --> RPOS["tools repo skills/<br/>claude-brain skills/"]

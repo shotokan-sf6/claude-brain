@@ -79,13 +79,45 @@ def test_true_blockstring_with_drive_rush_and_likely_mark():
     assert O.step_pick([('true blockstring', None)])[0] == ('frame trap',)   # shows nothing: no step
 
 
-def test_advantage_measured_when_plausible_else_setup():
+def test_advantage_measured_when_plausible_else_the_executed_value():
+    # T-121 (shog 2026-12-17, reverses T-115's T2): an inferred advantage is the setup's properly executed value, never the
+    # measured mode; a measured value is what the defender faced and is kept as is
     assert O.advantage(dict(measured_adv=3, wiki_adv=1), 'H arrow > dash') == (3, 'measured')
+    assert O.advantage(dict(measured_adv=1, wiki_adv=1), 'H arrow > dash') == (1, 'measured')    # late: still +1 for the class
     assert O.advantage(dict(measured_adv=-40, wiki_adv=5), 'Drive Rush') == (5, 'likely')        # mismeasure
     assert O.advantage(dict(measured_adv=None, wiki_adv=1), '5LK frame kill') == (4, 'likely')
     assert O.advantage(dict(measured_adv=None, wiki_adv=1), 'H arrow > dash') == (3, 'likely')   # the spec's value
-    assert O.advantage(dict(measured_adv=None, wiki_adv=1), 'H arrow > dash', {'H arrow > dash': (1, 200)}) == (1, 'likely')  # learned
     assert O.advantage(dict(measured_adv=None, wiki_adv=1), 'later press') == (1, 'likely')
+    with pytest.raises(TypeError):                                                                 # no learned mode to pass in
+        O.advantage(dict(measured_adv=None, wiki_adv=1), 'H arrow > dash', {'H arrow > dash': (1, 200)})
+    assert [O.possible_adv(k) for k in ('H arrow > dash', '5LK frame kill', 'Drive Rush', 'first press')] == [3, 4, 5, 1]
+
+
+def test_execution_note():
+    assert O.execution_note(1, 'measured', 'H arrow > dash', 3) == 'late dash or 2HP: +1 measured, +3 possible'
+    assert O.execution_note(2, 'measured', '5LK frame kill', 4) == 'late 5LK or 2HP: +2 measured, +4 possible'
+    assert O.execution_note(3, 'measured', 'H arrow > dash', 3) is None          # done right
+    assert O.execution_note(4, 'measured', 'H arrow > dash', 3) is None          # a meaty can add frames: still done right
+    assert O.execution_note(3, 'likely', 'H arrow > dash', 3) is None            # inferred: the slip isn't guessed
+    assert O.execution_note(1, 'measured', 'first press', 1) is None
+
+
+def test_execution_stats_typical_and_done_right():
+    rows = ([dict(setup_key='H arrow > dash', adv=1, adv_src='measured')] * 3 + [dict(setup_key='H arrow > dash', adv=3, adv_src='measured')]
+            + [dict(setup_key='H arrow > dash', adv=4, adv_src='measured')] + [dict(setup_key='H arrow > dash', adv=3, adv_src='likely')] * 5
+            + [dict(setup_key='Drive Rush', adv=5, adv_src='measured'), dict(setup_key='Drive Rush', adv=3, adv_src='measured')]
+            + [dict(setup_key='first press', adv=2, adv_src='measured')])
+    st = O.execution_stats(rows)
+    assert st['H arrow > dash'] == dict(possible=3, typical=1, n=5, right=2)      # inferred rows don't count
+    assert st['Drive Rush'] == dict(possible=5, typical=5, n=2, right=1)          # a tie: the higher value
+    assert 'first press' not in st                                                # no timed setup
+
+
+def test_low_measured_advantage_classifies_at_the_measured_value():
+    # at the measured +1 a 5LP leaves a 2f gap (a frame trap); at the possible +3 it would have been gap 0
+    rows = [R('2HP', 'meaty'), R('5LP')]
+    assert O.classify(rows, 0, *O.advantage(dict(measured_adv=1), 'H arrow > dash')) == ('frame trap', '5LP (gap 2f)', 2)
+    assert O.classify(rows, 0, *O.advantage(dict(measured_adv=None), 'H arrow > dash'))[:2] == ('gap 0', '5LP (gap 0f?)')
 
 
 def test_setup_of():
@@ -279,6 +311,50 @@ def test_build_rows(flow_db):
     assert 'risky by life state' in d['reason'] and d['mix']['throw'] == pytest.approx(O.FLOOR)
     assert d['end'] == 'turn for' and d['ev'] == 2000 + 300            # no knockdown found: the turn is kept (Cammy: pooled turn value)
     assert ctx['drive_bar'] == 381
+
+
+@pytest.fixture
+def exec_db(flow_db):
+    """flow_db + 22 heavy Spiral Arrow > dash 2HPs that measured: 20 at +1 (late) and 2 at +3 (done right), each > 5LP.
+    20+ measured at +1 is what made T-115's T2 infer +1 for the unmeasured string 2."""
+    con = flow_db
+    for k in range(22):
+        no, frame, timer = 10 + k, 10000 + 100 * k, 99 - k
+        _string(con, no, timer, [dict(move='2HP', kind='meaty', measured_adv=1 if k < 20 else 3, follow='blockstring'),
+                                 dict(move='5LP', kind='blockstring', end_reason='not plus')], replay='RPLA1')
+        _ins(con, 'wake_ups', set_key='SETA', replay_id='RPLA1', round=2, round_timer=timer, frame=frame, attacker_id=1, defender_id=2,
+             string_no=no, att_hp=9000)
+        _ins(con, 'knockdowns', set_key='SETA', replay_id='RPLA1', round=2, round_timer=timer + 2, wake_frame=frame, attacker_id=1,
+             defender_id=2, kd_move='Cammy Spiral Arrow (H)', frame_kill='forward dash')
+    con.commit()
+    return con
+
+
+def test_inferred_advantage_is_not_the_measured_mode(exec_db):
+    rows, ctx = O.build(exec_db, cal=CAL)
+    by = {(x['string_no'], x['idx']): x for x in rows}
+    b = by[(2, 1)]                                                      # H arrow > dash, not measured
+    assert (b['setup_key'], b['adv'], b['adv_src']) == ('H arrow > dash', 3, 'likely')   # T-115's T2 gave the mode, +1
+    assert (b['setup_key'], b['adv'], b['adv_src'], b['possible'], b['exec_note']) == ('H arrow > dash', 3, 'likely', 3, None)
+    late = by[(10, 1)]                                                  # measured +1: classed at +1, with the execution note
+    assert (late['adv'], late['adv_src'], late['option'], late['gap']) == (1, 'measured', 'frame trap', 2)
+    assert late['exec_note'] == 'late dash or 2HP: +1 measured, +3 possible'
+    right = by[(30, 1)]                                                 # measured +3: gap 0, done right
+    assert (right['adv'], right['option'], right['gap'], right['exec_note']) == (3, 'gap 0', 0, None)
+    assert ctx['execution']['H arrow > dash'] == dict(possible=3, typical=1, n=22, right=2)
+
+
+def test_execution_in_the_report(exec_db):
+    rep = O.report(exec_db, set_key='SETA', cal=CAL)
+    t = O.text(rep)
+    assert 'H arrow > dash: possible +3, typical +1 (22 measured), done right 2 of 22; these: done right 2 of 22' in t
+    assert 'Execution: 20 of 22 measured 2HPs after a timed setup lost frames (H arrow > dash 20 of 22)' in t
+    assert 'late dash or 2HP: +1 measured, +3 possible' in t and ' Execution' in t.split('\n')[5]   # the table's column
+    j = O.as_json(rep)
+    assert j['context']['execution']['H arrow > dash']['typical'] == 1 and j['context']['setup_adv']['H arrow > dash'] == 3
+    assert any(r['exec_note'] for r in j['rows'])
+    allt = O.text(O.report(exec_db, everyone=True, cal=CAL))
+    assert 'done right 2 of 22\n' in allt and 'these:' not in allt
 
 
 def test_report_text_and_coverage(flow_db):

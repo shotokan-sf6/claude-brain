@@ -1,0 +1,5535 @@
+{
+ "note": "Measured startup per character and starter label (shotokan/punish.py calibrate, cli.py punish backfill): the 10th percentile of action_frame + 1 on the frame of the first hit of every combo the move opened (3+ combos), from the captures. On ground normals it equals the wiki startup exactly; the punish step uses the wiki first and this for specials and supers (a super's flash may be counted in it, which only makes it slower: conservative).",
+ "startup": {
+  "AKI": {
+   "2HK": [
+    10,
+    315
+   ],
+   "2HP": [
+    10,
+    21
+   ],
+   "2LK": [
+    5,
+    182
+   ],
+   "2LP": [
+    4,
+    315
+   ],
+   "2MK": [
+    7,
+    406
+   ],
+   "2MP": [
+    7,
+    76
+   ],
+   "3MP": [
+    24,
+    54
+   ],
+   "4HK": [
+    14,
+    52
+   ],
+   "5HK": [
+    9,
+    357
+   ],
+   "5HP": [
+    12,
+    76
+   ],
+   "5LK": [
+    4,
+    83
+   ],
+   "5LP": [
+    5,
+    46
+   ],
+   "5LPTC": [
+    8,
+    7
+   ],
+   "5MK": [
+    8,
+    221
+   ],
+   "5MP": [
+    6,
+    235
+   ],
+   "6MP": [
+    16,
+    27
+   ],
+   "Cruel Fate (H)": [
+    33,
+    27
+   ],
+   "Cruel Fate (L)": [
+    31,
+    4
+   ],
+   "Cruel Fate (OD)": [
+    28,
+    7
+   ],
+   "Drive Impact": [
+    2,
+    95
+   ],
+   "Drive Reversal": [
+    18,
+    136
+   ],
+   "Drive Rush": [
+    11,
+    10
+   ],
+   "Heel Strike (Sinister Slide)": [
+    11,
+    65
+   ],
+   "Heel Strike (Sinister Slide) (L)": [
+    11,
+    10
+   ],
+   "Heel Strike (Sinister Slide) (M)": [
+    11,
+    9
+   ],
+   "Nightshade Chaser (L)": [
+    8,
+    8
+   ],
+   "Nightshade Chaser (OD)": [
+    12,
+    3
+   ],
+   "Nightshade Pulse (L)": [
+    17,
+    122
+   ],
+   "Nightshade Pulse (M)": [
+    17,
+    4
+   ],
+   "Nightshade Pulse (OD)": [
+    16,
+    51
+   ],
+   "SA1 Deadly Implication": [
+    85,
+    32
+   ],
+   "SA2 Tainted Talons": [
+    102,
+    12
+   ],
+   "Serpent Lash (H)": [
+    11,
+    124
+   ],
+   "Serpent Lash (L)": [
+    14,
+    445
+   ],
+   "Serpent Lash (M)": [
+    14,
+    92
+   ],
+   "Serpent Lash (OD)": [
+    21,
+    11
+   ],
+   "Sinister Slide": [
+    3,
+    3
+   ],
+   "Snake Step (OD)": [
+    5,
+    5
+   ],
+   "Toxic Wreath": [
+    13,
+    6
+   ],
+   "Venomous Fang (Sinister Slide)": [
+    20,
+    53
+   ],
+   "Venomous Fang (Sinister Slide) (L)": [
+    19,
+    5
+   ],
+   "Venomous Fang (Sinister Slide) (M)": [
+    19,
+    3
+   ],
+   "j.2HP (Gong Fu)": [
+    9,
+    49
+   ],
+   "j.HK": [
+    8,
+    51
+   ],
+   "j.HP": [
+    11,
+    100
+   ],
+   "j.LK": [
+    5,
+    12
+   ],
+   "j.LP": [
+    5,
+    3
+   ],
+   "j.MK": [
+    7,
+    25
+   ],
+   "j.MP": [
+    7,
+    6
+   ]
+  },
+  "Akuma": {
+   "2HK": [
+    9,
+    95
+   ],
+   "2HP": [
+    8,
+    16
+   ],
+   "2LK": [
+    5,
+    112
+   ],
+   "2LP": [
+    4,
+    399
+   ],
+   "2MK": [
+    8,
+    459
+   ],
+   "2MP": [
+    6,
+    402
+   ],
+   "4HK": [
+    12,
+    24
+   ],
+   "5HK": [
+    13,
+    119
+   ],
+   "5HP": [
+    9,
+    185
+   ],
+   "5LK": [
+    5,
+    260
+   ],
+   "5LP": [
+    4,
+    166
+   ],
+   "5MK": [
+    7,
+    25
+   ],
+   "5MP": [
+    6,
+    169
+   ],
+   "6HP": [
+    13,
+    132
+   ],
+   "6MK": [
+    10,
+    87
+   ],
+   "6MP": [
+    20,
+    98
+   ],
+   "Adamant Flame (H)": [
+    23,
+    39
+   ],
+   "Adamant Flame (L)": [
+    15,
+    6
+   ],
+   "Adamant Flame (M)": [
+    19,
+    21
+   ],
+   "BAS_JUMP_N_LAND": [
+    1,
+    9
+   ],
+   "Bone Crusher Axe Kick (5MK~HK)": [
+    20,
+    4
+   ],
+   "Demon Raid (H)": [
+    8,
+    14
+   ],
+   "Demon Raid > Demon Blade Kick (H)": [
+    14,
+    18
+   ],
+   "Demon Raid > Demon Blade Kick (L)": [
+    13,
+    36
+   ],
+   "Demon Raid > Demon Blade Kick (M)": [
+    14,
+    5
+   ],
+   "Demon Raid > Demon Guillotine": [
+    16,
+    3
+   ],
+   "Demon Raid > Demon Guillotine (H)": [
+    16,
+    49
+   ],
+   "Demon Raid > Demon Guillotine (L)": [
+    16,
+    34
+   ],
+   "Demon Raid > Demon Guillotine (M)": [
+    16,
+    9
+   ],
+   "Drive Impact": [
+    2,
+    67
+   ],
+   "Drive Reversal": [
+    18,
+    34
+   ],
+   "Gou Hadoken": [
+    4,
+    3
+   ],
+   "Gou Hadoken (H)": [
+    4,
+    508
+   ],
+   "Gou Hadoken (L)": [
+    8,
+    104
+   ],
+   "Gou Hadoken (M)": [
+    6,
+    37
+   ],
+   "Gou Shoryuken": [
+    6,
+    6
+   ],
+   "Gou Shoryuken (H)": [
+    7,
+    56
+   ],
+   "Gou Shoryuken (L)": [
+    5,
+    167
+   ],
+   "Gou Shoryuken (M)": [
+    6,
+    58
+   ],
+   "Gou Shoryuken (OD)": [
+    6,
+    228
+   ],
+   "SA1 Messatsu Gohado": [
+    66,
+    37
+   ],
+   "Tatsumaki Zanku-Kyaku (M)": [
+    11,
+    8
+   ],
+   "Tenmaku Blade Kick (j.2MK)": [
+    18,
+    15
+   ],
+   "Zanku Hadoken (H)": [
+    20,
+    30
+   ],
+   "Zanku Hadoken (L)": [
+    20,
+    20
+   ],
+   "Zanku Hadoken (M)": [
+    16,
+    21
+   ],
+   "Zanku Hadoken (OD)": [
+    15,
+    41
+   ],
+   "j.HK": [
+    12,
+    34
+   ],
+   "j.HP": [
+    9,
+    55
+   ],
+   "j.LK": [
+    6,
+    43
+   ],
+   "j.LP": [
+    4,
+    15
+   ],
+   "j.MK": [
+    7,
+    58
+   ],
+   "j.MP": [
+    8,
+    7
+   ]
+  },
+  "Alex": {
+   "2HK": [
+    10,
+    64
+   ],
+   "2HP": [
+    9,
+    89
+   ],
+   "2LK": [
+    5,
+    101
+   ],
+   "2LP": [
+    5,
+    115
+   ],
+   "2MK": [
+    8,
+    152
+   ],
+   "2MP": [
+    8,
+    163
+   ],
+   "4MK": [
+    7,
+    41
+   ],
+   "5HK": [
+    16,
+    25
+   ],
+   "5HP": [
+    12,
+    43
+   ],
+   "5LK": [
+    6,
+    108
+   ],
+   "5LP": [
+    4,
+    282
+   ],
+   "5MK": [
+    9,
+    33
+   ],
+   "5MP": [
+    7,
+    159
+   ],
+   "5[HK] (hold)": [
+    28,
+    64
+   ],
+   "5[HP] (hold)": [
+    11,
+    32
+   ],
+   "6MP": [
+    22,
+    21
+   ],
+   "Drive Impact": [
+    2,
+    54
+   ],
+   "Drive Reversal": [
+    18,
+    82
+   ],
+   "Flash Axe (L)": [
+    13,
+    44
+   ],
+   "Flash Axe (M)": [
+    17,
+    6
+   ],
+   "Flash Chop (OD)": [
+    15,
+    18
+   ],
+   "Prowler > Air Stampede": [
+    30,
+    71
+   ],
+   "Prowler > Heavy Lariat": [
+    12,
+    18
+   ],
+   "Prowler > Heavy Lariat (hold)": [
+    21,
+    83
+   ],
+   "Prowler > Palm Jab": [
+    4,
+    64
+   ],
+   "Prowler > Shoulder Launcher": [
+    7,
+    14
+   ],
+   "Prowler > Slashing Elbow": [
+    12,
+    86
+   ],
+   "SA1 Raging Spear": [
+    70,
+    47
+   ],
+   "j.2HP (Flying Cross Chop)": [
+    21,
+    6
+   ],
+   "j.HK": [
+    10,
+    36
+   ],
+   "j.HP": [
+    9,
+    29
+   ],
+   "j.LK": [
+    6,
+    57
+   ],
+   "j.LP": [
+    5,
+    4
+   ],
+   "j.MK": [
+    8,
+    37
+   ],
+   "j.MP": [
+    7,
+    10
+   ]
+  },
+  "Arjun": {
+   "2HK": [
+    14,
+    125
+   ],
+   "2HP": [
+    10,
+    186
+   ],
+   "2LK": [
+    5,
+    143
+   ],
+   "2LP": [
+    5,
+    515
+   ],
+   "2MK": [
+    8,
+    130
+   ],
+   "2MP": [
+    9,
+    155
+   ],
+   "5HK": [
+    14,
+    84
+   ],
+   "5HP": [
+    15,
+    31
+   ],
+   "5LK": [
+    6,
+    97
+   ],
+   "5LP": [
+    4,
+    242
+   ],
+   "5MK": [
+    7,
+    73
+   ],
+   "5MK_TC": [
+    17,
+    5
+   ],
+   "5MP": [
+    11,
+    253
+   ],
+   "6HK": [
+    19,
+    11
+   ],
+   "6HP": [
+    22,
+    18
+   ],
+   "Arm of Justice (H)": [
+    21,
+    44
+   ],
+   "Arm of Justice (L)": [
+    15,
+    327
+   ],
+   "Arm of Justice (M)": [
+    15,
+    41
+   ],
+   "Arm of Justice (OD)": [
+    23,
+    5
+   ],
+   "Arm of Justice follow-up": [
+    20,
+    4
+   ],
+   "Arm of Justice follow-up (H)": [
+    20,
+    6
+   ],
+   "Arm of Justice follow-up (L)": [
+    20,
+    67
+   ],
+   "Arm of Justice follow-up (M)": [
+    20,
+    7
+   ],
+   "Breathing Ring": [
+    17,
+    84
+   ],
+   "Breathing Ring (H)": [
+    17,
+    3
+   ],
+   "Breathing Ring (L)": [
+    17,
+    42
+   ],
+   "Breathing Ring (M)": [
+    19,
+    5
+   ],
+   "Breathing Ring (OD)": [
+    17,
+    25
+   ],
+   "Breathing Shockwave (diagonal)": [
+    9,
+    42
+   ],
+   "Breathing Shockwave (forward)": [
+    13,
+    97
+   ],
+   "Breathing Shockwave (up)": [
+    6,
+    53
+   ],
+   "Cruel Shoulder (H)": [
+    21,
+    47
+   ],
+   "Cruel Shoulder (L)": [
+    19,
+    57
+   ],
+   "Cruel Shoulder (M)": [
+    16,
+    20
+   ],
+   "Cruel Shoulder (OD)": [
+    22,
+    23
+   ],
+   "Divine Pillar": [
+    20,
+    26
+   ],
+   "Divine Pillar (L)": [
+    20,
+    19
+   ],
+   "Divine Pillar (M)": [
+    20,
+    5
+   ],
+   "Drive Impact": [
+    2,
+    101
+   ],
+   "Drive Reversal": [
+    18,
+    119
+   ],
+   "Drive Rush": [
+    17,
+    12
+   ],
+   "Indomitable Defense counter": [
+    7,
+    264
+   ],
+   "Justice Beyond (pillar strike) (H)": [
+    15,
+    8
+   ],
+   "Justice Beyond (pillar strike) (L)": [
+    3,
+    56
+   ],
+   "Moral Breakdown": [
+    28,
+    51
+   ],
+   "SA1 Howling Destruction": [
+    62,
+    101
+   ],
+   "j.HK": [
+    10,
+    23
+   ],
+   "j.HP": [
+    10,
+    105
+   ],
+   "j.LK": [
+    7,
+    36
+   ],
+   "j.LP": [
+    5,
+    23
+   ],
+   "j.MK": [
+    9,
+    78
+   ],
+   "j.MP": [
+    8,
+    9
+   ]
+  },
+  "Blanka": {
+   "2HK": [
+    11,
+    30
+   ],
+   "2HP": [
+    15,
+    202
+   ],
+   "2LK": [
+    5,
+    161
+   ],
+   "2LP": [
+    6,
+    346
+   ],
+   "2MK": [
+    8,
+    285
+   ],
+   "2MP": [
+    9,
+    402
+   ],
+   "2MPK_P": [
+    8,
+    11
+   ],
+   "3HP": [
+    14,
+    323
+   ],
+   "4HP": [
+    10,
+    95
+   ],
+   "4MK": [
+    9,
+    429
+   ],
+   "5HK": [
+    7,
+    398
+   ],
+   "5HP": [
+    18,
+    28
+   ],
+   "5LK": [
+    4,
+    363
+   ],
+   "5LP": [
+    5,
+    145
+   ],
+   "5MK": [
+    8,
+    57
+   ],
+   "5MP": [
+    9,
+    125
+   ],
+   "6HK": [
+    4,
+    9
+   ],
+   "6MK": [
+    9,
+    86
+   ],
+   "6MP": [
+    20,
+    71
+   ],
+   "Blanka Ball": [
+    1,
+    255
+   ],
+   "Blanka Ball (H)": [
+    3,
+    309
+   ],
+   "Blanka Ball (L)": [
+    3,
+    18
+   ],
+   "Blanka Ball (M)": [
+    2,
+    66
+   ],
+   "Blanka Ball (OD)": [
+    18,
+    44
+   ],
+   "Drive Impact": [
+    2,
+    134
+   ],
+   "Drive Reversal": [
+    18,
+    126
+   ],
+   "Electric Thunder": [
+    1,
+    31
+   ],
+   "Electric Thunder (H)": [
+    1,
+    3
+   ],
+   "Electric Thunder (L)": [
+    1,
+    32
+   ],
+   "Electric Thunder (M)": [
+    1,
+    7
+   ],
+   "SA1": [
+    70,
+    54
+   ],
+   "Vertical Rolling": [
+    1,
+    8
+   ],
+   "Vertical Rolling (H)": [
+    1,
+    9
+   ],
+   "Vertical Rolling (L)": [
+    1,
+    75
+   ],
+   "Vertical Rolling (M)": [
+    1,
+    15
+   ],
+   "j.HK": [
+    11,
+    172
+   ],
+   "j.HP": [
+    9,
+    21
+   ],
+   "j.LK": [
+    5,
+    6
+   ],
+   "j.LP": [
+    4,
+    13
+   ],
+   "j.MK": [
+    7,
+    87
+   ],
+   "j.MP": [
+    7,
+    11
+   ]
+  },
+  "C.Viper": {
+   "2HK": [
+    10,
+    76
+   ],
+   "2HP": [
+    9,
+    352
+   ],
+   "2LK": [
+    5,
+    175
+   ],
+   "2LP": [
+    4,
+    403
+   ],
+   "2MK": [
+    8,
+    761
+   ],
+   "2MP": [
+    6,
+    182
+   ],
+   "5HK": [
+    10,
+    96
+   ],
+   "5HP": [
+    12,
+    156
+   ],
+   "5LK": [
+    5,
+    317
+   ],
+   "5LP": [
+    4,
+    166
+   ],
+   "5MK": [
+    8,
+    257
+   ],
+   "5MP": [
+    8,
+    131
+   ],
+   "6HK": [
+    11,
+    40
+   ],
+   "6MP": [
+    22,
+    61
+   ],
+   "ATK_Aerial_J": [
+    10,
+    29
+   ],
+   "Armor_kick": [
+    10,
+    30
+   ],
+   "Burn Kick": [
+    18,
+    353
+   ],
+   "Burn Kick (H)": [
+    18,
+    51
+   ],
+   "Burn Kick (L)": [
+    22,
+    56
+   ],
+   "Burn Kick (M)": [
+    18,
+    63
+   ],
+   "Burn Kick (OD)": [
+    18,
+    143
+   ],
+   "Drive Impact": [
+    2,
+    57
+   ],
+   "Drive Reversal": [
+    18,
+    152
+   ],
+   "SA1 Limit Decoupler": [
+    65,
+    83
+   ],
+   "SDN_OD": [
+    18,
+    7
+   ],
+   "Seismic Hammer (H)": [
+    24,
+    115
+   ],
+   "Seismic Hammer (L)": [
+    24,
+    28
+   ],
+   "Seismic Hammer (M)": [
+    24,
+    239
+   ],
+   "Seismic Hammer (OD)": [
+    19,
+    41
+   ],
+   "Thunder Knuckle (H)": [
+    7,
+    192
+   ],
+   "Thunder Knuckle (L)": [
+    17,
+    38
+   ],
+   "Thunder Knuckle (M)": [
+    7,
+    117
+   ],
+   "j.HK": [
+    8,
+    30
+   ],
+   "j.HP": [
+    11,
+    20
+   ],
+   "j.LK": [
+    5,
+    8
+   ],
+   "j.LP": [
+    5,
+    3
+   ],
+   "j.MK": [
+    7,
+    94
+   ],
+   "j.MP": [
+    8,
+    10
+   ]
+  },
+  "Cammy": {
+   "2HK": [
+    9,
+    384
+   ],
+   "2HP": [
+    10,
+    724
+   ],
+   "2LK": [
+    5,
+    490
+   ],
+   "2LP": [
+    4,
+    1263
+   ],
+   "2MK": [
+    8,
+    2111
+   ],
+   "2MP": [
+    7,
+    1238
+   ],
+   "4HK": [
+    9,
+    20
+   ],
+   "4MP": [
+    5,
+    306
+   ],
+   "5HK": [
+    11,
+    1206
+   ],
+   "5HP": [
+    8,
+    1097
+   ],
+   "5LK": [
+    5,
+    902
+   ],
+   "5LP": [
+    4,
+    2206
+   ],
+   "5MK": [
+    8,
+    742
+   ],
+   "5MP": [
+    6,
+    777
+   ],
+   "6HK": [
+    18,
+    39
+   ],
+   "Cannon Spike": [
+    6,
+    15
+   ],
+   "Cannon Spike (H)": [
+    7,
+    97
+   ],
+   "Cannon Spike (L)": [
+    5,
+    462
+   ],
+   "Cannon Spike (M)": [
+    6,
+    154
+   ],
+   "Cannon Spike (OD)": [
+    6,
+    885
+   ],
+   "Cannon Strike (dive kick) (H)": [
+    13,
+    671
+   ],
+   "Cannon Strike (dive kick) (L)": [
+    13,
+    358
+   ],
+   "Cannon Strike (dive kick) (M)": [
+    13,
+    226
+   ],
+   "Cannon Strike (dive kick) (OD)": [
+    13,
+    318
+   ],
+   "Drive Impact": [
+    2,
+    158
+   ],
+   "Drive Reversal": [
+    18,
+    183
+   ],
+   "Hooligan > Razor's Edge Slicer": [
+    10,
+    27
+   ],
+   "Hooligan > Reverse Edge (H)": [
+    18,
+    53
+   ],
+   "Hooligan > Reverse Edge (L)": [
+    18,
+    8
+   ],
+   "Hooligan > Reverse Edge (M)": [
+    18,
+    62
+   ],
+   "Quick Spin Knuckle": [
+    21,
+    4
+   ],
+   "Quick Spin Knuckle (H)": [
+    28,
+    176
+   ],
+   "Quick Spin Knuckle (L)": [
+    21,
+    42
+   ],
+   "Quick Spin Knuckle (M)": [
+    24,
+    21
+   ],
+   "SA1 Spin Drive Smasher": [
+    67,
+    102
+   ],
+   "Spiral Arrow (H)": [
+    15,
+    19
+   ],
+   "Spiral Arrow (L)": [
+    9,
+    113
+   ],
+   "Spiral Arrow (M)": [
+    9,
+    43
+   ],
+   "Spiral Arrow (OD)": [
+    13,
+    13
+   ],
+   "j.HK": [
+    10,
+    163
+   ],
+   "j.HP": [
+    8,
+    199
+   ],
+   "j.LK": [
+    4,
+    347
+   ],
+   "j.LP": [
+    4,
+    27
+   ],
+   "j.MK": [
+    7,
+    4
+   ],
+   "j.MP": [
+    6,
+    24
+   ]
+  },
+  "Chun-Li": {
+   "2HK": [
+    9,
+    61
+   ],
+   "2HP": [
+    11,
+    114
+   ],
+   "2LK": [
+    4,
+    73
+   ],
+   "2LP": [
+    4,
+    104
+   ],
+   "2MK": [
+    7,
+    401
+   ],
+   "2MP": [
+    6,
+    90
+   ],
+   "3HK_KICK": [
+    37,
+    10
+   ],
+   "3HP": [
+    21,
+    29
+   ],
+   "4HP": [
+    8,
+    37
+   ],
+   "5HK": [
+    14,
+    41
+   ],
+   "5HP": [
+    13,
+    128
+   ],
+   "5LK": [
+    5,
+    25
+   ],
+   "5LP": [
+    4,
+    365
+   ],
+   "5MK": [
+    7,
+    93
+   ],
+   "5MP": [
+    5,
+    98
+   ],
+   "6HK": [
+    16,
+    31
+   ],
+   "6MP": [
+    7,
+    225
+   ],
+   "82MK": [
+    3,
+    25
+   ],
+   "9HK": [
+    8,
+    21
+   ],
+   "Drive Impact": [
+    2,
+    69
+   ],
+   "Drive Reversal": [
+    18,
+    36
+   ],
+   "Drive Rush": [
+    12,
+    6
+   ],
+   "Hazanshu": [
+    23,
+    29
+   ],
+   "Hazanshu (L)": [
+    23,
+    3
+   ],
+   "Hazanshu (OD)": [
+    26,
+    6
+   ],
+   "Hundred Lightning Kicks (L)": [
+    12,
+    17
+   ],
+   "Hundred Lightning Kicks (M)": [
+    8,
+    16
+   ],
+   "Hundred Lightning Kicks (OD)": [
+    8,
+    6
+   ],
+   "Kikoken": [
+    15,
+    4
+   ],
+   "Kikoken (H)": [
+    11,
+    186
+   ],
+   "Kikoken (L)": [
+    15,
+    35
+   ],
+   "Kikoken (M)": [
+    11,
+    39
+   ],
+   "Kikoken (OD)": [
+    11,
+    18
+   ],
+   "SA1 Kikosho": [
+    55,
+    20
+   ],
+   "SA2 Hoyoku-sen": [
+    96,
+    15
+   ],
+   "Serenity Stream > Forward Strike": [
+    8,
+    36
+   ],
+   "Serenity Stream > Lotus Fist": [
+    23,
+    31
+   ],
+   "Serenity Stream > Orchid Palm": [
+    5,
+    17
+   ],
+   "Serenity Stream > Senpu Kick": [
+    10,
+    23
+   ],
+   "Serenity Stream > Snake Strike": [
+    6,
+    6
+   ],
+   "Tensho Kicks (H)": [
+    9,
+    15
+   ],
+   "Tensho Kicks (L)": [
+    5,
+    57
+   ],
+   "Tensho Kicks (M)": [
+    7,
+    25
+   ],
+   "Tensho Kicks (OD)": [
+    6,
+    100
+   ],
+   "j.HK": [
+    8,
+    14
+   ],
+   "j.LP": [
+    4,
+    12
+   ],
+   "j.MK": [
+    6,
+    19
+   ],
+   "j.MP": [
+    7,
+    3
+   ]
+  },
+  "Dee Jay": {
+   "2HK": [
+    14,
+    42
+   ],
+   "2HP": [
+    8,
+    227
+   ],
+   "2LK": [
+    5,
+    102
+   ],
+   "2LP": [
+    5,
+    91
+   ],
+   "2MK": [
+    8,
+    146
+   ],
+   "2MP": [
+    6,
+    132
+   ],
+   "3MK": [
+    20,
+    75
+   ],
+   "4HK": [
+    7,
+    135
+   ],
+   "5HK": [
+    12,
+    49
+   ],
+   "5HP": [
+    9,
+    112
+   ],
+   "5LK": [
+    5,
+    32
+   ],
+   "5LP": [
+    4,
+    210
+   ],
+   "5MK": [
+    9,
+    64
+   ],
+   "5MP": [
+    7,
+    72
+   ],
+   "82LK": [
+    10,
+    53
+   ],
+   "Air Slasher (H)": [
+    17,
+    163
+   ],
+   "Air Slasher (M)": [
+    17,
+    61
+   ],
+   "Air Slasher (OD)": [
+    10,
+    38
+   ],
+   "Double Rolling Sobat": [
+    12,
+    136
+   ],
+   "Drive Impact": [
+    2,
+    36
+   ],
+   "Drive Reversal": [
+    18,
+    25
+   ],
+   "Jackknife Maximum (H)": [
+    5,
+    73
+   ],
+   "Jackknife Maximum (M)": [
+    6,
+    7
+   ],
+   "Jackknife Maximum (OD)": [
+    6,
+    155
+   ],
+   "Jus Cool": [
+    9,
+    6
+   ],
+   "Jus Cool (L)": [
+    12,
+    77
+   ],
+   "Jus Cool (M)": [
+    12,
+    23
+   ],
+   "Jus Cool (OD)": [
+    8,
+    5
+   ],
+   "LP_MK": [
+    9,
+    5
+   ],
+   "MP_MP": [
+    12,
+    3
+   ],
+   "MP_MP_HP": [
+    20,
+    3
+   ],
+   "SA2 Sunrise Festival": [
+    125,
+    19
+   ],
+   "j.HK": [
+    10,
+    14
+   ],
+   "j.HP": [
+    9,
+    17
+   ],
+   "j.LP": [
+    4,
+    3
+   ],
+   "j.MK": [
+    8,
+    73
+   ],
+   "j.MP": [
+    6,
+    5
+   ]
+  },
+  "Dhalsim": {
+   "1HP": [
+    10,
+    116
+   ],
+   "2HK": [
+    9,
+    9
+   ],
+   "2HP": [
+    19,
+    83
+   ],
+   "2LK": [
+    5,
+    17
+   ],
+   "2LP": [
+    5,
+    146
+   ],
+   "2MK": [
+    8,
+    19
+   ],
+   "2MP": [
+    12,
+    167
+   ],
+   "3HK": [
+    12,
+    25
+   ],
+   "3LK": [
+    4,
+    14
+   ],
+   "3MK": [
+    12,
+    97
+   ],
+   "4HK": [
+    14,
+    17
+   ],
+   "4HP": [
+    14,
+    147
+   ],
+   "4MK": [
+    7,
+    169
+   ],
+   "4MP": [
+    8,
+    155
+   ],
+   "5HK": [
+    17,
+    195
+   ],
+   "5HP": [
+    16,
+    128
+   ],
+   "5LK": [
+    9,
+    60
+   ],
+   "5LP": [
+    4,
+    129
+   ],
+   "5MK": [
+    12,
+    254
+   ],
+   "5MP": [
+    14,
+    188
+   ],
+   "Drive Impact": [
+    2,
+    33
+   ],
+   "Drive Reversal": [
+    18,
+    127
+   ],
+   "SA2 Yoga Sunburst": [
+    125,
+    3
+   ],
+   "SA3 Yoga Gaia": [
+    101,
+    7
+   ],
+   "Throw attempt": [
+    2,
+    3
+   ],
+   "Yoga Arch": [
+    19,
+    9
+   ],
+   "Yoga Arch (OD)": [
+    29,
+    4
+   ],
+   "Yoga Blast": [
+    12,
+    7
+   ],
+   "Yoga Blast (M)": [
+    15,
+    3
+   ],
+   "Yoga Blast (OD)": [
+    12,
+    30
+   ],
+   "Yoga Comet": [
+    30,
+    14
+   ],
+   "Yoga Comet (OD)": [
+    30,
+    10
+   ],
+   "Yoga Fire": [
+    15,
+    52
+   ],
+   "Yoga Fire (H)": [
+    16,
+    22
+   ],
+   "Yoga Fire (L)": [
+    15,
+    22
+   ],
+   "Yoga Fire (OD)": [
+    12,
+    11
+   ],
+   "Yoga Flame (H)": [
+    26,
+    4
+   ],
+   "Yoga Flame (M)": [
+    20,
+    9
+   ],
+   "Yoga Float": [
+    5,
+    5
+   ],
+   "Yoga Teleport": [
+    8,
+    24
+   ],
+   "j.2K (drill)": [
+    9,
+    148
+   ],
+   "j.2P (drill)": [
+    10,
+    30
+   ],
+   "j.HK": [
+    10,
+    47
+   ],
+   "j.HP": [
+    13,
+    127
+   ],
+   "j.LK": [
+    6,
+    54
+   ],
+   "j.LP": [
+    4,
+    43
+   ],
+   "j.MK": [
+    11,
+    32
+   ],
+   "j.MP": [
+    9,
+    112
+   ]
+  },
+  "E Honda": {
+   "2HP": [
+    11,
+    99
+   ],
+   "2LK": [
+    5,
+    68
+   ],
+   "2LP": [
+    4,
+    409
+   ],
+   "2MK": [
+    9,
+    45
+   ],
+   "2MP": [
+    8,
+    90
+   ],
+   "3HK": [
+    22,
+    15
+   ],
+   "5HK": [
+    8,
+    32
+   ],
+   "5HP": [
+    8,
+    158
+   ],
+   "5LK": [
+    4,
+    17
+   ],
+   "5LP": [
+    5,
+    47
+   ],
+   "5MK": [
+    10,
+    7
+   ],
+   "5MP": [
+    10,
+    439
+   ],
+   "5MP_3HK": [
+    22,
+    13
+   ],
+   "6HK": [
+    14,
+    162
+   ],
+   "9HP": [
+    9,
+    22
+   ],
+   "Drive Impact": [
+    2,
+    30
+   ],
+   "Drive Reversal": [
+    18,
+    67
+   ],
+   "Hundred-Hand Slap (H)": [
+    19,
+    3
+   ],
+   "Hundred-Hand Slap (L)": [
+    12,
+    15
+   ],
+   "Hundred-Hand Slap (OD)": [
+    19,
+    7
+   ],
+   "Neko Damashi": [
+    11,
+    6
+   ],
+   "SA1 Show of Force": [
+    60,
+    47
+   ],
+   "SA2 Ultimate Killer Head Ram": [
+    85,
+    7
+   ],
+   "Sumo Headbutt (H)": [
+    14,
+    136
+   ],
+   "Sumo Headbutt (L)": [
+    10,
+    116
+   ],
+   "Sumo Headbutt (M)": [
+    10,
+    67
+   ],
+   "Sumo Headbutt (OD)": [
+    9,
+    147
+   ],
+   "Sumo Smash": [
+    11,
+    138
+   ],
+   "Teppo Triple Slap 1": [
+    9,
+    20
+   ],
+   "Teppo Triple Slap 1 (H)": [
+    9,
+    10
+   ],
+   "Teppo Triple Slap 1 (L)": [
+    9,
+    3
+   ],
+   "Teppo Triple Slap 1 (M)": [
+    9,
+    14
+   ],
+   "j.HK": [
+    10,
+    28
+   ],
+   "j.HP": [
+    10,
+    81
+   ],
+   "j.LK": [
+    6,
+    7
+   ],
+   "j.LP": [
+    5,
+    18
+   ],
+   "j.MP": [
+    6,
+    8
+   ]
+  },
+  "Ed": {
+   "2HK": [
+    12,
+    120
+   ],
+   "2HP": [
+    10,
+    7
+   ],
+   "2LK": [
+    5,
+    297
+   ],
+   "2LP": [
+    4,
+    182
+   ],
+   "2MK": [
+    9,
+    95
+   ],
+   "2MP": [
+    8,
+    149
+   ],
+   "5HK": [
+    10,
+    59
+   ],
+   "5HP": [
+    4,
+    233
+   ],
+   "5LK": [
+    6,
+    19
+   ],
+   "5LP": [
+    4,
+    238
+   ],
+   "5MK": [
+    10,
+    211
+   ],
+   "5MP": [
+    7,
+    125
+   ],
+   "6HP": [
+    17,
+    47
+   ],
+   "Drive Impact": [
+    2,
+    31
+   ],
+   "Drive Reversal": [
+    24,
+    60
+   ],
+   "Psycho Blitz (L)": [
+    11,
+    6
+   ],
+   "Psycho Flicker (H)": [
+    5,
+    8
+   ],
+   "Psycho Flicker (L)": [
+    5,
+    161
+   ],
+   "Psycho Flicker (M)": [
+    5,
+    148
+   ],
+   "Psycho Flicker (OD)": [
+    25,
+    4
+   ],
+   "Psycho Shoot": [
+    12,
+    41
+   ],
+   "Psycho Spark": [
+    14,
+    15
+   ],
+   "Psycho Spark (L)": [
+    14,
+    3
+   ],
+   "Psycho Uppercut (L)": [
+    10,
+    87
+   ],
+   "Psycho Uppercut (M)": [
+    10,
+    8
+   ],
+   "Psycho Uppercut (OD)": [
+    13,
+    128
+   ],
+   "SA1 Psycho Storm": [
+    60,
+    7
+   ],
+   "SP5": [
+    69,
+    14
+   ],
+   "j.HK": [
+    8,
+    10
+   ],
+   "j.HP": [
+    9,
+    42
+   ],
+   "j.LK": [
+    8,
+    12
+   ],
+   "j.LP": [
+    5,
+    9
+   ],
+   "j.MK": [
+    10,
+    18
+   ],
+   "j.MP": [
+    8,
+    33
+   ]
+  },
+  "Elena": {
+   "2HK": [
+    11,
+    55
+   ],
+   "2HP": [
+    9,
+    26
+   ],
+   "2LK": [
+    5,
+    101
+   ],
+   "2LP": [
+    4,
+    549
+   ],
+   "2MK": [
+    9,
+    637
+   ],
+   "2MP": [
+    8,
+    489
+   ],
+   "3HK": [
+    15,
+    133
+   ],
+   "4HK": [
+    14,
+    30
+   ],
+   "5HK": [
+    12,
+    151
+   ],
+   "5HP": [
+    12,
+    165
+   ],
+   "5LK": [
+    5,
+    213
+   ],
+   "5LP": [
+    5,
+    108
+   ],
+   "5MK": [
+    6,
+    239
+   ],
+   "5MP": [
+    8,
+    590
+   ],
+   "5MP_MP": [
+    17,
+    10
+   ],
+   "6HP": [
+    16,
+    95
+   ],
+   "6MK": [
+    20,
+    187
+   ],
+   "Drive Impact": [
+    2,
+    65
+   ],
+   "Drive Reversal": [
+    18,
+    40
+   ],
+   "Lynx Song > Harvest Circle": [
+    8,
+    28
+   ],
+   "Lynx Song > Leopard Snap": [
+    10,
+    42
+   ],
+   "Lynx Song > Leopard Snap (L)": [
+    10,
+    12
+   ],
+   "Lynx Song > Mallet Smash": [
+    22,
+    48
+   ],
+   "Lynx Song > Mallet Smash (L)": [
+    22,
+    5
+   ],
+   "Moon Glider": [
+    20,
+    3
+   ],
+   "Moon Glider (H)": [
+    28,
+    12
+   ],
+   "Moon Glider (L)": [
+    20,
+    65
+   ],
+   "Moon Glider (M)": [
+    24,
+    9
+   ],
+   "Rhino Horn": [
+    13,
+    4
+   ],
+   "Scratch Wheel (H)": [
+    7,
+    17
+   ],
+   "Scratch Wheel (L)": [
+    5,
+    119
+   ],
+   "Scratch Wheel (M)": [
+    6,
+    39
+   ],
+   "Scratch Wheel (OD)": [
+    6,
+    216
+   ],
+   "j.HK": [
+    15,
+    7
+   ],
+   "j.HP": [
+    10,
+    103
+   ],
+   "j.LK": [
+    5,
+    5
+   ],
+   "j.LP": [
+    5,
+    26
+   ],
+   "j.MK": [
+    7,
+    27
+   ],
+   "j.MP": [
+    8,
+    24
+   ]
+  },
+  "Guile": {
+   "2HK": [
+    9,
+    52
+   ],
+   "2HP": [
+    10,
+    55
+   ],
+   "2LK": [
+    5,
+    61
+   ],
+   "2LP": [
+    4,
+    217
+   ],
+   "2MK": [
+    8,
+    391
+   ],
+   "2MP": [
+    6,
+    201
+   ],
+   "2MP_TC": [
+    12,
+    6
+   ],
+   "4HK": [
+    10,
+    4
+   ],
+   "4HP": [
+    9,
+    68
+   ],
+   "4LK": [
+    8,
+    83
+   ],
+   "4MK": [
+    11,
+    7
+   ],
+   "5HK": [
+    12,
+    112
+   ],
+   "5HP": [
+    7,
+    63
+   ],
+   "5LK": [
+    5,
+    31
+   ],
+   "5LP": [
+    5,
+    11
+   ],
+   "5MK": [
+    7,
+    44
+   ],
+   "5MP": [
+    7,
+    23
+   ],
+   "6HK": [
+    17,
+    38
+   ],
+   "6HP": [
+    16,
+    37
+   ],
+   "6MK": [
+    11,
+    82
+   ],
+   "6MP": [
+    20,
+    71
+   ],
+   "Drive Impact": [
+    2,
+    30
+   ],
+   "Drive Reversal": [
+    18,
+    17
+   ],
+   "Drive Rush": [
+    15,
+    3
+   ],
+   "Flash Kick": [
+    5,
+    78
+   ],
+   "Flash Kick (H)": [
+    7,
+    23
+   ],
+   "Flash Kick (L)": [
+    5,
+    93
+   ],
+   "Flash Kick (M)": [
+    6,
+    21
+   ],
+   "Flash Kick (OD)": [
+    6,
+    200
+   ],
+   "SA1 Sonic Hurricane": [
+    72,
+    30
+   ],
+   "SA2 Solid Puncher (Sonic Break)": [
+    4,
+    10
+   ],
+   "Sonic Blade": [
+    16,
+    26
+   ],
+   "Sonic Blade (OD)": [
+    15,
+    3
+   ],
+   "Sonic Boom": [
+    10,
+    203
+   ],
+   "Sonic Boom (H)": [
+    11,
+    138
+   ],
+   "Sonic Boom (L)": [
+    10,
+    80
+   ],
+   "Sonic Boom (M)": [
+    10,
+    27
+   ],
+   "Sonic Boom (OD)": [
+    10,
+    76
+   ],
+   "j.HK": [
+    10,
+    47
+   ],
+   "j.HP": [
+    9,
+    15
+   ],
+   "j.LK": [
+    6,
+    44
+   ],
+   "j.LP": [
+    4,
+    8
+   ],
+   "j.MP": [
+    7,
+    5
+   ]
+  },
+  "Ingrid": {
+   "2HK": [
+    10,
+    11
+   ],
+   "2HP": [
+    12,
+    105
+   ],
+   "2LK": [
+    5,
+    57
+   ],
+   "2LP": [
+    4,
+    124
+   ],
+   "2MK": [
+    8,
+    171
+   ],
+   "2MP": [
+    7,
+    38
+   ],
+   "4HP": [
+    14,
+    5
+   ],
+   "4MK": [
+    9,
+    22
+   ],
+   "5HK": [
+    9,
+    232
+   ],
+   "5HP": [
+    12,
+    36
+   ],
+   "5LK": [
+    5,
+    28
+   ],
+   "5LP": [
+    4,
+    98
+   ],
+   "5MK": [
+    8,
+    79
+   ],
+   "5MP": [
+    6,
+    74
+   ],
+   "6HP": [
+    17,
+    18
+   ],
+   "6MP": [
+    21,
+    42
+   ],
+   "Drive Impact": [
+    2,
+    28
+   ],
+   "Drive Reversal": [
+    18,
+    29
+   ],
+   "Drive Rush": [
+    14,
+    12
+   ],
+   "SA1 Shining Sun": [
+    71,
+    11
+   ],
+   "Solar Burst (H, 2 stock)": [
+    23,
+    4
+   ],
+   "Solar Burst (M)": [
+    22,
+    22
+   ],
+   "Sun Flare (H, 1 stock)": [
+    18,
+    52
+   ],
+   "Sun Flare (H, 2 stock)": [
+    18,
+    43
+   ],
+   "Sun Flare (L)": [
+    13,
+    10
+   ],
+   "Sun Flare (M)": [
+    21,
+    37
+   ],
+   "Sun Flare (OD)": [
+    18,
+    46
+   ],
+   "Sun Rise (L)": [
+    8,
+    125
+   ],
+   "Sun Rise (M)": [
+    8,
+    19
+   ],
+   "Sun Rise (OD)": [
+    14,
+    3
+   ],
+   "Sun Shot (H)": [
+    17,
+    34
+   ],
+   "Sun Shot (L)": [
+    17,
+    57
+   ],
+   "Sun Shot (M)": [
+    18,
+    84
+   ],
+   "Vanishing Sun": [
+    36,
+    58
+   ],
+   "j.HK": [
+    12,
+    23
+   ],
+   "j.HP": [
+    9,
+    12
+   ],
+   "j.LK": [
+    6,
+    25
+   ],
+   "j.LP": [
+    4,
+    17
+   ],
+   "j.MK": [
+    8,
+    35
+   ]
+  },
+  "JP": {
+   "2HK": [
+    10,
+    15
+   ],
+   "2HP": [
+    9,
+    125
+   ],
+   "2LK": [
+    6,
+    50
+   ],
+   "2LP": [
+    4,
+    341
+   ],
+   "2MK": [
+    9,
+    500
+   ],
+   "2MP": [
+    7,
+    188
+   ],
+   "3HP": [
+    16,
+    75
+   ],
+   "3MK": [
+    22,
+    40
+   ],
+   "4HK": [
+    11,
+    29
+   ],
+   "5HK": [
+    12,
+    123
+   ],
+   "5HK_HP_2HP": [
+    21,
+    8
+   ],
+   "5HK_HP_5HP": [
+    21,
+    8
+   ],
+   "5HP": [
+    12,
+    195
+   ],
+   "5LK": [
+    5,
+    13
+   ],
+   "5LP": [
+    6,
+    61
+   ],
+   "5MK": [
+    8,
+    88
+   ],
+   "5MP": [
+    12,
+    137
+   ],
+   "6MP": [
+    10,
+    6
+   ],
+   "6MP_1HIT_END": [
+    8,
+    38
+   ],
+   "Departure: Shadow": [
+    19,
+    10
+   ],
+   "Departure: Shadow (H)": [
+    19,
+    55
+   ],
+   "Drive Impact": [
+    2,
+    49
+   ],
+   "Drive Reversal": [
+    24,
+    20
+   ],
+   "Drive Rush": [
+    13,
+    3
+   ],
+   "Embrace (command grab)": [
+    60,
+    30
+   ],
+   "Embrace (command grab) (L)": [
+    60,
+    4
+   ],
+   "Embrace (command grab) (OD)": [
+    60,
+    10
+   ],
+   "SA1 Chornobog": [
+    69,
+    14
+   ],
+   "Stribog": [
+    16,
+    25
+   ],
+   "Stribog (H)": [
+    28,
+    4
+   ],
+   "Stribog (L)": [
+    16,
+    6
+   ],
+   "Stribog (M)": [
+    20,
+    8
+   ],
+   "Stribog (OD)": [
+    19,
+    6
+   ],
+   "Throw attempt": [
+    3,
+    5
+   ],
+   "Torbalan": [
+    22,
+    34
+   ],
+   "Torbalan (H)": [
+    28,
+    20
+   ],
+   "Torbalan (L)": [
+    26,
+    35
+   ],
+   "Torbalan (M)": [
+    26,
+    29
+   ],
+   "Torbalan (OD)": [
+    22,
+    17
+   ],
+   "Triglav": [
+    21,
+    54
+   ],
+   "Triglav (H)": [
+    22,
+    56
+   ],
+   "Triglav (L)": [
+    22,
+    3
+   ],
+   "Triglav (M)": [
+    22,
+    24
+   ],
+   "Triglav (OD)": [
+    20,
+    48
+   ],
+   "j.HK": [
+    11,
+    64
+   ],
+   "j.HP": [
+    9,
+    10
+   ],
+   "j.LK": [
+    6,
+    120
+   ],
+   "j.LP": [
+    5,
+    4
+   ],
+   "j.MK": [
+    7,
+    41
+   ],
+   "j.MP": [
+    12,
+    42
+   ]
+  },
+  "Jamie": {
+   "2HK": [
+    9,
+    54
+   ],
+   "2HP": [
+    8,
+    21
+   ],
+   "2LK": [
+    5,
+    45
+   ],
+   "2LP": [
+    4,
+    350
+   ],
+   "2MK": [
+    7,
+    296
+   ],
+   "2MP": [
+    6,
+    113
+   ],
+   "4HP": [
+    18,
+    8
+   ],
+   "4HP_DRK": [
+    18,
+    8
+   ],
+   "4MK": [
+    9,
+    7
+   ],
+   "5HK": [
+    15,
+    265
+   ],
+   "5HP": [
+    5,
+    159
+   ],
+   "5LK": [
+    5,
+    34
+   ],
+   "5LP": [
+    5,
+    10
+   ],
+   "5LP_DRK": [
+    5,
+    80
+   ],
+   "5MK": [
+    9,
+    130
+   ],
+   "5MP": [
+    8,
+    121
+   ],
+   "6HK": [
+    16,
+    70
+   ],
+   "6HK_2ND": [
+    14,
+    5
+   ],
+   "6HK_DRK": [
+    16,
+    11
+   ],
+   "6MK": [
+    22,
+    9
+   ],
+   "6MK_DRK": [
+    22,
+    20
+   ],
+   "Arrow Kick": [
+    6,
+    9
+   ],
+   "Arrow Kick (H)": [
+    8,
+    4
+   ],
+   "Arrow Kick (L)": [
+    5,
+    99
+   ],
+   "Arrow Kick (M)": [
+    8,
+    8
+   ],
+   "Arrow Kick (OD)": [
+    6,
+    172
+   ],
+   "Bakkai (L)": [
+    18,
+    3
+   ],
+   "Bakkai (OD)": [
+    18,
+    16
+   ],
+   "Drive Impact": [
+    2,
+    23
+   ],
+   "Drive Reversal": [
+    18,
+    56
+   ],
+   "Freeflow Kicks 2 (L)": [
+    14,
+    3
+   ],
+   "Freeflow Strikes (H)": [
+    19,
+    4
+   ],
+   "Freeflow Strikes (L)": [
+    13,
+    12
+   ],
+   "Freeflow Strikes (M)": [
+    16,
+    10
+   ],
+   "Freeflow Strikes (OD)": [
+    13,
+    6
+   ],
+   "Freeflow Strikes (enhanced)": [
+    13,
+    5
+   ],
+   "Freeflow Strikes (enhanced) (OD)": [
+    13,
+    4
+   ],
+   "Freeflow Strikes 2 (M)": [
+    16,
+    9
+   ],
+   "Luminous Dive Kick": [
+    14,
+    66
+   ],
+   "Luminous Dive Kick (OD)": [
+    14,
+    92
+   ],
+   "SA1": [
+    63,
+    19
+   ],
+   "Swagger Step": [
+    17,
+    20
+   ],
+   "Swagger Step (H)": [
+    25,
+    5
+   ],
+   "Swagger Step (L)": [
+    17,
+    20
+   ],
+   "Swagger Step (M)": [
+    20,
+    11
+   ],
+   "Swagger Step (OD)": [
+    20,
+    33
+   ],
+   "j.HK": [
+    8,
+    53
+   ],
+   "j.HP": [
+    10,
+    52
+   ],
+   "j.LK": [
+    6,
+    6
+   ],
+   "j.LP": [
+    5,
+    20
+   ],
+   "j.MK": [
+    7,
+    80
+   ]
+  },
+  "Juri": {
+   "2HK": [
+    10,
+    46
+   ],
+   "2HP": [
+    8,
+    134
+   ],
+   "2LK": [
+    5,
+    63
+   ],
+   "2LP": [
+    4,
+    405
+   ],
+   "2MK": [
+    8,
+    774
+   ],
+   "2MP": [
+    6,
+    359
+   ],
+   "4HK": [
+    10,
+    51
+   ],
+   "5HK": [
+    17,
+    265
+   ],
+   "5HP": [
+    10,
+    415
+   ],
+   "5LK": [
+    5,
+    82
+   ],
+   "5LP": [
+    4,
+    149
+   ],
+   "5MK": [
+    5,
+    260
+   ],
+   "5MP": [
+    6,
+    455
+   ],
+   "6HP": [
+    15,
+    196
+   ],
+   "6MK": [
+    21,
+    65
+   ],
+   "6MP": [
+    8,
+    51
+   ],
+   "9HK": [
+    10,
+    85
+   ],
+   "Drive Impact": [
+    2,
+    60
+   ],
+   "Drive Reversal": [
+    18,
+    88
+   ],
+   "Fuha (stock release)": [
+    10,
+    19
+   ],
+   "Fuha (stock release) (M)": [
+    13,
+    9
+   ],
+   "Fuhajin (stock) (H)": [
+    16,
+    39
+   ],
+   "Fuhajin (stock) (L)": [
+    16,
+    96
+   ],
+   "Fuhajin (stock) (OD)": [
+    13,
+    62
+   ],
+   "SA1 Sakkai Fuhazan": [
+    79,
+    20
+   ],
+   "Shiku-sen (dive kick) (H)": [
+    18,
+    10
+   ],
+   "Shiku-sen (dive kick) (L)": [
+    18,
+    12
+   ],
+   "Shiku-sen (dive kick) (M)": [
+    18,
+    14
+   ],
+   "Shiku-sen (dive kick) (OD)": [
+    16,
+    3
+   ],
+   "Tensenrin (H)": [
+    5,
+    88
+   ],
+   "Tensenrin (M)": [
+    5,
+    144
+   ],
+   "Tensenrin (OD)": [
+    6,
+    170
+   ],
+   "j.HK": [
+    10,
+    26
+   ],
+   "j.HP": [
+    12,
+    49
+   ],
+   "j.LK": [
+    4,
+    8
+   ],
+   "j.LP": [
+    5,
+    9
+   ],
+   "j.MK": [
+    6,
+    63
+   ],
+   "j.MP": [
+    7,
+    60
+   ]
+  },
+  "Ken": {
+   "2HK": [
+    8,
+    65
+   ],
+   "2HP": [
+    8,
+    80
+   ],
+   "2LK": [
+    5,
+    50
+   ],
+   "2LP": [
+    4,
+    209
+   ],
+   "2MK": [
+    7,
+    477
+   ],
+   "2MP": [
+    6,
+    178
+   ],
+   "5HK": [
+    12,
+    169
+   ],
+   "5HP": [
+    10,
+    346
+   ],
+   "5LK": [
+    5,
+    230
+   ],
+   "5LP": [
+    4,
+    229
+   ],
+   "5MK": [
+    8,
+    66
+   ],
+   "5MP": [
+    5,
+    83
+   ],
+   "79HK": [
+    10,
+    18
+   ],
+   "Dragonlash Kick (H)": [
+    28,
+    13
+   ],
+   "Dragonlash Kick (L)": [
+    18,
+    5
+   ],
+   "Drive Impact": [
+    2,
+    65
+   ],
+   "Drive Reversal": [
+    18,
+    55
+   ],
+   "Drive Rush": [
+    11,
+    7
+   ],
+   "Gorai Axe Kick": [
+    18,
+    41
+   ],
+   "Hadoken": [
+    12,
+    170
+   ],
+   "Hadoken (H)": [
+    12,
+    50
+   ],
+   "Hadoken (L)": [
+    16,
+    11
+   ],
+   "Hadoken (M)": [
+    14,
+    10
+   ],
+   "Hadoken (OD)": [
+    12,
+    27
+   ],
+   "Jinrai Kick": [
+    16,
+    4
+   ],
+   "Jinrai Kick (H)": [
+    25,
+    5
+   ],
+   "Jinrai Kick (L)": [
+    12,
+    11
+   ],
+   "Jinrai Kick (M)": [
+    16,
+    24
+   ],
+   "Kazekama Shin Kick": [
+    6,
+    77
+   ],
+   "Quick Dash > Forward Step Kick": [
+    8,
+    59
+   ],
+   "Quick Dash > Thunder Kick": [
+    18,
+    65
+   ],
+   "SA1 Dragonlash Flame": [
+    59,
+    31
+   ],
+   "SA3 Shinryu Reppa": [
+    108,
+    3
+   ],
+   "Shoryuken": [
+    5,
+    83
+   ],
+   "Shoryuken (H)": [
+    7,
+    27
+   ],
+   "Shoryuken (L)": [
+    5,
+    25
+   ],
+   "Shoryuken (M)": [
+    6,
+    12
+   ],
+   "Shoryuken (OD)": [
+    6,
+    157
+   ],
+   "Tatsumaki (H)": [
+    13,
+    5
+   ],
+   "Tatsumaki (L)": [
+    4,
+    5
+   ],
+   "Tatsumaki (M)": [
+    13,
+    6
+   ],
+   "j.HK": [
+    6,
+    16
+   ],
+   "j.HP": [
+    9,
+    61
+   ],
+   "j.LK": [
+    6,
+    30
+   ],
+   "j.LP": [
+    5,
+    12
+   ],
+   "j.MK": [
+    7,
+    32
+   ],
+   "j.MP": [
+    6,
+    10
+   ]
+  },
+  "Kimberly": {
+   "2HK": [
+    8,
+    72
+   ],
+   "2HP": [
+    8,
+    123
+   ],
+   "2LK": [
+    5,
+    105
+   ],
+   "2LP": [
+    4,
+    412
+   ],
+   "2MK": [
+    7,
+    146
+   ],
+   "2MP": [
+    6,
+    122
+   ],
+   "3MK": [
+    11,
+    211
+   ],
+   "4HK": [
+    22,
+    42
+   ],
+   "5HK": [
+    12,
+    86
+   ],
+   "5HP": [
+    9,
+    385
+   ],
+   "5LK": [
+    5,
+    49
+   ],
+   "5LP": [
+    5,
+    20
+   ],
+   "5MK": [
+    8,
+    305
+   ],
+   "5MP": [
+    6,
+    144
+   ],
+   "6HK": [
+    27,
+    14
+   ],
+   "82HP": [
+    19,
+    50
+   ],
+   "Bushin Senpukyaku": [
+    6,
+    25
+   ],
+   "Bushin Senpukyaku (H)": [
+    9,
+    4
+   ],
+   "Bushin Senpukyaku (OD)": [
+    6,
+    29
+   ],
+   "Drive Impact": [
+    2,
+    39
+   ],
+   "Drive Reversal": [
+    18,
+    92
+   ],
+   "Sprint > HK": [
+    19,
+    85
+   ],
+   "Sprint > LK": [
+    21,
+    3
+   ],
+   "Sprint > MK": [
+    10,
+    28
+   ],
+   "Sprint > jump": [
+    6,
+    5
+   ],
+   "Sprint > jump (H)": [
+    6,
+    6
+   ],
+   "Sprint > jump (L)": [
+    6,
+    77
+   ],
+   "Sprint > jump (M)": [
+    6,
+    9
+   ],
+   "Sprint > jump kick (L)": [
+    15,
+    5
+   ],
+   "Sprint > jump kick (OD)": [
+    15,
+    4
+   ],
+   "Vagabond Edge (L)": [
+    10,
+    18
+   ],
+   "j.HK": [
+    9,
+    75
+   ],
+   "j.HP": [
+    8,
+    35
+   ],
+   "j.LK": [
+    5,
+    18
+   ],
+   "j.LP": [
+    4,
+    5
+   ],
+   "j.MK": [
+    7,
+    43
+   ]
+  },
+  "Lily": {
+   "2HK": [
+    11,
+    19
+   ],
+   "2HP": [
+    10,
+    347
+   ],
+   "2LK": [
+    5,
+    172
+   ],
+   "2LP": [
+    6,
+    176
+   ],
+   "2MK": [
+    9,
+    7
+   ],
+   "2MP": [
+    8,
+    8
+   ],
+   "4HP": [
+    14,
+    148
+   ],
+   "4MP": [
+    25,
+    7
+   ],
+   "5HK": [
+    14,
+    8
+   ],
+   "5HP": [
+    10,
+    56
+   ],
+   "5LK": [
+    4,
+    142
+   ],
+   "5LP": [
+    5,
+    34
+   ],
+   "5MK": [
+    7,
+    9
+   ],
+   "5MP": [
+    9,
+    113
+   ],
+   "6MP": [
+    16,
+    67
+   ],
+   "82HP": [
+    9,
+    29
+   ],
+   "Condor Dive": [
+    1,
+    20
+   ],
+   "Condor Dive (OD)": [
+    14,
+    5
+   ],
+   "Condor Dive (wind)": [
+    3,
+    21
+   ],
+   "Condor Spire (L)": [
+    19,
+    5
+   ],
+   "Condor Spire (M)": [
+    21,
+    3
+   ],
+   "Condor Spire (OD)": [
+    15,
+    15
+   ],
+   "Condor Spire (wind)": [
+    18,
+    3
+   ],
+   "Condor Spire (wind) (L)": [
+    11,
+    70
+   ],
+   "Condor Spire (wind) (M)": [
+    14,
+    10
+   ],
+   "Condor Spire (wind) (OD)": [
+    12,
+    114
+   ],
+   "Condor Wind": [
+    4,
+    9
+   ],
+   "Condor Wind (H)": [
+    4,
+    5
+   ],
+   "Condor Wind (L)": [
+    4,
+    10
+   ],
+   "Condor Wind (M)": [
+    4,
+    33
+   ],
+   "Drive Impact": [
+    2,
+    47
+   ],
+   "Drive Reversal": [
+    18,
+    130
+   ],
+   "SA1 Breezing Hawk": [
+    84,
+    34
+   ],
+   "SA2 Thunderbird": [
+    96,
+    11
+   ],
+   "Tomahawk Buster": [
+    7,
+    44
+   ],
+   "Tomahawk Buster (wind)": [
+    5,
+    67
+   ],
+   "Tomahawk Buster (wind) (OD)": [
+    4,
+    3
+   ],
+   "_600": [
+    5,
+    6
+   ],
+   "_622": [
+    10,
+    4
+   ],
+   "_658": [
+    14,
+    3
+   ],
+   "_923": [
+    17,
+    3
+   ],
+   "j.HK": [
+    11,
+    24
+   ],
+   "j.HP": [
+    10,
+    13
+   ],
+   "j.LK": [
+    6,
+    7
+   ],
+   "j.LP": [
+    5,
+    3
+   ],
+   "j.MK": [
+    8,
+    8
+   ],
+   "j.MP": [
+    9,
+    6
+   ]
+  },
+  "Luke": {
+   "2HK": [
+    10,
+    88
+   ],
+   "2HP": [
+    7,
+    64
+   ],
+   "2LK": [
+    5,
+    158
+   ],
+   "2LP": [
+    4,
+    845
+   ],
+   "2MK": [
+    8,
+    478
+   ],
+   "2MP": [
+    6,
+    765
+   ],
+   "4HK": [
+    12,
+    70
+   ],
+   "4HP": [
+    16,
+    71
+   ],
+   "5HK": [
+    10,
+    167
+   ],
+   "5HP": [
+    10,
+    520
+   ],
+   "5LK": [
+    5,
+    241
+   ],
+   "5LP": [
+    7,
+    164
+   ],
+   "5MK": [
+    8,
+    139
+   ],
+   "5MP": [
+    9,
+    153
+   ],
+   "6HP": [
+    16,
+    91
+   ],
+   "6HP_2nd": [
+    11,
+    9
+   ],
+   "6MP": [
+    21,
+    67
+   ],
+   "Avenger > Impaler": [
+    15,
+    15
+   ],
+   "Avenger > No Chaser": [
+    12,
+    3
+   ],
+   "Drive Impact": [
+    2,
+    98
+   ],
+   "Drive Reversal": [
+    24,
+    120
+   ],
+   "Flash Knuckle (H)": [
+    24,
+    49
+   ],
+   "Flash Knuckle (L)": [
+    13,
+    11
+   ],
+   "Flash Knuckle (M)": [
+    19,
+    59
+   ],
+   "Rising Uppercut": [
+    6,
+    64
+   ],
+   "Rising Uppercut (H)": [
+    9,
+    5
+   ],
+   "Rising Uppercut (L)": [
+    5,
+    239
+   ],
+   "Rising Uppercut (M)": [
+    6,
+    71
+   ],
+   "Rising Uppercut (OD)": [
+    6,
+    311
+   ],
+   "SA1 Vulcan Blast": [
+    64,
+    84
+   ],
+   "SA2 Eraser": [
+    66,
+    18
+   ],
+   "Sand Blast": [
+    17,
+    640
+   ],
+   "Sand Blast (H)": [
+    26,
+    3
+   ],
+   "Sand Blast (OD)": [
+    6,
+    69
+   ],
+   "j.HK": [
+    10,
+    87
+   ],
+   "j.HP": [
+    9,
+    145
+   ],
+   "j.LK": [
+    6,
+    3
+   ],
+   "j.LP": [
+    5,
+    6
+   ],
+   "j.MK": [
+    7,
+    42
+   ],
+   "j.MP": [
+    8,
+    7
+   ]
+  },
+  "M Bison": {
+   "2HK": [
+    11,
+    44
+   ],
+   "2HP": [
+    10,
+    78
+   ],
+   "2LK": [
+    5,
+    100
+   ],
+   "2LP": [
+    4,
+    296
+   ],
+   "2MK": [
+    8,
+    221
+   ],
+   "2MP": [
+    6,
+    392
+   ],
+   "3HK": [
+    15,
+    27
+   ],
+   "4HK": [
+    10,
+    107
+   ],
+   "5HK": [
+    13,
+    72
+   ],
+   "5HP": [
+    19,
+    96
+   ],
+   "5LK": [
+    4,
+    47
+   ],
+   "5LP": [
+    5,
+    135
+   ],
+   "5MK": [
+    10,
+    118
+   ],
+   "5MP": [
+    8,
+    182
+   ],
+   "5MP > K target combo": [
+    16,
+    30
+   ],
+   "5MP > P target combo": [
+    22,
+    37
+   ],
+   "6HP": [
+    22,
+    29
+   ],
+   "Devil Reverse (H)": [
+    1,
+    14
+   ],
+   "Devil Reverse (L)": [
+    1,
+    10
+   ],
+   "Devil Reverse (OD)": [
+    7,
+    4
+   ],
+   "Drive Impact": [
+    2,
+    38
+   ],
+   "Drive Reversal": [
+    18,
+    70
+   ],
+   "Head Press": [
+    15,
+    3
+   ],
+   "Head Press (H)": [
+    15,
+    18
+   ],
+   "Head Press (L)": [
+    15,
+    12
+   ],
+   "Head Press (M)": [
+    15,
+    4
+   ],
+   "Psycho Crusher Attack (H)": [
+    8,
+    3
+   ],
+   "Psycho Crusher Attack (L)": [
+    14,
+    45
+   ],
+   "Psycho Crusher Attack (OD)": [
+    5,
+    63
+   ],
+   "Scissor Kicks (L)": [
+    13,
+    220
+   ],
+   "Scissor Kicks (M/H)": [
+    17,
+    48
+   ],
+   "Somersault Skull Diver": [
+    12,
+    17
+   ],
+   "j.HK": [
+    10,
+    51
+   ],
+   "j.HP": [
+    9,
+    61
+   ],
+   "j.LK": [
+    5,
+    11
+   ],
+   "j.LP": [
+    5,
+    8
+   ],
+   "j.MK": [
+    7,
+    18
+   ],
+   "j.MP": [
+    8,
+    38
+   ]
+  },
+  "Mai": {
+   "2HK": [
+    9,
+    134
+   ],
+   "2HP": [
+    10,
+    139
+   ],
+   "2LK": [
+    5,
+    209
+   ],
+   "2LP": [
+    4,
+    691
+   ],
+   "2MK": [
+    7,
+    882
+   ],
+   "2MP": [
+    6,
+    808
+   ],
+   "4HK": [
+    8,
+    146
+   ],
+   "5HK": [
+    14,
+    168
+   ],
+   "5HP": [
+    9,
+    851
+   ],
+   "5LK": [
+    4,
+    13
+   ],
+   "5LP": [
+    4,
+    618
+   ],
+   "5MK": [
+    9,
+    320
+   ],
+   "5MP": [
+    8,
+    355
+   ],
+   "6MP": [
+    20,
+    154
+   ],
+   "8PP": [
+    22,
+    40
+   ],
+   "Drive Impact": [
+    2,
+    104
+   ],
+   "Drive Reversal": [
+    18,
+    107
+   ],
+   "Drive Rush": [
+    12,
+    17
+   ],
+   "Kachousen (fireball)": [
+    13,
+    8
+   ],
+   "Kachousen (fireball) (H)": [
+    13,
+    282
+   ],
+   "Kachousen (fireball) (L)": [
+    18,
+    177
+   ],
+   "Kachousen (fireball) (M)": [
+    15,
+    26
+   ],
+   "Kachousen (fireball) (OD)": [
+    12,
+    207
+   ],
+   "Ryuuenbu (H)": [
+    15,
+    4
+   ],
+   "Ryuuenbu (L)": [
+    14,
+    146
+   ],
+   "Ryuuenbu (M)": [
+    14,
+    20
+   ],
+   "Ryuuenbu (OD)": [
+    16,
+    13
+   ],
+   "Ryuuenjin (DP) (H)": [
+    7,
+    51
+   ],
+   "Ryuuenjin (DP) (L)": [
+    5,
+    274
+   ],
+   "Ryuuenjin (DP) (M)": [
+    6,
+    82
+   ],
+   "Ryuuenjin (DP) (OD)": [
+    6,
+    460
+   ],
+   "SA1": [
+    61,
+    8
+   ],
+   "SA1 (powered up)": [
+    90,
+    8
+   ],
+   "SA2": [
+    64,
+    62
+   ],
+   "Throw attempt": [
+    4,
+    5
+   ],
+   "j.HK": [
+    10,
+    125
+   ],
+   "j.HP": [
+    9,
+    53
+   ],
+   "j.LK": [
+    5,
+    125
+   ],
+   "j.LP": [
+    4,
+    9
+   ],
+   "j.MK": [
+    7,
+    12
+   ],
+   "j.MP": [
+    7,
+    13
+   ]
+  },
+  "Manon": {
+   "2HK": [
+    11,
+    50
+   ],
+   "2HP": [
+    10,
+    19
+   ],
+   "2LK": [
+    5,
+    68
+   ],
+   "2LP": [
+    4,
+    104
+   ],
+   "2MK": [
+    8,
+    213
+   ],
+   "2MP": [
+    7,
+    84
+   ],
+   "3HK": [
+    11,
+    4
+   ],
+   "4HP": [
+    8,
+    63
+   ],
+   "4MK": [
+    10,
+    19
+   ],
+   "4MK_TC": [
+    14,
+    8
+   ],
+   "5HK": [
+    15,
+    104
+   ],
+   "5HP": [
+    10,
+    85
+   ],
+   "5LK": [
+    5,
+    117
+   ],
+   "5LP": [
+    4,
+    120
+   ],
+   "5MK": [
+    10,
+    22
+   ],
+   "5MP": [
+    7,
+    300
+   ],
+   "Drive Impact": [
+    2,
+    29
+   ],
+   "Drive Reversal": [
+    18,
+    54
+   ],
+   "Dégagé (HK, overhead)": [
+    21,
+    97
+   ],
+   "Dégagé (HK, overhead) (OD)": [
+    22,
+    5
+   ],
+   "Dégagé (LK)": [
+    16,
+    38
+   ],
+   "Dégagé (LK) (L)": [
+    16,
+    4
+   ],
+   "Dégagé (MK)": [
+    16,
+    5
+   ],
+   "Dégagé (MK) (M)": [
+    16,
+    3
+   ],
+   "Renversé > Grand Fouetté (L)": [
+    11,
+    3
+   ],
+   "Renversé > Grand Fouetté (M)": [
+    11,
+    3
+   ],
+   "Rond-point (H)": [
+    14,
+    7
+   ],
+   "Rond-point (OD)": [
+    8,
+    28
+   ],
+   "SA1 Arabesque": [
+    77,
+    25
+   ],
+   "SA2 Étoile": [
+    91,
+    21
+   ],
+   "j.HK": [
+    11,
+    46
+   ],
+   "j.LK": [
+    6,
+    12
+   ],
+   "j.LP": [
+    5,
+    3
+   ],
+   "j.MK": [
+    7,
+    51
+   ],
+   "j.MP": [
+    8,
+    5
+   ]
+  },
+  "Marisa": {
+   "2HK": [
+    11,
+    18
+   ],
+   "2HP": [
+    10,
+    56
+   ],
+   "2LK": [
+    5,
+    159
+   ],
+   "2LP": [
+    4,
+    271
+   ],
+   "2MK": [
+    9,
+    60
+   ],
+   "2MP": [
+    8,
+    168
+   ],
+   "3HP": [
+    21,
+    24
+   ],
+   "4HP_HIT": [
+    8,
+    77
+   ],
+   "5HK": [
+    15,
+    65
+   ],
+   "5HP": [
+    12,
+    186
+   ],
+   "5LK": [
+    6,
+    26
+   ],
+   "5LP": [
+    6,
+    37
+   ],
+   "5MK": [
+    11,
+    32
+   ],
+   "5MP": [
+    7,
+    162
+   ],
+   "6HK": [
+    14,
+    79
+   ],
+   "6MP": [
+    9,
+    226
+   ],
+   "6MP_HP": [
+    11,
+    12
+   ],
+   "82HP": [
+    9,
+    6
+   ],
+   "Dimachaerus (OD)": [
+    16,
+    4
+   ],
+   "Drive Impact": [
+    2,
+    32
+   ],
+   "Drive Reversal": [
+    18,
+    85
+   ],
+   "Gladius": [
+    17,
+    16
+   ],
+   "Gladius (H)": [
+    22,
+    24
+   ],
+   "Gladius (L)": [
+    17,
+    128
+   ],
+   "Gladius (M)": [
+    17,
+    77
+   ],
+   "Phalanx": [
+    25,
+    73
+   ],
+   "Phalanx (H)": [
+    32,
+    16
+   ],
+   "Phalanx (M)": [
+    29,
+    4
+   ],
+   "Phalanx (OD)": [
+    28,
+    7
+   ],
+   "Quadriga": [
+    20,
+    22
+   ],
+   "Quadriga (H)": [
+    29,
+    4
+   ],
+   "Quadriga (L)": [
+    20,
+    5
+   ],
+   "SA1 Javelin of Marisa": [
+    46,
+    30
+   ],
+   "Scutum > K": [
+    16,
+    3
+   ],
+   "Scutum > K (L)": [
+    16,
+    3
+   ],
+   "Scutum > P": [
+    16,
+    5
+   ],
+   "Scutum > P (L)": [
+    16,
+    5
+   ],
+   "Scutum > step": [
+    7,
+    9
+   ],
+   "Scutum > step (L)": [
+    7,
+    10
+   ],
+   "Scutum > step (M)": [
+    7,
+    3
+   ],
+   "j.HK": [
+    10,
+    16
+   ],
+   "j.HP": [
+    10,
+    9
+   ],
+   "j.LK": [
+    5,
+    41
+   ],
+   "j.LP": [
+    4,
+    43
+   ],
+   "j.MK": [
+    8,
+    35
+   ],
+   "j.MP": [
+    7,
+    32
+   ]
+  },
+  "Rashid": {
+   "2HK": [
+    9,
+    43
+   ],
+   "2HP": [
+    12,
+    60
+   ],
+   "2LK": [
+    5,
+    84
+   ],
+   "2LP": [
+    5,
+    132
+   ],
+   "2MK": [
+    7,
+    316
+   ],
+   "2MP": [
+    6,
+    113
+   ],
+   "3HK": [
+    16,
+    27
+   ],
+   "5HK": [
+    13,
+    77
+   ],
+   "5HP": [
+    9,
+    173
+   ],
+   "5LK": [
+    4,
+    29
+   ],
+   "5LP": [
+    4,
+    231
+   ],
+   "5MK": [
+    8,
+    113
+   ],
+   "5MP": [
+    6,
+    141
+   ],
+   "6HP": [
+    22,
+    96
+   ],
+   "6MP": [
+    8,
+    73
+   ],
+   "82HP": [
+    10,
+    15
+   ],
+   "9HK": [
+    10,
+    54
+   ],
+   "ASSAULT_ROLE": [
+    5,
+    6
+   ],
+   "Arabian Cyclone (H)": [
+    27,
+    12
+   ],
+   "Arabian Cyclone (L)": [
+    15,
+    13
+   ],
+   "Arabian Cyclone (M)": [
+    20,
+    5
+   ],
+   "Arabian Cyclone (OD)": [
+    20,
+    6
+   ],
+   "Arabian Skyhigh (OD)": [
+    15,
+    5
+   ],
+   "BACKUP_G": [
+    8,
+    6
+   ],
+   "Drive Impact": [
+    2,
+    76
+   ],
+   "Drive Reversal": [
+    18,
+    49
+   ],
+   "Eagle Spike (H)": [
+    18,
+    7
+   ],
+   "Eagle Spike (L)": [
+    15,
+    5
+   ],
+   "Eagle Spike (M)": [
+    21,
+    4
+   ],
+   "SA2 Ysaar": [
+    120,
+    8
+   ],
+   "Spinning Mixer (H)": [
+    6,
+    86
+   ],
+   "Spinning Mixer (L)": [
+    8,
+    77
+   ],
+   "Spinning Mixer (M)": [
+    8,
+    35
+   ],
+   "Spinning Mixer (OD)": [
+    6,
+    119
+   ],
+   "Whirlwind Shot": [
+    7,
+    93
+   ],
+   "Whirlwind Shot (H)": [
+    14,
+    24
+   ],
+   "Whirlwind Shot (L)": [
+    9,
+    87
+   ],
+   "Whirlwind Shot (M)": [
+    10,
+    6
+   ],
+   "Whirlwind Shot (OD)": [
+    51,
+    3
+   ],
+   "j.HP": [
+    8,
+    3
+   ],
+   "j.LP": [
+    4,
+    6
+   ],
+   "j.MK": [
+    7,
+    51
+   ]
+  },
+  "Ryu": {
+   "2HK": [
+    9,
+    445
+   ],
+   "2HP": [
+    2,
+    30
+   ],
+   "2HP_H": [
+    9,
+    61
+   ],
+   "2LK": [
+    5,
+    252
+   ],
+   "2LP": [
+    4,
+    430
+   ],
+   "2MK": [
+    8,
+    791
+   ],
+   "2MP": [
+    6,
+    391
+   ],
+   "3HK": [
+    16,
+    147
+   ],
+   "4HK": [
+    10,
+    20
+   ],
+   "4HP_H": [
+    7,
+    19
+   ],
+   "5HK": [
+    12,
+    172
+   ],
+   "5HP": [
+    10,
+    546
+   ],
+   "5LK": [
+    5,
+    555
+   ],
+   "5LP": [
+    4,
+    588
+   ],
+   "5MK": [
+    9,
+    137
+   ],
+   "5MP": [
+    6,
+    211
+   ],
+   "6HP": [
+    20,
+    116
+   ],
+   "6MP": [
+    20,
+    167
+   ],
+   "Denjin Charge": [
+    1,
+    7
+   ],
+   "Drive Impact": [
+    2,
+    201
+   ],
+   "Drive Reversal": [
+    18,
+    141
+   ],
+   "Drive Rush": [
+    11,
+    8
+   ],
+   "Hadoken": [
+    12,
+    356
+   ],
+   "Hadoken (H)": [
+    12,
+    372
+   ],
+   "Hadoken (L)": [
+    16,
+    68
+   ],
+   "Hadoken (M)": [
+    12,
+    25
+   ],
+   "Hadoken (OD)": [
+    12,
+    348
+   ],
+   "Hashogeki": [
+    19,
+    3
+   ],
+   "Hashogeki (H)": [
+    20,
+    24
+   ],
+   "Hashogeki (L)": [
+    12,
+    86
+   ],
+   "Hashogeki (M)": [
+    19,
+    9
+   ],
+   "Hashogeki (OD)": [
+    18,
+    22
+   ],
+   "High Blade Kick (H)": [
+    27,
+    58
+   ],
+   "High Blade Kick (L)": [
+    14,
+    28
+   ],
+   "High Blade Kick (M)": [
+    18,
+    102
+   ],
+   "High Blade Kick (OD)": [
+    14,
+    4
+   ],
+   "SA1 Shinku Hadoken": [
+    64,
+    79
+   ],
+   "SA2 Shin Hashogeki": [
+    11,
+    21
+   ],
+   "SA3 Shin Shoryuken": [
+    62,
+    5
+   ],
+   "Shoryuken": [
+    5,
+    283
+   ],
+   "Shoryuken (H)": [
+    7,
+    110
+   ],
+   "Shoryuken (L)": [
+    5,
+    116
+   ],
+   "Shoryuken (M)": [
+    6,
+    9
+   ],
+   "Shoryuken (OD)": [
+    6,
+    401
+   ],
+   "Tatsumaki": [
+    12,
+    31
+   ],
+   "Tatsumaki (H)": [
+    16,
+    3
+   ],
+   "_600": [
+    4,
+    3
+   ],
+   "_608": [
+    10,
+    3
+   ],
+   "_640": [
+    8,
+    8
+   ],
+   "j.HK": [
+    10,
+    273
+   ],
+   "j.HP": [
+    9,
+    156
+   ],
+   "j.LK": [
+    6,
+    72
+   ],
+   "j.LP": [
+    4,
+    39
+   ],
+   "j.MK": [
+    7,
+    141
+   ],
+   "j.MP": [
+    8,
+    11
+   ]
+  },
+  "Sagat": {
+   "2HK": [
+    11,
+    21
+   ],
+   "2HP": [
+    11,
+    86
+   ],
+   "2LK": [
+    5,
+    109
+   ],
+   "2LP": [
+    4,
+    491
+   ],
+   "2MK": [
+    9,
+    371
+   ],
+   "2MP": [
+    7,
+    450
+   ],
+   "4HP": [
+    8,
+    20
+   ],
+   "5HK": [
+    10,
+    24
+   ],
+   "5HP": [
+    15,
+    104
+   ],
+   "5LK": [
+    7,
+    78
+   ],
+   "5LP": [
+    5,
+    120
+   ],
+   "5MK": [
+    11,
+    220
+   ],
+   "5MP": [
+    6,
+    305
+   ],
+   "6HK": [
+    16,
+    138
+   ],
+   "6LK": [
+    18,
+    320
+   ],
+   "6MP": [
+    22,
+    45
+   ],
+   "Drive Impact": [
+    2,
+    61
+   ],
+   "Drive Reversal": [
+    18,
+    67
+   ],
+   "High Tiger Shot (H)": [
+    12,
+    144
+   ],
+   "High Tiger Shot (L)": [
+    18,
+    6
+   ],
+   "High Tiger Shot (M)": [
+    16,
+    10
+   ],
+   "Low Tiger Shot (L)": [
+    14,
+    110
+   ],
+   "Low Tiger Shot (OD)": [
+    12,
+    46
+   ],
+   "SA1 Tiger Cannon": [
+    68,
+    13
+   ],
+   "Tiger Knee Crush (H)": [
+    22,
+    6
+   ],
+   "Tiger Knee Crush (L)": [
+    14,
+    87
+   ],
+   "Tiger Knee Crush (M)": [
+    18,
+    114
+   ],
+   "Tiger Knee Crush (OD)": [
+    19,
+    4
+   ],
+   "Tiger Nexus": [
+    15,
+    13
+   ],
+   "Tiger Nexus (L)": [
+    15,
+    45
+   ],
+   "Tiger Nexus (M)": [
+    17,
+    10
+   ],
+   "Tiger Nexus (OD)": [
+    23,
+    5
+   ],
+   "Tiger Shot (OD)": [
+    21,
+    9
+   ],
+   "Tiger Slash (2MP~HP)": [
+    20,
+    7
+   ],
+   "Tiger Uppercut (H)": [
+    18,
+    4
+   ],
+   "Tiger Uppercut (L)": [
+    5,
+    188
+   ],
+   "Tiger Uppercut (M)": [
+    8,
+    16
+   ],
+   "Tiger Uppercut (OD)": [
+    8,
+    130
+   ],
+   "j.HK": [
+    10,
+    4
+   ],
+   "j.HP": [
+    10,
+    56
+   ],
+   "j.LK": [
+    5,
+    29
+   ],
+   "j.LP": [
+    4,
+    9
+   ],
+   "j.MK": [
+    8,
+    113
+   ],
+   "j.MP": [
+    8,
+    5
+   ]
+  },
+  "Terry": {
+   "2HK": [
+    10,
+    38
+   ],
+   "2HP": [
+    10,
+    3
+   ],
+   "2HP_HIT": [
+    8,
+    32
+   ],
+   "2LK": [
+    5,
+    197
+   ],
+   "2LP": [
+    4,
+    230
+   ],
+   "2MK": [
+    8,
+    584
+   ],
+   "2MP": [
+    6,
+    477
+   ],
+   "5HK": [
+    12,
+    260
+   ],
+   "5HP": [
+    9,
+    214
+   ],
+   "5LK": [
+    5,
+    167
+   ],
+   "5LP": [
+    4,
+    328
+   ],
+   "5MK": [
+    9,
+    171
+   ],
+   "5MP": [
+    7,
+    303
+   ],
+   "5MP_TC_MP": [
+    15,
+    26
+   ],
+   "6MP": [
+    22,
+    108
+   ],
+   "Crack Shoot": [
+    19,
+    11
+   ],
+   "Crack Shoot (H)": [
+    24,
+    22
+   ],
+   "Crack Shoot (L)": [
+    18,
+    27
+   ],
+   "Crack Shoot (OD)": [
+    21,
+    3
+   ],
+   "Drive Impact": [
+    2,
+    55
+   ],
+   "Drive Reversal": [
+    18,
+    43
+   ],
+   "Drive Rush": [
+    11,
+    3
+   ],
+   "Power Charge (H)": [
+    19,
+    11
+   ],
+   "Power Charge (M)": [
+    14,
+    246
+   ],
+   "Power Charge (OD)": [
+    10,
+    47
+   ],
+   "Power Wave (L)": [
+    14,
+    101
+   ],
+   "Power Wave (M)": [
+    16,
+    128
+   ],
+   "Power Wave (OD)": [
+    15,
+    33
+   ],
+   "Quick Burn": [
+    14,
+    8
+   ],
+   "Rising Tackle": [
+    6,
+    7
+   ],
+   "Rising Tackle (H)": [
+    7,
+    41
+   ],
+   "Rising Tackle (L)": [
+    5,
+    142
+   ],
+   "Rising Tackle (M)": [
+    5,
+    28
+   ],
+   "Rising Tackle (OD)": [
+    6,
+    247
+   ],
+   "Round Wave": [
+    29,
+    16
+   ],
+   "SA1 Buster Wolf": [
+    67,
+    49
+   ],
+   "SA2": [
+    74,
+    8
+   ],
+   "j.HK": [
+    10,
+    109
+   ],
+   "j.HP": [
+    9,
+    24
+   ],
+   "j.LP": [
+    4,
+    7
+   ],
+   "j.MK": [
+    7,
+    83
+   ],
+   "j.MP": [
+    7,
+    3
+   ]
+  },
+  "Yasmine": {
+   "2HK": [
+    10,
+    32
+   ],
+   "2HP": [
+    8,
+    50
+   ],
+   "2LK": [
+    5,
+    130
+   ],
+   "2LP": [
+    4,
+    262
+   ],
+   "2MK": [
+    8,
+    185
+   ],
+   "2MP": [
+    6,
+    354
+   ],
+   "4HK": [
+    22,
+    10
+   ],
+   "5HK": [
+    14,
+    96
+   ],
+   "5HP": [
+    9,
+    373
+   ],
+   "5LK": [
+    5,
+    118
+   ],
+   "5LP": [
+    5,
+    83
+   ],
+   "5LP_LP": [
+    8,
+    37
+   ],
+   "5MK": [
+    10,
+    58
+   ],
+   "5MP": [
+    6,
+    20
+   ],
+   "6MP": [
+    22,
+    69
+   ],
+   "Daloy ng Tubig (H)": [
+    21,
+    7
+   ],
+   "Daloy ng Tubig (L)": [
+    12,
+    13
+   ],
+   "Daloy ng Tubig (M)": [
+    16,
+    18
+   ],
+   "Drive Impact": [
+    2,
+    50
+   ],
+   "Drive Reversal": [
+    18,
+    28
+   ],
+   "Linya ng Liwanag": [
+    22,
+    12
+   ],
+   "Lipad ng Agila": [
+    5,
+    52
+   ],
+   "Lipad ng Agila (H)": [
+    6,
+    15
+   ],
+   "Lipad ng Agila (L)": [
+    5,
+    38
+   ],
+   "Lipad ng Agila (M)": [
+    5,
+    6
+   ],
+   "Lipad ng Agila (OD)": [
+    6,
+    142
+   ],
+   "Mukha ng Langit > Kulog": [
+    18,
+    22
+   ],
+   "Mukha ng Langit > Ulan": [
+    17,
+    42
+   ],
+   "Mukha ng Langit > follow-up": [
+    17,
+    9
+   ],
+   "Pangil sa Likuran": [
+    28,
+    22
+   ],
+   "Pangil sa Likuran (M)": [
+    27,
+    3
+   ],
+   "Talim ng Hangin (H)": [
+    30,
+    14
+   ],
+   "Talim ng Hangin (M)": [
+    21,
+    14
+   ],
+   "_993": [
+    6,
+    3
+   ],
+   "j.HK": [
+    10,
+    26
+   ],
+   "j.HP": [
+    9,
+    28
+   ],
+   "j.LK": [
+    4,
+    20
+   ],
+   "j.LP": [
+    4,
+    3
+   ],
+   "j.MK": [
+    7,
+    16
+   ]
+  },
+  "Zangief": {
+   "22MK": [
+    9,
+    4
+   ],
+   "22MK_TC": [
+    9,
+    3
+   ],
+   "2HK": [
+    12,
+    124
+   ],
+   "2HP": [
+    11,
+    8
+   ],
+   "2LK": [
+    4,
+    314
+   ],
+   "2LP": [
+    6,
+    136
+   ],
+   "2MK": [
+    9,
+    90
+   ],
+   "2MP": [
+    8,
+    52
+   ],
+   "3HK": [
+    16,
+    8
+   ],
+   "3MP": [
+    7,
+    59
+   ],
+   "5HK": [
+    13,
+    8
+   ],
+   "5HP": [
+    16,
+    335
+   ],
+   "5LK": [
+    7,
+    173
+   ],
+   "5LP": [
+    4,
+    41
+   ],
+   "5MK": [
+    10,
+    81
+   ],
+   "5MP": [
+    9,
+    177
+   ],
+   "5MP_TC": [
+    9,
+    12
+   ],
+   "6HK": [
+    24,
+    65
+   ],
+   "6HP": [
+    14,
+    123
+   ],
+   "6MK": [
+    14,
+    57
+   ],
+   "82HP": [
+    9,
+    29
+   ],
+   "Double Lariat": [
+    15,
+    41
+   ],
+   "Double Lariat (OD)": [
+    12,
+    54
+   ],
+   "Drive Impact": [
+    2,
+    54
+   ],
+   "Drive Reversal": [
+    18,
+    78
+   ],
+   "SA2 Cyclone Lariat": [
+    98,
+    15
+   ],
+   "j.HK": [
+    11,
+    14
+   ],
+   "j.HP": [
+    9,
+    15
+   ],
+   "j.LK": [
+    5,
+    26
+   ],
+   "j.MK": [
+    8,
+    69
+   ],
+   "j.MP": [
+    8,
+    10
+   ]
+  },
+  "char_33": {
+   "2MK": [
+    8,
+    3
+   ],
+   "2MP": [
+    6,
+    5
+   ],
+   "5HP": [
+    9,
+    5
+   ],
+   "5LK": [
+    5,
+    4
+   ],
+   "5LP_LP": [
+    8,
+    3
+   ],
+   "623K_START_OD": [
+    6,
+    4
+   ]
+  }
+ }
+}

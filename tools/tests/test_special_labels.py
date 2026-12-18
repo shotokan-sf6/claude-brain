@@ -69,7 +69,7 @@ def test_spa_style_od_from_drain_and_strength_from_input():
     assert got == ['Spiral Arrow (M)', 'Spiral Arrow (H)', 'Spiral Arrow (OD)']
 
 
-def test_spa_digit_style_jamie():
+def test_spa_digit_style_jamie(monkeypatch):
     names = {'0900': 'SPA2_P', '0901': 'SPA2_P_P', '0904': 'SPA2_P', '0921': 'SPA2_P_K', '0912': 'SPA2_P', '0913': 'SPA2_P_P',
              '0934': 'SPA2_EX_P', '0938': 'SPA2_EX_P_P', '0941': 'SPA2_EX_P', '0942': 'SPA2_EX_P_P'}
     got = _labels('Jamie', names, [
@@ -82,7 +82,11 @@ def test_spa_digit_style_jamie():
     assert got == ['Freeflow Strikes (L)', 'Freeflow Strikes 2 (L)', 'Freeflow Strikes (M)', 'Freeflow Kicks 2 (M)',
                    'Freeflow Strikes (OD)', 'Freeflow Strikes 2 (OD)', 'Freeflow Strikes (enhanced)', 'Freeflow Strikes 2 (enhanced)',
                    'Freeflow Strikes (enhanced) (OD)', 'Freeflow Strikes 2 (enhanced) (OD)']
-    assert A.block_adv('Jamie', 'Freeflow Strikes (L)') == -6 and A.block_adv('Jamie', 'Freeflow Kicks 2 (M)') == -15
+    # the rekka stage labels resolve through Jamie's aliases (ours, shipped) to inputs; block advantage is the wiki's and
+    # stays out of the public copies (T-118), so the test lays made-up values over the real aliases
+    fd = dict(A.frame_data('Jamie'), block_adv={'236LP': -101, '236MP~6K': -102})
+    monkeypatch.setitem(A._FD, A._norm('Jamie'), fd)
+    assert A.block_adv('Jamie', 'Freeflow Strikes (L)') == -101 and A.block_adv('Jamie', 'Freeflow Kicks 2 (M)') == -102
 
 
 def test_atk_spa_style_yasmine_od_id_named_like_l():
