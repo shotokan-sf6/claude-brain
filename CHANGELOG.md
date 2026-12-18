@@ -2,6 +2,9 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.5.2 (2026-12-17, report flow block)
+- Reports: new block `["flow", {cols, nodes, edges}]` in `shotokan/reports/render.py` draws a flow chart as inline SVG (fl-* classes in `reports/style.css`); used by the Cammy 2HP flow report. Test: `test_report_flow.py`. Documented in the shotokan-report specs reference.
+
 ## 0.5.1 (2026-12-17, frame data: our own fields only; 2HP flow executed advantage)
 - Frame data out of public places (T-118): `code sync` copies `frame_data/` through `shotokan/framedata.py`. Character files keep only SHOTOKAN's own fields (measured `reach` / `reach_vs_move`, `cancel`, hand marks `poke_class` / `sweep` / `slide`, `aliases`). The SuperCombo wiki's `block_adv`, `frames`, `hit` and `stand`, and FAT's `invuln` / `invuln_moves`, are no longer shipped; punish, whiff-punish and frame-trap checks are thinner from a public copy until measured values arrive (T-114). Adds `frame_data/startup_measured.json` and `frame_data/README.md` (what ships, how to add your own values). `code check` flags wiki fields left in a repo copy. Tests: `test_framedata_public.py`.
 - 2HP flow (T-121): an unmeasured blocked 2HP takes its setup's properly executed advantage (heavy Spiral Arrow > dash +3, 5LK frame kill +4, Drive Rush about +5; marked likely), not the measured mode. The measured value still sets the class and gap; when it's lower the row gets an execution note ("late dash or 2HP: +1 measured, +3 possible"). New "Setup execution" summary: possible vs typical advantage and done right N of M per setup. GLOSSARY: Possible advantage, Typical execution. full-review-report reads the execution note.
