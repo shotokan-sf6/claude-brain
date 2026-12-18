@@ -12,13 +12,17 @@ marked by hand.
 | `<char>_boxes.json` | hit / hurt / throw boxes per move | `box_probe.lua` in training mode |
 | `projectile_speeds.json` | projectile flight per character and action | `projectile_speeds.py`, fitted from the captures |
 | `startup_measured.json` | startup per move label: the 10th percentile of the first-hit frame of the combos it opened (3+ combos) | `cli.py punish backfill`, from the captures |
+| `move_frames.json` | our move property reference (T-114): per character, patch and move id (the game's action id), the input, our label, kind, strength / OD and measured fields: startup, total, block / hit / counter-hit / punish-counter advantage (normal state; Drive Rush and vs-burnout cases apart), damage and starter scaling, Drive damage / gain, super gain, hitstop, knockdown advantage, reach, the cancels players used; each with samples `n`, agreement, range `lo` / `hi`, and the marks `few` (few samples), `carried` (from an older patch) and `changed` (the patch notes changed it, not re-measured). Fields that disagree with the internal cross-check are left out (`gate`). Active frames, strike recovery, invincibility and boxes: not measured yet | `cli.py frames build`, from the captures (`move_obs` in sf6.db) |
+| `action_ids.json` | the move id map per patch and character: action id -> strength (the Classic input vote), OD (2-bar drain), button, status (`pure` / `shared` / `od` / `unknown` / `part`) and the counts; the analyzer takes special strengths from it (T-117) | `cli.py frames build` |
+| `patch_moves_<patch>.json` | the moves a patch's notes changed, matched to move ids and checked by hand (`checked`); `marks: false` keeps an entry from marking its moves changed | `cli.py frames patchmap` (a draft), then by hand |
 
 ## Not shipped
 
 Block advantage, startup / active / recovery, hit advantage, the "whiffs on crouchers" notes and invincibility come from
 the SuperCombo wiki (directly, or through the FAT app's data). SHOTOKAN uses them internally but doesn't redistribute
-them: the wiki shows no content licence, and we respect the work of the people who wrote it. Measured replacements are
-planned; until they arrive, a copy of the tools without these fields:
+them: the wiki shows no content licence, and we respect the work of the people who wrote it. `move_frames.json` is the
+measured replacement (T-114); the analyzer still reads the wiki fields for its checks (switching them is later work), so
+a copy of the tools without these fields:
 
 - runs without errors, but the checks that need these values are thinner:
   - whiff-punish windows aren't found (they need the whiffed move's startup and active frames, `frames`);

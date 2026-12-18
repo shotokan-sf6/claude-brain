@@ -365,6 +365,30 @@ CREATE TABLE IF NOT EXISTS rekka_chains (         -- one row per rekka attempt: 
 CREATE INDEX IF NOT EXISTS ix_rekka_chains_set ON rekka_chains(set_key);
 CREATE INDEX IF NOT EXISTS ix_rekka_chains_player ON rekka_chains(player_id, char);
 CREATE INDEX IF NOT EXISTS ix_rekka_chains_opp ON rekka_chains(opp_id, opp_char);
+CREATE TABLE IF NOT EXISTS move_obs (             -- per set, player, character and move: what the captures showed of the move (T-114, 2026-12-17, shotokan/moveframes.py; ingest step 'moveframes'); rolled up per patch by cli.py frames build
+  set_key TEXT REFERENCES sets ON DELETE CASCADE, player_id INTEGER, char TEXT,
+  move_id INTEGER,         -- the game's action id of the move's root (the id the player started; raw_action_id, never the analyzer's label)
+  name TEXT,               -- the game's animation name of that id (the capture's move names, before the analyzer renames)
+  starts INTEGER,          -- times the move was started in the set
+  modern_starts INTEGER,   -- of those, on Modern controls (never in the strength vote, T-117)
+  obs TEXT,                -- JSON {kind: {"tag|v1|v2": n}}: start / vote / vote_m / motion / od, total, contact, block / hit / ch / pc (state|adv|first contact), onhit, dmg / dmg_total / scale2, drv, sup, hitstop, spawn, chain, cancel, kd (moveframes.py module doc)
+  PRIMARY KEY (set_key, player_id, char, move_id));
+CREATE INDEX IF NOT EXISTS ix_move_obs_char ON move_obs(char, move_id);
+CREATE TABLE IF NOT EXISTS move_frames (          -- our own move property reference per patch, character and move, one row per field (T-114, 2026-12-17; cli.py frames build from move_obs; exported to frame_data\move_frames.json)
+  patch TEXT, char TEXT, move_id INTEGER,
+  input TEXT,              -- input notation (5MP, 236LK, 623KK, LPLK; NULL when unknown)
+  label TEXT,              -- the analyzer's label with the strength from the id map ("Spiral Arrow (M)")
+  kind TEXT,               -- normal / special / super / throw / drive / unique / other
+  strength TEXT,           -- L / M / H / OD from the id map (shotokan/actionids.py), NULL when not pinned
+  field TEXT,              -- startup, total, block_adv, hit_adv, ch_adv, pc_adv, damage, drive_*, super_*, hitstop_*, kd_adv*, reach, cancels ... (moveframes.FIELDS)
+  value,                   -- the value (frames, damage, gauge units: 10,000 = one Drive bar; reach in units, squares = units / 2; text for on_hit / cancels)
+  n INTEGER,               -- samples
+  agree REAL,              -- share of samples at the value (constants)
+  lo INTEGER, hi INTEGER,  -- advantage: the range seen among samples that agree on the stun (later active frames); knockdown: min / max; reach: hi = max
+  few INTEGER,             -- 1: few samples (F3: constants n < 3 or under 80% agreement, distances n < 30)
+  carried_from TEXT,       -- the older patch the value was carried from (F4: under 3 agreeing samples on this patch), else NULL
+  changed_in TEXT,         -- the patch whose notes changed the move while the value is still carried ('changed, not re-measured', Q9)
+  PRIMARY KEY (patch, char, move_id, field));
 CREATE TABLE IF NOT EXISTS knockdowns (           -- one row per knockdown: knockdown advantage, the attacker's first oki choice, the oki jump frame by frame (safe jump check), the defender's parry and what the attacker got (2026-12-16, shotokan/safejump.py)
   set_key TEXT REFERENCES sets ON DELETE CASCADE, replay_id TEXT, round INTEGER, round_timer INTEGER,   -- round timer at the knockdown hit
   kd_frame INTEGER,        -- capture frame ('i') of the knockdown hit

@@ -1,5 +1,5 @@
 {
- "_note": "2MK Drive Rush cancel break-even combo rates per character with a cancellable 2MK (py tools\\cli.py recount drc, shotokan/drc.py; 2026-12-17, from sf6.db, 9,061 cancels). be_damage: break-even when a Drive bar is valued at the damage it buys in that character's combos; be_margin: at 1.5x that (Drive also pays for defense / burnout safety). bar: that value (pooled 268 where the character has too few routes). rate: the database average. attempts under 60 = a hint. Left out under 20 cancels: Lily 19, Dhalsim 17, Ed 15, Elena 8. C. Viper has 0 2MK Drive Rush cancels, so is not listed: 2MK~Drive Rush is rare for C. Viper because her Drive goes to super jump cancels (labels checked 2026-12-16).",
+ "_note": "2MK Drive Rush cancel break-even combo rates per character with a cancellable 2MK (py tools\\cli.py recount drc, shotokan/drc.py; 2026-12-17, from sf6.db, 9,066 cancels). be_damage: break-even when a Drive bar is valued at the damage it buys in that character's combos; be_margin: at 1.5x that (Drive also pays for defense / burnout safety). bar: that value (pooled 267 where the character has too few routes). rate: the database average. attempts under 60 = a hint. Left out under 20 cancels: Lily 19, Dhalsim 17, Ed 15, Elena 8. C. Viper has 0 2MK Drive Rush cancels, so is not listed: 2MK~Drive Rush is rare for C. Viper because her Drive goes to super jump cancels (labels checked 2026-12-16).",
  "Akuma": {
   "rate": 0.467,
   "be_damage": 0.27,
@@ -19,12 +19,12 @@
   "d_block": 152
  },
  "Cammy": {
-  "rate": 0.542,
-  "be_damage": 0.116,
-  "be_margin": 0.349,
-  "attempts": 2887,
+  "rate": 0.543,
+  "be_damage": 0.115,
+  "be_margin": 0.347,
+  "attempts": 2892,
   "bar": 206,
-  "d_hit": 1791,
+  "d_hit": 1792,
   "d_block": 465
  },
  "Chun-Li": {
@@ -74,10 +74,10 @@
  },
  "Luke": {
   "rate": 0.493,
-  "be_damage": 0.502,
-  "be_margin": 0.855,
+  "be_damage": 0.499,
+  "be_margin": 0.851,
   "attempts": 594,
-  "bar": 372,
+  "bar": 371,
   "d_hit": 1905,
   "d_block": 323
  },

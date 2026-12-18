@@ -2,6 +2,10 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.5.3 (2026-12-17, move property reference)
+- Move property reference (T-114 Phase 1): every move measured from the captures, keyed by the game's action id: startup, total, block / hit / counter-hit / punish-counter advantage (Drive Rush and vs-burnout cases kept separate), damage, Drive and super gauges, hitstop, knockdown advantage, reach and cancels, each with its sample count and few-samples / carried / changed marks. New ingest step `moveframes`, tables `move_obs` and `move_frames` (migration 0022), `cli.py frames backfill|build|check|show|modern-sets|patchmap|verify-labels`, `frame_data/move_frames.json` and the move id map `frame_data/action_ids.json`. An internal reference check sets the publish gate (every field 85%+).
+- T-117: Modern-control specials take their strength from the move id map instead of the Modern input (97% agreement, was 42%); Classic labels unchanged.
+
 ## 0.5.2 (2026-12-17, report flow block)
 - Reports: new block `["flow", {cols, nodes, edges}]` in `shotokan/reports/render.py` draws a flow chart as inline SVG (fl-* classes in `reports/style.css`); used by the Cammy 2HP flow report. Test: `test_report_flow.py`. Documented in the shotokan-report specs reference.
 

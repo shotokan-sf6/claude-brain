@@ -23,6 +23,7 @@ Code: `tools\shotokan\reports\` (`__init__.py` formats and build, `sections.py` 
 
 ## Blocks
 `["p", text]`, `["note", text]` (small grey caveat), `["h3", text]`, `["ul", [item, [item, [subitems]]]]`, `["ol", [...]]`, `["table", [headers], [[cells]...]]`, `["section", key, {args}]` (a data section, anywhere). Text is escaped; `**bold**` works.
+`["flow", {"cols": 3, "nodes": [[id, label, row, col, kind]], "edges": [[from, to, label]]}]` (2026-12-17): a flow chart drawn as inline SVG. Nodes sit on a row / column grid; kind is `start` (dark), `option` (outlined: a choice), `outcome` (grey) or `exploit` (gold). An edge to a later row runs down; an edge back to an earlier row runs up the side (leave its label empty). Edges from one box to several boxes in the next row share a horizontal line, so don't cross two fans between the same rows. First used by `cammy-2hp-flow-2026-12-17`.
 
 ## Data sections
 | Key | Args | What it shows |

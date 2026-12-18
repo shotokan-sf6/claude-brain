@@ -1,0 +1,1272 @@
+r"""Our own move property / frame data reference, measured from the captures (T-114 Phase 1, shog 2026-12-17; T-117 folded in).
+
+Every value is keyed by the game's action id (F1 / Q1: shared_core_analyze.label_capture stamps raw_action_id before its
+OD / strength passes remap the ids), never by the analyzer's label, so the label bugs (T-109 / T-112 / T-117) can't reach
+it. One move = one root id (the id the player started with a button) plus the parts that follow it by themselves (the chain).
+
+Per capture (facts_from_capture), each side's move instances:
+  instance   a root id starts (an attack the player chose: shared_core_analyze.is_move, not a Drive Rush / dash, not while
+             held or hit) and runs through its parts until the next action is not a part
+  part       (the chain, Q4) the next id starts with no new attack button pressed since the root started, the side not hit
+             or held, and either the move hasn't let go yet (action_frame < margin_frame) or the names are the same move
+             (shared_core_analyze._same_move / move_family / the same label; a throw attempt NGS into its throw NGA). A press
+             in between makes the next id a new move (a cancel, a chain, a target combo, a follow-up)
+  rel        action frames from the root's first frame to a frame of the instance, across parts (action_frame stops during
+             hitstop, so rel is hitstop-free)
+  total      rel at the let-go point: the first frame where a part with its own let-go (margin_frame < end_frame) reaches
+             action_frame == margin_frame (study: margin_frame = startup + active + recovery - 1, 94% equal to the wiki);
+             when the instance ends first (cancelled, hit), the part's declared margin when it has its own let-go, else unknown
+  contacts   the defender's blockstun rising (block; 'parry' while in PARRY), a hit row by this side (hit), the defender
+             grabbed (HOLD rising: grab). A projectile's contact (shared_core_projectiles.instances, kc +-1) is never the
+             owner's move's contact. startup = rel + 1 at the first contact
+  advantage  (the study's formula, F8) stun - (total - rel) at the instance's last contact (multi-hit moves: the last hit
+             decides), normalised to the first active frame: adv0 = adv - (rel_first - startup_rel). On block the blockstun at
+             its rising frame; on hit victim_hit HitStun (or the victim's own hitstun when larger: the Drive Rush +4), only for a combo's first hit on a grounded opponent that stays
+             grounded and isn't knocked down, in captures with the counter flags (v3.6+: clean / counter hit / punish counter)
+  state      (Q5) 'dr' when the root started straight out of a Drive Rush (+4 on hit and block), 'burnout' when the defender
+             was burnt out at a block (+4 blockstun), both, else 'normal'. Only 'normal' is the move's value; the others are
+             their own measured cases. Values in the normal state whose stun differs from the mode have no known cause and
+             only lower the agreement (never published as a range)
+  start      the Classic input vote (actionids.vote_tag), the motion vote (directions before the start, Classic), the 2-bar
+             Drive drain (specials), the control type; Modern starts never vote (T-117)
+  other      Drive damage / gain and super gain on block (gauge deltas at the contacts) and on hit (FocusTgt / FocusOwn /
+             SuperOwn / SuperTgt of the first hit), hitstop (attacker on block, HitStopTarget on hit), damage (the whole move's
+             DmgValue sum as a combo's first move; its first hit apart), the next hit's damage after it (starter scaling), the projectile spawn
+             frame (Q6: startup of a projectile move), the cancel the player used after a contact, the chain parts
+  knockdown  from the knockdowns table (safejump step: kd_adv per kd_kind) joined on the knockdown hit's frame, at store
+
+Per set: table move_obs, one row per (set, player, character, root id) with the counts as JSON (`store`, the ingest step
+'moveframes' after 'rekka', inside its savepoint; `backfill` from the captures, like rekka.py). Per patch: `build` rolls
+move_obs up per (patch, character, root id) into table move_frames (one row per field) and writes
+tools\frame_data\move_frames.json (ours; ships) and tools\frame_data\action_ids.json (the id map; the analyzer reads it).
+
+Thresholds (F3): a constant is 'few samples' with n < 3 or under 80% agreement; a distance with n < 30. Carry-forward (F4):
+a field the patch has under 3 agreeing samples for keeps the older patch's value, marked carried (from that patch); a move the
+patch notes changed (frame_data\patch_moves_<patch>.json, hand-checked, Q9) is marked changed until re-measured. Publish gate
+(P4): `check` compares each field with the wiki values in the local frame_data and FAT (internal, F9) and a field with a
+cross-check exports only when 85%+ of the compared moves agree; the report goes to history\frames-check.txt.
+
+  facts_from_capture(path, loaded=None)   one game -> {'p1' / 'p2': {char, control, moves: {root: {name, obs}}, hit_roots}}
+  store(con, set_key, extra_dirs, facts)  the ingest step 'moveframes' -> move_obs rows
+  backfill(db, only, workers)             every set from the captures (cli.py frames backfill)
+  build(con, ...)                         move_frames + move_frames.json + action_ids.json (cli.py frames build)
+  check(export, fat=None)                 the wiki / FAT agreement report (cli.py frames check)
+  show(export, char)                      a character's rows as text (cli.py frames show)
+"""
+import collections as C
+import json, os, re, sys
+
+TOOLS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if TOOLS not in sys.path:
+    sys.path.insert(0, TOOLS)
+
+OTHER = {'p1': 'p2', 'p2': 'p1'}
+VERSION = 1
+FRAME_DATA = os.path.join(TOOLS, 'frame_data')
+EXPORT = 'move_frames.json'
+ID_MAP = 'action_ids.json'
+PATCH_MOVES = 'patch_moves_{patch}.json'
+
+MIN_N = 3            # F3: constants with fewer samples are 'few samples'
+MIN_AGREE = 0.8      # F3: constants under this agreement are 'few samples'
+MIN_N_DIST = 30      # F3: distances with fewer contacts are 'few samples'
+CARRY_N = 3          # F4: agreeing samples a new patch needs before its own value replaces the carried one
+PUBLISH_AGREE = 0.85  # P4: a field with a cross-check exports when this share of compared moves agrees
+REFERENCE_PATCH = '20261013'   # the patch the local wiki / FAT copies describe (pulled 2026-11 / FAT file 2026-10-22): the check compares it
+
+HIT_ST = {'DAMAGE', 'HOLD'}
+DOWN_ST = {'DOWN', 'NOKI', 'GETUP', 'UKEMI', 'SLEEP'}
+MOVEMENT = re.compile(r'^(ATK_CTA_RUSH|DRIVE_RUSH|ATK_CTA_DASH|BAS_|DPA)')
+DRIVE_RUSH = re.compile(r'CTA_RUSH|DRIVE_RUSH')
+PRESS_BITS = 0x3F0
+GROUND_Y = 0.01
+VOTE_PREFIX = ('SPA', 'SP_', 'ATK_SPA', 'SA', 'CAA')
+MOTION_WINDOW = 40
+DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT = 0x1, 0x2, 0x4, 0x8
+
+# fields of a move_frames row, in the order they are shown; kind: const (a game constant: F3 n / agreement), dist (a
+# distance: F3 n < 30), text (a list such as the cancels seen)
+FIELDS = (
+    ('startup', 'const'), ('total', 'const'), ('total_whiff', 'const'), ('total_block', 'const'), ('total_hit', 'const'),
+    ('recovery', 'const'),
+    ('block_adv', 'const'), ('block_adv_dr', 'const'), ('block_adv_burnout', 'const'),
+    ('hit_adv', 'const'), ('hit_adv_dr', 'const'), ('ch_adv', 'const'), ('pc_adv', 'const'), ('on_hit', 'text'),
+    ('damage', 'const'), ('damage_ch', 'const'), ('damage_pc', 'const'), ('damage_first', 'const'), ('starter_scaling', 'const'),
+    ('drive_damage_block', 'const'), ('drive_gain_block', 'const'), ('drive_gain_hit', 'const'), ('drive_damage_hit', 'const'),
+    ('drive_damage_pc', 'const'),
+    ('super_gain_block', 'const'), ('super_gain_hit', 'const'), ('super_gain_opp_block', 'const'), ('super_gain_opp_hit', 'const'),
+    ('hitstop_block', 'const'), ('hitstop_hit', 'const'),
+    ('kd_adv', 'const'), ('kd_adv_normal', 'const'), ('kd_adv_back', 'const'), ('kd_adv_hard', 'const'),
+    ('reach', 'dist'), ('reach_vs_move', 'dist'),
+    ('cancels', 'text'),
+)
+FIELD_KIND = dict(FIELDS)
+NOT_MEASURED = ('active', 'recovery (strikes)', 'invincibility', 'armor', 'hit / hurt boxes')   # box probe, Phase 2
+KD_FIELD = {'normal recovery': 'kd_adv_normal', 'back recovery': 'kd_adv_back', 'hard knockdown': 'kd_adv_hard', 'knockdown': 'kd_adv'}
+
+
+# ---------------------------------------------------------------- per capture
+
+def _k(*parts):
+    return '|'.join('' if p is None else str(p) for p in parts)
+
+
+def _motion(fr, s, k, window=MOTION_WINDOW):
+    """The motion typed before a start at frame index k (Classic directions, relative to facing): '236', '623', '214',
+    '41236', '63214', '236236', '214214', '22', '[4]6', '[2]8' or None. Directions: input bits 1 up, 2 down, 4 left,
+    8 right; input_side 1 mirrors left and right."""
+    seq = []
+    for j in range(max(1, k - window), k + 1):
+        x = fr[j].get(s) or {}
+        v = x.get('input')
+        if v is None:
+            return None
+        mir = x.get('input_side') == 1
+        up, dn = v & DIR_UP, v & DIR_DOWN
+        fw = v & (DIR_LEFT if mir else DIR_RIGHT)
+        bk = v & (DIR_RIGHT if mir else DIR_LEFT)
+        n = 5 + (3 if up else -3 if dn else 0) + (1 if fw else -1 if bk else 0)
+        seq.append(n)
+    if not seq:
+        return None
+    comp = [seq[0]]
+    for n in seq[1:]:
+        if n != comp[-1]: comp.append(n)
+    t = ''.join(map(str, comp))
+    for pat, name in (('236236', '236236'), ('214214', '214214'), ('2323', '236236'), ('41236', '41236'), ('63214', '63214'),
+                      ('623', '623'), ('6323', '623'), ('236', '236'), ('214', '214')):
+        if pat in t[-14:]:
+            return name
+    if re.search(r'2[^2]{0,2}2[56]?$', t[-6:]) and '3' not in t[-4:] and '1' not in t[-4:]:
+        return '22'
+    held = lambda d: sum(1 for n in seq[:-6] if n in d)
+    if held((1, 4, 7)) >= 30 and seq[-1] in (6, 3, 9):
+        return '[4]6'
+    if held((1, 2, 3)) >= 30 and seq[-1] in (7, 8, 9):
+        return '[2]8'
+    return None
+
+
+def _related(a, b, A, char):
+    """True when raw names a -> b are one move's parts by name: a landing / recovery part, the same family or label, a throw
+    attempt into its throw."""
+    if not a or not b:
+        return False
+    if a.startswith('NGS') and b.startswith('NGA'):
+        return True
+    if A._same_move(a, b) or A.move_family(a) == A.move_family(b):
+        return True
+    la, lb = A.pretty(a, char), A.pretty(b, char)
+    strip = lambda x: re.sub(r' \((L|M|H|OD)\)$', '', x or '')
+    return bool(la) and la != a and strip(la) == strip(lb)
+
+
+def _cancel_class(n, A, char):
+    if not n:
+        return None
+    if DRIVE_RUSH.search(n): return 'drive rush'
+    if n.startswith('ATK_CTA_4'): return 'drive reversal'
+    if n.startswith('ATK_CTA'): return 'drive impact'
+    if n.startswith(('SA', 'CAA')): return 'super'
+    if n.startswith('BAS_JUMP') or n.startswith('BAS_Hi_JUMP'): return 'jump'
+    if n.startswith('BAS_'): return None
+    lab = A.pretty(n, char) or ''
+    if '~' in lab or 'Target combo' in lab: return 'target combo'
+    if A.special_split(n)[0] or n.startswith('SP'): return 'special'
+    if n.startswith('NG'): return 'throw'
+    if n.startswith('ATK_'): return 'normal'
+    return 'special' if A.is_move(n, char) else None
+
+
+def facts_from_capture(path, loaded=None):
+    """One game's capture -> {'p1' / 'p2': {'char', 'control', 'moves': {root id: {'name', 'obs': {kind: Counter}}},
+    'hit_roots': {hit frame (capture 'i'): root id}}, 'counter_flags': bool}. loaded: (d, char, names) when labelled."""
+    import shared_core_analyze as A
+    import shared_core_projectiles as SP
+    from . import actionids as AID
+    if loaded:
+        d, char, _ = loaded
+    else:
+        d = A.load_capture(path)
+        char, _ = A.label_capture(d)
+    fr = d['frames']
+    N = len(fr)
+    info = d.get('info') or {}
+    rawn = d.get('raw_move_names') or d.get('move_names') or {}
+    out = {'counter_flags': any('victim_counter' in h for h in d.get('hits') or [])}
+    if N < 3:
+        return out
+    fidx = {f['i']: k for k, f in enumerate(fr) if 'i' in f}
+
+    def rid(k, s):
+        a = fr[k].get(s) or {}
+        v = a.get('raw_action_id')
+        if v is None:
+            v = a.get('action_id')
+            if v is not None and v >= 900000: v %= 100000   # OD later phase / strength id from an older label_capture
+        return v
+
+    hits_at = C.defaultdict(list)
+    for h in d.get('hits') or []:
+        k = fidx.get(h.get('frame'))
+        if k is not None: hits_at[(h.get('attacker'), k)].append(h)
+    proj = SP.instances(d.get('projectiles') or [], fidx)
+    pcontact = C.defaultdict(set)
+    spawns = C.defaultdict(list)    # side -> [(frame index, master raw id)]
+    for x in proj:
+        if x.get('kc') is not None:
+            pcontact[x['side']].update((x['kc'] - 1, x['kc'], x['kc'] + 1))
+        spawns[x['side']].append((x['k0'], x.get('master')))
+
+    for s in ('p1', 'p2'):
+        o = OTHER[s]
+        ch = char.get(s)
+        nm = rawn.get(s) or {}
+        name = lambda k: nm.get('%04d' % rid(k, s), '') if rid(k, s) is not None else ''
+        modern = info.get(f'{s}_control') == 1
+        moves = {}
+        hit_roots = {}
+
+        def obs(root, kind, *key, n=1):
+            m = moves.setdefault(root, {'name': nm.get('%04d' % root, ''), 'obs': {}})
+            m['obs'].setdefault(kind, C.Counter())[_k(*key)] += n
+
+        def af(k):
+            v = (fr[k].get(s) or {}).get('action_frame')
+            return int(v) if v is not None else None
+
+        k = 1
+        while k < N:
+            if rid(k, s) == rid(k - 1, s) and fr[k]['round'] == fr[k - 1]['round']:
+                k += 1; continue
+            n0 = name(k)
+            a0 = fr[k].get(s) or {}
+            if (not A.is_move(n0, ch) or MOVEMENT.match(n0) or a0.get('act_st_name') in HIT_ST | DOWN_ST
+                    or af(k) is None or af(k) > 1):
+                k += 1; continue
+            # ---- one instance from root k0
+            k0, root, rnd = k, rid(k, s), fr[k]['round']
+            prev = name(k0 - 1) if fr[k0 - 1]['round'] == rnd else ''
+            dr = bool(DRIVE_RUSH.search(prev or ''))
+            parts = []          # [part id, f0, margin, end, k_start]
+            cum = 0             # action frames in finished parts
+            total = None
+            pressed = False
+            contacts = []       # dict(kind, k, rel, part, ...)
+
+            def open_part(kk):
+                a = fr[kk][s]
+                parts.append([rid(kk, s), af(kk) or 0, a.get('margin_frame'), a.get('end_frame'), kk])
+
+            open_part(k0)
+            # a super's flash freezes the opponent while the super's own action_frame runs on: those frames are left out
+            # of rel and total (frame data counts a super's startup after the freeze); frozen = the opponent's action and
+            # action_frame unchanged with no hitstop and no change in hit / blockstun
+            is_super = n0.startswith(('SA', 'CAA'))
+            freeze = 0
+            j = k0
+            end_reason, next_name = None, None
+            while j < N:
+                if j > k0:
+                    a, b = fr[j][s], fr[j - 1][s]
+                    if fr[j]['round'] != rnd:
+                        end_reason = 'round'; break
+                    if (a.get('input') or 0) & ~(b.get('input') or 0) & PRESS_BITS:
+                        pressed = True
+                    if rid(j, s) != rid(j - 1, s):
+                        nj, pj = name(j), name(j - 1)
+                        p = parts[-1]
+                        # the part lets go on the frame its action_frame reaches margin_frame, so a new action starting
+                        # on that frame (af(j - 1) == margin - 1) is a link, not a part or a cancel (attacker_free's rule)
+                        letgo_open = total is None and p[2] is not None and p[3] is not None and ((af(j - 1) or 0) < p[2] - 1 or p[2] >= p[3])
+                        free_ok = not MOVEMENT.match(nj) and a.get('act_st_name') not in HIT_ST | DOWN_ST
+                        rel_ = _related(pj, nj, A, ch)
+                        if free_ok and ((not pressed and (A.is_move(nj, ch) or rel_) and (letgo_open or rel_))
+                                        or A._same_move(pj, nj)                      # a landing / recovery part, buttons mashed or not
+                                        or (pressed and letgo_open and rel_ and not pj.startswith(('ATK_', 'NG')))):   # a special's or super's own next part
+                            cum += (af(j - 1) or 0) - p[1] + 1
+                            open_part(j)
+                        else:
+                            end_reason, next_name = ('hit' if a.get('act_st_name') in HIT_ST else 'next'), nj
+                            break
+                if is_super and j > k0 and not contacts:
+                    V, PV = fr[j][o], fr[j - 1][o]
+                    if (V.get('action_id') == PV.get('action_id') and V.get('action_frame') == PV.get('action_frame') and not V.get('hitstop')
+                            and V.get('hitstun') == PV.get('hitstun') and V.get('blockstun') == PV.get('blockstun')):
+                        freeze += 1
+                p = parts[-1]
+                x = af(j) or 0
+                rel = cum + x - p[1] - freeze
+                if total is None and p[2] is not None and p[3] is not None and p[2] < p[3] and x >= p[2]:
+                    total = cum + p[2] - p[1] - freeze
+                # contacts at j
+                if j > 0 and j not in pcontact[s]:
+                    V, PV = fr[j][o], fr[j - 1][o]
+                    for h in hits_at.get((s, j), ()):
+                        if h.get('attacker_raw_action_id', h.get('attacker_action_id')) not in {q[0] for q in parts}:
+                            continue
+                        hr = cum + (h.get('attacker_action_frame') if h.get('attacker_action_frame') is not None else x) - p[1] - freeze
+                        contacts.append(dict(kind='hit', k=j, rel=hr, h=h))
+                        hit_roots[h.get('frame')] = root
+                    if (V.get('act_st_name') == 'HOLD' and PV.get('act_st_name') != 'HOLD'):
+                        contacts.append(dict(kind='grab', k=j, rel=rel))
+                    elif (V.get('blockstun') or 0) > (PV.get('blockstun') or 0) and V.get('act_st_name') not in HIT_ST:
+                        parry = V.get('act_st_name') == 'PARRY' or PV.get('act_st_name') == 'PARRY'
+                        contacts.append(dict(kind='parry' if parry else 'block', k=j, rel=rel, stun=V.get('blockstun'),
+                                             burnout=bool(PV.get('burnout'))))
+                j += 1
+            kend = j
+            p = parts[-1]
+            if total is None and p[2] is not None and p[3] is not None and p[2] < p[3]:
+                total = cum + p[2] - p[1] - freeze   # ended before its let-go (cancelled, hit): the part's declared margin
+            # ---- record
+            obs(root, 'start', 'modern' if modern else 'classic')
+            special = n0.startswith(VOTE_PREFIX) or bool(A.special_split(n0)[0])
+            tag = AID.vote_tag(fr, s, k0)
+            obs(root, 'vote_m' if modern else 'vote', tag)
+            if not modern and special:
+                mo = _motion(fr, s, k0)
+                if mo: obs(root, 'motion', mo)
+            if special:
+                pv = (fr[k0 - 1].get(s) or {}).get('drive')
+                lo = min(((fr[q].get(s) or {}).get('drive') or 0) for q in range(k0, min(N, k0 + 12)))
+                obs(root, 'od', int(pv is not None and pv - lo >= 15000))
+            for q in parts[1:]:
+                obs(root, 'chain', q[0], len([r for r in parts[:parts.index(q) + 1]]) - 1)
+            kinds = [c['kind'] for c in contacts]
+            outcome = 'whiff' if not contacts else ('hit' if 'hit' in kinds else 'grab' if 'grab' in kinds else kinds[0])
+            if total is not None:
+                obs(root, 'total', outcome, total)
+            for sk, master in spawns[s]:
+                if k0 <= sk < kend and master in {q[0] for q in parts}:
+                    pp = next((q for q in reversed(parts) if q[4] <= sk), parts[0])
+                    cb = sum(((af(parts[i + 1][4] - 1) or 0) - parts[i][1] + 1) for i in range(parts.index(pp)))
+                    obs(root, 'spawn', None, cb + (af(sk) or 0) - pp[1]); break
+            if contacts:
+                first = contacts[0]
+                obs(root, 'contact', first['kind'], first['rel'])
+                state = 'dr' if dr else 'normal'
+                blocks = [c for c in contacts if c['kind'] == 'block']
+                if blocks and len(blocks) == len(contacts):
+                    last = blocks[-1]
+                    bstate = ('dr+burnout' if dr else 'burnout') if last['burnout'] else state
+                    if total is not None and last['stun']:
+                        obs(root, 'block', bstate, last['stun'] - (total - last['rel']), first['rel'])
+                    b1 = first['k']
+                    dd = sum(((fr[c['k'] - 1][o].get('drive') or 0) - (fr[c['k']][o].get('drive') or 0)) for c in blocks)
+                    dg = sum(((fr[c['k']][s].get('drive') or 0) - (fr[c['k'] - 1][s].get('drive') or 0)) for c in blocks)
+                    so = sum(((fr[c['k']][s].get('super') or 0) - (fr[c['k'] - 1][s].get('super') or 0)) for c in blocks)
+                    st = sum(((fr[c['k']][o].get('super') or 0) - (fr[c['k'] - 1][o].get('super') or 0)) for c in blocks)
+                    if not last['burnout'] and not first['burnout']:
+                        obs(root, 'drv', 'block_dmg', dd); obs(root, 'drv', 'block_gain', dg)
+                    obs(root, 'sup', 'block_own', so); obs(root, 'sup', 'block_tgt', st)
+                    obs(root, 'hitstop', 'block', (fr[b1][s].get('hitstop') or 0))
+                hits = [c for c in contacts if c['kind'] == 'hit']
+                grab = 'grab' in kinds or n0.startswith('NG')
+                if hits:
+                    h1 = hits[0]['h']; vh = h1.get('victim_hit') or {}; vc = h1.get('victim_counter') or {}
+                    hk = 'pc' if vc.get('fw') else 'ch' if vc.get('dm') else 'hit'
+                    fresh = h1.get('attacker_combo_count') == 1
+                    if fresh and vh.get('DmgValue') is not None and (out['counter_flags'] or grab):
+                        # damage and gauges of the whole move (every hit of the instance, as frame data gives them: a
+                        # two-hit normal's 400 + 400 = 800, a throw's pieces), and the first hit's damage apart
+                        tot = lambda key: sum((c['h'].get('victim_hit') or {}).get(key) or 0 for c in hits)
+                        obs(root, 'dmg', hk, vh['DmgValue'])
+                        obs(root, 'dmg_total', hk, tot('DmgValue'))
+                        if hk == 'hit' or grab:
+                            obs(root, 'drv', 'hit_gain', tot('FocusOwn'))
+                            obs(root, 'sup', 'hit_own', tot('SuperOwn')); obs(root, 'sup', 'hit_tgt', tot('SuperTgt'))
+                        obs(root, 'drv', f'{hk}_dmg', tot('FocusTgt'))
+                        obs(root, 'hitstop', 'hit', vh.get('HitStopTarget'))
+                        # the next hit's damage after this move (starter scaling), when it is another move's
+                        nxt = [h for (sd, kk), hs in hits_at.items() if sd == s for h in hs
+                               if h.get('frame', 0) > hits[-1]['h'].get('frame', 0) and h.get('attacker_combo_count') == len(hits) + 1]
+                        if nxt:
+                            n1 = min(nxt, key=lambda h: h['frame'])
+                            v1 = (n1.get('victim_hit') or {}).get('DmgValue')
+                            if v1 is not None and len(hits) == 1:
+                                obs(root, 'scale2', n1.get('attacker_raw_action_id', n1.get('attacker_action_id')), v1)
+                    if fresh and not grab and out['counter_flags'] and total is not None and len(hits) == len(contacts):
+                        lh = hits[-1]['h']; lv = lh.get('victim_hit') or {}
+                        kl = hits[-1]['k']
+                        after = 'ground'
+                        if (h1.get('victim_posY') or 0) > GROUND_Y:
+                            after = 'air'
+                        else:
+                            for q in range(kl + 1, min(N, kl + (lv.get('HitStun') or 0) + 30)):
+                                if fr[q]['round'] != rnd: break
+                                V = fr[q][o]
+                                if V.get('act_st_name') in DOWN_ST: after = 'kd'; break
+                                if (V.get('posY') or 0) > 0.05: after = 'air'; break
+                                if (V.get('hitstun') or 0) == 0 and (V.get('hitstop') or 0) == 0 and V.get('act_st_name') not in HIT_ST:
+                                    break
+                        obs(root, 'onhit', after)
+                        if after == 'ground' and lv.get('HitStun') is not None:
+                            # the hit row's HitStun leaves out the Drive Rush +4 the victim's own hitstun shows (checked on
+                            # 60 captures: 16 of 16 hits out of a Drive Rush +4, 508 of 528 other ground hits equal): the
+                            # larger of the two
+                            seen = max(((fr[q][o].get('hitstun') or 0) for q in range(kl, min(N, kl + (lv.get('HitStopTarget') or 0) + 3))), default=0)
+                            stun = seen if seen >= lv['HitStun'] else lv['HitStun']
+                            obs(root, hk, state, stun - (total - hits[-1]['rel']), hits[0]['rel'])
+                # the player's cancel after a contact, before the let-go
+                if end_reason == 'next' and next_name and total is not None:
+                    p = parts[-1]
+                    if (p[2] is not None and (af(kend - 1) or 0) < p[2] - 1) or (p[2] is not None and p[3] is not None and p[2] >= p[3]):
+                        cc = _cancel_class(next_name, A, ch)
+                        if cc: obs(root, 'cancel', cc)
+            k = max(kend, k0 + 1)
+        out[s] = {'char': ch, 'control': 'modern' if modern else 'classic', 'moves': moves, 'hit_roots': hit_roots}
+    return out
+
+
+# ---------------------------------------------------------------- database side (one set)
+
+COLS = ('set_key', 'player_id', 'char', 'move_id', 'name', 'starts', 'modern_starts', 'obs')
+
+
+def _set_games(con, set_key):
+    return con.execute('SELECT replay_id, capture_file, p1_player_id, p2_player_id, p1_char, p2_char FROM games WHERE set_key = ? '
+                       'ORDER BY game_no', (set_key,)).fetchall()
+
+
+def _capture_path(rid, cap, extra=()):
+    import paths
+    return cap if cap and os.path.exists(cap) else paths.find_capture(cap or rid, extra) or paths.find_capture(rid, extra)
+
+
+def _enc(obs):
+    return json.dumps({k: dict(v) for k, v in sorted(obs.items())}, separators=(',', ':'), sort_keys=True)
+
+
+def build_rows(con, set_key, per_game):
+    """per_game: [(replay_id, {'p1': player_id, 'p2': ...}, {'p1': char, ...}, facts)] -> move_obs rows (dicts), with the
+    knockdowns table's kd_adv joined in on the knockdown hit's frame."""
+    agg = {}
+    roots = {}
+    for rid, pid, chs, f in per_game:
+        for s in ('p1', 'p2'):
+            side = (f or {}).get(s)
+            if not side: continue
+            for mv, m in side['moves'].items():
+                key = (pid[s], chs[s] or side.get('char'), int(mv))
+                a = agg.setdefault(key, {'name': m.get('name'), 'obs': {}})
+                for kind, cnt in m['obs'].items():
+                    a['obs'].setdefault(kind, C.Counter()).update(cnt)
+            for fi, root in (side.get('hit_roots') or {}).items():
+                roots[(rid, pid[s], int(fi))] = (chs[s] or side.get('char'), int(root))
+    try:
+        kd = con.execute('SELECT replay_id, kd_frame, attacker_id, kd_kind, kd_adv FROM knockdowns WHERE set_key = ? AND kd_adv IS NOT NULL',
+                         (set_key,)).fetchall()
+    except Exception:
+        kd = []
+    for rid, kf, att, kind, adv in kd:
+        r = roots.get((rid, att, kf))
+        if not r: continue
+        a = agg.setdefault((att, r[0], r[1]), {'name': None, 'obs': {}})
+        a['obs'].setdefault('kd', C.Counter())[_k(kind, adv)] += 1
+    rows = []
+    for (p, ch, mv), a in agg.items():
+        st = a['obs'].get('start', C.Counter())
+        rows.append(dict(set_key=set_key, player_id=p, char=ch, move_id=mv, name=a['name'], starts=sum(st.values()),
+                         modern_starts=st.get('modern', 0), obs=_enc(a['obs'])))
+    return rows
+
+
+def _write(con, set_key, rows):
+    con.execute('DELETE FROM move_obs WHERE set_key = ?', (set_key,))
+    con.executemany(f"INSERT INTO move_obs ({','.join(COLS)}) VALUES ({','.join('?' * len(COLS))})",
+                    [tuple(r[c] for c in COLS) for r in rows])
+
+
+def store(con, set_key, extra_dirs=(), facts=None):
+    """The ingest step: the set's games -> move_obs (one row per player, character and root id). Returns the rows."""
+    per_game = []
+    for rid, cap, p1, p2, c1, c2 in _set_games(con, set_key):
+        if facts is not None and rid in facts:
+            f = facts[rid]
+        else:
+            path = _capture_path(rid, cap, extra_dirs)
+            if not path: continue
+            f = facts_from_capture(path)
+        per_game.append((rid, {'p1': p1, 'p2': p2}, {'p1': c1, 'p2': c2}, f))
+    rows = build_rows(con, set_key, per_game)
+    _write(con, set_key, rows)
+    return rows
+
+
+# ---------------------------------------------------------------- backfill
+
+def _job(args):
+    rid, path = args
+    try:
+        import paths  # noqa: F401  loads tools\.env (SF6_MOVES) before the analyzer reads it
+        return rid, facts_from_capture(path), None
+    except Exception as e:
+        return rid, None, f'{type(e).__name__}: {e}'
+
+
+def backfill(db, only=None, workers=None, quiet=False):
+    """Fill move_obs for every set (or one) from the captures, without a re-analysis. Back up first."""
+    import sqlite3
+    from concurrent.futures import ProcessPoolExecutor
+    from . import store as STORE
+    con = sqlite3.connect(db); STORE.ensure(con, db)
+    q = 'SELECT set_key, replay_id, capture_file FROM games' + (' WHERE set_key = ?' if only else '') + ' ORDER BY set_key, game_no'
+    jobs, sets_of, miss = [], C.defaultdict(list), 0
+    for sk, rid, cap in con.execute(q, (only,) if only else ()):
+        p = _capture_path(rid, cap)
+        if p: jobs.append((rid, p)); sets_of[sk].append(rid)
+        else: miss += 1
+    facts = {}
+    with ProcessPoolExecutor(max_workers=workers or max(1, (os.cpu_count() or 2) - 1)) as ex:
+        for i, (rid, f, err) in enumerate(ex.map(_job, jobs, chunksize=4), 1):
+            if err:
+                if not quiet: print('skip', rid, err)
+                miss += 1; continue
+            facts[rid] = f
+            if not quiet and i % 500 == 0: print(f'  {i} of {len(jobs)} captures read', flush=True)
+    n = rows = 0
+    for sk, rids in sets_of.items():
+        rows += len(store(con, sk, facts={r: facts[r] for r in rids if r in facts})); n += 1
+        if n % 100 == 0: con.commit()
+    con.commit(); con.close()
+    return dict(sets=n, games=len(facts), rows=rows, skipped=miss)
+
+
+# ---------------------------------------------------------------- roll-up (per patch, character, root id)
+
+def _dec(s):
+    out = {}
+    for kind, cnt in json.loads(s or '{}').items():
+        out[kind] = C.Counter({k: v for k, v in cnt.items()})
+    return out
+
+
+def _parse(key):
+    t = key.split('|')
+    return [None if x == '' else (int(x) if re.fullmatch(r'-?\d+', x) else x) for x in t]
+
+
+def _mode(cnt):
+    """(value, n at the mode, total n) of a Counter of values; ties go to the smaller value."""
+    if not cnt: return None, 0, 0
+    tot = sum(cnt.values())
+    v = sorted(cnt.items(), key=lambda kv: (-kv[1], kv[0] if isinstance(kv[0], (int, float)) else 0))[0]
+    return v[0], v[1], tot
+
+
+def _field(value, nmode, n, kind='const', lo=None, hi=None, **kw):
+    agree = round(nmode / n, 3) if n else None
+    few = (n < MIN_N_DIST) if kind == 'dist' else (n < MIN_N or (agree is not None and agree < MIN_AGREE)) if kind == 'const' else n < MIN_N
+    d = dict(value=value, n=n, agree=agree, few=bool(few))
+    if lo is not None: d['lo'] = lo
+    if hi is not None: d['hi'] = hi
+    d.update(kw)
+    return d
+
+
+def _vals(obs, kind, tag=None, idx=1):
+    """Counter of the idx-th key part of obs[kind] (optionally only keys whose tag == tag)."""
+    out = C.Counter()
+    for key, n in (obs.get(kind) or {}).items():
+        p = _parse(key)
+        if tag is not None and p[0] != tag: continue
+        if len(p) > idx and p[idx] is not None: out[p[idx]] += n
+    return out
+
+
+def startup_of(obs):
+    """(startup frame, n contacts at it, n contacts): the smallest contact rel seen at least twice (any when under 3
+    contacts), + 1."""
+    rels = C.Counter()
+    for key, n in (obs.get('contact') or {}).items():
+        p = _parse(key)
+        if p[1] is not None and p[1] >= 2: rels[p[1]] += n   # contact on the root's first frames: a part read as a root, not a startup
+    if not rels: return None, 0, 0
+    tot = sum(rels.values())
+    cand = sorted(r for r, n in rels.items() if n >= 2) if tot >= MIN_N else sorted(rels)
+    if not cand: cand = sorted(rels)
+    r = cand[0]
+    return r + 1, sum(n for q, n in rels.items() if q >= r), tot
+
+
+def adv_field(obs, kind, states, s_rel):
+    """The advantage field from obs[kind] (keys state|adv|rel_first) in the given states, normalised to the first active
+    frame (s_rel = startup - 1): mode, agreement, and the range seen among the samples that agree on the stun."""
+    norm = C.Counter(); raw = C.defaultdict(list)
+    for key, n in (obs.get(kind) or {}).items():
+        st, adv, rf = _parse(key)[:3]
+        if st not in states or adv is None or rf is None: continue
+        a0 = adv - (rf - s_rel) if s_rel is not None else adv
+        norm[a0] += n
+        raw[a0].append(adv)
+    v, nm, n = _mode(norm)
+    if v is None: return None
+    return _field(v, nm, n, lo=min(raw[v]), hi=max(raw[v]))
+
+
+def measure(obs, char=None, scale_raw=None):
+    """Fields from one move's merged obs (one patch). scale_raw: {move id: clean damage} of the character, for the
+    starter scaling. Returns {field: {value, n, agree, few, lo?, hi?}}."""
+    f = {}
+    starts = sum((obs.get('start') or {}).values())
+    spawn = _vals(obs, 'spawn', idx=1)
+    is_proj = starts and sum(spawn.values()) / starts >= 0.5
+    if is_proj:
+        v, nm, n = _mode(spawn)
+        f['startup'] = _field(v + 1, nm, n, source_kind='projectile spawn')
+    else:
+        su, nm, n = startup_of(obs)
+        if su is not None: f['startup'] = _field(su, nm, n)
+    # total: on whiff or block (a hit can run into a longer action: a super's or throw's cinematic, a hit version), else on hit;
+    # an outcome whose own mode differs is shown apart (total_whiff / total_block / total_hit)
+    tot = _vals(obs, 'total', 'whiff') + _vals(obs, 'total', 'block') + _vals(obs, 'total', 'parry')
+    if not tot:
+        tot = _vals(obs, 'total', 'hit') + _vals(obs, 'total', 'grab')
+    v, nm, n = _mode(tot)
+    if v is not None:
+        f['total'] = _field(v, nm, n)
+        for oc in ('whiff', 'block', 'hit'):
+            vo, no, n2 = _mode(_vals(obs, 'total', oc) + (_vals(obs, 'total', 'grab') if oc == 'hit' else C.Counter()))
+            if vo is not None and vo != v: f[f'total_{oc}'] = _field(vo, no, n2)
+    if is_proj and 'startup' in f and 'total' in f:
+        f['recovery'] = _field(f['total']['value'] - f['startup']['value'], min(f['total']['agree'] * f['total']['n'], f['startup']['agree'] * f['startup']['n']),
+                               min(f['total']['n'], f['startup']['n']), note='frames after the projectile appears until the owner can act (total - startup)')
+    s_rel = f['startup']['value'] - 1 if 'startup' in f and not is_proj else None
+    if not is_proj:
+        for name, kind, states in (('block_adv', 'block', ('normal',)), ('block_adv_dr', 'block', ('dr',)),
+                                   ('block_adv_burnout', 'block', ('burnout',)), ('hit_adv', 'hit', ('normal',)),
+                                   ('hit_adv_dr', 'hit', ('dr',)), ('ch_adv', 'ch', ('normal',)), ('pc_adv', 'pc', ('normal',))):
+            x = adv_field(obs, kind, states, s_rel)
+            if x: f[name] = x
+        oh = _vals(obs, 'onhit', idx=0)
+        if oh:
+            v, nm, n = _mode(oh)
+            if v in ('kd', 'air'):
+                f['on_hit'] = _field({'kd': 'knockdown', 'air': 'launch'}[v], nm, n, kind='text')
+    # damage: the whole move's (dmg_total, every hit of the instance); damage_first: its first hit, when that differs
+    for name, tag in (('damage', 'hit'), ('damage_ch', 'ch'), ('damage_pc', 'pc')):
+        v, nm, n = _mode(_vals(obs, 'dmg_total', tag) or _vals(obs, 'dmg', tag))
+        if v is not None: f[name] = _field(v, nm, n)
+    v, nm, n = _mode(_vals(obs, 'dmg', 'hit'))
+    if v is not None and v != (f.get('damage') or {}).get('value'): f['damage_first'] = _field(v, nm, n)
+    if scale_raw:
+        rat = C.Counter()
+        for key, n in (obs.get('scale2') or {}).items():
+            nid, val = _parse(key)[:2]
+            raw = scale_raw.get(nid)
+            if raw and val is not None:
+                rat[int(round(100 * val / raw / 5.0) * 5)] += n
+        v, nm, n = _mode(rat)
+        if v is not None: f['starter_scaling'] = _field(v, nm, n, note="the next hit's damage after this move as a combo's first hit, % of its own damage")
+    for name, kind, tag in (('drive_damage_block', 'drv', 'block_dmg'), ('drive_gain_block', 'drv', 'block_gain'),
+                            ('drive_gain_hit', 'drv', 'hit_gain'), ('drive_damage_hit', 'drv', 'hit_dmg'), ('drive_damage_pc', 'drv', 'pc_dmg'),
+                            ('super_gain_block', 'sup', 'block_own'), ('super_gain_hit', 'sup', 'hit_own'),
+                            ('super_gain_opp_block', 'sup', 'block_tgt'), ('super_gain_opp_hit', 'sup', 'hit_tgt'),
+                            ('hitstop_block', 'hitstop', 'block'), ('hitstop_hit', 'hitstop', 'hit')):
+        v, nm, n = _mode(_vals(obs, kind, tag))
+        if v is None: continue
+        if name in ('drive_damage_hit', 'drive_damage_pc'):
+            if v == 0: continue
+            v = -v   # FocusTgt is the victim's Drive change (negative): shown as damage
+        f[name] = _field(v, nm, n)
+    for kind, field in KD_FIELD.items():
+        vals = _vals(obs, 'kd', kind)
+        v, nm, n = _mode(vals)
+        if v is not None:
+            f[field] = _field(v, nm, n, lo=min(vals), hi=max(vals))
+    cc = _vals(obs, 'cancel', idx=0)
+    if cc:
+        f['cancels'] = _field(', '.join(f'{k} {n}' for k, n in cc.most_common()), sum(cc.values()), sum(cc.values()), kind='text')
+    return f
+
+
+# ---------------------------------------------------------------- input notation and labels
+
+def _label(name, char, A):
+    return A.pretty(name, char) if name else None
+
+
+def base_label(label):
+    return re.sub(r' \((L|M|H|OD)\)$', '', label or '')
+
+
+def notation(char, name, label, strength, od, button, motion, parts_names=(), aliases=None):
+    """Input notation (P3: 5MP, 236LK, 623KK, LPLK) for a root id, or None. Ours: the normal's own name, the label's input
+    in parentheses (target combos), the throw's direction, the character's aliases (frame_data, ours) with the strength
+    from the id map, else the motion and button voted from the captures."""
+    lab = label or ''
+    if re.fullmatch(r'(j\.)?[1-9]?[LMH][PK]', lab):
+        return lab
+    m = re.search(r'\(([1-9j][^()]*~[^()]*)\)', lab)
+    if m:
+        return m.group(1)
+    if name and name.startswith('NG'):
+        names = [name] + list(parts_names)
+        if any(n.startswith('NGA_4') for n in names): return '4LPLK'
+        if any(n.startswith(('NGA_8', 'NGS_AIR')) for n in names): return 'j.LPLK'
+        return 'LPLK'
+    if name and name.startswith('ATK_CTA_4'): return '6HPHK'
+    if name and re.fullmatch(r'ATK_CTA(_\w+)?', name) and not DRIVE_RUSH.search(name): return 'HPHK'
+    al = (aliases or {}).get(base_label(lab)) or (aliases or {}).get(lab)
+    btn = button if button in ('P', 'K') else None
+    if not al and motion and btn:
+        al = f'{motion}?{btn}'
+    if not al:
+        return None
+    if '?' in al:
+        if od:
+            return re.sub(r'\?([PK])', lambda x: x.group(1) * 2, al)
+        if strength in ('L', 'M', 'H'):
+            return al.replace('?', strength)
+        return al.replace('?', '')
+    return al
+
+
+def kind_of(name, A, char):
+    if not name: return 'other'
+    if name.startswith('NG'): return 'throw'
+    if name.startswith(('SA', 'CAA')): return 'super'
+    if name.startswith('ATK_CTA'): return 'drive'
+    if A.special_split(name)[0] or name.startswith('SP'): return 'special'
+    if name.startswith('ATK_'): return 'normal'
+    return 'unique'
+
+
+# ---------------------------------------------------------------- build
+
+def _patch_moves(patch, folder=FRAME_DATA):
+    """{(char, move id)} the hand-checked patch-notes file names as changed in `patch` (Q9), and the file's entries."""
+    p = os.path.join(folder, PATCH_MOVES.format(patch=patch))
+    if not os.path.exists(p): return set(), []
+    d = json.load(open(p, encoding='utf-8'))
+    out = set()
+    for e in d.get('moves') or []:
+        if e.get('marks', True) is False: continue
+        for i in e.get('ids') or []:
+            out.add((e['char'], int(i)))
+    return out, d.get('moves') or []
+
+
+def _load_obs(con, patches=None):
+    """{(patch, char, move id): {'name': Counter, 'obs': {kind: Counter}}} from move_obs joined with sets.patch (sets on one
+    patch only; 'mixed' and untagged sets are left out)."""
+    q = ('SELECT s.patch, o.char, o.move_id, o.name, o.obs FROM move_obs o JOIN sets s ON s.set_key = o.set_key '
+         "WHERE s.patch IS NOT NULL AND s.patch != 'mixed'")
+    out = {}
+    for patch, ch, mv, name, ob in con.execute(q):
+        if patches and patch not in patches: continue
+        a = out.setdefault((patch, ch, mv), {'name': C.Counter(), 'obs': {}})
+        if name: a['name'][name] += 1
+        for kind, cnt in _dec(ob).items():
+            a['obs'].setdefault(kind, C.Counter()).update(cnt)
+    return out
+
+
+def id_map(per, chain_of):
+    """The per-patch move id map (actionids.json body) from the merged obs: {patch: {char: {'%04d' id: entry}}}."""
+    from . import actionids as AID
+    out = {}
+    for (patch, ch, mv), a in sorted(per.items()):
+        ob = a['obs']
+        votes = {k: n for k, n in (ob.get('vote') or {}).items()}
+        st = ob.get('start') or {}
+        starts = sum(st.values())
+        odc = ob.get('od') or {}
+        od_starts = odc.get('1', 0)
+        od_n = sum(odc.values())
+        dec = AID.decide(votes, od_n if od_n else starts, od_starts)
+        e = dict(name=a['name'].most_common(1)[0][0] if a['name'] else None, starts=starts, modern_starts=st.get('modern', 0),
+                 votes=dict(sorted(votes.items(), key=lambda kv: -kv[1])), **dec, root=None)
+        out.setdefault(patch, {}).setdefault(ch, {})['%04d' % mv] = e
+    for (patch, ch), parts in chain_of.items():
+        for root, pids in parts.items():
+            for pid in pids:
+                k = '%04d' % pid
+                cur = out.setdefault(patch, {}).setdefault(ch, {}).get(k)
+                if cur is None or cur['starts'] * 3 < pids[pid]:
+                    out[patch][ch][k] = dict(name=(cur or {}).get('name'), starts=(cur or {}).get('starts', 0), status='part',
+                                            strength=None, od=False, button=None, n=0, share=0.0, od_share=0.0, votes={},
+                                            root='%04d' % root, modern_starts=0)
+    return out
+
+
+def chains(per):
+    """{(patch, char): {root id: {part id: times seen}}} from the 'chain' obs (Q4)."""
+    out = {}
+    for (patch, ch, mv), a in per.items():
+        c = C.Counter()
+        for key, n in (a['obs'].get('chain') or {}).items():
+            pid = _parse(key)[0]
+            if pid is not None: c[pid] += n
+        if c:
+            out.setdefault((patch, ch), {})[mv] = dict(c)
+    return out
+
+
+def build(con=None, patches=None, folder=FRAME_DATA, write_files=True, write_table=True, fat=None, quiet=False):
+    """Roll move_obs up per (patch, character, root id): move_frames rows, the export and the id map. Returns the export."""
+    import shared_core_analyze as A
+    import datetime as dt
+    per = _load_obs(con, patches)
+    chain_of = chains(per)
+    ids = id_map(per, chain_of)
+    order = sorted({p for p, _, _ in per})
+    part_ids = {(p, ch): {pid for r in roots.values() for pid in r} for (p, ch), roots in chain_of.items()}
+    # rows per patch, with carry-forward
+    chars = {}
+    prev = {}   # (char, id) -> the last patch's move dict
+    for patch in order:
+        changed, _ = _patch_moves(patch, folder)
+        raw_dmg = C.defaultdict(dict)
+        for (p, ch, mv), a in per.items():
+            if p != patch: continue
+            v, _, _ = _mode(_vals(a['obs'], 'dmg', 'hit'))
+            if v: raw_dmg[ch][mv] = v
+        here = {}
+        for (p, ch, mv), a in per.items():
+            if p != patch: continue
+            ob = a['obs']
+            starts = sum((ob.get('start') or {}).values())
+            in_parts = sum(r.get(mv, 0) for r in chain_of.get((p, ch), {}).values())
+            if starts == 0 or (in_parts and in_parts > 3 * starts):
+                continue   # a part of another move (the chain table), not a move of its own
+            name = a['name'].most_common(1)[0][0] if a['name'] else None
+            e = (ids.get(patch, {}).get(ch) or {}).get('%04d' % mv) or {}
+            st = e.get('strength'); od = bool(e.get('od'))
+            label = _label(name, ch, A)
+            if label:
+                label = base_label(label) + (' (OD)' if od else f' ({st})' if st and kind_of(name, A, ch) == 'special' else '')
+            pnames = [ (ids.get(patch, {}).get(ch, {}).get('%04d' % q) or {}).get('name') or '' for q in (chain_of.get((p, ch), {}).get(mv) or {})]
+            motion = _mode(_vals(ob, 'motion', idx=0))
+            mot = motion[0] if motion[0] and motion[2] >= MIN_N and motion[1] / motion[2] >= 0.6 else None
+            fd = A.frame_data(ch) or {}
+            inp = notation(ch, name, label, st, od, e.get('button'), mot, pnames, fd.get('aliases'))
+            fields = measure(ob, ch, raw_dmg.get(ch))
+            for fk in ('reach', 'reach_vs_move'):
+                r = (fd.get(fk) or {}).get(inp) if inp else None
+                if r and isinstance(r, list) and len(r) >= 3:
+                    fields[fk] = _field(r[0], r[2], r[2], kind='dist', hi=r[1], note='p90 / max contact distance (units; 2 units = 1 square), all patches (whiff_reach.py)')
+            modern = (ob.get('start') or {}).get('modern', 0)
+            here[(ch, mv)] = dict(id=mv, name=name, label=label, input=inp, kind=kind_of(name, A, ch), strength=st, od=od,
+                                  id_status=e.get('status'), starts=starts, modern_share=round(modern / starts, 3) if starts else 0,
+                                  parts=sorted((chain_of.get((p, ch), {}).get(mv) or {}), key=lambda q: -chain_of[(p, ch)][mv][q])[:8],
+                                  fields=fields, patch=patch)
+        # carry-forward (F4) and the patch-notes marks (Q9)
+        for key, old in prev.items():
+            cur = here.get(key)
+            if cur is None:
+                cur = dict(old, fields={}, starts=0, patch=patch)
+                here[key] = cur
+            for fk, fv in old['fields'].items():
+                if FIELD_KIND.get(fk) == 'dist': continue
+                mine = cur['fields'].get(fk)
+                agreeing = round((mine['agree'] or 0) * mine['n']) if mine else 0
+                if mine and agreeing >= CARRY_N:
+                    if key in changed and fv.get('value') != mine.get('value'):
+                        mine['was'] = fv.get('value')
+                    continue
+                cv = dict(fv)
+                cv['carried'] = fv.get('carried') or old['patch']
+                if key in changed: cv['changed'] = patch
+                if mine: cv['new'] = {k: mine[k] for k in ('value', 'n') if k in mine}
+                cur['fields'][fk] = cv
+        for key, mv in here.items():
+            if key in changed:
+                mv['changed_in'] = patch
+        prev = {k: dict(v) for k, v in here.items()}
+        for (ch, mvid), mv in here.items():
+            chars.setdefault(ch, {}).setdefault(patch, []).append(mv)
+    # variants: two ids with one input -> the one with fewer starts is a variant of the other
+    for ch, by in chars.items():
+        for patch, mvs in by.items():
+            seen = {}
+            for mv in sorted(mvs, key=lambda m: -m['starts']):
+                if mv['input'] and mv['input'] in seen:
+                    mv['variant_of'] = seen[mv['input']]
+                elif mv['input']:
+                    seen.setdefault(mv['input'], mv['id'])
+            mvs.sort(key=lambda m: (('normal', 'throw', 'drive', 'unique', 'special', 'super', 'other').index(m['kind']), m['input'] or '~', m['id']))
+    export = dict(version=VERSION, built=dt.date.today().isoformat(), patches=order,
+                  source='SHOTOKAN: measured from replay captures (T-114). Keyed by the game action id; values per patch.',
+                  thresholds=dict(min_n=MIN_N, min_agree=MIN_AGREE, min_n_dist=MIN_N_DIST, carry_n=CARRY_N, publish_agree=PUBLISH_AGREE),
+                  fields={k: v for k, v in FIELDS}, not_measured=list(NOT_MEASURED), characters=chars)
+    rep = check(export, fat=fat, folder=folder)
+    if write_table and con is not None:
+        _write_table(con, chars)   # the table is internal (sf6.db): it keeps the withheld fields; the export drops them
+    gate = {fk: (r['agree'] >= PUBLISH_AGREE if r['n'] else None) for fk, r in rep['fields'].items()}
+    export['gate'] = {fk: ('publish' if g else 'withheld' if g is False else 'no cross-check') for fk, g in gate.items()}
+    # withheld from the export (Q5 / P4: publish nothing whose cause is unknown): a field under the 85% gate, and a move's
+    # value that disagrees with its wiki / FAT reference (the same value on any patch); the table keeps both
+    bad = rep.get('bad') or {}
+    for ch, by in chars.items():
+        for mvs in by.values():
+            for mv in mvs:
+                mv['withheld'] = sorted(fk for fk, fv in mv['fields'].items() if export['gate'].get(fk) == 'withheld'
+                                        or (ch, mv['id'], fk) in bad and bad[(ch, mv['id'], fk)] == fv.get('value'))
+                for fk in mv['withheld']:
+                    mv['fields'].pop(fk, None)
+    if write_files:
+        os.makedirs(folder, exist_ok=True)
+        _write_json(os.path.join(folder, EXPORT), export)
+        _write_json(os.path.join(folder, ID_MAP), dict(version=VERSION, built=export['built'], rules=dict(
+            min_votes=__import__('shotokan.actionids', fromlist=['x']).MIN_VOTES, min_share=MIN_AGREE, od_share=0.5),
+            note='Per patch and character: the game action id -> strength (Classic input vote), OD (2-bar drain), button, '
+                 'status (pure / shared / od / unknown / part) and the counts. Built by cli.py frames build (T-114 / T-117).',
+            patches=ids))
+    export['_check'] = rep
+    return export
+
+
+def _write_json(path, obj):
+    tmp = path + '.tmp'
+    with open(tmp, 'w', encoding='utf-8') as fh:
+        json.dump(obj, fh, ensure_ascii=False, indent=1, sort_keys=False)
+        fh.write('\n')
+    os.replace(tmp, path)
+
+
+TABLE_COLS = ('patch', 'char', 'move_id', 'input', 'label', 'kind', 'strength', 'field', 'value', 'n', 'agree', 'lo', 'hi',
+              'few', 'carried_from', 'changed_in')
+
+
+def _write_table(con, chars):
+    con.execute('DELETE FROM move_frames')
+    rows = []
+    for ch, by in chars.items():
+        for patch, mvs in by.items():
+            for mv in mvs:
+                st = 'OD' if mv['od'] else mv['strength']
+                for fk, fv in mv['fields'].items():
+                    val = fv.get('value')
+                    rows.append((patch, ch, mv['id'], mv['input'], mv['label'], mv['kind'], st, fk,
+                                 val if not isinstance(val, (dict, list)) else json.dumps(val), fv.get('n'), fv.get('agree'),
+                                 fv.get('lo'), fv.get('hi'), int(bool(fv.get('few'))), fv.get('carried'), fv.get('changed')))
+    con.executemany(f"INSERT INTO move_frames ({','.join(TABLE_COLS)}) VALUES ({','.join('?' * len(TABLE_COLS))})", rows)
+    return len(rows)
+
+
+# ---------------------------------------------------------------- the cross-check (P4, internal: F9)
+
+CHECK_FIELDS = {
+    # our field: (wiki source in frame_data, FAT key)
+    'startup': ('frames:0', 'startup'), 'total': ('frames:total', 'total'), 'block_adv': ('block_adv', 'onBlock'),
+    'hit_adv': ('hit:1', 'onHit'), 'pc_adv': (None, 'onPC'),
+    # out of a Drive Rush: the normal value + 4 (the game's rule; FAT's DRoB / DRoH are a Drive Rush cancel's advantage,
+    # another thing, never compared)
+    'block_adv_dr': ('block_adv+4', 'onBlock+4'), 'hit_adv_dr': ('hit:1+4', 'onHit+4'),
+    'damage': (None, 'dmg'), 'drive_damage_block': (None, 'DDoB'), 'drive_gain_hit': (None, 'DGain'),
+    'super_gain_hit': (None, 'SelfSoH'), 'super_gain_block': (None, 'SelfSoB'), 'super_gain_opp_hit': (None, 'OppSoH'),
+    'super_gain_opp_block': (None, 'OppSoB'), 'hitstop_block': (None, 'hitstop'), 'hitstop_hit': (None, 'hitstop'),
+}
+FAT_NAMES = {'A.K.I.': 'aki', 'C.Viper': 'cviper', 'Chun-Li': 'chunli', 'Dee Jay': 'deejay', 'E.Honda': 'ehonda', 'M.Bison': 'mbison'}
+
+
+def default_fat():
+    """The newest local FAT frame data copy (work\\fat-framedata-*\\SF6FrameData.json; internal cross-check only), or None."""
+    import glob
+    import paths
+    c = sorted(glob.glob(os.path.join(paths.HOME, 'work', 'fat-framedata-*', 'SF6FrameData.json')))
+    return c[-1] if c else None
+
+
+def _num(v):
+    if isinstance(v, bool) or v is None: return None
+    if isinstance(v, (int, float)): return int(v)
+    m = re.match(r'\s*([+-]?\d+)', str(v))
+    return int(m.group(1)) if m else None
+
+
+def _ref(char, inp, field, fat_by):
+    """Reference values for (char, input, field): list of (source, value)."""
+    import shared_core_analyze as A
+    out = []
+    w, fk = CHECK_FIELDS.get(field, (None, None))
+    fd = A.frame_data(char) or {}
+    plus = 0
+    if w and '+' in w:
+        w, p_ = w.split('+'); plus = int(p_)
+    if fk and '+' in fk:
+        fk, p_ = fk.split('+'); plus = int(p_)
+    if w:
+        src, _, idx = w.partition(':')
+        v = (fd.get(src) or {}).get(inp)
+        if v is not None:
+            if idx == 'total' and isinstance(v, list) and len(v) >= 3 and all(isinstance(x, int) for x in v[:3]):
+                out.append(('wiki', v[0] + v[1] + v[2] - 1))
+            elif idx and isinstance(v, list) and len(v) > int(idx if idx.isdigit() else 0) and idx.isdigit():
+                n = _num(v[int(idx)])
+                if n is not None: out.append(('wiki', n))
+            elif not idx:
+                n = _num(v)
+                if n is not None: out.append(('wiki', n))
+    if fk and fat_by:
+        mv = (fat_by.get(A._norm(char)) or {}).get(inp)
+        if mv and mv.get(fk) is not None:
+            n = _num(mv[fk])
+            if n is not None and not (field == 'drive_gain_hit' and n < 0):   # an OD move's / Drive Impact's cost, not a gain
+                out.append(('FAT', n))
+    return [(s_, v + plus) for s_, v in out]
+
+
+def check(export, fat=None, folder=FRAME_DATA):
+    """Agreement of our measured values with the wiki (local frame_data) and FAT, per field and per character. Internal
+    (F9): the report names the disagreements; nothing of it is exported. Returns {'fields': {field: {agree, n}},
+    'chars': {char: {field: (agree, n)}}, 'lines': [text]}."""
+    fat_by = {}
+    fp = fat if fat else None
+    if fp and os.path.exists(fp):
+        try:
+            raw = json.load(open(fp, encoding='utf-8'))
+            import shared_core_analyze as A
+            for c, d in raw.items():
+                mv = {}
+                for grp in (d.get('moves') or {}).values():
+                    for m in grp.values():
+                        if m.get('numCmd'): mv.setdefault(m['numCmd'], m)
+                fat_by[A._norm(FAT_NAMES.get(c, c))] = mv
+        except (OSError, ValueError):
+            fat_by = {}
+    per_field = C.defaultdict(lambda: [0, 0]); per_char = C.defaultdict(lambda: C.defaultdict(lambda: [0, 0]))
+    diffs, bad = [], {}
+    for ch, by in sorted(export.get('characters', {}).items()):
+        # compared on the patch the references describe (REFERENCE_PATCH), else the character's newest
+        pt = REFERENCE_PATCH if REFERENCE_PATCH in by else (sorted(by)[-1] if by else None)
+        for mv in by.get(pt, []):
+            if not mv.get('input') or mv.get('variant_of'): continue
+            for fk in CHECK_FIELDS:
+                fv = mv['fields'].get(fk)
+                if not fv or fv.get('carried') or fv.get('few'): continue
+                refs = _ref(ch, mv['input'], fk, fat_by)
+                if not refs: continue
+                ok = any(v == fv['value'] for _, v in refs)
+                per_field[fk][0] += ok; per_field[fk][1] += 1
+                per_char[ch][fk][0] += ok; per_char[ch][fk][1] += 1
+                if not ok:
+                    bad[(ch, mv['id'], fk)] = fv['value']
+                    diffs.append(f"  {ch} {mv['input']} ({mv['label']}, id {mv['id']}) {fk}: ours {fv['value']} (n {fv['n']}, "
+                                 f"agree {fv['agree']}) vs " + ', '.join(f'{s} {v}' for s, v in refs))
+    fields = {fk: dict(agree=round(a / n, 3) if n else 0.0, n=n) for fk, (a, n) in per_field.items()}
+    for fk in FIELD_KIND:
+        fields.setdefault(fk, dict(agree=0.0, n=0))
+    L = [f"frames check (T-114 P4, internal: never published, F9) built {export.get('built')}; FAT: {fp or 'not given'}",
+         f'A field with a cross-check publishes at {int(PUBLISH_AGREE * 100)}%+ agreement (compared: measured values with '
+         f'n >= {MIN_N} and {int(MIN_AGREE * 100)}%+ agreement, not carried, on patch {REFERENCE_PATCH}).', '',
+         'Per field (agree / compared):']
+    for fk, _ in FIELDS:
+        r = fields[fk]
+        L.append(f"  {fk:<24} {('%5.1f%%' % (100 * r['agree'])) if r['n'] else '    - '}  {r['n']:>5}   "
+                 f"{'publish' if r['n'] and r['agree'] >= PUBLISH_AGREE else 'WITHHELD' if r['n'] else 'no cross-check'}")
+    L += ['', 'Per character (field agree/compared):']
+    for ch in sorted(per_char):
+        L.append(f'  {ch}: ' + ', '.join(f"{fk} {a}/{n}" for fk, (a, n) in sorted(per_char[ch].items())))
+    L += ['', f'Disagreements ({len(diffs)}):'] + diffs
+    return dict(fields=fields, chars={c: {f: tuple(v) for f, v in d.items()} for c, d in per_char.items()}, lines=L, bad=bad)
+
+
+# ---------------------------------------------------------------- reading it back
+
+def load_export(folder=FRAME_DATA):
+    p = os.path.join(folder, EXPORT)
+    return json.load(open(p, encoding='utf-8')) if os.path.exists(p) else {}
+
+
+def show(export, char, patch=None):
+    by = (export.get('characters') or {}).get(char)
+    if not by: return f'no measured moves for {char}'
+    patch = patch or sorted(by)[-1]
+    L = [f'{char}, patch {patch}: {len(by[patch])} moves (measured from captures; * few samples, ~ carried, ! changed in patch)']
+    def fmt(f, k):
+        v = f.get(k)
+        if not v: return '-'
+        s = f"{v['value']:+d}" if k.endswith('_adv') and isinstance(v['value'], int) else str(v['value'])
+        if v.get('lo') is not None and v.get('hi') is not None and v['lo'] != v['hi'] and k.endswith('adv'): s += f"..{v['hi']:+d}"
+        return s + ('*' if v.get('few') else '') + ('~' if v.get('carried') else '') + ('!' if v.get('changed') else '')
+    L.append(f"  {'input':<10} {'label':<34} {'id':>5} {'start':>6} {'total':>6} {'block':>8} {'hit':>8} {'dmg':>6} {'n':>5}")
+    for mv in by[patch]:
+        f = mv['fields']
+        L.append(f"  {(mv['input'] or '-'):<10} {(mv['label'] or mv['name'] or '')[:34]:<34} {mv['id']:>5} {fmt(f, 'startup'):>6} "
+                 f"{fmt(f, 'total'):>6} {fmt(f, 'block_adv'):>8} {fmt(f, 'hit_adv'):>8} {fmt(f, 'damage'):>6} {mv['starts']:>5}"
+                 + (f"  (variant of {mv['variant_of']})" if mv.get('variant_of') else ''))
+    return '\n'.join(L)
+
+
+# ---------------------------------------------------------------- patch notes -> move ids (Q9: a draft for a hand check)
+
+ARROWS = {'↓': '2', '↙': '1', '←': '4', '↖': '7', '↑': '8', '↗': '9', '→': '6', '↘': '3'}
+BUTTONS = (('2 Punches', 'PP'), ('2 Kicks', 'KK'), ('Light Punch', 'LP'), ('Medium Punch', 'MP'), ('Heavy Punch', 'HP'),
+           ('Light Kick', 'LK'), ('Medium Kick', 'MK'), ('Heavy Kick', 'HK'), ('Punch', 'P'), ('Kick', 'K'), ('P', 'P'), ('K', 'K'))
+STRENGTH_WORDS = (('Normal/Overdrive', 'LMHO'), ('Light or Overdrive', 'LO'), ('Medium/Overdrive', 'MO'), ('Normal', 'LMH'),
+                  ('Overdrive', 'O'), ('Light', 'L'), ('Medium', 'M'), ('Heavy', 'H'))
+STANCE = (('Standing ', '5'), ('Crouching ', '2'), ('Jumping ', 'j.'))
+UNSURE = re.compile(r'Modern Controls|Assisted Combo|SP/|Drink level|during|Hold|Boosted|Denjin|Cancel|2nd Attack|3rd Attack|>|Critical Art', re.I)
+
+
+def _char_key(name, chars):
+    import shared_core_analyze as A
+    n = A._norm(name).replace('edmond', 'e')
+    for c in chars:
+        if A._norm(c) == n: return c
+    return None
+
+
+def _title_inputs(title):
+    """(move name, [candidate inputs], strengths string, note) from a Buckler patch-notes title."""
+    t = re.sub(r'<br>', ' || ', title)
+    name, _, cmd = t.partition(' || ')
+    name = name.strip(); cmd = cmd.strip().strip('()')
+    sts = ''
+    core = name
+    for w, code in STRENGTH_WORDS:
+        if core.startswith(w + ' '):
+            sts = code; core = core[len(w) + 1:]; break
+    for w, d in STANCE:
+        if core.startswith(w):
+            btn = next((b for word, b in BUTTONS[2:8] if core[len(w):].startswith(word)), None)
+            if btn: return core, [d + btn], sts, None
+    if not cmd:
+        if core.startswith('Drive Reversal'): return core, ['6HPHK'], sts, None
+        if core.startswith('Drive Impact'): return core, ['HPHK'], sts, None
+        return core, [], sts, 'no input in the title'
+    m = re.match(r'Charge (\S), then (\S)\+(.+)$', cmd)
+    if m:
+        mot = f'[{ARROWS.get(m.group(1), "?")}]{ARROWS.get(m.group(2), "?")}'; rest = m.group(3)
+    else:
+        mot = ''.join(ARROWS.get(ch, '') for ch in cmd.split('+')[0]) if '+' in cmd else ''
+        rest = cmd.split('+', 1)[1] if '+' in cmd else cmd
+    rest = rest.split(' during')[0].split(' >')[0].strip()
+    btns = []
+    for part in re.split(r' or | and ', rest):
+        part = part.strip().replace('Hold ', '')
+        b = next((code for word, code in BUTTONS if part == word or part.startswith(word + ' ') or part == word), None)
+        if b: btns.append(b)
+    if not btns and '>' in cmd:   # a target combo: Heavy Punch > Heavy Kick
+        seq = [next((code for word, code in BUTTONS[2:8] if p.strip().startswith(word)), None) for p in cmd.split('>')]
+        if all(seq):
+            return core, ['~'.join(seq)], sts, 'target combo'
+    out = []
+    for b in btns:
+        if b in ('PP', 'KK'):
+            out.append(mot + b)
+        elif b in ('P', 'K'):
+            for s_ in (sts.replace('O', '') or 'LMH'):
+                out.append(mot + s_ + b)
+            if 'O' in sts: out.append(mot + b * 2)
+        else:
+            out.append(mot + b)
+    if 'O' in sts and not any(x.endswith(('PP', 'KK')) for x in out) and btns:
+        out.append(mot + btns[0][-1] * 2)
+    if sts == 'O':
+        out = [x for x in out if x.endswith(('PP', 'KK'))] or out
+    return core, out, sts, None
+
+
+def draft_patch_moves(notes_path, patch, export):
+    """A draft of frame_data\\patch_moves_<patch>.json from a saved Buckler battle_change JSON: each move named in the
+    patch notes, matched to the move ids of the patch before by input notation (and super / Drive moves by name), with
+    `uncertain` set where the match needs a look (Modern-control entries, follow-ups, holds, drink levels, no input or no
+    id found, several ids where one was expected). shog checks it by hand (Q9); `marks: false` keeps an entry from marking
+    its moves changed (bug fixes on Modern inputs)."""
+    notes = json.load(open(notes_path, encoding='utf-8'))
+    chars = export.get('characters') or {}
+    out = []
+    for f in notes.get('fighter') or []:
+        ch = _char_key(f.get('fighter_id', ''), chars)
+        by = chars.get(ch) or {}
+        before = [p for p in sorted(by) if p < str(patch)]
+        mvs = by.get(before[-1] if before else (sorted(by)[-1] if by else None), [])
+        for e in f.get('detail') or []:
+            title = re.sub(r'\s*<br>\s*', ' ', e.get('title') or '').strip()
+            cats = {b.get('category') for b in e.get('body') or []}
+            kind = 'fix' if cats == {'不具合修正'} else 'adjust+fix' if '調整・不具合修正' in cats else 'adjust'
+            core, inputs, sts, note = _title_inputs(e.get('title') or '')
+            ids = []
+            if inputs:
+                ids = [mv['id'] for mv in mvs if mv.get('input') in inputs or (note == 'target combo' and mv.get('input') and mv['input'].endswith(inputs[0].split('~', 1)[1]) and inputs[0].split('~')[0] in mv['input'])]
+            sa = re.match(r'Super Art (\d)', core)
+            if not ids and sa:
+                ids = [mv['id'] for mv in mvs if (mv.get('label') or '').startswith(f'SA{sa.group(1)} ') and not mv.get('variant_of')]
+            if not ids:   # by name: the title's move name in our label
+                key = re.sub(r'\s*\(.*?\)', '', core).strip().lower()
+                ids = [mv['id'] for mv in mvs if key and key in base_label(mv.get('label') or '').lower()]
+                if ids: note = (note + '; ' if note else '') + 'matched by name only'
+            unsure = bool(UNSURE.search(title)) or not ids or bool(note)
+            exp = len(inputs) if inputs else 1
+            if ids and len(ids) > exp + sum(1 for mv in mvs if mv['id'] in ids and mv.get('variant_of')):
+                unsure = True; note = (note + '; ' if note else '') + 'more ids than inputs'
+            out.append(dict(char=ch or f.get('fighter_id'), title=title, kind=kind, inputs=inputs, ids=sorted(ids),
+                            labels=sorted({mv.get('label') or '' for mv in mvs if mv['id'] in ids}),
+                            uncertain=unsure, note=note, marks=not (kind == 'fix' and re.search(r'Modern Controls', title))))
+    return dict(patch=str(patch), source=os.path.basename(notes_path), checked=False,
+                note=('Draft (cli.py frames patchmap): each patch-notes move matched to move ids by input notation from our '
+                      'move_frames, uncertain ones marked. Check by hand, fix ids, then set checked to true. marks: false = the '
+                      "entry doesn't mark its moves changed (e.g. a Modern-input bug fix)."),
+                moves=out)
+
+
+# ---------------------------------------------------------------- the T-117 check
+
+def verify_labels(limit=300, seed=17, files=None):
+    """Special strengths on a sample of captures: the rule before T-117 (input on every side; SF6_STRENGTH_LEGACY) against
+    the new one (Classic: the input, unchanged; Modern: the id map, then the name), per start, Classic and Modern sides apart, and both
+    against the id map's own strength for ids it pins. Read-only. Returns text."""
+    import glob, random
+    import paths
+    import shared_core_analyze as A
+    from . import actionids as AID
+    files = list(files) if files else sorted(glob.glob(os.path.join(paths.REPLAYS, '*.json.gz')))
+    random.Random(seed).shuffle(files)
+    files = files[:limit]
+    tally = {c: C.Counter() for c in ('classic', 'modern')}
+    changed = C.Counter()
+
+    def labels(path, legacy):
+        old = os.environ.pop('SF6_STRENGTH_LEGACY', None)
+        if legacy: os.environ['SF6_STRENGTH_LEGACY'] = '1'
+        try:
+            d = A.load_capture(path); ch, mn = A.label_capture(d)
+        finally:
+            os.environ.pop('SF6_STRENGTH_LEGACY', None)
+            if old is not None: os.environ['SF6_STRENGTH_LEGACY'] = old
+        fr, info = d['frames'], d.get('info') or {}
+        out = {}
+        for s in ('p1', 'p2'):
+            for k in range(1, len(fr)):
+                a, b = fr[k].get(s) or {}, fr[k - 1].get(s) or {}
+                if a.get('raw_action_id') == b.get('raw_action_id'): continue
+                raw = (d.get('raw_move_names') or {}).get(s, {}).get('%04d' % (a.get('raw_action_id') or 0), '')
+                if not A.special_split(raw)[0]: continue
+                lab = A.pretty((mn.get(s) or {}).get('%04d' % a['action_id'], ''), ch[s]) or ''
+                m = re.search(r'\((L|M|H|OD)\)$', lab)
+                out[(s, k)] = (ch[s], a.get('raw_action_id'), m.group(1) if m else None, info.get(f'{s}_control') == 1, lab)
+        return out, info
+
+    for p in files:
+        try:
+            new, info = labels(p, False)
+            old, _ = labels(p, True)
+        except Exception:
+            continue
+        rp = AID.patch_of_replay(info.get('replay_id'))
+        for key, (ch, rid, st_new, modern, lab) in new.items():
+            st_old = (old.get(key) or (None, None, None))[2]
+            t = tally['modern' if modern else 'classic']
+            t['starts'] += 1
+            t['same' if st_old == st_new else 'changed'] += 1
+            if st_old != st_new and not modern: changed[(ch, base_label(lab), st_old, st_new)] += 1
+            ms = AID.strength(ch, rid, rp)
+            if ms and (st_new or st_old):   # ids whose label carries a strength (the map pins normals and strengthless specials too)
+                t['pinned'] += 1
+                t['old_agrees'] += st_old == ms
+                t['new_agrees'] += st_new == ms
+    L = [f'T-117 label check on {len(files)} captures (seed {seed}): special starts, the rule before (input everywhere) vs now (Classic: input; Modern: id map > name)']
+    for c in ('classic', 'modern'):
+        t = tally[c]
+        pct = lambda a, b: f'{100 * a / b:.1f}%' if b else '-'
+        L.append(f"  {c}: {t['starts']} starts; same label {t['same']} ({pct(t['same'], t['starts'])}), changed {t['changed']}; "
+                 f"on ids the map pins ({t['pinned']}): before {pct(t['old_agrees'], t['pinned'])} agreed with the id, now {pct(t['new_agrees'], t['pinned'])}")
+    if changed:
+        L.append('  Classic labels that changed (character, move, before -> now: starts):')
+        for (ch, mv, a, b), n in changed.most_common(25):
+            L.append(f'    {ch} {mv}: {a} -> {b}: {n}')
+    return '\n'.join(L)

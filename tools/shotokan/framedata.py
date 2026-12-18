@@ -31,7 +31,11 @@ import json, os, re
 PUBLIC = ('character', 'aliases', 'reach', 'reach_note', 'reach_vs_move', 'cancel', 'cancel_note',
           'poke_class', 'poke_class_note', 'sweep', 'sweep_note', 'slide', 'slide_note')
 WIKI_SWEEP_KEYS = ('knockdown',)   # inside each sweep entry: the wiki's knockdown column (sweeps.py mark)
-OWN_FILES = re.compile(r'(_boxes\.json|^projectile_speeds\.json|^startup_measured\.json|\.md)$', re.I)
+# our own files, shipped as they are (not character files): box libraries, projectile speeds, measured startups, and the
+# move property reference (T-114, 2026-12-17): move_frames.json, the move id map action_ids.json, the hand-checked
+# patch-notes -> move ids files patch_moves_<patch>.json
+OWN_FILES = re.compile(r'(_boxes\.json|^projectile_speeds\.json|^startup_measured\.json|^move_frames\.json|^action_ids\.json'
+                       r'|^patch_moves_\d+\.json|\.md)$', re.I)
 
 SOURCE = ('SHOTOKAN: measured from replay captures (reach, reach_vs_move, cancel) and marked by hand (poke_class, sweep, '
           'slide). Wiki and FAT values (block advantage, startup / active / recovery, hit advantage, stand notes, '

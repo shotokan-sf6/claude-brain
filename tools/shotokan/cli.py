@@ -79,6 +79,19 @@ Database and outputs
                                           captures without a re-analysis (backs up first; T-110)
   rekka show SET_KEY [--player NAME|CFN]   one set's rekka chains: strength, branch, per stage result / advantage / the defender's choice
   rekka table [--char C] [--player CFN|NAME]  stop shares per stage and the defender's choice after each blocked stage, pooled
+  frames backfill [--set KEY] [--workers N]  move_obs (T-114: per set, player and move id, what the captures showed of each move)
+                                          from the captures, no re-analysis (backs up first)
+  frames build [--patch P,...] [--fat FAT_JSON] [--no-files]  roll move_obs up per patch, character and move id: table move_frames,
+                                          tools\\frame_data\\move_frames.json (ours, ships) and the move id map frame_data\\action_ids.json
+                                          (the analyzer's special strengths, T-117); the wiki / FAT check report to history\\frames-check.txt
+                                          and its publish gate (P4: a checked field exports at 85%+ agreement); backs up first
+  frames check [--fat FAT_JSON]           the check report alone, from the current move_frames.json (internal, never published)
+  frames show CHAR [--patch P]            a character's measured moves as text (input, label, id, startup, total, block / hit adv, damage)
+  frames modern-sets                      set keys with a Modern-control side (re-analyze them after landing T-117), read-only
+  frames patchmap NOTES.json --patch P [--out FILE]  draft frame_data\\patch_moves_<P>.json from a saved Buckler battle_change JSON:
+                                          each patch-notes move matched to move ids by input, uncertain matches marked for a hand check
+  frames verify-labels [--limit N] [--seed S]  T-117 check on a sample of captures: special strengths with the id map vs the
+                                          input rule, Classic and Modern sides apart (read-only)
   timeline backfill [--set KEY] [--workers N]  round_states (the game-state timeline: events + ticks under 40 on the round timer, both
                                           players' state) from the captures without a re-analysis (backs up first)
   timeline show SET_KEY [--game G] [--round R] [--trigger T]  one set's timeline rows (@timer, health %, Drive, super, wall in squares)
@@ -584,6 +597,56 @@ def _main(argv=None):
             con = store.connect(readonly=True); print(RK.table(con, a.char, a.player)); con.close()
         else:
             sys.exit('rekka backfill [--set KEY] [--workers N] | show SET_KEY [--player NAME|CFN] | table [--char C] [--player CFN|NAME]')
+        return
+    if cmd == 'frames':   # T-114 (2026-12-17): our own move property reference (shotokan/moveframes.py, shotokan/actionids.py)
+        from shotokan import store, moveframes as MF
+        db = store.default_db()
+        report_path = os.path.join(os.path.dirname(os.path.abspath(db)), 'frames-check.txt')
+        if sub == 'backfill':
+            ap = argparse.ArgumentParser(prog='cli.py frames backfill'); ap.add_argument('--set'); ap.add_argument('--workers', type=int)
+            a = ap.parse_args(rest)
+            print('backup:', store.backup_recent(db, 'frames-backfill'))
+            print(MF.backfill(db, a.set, a.workers))
+        elif sub == 'build':
+            ap = argparse.ArgumentParser(prog='cli.py frames build'); ap.add_argument('--patch'); ap.add_argument('--fat')
+            ap.add_argument('--no-files', action='store_true'); a = ap.parse_args(rest)
+            print('backup:', store.backup_recent(db, 'frames-build'))
+            con = store.connect()
+            ex = MF.build(con, patches=a.patch.split(',') if a.patch else None, write_files=not a.no_files, fat=a.fat or MF.default_fat())
+            con.commit(); con.close()
+            open(report_path, 'w', encoding='utf-8').write('\n'.join(ex['_check']['lines']) + '\n')
+            n = sum(len(m) for by in ex['characters'].values() for m in by.values())
+            print(f"move_frames: {len(ex['characters'])} characters, {n} moves over patches {', '.join(ex['patches'])}; "
+                  f"withheld fields: {', '.join(k for k, v in ex['gate'].items() if v == 'withheld') or 'none'}; check report: {report_path}")
+        elif sub == 'check':
+            ap = argparse.ArgumentParser(prog='cli.py frames check'); ap.add_argument('--fat'); a = ap.parse_args(rest)
+            ex = MF.load_export()
+            if not ex: sys.exit('no move_frames.json yet: run cli.py frames build')
+            rep = MF.check(ex, fat=a.fat or MF.default_fat())
+            open(report_path, 'w', encoding='utf-8').write('\n'.join(rep['lines']) + '\n')
+            print('\n'.join(rep['lines'][:60])); print(f'... full report: {report_path}')
+        elif sub == 'show':
+            ap = argparse.ArgumentParser(prog='cli.py frames show'); ap.add_argument('char'); ap.add_argument('--patch'); a = ap.parse_args(rest)
+            print(MF.show(MF.load_export(), a.char, a.patch))
+        elif sub == 'modern-sets':
+            con = store.connect(readonly=True)
+            for (k,) in con.execute('SELECT DISTINCT set_key FROM games WHERE p1_control = 1 OR p2_control = 1 ORDER BY set_key'):
+                print(k)
+            con.close()
+        elif sub == 'patchmap':
+            ap = argparse.ArgumentParser(prog='cli.py frames patchmap'); ap.add_argument('notes'); ap.add_argument('--patch', required=True)
+            ap.add_argument('--out'); a = ap.parse_args(rest)
+            out = a.out or os.path.join(MF.FRAME_DATA, MF.PATCH_MOVES.format(patch=a.patch))
+            d = MF.draft_patch_moves(a.notes, a.patch, MF.load_export())
+            MF._write_json(out, d)
+            print(f"{len(d['moves'])} patch-notes moves -> {out}; {sum(1 for m in d['moves'] if m.get('uncertain'))} marked uncertain for a hand check")
+        elif sub == 'verify-labels':
+            ap = argparse.ArgumentParser(prog='cli.py frames verify-labels'); ap.add_argument('--limit', type=int, default=300)
+            ap.add_argument('--seed', type=int, default=17); a = ap.parse_args(rest)
+            print(MF.verify_labels(a.limit, a.seed))
+        else:
+            sys.exit('frames backfill [--set KEY] [--workers N] | build [--patch P] [--fat F] [--no-files] | check [--fat F] | show CHAR [--patch P] '
+                     '| modern-sets | patchmap NOTES.json --patch P [--out F] | verify-labels [--limit N] [--seed S]')
         return
     if cmd == 'burnout':   # 2026-12-16: burnout events (shotokan/burnout.py, shared state in shotokan/gamestate.py)
         from shotokan import store, burnout as BO

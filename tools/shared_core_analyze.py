@@ -764,6 +764,15 @@ def strip_strength(n):
     return re.sub(r'_(L|M|H)(?=_|$)', '', SHARED_EX.sub('', n))
 
 
+def _actionids():
+    """shotokan.actionids (the per-patch move id map, T-114 / T-117), or None where the package isn't importable."""
+    try:
+        from shotokan import actionids
+        return actionids if actionids.load() else None
+    except Exception:
+        return None
+
+
 def label_capture(d):
     """The analyzer's naming pass over one loaded capture (2026-12-15: split out of analyze() so every reader of a capture
     names moves the same way). Picks each side's move list (SF6_MOVES), marks OD specials from their Drive drain and takes
@@ -773,6 +782,19 @@ def label_capture(d):
     rebuilt by the backfill lost strengths and OD labels (21 of one Juri player's 33 Tensenrin anti-airs read plain)."""
     info, fr, names = d['info'], d['frames'], d.get('move_names', {})
     d['move_names'] = names
+    # T-114 (Q1, shog 2026-12-17): the game's own action id, kept before the OD / strength passes below remap action_id
+    # (900000 + id, 7x00000 + id): raw_action_id on every frame side, attacker_raw_action_id / victim_raw_action_id on every
+    # hit, and the capture's move names as the game wrote them (the OD pass renames ids in place) in raw_move_names.
+    # shotokan/moveframes.py keys every measurement by these. setdefault: a second label_capture keeps the first stamp.
+    for f in fr:
+        for s_ in ('p1', 'p2'):
+            a_ = f.get(s_)
+            if a_ and 'action_id' in a_: a_.setdefault('raw_action_id', a_['action_id'])
+    for h in d.get('hits') or []:
+        for role in ('attacker', 'victim'):
+            if role + '_action_id' in h: h.setdefault(role + '_raw_action_id', h[role + '_action_id'])
+    if 'raw_move_names' not in d:
+        d['raw_move_names'] = {s_: dict(v) for s_, v in names.items()}
     side_char = {'p1': info['p1_char'], 'p2': info['p2_char']}
     # per-replay fixes for captures with stale labels (made before capture v3.1), e.g. {"6GNK8JVHX": {"p1": "Cammy", "p2": "Luke"}}
     ov = json.loads(os.environ.get('SF6_CHAR_OVERRIDE') or '{}').get(info.get('replay_id'), {})
@@ -878,7 +900,18 @@ def label_capture(d):
         # The strength is the last new button press in the 10 frames before the special starts (so a normal cancelled into the
         # special doesn't count). Only for specials that come in strengths (the move list has an L/M/H or OD version of them);
         # OD-remapped actions keep their OD label; the strength carries through the special's later phases.
+        # T-117 (folded into T-114 Q3, shog 2026-12-17): on Modern controls the input disagreed with the id on about half of
+        # special starts (Modern's special button sets the M bit whatever the strength). Classic sides read the input as
+        # before (unchanged: on 300 sampled captures the map disagreed with the Classic input on 2.3% of special starts,
+        # mostly on ids one strength dominates but others share, e.g. Blanka's Electric Thunder, so the map doesn't
+        # override a Classic input). Modern sides never read the input: the strength comes from (1) the per-patch move id
+        # map (shotokan/actionids.py, tools\frame_data\action_ids.json: the id's Classic input vote) where it pins the id,
+        # else (2) the name's own _L / _M / _H (the label the move list gives), else no strength.
         if os.environ.get('SF6_NO_INPUT_STRENGTH'): names[s] = nm; continue
+        legacy = bool(os.environ.get('SF6_STRENGTH_LEGACY'))   # the rule before T-117 (input on every side, no map): `cli.py frames verify-labels` only
+        modern = info.get(f'{s}_control') == 1 and not legacy
+        _AID = None if legacy else _actionids()
+        rp = _AID.patch_of_replay(info.get('replay_id')) if _AID else None
         BIT = ((0x10, 'L'), (0x20, 'M'), (0x40, 'H'), (0x80, 'L'), (0x100, 'M'), (0x200, 'H'))
         sbase = special_base
         has_str = {special_base(k) for k in strengths if special_base(k)}   # from the names before step 2
@@ -893,7 +926,10 @@ def label_capture(d):
             if not a or a.get('action_id') is None: continue
             aid = a['action_id']; n_ = nm.get('%04d' % aid, ''); b_ = sbase(n_)
             if aid != prev_id:
-                if b_ and b_ != prev_base and aid < 900000 and b_ in has_str and a.get('input') is not None:
+                st_map = _AID.strength(ch, aid, rp) if (modern and _AID and b_ and b_ != prev_base and aid < 900000 and b_ in has_str) else None
+                if st_map:
+                    chain = (b_, st_map)
+                elif b_ and b_ != prev_base and aid < 900000 and b_ in has_str and a.get('input') is not None and not modern:
                     st = None
                     for j in range(k, max(0, k - 10), -1):
                         x, y = fr[j].get(s), fr[j - 1].get(s)

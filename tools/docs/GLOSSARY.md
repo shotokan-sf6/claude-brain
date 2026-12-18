@@ -94,6 +94,21 @@ _Avoid_: hit 2 / hit 3 (a stage can whiff), follow-up number
 **Rekka branch**:
 Which follow-up a rekka chain took after stage 1 when the rekka offers more than one, named by its button: punch or kick (Jamie's Freeflow Strikes 2 / 3 or Freeflow Kicks 2 / 3). A chain that stopped at stage 1 has no branch.
 
+**Move id**:
+The game's own number for an action (its action id), the key of our move property reference. A move is the id the player started with a button (the root); a Modern and a Classic player doing the same move start the same id. Never the analyzer's label, which can be wrong.
+_Avoid_: move label (as the key), animation id
+
+**Chain** (of a move):
+The ids a move runs through by itself after its root, with no new button: a DP's rise and landing, a super's cinematic, a throw attempt into the throw. A button pressed in between starts a new move (a cancel, a target combo, a follow-up), not a chain part. Totals and advantage cover the whole chain.
+_Avoid_: combo, string, rekka chain (that is the player's follow-up presses)
+
+**Carried value**:
+A measured value shown on a new patch that still comes from an older patch, because the new patch has fewer than 3 agreeing samples of it yet. Marked carried (from that patch); a move the patch notes changed is also marked changed, not re-measured.
+_Avoid_: old value, stale value
+
+**Few samples**:
+A measured value seen too rarely to trust: fewer than 3 samples or under 80% of them agreeing (frame counts, damage, gauges), fewer than 30 contacts (distances). Shown, but marked.
+
 **Enhanced version**:
 The stronger version of a special that a character state unlocks (Jamie's drink level), as the game names it. Not an OD move: it spends no Drive, and an enhanced move can be OD as well.
 _Avoid_: OD, EX (for the enhanced version)

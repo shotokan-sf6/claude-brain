@@ -22,7 +22,8 @@ for k, v in dict(SHOTOKAN_HOME=HOME, SHOTOKAN_DB=LIVE_DB, SHOTOKAN_REPLAYS=os.pa
                  SHOTOKAN_FEEDBACK=os.path.join(HOME, 'feedback'), SHOTOKAN_WEB=os.path.join(HOME, 'web'),
                  SHOTOKAN_MANUAL=os.path.join(HOME, 'manual'), SHOTOKAN_TICKETS=os.path.join(HOME, 'history', 'tickets', 'tickets.db'),
                  SHOTOKAN_TICKETS_URL='http://127.0.0.1:9', SHOTOKAN_BEH_CACHE=os.path.join(HOME, 'history', 'beh_cache.json'),
-                 SHOTOKAN_CAPTURE_DIRS='', SHOTOKAN_PLAYER='P1-Test', SHOTOKAN_CFN_ID='', SF6_MOVES='').items():
+                 SHOTOKAN_CAPTURE_DIRS='', SHOTOKAN_PLAYER='P1-Test', SHOTOKAN_CFN_ID='', SF6_MOVES='',
+                 SHOTOKAN_ACTION_IDS=os.path.join(HOME, 'frame_data', 'action_ids.json')).items():   # T-114: no move id map unless a test writes one
     os.environ[k] = v   # set (not setdefault): wins over tools\.env, which paths.py reads with setdefault
 os.environ.pop('SHOTOKAN_SESSION', None)
 

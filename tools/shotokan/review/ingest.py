@@ -2,7 +2,7 @@
 
   ingest(outdir, meta, db=None, skip=(), quiet=False, facts=None, backup=True, report=None)   -> set_key
 
-facts (2026-12-16, `cli.py reanalyze`): {'reversal' | 'burnout' | 'timeline' | 'safejump' | 'install' | 'rekka': {replay_id: capture facts}}, read
+facts (2026-12-16, `cli.py reanalyze`): {'reversal' | 'burnout' | 'timeline' | 'safejump' | 'install' | 'rekka' | 'moveframes': {replay_id: capture facts}}, read
 from the captures beforehand (in worker processes) so those steps don't read each capture again; a replay missing from it
 is read as usual. backup=False skips the 2-hour ingest backup (a caller that took its own, e.g. reanalyze). report: a list
 that gets (step, message, ok) per step, so a caller sees an optional step that was skipped.
@@ -110,6 +110,13 @@ def _rekka(ctx):
     loc = ctx['meta'].get('captures_local')
     rows = rekka.store(ctx['con'], ctx['key'], extra_dirs=[loc] if isinstance(loc, str) else (), facts=ctx['facts'].get('rekka'))
     return f"rekka chains: {len(rows)}" + (f" ({sum(r['s1_result'] == 'blocked' for r in rows)} with stage 1 blocked)" if rows else '')
+
+
+def _moveframes(ctx):
+    from .. import moveframes
+    loc = ctx['meta'].get('captures_local')
+    rows = moveframes.store(ctx['con'], ctx['key'], extra_dirs=[loc] if isinstance(loc, str) else (), facts=ctx['facts'].get('moveframes'))
+    return f"move observations: {len(rows)} moves ({sum(r['starts'] for r in rows)} starts)"
 
 
 def _tickthrow(ctx):
@@ -229,6 +236,7 @@ STEPS = [
     ('timeline', _timeline, False, "round_states (the game-state timeline: events and ticks under 40 on the round timer, both players' state from gamestate.state_at; T-36, 2026-12-16)"),
     ('safejump', _safejump, False, "knockdowns, set_stats / game_stats sj_* / sjd_* (knockdown advantage, first oki choice, safe / meaty / late / empty / setup jumps frame by frame, perfect vs regular parry, landing advantage, Drive taken, empty-jump baits; needs wake_ups; 2026-12-16)"),
     ('rekka', _rekka, False, "rekka_chains, set_stats / game_stats rk_* / rkd_* (rekka attempts: stage and branch reached, per stage result and advantage, the defender's choice after each blocked stage; Jamie, rekka.REKKAS; T-110, 2026-12-17)"),
+    ('moveframes', _moveframes, False, "move_obs (per player and move id: starts, the input vote, total frames, contacts, advantage by state, damage, gauges, hitstop, projectile spawn, chain parts, cancels, knockdown advantage from knockdowns; the move property reference, rolled up by cli.py frames build; T-114, 2026-12-17)"),
     ('tickthrow', _tickthrow, False, 'set_stats tt_* (tick-throw economy: plant and harvest; 2026-12-15), ts_* (throw share of turns; 2026-12-16)'),
     ('punish', _punish, False, 'punish_windows verdict columns, set_stats pst_* (punish starter chosen vs best available; 2026-12-16)'),
     ('spots', _spots, False, 'set_stats glp_* / kr_* / mlt_* (coaching spots: gapped light pairs, keypoint reversal cover, minus-light throws taken; needs wake_ups; 2026-12-16)'),
