@@ -1,7 +1,7 @@
 # SHOTOKAN architecture diagram
 
 Hand-maintained with ARCHITECTURE.md (rule 10: a structural change updates both). Mermaid renders on GitHub; edit the
-text, not an image. Last updated 2026-12-17 (punish reach from frame data, raw starters dropped, the window recount and the reach audit, T-104; frozen code for long runs and the code version per set, T-84; ingest steps all or nothing, T-85; earlier: combo link learning from flagged captures only, T-63; light confirms per player, T-66; SF6 patches: the patches table, the ingest step patch and the recorder check, T-65; the game-state timeline, T-36; slides as their own move class, T-37, and arc specials as their own jump type, T-56; counter flags per game, T-61, and the lone punish-counter light in the lethal check, T-53; the 2MK~Drive Rush per-set counters and MR-band split, T-47; the ticket tracker; the 2MK~Drive Rush break-even recount; sweeps and C. Viper's super jumps; safe jumps on oki; install tracking; burnout events and the shared game state; earlier: the manual; the Discord bot; the capture queue on the MCP; the hourly publish; jump-in context). How a round is split into neutral, pokes, pressure and oki (with its own diagrams): situations.md.
+text, not an image. Last updated 2026-12-17 (rekka chains: the ingest step rekka, table rekka_chains, and one special-name rule for the analyzer's OD / strength passes, T-109 / T-110 / T-112; punish reach from frame data, raw starters dropped, the window recount and the reach audit, T-104; frozen code for long runs and the code version per set, T-84; ingest steps all or nothing, T-85; earlier: combo link learning from flagged captures only, T-63; light confirms per player, T-66; SF6 patches: the patches table, the ingest step patch and the recorder check, T-65; the game-state timeline, T-36; slides as their own move class, T-37, and arc specials as their own jump type, T-56; counter flags per game, T-61, and the lone punish-counter light in the lethal check, T-53; the 2MK~Drive Rush per-set counters and MR-band split, T-47; the ticket tracker; the 2MK~Drive Rush break-even recount; sweeps and C. Viper's super jumps; safe jumps on oki; install tracking; burnout events and the shared game state; earlier: the manual; the Discord bot; the capture queue on the MCP; the hourly publish; jump-in context). How a round is split into neutral, pokes, pressure and oki (with its own diagrams): situations.md.
 
 ## Pipeline: capture to site
 
@@ -23,7 +23,7 @@ flowchart LR
 
   subgraph REV["Review one set (review/folder.py)"]
     MF["manifest<br/>first game only"] --> PR["predict<br/>stored before analysis"]
-    PR --> AN["analyze<br/>shared_core_analyze.py<br/>label_capture: move names, OD, strength from inputs<br/>+ shared_core_* passes: whiffs, anti-air + jump context,<br/>dolls, projectiles, oki / pressure strings + wake-ups, after-block"]
+    PR --> AN["analyze<br/>shared_core_analyze.py<br/>label_capture: move names, OD from the Drive drain, strength from inputs,<br/>for every special-name style (special_split: SPA_, SPA + digit, ATK_SPA_, SP_; T-109 / T-112)<br/>+ shared_core_* passes: whiffs, anti-air + jump context,<br/>dolls, projectiles, oki / pressure strings + wake-ups, after-block"]
     AN --> MT["meta.json<br/>+ graded prediction"]
     MT --> FR["full review (Full sets)<br/>hand-written review_docs"]
   end
@@ -36,6 +36,8 @@ flowchart LR
   TLB --> DB
   RP -. "install characters' captures" .-> INB["cli.py install backfill [--workers N]<br/>install_activations, install flag on strings / pokes /<br/>press_outcomes, inst_* counters; no re-analysis"]
   INB --> DB
+  RP -. "rekka characters' captures (Jamie)" .-> RKB["cli.py rekka backfill [--workers N]<br/>rekka_chains + rk_* / rkd_* counters; no re-analysis"]
+  RKB --> DB
   RP -. "every capture" .-> SJB["cli.py safejump backfill [--workers N]<br/>knockdowns + sj_* / sjd_* counters, remeasures<br/>safejump_calibration.json; no re-analysis"]
   SJB --> DB
   RP -. "C. Viper + Chun-Li captures" .-> SJX["cli.py superjump backfill [--workers N]<br/>analyzer pass on 723 games: resources Drive (super jump),<br/>usage Drive Rush, SJC route steps; then their sets' strings,<br/>wake-ups, burnouts, safe jumps, extras, jump_ins ..."]
@@ -53,7 +55,8 @@ flowchart LR
     S4c --> S4bo["burnout events (burnout.py + gamestate.state_at: burnout_events, set_stats / game_stats bo_*)"]
     S4bo --> S4tl["game-state timeline (timeline.py + gamestate.state_at: round_states; T-36)"]
     S4tl --> S4sj["safe jumps on oki (safejump.py + gamestate.state_at: knockdowns, set_stats / game_stats sj_* / sjd_*; joins wake_ups)"]
-    S4sj --> S4d["tick-throw economy + throw share of turns (tickthrow.py: set_stats tt_* / ts_*)"]
+    S4sj --> S4rk["rekka chains (rekka.py, REKKAS per character, Jamie: rekka_chains, set_stats / game_stats rk_* / rkd_*; T-110)"]
+    S4rk --> S4d["tick-throw economy + throw share of turns (tickthrow.py: set_stats tt_* / ts_*)"]
     S4d --> S4e["punish starters (punish.py: punish_windows verdict, set_stats pst_*)"]
     S4e --> S4f["coaching spots (spots.py: set_stats glp_* / kr_* / mlt_*)"]
     S4f --> S7s["sweeps (sweeps.py: set_stats / game_stats wp_hits / wp_sweep / wp_slide)"] --> S5["spectra (spectra.store: spectra, spectra_raw incl. qualifiers,<br/>style_labels; 14 visible + 2 internal axes, T-71;<br/>behaviour counts v2 in history/beh_cache.json,<br/>behcache.py: atomic write under its own file lock, T-86)"] --> S5u["uncancelled 2MK (uncancelled.py: set_stats / game_stats neutral_2mk / uncancelled_2mk)"] --> S6["player baseline"] --> S7["capture extras (cli.py extras [--force | --old-super-labels])"] --> S7r["round starts (roundstart.py: set_stats rs_*)"] --> S7i["install tracking (install.py + gamestate.state_at: install_activations, install flag, set_stats / game_stats inst_*)"] --> S7d["2MK Drive Rush cancels (drc.py store: set_stats / game_stats drc_*; needs press_outcomes)"] --> S7sl["slides (slides.py: set_stats / game_stats sl_*; press_outcomes + punish_windows)"] --> S7b["combo sheets (character_combos, the set's characters)"] --> S8["player archetypes"] --> S9["export review layer"]
@@ -95,7 +98,10 @@ flowchart LR
   DRCR -- "--write (file backed up first)" --> DRCJ["tools/drc_breakeven.json<br/>rate, be_damage, be_margin, attempts,<br/>bar, d_hit, d_block, _note"]
   DRCJ -. "read on every review:<br/>2MK cancel combo rate vs break-even" .-> AN
   DB -- "read-only" --> FOC
+  DB -- "oki_strings, after_block, wake_ups,<br/>knockdowns, hits, pressure_strings (read-only)" --> OKF["cli.py focus 2hp-flow (okiflow.py, T-115)<br/>Cammy oki 2HP: setup, advantage, choice,<br/>defender response, EV, mix + pick, followed"]
+  RCAL -. "oki_value, drive_bar" .-> OKF
   FOC -- "review_check: this set vs previous 5" --> FR
+  OKF -- "2HP flow section (Cammy players)" --> FR
   CRX -. "read before writing" .-> FR
   subgraph MAN["The manual (2026-12-15, manual.py)"]
     MSRC["web docs/ (overview, pages, data model,<br/>architecture, analysis methods, situations)<br/>+ tools docs/ + metrics.py + CHANGELOGs"] --> MB["cli.py manual build<br/>anonymize, leak check (a leak stops publish)"]
@@ -127,6 +133,7 @@ flowchart TB
     AGT["agents.py<br/>shotokan agents, export, check"]
     MAN2["manual.py<br/>site manual: collect, anonymize, leak check, versions"]
     FOC["focus.py<br/>focus tracker (feedback/focus.json)"]
+    OKF["okiflow.py<br/>Cammy oki 2HP flow + EV model<br/>(read-only v1, T-115)"]
     RST["roundstart.py<br/>round starts: first hit, opening exchange,<br/>carry (victim cornered), opener repeats"]
     REC["reversal.py<br/>wake_ups, reversal economy, calibration"]
     WKE["wakeup.py<br/>wake-up options (backdash, air options),<br/>option x oki choice EV, wev_* counters, backfill"]
@@ -151,10 +158,12 @@ flowchart TB
     CGT["codegate.py (T-80 / T-83)<br/>code land / approve / status,<br/>code fingerprint (is_code: *.py, shotokan *.sql),<br/>gates for publish auto, publish, ensure();<br/>version() per set, db code-versions (T-84)"]
     FRZ["freeze.py (T-84)<br/>one fixed copy of the code per long run:<br/>code copied, data hard-linked to live tools/,<br/>rerun from the copy, runs.jsonl"]
     BHC["behcache.py (T-86)<br/>history/beh_cache.json: load / update / migrate,<br/>atomic write under beh_cache.json.lock,<br/>moved once from tools/"]
+    TST["testing.py (T-89)<br/>cli.py test [-k] [--local] [--stage DIR];<br/>gate(): suite on a temp copy of tools/ + the stage<br/>(stdlib only, loaded by path)"]
     CLI["cli.py<br/>one entry point"]
   end
   SC -- "store.ensure()" --> DB[("sf6.db")]
-  LCK["store/lock.py<br/>writer lock: sf6.db.lock<br/>(process / session)"] -. "one writer: connect / ensure / publish auto,<br/>db restore-backup (alone, no open readers), restore-review" .-> DB
+  LCK["store/lock.py<br/>writer lock: sf6.db.lock<br/>(process / session; realpath + normcase path,<br/>unreadable lock retried, T-97)"] -. "one writer: every writer via store.connect / ensure<br/>(old scripts too, T-97; test_sqlite_writers), publish auto,<br/>db restore-backup (alone, no open readers), restore-review" .-> DB
+  DB -. "store.backup: .tmp / .gz.part, renamed to .gz when whole;<br/>backup_recent reuses one only while marker() is unchanged (T-97)" .-> BAK[("history/sf6.db.bak-*.gz<br/>+ sf6.db.backups.json (markers)")]
   BHC -- "behaviour counts (spectra.BEH, uncancelled)" --> BCF[("history/beh_cache.json")]
   MG --> DB
   LY -- "schema_tables" --> DB
@@ -179,6 +188,8 @@ flowchart TB
   CLI --> PUBL
   MAN2 -- "manual build before each build" --> PUBL
   CLI --> FOC
+  CLI --> OKF
+  FOC -- "flow_check / flow_text" --> OKF
   CLI --> REC
   RV -- "ingest step reversal" --> REC
   AN -. "label_capture (same move names;<br/>also defense_backfill.py)" .-> REC
@@ -203,6 +214,7 @@ flowchart TB
   AN -. "label_capture, lethal_burnout_at<br/>(same move names, same lethal rule as events)" .-> BOE
   RV -- "ingest step tickthrow" --> TTE
   TTE -- "block_adv (throw_after_blocked)" --> FOC
+  TTE -- "block_adv (turn value openers)" --> OKF
   MX -- "ratio items mirror registry num / den" --> FOC
   RE -- "reports/strings.load" --> FOC
   RV -- "ingest step roundstart" --> RST
@@ -257,7 +269,11 @@ flowchart TB
   CLI --> DRC
   RE -- "section drc (model cached per report)" --> DRC
   CLI --> CGT
-  STG["work/&lt;ticket&gt;/stage + orig<br/>(engineer)"] -- "code land T-NN (coordinator):<br/>orig check, compile, tests (T-89)" --> CGT
+  STG["work/&lt;ticket&gt;/stage + orig<br/>(engineer; a test with each fix, Rule 13)"] -- "code land T-NN (coordinator):<br/>orig check, compile, tests (T-89)" --> CGT
+  CLI --> TST
+  CGT -- "run_tests: gate(tools, stage)<br/>(the stage's testing.py first);<br/>a failing suite refuses the land" --> TST
+  TST -- "pytest, temp data paths (conftest)" --> TSU["tools/tests<br/>(synthetic: hand-built capture,<br/>tiny sf6.db from schema.sql)"]
+  TST -. "--local" .-> TSL["work/tests-local<br/>(real captures, skip when missing;<br/>not in any repo)"]
   CGT -- "fingerprint of approved code" --> CAP[("history/code-approved.json")]
   CGT -. "after landing: code sync" .-> RPOS
   PUBL -. "publish auto defers / publish needs --force<br/>on unapproved code" .-> CGT
@@ -290,6 +306,7 @@ flowchart LR
   CRX -. "read before writing" .-> REV
   CRX -. "check new reviews against" .-> CHK
   FOC["cli.py focus<br/>feedback/focus.json"] -. "last session's fixes" .-> REV
+  OKF["cli.py focus 2hp-flow"] -. "2HP flow section (Cammy, Full reviews)" .-> REV
   LOC[".claude/agents/shotokan-*.md<br/>(local, private)"] -- "agents export / check" --> PLG["claude-brain agents/<br/>(public, anonymized)"]
 ```
 

@@ -13,7 +13,7 @@ from .skills import _who, leaks
 HOME = paths.HOME
 SRC = os.path.join(HOME, 'tools')
 REPOS = [os.path.join(HOME, 'repos', 'tools', 'tools'), os.path.join(HOME, 'repos', 'claude-brain', 'tools')]
-EXT = ('.py', '.md', '.sql', '.json', '.txt')
+EXT = ('.py', '.md', '.sql', '.json', '.txt', '.ini')   # .ini: tests\pytest.ini (T-89)
 SKIP_DIRS = ('__pycache__', 'batch', 'frame_data')   # batch: own README / env; frame_data: synced separately when re-pulled
 
 
@@ -41,8 +41,9 @@ def changed():
     out = []
     for rel in _files():
         dst = os.path.join(REPOS[0], rel)
-        # new files that sync without being named: the package, the docs (2026-12-15: docs\agents.md) and the review scripts
-        new = rel.startswith(('shotokan' + os.sep, 'docs' + os.sep)) or rel.startswith(('shared_core_', 'quick_review_', 'full_review_'))
+        # new files that sync without being named: the package, the docs (2026-12-15: docs\agents.md), the test suite
+        # (T-89, 2026-12-17: tests\, synthetic fixtures only) and the review scripts
+        new = rel.startswith(('shotokan' + os.sep, 'docs' + os.sep, 'tests' + os.sep)) or rel.startswith(('shared_core_', 'quick_review_', 'full_review_'))
         if not os.path.exists(dst):
             if new: out.append(rel)
             continue

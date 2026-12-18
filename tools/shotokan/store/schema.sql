@@ -348,6 +348,23 @@ CREATE TABLE IF NOT EXISTS install_activations (  -- one row per install activat
   oki_strings INTEGER, pokes INTEGER, presses INTEGER);   -- oki strings, pokes and decision presses during the install
 CREATE INDEX IF NOT EXISTS ix_install_activations_set ON install_activations(set_key);
 CREATE INDEX IF NOT EXISTS ix_install_activations_player ON install_activations(player_id, char);
+CREATE TABLE IF NOT EXISTS rekka_chains (         -- one row per rekka attempt: the stages reached, what each did, what the defender did after each blocked stage (T-110, 2026-12-17, shotokan/rekka.py; Jamie's Freeflow Strikes, the definition per character in rekka.REKKAS)
+  set_key TEXT REFERENCES sets ON DELETE CASCADE, replay_id TEXT, round INTEGER, round_timer INTEGER,
+  frame INTEGER,           -- capture frame ('i') where the first stage starts
+  player_id INTEGER, opp_id INTEGER, char TEXT, opp_char TEXT,   -- player = the one doing the rekka
+  move TEXT,               -- the first stage's analyzer label ("Freeflow Strikes (M)", "Freeflow Strikes (enhanced)")
+  strength TEXT,           -- L / M / H / OD, from the first stage's action id
+  enhanced INTEGER,        -- 1: the game's enhanced version (from the move name, shared_core_analyze.ENHANCED_EX; drink level: T-111)
+  branch TEXT,             -- punch / kick (from stage 2), none (stopped at stage 1)
+  last_stage INTEGER,      -- 1-3
+  last_blocked INTEGER,    -- the last stage that was blocked; NULL when none
+  distance REAL,           -- centre to centre at the start, units (squares = units / 2)
+  s1_result TEXT, s1_adv INTEGER, s1_def TEXT, s1_def_move TEXT, s1_def_won INTEGER,   -- per stage: result hit / blocked / parried / whiffed / interrupted (NULL: not reached); adv: measured, the chain's last stage only
+  s2_result TEXT, s2_adv INTEGER, s2_def TEXT, s2_def_move TEXT, s2_def_won INTEGER,   -- def (after a blocked stage): hit by next stage / pressed / waited / jumped / parried / backdashed / drive rush / no gap; def_move: the press; def_won: the press hit first
+  s3_result TEXT, s3_adv INTEGER, s3_def TEXT, s3_def_move TEXT, s3_def_won INTEGER);
+CREATE INDEX IF NOT EXISTS ix_rekka_chains_set ON rekka_chains(set_key);
+CREATE INDEX IF NOT EXISTS ix_rekka_chains_player ON rekka_chains(player_id, char);
+CREATE INDEX IF NOT EXISTS ix_rekka_chains_opp ON rekka_chains(opp_id, opp_char);
 CREATE TABLE IF NOT EXISTS knockdowns (           -- one row per knockdown: knockdown advantage, the attacker's first oki choice, the oki jump frame by frame (safe jump check), the defender's parry and what the attacker got (2026-12-16, shotokan/safejump.py)
   set_key TEXT REFERENCES sets ON DELETE CASCADE, replay_id TEXT, round INTEGER, round_timer INTEGER,   -- round timer at the knockdown hit
   kd_frame INTEGER,        -- capture frame ('i') of the knockdown hit

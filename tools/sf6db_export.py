@@ -42,7 +42,7 @@ def pct(v):
 
 
 def export(db):
-    con = sqlite3.connect(db)
+    con = sqlite3.connect(f'file:{db}?mode=ro', uri=True)   # read-only (T-97)
     me_name = q(con, "SELECT value FROM settings WHERE key='me'")[0]['value']
     import paths
     me = paths.player_id(con, None if me_name == paths.PLAYER else me_name)   # CFN ID first (players rename)

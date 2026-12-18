@@ -8,7 +8,7 @@ Run `py tools\\projectile_speeds.py` first (the kinds and flight come from frame
 stats (unknown, not zero). Players are matched to the capture by side (games.p1_player_id / p2_player_id), so renamed
 players still line up.
 """
-import os, sqlite3, sys
+import os, sys
 from concurrent.futures import ProcessPoolExecutor
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import paths   # loads tools\.env (SF6_MOVES) before the analyzer reads it
@@ -29,7 +29,8 @@ def game_rows(job):
 
 
 def backfill(db, only=None, workers=None):
-    con = sqlite3.connect(db)
+    from shotokan import store
+    con = store.connect(db)   # T-97: writer lock + ensure (whole-table rewriter)
     q = ('SELECT g.set_key, g.replay_id, g.capture_file, g.game_no, g.p1_player_id, g.p2_player_id, g.p1_char, g.p2_char FROM games g JOIN sets s USING (set_key)'
          + (' WHERE g.set_key = ?' if only else '') + ' ORDER BY g.set_key, g.game_no')
     jobs, miss, charof = [], 0, {}

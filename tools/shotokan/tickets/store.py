@@ -6,7 +6,8 @@ folder alone (Docker\\shotokan-tickets) and calls these functions with the datab
   connect(db)            open tickets.db (WAL, busy timeout, foreign keys) and ensure() it
   ensure(con, db)        create missing tables / indexes from schema.sql, add missing columns, run pending migrations
                          (tickets\\migrations\\NNNN_name.py with up(con) or NNNN_name.sql; PRAGMA user_version), backup first
-  backup(db, label)      tickets.db.bak-<date>-<label> next to it (VACUUM INTO: consistent while others have it open)
+  backup(db, label)      tickets.db.bak-<date>-<label> next to it (VACUUM INTO: consistent while others have it open;
+                         written as .tmp and renamed when whole, T-119)
   add / get / listing / act / note / decided   the operations; every change writes a ticket_events row in the same
                          transaction (append-only log: who, action, from / to status, option, note)
 
@@ -73,16 +74,27 @@ def migrations():
 
 
 def backup(db, label):
+    """<db>.bak-<date>-<label>[N]. Atomic (T-119): VACUUM INTO <name>.tmp beside it, then os.replace to the final name, so
+    a backup under the final name is always whole; a failed one leaves nothing (the .tmp is removed)."""
     stamp = datetime.date.today().isoformat()
     dst = f'{db}.bak-{stamp}-{label}'
     n = 1
-    while os.path.exists(dst):
+    while os.path.exists(dst) or os.path.exists(dst + '.tmp'):
         n += 1; dst = f'{db}.bak-{stamp}-{label}{n}'
-    con = sqlite3.connect(db)
+    tmp = dst + '.tmp'
     try:
-        con.execute('VACUUM INTO ?', (dst,))
-    finally:
-        con.close()
+        con = sqlite3.connect(db)
+        try:
+            con.execute('VACUUM INTO ?', (tmp,))
+        finally:
+            con.close()
+        os.replace(tmp, dst)
+    except BaseException:
+        try:
+            os.remove(tmp)
+        except OSError:
+            pass
+        raise
     return dst
 
 

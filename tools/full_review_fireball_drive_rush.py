@@ -215,7 +215,7 @@ def main():
     ap.add_argument('--window', type=int, default=30); ap.add_argument('--out'); ap.add_argument('--md')
     ARGS = ap.parse_args()
     rep = ARGS.replays or os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(ARGS.db))), 'replays')
-    c = sqlite3.connect(ARGS.db)
+    c = sqlite3.connect(f'file:{ARGS.db}?mode=ro', uri=True)   # read-only (T-97)
     names = dict(c.execute('select player_id, name from players'))
     q = 'select g.replay_id, g.p1_player_id, g.p2_player_id, g.p1_char, g.p2_char from games g join sets s using(set_key)'
     if ARGS.ranked_only: q += ' where s.ranked = 1'

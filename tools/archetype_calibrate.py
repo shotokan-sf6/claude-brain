@@ -38,7 +38,8 @@ def features(con, key):
 
 
 def calibrate(db, dry=False, rewrite=True):
-    con = sqlite3.connect(db); con.row_factory = sqlite3.Row
+    from shotokan import store   # T-97: the writer lock and ensure before the settings / reads writes; a dry run only reads
+    con = store.connect(db, readonly=dry); con.row_factory = sqlite3.Row
     SP.load_cuts(con)
     me = me_id(con)
     keys = [r[0] for r in con.execute('select set_key from sets where excluded is null order by played_date, set_key')]

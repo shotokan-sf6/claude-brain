@@ -275,7 +275,7 @@ if __name__ == '__main__':
         con.commit(); con.close(); sys.exit()
     ms = int(a[a.index('--min-sets') + 1]) if '--min-sets' in a else MIN_SETS
     rows = update(db, ms, dry='--dry-run' in a)
-    con = sqlite3.connect(db); name = dict(con.execute('select player_id, name from players'))
+    con = sqlite3.connect(f'file:{db}?mode=ro', uri=True); name = dict(con.execute('select player_id, name from players'))
     only = a[a.index('--player') + 1] if '--player' in a else None
     cnt = C.Counter(r['archetype'] for r in rows)
     print(f'{len(rows)} player archetypes (pools with {ms}+ sets):', dict(cnt.most_common()))

@@ -8,8 +8,9 @@ picked up by a running reanalyze (migration 0017 ran on the live sf6.db). The fi
             work\t80-t83\stage\shotokan\codegate.py) and keep each original they change in work\<ticket>\orig\ (same layout).
   Land      `cli.py code land T-NN [--dry]` (coordinator only) copies the stage into tools\. It refuses when a live file
             changed since staging (live != orig\ copy), when a staged file is new but a live one appeared (or the reverse),
-            when a staged .py doesn't compile, when the tests fail (hook for T-89, `run_tests`), or when tools\ has
-            unapproved changes outside the stage. Then it records the approval and runs `code sync`.
+            when a staged .py doesn't compile, when the tests fail (`run_tests`: tools\tests on tools\ with the stage
+            laid over it, shotokan\testing.py, T-89), or when tools\ has unapproved changes outside the stage. Then it
+            records the approval and runs `code sync`.
   Approve   landing is the approval: it records the code fingerprint in history\code-approved.json (hash, time, ticket,
             file list; history\, not tools\). `cli.py code approve [--note T]` records the current fingerprint by hand
             (the coordinator's one-line fixes, G5; the first run). `cli.py code status` says whether tools\ matches it.
@@ -284,12 +285,19 @@ def stage_files(stage):
 
 
 def run_tests(stage, root=None):
-    """The test gate, a hook for T-89 (`cli.py test`): (ok, text). Until shotokan\\testing.py exists, nothing runs.
-    T-89: give shotokan\\testing.py a gate(root, stage) that runs the suite on tools\\ with the stage laid over it."""
-    if importlib.util.find_spec('shotokan.testing') is None:
-        return True, 'tests: no suite yet (T-89 adds cli.py test)'
-    from shotokan import testing
-    return testing.gate(root or TOOLS, stage)
+    """The test gate (T-89 D2, shog 2026-12-17): (ok, text) from shotokan\\testing.py gate(root, stage), which runs the
+    suite (tools\\tests) on a temp copy of tools\\ with the stage laid over it; a failing suite refuses the land. The
+    stage's testing.py is used when the stage has one (a change to the gate is tested by the new gate, and T-89's own
+    land runs its suite), else tools\\'; loaded by path (testing.py is stdlib only). With neither, nothing runs."""
+    root = root or TOOLS
+    src = next((p for p in (os.path.join(stage, 'shotokan', 'testing.py'), os.path.join(root, 'shotokan', 'testing.py'))
+                if os.path.exists(p)), None)
+    if src is None:
+        return True, 'tests: no suite (shotokan\\testing.py missing)'
+    spec = importlib.util.spec_from_file_location('_shotokan_testing_gate', src)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod.gate(root, stage)
 
 
 def plan(stage, root=None, path=None):

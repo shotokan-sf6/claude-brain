@@ -367,7 +367,7 @@ def counter_hit_light_table(con):
 
 def main():
     db = sys.argv[1]
-    con = sqlite3.connect(db)
+    con = STORE.connect(db)   # T-97: writer lock + ensure (check() commits)
     if '--all' in sys.argv: keys = [r[0] for r in con.execute('SELECT set_key FROM sets')]
     else: keys = [sys.argv[i + 1] for i, a in enumerate(sys.argv) if a == '--set']
     n = check(con, keys)

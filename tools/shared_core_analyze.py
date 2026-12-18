@@ -157,7 +157,8 @@ CHAR_SPECIALS.update({
               ('SP5_L', 'Quick Burn'), ('SP5_H', 'Burning Knuckle'), ('SP5', 'Burning Knuckle'),
               ('SP3', 'Power Charge'), ('SP4_EX', 'Power Charge (OD)'), ('SP2_M', 'Crack Shoot'), ('SP2', 'Crack Shoot'),
               ('ATK_SPA_SP1_L', 'Rising Tackle (L)'), ('ATK_SPA_SP1_M_H_EX', 'Rising Tackle'), ('ATK_SPA_SP1_END', 'Rising Tackle'),
-              ('ATK_SPA_SP2_M', 'Crack Shoot')],
+              ('ATK_SPA_SP2_M', 'Crack Shoot'),
+              ('ATK_SPA_SP1', 'Rising Tackle'), ('ATK_SPA_SP2', 'Crack Shoot')],   # the OD / strength passes' names (ATK_SPA_SP1_START_OD, ATK_SPA_SP1_M_START, ATK_SPA_SP2_OD; T-112 Y4)
 })
 CHAR_SPECIALS.update({
     # Arjun (Oct 2026): numpad names. 236P / 22K / 236K / Throw_Grab / supers are solid; 03 = Divine Pillar and 623P = Cruel Shoulder
@@ -260,7 +261,13 @@ for _c, _rows in {
 }.items():
     CHAR_SUPERS.setdefault(_c, [])[:0] = _rows
 for _c, _rows in {
-    'Jamie': [('SPA2_EX', 'Freeflow Strikes (OD)'), ('SPA2', 'Freeflow Strikes')],
+    # Jamie's rekka (T-109 / T-110, shog 2026-12-17, K7; names from the wiki's frame data): hit 1 Freeflow Strikes (L/M/H from the
+    # input, OD from the Drive drain), the punch branch Freeflow Strikes 2 / 3 (236P~6P, ~6P~6P), the kick branch Freeflow Kicks
+    # 2 / 3 (236P~6K, ~6K~6K). The game's SPA2_EX_* is the enhanced rekka (no Drive spent; ENHANCED_EX), not OD: before T-109 it
+    # read 'Freeflow Strikes (OD)' and the real OD (2 bars) read plain. Stage / branch per attempt: shotokan/rekka.py, rekka_chains.
+    'Jamie': [('SPA2_EX_P_P_P', 'Freeflow Strikes 3 (enhanced)'), ('SPA2_EX_P_P', 'Freeflow Strikes 2 (enhanced)'),
+              ('SPA2_EX_P', 'Freeflow Strikes (enhanced)'), ('SPA2_P_P_P', 'Freeflow Strikes 3'), ('SPA2_P_P', 'Freeflow Strikes 2'),
+              ('SPA2_P_K_K', 'Freeflow Kicks 3'), ('SPA2_P_K', 'Freeflow Kicks 2'), ('SPA2', 'Freeflow Strikes')],
     'Rashid': [('SPINING_MIXER', 'Spinning Mixer'), ('EAGLE_SPIKE', 'Eagle Spike'), ('WHIRLWINDSHOT', 'Whirlwind Shot'), ('ARABIAN_CYCLONE', 'Arabian Cyclone'),
                ('ARABIAN_SKYHIGH', 'Arabian Skyhigh'), ('WING_STROKE', 'Wing Stroke')],
     'Dhalsim': [('YOGAFIRE', 'Yoga Fire'), ('YOGAFRAME', 'Yoga Flame'), ('YOGABLAST', 'Yoga Blast'), ('YOGAARCH', 'Yoga Arch'), ('YOGACOMET', 'Yoga Comet'),
@@ -700,6 +707,63 @@ def lethal_burnout_at(fr, side, n):
     return False
 
 
+# Special-move name styles (T-109 / T-112, shog 2026-12-17, K6 / Y1-Y4): the OD pass (Drive drain) and the strength-from-input
+# pass in label_capture read a name as a special through special_split(), one rule for every style the game uses:
+#   SPA_      SPA_<NAME>_...     most characters (SPA_CANNONSPIKE_H, SPA_4_L_Start)
+#   SPA<n>    SPA<digit>_...     Jamie (SPA1 Swagger Step, SPA2_P Freeflow Strikes, SPA3_L_Start Arrow Kick, SPA6_L Bakkai)
+#   ATK_SPA_  ATK_SPA_<NAME>_... Yasmine (ATK_SPA_236P_01_L Daloy ng Tubig), Terry (ATK_SPA_SP1_* Rising Tackle)
+#   SP_       SP_<nn>_...        Ed (SP_01_PsychoFlicker_Start)
+# Before T-109 both passes read only SPA_, so no Jamie special had a strength or a real OD, Yasmine's OD Daloy ng Tubig read
+# '(L)' (its own action ids, named like L), Terry's OD Rising Tackle and Ed's OD Psycho Flicker read plain.
+SPECIAL_STYLES = (('ATK_SPA_', re.compile(r'(ATK_SPA_)(.+)$')), ('SPA_', re.compile(r'(SPA_)(.+)$')),
+                  ('SPA<n>', re.compile(r'(SPA)(\d.*)$')), ('SP_', re.compile(r'(SP_)(.+)$')))
+# names whose _EX is the game's enhanced version, not OD (no Drive spent): Jamie's rekka (T-109). OD there still comes from
+# the Drive drain (enhanced OD: SPA2_EX_P -> SPA2_EX_P_OD, 'Freeflow Strikes (enhanced) (OD)').
+ENHANCED_EX = {'Jamie': ('SPA2_EX',)}
+# an _EX after a list of two or more strengths is shared by them, not OD by name: Terry's ATK_SPA_SP1_M_H_EX_START is the M, H
+# and OD Rising Tackle (only the OD one drains 2 bars), so the drain decides (Y4)
+SHARED_EX = re.compile(r'_[LMH](_[LMH])+_EX(?=_|$)')
+
+
+def special_split(n):
+    """(prefix, core) when the raw name n is a special in one of SPECIAL_STYLES, else (None, None):
+    'SPA_CANNONSPIKE_H' -> ('SPA_', 'CANNONSPIKE_H'), Jamie's 'SPA2_P' -> ('SPA', '2_P'), 'ATK_SPA_236P_01_L' -> ('ATK_SPA_', '236P_01_L')."""
+    for _, rx in SPECIAL_STYLES:
+        m = rx.match(n or '')
+        if m: return m.group(1), m.group(2)
+    return None, None
+
+
+def special_base(n, letters=False):
+    """The special's family token, which strengths and OD chains are grouped by: SPA_ style the core's first token
+    ('CANNONSPIKE'; letters=True: letters only, so None for 'SPA_4_...', the OD chain's rule since 2026-11), other styles
+    the prefix with it ('SPA2', 'ATK_SPA_236P'; SP_ two tokens, 'SP_01_PsychoFlicker'). None when n is not a special."""
+    pre, core = special_split(n)
+    if pre is None: return None
+    if letters and pre == 'SPA_': m = re.match(r'[A-Za-z]+', core)
+    elif pre == 'SP_': m = re.match(r'[A-Za-z0-9]+_[A-Za-z0-9]+|[A-Za-z0-9]+', core)   # Ed: SP_01_PsychoFlicker vs SP_01_PsychoAnchor
+    else: m = re.match(r'[A-Za-z0-9]+', core)
+    if not m: return None
+    return m.group(0) if pre == 'SPA_' else pre + m.group(0)
+
+
+def enhanced_name(n, char=None):
+    return any((n or '').startswith(p) for p in ENHANCED_EX.get(char, ()))
+
+
+def od_name(n, char=None):
+    """True when the raw name itself says OD: _OD, or _EX unless that _EX is an enhanced version (ENHANCED_EX) or shared by
+    several strengths (SHARED_EX)."""
+    if re.search(r'_OD(_|$)', n or ''): return True
+    return bool(re.search(r'_EX(_|$)', n or '')) and not enhanced_name(n, char) and not SHARED_EX.search(n)
+
+
+def strip_strength(n):
+    """The name without its strength tokens (_L / _M / _H, and a shared _M_H_EX list): the base the OD and strength passes
+    put their own label on."""
+    return re.sub(r'_(L|M|H)(?=_|$)', '', SHARED_EX.sub('', n))
+
+
 def label_capture(d):
     """The analyzer's naming pass over one loaded capture (2026-12-15: split out of analyze() so every reader of a capture
     names moves the same way). Picks each side's move list (SF6_MOVES), marks OD specials from their Drive drain and takes
@@ -760,33 +824,40 @@ def label_capture(d):
     # Move names come from animation (motion) names, and the game reuses one motion for several strengths
     # (every Cammy Cannon Spike, OD included, plays SPA_CANNONSPIKE_H). So:
     #  1. OD: a special whose starts take 2 Drive bars (drive drops >= 15000 within 12 frames) is OD, whatever its name says.
+    #     Per action id, so an OD id named like L (Yasmine's ATK_SPA_236P_01_L) becomes OD (T-112).
     #  2. A strength (L/M/H) is kept only when the move list has more than one strength for that special.
+    # A special is any name in SPECIAL_STYLES (special_split; SPA_ only before T-109 / T-112).
     remap = {}   # (side, frame i) -> (game action id, strength-labelled id), for the hit list
     for s in ('p1', 'p2'):
         nm = names.get(s) or {}
-        strengths = C.defaultdict(set)
+        ch = side_char.get(s)
+        strengths = C.defaultdict(set)   # prefix + core before the strength ('SPA_CANNONSPIKE', 'SPA3', 'ATK_SPA_236P_01') -> strengths
+        def str_split(v):
+            pre, core = special_split(v)
+            m = re.match(r'(.+?)_(L|M|H)(_.*)?$', core) if pre else None
+            return (pre + m.group(1), m.group(2), m.group(3) or '') if m else None
         for v in nm.values():
-            m = re.match(r'SPA_(.+?)_(L|M|H)(_.*)?$', v)
-            if m: strengths[m.group(1)].add(m.group(2))
+            m = str_split(v)
+            if m: strengths[m[0]].add(m[1])
         starts = C.defaultdict(lambda: [0, 0])
         for k in range(1, len(fr)):
             a, b = fr[k].get(s), fr[k - 1].get(s)
             if not a or not b or a['action_id'] == b['action_id']: continue
             n_ = nm.get('%04d' % a['action_id'], '')
-            if n_.startswith('SPA_') and b.get('act_st_name') != 'SPECIAL':
+            if special_split(n_)[0] and b.get('act_st_name') != 'SPECIAL':
                 drop = b['drive'] - min(x[s]['drive'] for x in fr[k:k + 12] if x.get(s))
                 starts[a['action_id']][0 if drop >= 15000 else 1] += 1
         for aid, (od, no) in starts.items():
             key = '%04d' % aid
-            if od and od >= no and not re.search(r'_(EX|OD)(_|$)', nm[key]):
-                nm[key] = re.sub(r'_(L|M|H)(?=_|$)', '', nm[key]) + '_OD'
+            if od and od >= no and not od_name(nm[key], ch):
+                nm[key] = strip_strength(nm[key]) + '_OD'
         for key, v in list(nm.items()):
-            m = re.match(r'SPA_(.+?)_(L|M|H)(_.*)?$', v)
-            if m and len(strengths[m.group(1)]) == 1:
-                nm[key] = f'SPA_{m.group(1)}{m.group(3) or ""}'
+            m = str_split(v)
+            if m and len(strengths[m[0]]) == 1 and not SHARED_EX.search(v):
+                nm[key] = m[0] + m[2]
         # An OD special's later phases (e.g. Cannon Spike's rise and landing) are separate actions that reuse the
         # plain animation names; give them the OD label too, by remapping their ids for the rest of this capture.
-        base = lambda n: re.match(r'SPA_([A-Za-z]+)', n).group(1) if re.match(r'SPA_([A-Za-z]+)', n) else None
+        base = lambda n: special_base(n, letters=True)
         chain, prev_id = None, None
         for f in fr:
             a = f.get(s)
@@ -794,11 +865,11 @@ def label_capture(d):
             aid = a['action_id']; n_ = nm.get('%04d' % aid, '')
             b_ = base(n_)
             if aid != prev_id:
-                if b_ and re.search(r'_(EX|OD)(_|$)', n_): chain = b_
+                if b_ and od_name(n_, ch): chain = b_
                 elif not (b_ and b_ == chain): chain = None
-            if chain and b_ == chain and not re.search(r'_(EX|OD)(_|$)', n_):
+            if chain and b_ == chain and not od_name(n_, ch):
                 new = 900000 + aid
-                nm.setdefault('%04d' % new, re.sub(r'_(L|M|H)(?=_|$)', '', n_) + '_OD')
+                nm.setdefault('%04d' % new, strip_strength(n_) + '_OD')
                 a['action_id'] = new; aid_eff = new
             prev_id = aid
         # Strength from inputs (2026-12-09): animation names often carry no strength, or the wrong one (every Cammy Cannon Spike
@@ -809,11 +880,11 @@ def label_capture(d):
         # OD-remapped actions keep their OD label; the strength carries through the special's later phases.
         if os.environ.get('SF6_NO_INPUT_STRENGTH'): names[s] = nm; continue
         BIT = ((0x10, 'L'), (0x20, 'M'), (0x40, 'H'), (0x80, 'L'), (0x100, 'M'), (0x200, 'H'))
-        sbase = lambda n: (re.match(r'SPA_([A-Za-z0-9]+)', n) or [None, None])[1] if n.startswith('SPA_') else None
-        has_str = {re.match(r'[A-Za-z0-9]+', k).group(0) for k in strengths if re.match(r'[A-Za-z0-9]+', k)}   # from the names before step 2
-        has_str |= {sbase(v) for v in nm.values() if sbase(v) and re.search(r'_(L|M|H|EX|OD)(_|$)', v[4:])}
+        sbase = special_base
+        has_str = {special_base(k) for k in strengths if special_base(k)}   # from the names before step 2
+        has_str |= {sbase(v) for v in nm.values() if sbase(v) and re.search(r'_(L|M|H|EX|OD)(_|$)', special_split(v)[1])}
         def with_strength(n, st):
-            core = re.sub(r'_(L|M|H)(?=_|$)', '', n)
+            core = strip_strength(n)
             m = re.match(r'(.*?)((?:_(?:START|Start|Loop|LOOP|LAND|Land|END|End|CR|AIR|Air))*)$', core)
             return f'{m.group(1)}_{st}{m.group(2)}'
         chain, prev_id, prev_base = None, None, None
@@ -836,7 +907,8 @@ def label_capture(d):
                 elif not (chain and b_ == chain[0]) or aid >= 900000:
                     chain = None
                 prev_base = b_
-            if (chain and b_ == chain[0] and aid < 900000 and not re.search(r'_[LMH][PK](_|$)|_(EX|OD)(_|$)', n_)
+            if (chain and b_ == chain[0] and aid < 900000 and not re.search(r'_[LMH][PK](_|$)', n_) and not od_name(n_, ch)
+                    and not enhanced_name(n_, ch)
                     and pretty(with_strength(n_, chain[1]), side_char.get(s)).endswith(f'({chain[1]})')   # a known special label
                     and not re.search(r'\([^)]*[,/][^)]*\)|\(OD\)', pretty(n_, side_char.get(s)))):          # keep labels like 'Sun Flare (H, 1 stock)'
                 new_id = 7000000 + {'L': 100000, 'M': 200000, 'H': 300000}[chain[1]] + aid

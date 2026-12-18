@@ -90,6 +90,6 @@ if __name__ == '__main__':
     if not a.all and not a.sets and not a.old_super_labels: ap.error('pass --sets KEY ..., --all or --old-super-labels')
     rids = None
     if a.old_super_labels:
-        _c = sqlite3.connect(a.db); rids = old_super_games(_c); _c.close(); a.force = True
+        _c = sqlite3.connect(f'file:{a.db}?mode=ro', uri=True); rids = old_super_games(_c); _c.close(); a.force = True
     n, sk, tot = process(a.db, a.sets, a.all or (a.old_super_labels and not a.sets), a.limit, a.replays, force=a.force, replay_ids=rids)
     print(f'capture extras: {n} games processed, {sk} skipped (no capture or error), {tot} pending at start')

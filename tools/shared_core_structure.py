@@ -15,7 +15,7 @@ later in the string, a shimmy (the attacker walked back after a press), landed (
 damage. A teched throw (result 'teched', 2026-12-15) is neither a landed throw nor a landed string. Early / late thirds need MIN_STRINGS strings of that kind in the set; a shift is a hint, not proof of intent
 (corner and life lead change the mix too).
 """
-import sqlite3, sys
+import sys
 
 MIN_STRINGS = 6
 NOT_PRESS = ('approach', 'frame kill')
@@ -84,7 +84,8 @@ def store(con, set_key):
 
 
 def backfill(db):
-    con = sqlite3.connect(db)
+    from shotokan import store as STORE   # not `store`: that name is this module's store(con, set_key)
+    con = STORE.connect(db)   # T-97: writer lock + ensure
     keys = [r[0] for r in con.execute('SELECT set_key FROM sets')]
     for k in keys:
         store(con, k)

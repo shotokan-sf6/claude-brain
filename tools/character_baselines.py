@@ -15,7 +15,7 @@ COLS = [('Forward jumps', 'BAS_JUMP_F_START'), ('Neutral jumps', 'BAS_JUMP_N_STA
 
 
 def table(db, include_player=False, min_rounds=9):
-    con = sqlite3.connect(db)
+    con = sqlite3.connect(f'file:{db}?mode=ro', uri=True)   # read-only (T-97)
     me = None if include_player else CAL.me_id(con)
     rounds, players, counts = C.Counter(), C.defaultdict(set), C.defaultdict(C.Counter)
     side = {}

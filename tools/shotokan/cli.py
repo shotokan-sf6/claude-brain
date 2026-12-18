@@ -50,6 +50,10 @@ Database and outputs
                                           focus tracker: the coaching fixes in feedback\\focus.json per set, the earlier sets and the
                                           target; --set: one set against its previous 5 sets and the baseline (for the review step);
                                           --peers: each item pooled over the character's notable / 1,900+ peers (provisional targets)
+  focus 2hp-flow SET_KEY | --player CFN|NAME [--since DATE] | --all  [--json] [--no-table]
+                                          Cammy oki 2HP flow + EV model (T-115, read-only; shotokan/okiflow.py): each blocked oki 2HP's
+                                          setup, advantage, choice, defender response, result, EV, the model's mix and pick, followed
+                                          the flow; then mix vs model, option EV by advantage, misses (default: the last session)
   report evidence CFN CHAR [--from D --to D --ranked --vs C ...]  coaching evidence (neutral distances, oki, hardest matchups, matchups vs higher MR) as text
   recount bands [args...]                 MR-band gaps (mr_band_gaps.py)
   recount drc [--write] [--exclude-player CFN|NAME ...] [--min N] [--players [MIN]] [--bands [CHAR|all]] [--out FILE]
@@ -71,6 +75,10 @@ Database and outputs
   burnout show SET_KEY [--player NAME]    one set's burnouts: cause, both players' state, recovery, damage / chip / stuns, round result
   burnout table [--player CFN|NAME] [--char C] [--control] [--workers N]  round loss after a burnout by health lead (+ causes);
                                           --control adds the not-burnt-out health leaders from every capture (reads captures)
+  rekka backfill [--set KEY] [--workers N]  rekka_chains + rk_* / rkd_* counters for the sets with a rekka character (Jamie) from the
+                                          captures without a re-analysis (backs up first; T-110)
+  rekka show SET_KEY [--player NAME|CFN]   one set's rekka chains: strength, branch, per stage result / advantage / the defender's choice
+  rekka table [--char C] [--player CFN|NAME]  stop shares per stage and the defender's choice after each blocked stage, pooled
   timeline backfill [--set KEY] [--workers N]  round_states (the game-state timeline: events + ticks under 40 on the round timer, both
                                           players' state) from the captures without a re-analysis (backs up first)
   timeline show SET_KEY [--game G] [--round R] [--trigger T]  one set's timeline rows (@timer, health %, Drive, super, wall in squares)
@@ -155,8 +163,12 @@ Database and outputs
   code changed | sync [FILES] | check    tool code vs the repo copies: list, write anonymized copies, scan for private strings
   code land T-NN [--dry] [--stage DIR] [--note T]   coordinator only (T-80): copy work\\<ticket>\\stage\\ into tools\\;
                                           refuses when a live file changed since staging (vs orig\\), a staged .py doesn't
-                                          compile, the tests fail (T-89) or tools\\ has other unapproved changes; then records
-                                          the approval (history\\code-approved.json) and runs code sync
+                                          compile, the tests fail (T-89: tools\\tests on tools\\ + the stage) or tools\\ has
+                                          other unapproved changes; then records the approval (history\\code-approved.json)
+                                          and runs code sync
+  test [-k EXPR] [-v] [-x] [--local] [--stage DIR] [--root DIR]   the test suite (T-89, pytest; shotokan/testing.py): tools\\tests
+                                          (synthetic fixtures, temp data paths); --local adds work\\tests-local (real captures,
+                                          skips missing ones); --stage DIR tests tools\\ with a stage laid over it (as code land)
   code approve [--note T] [--ticket T-NN] | status   record tools\\' code fingerprint as approved by hand (coordinator
                                           one-line fixes) | say whether tools\\ matches it (exit 1 when not). Unapproved code:
                                           publish auto defers, pending migrations are refused, a manual publish needs --force
@@ -204,6 +216,9 @@ def _main(argv=None):
     if not argv or argv[0] in ('-h', '--help', 'help'):
         print(__doc__); return
     cmd, sub, rest = argv[0], (argv[1] if len(argv) > 1 else None), argv[2:]
+    if cmd == 'test':   # T-89 (2026-12-17): the test suite (shotokan/testing.py; tools\tests, --local work\tests-local)
+        from shotokan import testing
+        sys.exit(testing.main(argv[1:]))
     if cmd == 'ticket':   # 2026-12-16: the ticket tracker (shotokan/tickets; its own tickets.db, never sf6.db)
         from shotokan.tickets import cli as TK
         sys.exit(TK.main(argv[1:]))
@@ -485,6 +500,9 @@ def _main(argv=None):
         else: print(txt)
         return
     if cmd == 'focus':   # 2026-12-15: the feedback loop's focus tracker (feedback\focus.json), read-only
+        if sub == '2hp-flow':   # T-115 (2026-12-17): Cammy oki 2HP flow + EV model, read-only (shotokan/okiflow.py)
+            from shotokan import okiflow
+            okiflow.main(rest); return
         from shotokan import store, focus as FO
         ap = argparse.ArgumentParser(prog='cli.py focus'); ap.add_argument('--player'); ap.add_argument('--char'); ap.add_argument('--last', type=int)
         ap.add_argument('--since'); ap.add_argument('--set', dest='set_key'); ap.add_argument('--json', action='store_true'); ap.add_argument('--file')
@@ -549,6 +567,23 @@ def _main(argv=None):
             print(WK.table(con, where, tuple(args), a.min)); con.close()
         else:
             sys.exit('wakeup backfill [--set KEY] [--workers N] | show SET_KEY [--player NAME] | table [--player CFN|NAME] [--char C] [--min N]')
+        return
+    if cmd == 'rekka':   # T-110 (2026-12-17): rekka chains (shotokan/rekka.py, table rekka_chains)
+        from shotokan import store, rekka as RK
+        db = store.default_db()
+        if sub == 'backfill':
+            ap = argparse.ArgumentParser(prog='cli.py rekka backfill'); ap.add_argument('--set'); ap.add_argument('--workers', type=int)
+            a = ap.parse_args(rest)
+            print('backup:', store.backup_recent(db, 'rekka-backfill'))
+            print(RK.backfill(db, a.set, a.workers))
+        elif sub == 'show':
+            ap = argparse.ArgumentParser(prog='cli.py rekka show'); ap.add_argument('set_key'); ap.add_argument('--player'); a = ap.parse_args(rest)
+            con = store.connect(readonly=True); print(RK.show(con, a.set_key, a.player)); con.close()
+        elif sub == 'table':
+            ap = argparse.ArgumentParser(prog='cli.py rekka table'); ap.add_argument('--char'); ap.add_argument('--player'); a = ap.parse_args(rest)
+            con = store.connect(readonly=True); print(RK.table(con, a.char, a.player)); con.close()
+        else:
+            sys.exit('rekka backfill [--set KEY] [--workers N] | show SET_KEY [--player NAME|CFN] | table [--char C] [--player CFN|NAME]')
         return
     if cmd == 'burnout':   # 2026-12-16: burnout events (shotokan/burnout.py, shared state in shotokan/gamestate.py)
         from shotokan import store, burnout as BO

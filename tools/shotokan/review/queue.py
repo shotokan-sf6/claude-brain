@@ -262,6 +262,7 @@ def _run(sets_file, first=1, last=None, source=None):
     print(f'code: {codegate.version()} (frozen copy {TOOLS})', flush=True)
     sets = L(sets_file); last = last or len(sets)
     source = source or f"Quick review, Claude Code session {T.date.today().isoformat()} (queue {os.path.basename(os.path.dirname(os.path.abspath(sets_file)))})"
+    backed_up = False   # T-97: one backup before the run's first ingest (backup_recent reuses one only while sf6.db is unchanged)
     for n in range(first, last + 1):
         s = sets[n - 1]; F = s['focus']; t0 = s['times'][0] if s['times'] else None
         con = sqlite3.connect(f'file:{paths.DB}?mode=ro', uri=True)
@@ -301,8 +302,11 @@ def _run(sets_file, first=1, last=None, source=None):
         with open(tmp, 'w', encoding='utf-8') as fh:
             json.dump(meta, fh, ensure_ascii=False, indent=1)
         os.replace(tmp, os.path.join(D, 'meta.json'))
-        ingest(os.path.join(D, 'review'), meta, quiet=True)
-        r = subprocess.run([sys.executable, os.path.join(TOOLS, 'quick_review_reads.py'), paths.DB, os.path.join(D, 'quick'), '--write-reads', '--set', meta['set_key']],
+        if not backed_up:
+            from .. import store
+            print('  backup:', store.backup_recent(paths.DB, 'queue-run'), flush=True); backed_up = True
+        ingest(os.path.join(D, 'review'), meta, quiet=True, backup=False)
+        r = subprocess.run([sys.executable, os.path.join(TOOLS, 'quick_review_reads.py'), paths.DB, os.path.join(D, 'quick'), '--write-reads', '--set', meta['set_key'], '--no-backup'],
                            capture_output=True, text=True, encoding='utf-8', errors='replace', env=dict(os.environ, PYTHONUTF8='1'))
         if r.returncode:
             sys.exit(f'quick_review_reads failed:\n{r.stderr[-1500:]}')

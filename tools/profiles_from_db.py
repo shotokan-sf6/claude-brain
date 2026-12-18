@@ -64,7 +64,7 @@ def clean(h):
 
 def main(db, out, levels=('Quick',), only=None, me=None):
     me = paths.require_player(me)
-    c = sqlite3.connect(db); c.row_factory = sqlite3.Row
+    c = sqlite3.connect(f'file:{db}?mode=ro', uri=True); c.row_factory = sqlite3.Row   # read-only (T-97)
     name = {r['player_id']: r['name'] for r in c.execute('select player_id, name from players')}
     q = 'select * from sets where review in (%s)' % ','.join('?' * len(levels))
     sets = list(c.execute(q, levels))

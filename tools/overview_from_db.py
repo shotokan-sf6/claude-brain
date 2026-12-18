@@ -26,7 +26,7 @@ about = lambda n: f'about {int(round(n, -2)):,}' if n >= 1000 else f(n)
 
 def main(db, out):
     paths.require_player(ME)
-    con = sqlite3.connect(db); con.row_factory = sqlite3.Row
+    con = sqlite3.connect(f'file:{db}?mode=ro', uri=True); con.row_factory = sqlite3.Row   # read-only (T-97)
     q = lambda sql, *a: [dict(r) for r in con.execute(sql, a).fetchall()]
     me = paths.player_id(con)   # CFN ID first (players rename)
     S = json.load(open(f'{out}/stats.json'))

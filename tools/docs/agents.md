@@ -16,7 +16,7 @@ The agent files ship in the claude-brain plugin's `agents/` folder. Paths in the
 | `shotokan-recorder` | Pulls replay IDs from Buckler, queues them (`cli.py wanted add`), records them with `batch_record.py` (SF6 + OBS), checks the files and gzips the captures. Reports recorded / skipped / failed only, never a result. | `replays/`, IDs files in `tools/batch/` | haiku (low, 40) |
 | `shotokan-reviewer` | Reviews one set end to end: review folder, blind manifest, history by CFN ID, prediction stored, then analyzer, meta, ingest and the Quick or Full review. | sf6.db (that set only), `reviews/` | opus (high, 150); sonnet is enough for Quick reviews |
 | `shotokan-analyst` | Report specs and builds (`cli.py report build`), coaching and data questions from sf6.db, prediction calibration, and draft observations at publish. | `reports/`, `work/`, `observations/`, drafts for a findings repo | opus (high, 100) |
-| `shotokan-engineer` | Code: the analyzer, the `tools/shotokan` package, metrics, schema migrations, the web code; keeps ARCHITECTURE.md, the diagram and the generated docs in step. | `work/<ticket>/stage/` + `orig/` (never `tools/` itself: the coordinator lands the stage with `code land`), temp copies of `tools/` for tests, the web repo, sf6.db backups | opus (high, 150) |
+| `shotokan-engineer` | Code: the analyzer, the `tools/shotokan` package, metrics, schema migrations, the web code; keeps ARCHITECTURE.md, the diagram and the generated docs in step; a test with each fix (`tools/tests`, `cli.py test`). | `work/<ticket>/stage/` + `orig/` (never `tools/` itself: the coordinator lands the stage with `code land`), temp copies of `tools/` for tests, the web repo, sf6.db backups | opus (high, 150) |
 | `shotokan-checker` | Read-only check of a finished review, report, doc change or observation against the workspace rules and the data. Returns a short list of fixes. | nothing (Write / Edit tools disabled) | sonnet (medium, 40) |
 | `shotokan-researcher` | Finds what the system doesn't know yet and proposes it: skills, coaching concepts, metrics, analyzer or report features, outside sources; monthly review of the reviews; follow-ups to new observations. Only proposes. | `work/proposals/` | opus (high, 80) |
 
@@ -37,8 +37,10 @@ starts cold and re-reads its context.
   result was seen is marked "(known: ...)" and left out of accuracy.
 - **The engineer stages, the coordinator lands.** Running jobs import `tools/` from disk, so the engineer never edits it:
   changes go to `work/<ticket>/stage/` (same layout as `tools/`) with each replaced original in `work/<ticket>/orig/`, tested
-  on a temp copy of `tools/` and a backup of sf6.db. Only the coordinator runs `cli.py code land T-NN [--dry]`, which copies the
-  stage in, records the approved code fingerprint and runs `code sync`; a coordinator's direct fix is followed by
+  on a temp copy of `tools/` and a backup of sf6.db. Each fix brings a test in `stage/tests/` (synthetic data only; real
+  captures only in the local suite `work/tests-local/`), and the engineer runs `cli.py test --stage work/<ticket>/stage`
+  before reporting. Only the coordinator runs `cli.py code land T-NN [--dry]`, which runs the suite on `tools/` with the
+  stage laid over it (a failing suite refuses the land), copies the stage in, records the approved code fingerprint and runs `code sync`; a coordinator's direct fix is followed by
   `cli.py code approve`. On unapproved code the hourly publish defers, pending migrations are refused and a manual publish
   needs `--force`. The engineer never publishes, commits, pushes or touches a server.
 - **The coordinator owns publish, commit and push.** Agents report what to commit (files and CHANGELOG lines); they don't
@@ -65,7 +67,7 @@ coordinator runs the recounts --> analyst: `cli.py findings recount`, drafts obs
   --> checker verifies the numbers --> coordinator decides, publishes, commits --> researcher proposes follow-ups
 ```
 
-Code: coordinator --> engineer (stages in `work/<ticket>/stage/`, tests on a temp copy and a backup, stages the doc updates,
+Code: coordinator --> engineer (stages in `work/<ticket>/stage/` with a test for each fix, runs `cli.py test --stage`, tests on a temp copy and a backup, stages the doc updates,
 runs `skills export` / `agents export` checks) --> checker for doc changes when useful --> coordinator lands it
 (`code land T-NN --dry`, then `code land T-NN`: copy, approval, `code sync`) --> coordinator commits when the player asks.
 

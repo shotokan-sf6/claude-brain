@@ -505,9 +505,12 @@ def _auto(force=False, combos=False, check=False):
         except Exception as e:   # a missing rankings file never stops the publish
             print(f'notables not flagged ({e})')
         if combos:   # full combo-sheet rebuild only on request: the ingest's combos step already rebuilt the set's characters
-            code, out = _run([sys.executable, os.path.join(TOOLS, 'character_combos.py'), paths.DB], timeout=1800); print(out)
-            if code != 0:
-                return f'failed character_combos.py exit {code}', 1
+            try:   # in-process (T-119): a child process can't share this run's writer lock and was refused (Locked)
+                import character_combos
+                print(f'character_combos: wrote {len(character_combos.rebuild(paths.DB, recent=True))} characters')
+            except Exception as e:
+                traceback.print_exc(file=sys.stdout)
+                return f'failed character_combos ({type(e).__name__}: {str(e)[:160]})', 1
     from shotokan import manual as MN
     try:
         prepare(protect=[p for p in [(st.get('pending') or {}).get('path')] if p])

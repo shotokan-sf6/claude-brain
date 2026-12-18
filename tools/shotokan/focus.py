@@ -20,6 +20,9 @@ shows still goes into metrics.py.
   character gets no target ("no targets for Ryu"), never another character's peer target (2026-12-16).
   peers()          every item pooled over the character's notable / 1,900+ peers next to the player (how provisional
                    targets are set)
+  flow_check() / flow_text()   the "2HP flow" section for Full reviews of a Cammy player (T-115, 2026-12-17; okiflow.py):
+                   a mix / EV table per blocked oki 2HP, which doesn't fit the (num, den) shape of the items above
+                   (`py tools\\cli.py focus 2hp-flow SET_KEY`); it refers to the items oki_2hp_turn_kept and throw_after_2hp
 """
 import collections as C
 import json, os, sys
@@ -476,3 +479,16 @@ def check_text(c):
     tail = ['  * provisional target. Moved: this set against the previous sets (met = at or past the target).']
     if c.get('targets_note'): tail.append('  ' + c['targets_note'])
     return '\n'.join(out + ([''] + notes if notes else []) + tail)
+
+
+def flow_check(con, set_key, player=None):
+    """The "2HP flow" section's data for one set (T-115): every blocked oki 2HP of the set's Cammy player (focus.json's
+    player when both play Cammy) with the flow's pick and mix, the EV and the after_block response; none=True when nobody
+    in the set plays Cammy. See okiflow.py."""
+    from . import okiflow
+    return okiflow.report(con, set_key=set_key, player=player)
+
+
+def flow_text(c):
+    from . import okiflow
+    return okiflow.text(c)

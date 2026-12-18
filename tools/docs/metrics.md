@@ -143,6 +143,9 @@ Easy to confuse: `jump_ins_*` are jumps the player **faced** (anti-air numbers);
 | `sj_avail` | Knockdowns with a safe jump available | base | sj_avail | - | Knockdowns at or above the player's safe-jump number (Chun-Li +46, Zangief +43, A.K.I. +44, others +42; none for Dhalsim) with the defender within oki-jump reach after walking forward in the spare frames (2026-12-16). |
 | `sjd_safe` | Safe jumps faced | base | sjd_safe | - | The opponent's safe jumps on the player's wake-up (2026-12-16). |
 | `sjd_empty` | Empty oki jumps faced | base | sjd_empty | - | The opponent's empty jumps on the player's wake-up (2026-12-16). |
+| `rkd_s1_n` | Opponent's rekka stage 1 blocked, with a gap | base | rkd_s1_n | - | Rekkas as defined in shotokan/rekka.py REKKAS (Jamie's Freeflow Strikes: 236P, then ~6P~6P or ~6K~6K): the player blocked the opponent's stage 1 and was free before the next stage or move made contact (blocked stages with no gap are left out; 2026-12-17). |
+| `rkd_s2_n` | Opponent's rekka stage 2 blocked, with a gap | base | rkd_s2_n | - | Rekkas as defined in shotokan/rekka.py REKKAS (Jamie's Freeflow Strikes: 236P, then ~6P~6P or ~6K~6K): the player blocked the opponent's stage 2 and was free before the next stage or move made contact (blocked stages with no gap are left out; 2026-12-17). |
+| `rkd_s3_n` | Opponent's rekka stage 3 blocked, with a gap | base | rkd_s3_n | - | Rekkas as defined in shotokan/rekka.py REKKAS (Jamie's Freeflow Strikes: 236P, then ~6P~6P or ~6K~6K): the player blocked the opponent's stage 3 and was free before the next stage or move made contact (blocked stages with no gap are left out; 2026-12-17). |
 
 ## Button economy
 
@@ -341,6 +344,10 @@ Easy to confuse: `jump_ins_*` are jumps the player **faced** (anti-air numbers);
 | `dealt_pressure` | Damage dealt in pressure (%) | value | - | - | Share of damage dealt from hits in the pressure situation (hits.situation). Source: mr_bands. |
 | `dealt_oki` | Damage dealt in oki (%) | value | - | - | Share of damage dealt from hits in the oki situation (hits.situation). Source: mr_bands. |
 | `dealt_punish` | Damage dealt in punish (%) | value | - | - | Share of damage dealt from hits in the punish situation (hits.situation). Source: mr_bands. |
+| `rekka_chains` | Rekka chains | count per round | rk_n | - | Rekkas as defined in shotokan/rekka.py REKKAS (Jamie's Freeflow Strikes: 236P, then ~6P~6P or ~6K~6K): attempts started (a first stage pressed), per round. Only in games of a rekka character. |
+| `rekka_stop_s1_pct` | Rekka chains stopped at stage 1 (%) | rate | rk_stop1 / rk_n | - | Rekkas as defined in shotokan/rekka.py REKKAS (Jamie's Freeflow Strikes: 236P, then ~6P~6P or ~6K~6K): of the player's rekka chains, those whose last stage was stage 1 (no follow-up pressed, whatever stage 1 did). |
+| `rekka_stop_s2_pct` | Rekka chains stopped at stage 2 (%) | rate | rk_stop2 / rk_n | - | Rekkas as defined in shotokan/rekka.py REKKAS (Jamie's Freeflow Strikes: 236P, then ~6P~6P or ~6K~6K): of the player's rekka chains, those whose last stage was stage 2. |
+| `rekka_stop_s3_pct` | Rekka chains stopped at stage 3 (%) | rate | rk_stop3 / rk_n | - | Rekkas as defined in shotokan/rekka.py REKKAS (Jamie's Freeflow Strikes: 236P, then ~6P~6P or ~6K~6K): of the player's rekka chains, those whose last stage was stage 3 (the whole rekka). |
 
 ## Drive
 
@@ -555,6 +562,14 @@ Easy to confuse: `jump_ins_*` are jumps the player **faced** (anti-air numbers);
 | `safe_jump_faced_beat_pct` | Safe jumps faced: beaten (%) | rate | sjd_safe_beat / sjd_safe | higher | The player hit the jumper (a listed exception such as Lily Tomahawk Buster with a Condor Wind stock, an anti-air, or a mistimed jump). |
 | `empty_jump_faced_parried_pct` | Empty oki jumps faced: parried (baited) (%) | rate | sjd_empty_parried / sjd_empty | lower | The opponent's empty oki jumps where the player Drive Parried (baited). |
 | `empty_jump_faced_punished_pct` | Empty oki jumps faced: baited and punished (%) | rate | sjd_empty_punished / sjd_empty | lower | The opponent's empty oki jumps where the player parried and the opponent's next press hit, punish countered or threw. |
+| `rekka_def_s1_press_pct` | Pressed after blocking rekka stage 1 (%) | rate | rkd_s1_press / rkd_s1_n | - | Of rkd_s1_n, the times the player pressed (a button, special, super, throw or throw tech) in the gap and stage 2 didn't hit them (pressed and hit by stage 2 counts as hit by the next stage). |
+| `rekka_def_s1_wait_pct` | Waited after blocking rekka stage 1 (%) | rate | rkd_s1_wait / rkd_s1_n | - | Of rkd_s1_n, the times the player held (blocked the next stage or did nothing for 30 frames). Jumps, parries, backdashes and Drive Rushes are the rest. |
+| `rekka_def_s1_hit_pct` | Hit by rekka stage 2 after blocking stage 1 (%) | rate | rkd_s1_hit / rkd_s1_n | lower | Of rkd_s1_n, the times the opponent's stage 2 hit the player, whatever they did in the gap (most often a press it beat). |
+| `rekka_def_s2_press_pct` | Pressed after blocking rekka stage 2 (%) | rate | rkd_s2_press / rkd_s2_n | - | Of rkd_s2_n, the times the player pressed (a button, special, super, throw or throw tech) in the gap and stage 3 didn't hit them (pressed and hit by stage 3 counts as hit by the next stage). |
+| `rekka_def_s2_wait_pct` | Waited after blocking rekka stage 2 (%) | rate | rkd_s2_wait / rkd_s2_n | - | Of rkd_s2_n, the times the player held (blocked the next stage or did nothing for 30 frames). Jumps, parries, backdashes and Drive Rushes are the rest. |
+| `rekka_def_s2_hit_pct` | Hit by rekka stage 3 after blocking stage 2 (%) | rate | rkd_s2_hit / rkd_s2_n | lower | Of rkd_s2_n, the times the opponent's stage 3 hit the player, whatever they did in the gap (most often a press it beat). |
+| `rekka_def_s3_press_pct` | Pressed after blocking rekka stage 3 (%) | rate | rkd_s3_press / rkd_s3_n | - | Of rkd_s3_n, the times the player pressed (a button, special, super, throw or throw tech) in the gap and the rekka was over (stage 3 is the last). |
+| `rekka_def_s3_wait_pct` | Waited after blocking rekka stage 3 (%) | rate | rkd_s3_wait / rkd_s3_n | - | Of rkd_s3_n, the times the player held (blocked the next stage or did nothing for 30 frames). Jumps, parries, backdashes and Drive Rushes are the rest. |
 
 ## Neutral
 

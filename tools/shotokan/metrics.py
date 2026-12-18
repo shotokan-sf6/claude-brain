@@ -845,6 +845,28 @@ ALL += [
     Metric(f'taken_situation_share: {s}', f'Damage taken in {s} (%)', 'Damage taken', 'share', num=f'taken_situation_share: {s}',
            meaning=f'Share of damage taken in the {s} situation (hits.situation).') for s in SITUATIONS]
 
+# ---- rekka chains (T-110, shog approved K1-K10 2026-12-17; shotokan/rekka.py, table rekka_chains, ingest step 'rekka'). The
+# rekkas are defined per character in rekka.REKKAS (Jamie's Freeflow Strikes for now), so the counters exist only in games with
+# a rekka character: the attacker counters (rk_*) for the rekka player, the defender counters (rkd_*) for the opponent.
+_RK = '2026-12-17'
+_RKW = "Rekkas as defined in shotokan/rekka.py REKKAS (Jamie's Freeflow Strikes: 236P, then ~6P~6P or ~6K~6K)"
+ALL += [
+    C('rekka_chains', 'Rekka chains', 'Offense', None, num='rk_n', since=_RK,
+      meaning=f"{_RKW}: attempts started (a first stage pressed), per round. Only in games of a rekka character."),
+] + [R(f'rekka_stop_s{n}_pct', f'rk_stop{n}', 'rk_n', f'Rekka chains stopped at stage {n} (%)', 'Offense', None, since=_RK,
+       meaning=f"{_RKW}: of the player's rekka chains, those whose last stage was stage {n}" +
+               (" (no follow-up pressed, whatever stage 1 did)." if n == 1 else " (the whole rekka)." if n == 3 else ".")) for n in (1, 2, 3)] + [
+    m for n in (1, 2, 3) for m in (
+        B(f'rkd_s{n}_n', f"Opponent's rekka stage {n} blocked, with a gap",
+          f"{_RKW}: the player blocked the opponent's stage {n} and was free before the next stage or move made contact (blocked stages with no gap are left out; 2026-12-17)."),
+        R(f'rekka_def_s{n}_press_pct', f'rkd_s{n}_press', f'rkd_s{n}_n', f'Pressed after blocking rekka stage {n} (%)', 'Defense', None, since=_RK,
+          meaning=f"Of rkd_s{n}_n, the times the player pressed (a button, special, super, throw or throw tech) in the gap and "
+                  + (f"stage {n + 1} didn't hit them (pressed and hit by stage {n + 1} counts as hit by the next stage)." if n < 3 else "the rekka was over (stage 3 is the last).")),
+        R(f'rekka_def_s{n}_wait_pct', f'rkd_s{n}_wait', f'rkd_s{n}_n', f'Waited after blocking rekka stage {n} (%)', 'Defense', None, since=_RK,
+          meaning=f"Of rkd_s{n}_n, the times the player held (blocked the next stage or did nothing for 30 frames). Jumps, parries, backdashes and Drive Rushes are the rest."),
+    ) + ((R(f'rekka_def_s{n}_hit_pct', f'rkd_s{n}_hit', f'rkd_s{n}_n', f'Hit by rekka stage {n + 1} after blocking stage {n} (%)', 'Defense', 'lower', since=_RK,
+           meaning=f"Of rkd_s{n}_n, the times the opponent's stage {n + 1} hit the player, whatever they did in the gap (most often a press it beat)."),) if n < 3 else ())]
+
 BY_KEY = {m.key: m for m in ALL}
 for m in ALL:
     for a in m.aliases:

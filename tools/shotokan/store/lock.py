@@ -3,8 +3,9 @@
 A lock file next to the database (<db>.lock, e.g. history\\sf6.db.lock) holds JSON: kind, owner (what is writing), pid,
 session (a label), host, started, and for a session lock its expiry. Two kinds:
   process  taken automatically by every writer in the package: store.connect() (writable) and store.ensure() hold it until
-           the process exits (ingest, review ingest, queue run, migrate, the backfills), and character_combos.py takes it
-           in its __main__. Re-entrant within one process. A lock whose pid is no longer running is stale and is taken over.
+           the process exits (ingest, review ingest, queue run, migrate, the backfills), and character_combos.rebuild takes it
+           (its __main__, and `publish auto --combos` in-process, T-119). Re-entrant within one process only: a child
+           process is refused, so a writer that holds it calls other writers in-process (or passes a session). A lock whose pid is no longer running is stale and is taken over.
   session  `py tools\\cli.py db lock acquire LABEL [--hours H]`: a claim for a whole piece of work (a bundle review, a
            backfill run by hand) that outlives single commands. Released by `db lock release`, or stale after its expiry
            (default 6 h). While it is held, only processes started with the environment variable SHOTOKAN_SESSION=LABEL
@@ -20,11 +21,18 @@ writes sf6.db (notables, metric_defs).
   writer(owner, db)               context manager: process lock for a block
   release(db, force=False)        drop this process's lock, or a session lock (force: any lock)
   renew(session, hours, db)       push this process's session lock's expiry out (a long run such as cli.py reanalyze)
+
+The lock file's path is the database's real path, case-folded (T-97, the T-72 audit's F21: os.path.normcase(realpath)), so
+`d:\\...` and `D:/...`, a subst drive or a symlinked SHOTOKAN_DB all name one lock. A lock file that can't be read (caught
+between its creation and its JSON being written) is read again UNREADABLE_TRIES times, UNREADABLE_WAIT s apart, before
+the writer is refused; one that stays unreadable is refused as live (`db lock release --force` once nobody is writing).
 """
-import atexit, contextlib, datetime, json, os, socket, threading
+import atexit, contextlib, datetime, json, os, socket, threading, time
 
 SESSION_ENV = 'SHOTOKAN_SESSION'
 SESSION_HOURS = 6
+UNREADABLE_TRIES = 5     # T-97 (F21): reads of a lock file caught mid-write before it counts as live
+UNREADABLE_WAIT = 0.1    # seconds between them
 _held = {}   # lock path -> [count, info] for locks this process wrote
 _mu = threading.Lock()
 
@@ -37,7 +45,7 @@ def path(db=None):
     if db is None:
         from . import default_db
         db = default_db()
-    return os.path.abspath(db) + '.lock'
+    return os.path.normcase(os.path.realpath(db)) + '.lock'   # T-97 (F21): one lock per database, however its path is spelled
 
 
 def _now():
@@ -76,6 +84,18 @@ def _read(p):
         return {'kind': 'unreadable'}
 
 
+def _read_settled(p):
+    """_read, but a lock file that can't be read yet (another writer between O_CREAT and its JSON) is read again a few
+    times before it counts (T-97, F21)."""
+    info = _read(p)
+    for _ in range(UNREADABLE_TRIES - 1):
+        if not info or info.get('kind') != 'unreadable':
+            break
+        time.sleep(UNREADABLE_WAIT)
+        info = _read(p)
+    return info
+
+
 def is_live(info):
     if not info:
         return False
@@ -90,7 +110,7 @@ def is_live(info):
         if info.get('host') and info['host'] != socket.gethostname():
             return True   # another machine's process: can't check it, treat as live
         return pid_alive(info.get('pid'))
-    return True   # unreadable: someone is mid-write; treat as live
+    return True   # unreadable (still, after _read_settled's retries): treat as live
 
 
 def status(db=None):
@@ -126,7 +146,7 @@ def acquire(owner, db=None, kind='process', hours=None, session=None, bind_pid=F
             _held[p][0] += 1
             return _held[p][1]
         for _ in range(5):
-            cur = _read(p)
+            cur = _read_settled(p)
             if cur is not None:
                 if not is_live(cur):   # stale: a dead pid or an expired session; move it aside and retry
                     try:
@@ -139,6 +159,8 @@ def acquire(owner, db=None, kind='process', hours=None, session=None, bind_pid=F
                 if kind == 'session' and cur.get('kind') == 'session' and cur.get('session') == (session or owner):
                     raise Locked(f'already held: {describe(dict(cur, live=True))}')
                 hint = (f"if the session is yours, set {SESSION_ENV}={cur.get('session')}" if cur.get('kind') == 'session'
+                        else f'{p} could not be read after {UNREADABLE_TRIES} tries; if no writer is running, '
+                             f'`py tools\\cli.py db lock release --force`' if cur.get('kind') == 'unreadable'
                         else 'wait for that process to finish (a lock left by a dead process is taken over)')
                 raise Locked(f"{describe(dict(cur, live=True))}; one writer at a time (ARCHITECTURE.md): {hint}; "
                              f"`py tools\\cli.py db lock status` shows it")

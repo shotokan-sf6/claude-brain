@@ -46,6 +46,7 @@ The site's separate "Commonly Used" category (92 terms: footsies, frame trap, me
 - **Drill**: a low, lunging, spinning attack. Cammy's Spiral Arrow is the classic example.
 - **Sobat**: a spinning horizontal kick (Guile's command normal, Dee Jay's special).
 - **Target combo (TC)**: a character-specific chain of normals that cancel into each other.
+- **Rekka**: a special that can be followed by up to two more presses, each a separate attack with its own frame data (named after Fei Long's Rekkaken). The attacker chooses where to stop, so blocking one is a read for the defender: press after the first or second hit, or wait for the next. SF6 examples: Jamie's Freeflow Strikes and Freeflow Kicks.
 - **Magic series**: chaining normals light → medium → heavy (a system in some games, not SF6).
 - **Mexican uppercut**: old slang for a Ryu 2HP-style upward punch normal used as an anti-air.
 - **Demon Flip**: Akuma's command jump with dive kick, low and throw options.

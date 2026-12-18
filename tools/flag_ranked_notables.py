@@ -7,7 +7,7 @@ RANKINGS_JSON defaults to tools/batch/rankings_latest.json (written by buckler_r
 Safe to rerun (at every publish): players already flagged keep their flag and note; a flag is never removed when a player
 drops out of the rankings. Players not in sf6.db yet get flagged on a later run, once a set of theirs is ingested.
 """
-import json, sqlite3, sys
+import json, sys
 from pathlib import Path
 
 
@@ -27,7 +27,8 @@ def update(db, rankings=None, dry=False):
     rk = json.load(open(rankings, encoding='utf-8'))
     when = (rk.get('pulled_at') or '')[:10]
     ids = ranked_ids(rk)
-    con = sqlite3.connect(db)
+    from shotokan import store   # T-97: writes through the store (writer lock + ensure); a dry run only reads
+    con = store.connect(db, readonly=dry)
     flagged = {r[0] for r in con.execute("SELECT player_id FROM player_flags WHERE flag = 'notable'")}
     new = []
     for cfn, where in ids.items():

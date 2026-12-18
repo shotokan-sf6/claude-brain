@@ -7,7 +7,11 @@
                                     On the live sf6.db, pending migrations need approved code (codegate.py, T-83): else it
                                     raises codegate.CodeNotApproved before changing anything.
   check(con)                        list differences between a database and schema.sql + layers.py (no changes).
-  backup(db, label)                 copy sf6.db to sf6.db.bak-<date>-<label> next to it; returns the path.
+  backup(db, label)                 copy sf6.db to sf6.db.bak-<date>-<label>.gz next to it; returns the path. Atomic (T-97):
+                                    written as .tmp / .gz.part and renamed when whole; its content marker goes into
+                                    sf6.db.backups.json.
+  backup_recent(db, label)          reuse a finished backup under 2 hours old whose content marker equals the database's
+                                    now (marker()), else backup().
   restore_backup(db, src)           put a backup back as sf6.db (T-86: under the writer lock, this process alone; refused
                                     while another writer holds it or another process has the database open).
   lock                              the writer lock (store/lock.py, 2026-12-15): connect() (writable) and ensure() take it
@@ -18,6 +22,8 @@ Rules (docs/data-model.md):
   - Renames, drops, data fixes: a numbered migration in migrations/ (NNNN_name.py with up(con), or NNNN_name.sql).
     The database's PRAGMA user_version is the last migration applied.
   - Scripts never CREATE or ALTER tables themselves; they call store.connect() or store.ensure(con).
+  - Every writer opens sf6.db through store.connect() (writer lock + ensure; T-97), or calls store.ensure(con) / lock.hold()
+    on its connection before writing; readers open readonly (mode=ro). tests/test_sqlite_writers.py checks tools\\.
 """
 import datetime, glob, hashlib, importlib.util, json, os, re, shutil, sqlite3, sys
 
@@ -53,27 +59,121 @@ def latest_version():
     return m[-1][0] if m else 0
 
 
+TEMP_SUFFIXES = ('.tmp', '.part')   # a backup still being written (or left by a crash): never a finished backup
+
+
 def backup(db, label):
     """A consistent copy of db (VACUUM INTO, safe while another connection has it open in WAL mode), gzipped:
     <db>.bak-<date>-<label>.gz, about a fifth of the database (2026-12-14; older backups are plain copies).
-    Restore with `py tools/cli.py db restore-backup FILE`."""
+    Restore with `py tools/cli.py db restore-backup FILE`.
+    Atomic (T-97, the T-72 audit's F20): the name is claimed by creating <name>.gz.part (O_EXCL, so two backups never share
+    one), the copy goes to <name>.tmp, the gzip to the .part, which is renamed to <name>.gz only once complete. So a
+    <name>.gz is always a whole backup; a crash leaves only .tmp / .part files, which backup_recent never counts. The copy's
+    content marker (marker(), taken from the .tmp itself, so it describes exactly what the backup holds) goes into
+    <db>.backups.json for backup_recent."""
     import gzip
     stamp = datetime.date.today().isoformat()
-    dst = f'{db}.bak-{stamp}-{label}'
     n = 1
-    while os.path.exists(dst) or os.path.exists(dst + '.gz'):
-        n += 1; dst = f'{db}.bak-{stamp}-{label}{n}'
-    tmp = dst + '.tmp'
-    if os.path.exists(tmp): os.remove(tmp)
-    con = sqlite3.connect(db)
+    while True:
+        dst = f'{db}.bak-{stamp}-{label}' + (str(n) if n > 1 else '')
+        if not (os.path.exists(dst) or os.path.exists(dst + '.gz')):
+            try:
+                os.close(os.open(dst + '.gz.part', os.O_CREAT | os.O_EXCL | os.O_WRONLY))
+                break
+            except FileExistsError:
+                pass   # another backup (or a crashed one) holds this name
+        n += 1
+    tmp, part = dst + '.tmp', dst + '.gz.part'
     try:
-        con.execute('VACUUM INTO ?', (tmp,))
+        if os.path.exists(tmp): os.remove(tmp)
+        con = sqlite3.connect(db)
+        try:
+            con.execute('VACUUM INTO ?', (tmp,))
+        finally:
+            con.close()
+        mark = marker(tmp, snapshot=True)
+        with open(tmp, 'rb') as src, gzip.open(part, 'wb', compresslevel=3) as out:
+            shutil.copyfileobj(src, out, 1 << 22)
+        os.replace(part, dst + '.gz')
+    except BaseException:
+        for f in (tmp, part):
+            try:
+                os.remove(f)
+            except OSError:
+                pass
+        raise
+    os.remove(tmp)
+    _record_backup(db, dst + '.gz', mark)
+    return dst + '.gz'
+
+
+_STAMP_COLS = ('ingested_at', 'reviewed_at', 'updated', 'stored_at', 'graded_at', 'added')   # when-written columns
+
+
+def marker(db, snapshot=False):
+    """A content marker for sf6.db (T-97, F20): sha1 over every table's row count and max(rowid), the newest value of each
+    when-written column (sets.ingested_at, review_docs.updated, predictions.stored_at / graded_at, player_flags.added, ...)
+    and the whole settings table. It changes with every ingest, delete-set, insert or delete in any table, review doc,
+    grade, flag and calibration; an UPDATE in place that keeps a table's counts (a rescore) does not change it, which is
+    why backup_recent still caps reuse at 2 hours. About 0.3 s on the 800 MB database (count(*) of every table).
+    snapshot=True: db is a backup copy nobody writes (opened immutable)."""
+    con = sqlite3.connect(f'file:{db}?mode=ro' + ('&immutable=1' if snapshot else ''), uri=True)
+    try:
+        out = {}
+        for (t,) in con.execute("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name"):
+            row = [con.execute(f'SELECT COUNT(*) FROM "{t}"').fetchone()[0]]
+            try:
+                row.append(con.execute(f'SELECT MAX(rowid) FROM "{t}"').fetchone()[0])
+            except sqlite3.OperationalError:   # WITHOUT ROWID
+                row.append(None)
+            cols = {r[1] for r in con.execute(f'PRAGMA table_info("{t}")')}
+            row += [con.execute(f'SELECT MAX("{c}") FROM "{t}"').fetchone()[0] for c in _STAMP_COLS if c in cols]
+            if t == 'settings':
+                row.append(sorted(con.execute('SELECT * FROM settings').fetchall()))
+            out[t] = row
+        out['user_version'] = con.execute('PRAGMA user_version').fetchone()[0]
     finally:
         con.close()
-    with open(tmp, 'rb') as src, gzip.open(dst + '.gz', 'wb', compresslevel=3) as out:
-        shutil.copyfileobj(src, out, 1 << 22)
+    return hashlib.sha1(json.dumps(out, sort_keys=True, default=str).encode()).hexdigest()
+
+
+def _registry(db):
+    """<db>.backups.json: {backup file name: {'marker', 'at'}} for the finished backups (written by backup())."""
+    return db + '.backups.json'
+
+
+def _load_registry(db):
+    try:
+        return json.load(open(_registry(db), encoding='utf-8'))
+    except (FileNotFoundError, ValueError, OSError):
+        return {}
+
+
+def _save_registry(db, reg):
+    p = _registry(db); tmp = f'{p}.{os.getpid()}.tmp'
+    with open(tmp, 'w', encoding='utf-8') as f:
+        json.dump(reg, f, indent=1, sort_keys=True)
+    for i in range(5):   # Windows refuses to replace a file another process is reading at that moment
+        try:
+            os.replace(tmp, p); return True
+        except PermissionError:
+            import time; time.sleep(0.1 * (i + 1))
     os.remove(tmp)
-    return dst + '.gz'
+    return False
+
+
+def _record_backup(db, path, mark):
+    reg = _load_registry(db)
+    reg = {k: v for k, v in reg.items() if os.path.exists(os.path.join(os.path.dirname(path), k))}   # pruned ones out
+    reg[os.path.basename(path)] = dict(marker=mark, at=datetime.datetime.now().isoformat(timespec='seconds'))
+    if not _save_registry(db, reg):   # only costs a fresh backup next time instead of a reuse
+        print(f'backup marker not recorded ({_registry(db)} busy)', file=sys.stderr)
+
+
+def finished_backups(db):
+    """sf6.db's finished backups, oldest first: <db>.bak-* without a temp suffix (.tmp / .part: being written or left by a
+    crash; T-97, F20)."""
+    return sorted((f for f in glob.glob(f'{db}.bak-*') if not f.endswith(TEMP_SUFFIXES)), key=os.path.getmtime)
 
 
 def _wal_quiet(db):
@@ -133,22 +233,31 @@ def restore_backup(db, src):
 
 
 def backup_recent(db, label, max_age_h=2):
-    """Back up db unless a backup of it is under max_age_h hours old (sf6.db is ~800 MB and a queue ingests many sets;
-    Rule 8, 2026-12-13). Returns the backup path used."""
-    import glob, time
-    have = sorted(glob.glob(f'{db}.bak-*'), key=os.path.getmtime)
+    """Back up db unless a finished backup of it is under max_age_h hours old AND holds the database as it is now (sf6.db
+    is ~800 MB; Rule 8, 2026-12-13). Returns the backup path used.
+    T-97 (the T-72 audit's F20): only finished backups count (no .tmp / .part left by a crash), and one is reused only when
+    its recorded content marker (backup(), <db>.backups.json) equals marker(db) now, so a backfill never leans on a backup
+    that predates sets ingested since; a backup without a recorded marker (older than T-97) is never reused. A queue run
+    takes one backup before its first set and ingests with backup=False, as reanalyze does."""
+    import time
+    have = [f for f in finished_backups(db) if f.endswith('.gz')]
     if have and time.time() - os.path.getmtime(have[-1]) < max_age_h * 3600:
-        return have[-1]
+        rec = _load_registry(db).get(os.path.basename(have[-1]))
+        if rec and rec.get('marker') == marker(db):
+            return have[-1]
     return backup(db, label)
 
 
 def prune_backups(db, keep_days=3, daily_days=7, apply=False, today=None):
     """Retention for sf6.db backups (shog, 2026-12-14): every backup from the last keep_days days, the last one of each day
     for the daily_days days before that, then the last one of each ISO week. Dates come from the file name
-    (<db>.bak-<YYYY-MM-DD>-<label>). Returns (keep, drop) lists; deletes the drop list only with apply=True."""
-    import glob
+    (<db>.bak-<YYYY-MM-DD>-<label>). Returns (keep, drop) lists; deletes the drop list only with apply=True.
+    T-97: only finished backups are ranked; a .tmp / .part (a backup being written) is left alone, unless it is over a day
+    old (left by a crashed backup), then it is dropped."""
+    import time
     today = today or datetime.date.today()
-    fs = sorted(glob.glob(f'{db}.bak-*'), key=os.path.getmtime)
+    fs = finished_backups(db)
+    stale_tmp = [f for f in glob.glob(f'{db}.bak-*') if f.endswith(TEMP_SUFFIXES) and time.time() - os.path.getmtime(f) > 86400]
     keep, last_of = [], {}
     for f in fs:
         m = re.search(r'\.bak-(\d{4}-\d\d-\d\d)', f)
@@ -161,7 +270,7 @@ def prune_backups(db, keep_days=3, daily_days=7, apply=False, today=None):
             k = ('day', d) if age < keep_days + daily_days else ('week',) + tuple(d.isocalendar()[:2])
             last_of[k] = f   # files are in time order: the last one wins
     keep += list(last_of.values())
-    drop = [f for f in fs if f not in set(keep)]
+    drop = [f for f in fs if f not in set(keep)] + stale_tmp
     if apply:
         for f in drop:
             os.remove(f)

@@ -80,3 +80,42 @@ A style label for a player who mostly strikes, and strikes while minus.
 **Turn-Taker**:
 A style label for a player who mostly strikes, and waits for their turn instead of pressing while minus.
 _Avoid_: Counter-puncher (an archetype), Stagger player, Boxer
+
+## Moves
+
+**Rekka chain**:
+One attempt at a rekka, a special with follow-up presses: the first hit and the follow-ups the player pressed after it. A first hit pressed again starts a new chain.
+_Avoid_: rekka string, rekka combo (it can be blocked or whiff)
+
+**Rekka stage**:
+One press in a rekka chain, numbered from the first hit: stage 1, stage 2, stage 3. Each stage can hit, be blocked, be parried, whiff or be interrupted, and a chain stops at the stage where the player stopped pressing.
+_Avoid_: hit 2 / hit 3 (a stage can whiff), follow-up number
+
+**Rekka branch**:
+Which follow-up a rekka chain took after stage 1 when the rekka offers more than one, named by its button: punch or kick (Jamie's Freeflow Strikes 2 / 3 or Freeflow Kicks 2 / 3). A chain that stopped at stage 1 has no branch.
+
+**Enhanced version**:
+The stronger version of a special that a character state unlocks (Jamie's drink level), as the game names it. Not an OD move: it spends no Drive, and an enhanced move can be OD as well.
+_Avoid_: OD, EX (for the enhanced version)
+
+## Offense
+
+**2HP flow**:
+The order in which a Cammy player picks the follow-up after their oki 2HP is blocked: the cheap check first (a frame trap), then the option that beats what the defender has shown (stagger, throw or shimmy), switching once the same response shows 2 of the last 3 times. Reviews judge the mix over many blocked 2HPs, not each choice.
+_Avoid_: 2HP pressure (also neutral), 2HP mixup
+
+**Stagger**:
+A follow-up pressed with a gap the defender could act in, so it steals a new turn from a defender who keeps holding block and beats delayed presses, but loses to an early press or a jump. After a blocked oki 2HP, every 2HP > 2HP is a stagger, pressed at once or late; the more advantage, the smaller the defender's gap.
+_Avoid_: frame trap (a tight follow-up that beats an early press)
+
+**Gap 0**:
+A follow-up that connects exactly on the defender's first free frame: the defender is out of blockstun but has had no frame to act before it lands. Its own class, neither a true blockstring nor a frame trap.
+_Avoid_: 0-frame gap frame trap, true blockstring (for gap 0)
+
+**True blockstring**:
+A follow-up that connects while the defender is still in blockstun, so the defender can't act in between; it shows nothing about the defender. A light chained from a light still counts as a frame trap.
+_Avoid_: frame trap (a follow-up that leaves the defender a gap of 1 or more), gap 0 (it lands on the first free frame), tight string
+
+**Turn value**:
+What having the turn is worth to a character, in damage: the average net damage of the character's pressure strings that start from a button blocked at even or better. Used in the EV of a choice when a string ends with one side holding the turn; a knockdown is worth the knockdown value instead.
+_Avoid_: oki value (after a knockdown), pressure value

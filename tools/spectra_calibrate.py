@@ -80,7 +80,8 @@ def wpercentiles(vals, qs=(0.2, 0.4, 0.6, 0.8)):
 
 
 def calibrate(db, min_games=10, dry=False, only=None):
-    con = sqlite3.connect(db); con.row_factory = sqlite3.Row
+    from shotokan import store   # T-97 (F18): the writer lock before the settings write, not only later in BF.backfill
+    con = store.connect(db, readonly=dry); con.row_factory = sqlite3.Row
     SP.load_cuts(con)   # current cut points (kept for axes not in --axes); also gives spectra the connection for corner time
     me = me_id(con)
     if me is None:
@@ -123,7 +124,7 @@ def calibrate(db, min_games=10, dry=False, only=None):
     con.execute('INSERT OR REPLACE INTO settings VALUES (?,?)', ('spectra_char_means', json.dumps(dict(pool=pool, chars=chars, shrink=SP.SHRINK, calibrated_at=meta['calibrated_at']))))
     con.commit(); con.close()
     BF.backfill(db, keys)
-    con = sqlite3.connect(db)
+    con = store.connect(db, readonly=True)
     after = {(r[0], r[1], r[2]): r[3] for r in con.execute('select set_key, player_id, axis, score from spectra')}
     moved = C.Counter()
     for k, v in after.items():

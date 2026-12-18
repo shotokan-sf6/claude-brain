@@ -23,8 +23,9 @@ Starters whose chosen route continues the same way (the same steps after the sta
 are grouped into one row, each starter with its own damage.
 
 Writes sf6.db table character_combos (char, slug, built_at, combos, data JSON); the SHOTOKAN publisher copies it into the
-snapshot. Back up sf6.db first.
-usage: python tools/character_combos.py DB [--dry-run] [--char Cammy]
+snapshot. rebuild(db, chars) is the whole write (writer lock, backup, build); the command line and `publish auto --combos`
+(in-process, T-119) call it; the ingest's `combos` step and reanalyze call build() on their own connection.
+usage: python tools/character_combos.py DB [--dry-run [--json OUT]] [--char Cammy]
 """
 import os as _os_, sys as _sys_; _sys_.path.insert(0, _os_.path.dirname(_os_.path.abspath(__file__)))
 from shotokan import store as STORE   # schema owner (2026-12-10): scripts call STORE.ensure(con), never CREATE TABLE
@@ -570,20 +571,31 @@ def build(con, chars=None, dry_run=False, quiet=False):
     return out
 
 
+def rebuild(db, chars=None, recent=False, quiet=False):
+    """Rebuild the combo sheets in db and write them (build()); returns the sheets. Takes the sf6.db writer lock first
+    (re-entrant: `publish auto --combos` calls this in-process while it holds the process lock, T-119; a child process
+    can't share that lock and was refused), then backs up (Rule 8): a fresh backup, as the command line always took, or
+    with recent=True store.backup_recent (publish auto has just backed up; reused while the database is unchanged).
+    Raises lock.Locked when another writer holds sf6.db."""
+    from shotokan.store import lock
+    lock.hold('character_combos.py', db)   # the writer lock (2026-12-15): one writer at a time
+    (STORE.backup_recent if recent else STORE.backup)(db, 'combos')
+    con = STORE.connect(db)
+    try:
+        return build(con, chars, quiet=quiet)
+    finally:
+        con.close()
+
+
 def main():
     db = sys.argv[1]
     arg = lambda k: sys.argv[sys.argv.index(k) + 1] if k in sys.argv else None
-    dry = '--dry-run' in sys.argv
-    if not dry:
-        from shotokan.store import lock
-        lock.hold('character_combos.py', db)   # the writer lock (2026-12-15): one writer at a time
-    con = sqlite3.connect(db)
-    if not dry:
-        STORE.backup(db, 'combos')
-    out = build(con, [arg('--char')] if arg('--char') else None, dry_run=dry)
-    if dry:
+    chars = [arg('--char')] if arg('--char') else None
+    if '--dry-run' in sys.argv:   # reads only (a read-only connection): no lock, no backup
+        out = build(STORE.connect(db, readonly=True), chars, dry_run=True)
         if arg('--json'): json.dump(out, open(arg('--json'), 'w', encoding='utf-8'), indent=1, ensure_ascii=False)
         return
+    out = rebuild(db, chars)
     print(f'wrote {len(out)} characters to character_combos')
 
 
