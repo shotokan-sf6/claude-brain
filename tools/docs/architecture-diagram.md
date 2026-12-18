@@ -1,7 +1,7 @@
 # SHOTOKAN architecture diagram
 
 Hand-maintained with ARCHITECTURE.md (rule 10: a structural change updates both). Mermaid renders on GitHub; edit the
-text, not an image. Last updated 2026-12-17 (our own move property reference: move ids, the ingest step moveframes, tables move_obs / move_frames, cli.py frames build / check, move_frames.json and the id map action_ids.json, special strengths from the id map on Modern sides, T-114 / T-117; frame data out of public places: code sync and the snapshot ship only our own fields, T-118; rekka chains: the ingest step rekka, table rekka_chains, and one special-name rule for the analyzer's OD / strength passes, T-109 / T-110 / T-112; punish reach from frame data, raw starters dropped, the window recount and the reach audit, T-104; frozen code for long runs and the code version per set, T-84; ingest steps all or nothing, T-85; earlier: combo link learning from flagged captures only, T-63; light confirms per player, T-66; SF6 patches: the patches table, the ingest step patch and the recorder check, T-65; the game-state timeline, T-36; slides as their own move class, T-37, and arc specials as their own jump type, T-56; counter flags per game, T-61, and the lone punish-counter light in the lethal check, T-53; the 2MK~Drive Rush per-set counters and MR-band split, T-47; the ticket tracker; the 2MK~Drive Rush break-even recount; sweeps and C. Viper's super jumps; safe jumps on oki; install tracking; burnout events and the shared game state; earlier: the manual; the Discord bot; the capture queue on the MCP; the hourly publish; jump-in context). How a round is split into neutral, pokes, pressure and oki (with its own diagrams): situations.md.
+text, not an image. Last updated 2026-12-17 (rekka chains keep the defender's real choice with its outcome and damage, and Yasmine's Daloy ng Tubig joins as rekka-like with its own counters, T-125; our own move property reference: move ids, the ingest step moveframes, tables move_obs / move_frames, cli.py frames build / check, move_frames.json and the id map action_ids.json, special strengths from the id map on Modern sides, T-114 / T-117; frame data out of public places: code sync and the snapshot ship only our own fields, T-118; rekka chains: the ingest step rekka, table rekka_chains, and one special-name rule for the analyzer's OD / strength passes, T-109 / T-110 / T-112; punish reach from frame data, raw starters dropped, the window recount and the reach audit, T-104; frozen code for long runs and the code version per set, T-84; ingest steps all or nothing, T-85; earlier: combo link learning from flagged captures only, T-63; light confirms per player, T-66; SF6 patches: the patches table, the ingest step patch and the recorder check, T-65; the game-state timeline, T-36; slides as their own move class, T-37, and arc specials as their own jump type, T-56; counter flags per game, T-61, and the lone punish-counter light in the lethal check, T-53; the 2MK~Drive Rush per-set counters and MR-band split, T-47; the ticket tracker; the 2MK~Drive Rush break-even recount; sweeps and C. Viper's super jumps; safe jumps on oki; install tracking; burnout events and the shared game state; earlier: the manual; the Discord bot; the capture queue on the MCP; the hourly publish; jump-in context). How a round is split into neutral, pokes, pressure and oki (with its own diagrams): situations.md.
 
 ## Pipeline: capture to site
 
@@ -36,7 +36,7 @@ flowchart LR
   TLB --> DB
   RP -. "install characters' captures" .-> INB["cli.py install backfill [--workers N]<br/>install_activations, install flag on strings / pokes /<br/>press_outcomes, inst_* counters; no re-analysis"]
   INB --> DB
-  RP -. "rekka characters' captures (Jamie)" .-> RKB["cli.py rekka backfill [--workers N]<br/>rekka_chains + rk_* / rkd_* counters; no re-analysis"]
+  RP -. "rekka characters' captures (Jamie, Yasmine)" .-> RKB["cli.py rekka backfill [--workers N]<br/>rekka_chains + rk_* / rkd_* (rekka) and rkl_* / rkld_* (rekka-like) counters; no re-analysis"]
   RKB --> DB
   RP -. "every capture (T-114)" .-> MFB["cli.py frames backfill [--workers N]<br/>move_obs (per set, player, move id); no re-analysis"]
   MFB --> DB
@@ -60,7 +60,7 @@ flowchart LR
     S4c --> S4bo["burnout events (burnout.py + gamestate.state_at: burnout_events, set_stats / game_stats bo_*)"]
     S4bo --> S4tl["game-state timeline (timeline.py + gamestate.state_at: round_states; T-36)"]
     S4tl --> S4sj["safe jumps on oki (safejump.py + gamestate.state_at: knockdowns, set_stats / game_stats sj_* / sjd_*; joins wake_ups)"]
-    S4sj --> S4rk["rekka chains (rekka.py, REKKAS per character, Jamie: rekka_chains, set_stats / game_stats rk_* / rkd_*; T-110)"]
+    S4sj --> S4rk["rekka chains (rekka.py, REKKAS per character and kind, Jamie rekka, Yasmine rekka-like: rekka_chains with the defender's real choice and its outcome, set_stats / game_stats rk_* / rkd_* and rkl_* / rkld_*; T-110, T-125)"]
     S4rk --> S4mf["move observations (moveframes.py: move_obs per player and move id, kd_adv joined from knockdowns; T-114)"]
     S4mf --> S4d["tick-throw economy + throw share of turns (tickthrow.py: set_stats tt_* / ts_*)"]
     S4d --> S4e["punish starters (punish.py: punish_windows verdict, set_stats pst_*)"]

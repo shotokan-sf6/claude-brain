@@ -2,6 +2,11 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.5.4 (2026-12-18, rekka outcomes, Yasmine rekka-like)
+- Rekka chains (T-125): the defender's real choice after each blocked stage is kept ('hit by next stage' is now an outcome); walked forward / walked back split from waited; per-stage outcome and damage columns (`s<n>_out`, `s<n>_out_dmg`, `s<n>_def_wait`, `s<n>_next_lead`); a press wins within 30 frames (was 90); every press counts, with continued / stopped counters and metrics; `rekka table` prints continued / stopped x choice with outcomes; migration 0023.
+- Yasmine's Daloy ng Tubig > Alon > Alon 2 is stored as a rekka-like chain (`rekka_chains.kind`) with its own counters `rkl_*` / `rkld_*` and metrics `rekkalike_*`, never pooled with Jamie's rekka; per-character rekka definition (branched, enhanced, kind).
+- Analyzer: Yasmine's second Daloy ng Tubig follow-up (`ATK_SPA_236P_03`) is labelled "Alon 2" (it read "Alon", merging rekka stages 2 and 3).
+
 ## 0.5.3 (2026-12-17, move property reference)
 - Move property reference (T-114 Phase 1): every move measured from the captures, keyed by the game's action id: startup, total, block / hit / counter-hit / punish-counter advantage (Drive Rush and vs-burnout cases kept separate), damage, Drive and super gauges, hitstop, knockdown advantage, reach and cancels, each with its sample count and few-samples / carried / changed marks. New ingest step `moveframes`, tables `move_obs` and `move_frames` (migration 0022), `cli.py frames backfill|build|check|show|modern-sets|patchmap|verify-labels`, `frame_data/move_frames.json` and the move id map `frame_data/action_ids.json`. An internal reference check sets the publish gate (every field 85%+).
 - T-117: Modern-control specials take their strength from the move id map instead of the Modern input (97% agreement, was 42%); Classic labels unchanged.

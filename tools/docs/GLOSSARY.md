@@ -92,7 +92,19 @@ One press in a rekka chain, numbered from the first hit: stage 1, stage 2, stage
 _Avoid_: hit 2 / hit 3 (a stage can whiff), follow-up number
 
 **Rekka branch**:
-Which follow-up a rekka chain took after stage 1 when the rekka offers more than one, named by its button: punch or kick (Jamie's Freeflow Strikes 2 / 3 or Freeflow Kicks 2 / 3). A chain that stopped at stage 1 has no branch.
+Which follow-up a rekka chain took after stage 1 when the rekka offers more than one, named by its button: punch or kick (Jamie's Freeflow Strikes 2 / 3 or Freeflow Kicks 2 / 3). A chain that stopped at stage 1 has no branch, and neither does a chain with one follow-up line (the rekka-like Daloy ng Tubig > Alon > Alon 2).
+
+**Rekka-like special**:
+A special with follow-up presses that works like a rekka but whose counterplay changes the rules, so it is counted apart from rekkas and never pooled with them (Yasmine's Daloy ng Tubig > Alon > Alon 2). Jamie's Freeflow Strikes is the only true rekka (shog, 2026-12-17).
+_Avoid_: rekka (for these), Yasmine's rekka
+
+**Rekka gap choice**:
+What the defender did after blocking a rekka stage, from their first free frame: pressed, waited, walked forward, walked back, jumped, parried, backdashed or Drive Rushed; "no gap" when the next stage came before they were free. It is the choice, kept apart from what came of it (the next stage hit, the press hit first, ...): a press the next stage beat is still a press.
+_Avoid_: hit by next stage (that is an outcome, not a choice)
+
+**Rekka stop**:
+The rekka player pressing no further stage after a blocked one. With the defender's gap choice it makes the simultaneous guess at each blocked stage: the attacker continues or stops, the defender presses or holds; the next stage usually starts before the defender is free, so neither sees the other's choice first.
+_Avoid_: rekka ender (the stage can be any of them), reset
 
 **Move id**:
 The game's own number for an action (its action id), the key of our move property reference. A move is the id the player started with a button (the root); a Modern and a Classic player doing the same move start the same id. Never the analyzer's label, which can be wrong.

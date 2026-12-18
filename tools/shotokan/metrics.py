@@ -846,26 +846,74 @@ ALL += [
            meaning=f'Share of damage taken in the {s} situation (hits.situation).') for s in SITUATIONS]
 
 # ---- rekka chains (T-110, shog approved K1-K10 2026-12-17; shotokan/rekka.py, table rekka_chains, ingest step 'rekka'). The
-# rekkas are defined per character in rekka.REKKAS (Jamie's Freeflow Strikes for now), so the counters exist only in games with
-# a rekka character: the attacker counters (rk_*) for the rekka player, the defender counters (rkd_*) for the opponent.
+# rekkas are defined per character in rekka.REKKAS, so the counters exist only in games with a rekka character: the
+# attacker counters for the rekka player, the defender counters for the opponent. T-125 (shog approved K1-K3 2026-12-17):
+# the defender's real choice is kept (a press the next stage hit used to be stored as 'hit by next stage' and left out of
+# the press rate), every press counts, the split by whether the attacker continued or stopped, walks, and a 30-frame press
+# win (90 before). Two kinds, never pooled (shog, 2026-12-17): 'rekka' (Jamie's Freeflow Strikes, the only true rekka:
+# rk_* / rkd_*, metrics rekka_*) and 'rekka-like' (Yasmine's Daloy ng Tubig: works like a rekka but its counterplay changes
+# the rules: rkl_* / rkld_*, metrics rekkalike_*). Same shape, one generator.
 _RK = '2026-12-17'
-_RKW = "Rekkas as defined in shotokan/rekka.py REKKAS (Jamie's Freeflow Strikes: 236P, then ~6P~6P or ~6K~6K)"
-ALL += [
-    C('rekka_chains', 'Rekka chains', 'Offense', None, num='rk_n', since=_RK,
-      meaning=f"{_RKW}: attempts started (a first stage pressed), per round. Only in games of a rekka character."),
-] + [R(f'rekka_stop_s{n}_pct', f'rk_stop{n}', 'rk_n', f'Rekka chains stopped at stage {n} (%)', 'Offense', None, since=_RK,
-       meaning=f"{_RKW}: of the player's rekka chains, those whose last stage was stage {n}" +
-               (" (no follow-up pressed, whatever stage 1 did)." if n == 1 else " (the whole rekka)." if n == 3 else ".")) for n in (1, 2, 3)] + [
-    m for n in (1, 2, 3) for m in (
-        B(f'rkd_s{n}_n', f"Opponent's rekka stage {n} blocked, with a gap",
-          f"{_RKW}: the player blocked the opponent's stage {n} and was free before the next stage or move made contact (blocked stages with no gap are left out; 2026-12-17)."),
-        R(f'rekka_def_s{n}_press_pct', f'rkd_s{n}_press', f'rkd_s{n}_n', f'Pressed after blocking rekka stage {n} (%)', 'Defense', None, since=_RK,
-          meaning=f"Of rkd_s{n}_n, the times the player pressed (a button, special, super, throw or throw tech) in the gap and "
-                  + (f"stage {n + 1} didn't hit them (pressed and hit by stage {n + 1} counts as hit by the next stage)." if n < 3 else "the rekka was over (stage 3 is the last).")),
-        R(f'rekka_def_s{n}_wait_pct', f'rkd_s{n}_wait', f'rkd_s{n}_n', f'Waited after blocking rekka stage {n} (%)', 'Defense', None, since=_RK,
-          meaning=f"Of rkd_s{n}_n, the times the player held (blocked the next stage or did nothing for 30 frames). Jumps, parries, backdashes and Drive Rushes are the rest."),
-    ) + ((R(f'rekka_def_s{n}_hit_pct', f'rkd_s{n}_hit', f'rkd_s{n}_n', f'Hit by rekka stage {n + 1} after blocking stage {n} (%)', 'Defense', 'lower', since=_RK,
-           meaning=f"Of rkd_s{n}_n, the times the opponent's stage {n + 1} hit the player, whatever they did in the gap (most often a press it beat)."),) if n < 3 else ())]
+_RK2 = '2026-12-17'   # T-125
+_RK_KINDS = (
+    # (metric prefix, attacker counters, defender counters, word, definition, since of the base metrics)
+    ('rekka', 'rk', 'rkd', 'rekka',
+     "Rekkas as defined in shotokan/rekka.py REKKAS, kind 'rekka' (Jamie's Freeflow Strikes: 236P, then ~6P~6P or ~6K~6K)", _RK),
+    ('rekkalike', 'rkl', 'rkld', 'rekka-like',
+     "Rekka-like specials as defined in shotokan/rekka.py REKKAS, kind 'rekka-like' (Yasmine's Daloy ng Tubig: 236P, then ~6P Alon, "
+     "~6P Alon 2; it works like a rekka but its counterplay differs, so it is counted apart from rekkas, T-125)", _RK2),
+)
+
+
+def _rekka_metrics(mp, a, d, w, defn, since):
+    W = w[0].upper() + w[1:]
+    out = [C(f'{mp}_chains', f'{W} chains', 'Offense', None, num=f'{a}_n', since=since,
+             meaning=f"{defn}: attempts started (a first stage pressed), per round. Only in games of such a character.")]
+    out += [R(f'{mp}_stop_s{n}_pct', f'{a}_stop{n}', f'{a}_n', f'{W} chains stopped at stage {n} (%)', 'Offense', None, since=since,
+              meaning=f"{defn}: of the player's chains, those whose last stage was stage {n}" +
+                      (" (no follow-up pressed, whatever stage 1 did)." if n == 1 else " (the whole chain)." if n == 3 else "."))
+            for n in (1, 2, 3)]
+    for n in (1, 2, 3):
+        p = f'{d}_s{n}_'; m = f'{mp}_def_s{n}_'
+        out += [
+            B(p + 'n', f"Opponent's {w} stage {n} blocked, with a gap",
+              f"{defn}: the player blocked the opponent's stage {n} and was free before the next stage or move made contact "
+              "(blocked stages with no gap are left out; 2026-12-17)."),
+            B(p + 'stop', f"Opponent's {w} stage {n} blocked, with a gap, and the chain stopped there",
+              f"Of {p}n, the times the opponent pressed no further stage (T-125)."),
+            R(m + 'press_pct', p + 'press', p + 'n', f'Pressed after blocking {w} stage {n} (%)', 'Defense', None, since=since,
+              meaning=f"Of {p}n, the times the player pressed (a button, special, super, throw or throw tech) in the gap, whether the "
+                      "opponent stopped or continued (T-125, 2026-12-17: before, a press the next stage hit counted as hit by the "
+                      "next stage, not as a press)."),
+            R(m + 'press_stop_pct', p + 'press_stop', p + 'stop', f'Pressed when the {w} stopped at stage {n} (%)', 'Defense', 'higher', since=_RK2,
+              meaning=f"Of {p}stop, the times the player pressed in the gap of a chain that stopped there (whether presses paid: "
+                      f"{m}press_won_pct)."),
+            R(m + 'press_won_pct', p + 'press_won', p + 'press', f'Press after blocking {w} stage {n} hit first (%)', 'Defense', 'higher', since=_RK2,
+              meaning=f"Of {p}press, the times the press hit the opponent before the opponent hit the player, within 30 frames of "
+                      "the player's first free frame (later hits are neutral, not the press)."),
+            R(m + 'wait_pct', p + 'wait', p + 'n', f'Held after blocking {w} stage {n} (%)', 'Defense', None, since=since,
+              meaning=f"Of {p}n, the times the player held: waited, walked forward or walked back for 30 frames with no button, jump, "
+                      "parry, backdash or Drive Rush (blocking the next stage included). Jumps, parries, backdashes and Drive Rushes are the rest."),
+            R(m + 'stop_wait_pct', p + 'stop_wait', p + 'stop', f'Held when the {w} stopped at stage {n} (%)', 'Defense', None, since=_RK2,
+              meaning=f"Of {p}stop, the times the player held (waited or walked) instead of acting on the opponent's recovery."),
+            R(m + 'walkf_pct', p + 'walkf', p + 'n', f'Walked forward after blocking {w} stage {n} (%)', 'Defense', None, since=_RK2,
+              meaning=f"Of {p}n, the times the player held and walked forward in the 30 frames from their first free frame."),
+            R(m + 'walkb_pct', p + 'walkb', p + 'n', f'Walked back after blocking {w} stage {n} (%)', 'Defense', None, since=_RK2,
+              meaning=f"Of {p}n, the times the player held and walked back (holding back to block the next stage included), no forward walk."),
+        ]
+        if n < 3:
+            out += [
+                B(p + 'cont', f"Opponent's {w} stage {n} blocked, with a gap, and the chain continued",
+                  f"Of {p}n, the times the opponent pressed a later stage (T-125)."),
+                R(m + 'press_cont_pct', p + 'press_cont', p + 'cont', f'Pressed into {w} stage {n + 1} (%)', 'Defense', 'lower', since=_RK2,
+                  meaning=f"Of {p}cont, the times the player pressed in the gap while the opponent continued: the press the next stage can beat."),
+                R(m + 'hit_pct', p + 'hit', p + 'n', f'Hit by {w} stage {n + 1} after blocking stage {n} (%)', 'Defense', 'lower', since=since,
+                  meaning=f"Of {p}n, the times the opponent's next stage hit the player, whatever they chose in the gap (most often a press it beat)."),
+            ]
+    return out
+
+
+ALL += [m for k in _RK_KINDS for m in _rekka_metrics(*k)]
 
 BY_KEY = {m.key: m for m in ALL}
 for m in ALL:

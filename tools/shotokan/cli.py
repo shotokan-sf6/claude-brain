@@ -75,10 +75,10 @@ Database and outputs
   burnout show SET_KEY [--player NAME]    one set's burnouts: cause, both players' state, recovery, damage / chip / stuns, round result
   burnout table [--player CFN|NAME] [--char C] [--control] [--workers N]  round loss after a burnout by health lead (+ causes);
                                           --control adds the not-burnt-out health leaders from every capture (reads captures)
-  rekka backfill [--set KEY] [--workers N]  rekka_chains + rk_* / rkd_* counters for the sets with a rekka character (Jamie) from the
-                                          captures without a re-analysis (backs up first; T-110)
-  rekka show SET_KEY [--player NAME|CFN]   one set's rekka chains: strength, branch, per stage result / advantage / the defender's choice
-  rekka table [--char C] [--player CFN|NAME]  stop shares per stage and the defender's choice after each blocked stage, pooled
+  rekka backfill [--set KEY] [--workers N]  rekka_chains + rk_* / rkd_* (rekka) and rkl_* / rkld_* (rekka-like) counters for the sets with a rekka character (Jamie, Yasmine) from the
+                                          captures without a re-analysis (backs up first; T-110, T-125)
+  rekka show SET_KEY [--player NAME|CFN]   one set's rekka chains: strength, branch, per stage result / advantage / the defender's choice and what came of it
+  rekka table [--char C] [--player CFN|NAME] [--kind rekka|rekka-like]  stop shares per stage, then per blocked stage continued / stopped x the defender's choice with outcomes, pooled per kind (rekka / rekka-like apart)
   frames backfill [--set KEY] [--workers N]  move_obs (T-114: per set, player and move id, what the captures showed of each move)
                                           from the captures, no re-analysis (backs up first)
   frames build [--patch P,...] [--fat FAT_JSON] [--no-files]  roll move_obs up per patch, character and move id: table move_frames,
@@ -593,10 +593,10 @@ def _main(argv=None):
             ap = argparse.ArgumentParser(prog='cli.py rekka show'); ap.add_argument('set_key'); ap.add_argument('--player'); a = ap.parse_args(rest)
             con = store.connect(readonly=True); print(RK.show(con, a.set_key, a.player)); con.close()
         elif sub == 'table':
-            ap = argparse.ArgumentParser(prog='cli.py rekka table'); ap.add_argument('--char'); ap.add_argument('--player'); a = ap.parse_args(rest)
-            con = store.connect(readonly=True); print(RK.table(con, a.char, a.player)); con.close()
+            ap = argparse.ArgumentParser(prog='cli.py rekka table'); ap.add_argument('--char'); ap.add_argument('--player'); ap.add_argument('--kind', choices=sorted(RK.KINDS)); a = ap.parse_args(rest)
+            con = store.connect(readonly=True); print(RK.table(con, a.char, a.player, a.kind)); con.close()
         else:
-            sys.exit('rekka backfill [--set KEY] [--workers N] | show SET_KEY [--player NAME|CFN] | table [--char C] [--player CFN|NAME]')
+            sys.exit('rekka backfill [--set KEY] [--workers N] | show SET_KEY [--player NAME|CFN] | table [--char C] [--player CFN|NAME] [--kind K]')
         return
     if cmd == 'frames':   # T-114 (2026-12-17): our own move property reference (shotokan/moveframes.py, shotokan/actionids.py)
         from shotokan import store, moveframes as MF

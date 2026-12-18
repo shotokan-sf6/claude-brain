@@ -1,20 +1,32 @@
-"""Rekka chains (T-110, shog 2026-12-17, K1-K10; Jamie first, the table generic).
+"""Rekka chains (T-110, shog 2026-12-17, K1-K10; the defender's real choice, outcomes and Yasmine: T-125 K1-K3).
 
 A rekka is a special with follow-up presses (stages). One `rekka_chains` row per attempt: who, when, the first stage's
-label (the analyzer's, with its strength), strength, enhanced, branch, the last stage reached, and per stage what it did
-and what the defender did after it. Facts, from the capture, written by the ingest step 'rekka' (inside its savepoint, T-85);
-nothing else writes the table.
+label (the analyzer's, with its strength), strength, enhanced, branch, the last stage reached, and per stage what it did,
+what the defender chose after it and what came of it. Facts, from the capture, written by the ingest step 'rekka' (inside
+its savepoint, T-85); nothing else writes the table.
 
-  REKKAS      the per-character definition, the one place a rekka is described: the game's action ids of each stage
-              -> (stage 1-3, branch 'punch' / 'kick' / None, strength). Ids, because the move list's animation names
-              carry no strength (Jamie's 900 / 904 / 908 / 912 are all SPA2_P); checked against the names and the wiki's
-              block advantage (T-110: -6 L/M/H, -3 OD, -15 kick 2 measured). Jamie only for now (K4); other characters
-              get their own tickets (K8).
+  REKKAS      the per-character definition, the one place a rekka is described (T-125: per character, no character's
+              shape forced on another):
+                kind      'rekka' (Jamie, the only true rekka) or 'rekka-like' (Yasmine: works like a rekka, but its
+                          counterplay changes the rules; shog, 2026-12-17). Stored per row; the counters and metrics of the
+                          two kinds are separate families (KINDS) and never pool.
+                stages    the game's action ids of each stage -> (stage 1-3, branch or None, strength). Ids, because the
+                          move list's names don't always carry the strength (Jamie's 900 / 904 / 908 / 912 are all SPA2_P).
+                branched  True when the rekka has more than one follow-up (Jamie punch / kick): branch is punch / kick, or
+                          'none' when the chain stopped at stage 1. False: branch is NULL (Yasmine has one follow-up line).
+                enhanced  'name': the first stage's name is the game's enhanced version (shared_core_analyze.ENHANCED_EX,
+                          Jamie SPA2_EX_*; the drink level is T-111); a set of ids: those first-stage ids are the enhanced
+                          version (Yasmine: the SA2 Nakatagong Lakas ids, the wiki's "Bayani Mode", likely).
+              Jamie  Freeflow Strikes 236P > ~6P > ~6P (punch) or ~6K > ~6K (kick); L / M / H / OD and enhanced (T-110: -6
+                     L/M/H, -3 OD, -15 kick 2 measured).
+              Yasmine  Daloy ng Tubig 236P > Alon ~6P > Alon 2 ~6P (T-125 K3; both follow-ups are a new forward + punch
+                     press in the captures). Three id sets per strength: two plain ones (0928.. and 0946..; what tells them
+                     apart is unclear: both come in the same games, not by side, facing, burnout or SA2) and the SA2 one
+                     (0964.., enhanced). The OD chain has two stages: OD Alon goes into a hit animation (SPA_236P_HIT_02_OD,
+                     stage 2) and no Alon 2. Stage 2 is sometimes skipped (Daloy ng Tubig straight into an Alon 2 id).
   chain       starts on a stage-1 id; each later id of a higher stage is the next stage (a second id of the same stage,
               e.g. Jamie 918 / 919, is the same stage); a stage-1 id inside a chain starts a new chain.
-  strength    from the first stage's id (L / M / H / OD). enhanced: the first stage's name is the game's enhanced version
-              (shared_core_analyze.ENHANCED_EX, Jamie SPA2_EX_*; K9: from the name; the drink level is T-111).
-  branch      punch / kick from stage 2's id; 'none' when the chain stopped at stage 1.
+  strength    from the first stage's id (L / M / H / OD).
   s<n>_result hit (a hit row by the attacker in the stage's window), blocked (the defender's blockstun rose), parried (no
               hit or block, the defender in PARRY while the attacker froze in hitstop), interrupted (the attacker was hit
               or grabbed before the stage made contact), whiffed (none of these).
@@ -22,26 +34,45 @@ nothing else writes the table.
               the defender's first free frame minus the attacker's (shared_core_turns' after_block rule; on hit only when
               the defender was not knocked down and no further hit followed). NULL on earlier stages (cancelled into the
               next one) and when the attacker was hit first.
-  s<n>_def    after a blocked stage, what the defender did from their first free frame (shared_core_turns._defender_action,
-              30 frames, ended by the next stage's contact): 'hit by next stage' (the next stage hit them, whatever they
-              did), 'pressed' (a button, special, super, throw or throw tech), 'waited' (held: blocked the next stage or did
-              nothing), 'jumped', 'parried', 'backdashed', 'drive rush', or 'no gap' (the next stage, or another move the attacker cancelled into, hit or was blocked
-              before the defender was free: no choice to make). s<n>_def_move: the move pressed; s<n>_def_won: 1 when that
-              press hit the attacker before the attacker hit them (within 90 frames), else 0 (NULL when not pressed).
+  After a blocked stage (F = the defender's first free frame: no blockstun, no hitstop, not in DAMAGE / HOLD; the search
+  ends at the next stage's contact):
+  s<n>_def    the defender's real choice, never replaced by what came of it (T-125): 'pressed' (a button, special, super,
+              throw or throw tech; shared_core_turns._defender_action, 30 frames), 'jumped', 'parried', 'backdashed',
+              'drive rush'; a hold split by the walk in the 30 frames from F (ended by blockstun or DAMAGE / HOLD): any
+              forward walk = 'walked forward', else any back walk = 'walked back' (holding back to block the next stage
+              included), else 'waited'; 'no gap' when the next stage, or another move the attacker cancelled into, made
+              contact before F (no choice to make). Before T-125 a choice whose next stage hit was stored as 'hit by next
+              stage' (19 of the 21 Jamie stage-1 rows were presses, 2 forward walks).
+  s<n>_def_move the move pressed. s<n>_def_wait: frames from F to the action (NULL for holds and no gap).
+  s<n>_def_won 1 when the press hit the attacker first within WON_WINDOW = 30 frames of F, else 0 (NULL when not
+              pressed). 90 frames before T-125 (a third of those wins were later neutral, not the press).
+  s<n>_out    what came of it. The attacker continued: 'next stage hit' / 'next stage blocked' / 'beat next stage' (the
+              next stage interrupted by a defender hit) / 'next stage interrupted' (no defender hit, e.g. grabbed) /
+              'next stage parried' / 'next stage whiffed'. The attacker stopped: the first event within 30 frames of F (of
+              the stage's contact when no gap): 'defender hit first', 'attacker hit first', 'attacker blocked' (the
+              attacker's blockstun rose), or 'nothing'.
+  s<n>_out_dmg HP lost by the side that was hit (the hit's frame until that side is free and standing for 10 frames, at
+              most 300 frames; all their HP when the round ends first); NULL when nobody was hit.
+  s<n>_next_lead the attacker continued: frames the next stage started before F (positive = committed before the defender
+              could act; NULL when no gap).
   last_blocked the last stage that was blocked (NULL when none).
 
-Counters (game_stats / set_stats, registry group Offense / Defense; only in games with a rekka character):
+Counters (game_stats / set_stats, registry group Offense / Defense; only in games with a rekka character), one family per
+kind: rk_* / rkd_* for a rekka (Jamie), rkl_* / rkld_* for a rekka-like special (Yasmine), the same shape:
   attacker  rk_n (chains), rk_stop1 / rk_stop2 / rk_stop3 (chains whose last stage was 1 / 2 / 3)
-  defender  rkd_s<n>_n (blocked stage n with a gap: the base), rkd_s<n>_press, rkd_s<n>_wait, rkd_s<n>_hit (n = 1, 2;
-            the next stage hit them), for n = 1..3
+  defender  per blocked stage n with a gap (rkd_s<n>_n, the base): _cont / _stop (the attacker continued / stopped),
+            _press (every press), _press_cont / _press_stop (into a continuing stage / the attacker stopped), _press_won
+            (the press hit first, 30 frames), _wait (held: waited or walked), _walkf / _walkb, _stop_wait (held while the
+            attacker stopped), _hit (the next stage hit them, whatever they chose); _cont, _press_cont and _hit for n < 3
 
   facts_from_capture(path, loaded)   one game's chains (side names), no database
   store(con, set_key, facts=)        the ingest step 'rekka'
   backfill(db, only, workers)        every set with a rekka character, from the captures (cli.py rekka backfill)
   show(con, set_key, player)         one set's chains, for a review
-  table(con, char, ...)              stop shares and defender choices per stage, pooled
+  table(con, char, player, kind)     per kind (never pooled): stop shares, and per blocked stage the attacker continued /
+                                     stopped x the defender's choice with outcomes (counts, average damage), pooled
 
-  py tools\\cli.py rekka backfill [--set KEY] [--workers N] | show SET_KEY [--player NAME|CFN] | table [--char C] [--player CFN|NAME]
+  py tools\\cli.py rekka backfill [--set KEY] [--workers N] | show SET_KEY [--player NAME|CFN] | table [--char C] [--player CFN|NAME] [--kind K]
 """
 import collections as C
 import os, sys
@@ -65,25 +96,78 @@ def _jamie():
     return st
 
 
-# character -> {'move': the special's name, 'stages': {game action id: (stage, branch, strength)}}
+# Yasmine's Daloy ng Tubig (T-125 K3). The move list (the same in all 260 Yasmine sides checked, 2026-12-17):
+# ATK_SPA_236P_01_<s> stage 1, ATK_SPA_236P_02 stage 2 (Alon), ATK_SPA_236P_03_<s> stage 3 (Alon 2); the OD id is named
+# like L (the drain makes it OD, T-112) and its Alon goes into SPA_236P_HIT_02_OD / _DMG_02_OD (still stage 2, no Alon 2).
+# Ids per set: {strength: (stage-1 id, stage-2 id, [stage-3 ids])}; OD: (stage-1, stage-2, [stage-2 hit animation ids]).
+_YAS_SETS = (
+    ({'L': (928, 929, [930]), 'M': (932, 933, [934]), 'H': (936, 937, [938])}, (940, 941, [942, 943]), False),
+    ({'L': (946, 947, [948, 949, 950]), 'M': (951, 952, [953]), 'H': (954, 955, [956, 957])}, (959, 960, [961, 962]), False),
+    ({'L': (964, 965, [966]), 'M': (967, 968, [969]), 'H': (970, 971, [972])}, (974, 975, [976, 977]), True),   # in SA2
+)
+
+
+def _yasmine():
+    st, enhanced = {}, set()
+    for lmh, od, sa2 in _YAS_SETS:
+        for strength, (s1, s2, s3s) in lmh.items():
+            st[s1] = (1, None, strength); st[s2] = (2, None, strength)
+            for x in s3s: st[x] = (3, None, strength)
+            if sa2: enhanced.add(s1)
+        s1, s2, hits = od
+        st[s1] = (1, None, 'OD'); st[s2] = (2, None, 'OD')
+        for x in hits: st[x] = (2, None, 'OD')
+        if sa2: enhanced.add(s1)
+    return st, frozenset(enhanced)
+
+
+_YAS_STAGES, _YAS_ENHANCED = _yasmine()
+
+# character -> {'kind': 'rekka' | 'rekka-like', 'move': the first stage's name, 'stages': {game action id: (stage, branch,
+#               strength)}, 'branched': bool, 'enhanced': 'name' | a set of first-stage ids}
 REKKAS = {
-    'Jamie': {'move': 'Freeflow Strikes', 'stages': _jamie()},   # 236P, ~6P, ~6P~6P, ~6K, ~6K~6K (T-110)
+    'Jamie': {'kind': 'rekka', 'move': 'Freeflow Strikes', 'stages': _jamie(), 'branched': True, 'enhanced': 'name'},   # 236P, ~6P, ~6P~6P, ~6K, ~6K~6K (T-110)
+    'Yasmine': {'kind': 'rekka-like', 'move': 'Daloy ng Tubig', 'stages': _YAS_STAGES, 'branched': False, 'enhanced': _YAS_ENHANCED},   # 236P, ~6P Alon, ~6P Alon 2 (T-125)
 }
+# the counter families per kind (shog, 2026-12-17, T-125): only Jamie's is a true rekka; Yasmine's works like one but its
+# counterplay differs, so her chains get their own counters and metrics and never pool with Jamie's
+KINDS = {'rekka': ('rk', 'rkd'), 'rekka-like': ('rkl', 'rkld')}
 STAGES = 3
 HIT_ST = {'DAMAGE', 'HOLD'}
 DOWN_ST = {'DOWN', 'NOKI', 'GETUP', 'UKEMI', 'SLEEP'}
-WON_WINDOW = 90   # frames after the defender's first free frame in which their press must land first (s<n>_def_won)
+WON_WINDOW = 30   # frames after F in which the press must land first (s<n>_def_won); 90 before T-125
+OUT_WINDOW = 30   # frames after F (or the contact, no gap) for a stopped chain's outcome (s<n>_out)
+WALK_WINDOW = 30  # frames after F read for a walk when the defender held
+FREE_RUN = 10     # frames free and standing that end a hit's damage count (s<n>_out_dmg)
 DEF_NAME = {'press': 'pressed', 'throw tech': 'pressed', 'held': 'waited', 'jump': 'jumped', 'parry': 'parried',
             'backdash': 'backdashed', 'drive rush': 'drive rush'}
+HELD = ('waited', 'walked forward', 'walked back')
+CHOICES = ('pressed',) + HELD + ('jumped', 'parried', 'backdashed', 'drive rush', 'no gap')
+NEXT_OUT = {'hit': 'next stage hit', 'blocked': 'next stage blocked', 'parried': 'next stage parried', 'whiffed': 'next stage whiffed'}
 
-STAGE_COLS = ('result', 'adv', 'def', 'def_move', 'def_won')
-COLS = ('set_key', 'replay_id', 'round', 'round_timer', 'frame', 'player_id', 'opp_id', 'char', 'opp_char', 'move', 'strength',
+STAGE_COLS = ('result', 'adv', 'def', 'def_move', 'def_wait', 'def_won', 'out', 'out_dmg', 'next_lead')
+COLS = ('set_key', 'replay_id', 'round', 'round_timer', 'frame', 'player_id', 'opp_id', 'char', 'opp_char', 'kind', 'move', 'strength',
         'enhanced', 'branch', 'last_stage', 'last_blocked', 'distance') + \
        tuple(f's{n}_{c}' for n in range(1, STAGES + 1) for c in STAGE_COLS)
-KEYS_ATT = ('rk_n', 'rk_stop1', 'rk_stop2', 'rk_stop3')
-KEYS_DEF = tuple(k for n in range(1, STAGES + 1) for k in (f'rkd_s{n}_n', f'rkd_s{n}_press', f'rkd_s{n}_wait') +
-                 ((f'rkd_s{n}_hit',) if n < STAGES else ()))
-KEYS = KEYS_ATT + KEYS_DEF
+_DEF_ALL = ('n', 'stop', 'press', 'press_stop', 'press_won', 'wait', 'walkf', 'walkb', 'stop_wait')
+_DEF_CONT = ('cont', 'press_cont', 'hit')   # only where a next stage can follow (n < STAGES)
+
+
+def kind_keys(kind):
+    """The counters of one kind: the attacker's (<a>_n, <a>_stop1..3) and the defender's (<d>_s<n>_*)."""
+    a, d = KINDS[kind]
+    return (f'{a}_n',) + tuple(f'{a}_stop{n}' for n in range(1, STAGES + 1)) + \
+           tuple(f'{d}_s{n}_{c}' for n in range(1, STAGES + 1) for c in _DEF_ALL + (_DEF_CONT if n < STAGES else ()))
+
+
+KEYS_OF = {k: kind_keys(k) for k in KINDS}
+KEYS = tuple(x for k in KINDS for x in KEYS_OF[k])
+KEYS_ATT = KEYS_OF['rekka'][:1 + STAGES]                       # rk_n, rk_stop1..3 (Jamie)
+KEYS_DEF = KEYS_OF['rekka'][1 + STAGES:]
+
+
+def kind_of(char):
+    return (REKKAS.get(char) or {}).get('kind')
 
 
 def is_rekka_char(char):
@@ -93,6 +177,19 @@ def is_rekka_char(char):
 def _gid(a):
     """The game's action id: label_capture remaps strength-labelled ids to 7x00000 + id and OD later phases to 900000 + id."""
     return None if a is None else (a % 100000 if a >= 900000 else a)
+
+
+def walk_split(fr, o, F, names, mname):
+    """A hold split by the defender's walk in the WALK_WINDOW frames from F (ended by blockstun or DAMAGE / HOLD): any
+    BAS_FORWARD* frame = 'walked forward', else any BAS_BACKWARD* = 'walked back', else 'waited'."""
+    fwd = back = False
+    for t in range(F, min(len(fr), F + WALK_WINDOW)):
+        y = fr[t][o]
+        if (y.get('blockstun') or 0) > 0 or y.get('act_st_name') in HIT_ST: break
+        n = mname(names, o, y.get('action_id')) or ''
+        if n.startswith('BAS_FORWARD'): fwd = True
+        elif n.startswith('BAS_BACKWARD'): back = True
+    return 'walked forward' if fwd else 'walked back' if back else 'waited'
 
 
 def facts_from_capture(path, loaded=None):
@@ -122,9 +219,33 @@ def facts_from_capture(path, loaded=None):
 
         def first_hit(k0, k1, by):
             """Frame index of the first hit by side `by` in [k0, k1), else None."""
-            for t in range(k0, min(N, k1)):
+            for t in range(max(0, k0), min(N, k1)):
+                if fr[t]['round'] != rnd: return None
                 if any(h.get('attacker') == by for h in hits_at.get(t, ())): return t
             return None
+
+        def damage(t, victim):
+            """HP the victim lost from the hit at t until free and standing for FREE_RUN frames (300 at most); when the round
+            ends first, all the HP they had (the hit or its combo killed)."""
+            hp0 = fr[t - 1][victim].get('hp') if t > 0 else fr[t][victim].get('hp')
+            hp1, run = hp0, 0
+            for u in range(t, min(N, t + 300)):
+                if fr[u]['round'] != rnd: hp1 = 0; break
+                hp1 = fr[u][victim].get('hp')
+                x = st_(u, victim)
+                run = run + 1 if (x in T.FREE and x not in DOWN_ST and not (fr[u][victim].get('hitstun') or 0)) else 0
+                if run >= FREE_RUN: break
+            return max(0, (hp0 or 0) - (hp1 or 0))
+
+        def stopped_outcome(base):
+            """(out, dmg): the first event within OUT_WINDOW frames of base after a stage the attacker stopped at."""
+            for t in range(base, min(N, base + OUT_WINDOW)):
+                if fr[t]['round'] != rnd: break
+                hs = hits_at.get(t, ())
+                if any(h.get('attacker') == o for h in hs): return 'defender hit first', damage(t, s)
+                if any(h.get('attacker') == s for h in hs): return 'attacker hit first', damage(t, o)
+                if t > 0 and (fr[t][s].get('blockstun') or 0) > (fr[t - 1][s].get('blockstun') or 0): return 'attacker blocked', None
+            return 'nothing', None
 
         k = 1
         while k < N:
@@ -149,7 +270,8 @@ def facts_from_capture(path, loaded=None):
             end = j
             for si, sg in enumerate(stages):
                 stop = stages[si + 1]['start'] if si + 1 < len(stages) else end
-                sg.update(stop=stop, result=None, contact=None, adv=None, dfree=None, def_=None, def_move=None, def_won=None)
+                sg.update(stop=stop, result=None, contact=None, adv=None, dfree=None, def_=None, def_move=None, def_wait=None,
+                          def_won=None, out=None, out_dmg=None, next_lead=None)
                 last = si + 1 == len(stages)
                 for t in range(sg['start'], stop):
                     if any(h.get('attacker') == s for h in hits_at.get(t, ())):
@@ -165,7 +287,7 @@ def facts_from_capture(path, loaded=None):
                         sg['result'] = 'parried'
                     else:
                         sg['result'] = 'whiffed'
-            # after each blocked stage: the defender's first free frame, their choice, and the last stage's advantage
+            # after each blocked stage: the defender's first free frame, their choice, what came of it, and the last stage's advantage
             for si, sg in enumerate(stages):
                 nxt = stages[si + 1] if si + 1 < len(stages) else None
                 last = nxt is None
@@ -180,14 +302,29 @@ def facts_from_capture(path, loaded=None):
                     if F is None:   # still in blockstun when the next stage (or another move: Jamie 914 > SA2) made contact
                         sg['def_'] = 'no gap'
                     else:
-                        act, mv, _, _, _ = T._defender_action(fr, o, F, mn, char, A.mname, A.pretty)
+                        act, mv, wait, _, _ = T._defender_action(fr, o, F, mn, char, A.mname, A.pretty)
                         sg['def_'] = DEF_NAME.get(act, act)
+                        if sg['def_'] == 'waited':
+                            sg['def_'] = walk_split(fr, o, F, mn, A.mname)
+                        else:
+                            sg['def_wait'] = wait
                         if sg['def_'] == 'pressed':
                             sg['def_move'] = mv
                             th, ts = first_hit(F, F + WON_WINDOW, o), first_hit(F, F + WON_WINDOW, s)
                             sg['def_won'] = int(th is not None and (ts is None or th < ts))
-                        if nxt and nxt['result'] == 'hit':
-                            sg['def_'] = 'hit by next stage'
+                    # what came of it (T-125): the choice is kept, the outcome is its own field
+                    if nxt:
+                        if F is not None: sg['next_lead'] = F - nxt['start']
+                        x = nxt['result']
+                        if x == 'hit':
+                            sg['out'], sg['out_dmg'] = 'next stage hit', damage(nxt['contact'], o)
+                        elif x == 'interrupted':
+                            th = first_hit(nxt['start'], nxt['stop'] + 1, o)
+                            sg['out'], sg['out_dmg'] = ('beat next stage', damage(th, s)) if th is not None else ('next stage interrupted', None)
+                        else:
+                            sg['out'] = NEXT_OUT.get(x, x)
+                    else:
+                        sg['out'], sg['out_dmg'] = stopped_outcome(F if F is not None else sg['contact'] + 1)
                 if last and sg['result'] in ('blocked', 'hit') and sg['contact'] is not None:
                     af = None   # the attacker's first free frame (the move simply recovered)
                     for t in range(sg['contact'], min(N, sg['contact'] + 150)):
@@ -210,17 +347,19 @@ def facts_from_capture(path, loaded=None):
             k0 = stages[0]['start']
             first_raw = raw(k0, s)
             blocked = [sg['stage'] for sg in stages if sg['result'] == 'blocked']
-            ch = dict(side=s, round=fr[k0]['round'] + 1, round_timer=fr[k0].get('round_timer'), frame=fr[k0].get('i'),
+            enh = R.get('enhanced', 'name')
+            ch = dict(side=s, round=fr[k0]['round'] + 1, round_timer=fr[k0].get('round_timer'), frame=fr[k0].get('i'), kind=R['kind'],
                       move=A.pretty(first_raw, char[s]) if first_raw else R['move'],
                       strength=ids[stages[0]['aid']][2] if stages else None,
-                      enhanced=int(A.enhanced_name(first_raw, char[s])),
-                      branch=next((sg['branch'] for sg in stages if sg['branch']), 'none'),
+                      enhanced=int(A.enhanced_name(first_raw, char[s])) if enh == 'name' else int(stages[0]['aid'] in enh),
+                      branch=next((sg['branch'] for sg in stages if sg['branch']), 'none') if R.get('branched', True) else None,
                       last_stage=stages[-1]['stage'], last_blocked=max(blocked) if blocked else None,
                       distance=round(abs((fr[k0][s].get('posX') or 0) - (fr[k0][o].get('posX') or 0)), 3))
             for sg in stages:
                 n = sg['stage']
                 ch.update({f's{n}_result': sg['result'], f's{n}_adv': sg['adv'], f's{n}_def': sg['def_'],
-                           f's{n}_def_move': sg['def_move'], f's{n}_def_won': sg['def_won']})
+                           f's{n}_def_move': sg['def_move'], f's{n}_def_wait': sg['def_wait'], f's{n}_def_won': sg['def_won'],
+                           f's{n}_out': sg['out'], f's{n}_out_dmg': sg['out_dmg'], f's{n}_next_lead': sg['next_lead']})
             out.append(ch)
             k = max(end, k + 1)
     return out
@@ -239,21 +378,38 @@ def _capture_path(rid, cap, extra=()):
 
 
 def counters(rows):
-    """{(replay_id, player_id): {KEYS counter: value}}: attacker counters for the rekka player, defender counters for the opponent."""
+    """{(replay_id, player_id): {counter: value}}: attacker counters for the rekka player, defender counters for the opponent,
+    in the row's kind's family (rk_* / rkd_* for a rekka, rkl_* / rkld_* for a rekka-like special; T-125: never pooled).
+    T-125: every press counts (also into a continuing stage), split by whether the attacker continued or stopped."""
     out = {}
     for r in rows:
-        a = out.setdefault((r['replay_id'], r['player_id']), dict.fromkeys(KEYS, 0))
-        dfn = out.setdefault((r['replay_id'], r['opp_id']), dict.fromkeys(KEYS, 0))
-        a['rk_n'] += 1
-        a[f"rk_stop{r['last_stage']}"] += 1
+        kind = r.get('kind') or kind_of(r.get('char')) or 'rekka'
+        ak, dk = KINDS[kind]
+        a = out.setdefault((r['replay_id'], r['player_id']), {}); dfn = out.setdefault((r['replay_id'], r['opp_id']), {})
+        for m in (a, dfn):
+            for k in KEYS_OF[kind]: m.setdefault(k, 0)
+        a[f'{ak}_n'] += 1
+        a[f"{ak}_stop{r['last_stage']}"] += 1
         for n in range(1, STAGES + 1):
             if r.get(f's{n}_result') != 'blocked': continue
             d = r.get(f's{n}_def')
             if d in (None, 'no gap'): continue
-            dfn[f'rkd_s{n}_n'] += 1
-            if d == 'pressed': dfn[f'rkd_s{n}_press'] += 1
-            elif d == 'waited': dfn[f'rkd_s{n}_wait'] += 1
-            elif d == 'hit by next stage' and n < STAGES: dfn[f'rkd_s{n}_hit'] += 1
+            cont = (r.get('last_stage') or 0) > n
+            p = f'{dk}_s{n}_'
+            dfn[p + 'n'] += 1
+            if not cont: dfn[p + 'stop'] += 1
+            elif n < STAGES: dfn[p + 'cont'] += 1
+            if d == 'pressed':
+                dfn[p + 'press'] += 1
+                if not cont: dfn[p + 'press_stop'] += 1
+                elif n < STAGES: dfn[p + 'press_cont'] += 1
+                if r.get(f's{n}_def_won'): dfn[p + 'press_won'] += 1
+            elif d in HELD:
+                dfn[p + 'wait'] += 1
+                if d == 'walked forward': dfn[p + 'walkf'] += 1
+                elif d == 'walked back': dfn[p + 'walkb'] += 1
+                if not cont: dfn[p + 'stop_wait'] += 1
+            if n < STAGES and r.get(f's{n}_out') == 'next stage hit': dfn[p + 'hit'] += 1
     return out
 
 
@@ -277,15 +433,18 @@ def _write(con, set_key, rows, charof):
     con.execute(f'DELETE FROM set_stats WHERE set_key = ? AND metric IN ({q})', (set_key, *KEYS))
     if not charof: return
     per_game = counters(rows)
-    for key in charof:
-        per_game.setdefault(key, dict.fromkeys(KEYS, 0))
-    tot = C.defaultdict(lambda: C.defaultdict(float))
-    for (rid, p), m in per_game.items():
-        if (rid, p) not in charof: continue
-        con.executemany('INSERT OR REPLACE INTO game_stats VALUES (?,?,?,?,?,?)', [(set_key, rid, p, charof[(rid, p)], k, v) for k, v in m.items()])
-        for k, v in m.items(): tot[p][k] += v
-    for p in {p for (_, p) in charof}:
-        con.executemany('INSERT INTO set_stats VALUES (?,?,?,?)', [(set_key, p, k, tot[p].get(k, 0)) for k in KEYS])
+    kinds = C.defaultdict(set)   # replay_id -> the kinds of its rekka characters: those families are written, zeros included
+    for (rid, _), c in charof.items():
+        if kind_of(c): kinds[rid].add(kind_of(c))
+    tot = C.defaultdict(lambda: C.defaultdict(float)); fams = C.defaultdict(set)
+    for (rid, p), c in charof.items():
+        keys = [k for kd in sorted(kinds[rid]) for k in KEYS_OF[kd]]
+        m = per_game.get((rid, p), {})
+        con.executemany('INSERT OR REPLACE INTO game_stats VALUES (?,?,?,?,?,?)', [(set_key, rid, p, c, k, m.get(k, 0)) for k in keys])
+        for k in keys: tot[p][k] += m.get(k, 0)
+        fams[p] |= kinds[rid]
+    for p, ks in fams.items():
+        con.executemany('INSERT INTO set_stats VALUES (?,?,?,?)', [(set_key, p, k, tot[p].get(k, 0)) for kd in sorted(ks) for k in KEYS_OF[kd]])
 
 
 def store(con, set_key, extra_dirs=(), facts=None):
@@ -380,10 +539,11 @@ def show(con, set_key, player=None):
             t = f"{n}:{x}" + (f" ({r[f's{n}_adv']:+d})" if r[f's{n}_adv'] is not None else '')
             if r[f's{n}_def']:
                 t += f" -> {names.get(r['opp_id'])} {r[f's{n}_def']}" + (f" {r[f's{n}_def_move']}" if r[f's{n}_def_move'] else '') + \
-                     (' (won)' if r[f's{n}_def_won'] else '')
+                     (f" after {r[f's{n}_def_wait']}f" if r[f's{n}_def_wait'] else '') + \
+                     (f": {r[f's{n}_out']}" if r[f's{n}_out'] else '') + (f" ({r[f's{n}_out_dmg']} dmg)" if r[f's{n}_out_dmg'] else '')
             parts.append(t)
-        L.append(f"  G{gno.get(r['replay_id'])} R{r['round']} @{r['round_timer']}  {names.get(r['player_id'])} ({r['char']}) {r['move']}"
-                 f"{' enhanced' if r['enhanced'] else ''}, branch {r['branch']}, stage {r['last_stage']}, {r['distance'] / 2:.2f} sq: " + '; '.join(parts))
+        L.append(f"  G{gno.get(r['replay_id'])} R{r['round']} @{r['round_timer']}  {names.get(r['player_id'])} ({r['char']}{', ' + r['kind'] if r.get('kind') == 'rekka-like' else ''}) {r['move']}"
+                 f"{' enhanced' if r['enhanced'] else ''}{', branch ' + r['branch'] if r['branch'] else ''}, stage {r['last_stage']}, {r['distance'] / 2:.2f} sq: " + '; '.join(parts))
     return '\n'.join(L)
 
 
@@ -391,25 +551,70 @@ def _pct(a, b):
     return f'{100 * a / b:.0f}% ({a}/{b})' if b else '-'
 
 
-def table(con, char=None, player=None):
-    """Text: stop shares (attacker) and the defender's choice after each blocked stage, pooled over the rows."""
+def _avg(v):
+    return f' ({sum(v) / len(v):.0f})' if v else ''
+
+
+def grid(rows, n):
+    """{('continued' | 'stopped', choice): {'n': count, 'out': Counter(out), 'dmg': {out: [damage]}}} after a blocked stage n."""
+    g = {}
+    for r in rows:
+        if r.get(f's{n}_result') != 'blocked' or not r.get(f's{n}_def'): continue
+        cell = g.setdefault(('continued' if (r.get('last_stage') or 0) > n else 'stopped', r[f's{n}_def']),
+                            dict(n=0, out=C.Counter(), dmg=C.defaultdict(list)))
+        cell['n'] += 1; o = r.get(f's{n}_out') or 'unknown'; cell['out'][o] += 1
+        if r.get(f's{n}_out_dmg'): cell['dmg'][o].append(r[f's{n}_out_dmg'])
+    return g
+
+
+def table(con, char=None, player=None, kind=None):
+    """Text: per kind (rekka, rekka-like: never pooled, T-125), stop shares (attacker), then per blocked stage the attacker
+    continued / stopped x the defender's choice, with what came of it (count, average damage in brackets) and the pooled
+    rates, over the rows."""
     where, args = [], []
     if char: where.append('char = ?'); args.append(char)
+    if kind: where.append('kind = ?'); args.append(kind)
     pid = _player(con, player)
     if pid is not None: where.append('(player_id = ? OR opp_id = ?)'); args += [pid, pid]
     rows = _row_dicts(con, ('WHERE ' + ' AND '.join(where)) if where else '', tuple(args))
     if not rows: return 'no rekka chains'
+    by_kind = C.defaultdict(list)
+    for r in rows: by_kind[r.get('kind') or kind_of(r['char']) or 'rekka'].append(r)
+    return '\n\n'.join(_table_kind(k, by_kind[k], char, player) for k in KINDS if by_kind.get(k))
+
+
+def _table_kind(kind, rows, char, player):
+    ak, dk = KINDS[kind]
     m = counters([dict(r, opp_id=-2, player_id=-1) for r in rows])
     att = C.Counter(); dfn = C.Counter()
     for (_, p), v in m.items():
         (att if p == -1 else dfn).update(v)
-    n = att['rk_n']
-    L = [f"{n} rekka chains ({char or 'every character'}{', player ' + player if player else ''})",
-         f"  stopped at stage 1 {_pct(att['rk_stop1'], n)}, 2 {_pct(att['rk_stop2'], n)}, 3 {_pct(att['rk_stop3'], n)}",
-         f"  branch: " + ', '.join(f'{b} {c}' for b, c in C.Counter(r['branch'] for r in rows).most_common()),
-         '  the defender after a blocked stage (with a gap):']
+    n = att[f'{ak}_n']
+    chars = ', '.join(sorted({r['char'] for r in rows}))
+    br = C.Counter(r['branch'] for r in rows if r['branch'])
+    L = [f"{n} {kind} chains ({char or chars}{', player ' + player if player else ''})",
+         f"  stopped at stage 1 {_pct(att[f'{ak}_stop1'], n)}, 2 {_pct(att[f'{ak}_stop2'], n)}, 3 {_pct(att[f'{ak}_stop3'], n)}"]
+    if br: L.append("  branch: " + ', '.join(f'{b} {c}' for b, c in br.most_common()))
     for s in range(1, STAGES + 1):
-        b = dfn[f'rkd_s{s}_n']
-        L.append(f"    stage {s}: n {b}, pressed {_pct(dfn[f'rkd_s{s}_press'], b)}, waited {_pct(dfn[f'rkd_s{s}_wait'], b)}"
-                 + (f", hit by stage {s + 1} {_pct(dfn[f'rkd_s{s}_hit'], b)}" if s < STAGES else ''))
+        g = grid(rows, s)
+        if not g: continue
+        tot = sum(c['n'] for c in g.values()); ng = sum(c['n'] for (_, d), c in g.items() if d == 'no gap')
+        d_ = lambda x: dfn[f'{dk}_s{s}_{x}']
+        b = d_('n')
+        L.append(f"  after a blocked stage {s}: {tot} (no gap {ng})")
+        for side in ('continued', 'stopped'):
+            cells = [(d, g[(side, d)]) for d in CHOICES if (side, d) in g] + \
+                    [(d, c) for (sd, d), c in g.items() if sd == side and d not in CHOICES]
+            if not cells: continue
+            L.append(f"    attacker {side} ({sum(c['n'] for _, c in cells)}):")
+            for d, c in cells:
+                L.append(f"      {d:15} {c['n']:4}  " + ', '.join(f"{o} {k}{_avg(c['dmg'].get(o))}" for o, k in c['out'].most_common()))
+        rates = [f"pressed {_pct(d_('press'), b)}", f"press won {_pct(d_('press_won'), d_('press'))}",
+                 f"pressed when stopped {_pct(d_('press_stop'), d_('stop'))}",
+                 f"held when stopped {_pct(d_('stop_wait'), d_('stop'))}",
+                 f"walked forward {_pct(d_('walkf'), b)}"]
+        if s < STAGES:
+            rates[3:3] = [f"pressed when continued {_pct(d_('press_cont'), d_('cont'))}"]
+            rates.append(f"hit by the next stage {_pct(d_('hit'), b)}")
+        L.append(f"    with a gap (n {b}): " + ', '.join(rates))
     return '\n'.join(L)

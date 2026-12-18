@@ -408,7 +408,9 @@ CHAR_NORMALS.setdefault('Chun-Li', [])[:0] = [('ATK_S_' + b, f'Serenity Stream >
 
 
 # Yasmine (2026-11-30): SuperCombo names (Street_Fighter_6/Yasmine/Data), matched to the codes by the inputs at each move's
-# start: 236P_01 = 236P Daloy ng Tubig, 236P_02 / _03 = its ~6P follow-up Alon, 214P = Talim ng Hangin, 236K = Mukha ng Langit
+# start: 236P_01 = 236P Daloy ng Tubig, 236P_02 = its ~6P follow-up Alon, 236P_03 = the second ~6P follow-up, "Alon 2" (T-125: the
+# wiki lists one follow-up only, so the name is ours; both follow-ups are a new forward + punch press in the captures, and before
+# T-125 both read "Alon", which merged rekka stages 2 and 3), 214P = Talim ng Hangin, 236K = Mukha ng Langit
 # (~K Kulog, ~P Ulan), 623K = Lipad ng Agila, 22P = Pangil sa Likuran, 214K (4KK input) = Linya ng Liwanag (the SA2 follow-up);
 # SA1 Hiwa ng Kalangitan (236236K), SA2 Nakatagong Lakas (214214P), SA3 Pamumukadkad ng Sampaguita (236236P, bare START too).
 CHAR_SUPERS.setdefault('Yasmine', [])[:0] = [
@@ -416,7 +418,7 @@ CHAR_SUPERS.setdefault('Yasmine', [])[:0] = [
     ('SA3_HIT', 'SA3 Pamumukadkad ng Sampaguita'), ('SA3', 'SA3 Pamumukadkad ng Sampaguita'), ('START', 'SA3 Pamumukadkad ng Sampaguita'),
     ('CA_HIT', 'Critical Art (Pamumukadkad ng Sampaguita)')]
 CHAR_SPECIALS.setdefault('Yasmine', [])[:0] = [
-    ('ATK_SPA_236P_01', 'Daloy ng Tubig'), ('ATK_SPA_236P_03', 'Alon'), ('ATK_SPA_236P_02', 'Alon'), ('236P_HIT', 'Alon'), ('236P_DMG', 'Alon'),
+    ('ATK_SPA_236P_01', 'Daloy ng Tubig'), ('ATK_SPA_236P_03', 'Alon 2'), ('ATK_SPA_236P_02', 'Alon'), ('236P_HIT', 'Alon'), ('236P_DMG', 'Alon'),
     ('236P', 'Daloy ng Tubig'), ('214P_Faint', 'Talim ng Hangin (feint)'), ('214P', 'Talim ng Hangin'), ('214K', 'Linya ng Liwanag'),
     ('236K_ATK_P', 'Mukha ng Langit > Ulan'), ('236K_ATK2', 'Mukha ng Langit > follow-up'), ('236K_ATK', 'Mukha ng Langit > Kulog'),
     ('236K', 'Mukha ng Langit'), ('623K', 'Lipad ng Agila'), ('22P', 'Pangil sa Likuran')]

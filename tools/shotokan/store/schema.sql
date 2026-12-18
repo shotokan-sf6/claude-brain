@@ -348,20 +348,24 @@ CREATE TABLE IF NOT EXISTS install_activations (  -- one row per install activat
   oki_strings INTEGER, pokes INTEGER, presses INTEGER);   -- oki strings, pokes and decision presses during the install
 CREATE INDEX IF NOT EXISTS ix_install_activations_set ON install_activations(set_key);
 CREATE INDEX IF NOT EXISTS ix_install_activations_player ON install_activations(player_id, char);
-CREATE TABLE IF NOT EXISTS rekka_chains (         -- one row per rekka attempt: the stages reached, what each did, what the defender did after each blocked stage (T-110, 2026-12-17, shotokan/rekka.py; Jamie's Freeflow Strikes, the definition per character in rekka.REKKAS)
+CREATE TABLE IF NOT EXISTS rekka_chains (         -- one row per rekka attempt: the stages reached, what each did, what the defender chose after each blocked stage and what came of it (T-110, 2026-12-17; T-125: the real choice, outcomes, Yasmine; shotokan/rekka.py; the definition per character in rekka.REKKAS: Jamie's Freeflow Strikes, Yasmine's Daloy ng Tubig)
   set_key TEXT REFERENCES sets ON DELETE CASCADE, replay_id TEXT, round INTEGER, round_timer INTEGER,
   frame INTEGER,           -- capture frame ('i') where the first stage starts
   player_id INTEGER, opp_id INTEGER, char TEXT, opp_char TEXT,   -- player = the one doing the rekka
   move TEXT,               -- the first stage's analyzer label ("Freeflow Strikes (M)", "Freeflow Strikes (enhanced)")
   strength TEXT,           -- L / M / H / OD, from the first stage's action id
-  enhanced INTEGER,        -- 1: the game's enhanced version (from the move name, shared_core_analyze.ENHANCED_EX; drink level: T-111)
-  branch TEXT,             -- punch / kick (from stage 2), none (stopped at stage 1)
+  enhanced INTEGER,        -- 1: the game's enhanced version (Jamie: from the move name, shared_core_analyze.ENHANCED_EX, drink level: T-111; Yasmine: the SA2 ids, rekka.REKKAS)
+  branch TEXT,             -- punch / kick (from stage 2), none (stopped at stage 1); NULL for a rekka with one follow-up line (Yasmine)
   last_stage INTEGER,      -- 1-3
   last_blocked INTEGER,    -- the last stage that was blocked; NULL when none
   distance REAL,           -- centre to centre at the start, units (squares = units / 2)
   s1_result TEXT, s1_adv INTEGER, s1_def TEXT, s1_def_move TEXT, s1_def_won INTEGER,   -- per stage: result hit / blocked / parried / whiffed / interrupted (NULL: not reached); adv: measured, the chain's last stage only
-  s2_result TEXT, s2_adv INTEGER, s2_def TEXT, s2_def_move TEXT, s2_def_won INTEGER,   -- def (after a blocked stage): hit by next stage / pressed / waited / jumped / parried / backdashed / drive rush / no gap; def_move: the press; def_won: the press hit first
-  s3_result TEXT, s3_adv INTEGER, s3_def TEXT, s3_def_move TEXT, s3_def_won INTEGER);
+  s2_result TEXT, s2_adv INTEGER, s2_def TEXT, s2_def_move TEXT, s2_def_won INTEGER,   -- def (after a blocked stage, the real choice, T-125): pressed / waited / walked forward / walked back / jumped / parried / backdashed / drive rush / no gap; def_move: the press; def_won: the press hit first within 30 frames
+  s3_result TEXT, s3_adv INTEGER, s3_def TEXT, s3_def_move TEXT, s3_def_won INTEGER,
+  kind TEXT,               -- T-125: rekka (Jamie, the only true rekka) / rekka-like (Yasmine: works like one, its counterplay differs); the two never pool (counters rk_* / rkd_* vs rkl_* / rkld_*)
+  s1_def_wait INTEGER, s1_out TEXT, s1_out_dmg INTEGER, s1_next_lead INTEGER,   -- T-125. def_wait: frames from the defender's first free frame to the action (NULL: held, no gap)
+  s2_def_wait INTEGER, s2_out TEXT, s2_out_dmg INTEGER, s2_next_lead INTEGER,   -- out: next stage hit / blocked / parried / whiffed / interrupted, beat next stage (continued); defender hit first / attacker hit first / attacker blocked / nothing (stopped, 30 frames); out_dmg: HP lost by the side hit
+  s3_def_wait INTEGER, s3_out TEXT, s3_out_dmg INTEGER, s3_next_lead INTEGER);   -- next_lead: frames the next stage started before the defender was free (continued)
 CREATE INDEX IF NOT EXISTS ix_rekka_chains_set ON rekka_chains(set_key);
 CREATE INDEX IF NOT EXISTS ix_rekka_chains_player ON rekka_chains(player_id, char);
 CREATE INDEX IF NOT EXISTS ix_rekka_chains_opp ON rekka_chains(opp_id, opp_char);

@@ -72,7 +72,7 @@
    ],
    "Cruel Fate (L)": [
     31,
-    4
+    5
    ],
    "Cruel Fate (OD)": [
     28,
@@ -92,7 +92,7 @@
    ],
    "Heel Strike (Sinister Slide)": [
     11,
-    65
+    66
    ],
    "Heel Strike (Sinister Slide) (L)": [
     11,
@@ -100,7 +100,7 @@
    ],
    "Heel Strike (Sinister Slide) (M)": [
     11,
-    9
+    8
    ],
    "Nightshade Chaser (L)": [
     8,
@@ -112,11 +112,7 @@
    ],
    "Nightshade Pulse (L)": [
     17,
-    122
-   ],
-   "Nightshade Pulse (M)": [
-    17,
-    4
+    126
    ],
    "Nightshade Pulse (OD)": [
     16,
@@ -132,15 +128,15 @@
    ],
    "Serpent Lash (H)": [
     11,
-    124
+    130
    ],
    "Serpent Lash (L)": [
     14,
-    445
+    444
    ],
    "Serpent Lash (M)": [
     14,
-    92
+    87
    ],
    "Serpent Lash (OD)": [
     21,
@@ -330,15 +326,15 @@
    ],
    "Gou Hadoken (H)": [
     4,
-    508
+    524
    ],
    "Gou Hadoken (L)": [
     8,
-    104
+    102
    ],
    "Gou Hadoken (M)": [
     6,
-    37
+    23
    ],
    "Gou Shoryuken": [
     6,
@@ -346,7 +342,7 @@
    ],
    "Gou Shoryuken (H)": [
     7,
-    56
+    62
    ],
    "Gou Shoryuken (L)": [
     5,
@@ -354,7 +350,7 @@
    ],
    "Gou Shoryuken (M)": [
     6,
-    58
+    52
    ],
    "Gou Shoryuken (OD)": [
     6,
@@ -618,15 +614,15 @@
    ],
    "Arm of Justice (H)": [
     21,
-    44
+    45
    ],
    "Arm of Justice (L)": [
     15,
-    327
+    348
    ],
    "Arm of Justice (M)": [
-    15,
-    41
+    20,
+    19
    ],
    "Arm of Justice (OD)": [
     23,
@@ -638,15 +634,15 @@
    ],
    "Arm of Justice follow-up (H)": [
     20,
-    6
+    7
    ],
    "Arm of Justice follow-up (L)": [
     20,
-    67
+    68
    ],
    "Arm of Justice follow-up (M)": [
     20,
-    7
+    5
    ],
    "Breathing Ring": [
     17,
@@ -658,11 +654,7 @@
    ],
    "Breathing Ring (L)": [
     17,
-    42
-   ],
-   "Breathing Ring (M)": [
-    19,
-    5
+    45
    ],
    "Breathing Ring (OD)": [
     17,
@@ -681,8 +673,8 @@
     53
    ],
    "Cruel Shoulder (H)": [
-    21,
-    47
+    17,
+    48
    ],
    "Cruel Shoulder (L)": [
     19,
@@ -690,7 +682,7 @@
    ],
    "Cruel Shoulder (M)": [
     16,
-    20
+    19
    ],
    "Cruel Shoulder (OD)": [
     22,
@@ -852,11 +844,11 @@
    ],
    "Blanka Ball (L)": [
     3,
-    18
+    16
    ],
    "Blanka Ball (M)": [
     2,
-    66
+    68
    ],
    "Blanka Ball (OD)": [
     18,
@@ -872,7 +864,7 @@
    ],
    "Electric Thunder": [
     1,
-    31
+    32
    ],
    "Electric Thunder (H)": [
     1,
@@ -884,7 +876,7 @@
    ],
    "Electric Thunder (M)": [
     1,
-    7
+    6
    ],
    "SA1": [
     70,
@@ -1002,15 +994,15 @@
    ],
    "Burn Kick (H)": [
     18,
-    51
+    62
    ],
    "Burn Kick (L)": [
     22,
-    56
+    54
    ],
    "Burn Kick (M)": [
-    18,
-    63
+    20,
+    54
    ],
    "Burn Kick (OD)": [
     18,
@@ -1034,15 +1026,15 @@
    ],
    "Seismic Hammer (H)": [
     24,
-    115
+    155
    ],
    "Seismic Hammer (L)": [
     24,
-    28
+    44
    ],
    "Seismic Hammer (M)": [
     24,
-    239
+    183
    ],
    "Seismic Hammer (OD)": [
     19,
@@ -1050,15 +1042,15 @@
    ],
    "Thunder Knuckle (H)": [
     7,
-    192
+    234
    ],
    "Thunder Knuckle (L)": [
     17,
-    38
+    31
    ],
    "Thunder Knuckle (M)": [
-    7,
-    117
+    16,
+    82
    ],
    "j.HK": [
     8,
@@ -1088,11 +1080,11 @@
   "Cammy": {
    "2HK": [
     9,
-    384
+    387
    ],
    "2HP": [
     10,
-    724
+    731
    ],
    "2LK": [
     5,
@@ -1100,15 +1092,15 @@
    ],
    "2LP": [
     4,
-    1263
+    1264
    ],
    "2MK": [
     8,
-    2111
+    2117
    ],
    "2MP": [
     7,
-    1238
+    1248
    ],
    "4HK": [
     9,
@@ -1120,31 +1112,31 @@
    ],
    "5HK": [
     11,
-    1206
+    1210
    ],
    "5HP": [
     8,
-    1097
+    1103
    ],
    "5LK": [
     5,
-    902
+    904
    ],
    "5LP": [
     4,
-    2206
+    2209
    ],
    "5MK": [
     8,
-    742
+    745
    ],
    "5MP": [
     6,
-    777
+    784
    ],
    "6HK": [
     18,
-    39
+    40
    ],
    "Cannon Spike": [
     6,
@@ -1156,7 +1148,7 @@
    ],
    "Cannon Spike (L)": [
     5,
-    462
+    467
    ],
    "Cannon Spike (M)": [
     6,
@@ -1168,15 +1160,15 @@
    ],
    "Cannon Strike (dive kick) (H)": [
     13,
-    671
+    665
    ],
    "Cannon Strike (dive kick) (L)": [
     13,
-    358
+    360
    ],
    "Cannon Strike (dive kick) (M)": [
     13,
-    226
+    233
    ],
    "Cannon Strike (dive kick) (OD)": [
     13,
@@ -1196,31 +1188,31 @@
    ],
    "Hooligan > Reverse Edge (H)": [
     18,
-    53
+    54
    ],
    "Hooligan > Reverse Edge (L)": [
     18,
-    8
+    7
    ],
    "Hooligan > Reverse Edge (M)": [
     18,
-    62
+    60
    ],
    "Quick Spin Knuckle": [
     21,
-    4
+    5
    ],
    "Quick Spin Knuckle (H)": [
     28,
-    176
+    182
    ],
    "Quick Spin Knuckle (L)": [
     21,
-    42
+    40
    ],
    "Quick Spin Knuckle (M)": [
     24,
-    21
+    16
    ],
    "SA1 Spin Drive Smasher": [
     67,
@@ -1244,7 +1236,7 @@
    ],
    "j.HK": [
     10,
-    163
+    164
    ],
    "j.HP": [
     8,
@@ -1368,13 +1360,13 @@
     26,
     6
    ],
+   "Hundred Lightning Kicks (H)": [
+    23,
+    4
+   ],
    "Hundred Lightning Kicks (L)": [
     12,
-    17
-   ],
-   "Hundred Lightning Kicks (M)": [
-    8,
-    16
+    30
    ],
    "Hundred Lightning Kicks (OD)": [
     8,
@@ -1386,15 +1378,15 @@
    ],
    "Kikoken (H)": [
     11,
-    186
+    207
    ],
    "Kikoken (L)": [
     15,
     35
    ],
    "Kikoken (M)": [
-    11,
-    39
+    12,
+    18
    ],
    "Kikoken (OD)": [
     11,
@@ -1430,7 +1422,7 @@
    ],
    "Tensho Kicks (H)": [
     9,
-    15
+    23
    ],
    "Tensho Kicks (L)": [
     5,
@@ -1438,7 +1430,7 @@
    ],
    "Tensho Kicks (M)": [
     7,
-    25
+    17
    ],
    "Tensho Kicks (OD)": [
     6,
@@ -1560,7 +1552,7 @@
    ],
    "Jus Cool": [
     9,
-    6
+    11
    ],
    "Jus Cool (L)": [
     12,
@@ -1568,7 +1560,7 @@
    ],
    "Jus Cool (M)": [
     12,
-    23
+    18
    ],
    "Jus Cool (OD)": [
     8,
@@ -1746,7 +1738,7 @@
    ],
    "Yoga Fire (H)": [
     16,
-    22
+    24
    ],
    "Yoga Fire (L)": [
     15,
@@ -1758,11 +1750,11 @@
    ],
    "Yoga Flame (H)": [
     26,
-    4
+    5
    ],
    "Yoga Flame (M)": [
     20,
-    9
+    8
    ],
    "Yoga Float": [
     5,
@@ -1924,15 +1916,11 @@
    ],
    "Teppo Triple Slap 1 (H)": [
     9,
-    10
+    23
    ],
    "Teppo Triple Slap 1 (L)": [
     9,
     3
-   ],
-   "Teppo Triple Slap 1 (M)": [
-    9,
-    14
    ],
    "j.HK": [
     10,
@@ -2026,11 +2014,11 @@
    ],
    "Psycho Flicker (L)": [
     5,
-    161
+    150
    ],
    "Psycho Flicker (M)": [
     5,
-    148
+    159
    ],
    "Psycho Flicker (OD)": [
     25,
@@ -2050,11 +2038,7 @@
    ],
    "Psycho Uppercut (L)": [
     10,
-    87
-   ],
-   "Psycho Uppercut (M)": [
-    10,
-    8
+    93
    ],
    "Psycho Uppercut (OD)": [
     13,
@@ -2190,17 +2174,13 @@
     22,
     5
    ],
-   "Moon Glider": [
-    20,
-    3
-   ],
    "Moon Glider (H)": [
     28,
     12
    ],
    "Moon Glider (L)": [
     20,
-    65
+    67
    ],
    "Moon Glider (M)": [
     24,
@@ -2354,15 +2334,15 @@
    ],
    "Flash Kick (H)": [
     7,
-    23
+    26
    ],
    "Flash Kick (L)": [
     5,
-    93
+    92
    ],
    "Flash Kick (M)": [
     6,
-    21
+    19
    ],
    "Flash Kick (OD)": [
     6,
@@ -2386,11 +2366,11 @@
    ],
    "Sonic Boom": [
     10,
-    203
+    204
    ],
    "Sonic Boom (H)": [
     11,
-    138
+    141
    ],
    "Sonic Boom (L)": [
     10,
@@ -2398,7 +2378,7 @@
    ],
    "Sonic Boom (M)": [
     10,
-    27
+    23
    ],
    "Sonic Boom (OD)": [
     10,
@@ -2512,7 +2492,7 @@
    ],
    "Solar Burst (M)": [
     22,
-    22
+    24
    ],
    "Sun Flare (H, 1 stock)": [
     18,
@@ -2523,12 +2503,12 @@
     43
    ],
    "Sun Flare (L)": [
-    13,
-    10
+    6,
+    6
    ],
    "Sun Flare (M)": [
     21,
-    37
+    41
    ],
    "Sun Flare (OD)": [
     18,
@@ -2536,27 +2516,27 @@
    ],
    "Sun Rise (L)": [
     8,
-    125
+    140
    ],
    "Sun Rise (M)": [
-    8,
-    19
+    13,
+    4
    ],
    "Sun Rise (OD)": [
     14,
     3
    ],
    "Sun Shot (H)": [
-    17,
-    34
+    16,
+    47
    ],
    "Sun Shot (L)": [
     17,
-    57
+    87
    ],
    "Sun Shot (M)": [
-    18,
-    84
+    19,
+    41
    ],
    "Vanishing Sun": [
     36,
@@ -2875,16 +2855,12 @@
     9
    ],
    "Arrow Kick (H)": [
-    8,
-    4
+    10,
+    10
    ],
    "Arrow Kick (L)": [
     5,
     99
-   ],
-   "Arrow Kick (M)": [
-    8,
-    8
    ],
    "Arrow Kick (OD)": [
     6,
@@ -2905,10 +2881,6 @@
    "Drive Reversal": [
     18,
     56
-   ],
-   "Freeflow Kicks 2 (L)": [
-    14,
-    3
    ],
    "Freeflow Strikes (H)": [
     19,
@@ -2956,7 +2928,7 @@
    ],
    "Swagger Step (H)": [
     25,
-    5
+    6
    ],
    "Swagger Step (L)": [
     17,
@@ -2964,7 +2936,7 @@
    ],
    "Swagger Step (M)": [
     20,
-    11
+    10
    ],
    "Swagger Step (OD)": [
     20,
@@ -3102,7 +3074,7 @@
    ],
    "Shiku-sen (dive kick) (M)": [
     18,
-    14
+    12
    ],
    "Shiku-sen (dive kick) (OD)": [
     16,
@@ -3110,11 +3082,11 @@
    ],
    "Tensenrin (H)": [
     5,
-    88
+    91
    ],
    "Tensenrin (M)": [
     5,
-    144
+    141
    ],
    "Tensenrin (OD)": [
     6,
@@ -3200,7 +3172,7 @@
    ],
    "Dragonlash Kick (H)": [
     28,
-    13
+    14
    ],
    "Dragonlash Kick (L)": [
     18,
@@ -3228,27 +3200,19 @@
    ],
    "Hadoken (H)": [
     12,
-    50
+    58
    ],
    "Hadoken (L)": [
     16,
     11
    ],
-   "Hadoken (M)": [
-    14,
-    10
-   ],
    "Hadoken (OD)": [
     12,
     27
    ],
-   "Jinrai Kick": [
-    16,
-    4
-   ],
    "Jinrai Kick (H)": [
     25,
-    5
+    7
    ],
    "Jinrai Kick (L)": [
     12,
@@ -3256,7 +3220,7 @@
    ],
    "Jinrai Kick (M)": [
     16,
-    24
+    25
    ],
    "Kazekama Shin Kick": [
     6,
@@ -3280,7 +3244,7 @@
    ],
    "Shoryuken": [
     5,
-    83
+    84
    ],
    "Shoryuken (H)": [
     7,
@@ -3292,7 +3256,7 @@
    ],
    "Shoryuken (M)": [
     6,
-    12
+    11
    ],
    "Shoryuken (OD)": [
     6,
@@ -3458,7 +3422,7 @@
    ],
    "Vagabond Edge (L)": [
     10,
-    18
+    19
    ],
    "j.HK": [
     9,
@@ -3548,7 +3512,7 @@
    ],
    "Condor Dive": [
     1,
-    20
+    21
    ],
    "Condor Dive (OD)": [
     14,
@@ -3571,16 +3535,16 @@
     15
    ],
    "Condor Spire (wind)": [
-    18,
-    3
+    17,
+    5
    ],
    "Condor Spire (wind) (L)": [
     11,
-    70
+    60
    ],
    "Condor Spire (wind) (M)": [
     14,
-    10
+    18
    ],
    "Condor Spire (wind) (OD)": [
     12,
@@ -3588,19 +3552,19 @@
    ],
    "Condor Wind": [
     4,
-    9
+    3
    ],
    "Condor Wind (H)": [
     4,
-    5
+    33
    ],
    "Condor Wind (L)": [
     4,
-    10
+    9
    ],
    "Condor Wind (M)": [
     4,
-    33
+    12
    ],
    "Drive Impact": [
     2,
@@ -3758,15 +3722,15 @@
    ],
    "Flash Knuckle (H)": [
     24,
-    49
+    62
    ],
    "Flash Knuckle (L)": [
     13,
-    11
+    8
    ],
    "Flash Knuckle (M)": [
     19,
-    59
+    49
    ],
    "Rising Uppercut": [
     6,
@@ -4060,21 +4024,25 @@
     12,
     17
    ],
+   "Hissatsu Shinobi Bachi (L)": [
+    10,
+    3
+   ],
    "Kachousen (fireball)": [
     13,
     8
    ],
    "Kachousen (fireball) (H)": [
     13,
-    282
+    296
    ],
    "Kachousen (fireball) (L)": [
     18,
     177
    ],
    "Kachousen (fireball) (M)": [
-    15,
-    26
+    17,
+    12
    ],
    "Kachousen (fireball) (OD)": [
     12,
@@ -4086,11 +4054,11 @@
    ],
    "Ryuuenbu (L)": [
     14,
-    146
+    162
    ],
    "Ryuuenbu (M)": [
     14,
-    20
+    4
    ],
    "Ryuuenbu (OD)": [
     16,
@@ -4102,11 +4070,11 @@
    ],
    "Ryuuenjin (DP) (L)": [
     5,
-    274
+    285
    ],
    "Ryuuenjin (DP) (M)": [
     6,
-    82
+    71
    ],
    "Ryuuenjin (DP) (OD)": [
     6,
@@ -4252,11 +4220,7 @@
    ],
    "Renversé > Grand Fouetté (L)": [
     11,
-    3
-   ],
-   "Renversé > Grand Fouetté (M)": [
-    11,
-    3
+    5
    ],
    "Rond-point (H)": [
     14,
@@ -4298,7 +4262,7 @@
   "Marisa": {
    "2HK": [
     11,
-    18
+    20
    ],
    "2HP": [
     10,
@@ -4306,11 +4270,11 @@
    ],
    "2LK": [
     5,
-    159
+    160
    ],
    "2LP": [
     4,
-    271
+    274
    ],
    "2MK": [
     9,
@@ -4318,7 +4282,7 @@
    ],
    "2MP": [
     8,
-    168
+    169
    ],
    "3HP": [
     21,
@@ -4326,7 +4290,7 @@
    ],
    "4HP_HIT": [
     8,
-    77
+    78
    ],
    "5HK": [
     15,
@@ -4334,7 +4298,7 @@
    ],
    "5HP": [
     12,
-    186
+    187
    ],
    "5LK": [
     6,
@@ -4346,7 +4310,7 @@
    ],
    "5MK": [
     11,
-    32
+    34
    ],
    "5MP": [
     7,
@@ -4354,11 +4318,11 @@
    ],
    "6HK": [
     14,
-    79
+    81
    ],
    "6MP": [
     9,
-    226
+    229
    ],
    "6MP_HP": [
     11,
@@ -4370,11 +4334,11 @@
    ],
    "Dimachaerus (OD)": [
     16,
-    4
+    5
    ],
    "Drive Impact": [
     2,
-    32
+    33
    ],
    "Drive Reversal": [
     18,
@@ -4382,19 +4346,19 @@
    ],
    "Gladius": [
     17,
-    16
+    11
    ],
    "Gladius (H)": [
     22,
-    24
+    25
    ],
    "Gladius (L)": [
     17,
-    128
+    183
    ],
    "Gladius (M)": [
-    17,
-    77
+    19,
+    27
    ],
    "Phalanx": [
     25,
@@ -4402,7 +4366,7 @@
    ],
    "Phalanx (H)": [
     32,
-    16
+    17
    ],
    "Phalanx (M)": [
     29,
@@ -4426,7 +4390,7 @@
    ],
    "SA1 Javelin of Marisa": [
     46,
-    30
+    32
    ],
    "Scutum > K": [
     16,
@@ -4438,7 +4402,7 @@
    ],
    "Scutum > P": [
     16,
-    5
+    6
    ],
    "Scutum > P (L)": [
     16,
@@ -4446,15 +4410,11 @@
    ],
    "Scutum > step": [
     7,
-    9
+    11
    ],
    "Scutum > step (L)": [
     7,
     10
-   ],
-   "Scutum > step (M)": [
-    7,
-    3
    ],
    "j.HK": [
     10,
@@ -4556,7 +4516,7 @@
    ],
    "Arabian Cyclone (H)": [
     27,
-    12
+    13
    ],
    "Arabian Cyclone (L)": [
     15,
@@ -4564,7 +4524,7 @@
    ],
    "Arabian Cyclone (M)": [
     20,
-    5
+    4
    ],
    "Arabian Cyclone (OD)": [
     20,
@@ -4604,7 +4564,7 @@
    ],
    "Spinning Mixer (H)": [
     6,
-    86
+    93
    ],
    "Spinning Mixer (L)": [
     8,
@@ -4612,7 +4572,7 @@
    ],
    "Spinning Mixer (M)": [
     8,
-    35
+    28
    ],
    "Spinning Mixer (OD)": [
     6,
@@ -4786,11 +4746,11 @@
    ],
    "High Blade Kick (L)": [
     14,
-    28
+    31
    ],
    "High Blade Kick (M)": [
     18,
-    102
+    99
    ],
    "High Blade Kick (OD)": [
     14,
@@ -4814,7 +4774,7 @@
    ],
    "Shoryuken (H)": [
     7,
-    110
+    112
    ],
    "Shoryuken (L)": [
     5,
@@ -4822,7 +4782,7 @@
    ],
    "Shoryuken (M)": [
     6,
-    9
+    7
    ],
    "Shoryuken (OD)": [
     6,
@@ -5113,12 +5073,12 @@
     108
    ],
    "Crack Shoot": [
-    19,
-    11
+    18,
+    9
    ],
    "Crack Shoot (H)": [
     24,
-    22
+    24
    ],
    "Crack Shoot (L)": [
     18,
@@ -5146,7 +5106,7 @@
    ],
    "Power Charge (M)": [
     14,
-    246
+    248
    ],
    "Power Charge (OD)": [
     10,
@@ -5178,11 +5138,11 @@
    ],
    "Rising Tackle (L)": [
     5,
-    142
+    146
    ],
    "Rising Tackle (M)": [
-    5,
-    28
+    6,
+    24
    ],
    "Rising Tackle (OD)": [
     6,
@@ -5284,15 +5244,15 @@
    ],
    "Daloy ng Tubig (H)": [
     21,
-    7
+    13
    ],
    "Daloy ng Tubig (L)": [
     12,
-    13
+    12
    ],
    "Daloy ng Tubig (M)": [
     16,
-    18
+    13
    ],
    "Drive Impact": [
     2,
@@ -5316,11 +5276,7 @@
    ],
    "Lipad ng Agila (L)": [
     5,
-    38
-   ],
-   "Lipad ng Agila (M)": [
-    5,
-    6
+    44
    ],
    "Lipad ng Agila (OD)": [
     6,
@@ -5348,11 +5304,11 @@
    ],
    "Talim ng Hangin (H)": [
     30,
-    14
+    16
    ],
    "Talim ng Hangin (M)": [
     21,
-    14
+    12
    ],
    "_993": [
     6,
