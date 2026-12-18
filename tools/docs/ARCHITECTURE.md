@@ -477,7 +477,7 @@ py tools\cli.py test --local             # also work\tests-local (real captures;
 ```
 
 - **Two tiers.** `tools\tests\` ships in the tools repo and uses synthetic data only: `fixtures\synthetic_capture.py`
-  builds `fixtures\drive_lens.json` (a hand-built 210-frame capture, made-up names, replay `TESTCAP01`; a test checks the
+  builds `fixtures\drive_lens.json` (a hand-built 210-frame capture, made-up names, a made-up replay ID; a test checks the
   file still equals the builder's output), and the `tiny_db` fixture builds an empty sf6.db in a temp folder from
   `schema.sql` with every migration. `work\tests-local\` (local only) runs the analyzer on the real captures listed in
   its `captures.json` and skips any that are missing, because some bugs only show on real data.
@@ -611,7 +611,7 @@ is atomic (O_CREAT | O_EXCL), so two writers can't both have it.
   `lock.hold` / `lock.writer` / `lock.acquire` earlier in the same function, or `store.ensure(<that connection>)` after it),
   apart from a short allow-list with reasons (the ingest's combos step, two connects inside `reanalyze`'s session, one
   read in `cli.py extras`, tickets.db).
-- **The lock file's path (T-97, F21)** is `os.path.normcase(os.path.realpath(db)) + '.lock'`, so `d:\...` and `D:/...`, a
+- **The lock file's path (T-97, F21)** is `os.path.normcase(os.path.realpath(db)) + '.lock'`, so lower- and upper-case drive letters, forward or back slashes, a
   subst drive or a symlinked `SHOTOKAN_DB` share one lock. A lock file that can't be read (another writer between creating
   it and writing its JSON) is read again up to 5 times, 0.1 s apart, before the writer is refused; one that stays
   unreadable is refused as live, with a hint to `db lock release --force` once nobody is writing.
