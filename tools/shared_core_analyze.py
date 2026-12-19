@@ -158,8 +158,11 @@ CHAR_SPECIALS.update({
     # SP5 = Power Charge (236K: SPA_SP5_L is LK / MK, SPA_SP5_H HK / OD KK), SP4_EX = Quick Burn (214LP, OD 214LP+MP; its _EX
     # is not OD, see NAME_EX_NOT_OD: the Drive drain decides), SP3 = Burning Knuckle (214MP / HP, OD MP+HP). Before T-135
     # SP5 read Quick Burn / Burning Knuckle, SP3 Power Charge and SP4_EX 'Power Charge (OD)' (every LP Quick Burn read OD).
+    # T-140 (shog 2026-12-18): the game calls 214LP Quick Burn, but it reads as Burning Knuckle with Quick Burn in brackets:
+    # 'Burning Knuckle (Quick Burn) (L)' / '(OD)'. The strength stays last, where pretty(), the strength pass, block_adv,
+    # invuln.lookup, moveframes and character_combos read it; the brackets keep it apart from 214MP / HP (SP3).
     'Terry': [('SP0_H', 'Round Wave'), ('SP0_L_M', 'Power Wave'), ('SP0_EX', 'Power Wave (OD)'), ('SP0', 'Power Wave'),
-              ('SP5', 'Power Charge'), ('SP4_EX', 'Quick Burn'), ('SP3', 'Burning Knuckle'), ('SP2_M', 'Crack Shoot'), ('SP2', 'Crack Shoot'),
+              ('SP5', 'Power Charge'), ('SP4_EX', 'Burning Knuckle (Quick Burn)'), ('SP3', 'Burning Knuckle'), ('SP2_M', 'Crack Shoot'), ('SP2', 'Crack Shoot'),
               ('ATK_SPA_SP1_L', 'Rising Tackle (L)'), ('ATK_SPA_SP1_M_H_EX', 'Rising Tackle'), ('ATK_SPA_SP1_END', 'Rising Tackle'),
               ('ATK_SPA_SP2_M', 'Crack Shoot'),
               ('ATK_SPA_SP1', 'Rising Tackle'), ('ATK_SPA_SP2', 'Crack Shoot')],   # the OD / strength passes' names (ATK_SPA_SP1_START_OD, ATK_SPA_SP1_M_START, ATK_SPA_SP2_OD; T-112 Y4)
@@ -740,8 +743,21 @@ SPECIAL_STYLES = (('ATK_SPA_', re.compile(r'(ATK_SPA_)(.+)$')), ('SPA_', re.comp
 # the Drive drain (enhanced OD: SPA2_EX_P -> SPA2_EX_P_OD, 'Freeflow Strikes (enhanced) (OD)').
 ENHANCED_EX = {'Jamie': ('SPA2_EX',)}
 # names whose _EX is neither OD nor enhanced, only part of the game's motion name: Terry's SPA_SP4_EX_1_2 is LP Quick Burn and
-# OD Quick Burn alike (T-135), so the Drive drain decides OD there, as for any special, and the input gives the LP its strength
+# OD Quick Burn alike (T-135; 'Burning Knuckle (Quick Burn)' since T-140), so the Drive drain decides OD there, as for any
+# special, and the input gives the LP its strength
 NAME_EX_NOT_OD = {'Terry': ('SPA_SP4_EX',)}
+
+
+def label_signature(char):
+    """A short hash of the tables that name char's moves (T-140): its CHAR_NORMALS / CHAR_SPECIALS / CHAR_SUPERS entries,
+    its ENHANCED_EX / NAME_EX_NOT_OD prefixes and the shared SPECIALS / SUBMOVES lists. capture_extras stores it per game,
+    so a label change for one character redoes that character's games (T-78's and T-127's relabels left press_outcomes /
+    fireball_rushes on the old names until --force). A change to the naming passes themselves (pretty(), label_capture)
+    still needs a capture_extras.VERSION bump."""
+    import hashlib
+    parts = (CHAR_NORMALS.get(char, []), CHAR_SPECIALS.get(char, []), CHAR_SUPERS.get(char, []), ENHANCED_EX.get(char, ()),
+             NAME_EX_NOT_OD.get(char, ()), SPECIALS, sorted(SUBMOVES.items()))
+    return hashlib.sha1(repr(parts).encode('utf-8')).hexdigest()[:10]
 # an _EX after a list of two or more strengths is shared by them, not OD by name: Terry's ATK_SPA_SP1_M_H_EX_START is the M, H
 # and OD Rising Tackle (only the OD one drains 2 bars), so the drain decides (Y4)
 SHARED_EX = re.compile(r'_[LMH](_[LMH])+_EX(?=_|$)')

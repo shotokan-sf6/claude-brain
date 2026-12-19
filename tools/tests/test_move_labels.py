@@ -2,7 +2,8 @@
 
   - Terry (T-135): SPA_SP5 is Power Charge (236K), SPA_SP4_EX Quick Burn (214LP; its _EX is not OD, the Drive drain decides),
     SPA_SP3 Burning Knuckle (214MP / HP). Before, SP5 read Quick Burn / Burning Knuckle, SP3 Power Charge and every LP Quick
-    Burn 'Power Charge (OD)'.
+    Burn 'Power Charge (OD)'. T-140 (shog 2026-12-18): Quick Burn reads 'Burning Knuckle (Quick Burn) (L)' / '(OD)', the
+    strength last so every reader that takes the strength off the end still finds it.
   - Sagat (T-127 L1): the Tiger Nexus follow-ups SPA_3_L_HIT / 3_M_HIT / 3_H_HIT are Mighty / Greedy / Nova Tiger (LK / MK / HK),
     not 'Tiger Nexus'.
   - E. Honda (T-127 L2): the Sumo Step slaps are Teppo Double Slap (first P, SUMOSTEP_5TC) and Teppo Triple Slap (second P,
@@ -59,7 +60,7 @@ def test_terry_power_charge_quick_burn_burning_knuckle(monkeypatch):
                                    (925, 20, False, LP, []), (928, 20, True, LP | MP, []),
                                    (931, 20, False, MP, []), (933, 20, False, HP, []), (934, 20, True, MP | HP, [])])
     assert got == ['Power Charge (L)', 'Power Charge (M)', 'Power Charge (H)', 'Power Charge (OD)',
-                   'Quick Burn (L)', 'Quick Burn (OD)',
+                   'Burning Knuckle (Quick Burn) (L)', 'Burning Knuckle (Quick Burn) (OD)',
                    'Burning Knuckle (M)', 'Burning Knuckle (H)', 'Burning Knuckle (OD)']
 
 
@@ -68,7 +69,7 @@ def test_terry_quick_burn_ex_is_not_od_by_name():
     assert not A.od_name('SPA_SP4_EX_1_2', 'Terry')
     assert A.od_name('SPA_SP4_EX_1_2_OD', 'Terry')
     assert A.od_name('SPA_SP4_EX_1_2', 'Ryu')          # the exception is Terry's only
-    assert A.pretty('SPA_SP4_EX_1_2', 'Terry') == 'Quick Burn'
+    assert A.pretty('SPA_SP4_EX_1_2', 'Terry') == 'Burning Knuckle (Quick Burn)'
 
 
 def test_sagat_tiger_nexus_follow_ups(monkeypatch):
@@ -97,4 +98,26 @@ def test_new_labels_have_frame_data_aliases():
     assert al('Sagat')['Tiger Nexus > Mighty Tiger'] == '214K~6LK'
     assert al('Sagat')['Tiger Nexus > Nova Tiger'] == '214K~6HK'
     assert al('E Honda')['Teppo Double Slap'] == '236K~P' and al('E Honda')['Teppo Triple Slap'] == '236K~P~P'
-    assert al('Terry')['Power Charge'] == '236?K' and al('Terry')['Quick Burn (L)'] == '214LP'
+    assert al('Terry')['Power Charge'] == '236?K' and al('Terry')['Burning Knuckle (Quick Burn) (L)'] == '214LP'
+
+
+def test_terry_quick_burn_reads_as_burning_knuckle_and_finds_its_frame_data():
+    """T-140: 214LP reads as Burning Knuckle with Quick Burn in brackets, the strength last, and still finds the cache's
+    LP / OD Quick Burn rows (not MP Burning Knuckle's) through block_adv, invuln.lookup (aliases, then invuln.NAME_ALIASES)
+    and the moveframes input and cache name match."""
+    from shotokan import invuln, moveframes as MF
+    assert A.pretty('SPA_SP4_EX_1_2_L', 'Terry') == 'Burning Knuckle (Quick Burn) (L)'
+    assert A.pretty('SPA_SP4_EX_1_2_OD', 'Terry') == 'Burning Knuckle (Quick Burn) (OD)'
+    assert A.pretty('SPA_SP3_M', 'Terry') == 'Burning Knuckle (M)' and A.pretty('SPA_SP3_OD', 'Terry') == 'Burning Knuckle (OD)'
+    assert MF.base_label('Burning Knuckle (Quick Burn) (L)') == 'Burning Knuckle (Quick Burn)'   # its own row, apart from SP3
+    fd = A.frame_data('Terry')
+    assert A.block_adv('Terry', 'Burning Knuckle (Quick Burn) (L)') == fd['block_adv']['214LP']
+    invuln.lookup.cache_clear()
+    assert invuln.lookup('Terry', 'Burning Knuckle (Quick Burn) (L)')['name'] == 'LP Quick Burn'
+    assert invuln.lookup('Terry', 'Burning Knuckle (Quick Burn) (OD)')['name'] == 'OD Quick Burn'
+    assert invuln.lookup('Terry', 'Burning Knuckle (Quick Burn)')['name'] == 'LP Quick Burn'   # no strength read: not MP Burning Knuckle
+    assert invuln.lookup('Terry', 'Burning Knuckle (M)')['name'] == 'MP Burning Knuckle'
+    assert MF._names_match('Burning Knuckle (Quick Burn)', 'OD Quick Burn', 'Terry') == 2
+    assert MF._names_match('Burning Knuckle (Quick Burn)', 'MP Burning Knuckle', 'Terry') == 0
+    inp, how = MF.assign_input('Terry', 'SPA_SP4_EX_1_2', 'Burning Knuckle (Quick Burn) (L)', 'L', False, 'P', None, (), fd, 'special')
+    assert (inp, how) == ('214LP', 'ours')

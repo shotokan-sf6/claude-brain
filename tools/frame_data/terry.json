@@ -6,8 +6,8 @@
   "Power Charge": "236?K",
   "Burning Knuckle": "214?P",
   "Burning Knuckle (OD)": "214MPHP",
-  "Quick Burn (L)": "214LP",
-  "Quick Burn (OD)": "214LPMP or 214LPHP"
+  "Burning Knuckle (Quick Burn) (L)": "214LP",
+  "Burning Knuckle (Quick Burn) (OD)": "214LPMP or 214LPHP"
  },
  "reach": {
   "2HK": [

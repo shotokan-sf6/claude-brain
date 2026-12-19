@@ -44,7 +44,8 @@ Not needed after a re-ingest: punish backfill (ingest stores the analyzer's puni
 of the counters the same way and runs the punish step; the startup calibration doesn't change), defense_backfill and
 turns_backfill (whiff windows, jump-ins, strings come from the analyzer output), reversal / wakeup / safejump rescore (every
 set is scored with the current calibration; this recalibrates nothing), capture_extras (press_outcomes / fireball_rushes are
-versioned and redone only on a capture_extras.VERSION bump).
+versioned and label-signed: the ingest's extras step redoes a game on a capture_extras.VERSION bump or a relabel of either
+character, T-140).
 """
 import collections as C, contextlib, copy, datetime as T, glob, io, json, math, os, shutil, sqlite3, subprocess, sys, tempfile, time
 

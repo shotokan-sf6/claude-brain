@@ -80,7 +80,7 @@ Precious (hand-written, never dropped or rebuilt): `capture_queue`, `patches`, `
 | `usage` | ingest | captures | move usage per game | set_key, replay_id, player_id, move, n |
 | `press_outcomes` | capture_extras | captures | decision presses and what they led to | set_key, replay_id, player_id, character, round, round_timer, ctx, move, opp, dist, outcome, damage, install |
 | `fireball_rushes` | capture_extras | captures | fireball > Drive Rush sequences | set_key, replay_id, player_id, character, kind, round, round_timer, fireball, od, state, follow, follow_move, contact, guard, mix, mix_move, mix_result, dealt, taken, net, first, drive_bars, won_round |
-| `capture_extras_done` | capture_extras | captures | which captures capture_extras has processed | replay_id, version, presses, rushes, done_at |
+| `capture_extras_done` | capture_extras | captures | which captures capture_extras has processed | replay_id, version, presses, rushes, done_at, labels |
 | `corner_time` | corner_time | captures | corner frames per round | set_key, replay_id, round, player_id, active_frames, cornered_frames, cornered_entries, longest_cornered |
 | `lethal_chances` | lethal_check | facts | kill chances and the route that would have killed | hit_id, set_key, replay_id, attacker_id, victim_id, round, round_timer, starter, hit_kind, victim_hp, drive_before, super_before, position, converted, damage, route_taken, lethal_route, lethal_route_damage, confidence, lethal_route_oki, miss_kind, super_unspent |
 

@@ -2,6 +2,12 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.5.9 (2026-12-18, Terry Burning Knuckle labels, relabel-aware capture extras)
+- Terry: 214LP (Quick Burn) is now labelled 'Burning Knuckle (Quick Burn) (L)' / '(OD)', beside Burning Knuckle (M) / (H) / (OD) (T-140, Sean). The frame data aliases and `invuln.NAME_ALIASES` follow.
+- capture_extras redoes a game when either character's labels change. Migration 0026 adds `capture_extras_done.labels`, the per-character `label_signature`, so a relabel no longer needs `extras --force` (T-140).
+- Frame data: an id with too few post-patch starts to decide (status 'unknown') keeps the previous patch's OD / strength (`status_carried`), so Terry's OD Power Charge / OD Quick Burn / OD Burning Knuckle no longer show as extra 236LK / 214LP rows. An OD alias that already names two buttons is no longer doubled ('214LPHPP') (T-140).
+- sf6-character-notes: Terry's label form (strength last); temporary warning that the baseline Drive Rush column counts cancels (T-141).
+
 ## 0.5.8 (2026-12-18, move labels, punish reach after moving, Kimberly cans, whiff reach, findings recount, skills audit)
 - Analyzer labels (T-127 / T-135): Terry's Power Charge (236K), Burning Knuckle (214MP/HP) and Quick Burn (214LP / OD) were mixed up; the LP Quick Burn no longer reads as OD (`NAME_EX_NOT_OD`). Sagat's Tiger Nexus follow-ups are named Mighty / Greedy / Nova Tiger (LK / MK / HK); E. Honda's Sumo Step slaps are Teppo Double Slap / Teppo Triple Slap. Frame-data aliases for the new labels.
 - Block punish windows after moving first (T-106): per-character walk speed, forward dash and raw Drive Rush measured from the captures (`shotokan/approach.py`, `frame_data/movement_measured.json`). New with-movement window counters and metrics `close_punish_mv_pct` / `mid_punish_mv_pct` sit beside the unchanged stand-still ones; `punish_windows` gains `defender_drive`, `reach_still`, `reach_moving` (migration 0025).

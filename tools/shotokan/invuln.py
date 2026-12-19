@@ -152,6 +152,7 @@ def _norm(s):
 NAME_ALIASES = {
     ('Guile', 'Flash Kick'): 'Somersault Kick', ('Chun-Li', 'Tensho Kicks'): 'Tenshokyaku', ('C.Viper', 'Burn Kick'): 'Burning Kick',
     ('Blanka', 'Blanka Ball'): 'Rolling Attack', ('Juri', 'Tensenrin'): 'Tenserin',
+    ('Terry', 'Burning Knuckle (Quick Burn)'): 'Quick Burn',   # T-140: 214LP's label (the parentheses would read Burning Knuckle)
 }
 
 

@@ -64415,132 +64415,6 @@
      "root": "0942",
      "modern_starts": 0
     },
-    "0929": {
-     "name": null,
-     "starts": 0,
-     "status": "part",
-     "strength": null,
-     "od": false,
-     "button": null,
-     "n": 0,
-     "share": 0.0,
-     "od_share": 0.0,
-     "votes": {},
-     "root": "0928",
-     "modern_starts": 0
-    },
-    "1215": {
-     "name": null,
-     "starts": 0,
-     "status": "part",
-     "strength": null,
-     "od": false,
-     "button": null,
-     "n": 0,
-     "share": 0.0,
-     "od_share": 0.0,
-     "votes": {},
-     "root": "1214",
-     "modern_starts": 0
-    },
-    "1216": {
-     "name": null,
-     "starts": 0,
-     "status": "part",
-     "strength": null,
-     "od": false,
-     "button": null,
-     "n": 0,
-     "share": 0.0,
-     "od_share": 0.0,
-     "votes": {},
-     "root": "1214",
-     "modern_starts": 0
-    },
-    "0858": {
-     "name": null,
-     "starts": 0,
-     "status": "part",
-     "strength": null,
-     "od": false,
-     "button": null,
-     "n": 0,
-     "share": 0.0,
-     "od_share": 0.0,
-     "votes": {},
-     "root": "0855",
-     "modern_starts": 0
-    },
-    "0851": {
-     "name": null,
-     "starts": 0,
-     "status": "part",
-     "strength": null,
-     "od": false,
-     "button": null,
-     "n": 0,
-     "share": 0.0,
-     "od_share": 0.0,
-     "votes": {},
-     "root": "0850",
-     "modern_starts": 0
-    },
-    "0854": {
-     "name": null,
-     "starts": 0,
-     "status": "part",
-     "strength": null,
-     "od": false,
-     "button": null,
-     "n": 0,
-     "share": 0.0,
-     "od_share": 0.0,
-     "votes": {},
-     "root": "0852",
-     "modern_starts": 0
-    },
-    "1201": {
-     "name": null,
-     "starts": 0,
-     "status": "part",
-     "strength": null,
-     "od": false,
-     "button": null,
-     "n": 0,
-     "share": 0.0,
-     "od_share": 0.0,
-     "votes": {},
-     "root": "1200",
-     "modern_starts": 0
-    },
-    "1203": {
-     "name": null,
-     "starts": 0,
-     "status": "part",
-     "strength": null,
-     "od": false,
-     "button": null,
-     "n": 0,
-     "share": 0.0,
-     "od_share": 0.0,
-     "votes": {},
-     "root": "1200",
-     "modern_starts": 0
-    },
-    "1202": {
-     "name": null,
-     "starts": 0,
-     "status": "part",
-     "strength": null,
-     "od": false,
-     "button": null,
-     "n": 0,
-     "share": 0.0,
-     "od_share": 0.0,
-     "votes": {},
-     "root": "1200",
-     "modern_starts": 0
-    },
     "1211": {
      "name": null,
      "starts": 0,
@@ -64583,6 +64457,62 @@
      "root": "1210",
      "modern_starts": 0
     },
+    "1232": {
+     "name": null,
+     "starts": 0,
+     "status": "part",
+     "strength": null,
+     "od": false,
+     "button": null,
+     "n": 0,
+     "share": 0.0,
+     "od_share": 0.0,
+     "votes": {},
+     "root": "1230",
+     "modern_starts": 0
+    },
+    "1203": {
+     "name": null,
+     "starts": 0,
+     "status": "part",
+     "strength": null,
+     "od": false,
+     "button": null,
+     "n": 0,
+     "share": 0.0,
+     "od_share": 0.0,
+     "votes": {},
+     "root": "1200",
+     "modern_starts": 0
+    },
+    "1201": {
+     "name": null,
+     "starts": 0,
+     "status": "part",
+     "strength": null,
+     "od": false,
+     "button": null,
+     "n": 0,
+     "share": 0.0,
+     "od_share": 0.0,
+     "votes": {},
+     "root": "1200",
+     "modern_starts": 0
+    },
+    "1202": {
+     "name": null,
+     "starts": 0,
+     "status": "part",
+     "strength": null,
+     "od": false,
+     "button": null,
+     "n": 0,
+     "share": 0.0,
+     "od_share": 0.0,
+     "votes": {},
+     "root": "1200",
+     "modern_starts": 0
+    },
     "0904": {
      "name": null,
      "starts": 0,
@@ -64597,7 +64527,7 @@
      "root": "0903",
      "modern_starts": 0
     },
-    "1232": {
+    "0929": {
      "name": null,
      "starts": 0,
      "status": "part",
@@ -64608,7 +64538,77 @@
      "share": 0.0,
      "od_share": 0.0,
      "votes": {},
-     "root": "1231",
+     "root": "0928",
+     "modern_starts": 0
+    },
+    "0858": {
+     "name": null,
+     "starts": 0,
+     "status": "part",
+     "strength": null,
+     "od": false,
+     "button": null,
+     "n": 0,
+     "share": 0.0,
+     "od_share": 0.0,
+     "votes": {},
+     "root": "0855",
+     "modern_starts": 0
+    },
+    "1215": {
+     "name": null,
+     "starts": 0,
+     "status": "part",
+     "strength": null,
+     "od": false,
+     "button": null,
+     "n": 0,
+     "share": 0.0,
+     "od_share": 0.0,
+     "votes": {},
+     "root": "1214",
+     "modern_starts": 0
+    },
+    "1216": {
+     "name": null,
+     "starts": 0,
+     "status": "part",
+     "strength": null,
+     "od": false,
+     "button": null,
+     "n": 0,
+     "share": 0.0,
+     "od_share": 0.0,
+     "votes": {},
+     "root": "1214",
+     "modern_starts": 0
+    },
+    "0851": {
+     "name": null,
+     "starts": 0,
+     "status": "part",
+     "strength": null,
+     "od": false,
+     "button": null,
+     "n": 0,
+     "share": 0.0,
+     "od_share": 0.0,
+     "votes": {},
+     "root": "0850",
+     "modern_starts": 0
+    },
+    "0854": {
+     "name": null,
+     "starts": 0,
+     "status": "part",
+     "strength": null,
+     "od": false,
+     "button": null,
+     "n": 0,
+     "share": 0.0,
+     "od_share": 0.0,
+     "votes": {},
+     "root": "0852",
      "modern_starts": 0
     },
     "0946": {
@@ -73430,8 +73430,8 @@
    "Arjun": {
     "0600": {
      "name": "ATK_5LP",
-     "starts": 36,
-     "modern_starts": 0,
+     "starts": 38,
+     "modern_starts": 2,
      "votes": {
       "LP": 35,
       "none": 1
@@ -73447,8 +73447,8 @@
     },
     "0601": {
      "name": "ATK_5LP",
-     "starts": 2,
-     "modern_starts": 0,
+     "starts": 4,
+     "modern_starts": 2,
      "votes": {
       "LP": 2
      },
@@ -73479,8 +73479,8 @@
     },
     "0604": {
      "name": "ATK_5MP",
-     "starts": 29,
-     "modern_starts": 0,
+     "starts": 32,
+     "modern_starts": 3,
      "votes": {
       "MP": 28,
       "PP": 1
@@ -73560,8 +73560,8 @@
     },
     "0617": {
      "name": "ATK_5MK",
-     "starts": 13,
-     "modern_starts": 0,
+     "starts": 14,
+     "modern_starts": 1,
      "votes": {
       "MK": 13
      },
@@ -73592,8 +73592,8 @@
     },
     "0626": {
      "name": "ATK_2LP",
-     "starts": 34,
-     "modern_starts": 0,
+     "starts": 36,
+     "modern_starts": 2,
      "votes": {
       "LP": 34
      },
@@ -73608,8 +73608,8 @@
     },
     "0627": {
      "name": "ATK_2LP_B",
-     "starts": 18,
-     "modern_starts": 0,
+     "starts": 19,
+     "modern_starts": 1,
      "votes": {
       "LP": 17,
       "none": 1
@@ -73625,8 +73625,8 @@
     },
     "0628": {
      "name": "ATK_2LP_C",
-     "starts": 5,
-     "modern_starts": 0,
+     "starts": 6,
+     "modern_starts": 1,
      "votes": {
       "LP": 3,
       "none": 2
@@ -73642,8 +73642,8 @@
     },
     "0631": {
      "name": "ATK_2MP",
-     "starts": 16,
-     "modern_starts": 0,
+     "starts": 18,
+     "modern_starts": 2,
      "votes": {
       "MP": 16
      },
@@ -73658,8 +73658,8 @@
     },
     "0635": {
      "name": "ATK_2HP",
-     "starts": 16,
-     "modern_starts": 0,
+     "starts": 17,
+     "modern_starts": 1,
      "votes": {
       "HP": 16
      },
@@ -73674,8 +73674,8 @@
     },
     "0639": {
      "name": "ATK_2LK",
-     "starts": 9,
-     "modern_starts": 0,
+     "starts": 11,
+     "modern_starts": 2,
      "votes": {
       "LK": 9
      },
@@ -73770,8 +73770,8 @@
     },
     "0659": {
      "name": "ATK_8MK",
-     "starts": 6,
-     "modern_starts": 0,
+     "starts": 8,
+     "modern_starts": 2,
      "votes": {
       "MK": 6
      },
@@ -73786,8 +73786,8 @@
     },
     "0661": {
      "name": "ATK_8HK",
-     "starts": 11,
-     "modern_starts": 0,
+     "starts": 12,
+     "modern_starts": 1,
      "votes": {
       "HK": 11
      },
@@ -73834,8 +73834,8 @@
     },
     "0715": {
      "name": "NGS",
-     "starts": 12,
-     "modern_starts": 0,
+     "starts": 13,
+     "modern_starts": 1,
      "votes": {
       "multi": 11,
       "LP": 1
@@ -73851,8 +73851,8 @@
     },
     "0717": {
      "name": "NGS",
-     "starts": 7,
-     "modern_starts": 0,
+     "starts": 11,
+     "modern_starts": 4,
      "votes": {
       "multi": 5,
       "LP": 2
@@ -73901,8 +73901,8 @@
     },
     "0855": {
      "name": "ATK_CTA",
-     "starts": 11,
-     "modern_starts": 0,
+     "starts": 14,
+     "modern_starts": 3,
      "votes": {
       "multi": 11
      },
@@ -73933,8 +73933,8 @@
     },
     "0900": {
      "name": "SPA_236P_L",
-     "starts": 34,
-     "modern_starts": 0,
+     "starts": 36,
+     "modern_starts": 2,
      "votes": {
       "LP": 34
      },
@@ -73949,8 +73949,8 @@
     },
     "0901": {
      "name": "SPA_236P_M",
-     "starts": 1,
-     "modern_starts": 0,
+     "starts": 2,
+     "modern_starts": 1,
      "votes": {
       "MP": 1
      },
@@ -73982,8 +73982,8 @@
     },
     "0904": {
      "name": "SPA_236P_6P",
-     "starts": 8,
-     "modern_starts": 0,
+     "starts": 11,
+     "modern_starts": 3,
      "votes": {
       "LP": 7,
       "HP": 1
@@ -73999,18 +73999,18 @@
     },
     "0907": {
      "name": "SPA_236P_H",
-     "starts": 1,
-     "modern_starts": 0,
+     "starts": 4,
+     "modern_starts": 3,
      "votes": {
       "PP": 1
      },
      "strength": null,
-     "od": false,
+     "od": true,
      "button": "P",
      "n": 0,
      "share": 0.0,
-     "od_share": 1.0,
-     "status": "unknown",
+     "od_share": 0.75,
+     "status": "od",
      "root": null
     },
     "0909": {
@@ -74031,8 +74031,8 @@
     },
     "0916": {
      "name": "SPA_623P_L",
-     "starts": 25,
-     "modern_starts": 0,
+     "starts": 26,
+     "modern_starts": 1,
      "votes": {
       "LP": 25
      },
@@ -74047,8 +74047,8 @@
     },
     "0917": {
      "name": "SPA_623P_M",
-     "starts": 4,
-     "modern_starts": 0,
+     "starts": 6,
+     "modern_starts": 2,
      "votes": {
       "MP": 4
      },
@@ -74079,8 +74079,8 @@
     },
     "0920": {
      "name": "SPA_623P_H",
-     "starts": 5,
-     "modern_starts": 0,
+     "starts": 7,
+     "modern_starts": 2,
      "votes": {
       "PP": 4,
       "multi": 1
@@ -74142,8 +74142,8 @@
     },
     "0948": {
      "name": "SPA_236K",
-     "starts": 23,
-     "modern_starts": 0,
+     "starts": 30,
+     "modern_starts": 7,
      "votes": {
       "LK": 22,
       "MP": 1
@@ -74159,8 +74159,8 @@
     },
     "0951": {
      "name": "SPA_236K_LP",
-     "starts": 8,
-     "modern_starts": 0,
+     "starts": 11,
+     "modern_starts": 3,
      "votes": {
       "LP": 8
      },
@@ -74175,8 +74175,8 @@
     },
     "0952": {
      "name": "SPA_236K_MP",
-     "starts": 2,
-     "modern_starts": 0,
+     "starts": 3,
+     "modern_starts": 1,
      "votes": {
       "MP": 2
      },
@@ -74207,8 +74207,8 @@
     },
     "0963": {
      "name": "SPA_236K",
-     "starts": 7,
-     "modern_starts": 0,
+     "starts": 14,
+     "modern_starts": 7,
      "votes": {
       "KK": 7
      },
@@ -74219,6 +74219,20 @@
      "share": 0.0,
      "od_share": 0.857,
      "status": "od",
+     "root": null
+    },
+    "0967": {
+     "name": "SPA_236K_LP",
+     "starts": 1,
+     "modern_starts": 1,
+     "votes": {},
+     "strength": null,
+     "od": false,
+     "button": null,
+     "n": 0,
+     "share": 0.0,
+     "od_share": 0.0,
+     "status": "unknown",
      "root": null
     },
     "0986": {
@@ -74240,8 +74254,8 @@
     },
     "0989": {
      "name": "SPA_03",
-     "starts": 18,
-     "modern_starts": 0,
+     "starts": 20,
+     "modern_starts": 2,
      "votes": {
       "MK": 15,
       "MP": 2,
@@ -74291,8 +74305,8 @@
     },
     "1030": {
      "name": "SPA_22K_Start",
-     "starts": 23,
-     "modern_starts": 0,
+     "starts": 29,
+     "modern_starts": 6,
      "votes": {
       "HK": 22,
       "LP": 1
@@ -74306,10 +74320,24 @@
      "status": "pure",
      "root": null
     },
+    "1040": {
+     "name": "SPA_22K_Parry",
+     "starts": 2,
+     "status": "part",
+     "strength": null,
+     "od": false,
+     "button": null,
+     "n": 0,
+     "share": 0.0,
+     "od_share": 0.0,
+     "votes": {},
+     "root": "1030",
+     "modern_starts": 0
+    },
     "1042": {
      "name": "SPA_22K_Attack",
-     "starts": 7,
-     "modern_starts": 0,
+     "starts": 9,
+     "modern_starts": 2,
      "votes": {
       "LP": 5,
       "HP": 2
@@ -74325,8 +74353,8 @@
     },
     "1054": {
      "name": "SPA_Throw_Grab",
-     "starts": 6,
-     "modern_starts": 0,
+     "starts": 8,
+     "modern_starts": 2,
      "votes": {
       "LP": 4,
       "HP": 1,
@@ -74337,7 +74365,7 @@
      "button": "P",
      "n": 6,
      "share": 0.667,
-     "od_share": 0.167,
+     "od_share": 0.125,
      "status": "shared",
      "root": null
     },
@@ -74489,6 +74517,20 @@
      "root": "0917",
      "modern_starts": 0
     },
+    "0939": {
+     "name": null,
+     "starts": 0,
+     "status": "part",
+     "strength": null,
+     "od": false,
+     "button": null,
+     "n": 0,
+     "share": 0.0,
+     "od_share": 0.0,
+     "votes": {},
+     "root": "0917",
+     "modern_starts": 0
+    },
     "0931": {
      "name": null,
      "starts": 0,
@@ -74503,20 +74545,6 @@
      "root": "0924",
      "modern_starts": 0
     },
-    "1040": {
-     "name": null,
-     "starts": 0,
-     "status": "part",
-     "strength": null,
-     "od": false,
-     "button": null,
-     "n": 0,
-     "share": 0.0,
-     "od_share": 0.0,
-     "votes": {},
-     "root": "1030",
-     "modern_starts": 0
-    },
     "1041": {
      "name": null,
      "starts": 0,
@@ -74528,7 +74556,7 @@
      "share": 0.0,
      "od_share": 0.0,
      "votes": {},
-     "root": "1030",
+     "root": "1040",
      "modern_starts": 0
     },
     "1032": {
@@ -74556,7 +74584,7 @@
      "share": 0.0,
      "od_share": 0.0,
      "votes": {},
-     "root": "1030",
+     "root": "1042",
      "modern_starts": 0
     },
     "1038": {
@@ -74838,20 +74866,48 @@
      "votes": {},
      "root": "1003",
      "modern_starts": 0
+    },
+    "1033": {
+     "name": null,
+     "starts": 0,
+     "status": "part",
+     "strength": null,
+     "od": false,
+     "button": null,
+     "n": 0,
+     "share": 0.0,
+     "od_share": 0.0,
+     "votes": {},
+     "root": "1040",
+     "modern_starts": 0
+    },
+    "1035": {
+     "name": null,
+     "starts": 0,
+     "status": "part",
+     "strength": null,
+     "od": false,
+     "button": null,
+     "n": 0,
+     "share": 0.0,
+     "od_share": 0.0,
+     "votes": {},
+     "root": "1040",
+     "modern_starts": 0
     }
    },
    "Blanka": {
     "0600": {
      "name": "ATK_5LP",
-     "starts": 11,
+     "starts": 15,
      "modern_starts": 0,
      "votes": {
-      "LP": 11
+      "LP": 15
      },
      "strength": "L",
      "od": false,
      "button": "P",
-     "n": 11,
+     "n": 15,
      "share": 1.0,
      "od_share": 0.0,
      "status": "pure",
@@ -74859,15 +74915,15 @@
     },
     "0602": {
      "name": "ATK_5MP",
-     "starts": 11,
+     "starts": 13,
      "modern_starts": 0,
      "votes": {
-      "MP": 11
+      "MP": 13
      },
      "strength": "M",
      "od": false,
      "button": "P",
-     "n": 11,
+     "n": 13,
      "share": 1.0,
      "od_share": 0.0,
      "status": "pure",
@@ -74875,15 +74931,15 @@
     },
     "0604": {
      "name": "ATK_4HP",
-     "starts": 9,
+     "starts": 39,
      "modern_starts": 0,
      "votes": {
-      "HP": 9
+      "HP": 39
      },
      "strength": "H",
      "od": false,
      "button": "P",
-     "n": 9,
+     "n": 39,
      "share": 1.0,
      "od_share": 0.0,
      "status": "pure",
@@ -74891,15 +74947,15 @@
     },
     "0607": {
      "name": "ATK_5LK",
-     "starts": 28,
+     "starts": 57,
      "modern_starts": 0,
      "votes": {
-      "LK": 28
+      "LK": 57
      },
      "strength": "L",
      "od": false,
      "button": "K",
-     "n": 28,
+     "n": 57,
      "share": 1.0,
      "od_share": 0.0,
      "status": "pure",
@@ -74907,64 +74963,67 @@
     },
     "0608": {
      "name": "ATK_5LK",
-     "starts": 1,
+     "starts": 7,
      "modern_starts": 0,
      "votes": {
-      "LK": 1
+      "LK": 6,
+      "none": 1
      },
-     "strength": null,
+     "strength": "L",
      "od": false,
      "button": "K",
-     "n": 1,
+     "n": 6,
      "share": 1.0,
      "od_share": 0.0,
-     "status": "unknown",
+     "status": "pure",
      "root": null
     },
     "0609": {
      "name": "ATK_5MK",
-     "starts": 2,
+     "starts": 7,
      "modern_starts": 0,
      "votes": {
-      "MK": 2
+      "MK": 7
      },
-     "strength": null,
+     "strength": "M",
      "od": false,
      "button": "K",
-     "n": 2,
+     "n": 7,
      "share": 1.0,
      "od_share": 0.0,
-     "status": "unknown",
+     "status": "pure",
      "root": null
     },
     "0611": {
      "name": "ATK_5HK",
-     "starts": 16,
+     "starts": 36,
      "modern_starts": 0,
      "votes": {
-      "HK": 15,
-      "LK": 1
+      "HK": 33,
+      "LK": 1,
+      "KK": 1,
+      "none": 1
      },
      "strength": "H",
      "od": false,
      "button": "K",
-     "n": 16,
-     "share": 0.938,
+     "n": 34,
+     "share": 0.971,
      "od_share": 0.0,
      "status": "pure",
      "root": null
     },
     "0613": {
      "name": "ATK_2LP",
-     "starts": 31,
+     "starts": 46,
      "modern_starts": 0,
      "votes": {
-      "LP": 31
+      "LP": 46
      },
      "strength": "L",
      "od": false,
      "button": "P",
-     "n": 31,
+     "n": 46,
      "share": 1.0,
      "od_share": 0.0,
      "status": "pure",
@@ -74972,16 +75031,16 @@
     },
     "0614": {
      "name": "ATK_2LP",
-     "starts": 9,
+     "starts": 12,
      "modern_starts": 0,
      "votes": {
-      "LP": 7,
+      "LP": 10,
       "none": 2
      },
      "strength": "L",
      "od": false,
      "button": "P",
-     "n": 7,
+     "n": 10,
      "share": 1.0,
      "od_share": 0.0,
      "status": "pure",
@@ -74989,15 +75048,15 @@
     },
     "0616": {
      "name": "ATK_2MP",
-     "starts": 26,
+     "starts": 57,
      "modern_starts": 0,
      "votes": {
-      "MP": 26
+      "MP": 57
      },
      "strength": "M",
      "od": false,
      "button": "P",
-     "n": 26,
+     "n": 57,
      "share": 1.0,
      "od_share": 0.0,
      "status": "pure",
@@ -75005,15 +75064,15 @@
     },
     "0618": {
      "name": "ATK_2HP",
-     "starts": 16,
+     "starts": 21,
      "modern_starts": 0,
      "votes": {
-      "HP": 16
+      "HP": 21
      },
      "strength": "H",
      "od": false,
      "button": "P",
-     "n": 16,
+     "n": 21,
      "share": 1.0,
      "od_share": 0.0,
      "status": "pure",
@@ -75021,15 +75080,15 @@
     },
     "0622": {
      "name": "ATK_2LK",
-     "starts": 12,
+     "starts": 15,
      "modern_starts": 0,
      "votes": {
-      "LK": 12
+      "LK": 15
      },
      "strength": "L",
      "od": false,
      "button": "K",
-     "n": 12,
+     "n": 15,
      "share": 1.0,
      "od_share": 0.0,
      "status": "pure",
@@ -75053,15 +75112,15 @@
     },
     "0625": {
      "name": "ATK_2MK",
-     "starts": 23,
+     "starts": 39,
      "modern_starts": 0,
      "votes": {
-      "MK": 23
+      "MK": 39
      },
      "strength": "M",
      "od": false,
      "button": "K",
-     "n": 23,
+     "n": 39,
      "share": 1.0,
      "od_share": 0.0,
      "status": "pure",
@@ -75069,44 +75128,13 @@
     },
     "0627": {
      "name": "ATK_2HK",
-     "starts": 1,
+     "starts": 4,
      "modern_starts": 0,
      "votes": {
+      "HK": 3,
       "KK": 1
      },
-     "strength": null,
-     "od": false,
-     "button": "K",
-     "n": 0,
-     "share": 0.0,
-     "od_share": 0.0,
-     "status": "unknown",
-     "root": null
-    },
-    "0634": {
-     "name": "ATK_8LK",
-     "starts": 1,
-     "modern_starts": 0,
-     "votes": {
-      "LK": 1
-     },
-     "strength": null,
-     "od": false,
-     "button": "K",
-     "n": 1,
-     "share": 1.0,
-     "od_share": 0.0,
-     "status": "unknown",
-     "root": null
-    },
-    "0635": {
-     "name": "ATK_8MK",
-     "starts": 3,
-     "modern_starts": 0,
-     "votes": {
-      "MK": 3
-     },
-     "strength": "M",
+     "strength": "H",
      "od": false,
      "button": "K",
      "n": 3,
@@ -75115,18 +75143,66 @@
      "status": "pure",
      "root": null
     },
-    "0636": {
-     "name": "ATK_8HK",
-     "starts": 6,
+    "0632": {
+     "name": "ATK_8HP_L",
+     "starts": 4,
      "modern_starts": 0,
      "votes": {
-      "HK": 5,
-      "KK": 1
+      "HP": 4
+     },
+     "strength": "H",
+     "od": false,
+     "button": "P",
+     "n": 4,
+     "share": 1.0,
+     "od_share": 0.0,
+     "status": "pure",
+     "root": null
+    },
+    "0634": {
+     "name": "ATK_8LK",
+     "starts": 2,
+     "modern_starts": 0,
+     "votes": {
+      "LK": 2
+     },
+     "strength": null,
+     "od": false,
+     "button": "K",
+     "n": 2,
+     "share": 1.0,
+     "od_share": 0.0,
+     "status": "unknown",
+     "root": null
+    },
+    "0635": {
+     "name": "ATK_8MK",
+     "starts": 7,
+     "modern_starts": 0,
+     "votes": {
+      "MK": 7
+     },
+     "strength": "M",
+     "od": false,
+     "button": "K",
+     "n": 7,
+     "share": 1.0,
+     "od_share": 0.0,
+     "status": "pure",
+     "root": null
+    },
+    "0636": {
+     "name": "ATK_8HK",
+     "starts": 19,
+     "modern_starts": 0,
+     "votes": {
+      "HK": 17,
+      "KK": 2
      },
      "strength": "H",
      "od": false,
      "button": "K",
-     "n": 5,
+     "n": 17,
      "share": 1.0,
      "od_share": 0.0,
      "status": "pure",
@@ -75134,15 +75210,15 @@
     },
     "0639": {
      "name": "ATK_6MP",
-     "starts": 4,
+     "starts": 8,
      "modern_starts": 0,
      "votes": {
-      "MP": 4
+      "MP": 8
      },
      "strength": "M",
      "od": false,
      "button": "P",
-     "n": 4,
+     "n": 8,
      "share": 1.0,
      "od_share": 0.0,
      "status": "pure",
@@ -75166,15 +75242,16 @@
     },
     "0642": {
      "name": "ATK_4MK",
-     "starts": 19,
+     "starts": 57,
      "modern_starts": 0,
      "votes": {
-      "MK": 19
+      "MK": 55,
+      "KK": 2
      },
      "strength": "M",
      "od": false,
      "button": "K",
-     "n": 19,
+     "n": 55,
      "share": 1.0,
      "od_share": 0.0,
      "status": "pure",
@@ -75182,31 +75259,33 @@
     },
     "0644": {
      "name": "ATK_5HP",
-     "starts": 1,
-     "modern_starts": 0,
-     "votes": {
-      "HP": 1
-     },
-     "strength": null,
-     "od": false,
-     "button": "P",
-     "n": 1,
-     "share": 1.0,
-     "od_share": 0.0,
-     "status": "unknown",
-     "root": null
-    },
-    "0646": {
-     "name": "ATK_3HP",
      "starts": 5,
      "modern_starts": 0,
      "votes": {
-      "HP": 5
+      "HP": 4,
+      "PP": 1
      },
      "strength": "H",
      "od": false,
      "button": "P",
-     "n": 5,
+     "n": 4,
+     "share": 1.0,
+     "od_share": 0.0,
+     "status": "pure",
+     "root": null
+    },
+    "0646": {
+     "name": "ATK_3HP",
+     "starts": 32,
+     "modern_starts": 0,
+     "votes": {
+      "HP": 31,
+      "none": 1
+     },
+     "strength": "H",
+     "od": false,
+     "button": "P",
+     "n": 31,
      "share": 1.0,
      "od_share": 0.0,
      "status": "pure",
@@ -75214,17 +75293,17 @@
     },
     "0715": {
      "name": "NGS",
-     "starts": 13,
+     "starts": 38,
      "modern_starts": 0,
      "votes": {
-      "multi": 9,
-      "LK": 2,
-      "LP": 2
+      "multi": 32,
+      "LK": 3,
+      "LP": 3
      },
      "strength": "L",
      "od": false,
      "button": "PK",
-     "n": 4,
+     "n": 6,
      "share": 1.0,
      "od_share": 0.0,
      "status": "pure",
@@ -75232,6 +75311,22 @@
     },
     "0717": {
      "name": "NGS",
+     "starts": 9,
+     "modern_starts": 0,
+     "votes": {
+      "multi": 9
+     },
+     "strength": null,
+     "od": false,
+     "button": null,
+     "n": 0,
+     "share": 0.0,
+     "od_share": 0.0,
+     "status": "unknown",
+     "root": null
+    },
+    "0850": {
+     "name": "ATK_CTA_4",
      "starts": 1,
      "modern_starts": 0,
      "votes": {
@@ -75248,10 +75343,43 @@
     },
     "0855": {
      "name": "ATK_CTA",
+     "starts": 11,
+     "modern_starts": 0,
+     "votes": {
+      "multi": 10,
+      "none": 1
+     },
+     "strength": null,
+     "od": false,
+     "button": null,
+     "n": 0,
+     "share": 0.0,
+     "od_share": 0.0,
+     "status": "unknown",
+     "root": null
+    },
+    "0856": {
+     "name": "ATK_CTA",
      "starts": 1,
      "modern_starts": 0,
      "votes": {
-      "multi": 1
+      "none": 1
+     },
+     "strength": null,
+     "od": false,
+     "button": null,
+     "n": 0,
+     "share": 0.0,
+     "od_share": 0.0,
+     "status": "unknown",
+     "root": null
+    },
+    "0857": {
+     "name": "ATK_CTA",
+     "starts": 1,
+     "modern_starts": 0,
+     "votes": {
+      "none": 1
      },
      "strength": null,
      "od": false,
@@ -75264,31 +75392,32 @@
     },
     "0867": {
      "name": "SPA_ROLLING_START",
-     "starts": 1,
+     "starts": 4,
      "modern_starts": 0,
      "votes": {
-      "MP": 1
+      "MP": 4
      },
-     "strength": null,
+     "strength": "M",
      "od": false,
      "button": "P",
-     "n": 1,
+     "n": 4,
      "share": 1.0,
      "od_share": 0.0,
-     "status": "unknown",
+     "status": "pure",
      "root": null
     },
     "0873": {
      "name": "SPA_ROLLING_START",
-     "starts": 19,
+     "starts": 28,
      "modern_starts": 0,
      "votes": {
-      "HP": 19
+      "HP": 27,
+      "none": 1
      },
      "strength": "H",
      "od": false,
      "button": "P",
-     "n": 19,
+     "n": 27,
      "share": 1.0,
      "od_share": 0.0,
      "status": "pure",
@@ -75296,10 +75425,10 @@
     },
     "0885": {
      "name": "SPA_ROLLING_START",
-     "starts": 6,
+     "starts": 11,
      "modern_starts": 0,
      "votes": {
-      "PP": 5,
+      "PP": 10,
       "HP": 1
      },
      "strength": null,
@@ -75307,21 +75436,21 @@
      "button": "P",
      "n": 1,
      "share": 1.0,
-     "od_share": 0.833,
+     "od_share": 0.818,
      "status": "od",
      "root": null
     },
     "0907": {
      "name": "SPA_AERIAL_START",
-     "starts": 6,
+     "starts": 10,
      "modern_starts": 0,
      "votes": {
-      "HP": 6
+      "HP": 10
      },
      "strength": "H",
      "od": false,
      "button": "P",
-     "n": 6,
+     "n": 10,
      "share": 1.0,
      "od_share": 0.0,
      "status": "pure",
@@ -75345,51 +75474,52 @@
     },
     "0926": {
      "name": "SPA_THUNDER_START",
-     "starts": 16,
+     "starts": 27,
      "modern_starts": 0,
      "votes": {
-      "MP": 13,
-      "HP": 3
+      "MP": 21,
+      "HP": 6
      },
-     "strength": "M",
+     "strength": null,
      "od": false,
      "button": "P",
-     "n": 16,
-     "share": 0.812,
+     "n": 27,
+     "share": 0.778,
      "od_share": 0.0,
-     "status": "pure",
+     "status": "shared",
      "root": null
     },
     "0931": {
      "name": "SPA_THUNDER_START",
-     "starts": 1,
+     "starts": 5,
      "modern_starts": 0,
      "votes": {
-      "none": 1
+      "PP": 3,
+      "none": 2
      },
      "strength": null,
-     "od": false,
-     "button": null,
+     "od": true,
+     "button": "P",
      "n": 0,
      "share": 0.0,
      "od_share": 1.0,
-     "status": "unknown",
+     "status": "od",
      "root": null
     },
     "0936": {
      "name": "SPA_BOMB",
-     "starts": 1,
+     "starts": 6,
      "modern_starts": 0,
      "votes": {
-      "MP": 1
+      "MP": 6
      },
-     "strength": null,
+     "strength": "M",
      "od": false,
      "button": "P",
-     "n": 1,
+     "n": 6,
      "share": 1.0,
      "od_share": 0.0,
-     "status": "unknown",
+     "status": "pure",
      "root": null
     },
     "0954": {
@@ -75410,10 +75540,59 @@
     },
     "0962": {
      "name": "SPA_BST_ROLLING_START",
-     "starts": 1,
+     "starts": 4,
      "modern_starts": 0,
      "votes": {
-      "HK": 1
+      "HK": 4
+     },
+     "strength": "H",
+     "od": false,
+     "button": "K",
+     "n": 4,
+     "share": 1.0,
+     "od_share": 0.0,
+     "status": "pure",
+     "root": null
+    },
+    "0971": {
+     "name": "SPA_ROLLING_8_M_START",
+     "starts": 18,
+     "modern_starts": 0,
+     "votes": {
+      "LK": 18
+     },
+     "strength": "L",
+     "od": false,
+     "button": "K",
+     "n": 18,
+     "share": 1.0,
+     "od_share": 0.0,
+     "status": "pure",
+     "root": null
+    },
+    "0975": {
+     "name": "SPA_ROLLING_8_M_START",
+     "starts": 12,
+     "modern_starts": 0,
+     "votes": {
+      "MK": 12
+     },
+     "strength": "M",
+     "od": false,
+     "button": "K",
+     "n": 12,
+     "share": 1.0,
+     "od_share": 0.0,
+     "status": "pure",
+     "root": null
+    },
+    "0984": {
+     "name": "SPA_ROLLING_8_H_START",
+     "starts": 2,
+     "modern_starts": 0,
+     "votes": {
+      "HK": 1,
+      "KK": 1
      },
      "strength": null,
      "od": false,
@@ -75424,95 +75603,66 @@
      "status": "unknown",
      "root": null
     },
-    "0971": {
-     "name": "SPA_ROLLING_8_M_START",
-     "starts": 5,
-     "modern_starts": 0,
-     "votes": {
-      "LK": 5
-     },
-     "strength": "L",
-     "od": false,
-     "button": "K",
-     "n": 5,
-     "share": 1.0,
-     "od_share": 0.0,
-     "status": "pure",
-     "root": null
-    },
-    "0975": {
-     "name": "SPA_ROLLING_8_M_START",
-     "starts": 2,
-     "modern_starts": 0,
-     "votes": {
-      "MK": 2
-     },
-     "strength": null,
-     "od": false,
-     "button": "K",
-     "n": 2,
-     "share": 1.0,
-     "od_share": 0.0,
-     "status": "unknown",
-     "root": null
-    },
     "0990": {
      "name": "SPA_ROLLING_8_M_START",
-     "starts": 8,
+     "starts": 25,
      "modern_starts": 0,
      "votes": {
-      "KK": 6,
+      "KK": 22,
       "HK": 1,
-      "MK": 1
+      "MK": 1,
+      "multi": 1
      },
      "strength": null,
      "od": true,
      "button": "K",
      "n": 2,
      "share": 0.5,
-     "od_share": 0.875,
+     "od_share": 0.96,
      "status": "od",
      "root": null
     },
     "1001": {
      "name": "ATK_2MPK_START",
-     "starts": 6,
+     "starts": 23,
      "modern_starts": 0,
      "votes": {
-      "PP": 6
+      "PP": 19,
+      "MP": 4
      },
-     "strength": null,
+     "strength": "M",
      "od": false,
      "button": "P",
-     "n": 0,
-     "share": 0.0,
+     "n": 4,
+     "share": 1.0,
      "od_share": 0.0,
-     "status": "unknown",
+     "status": "pure",
      "root": null
     },
     "1004": {
      "name": "ATK_2MPK_P",
-     "starts": 5,
+     "starts": 20,
      "modern_starts": 0,
      "votes": {
-      "PP": 5
+      "PP": 19,
+      "HP": 1
      },
      "strength": null,
      "od": false,
      "button": "P",
-     "n": 0,
-     "share": 0.0,
+     "n": 1,
+     "share": 1.0,
      "od_share": 0.0,
      "status": "unknown",
      "root": null
     },
     "1009": {
      "name": "ATK_6HK",
-     "starts": 15,
+     "starts": 27,
      "modern_starts": 0,
      "votes": {
-      "multi": 13,
-      "KK": 1,
+      "multi": 22,
+      "KK": 4,
       "MK": 1
      },
      "strength": null,
@@ -75540,17 +75690,65 @@
      "status": "unknown",
      "root": null
     },
-    "1082": {
-     "name": "SPA_ROLLING_F_Loop_WTM",
+    "1023": {
+     "name": "SPA_ROLLING_LAND",
+     "starts": 2,
+     "modern_starts": 0,
+     "votes": {
+      "HK": 2
+     },
+     "strength": null,
+     "od": false,
+     "button": "K",
+     "n": 2,
+     "share": 1.0,
+     "od_share": 0.0,
+     "status": "unknown",
+     "root": null
+    },
+    "1024": {
+     "name": "SPA_WILDHUNT_AIR",
      "starts": 1,
      "modern_starts": 0,
      "votes": {
-      "MP": 1
+      "none": 1
+     },
+     "strength": null,
+     "od": false,
+     "button": null,
+     "n": 0,
+     "share": 0.0,
+     "od_share": 0.0,
+     "status": "unknown",
+     "root": null
+    },
+    "1082": {
+     "name": "SPA_ROLLING_F_Loop_WTM",
+     "starts": 10,
+     "modern_starts": 0,
+     "votes": {
+      "MP": 10
+     },
+     "strength": "M",
+     "od": false,
+     "button": "P",
+     "n": 10,
+     "share": 1.0,
+     "od_share": 0.0,
+     "status": "pure",
+     "root": null
+    },
+    "1200": {
+     "name": "SAA_1_SHOUT",
+     "starts": 2,
+     "modern_starts": 0,
+     "votes": {
+      "HP": 2
      },
      "strength": null,
      "od": false,
      "button": "P",
-     "n": 1,
+     "n": 2,
      "share": 1.0,
      "od_share": 0.0,
      "status": "unknown",
@@ -75558,16 +75756,48 @@
     },
     "1210": {
      "name": "SAA_2_ROLLING_CANON",
+     "starts": 5,
+     "modern_starts": 0,
+     "votes": {
+      "HP": 5
+     },
+     "strength": "H",
+     "od": false,
+     "button": "P",
+     "n": 5,
+     "share": 1.0,
+     "od_share": 0.0,
+     "status": "pure",
+     "root": null
+    },
+    "1220": {
+     "name": "SAA_3_CANON_BALL_START",
      "starts": 1,
      "modern_starts": 0,
      "votes": {
-      "HP": 1
+      "MK": 1
      },
      "strength": null,
      "od": false,
-     "button": "P",
+     "button": "K",
      "n": 1,
      "share": 1.0,
+     "od_share": 0.0,
+     "status": "unknown",
+     "root": null
+    },
+    "1221": {
+     "name": "CAA_CANON_BALL",
+     "starts": 1,
+     "modern_starts": 0,
+     "votes": {
+      "none": 1
+     },
+     "strength": null,
+     "od": false,
+     "button": null,
+     "n": 0,
+     "share": 0.0,
      "od_share": 0.0,
      "status": "unknown",
      "root": null
@@ -75628,6 +75858,20 @@
      "root": "0611",
      "modern_starts": 0
     },
+    "0605": {
+     "name": null,
+     "starts": 0,
+     "status": "part",
+     "strength": null,
+     "od": false,
+     "button": null,
+     "n": 0,
+     "share": 0.0,
+     "od_share": 0.0,
+     "votes": {},
+     "root": "0604",
+     "modern_starts": 0
+    },
     "1008": {
      "name": null,
      "starts": 0,
@@ -75681,7 +75925,7 @@
      "share": 0.0,
      "od_share": 0.0,
      "votes": {},
-     "root": "0873",
+     "root": "0867",
      "modern_starts": 0
     },
     "0874": {
@@ -76006,6 +76250,20 @@
      "root": "0907",
      "modern_starts": 0
     },
+    "0725": {
+     "name": null,
+     "starts": 0,
+     "status": "part",
+     "strength": null,
+     "od": false,
+     "button": null,
+     "n": 0,
+     "share": 0.0,
+     "od_share": 0.0,
+     "votes": {},
+     "root": "0717",
+     "modern_starts": 0
+    },
     "0976": {
      "name": null,
      "starts": 0,
@@ -76062,7 +76320,35 @@
      "root": "0931",
      "modern_starts": 0
     },
+    "0932": {
+     "name": null,
+     "starts": 0,
+     "status": "part",
+     "strength": null,
+     "od": false,
+     "button": null,
+     "n": 0,
+     "share": 0.0,
+     "od_share": 0.0,
+     "votes": {},
+     "root": "0931",
+     "modern_starts": 0
+    },
     "1102": {
+     "name": null,
+     "starts": 0,
+     "status": "part",
+     "strength": null,
+     "od": false,
+     "button": null,
+     "n": 0,
+     "share": 0.0,
+     "od_share": 0.0,
+     "votes": {},
+     "root": "1082",
+     "modern_starts": 0
+    },
+    "1091": {
      "name": null,
      "starts": 0,
      "status": "part",
@@ -76133,6 +76419,20 @@
      "modern_starts": 0
     },
     "0869": {
+     "name": null,
+     "starts": 0,
+     "status": "part",
+     "strength": null,
+     "od": false,
+     "button": null,
+     "n": 0,
+     "share": 0.0,
+     "od_share": 0.0,
+     "votes": {},
+     "root": "0867",
+     "modern_starts": 0
+    },
+    "0864": {
      "name": null,
      "starts": 0,
      "status": "part",
@@ -76228,6 +76528,34 @@
      "od_share": 0.0,
      "votes": {},
      "root": "0910",
+     "modern_starts": 0
+    },
+    "0851": {
+     "name": null,
+     "starts": 0,
+     "status": "part",
+     "strength": null,
+     "od": false,
+     "button": null,
+     "n": 0,
+     "share": 0.0,
+     "od_share": 0.0,
+     "votes": {},
+     "root": "0850",
+     "modern_starts": 0
+    },
+    "1026": {
+     "name": null,
+     "starts": 0,
+     "status": "part",
+     "strength": null,
+     "od": false,
+     "button": null,
+     "n": 0,
+     "share": 0.0,
+     "od_share": 0.0,
+     "votes": {},
+     "root": "1023",
      "modern_starts": 0
     }
    },
@@ -78611,8 +78939,8 @@
      "modern_starts": 0,
      "votes": {
       "HK": 4,
-      "LK": 1,
-      "MK": 1
+      "MK": 1,
+      "LK": 1
      },
      "strength": null,
      "od": false,
@@ -79283,34 +79611,6 @@
      "root": "0966",
      "modern_starts": 0
     },
-    "1014": {
-     "name": null,
-     "starts": 0,
-     "status": "part",
-     "strength": null,
-     "od": false,
-     "button": null,
-     "n": 0,
-     "share": 0.0,
-     "od_share": 0.0,
-     "votes": {},
-     "root": "1013",
-     "modern_starts": 0
-    },
-    "1016": {
-     "name": null,
-     "starts": 0,
-     "status": "part",
-     "strength": null,
-     "od": false,
-     "button": null,
-     "n": 0,
-     "share": 0.0,
-     "od_share": 0.0,
-     "votes": {},
-     "root": "1013",
-     "modern_starts": 0
-    },
     "0972": {
      "name": null,
      "starts": 0,
@@ -79491,6 +79791,34 @@
      "od_share": 0.0,
      "votes": {},
      "root": "1011",
+     "modern_starts": 0
+    },
+    "1014": {
+     "name": null,
+     "starts": 0,
+     "status": "part",
+     "strength": null,
+     "od": false,
+     "button": null,
+     "n": 0,
+     "share": 0.0,
+     "od_share": 0.0,
+     "votes": {},
+     "root": "1013",
+     "modern_starts": 0
+    },
+    "1016": {
+     "name": null,
+     "starts": 0,
+     "status": "part",
+     "strength": null,
+     "od": false,
+     "button": null,
+     "n": 0,
+     "share": 0.0,
+     "od_share": 0.0,
+     "votes": {},
+     "root": "1013",
      "modern_starts": 0
     },
     "1006": {
@@ -92458,15 +92786,15 @@
    "Kimberly": {
     "0600": {
      "name": "ATK_5LP",
-     "starts": 4,
+     "starts": 11,
      "modern_starts": 0,
      "votes": {
-      "LP": 4
+      "LP": 11
      },
      "strength": "L",
      "od": false,
      "button": "P",
-     "n": 4,
+     "n": 11,
      "share": 1.0,
      "od_share": 0.0,
      "status": "pure",
@@ -92474,15 +92802,16 @@
     },
     "0603": {
      "name": "ATK_5MP",
-     "starts": 64,
+     "starts": 119,
      "modern_starts": 0,
      "votes": {
-      "MP": 64
+      "MP": 118,
+      "none": 1
      },
      "strength": "M",
      "od": false,
      "button": "P",
-     "n": 64,
+     "n": 118,
      "share": 1.0,
      "od_share": 0.0,
      "status": "pure",
@@ -92490,77 +92819,13 @@
     },
     "0604": {
      "name": "ATK_5HP",
-     "starts": 25,
+     "starts": 65,
      "modern_starts": 0,
      "votes": {
-      "HP": 24,
+      "HP": 64,
       "multi": 1
      },
      "strength": "H",
-     "od": false,
-     "button": "P",
-     "n": 24,
-     "share": 1.0,
-     "od_share": 0.0,
-     "status": "pure",
-     "root": null
-    },
-    "0606": {
-     "name": "ATK_5LK",
-     "starts": 10,
-     "modern_starts": 0,
-     "votes": {
-      "LK": 10
-     },
-     "strength": "L",
-     "od": false,
-     "button": "K",
-     "n": 10,
-     "share": 1.0,
-     "od_share": 0.0,
-     "status": "pure",
-     "root": null
-    },
-    "0607": {
-     "name": "ATK_5MK",
-     "starts": 35,
-     "modern_starts": 0,
-     "votes": {
-      "MK": 35
-     },
-     "strength": "M",
-     "od": false,
-     "button": "K",
-     "n": 35,
-     "share": 1.0,
-     "od_share": 0.0,
-     "status": "pure",
-     "root": null
-    },
-    "0608": {
-     "name": "ATK_5HK",
-     "starts": 16,
-     "modern_starts": 0,
-     "votes": {
-      "HK": 16
-     },
-     "strength": "H",
-     "od": false,
-     "button": "K",
-     "n": 16,
-     "share": 1.0,
-     "od_share": 0.0,
-     "status": "pure",
-     "root": null
-    },
-    "0610": {
-     "name": "ATK_2LP",
-     "starts": 64,
-     "modern_starts": 0,
-     "votes": {
-      "LP": 64
-     },
-     "strength": "L",
      "od": false,
      "button": "P",
      "n": 64,
@@ -92569,97 +92834,47 @@
      "status": "pure",
      "root": null
     },
-    "0611": {
-     "name": "ATK_2LP_B",
-     "starts": 7,
+    "0606": {
+     "name": "ATK_5LK",
+     "starts": 27,
      "modern_starts": 0,
      "votes": {
-      "LP": 4,
-      "none": 3
-     },
-     "strength": "L",
-     "od": false,
-     "button": "P",
-     "n": 4,
-     "share": 1.0,
-     "od_share": 0.0,
-     "status": "pure",
-     "root": null
-    },
-    "0612": {
-     "name": "ATK_2LP",
-     "starts": 2,
-     "modern_starts": 0,
-     "votes": {
-      "LP": 2
-     },
-     "strength": null,
-     "od": false,
-     "button": "P",
-     "n": 2,
-     "share": 1.0,
-     "od_share": 0.0,
-     "status": "unknown",
-     "root": null
-    },
-    "0613": {
-     "name": "ATK_2MP",
-     "starts": 24,
-     "modern_starts": 0,
-     "votes": {
-      "MP": 24
-     },
-     "strength": "M",
-     "od": false,
-     "button": "P",
-     "n": 24,
-     "share": 1.0,
-     "od_share": 0.0,
-     "status": "pure",
-     "root": null
-    },
-    "0615": {
-     "name": "ATK_2HP",
-     "starts": 22,
-     "modern_starts": 0,
-     "votes": {
-      "HP": 21,
-      "none": 1
-     },
-     "strength": "H",
-     "od": false,
-     "button": "P",
-     "n": 21,
-     "share": 1.0,
-     "od_share": 0.0,
-     "status": "pure",
-     "root": null
-    },
-    "0616": {
-     "name": "ATK_2LK",
-     "starts": 15,
-     "modern_starts": 0,
-     "votes": {
-      "LK": 14,
+      "LK": 26,
       "none": 1
      },
      "strength": "L",
      "od": false,
      "button": "K",
-     "n": 14,
+     "n": 26,
      "share": 1.0,
      "od_share": 0.0,
      "status": "pure",
      "root": null
     },
-    "0619": {
-     "name": "ATK_2MK",
+    "0607": {
+     "name": "ATK_5MK",
+     "starts": 47,
+     "modern_starts": 0,
+     "votes": {
+      "MK": 47
+     },
+     "strength": "M",
+     "od": false,
+     "button": "K",
+     "n": 47,
+     "share": 1.0,
+     "od_share": 0.0,
+     "status": "pure",
+     "root": null
+    },
+    "0608": {
+     "name": "ATK_5HK",
      "starts": 23,
      "modern_starts": 0,
      "votes": {
-      "MK": 23
+      "HK": 23
      },
-     "strength": "M",
+     "strength": "H",
      "od": false,
      "button": "K",
      "n": 23,
@@ -92668,17 +92883,132 @@
      "status": "pure",
      "root": null
     },
-    "0620": {
-     "name": "ATK_2HK",
-     "starts": 4,
+    "0610": {
+     "name": "ATK_2LP",
+     "starts": 121,
      "modern_starts": 0,
      "votes": {
-      "HK": 4
+      "LP": 121
+     },
+     "strength": "L",
+     "od": false,
+     "button": "P",
+     "n": 121,
+     "share": 1.0,
+     "od_share": 0.0,
+     "status": "pure",
+     "root": null
+    },
+    "0611": {
+     "name": "ATK_2LP_B",
+     "starts": 11,
+     "modern_starts": 0,
+     "votes": {
+      "LP": 8,
+      "none": 3
+     },
+     "strength": "L",
+     "od": false,
+     "button": "P",
+     "n": 8,
+     "share": 1.0,
+     "od_share": 0.0,
+     "status": "pure",
+     "root": null
+    },
+    "0612": {
+     "name": "ATK_2LP",
+     "starts": 3,
+     "modern_starts": 0,
+     "votes": {
+      "LP": 3
+     },
+     "strength": "L",
+     "od": false,
+     "button": "P",
+     "n": 3,
+     "share": 1.0,
+     "od_share": 0.0,
+     "status": "pure",
+     "root": null
+    },
+    "0613": {
+     "name": "ATK_2MP",
+     "starts": 84,
+     "modern_starts": 0,
+     "votes": {
+      "MP": 84
+     },
+     "strength": "M",
+     "od": false,
+     "button": "P",
+     "n": 84,
+     "share": 1.0,
+     "od_share": 0.0,
+     "status": "pure",
+     "root": null
+    },
+    "0615": {
+     "name": "ATK_2HP",
+     "starts": 53,
+     "modern_starts": 0,
+     "votes": {
+      "HP": 52,
+      "none": 1
+     },
+     "strength": "H",
+     "od": false,
+     "button": "P",
+     "n": 52,
+     "share": 1.0,
+     "od_share": 0.0,
+     "status": "pure",
+     "root": null
+    },
+    "0616": {
+     "name": "ATK_2LK",
+     "starts": 16,
+     "modern_starts": 0,
+     "votes": {
+      "LK": 15,
+      "none": 1
+     },
+     "strength": "L",
+     "od": false,
+     "button": "K",
+     "n": 15,
+     "share": 1.0,
+     "od_share": 0.0,
+     "status": "pure",
+     "root": null
+    },
+    "0619": {
+     "name": "ATK_2MK",
+     "starts": 50,
+     "modern_starts": 0,
+     "votes": {
+      "MK": 50
+     },
+     "strength": "M",
+     "od": false,
+     "button": "K",
+     "n": 50,
+     "share": 1.0,
+     "od_share": 0.0,
+     "status": "pure",
+     "root": null
+    },
+    "0620": {
+     "name": "ATK_2HK",
+     "starts": 8,
+     "modern_starts": 0,
+     "votes": {
+      "HK": 8
      },
      "strength": "H",
      "od": false,
      "button": "K",
-     "n": 4,
+     "n": 8,
      "share": 1.0,
      "od_share": 0.0,
      "status": "pure",
@@ -92702,11 +93032,242 @@
     },
     "0624": {
      "name": "ATK_8HP",
-     "starts": 2,
+     "starts": 6,
+     "modern_starts": 0,
+     "votes": {
+      "HP": 5,
+      "none": 1
+     },
+     "strength": "H",
+     "od": false,
+     "button": "P",
+     "n": 5,
+     "share": 1.0,
+     "od_share": 0.0,
+     "status": "pure",
+     "root": null
+    },
+    "0625": {
+     "name": "ATK_8LK",
+     "starts": 8,
+     "modern_starts": 0,
+     "votes": {
+      "LK": 8
+     },
+     "strength": "L",
+     "od": false,
+     "button": "K",
+     "n": 8,
+     "share": 1.0,
+     "od_share": 0.0,
+     "status": "pure",
+     "root": null
+    },
+    "0626": {
+     "name": "ATK_8MK",
+     "starts": 18,
+     "modern_starts": 0,
+     "votes": {
+      "MK": 17,
+      "KK": 1
+     },
+     "strength": "M",
+     "od": false,
+     "button": "K",
+     "n": 17,
+     "share": 1.0,
+     "od_share": 0.0,
+     "status": "pure",
+     "root": null
+    },
+    "0627": {
+     "name": "ATK_8HK",
+     "starts": 39,
+     "modern_starts": 0,
+     "votes": {
+      "HK": 38,
+      "none": 1
+     },
+     "strength": "H",
+     "od": false,
+     "button": "K",
+     "n": 38,
+     "share": 1.0,
+     "od_share": 0.0,
+     "status": "pure",
+     "root": null
+    },
+    "0631": {
+     "name": "ATK_4HK",
+     "starts": 16,
+     "modern_starts": 0,
+     "votes": {
+      "HK": 16
+     },
+     "strength": "H",
+     "od": false,
+     "button": "K",
+     "n": 16,
+     "share": 1.0,
+     "od_share": 0.0,
+     "status": "pure",
+     "root": null
+    },
+    "0632": {
+     "name": "ATK_6HK",
+     "starts": 12,
+     "modern_starts": 0,
+     "votes": {
+      "HK": 12
+     },
+     "strength": "H",
+     "od": false,
+     "button": "K",
+     "n": 12,
+     "share": 1.0,
+     "od_share": 0.0,
+     "status": "pure",
+     "root": null
+    },
+    "0636": {
+     "name": "ATK_6HK_F",
+     "starts": 11,
+     "modern_starts": 0,
+     "votes": {
+      "HK": 7,
+      "HP": 3,
+      "MK": 1
+     },
+     "strength": "H",
+     "od": false,
+     "button": "PK",
+     "n": 11,
+     "share": 0.909,
+     "od_share": 0.0,
+     "status": "pure",
+     "root": null
+    },
+    "0637": {
+     "name": "ATK_3MK",
+     "starts": 20,
+     "modern_starts": 0,
+     "votes": {
+      "MK": 20
+     },
+     "strength": "M",
+     "od": false,
+     "button": "K",
+     "n": 20,
+     "share": 1.0,
+     "od_share": 0.0,
+     "status": "pure",
+     "root": null
+    },
+    "0639": {
+     "name": "ATK_82HP",
+     "starts": 28,
+     "modern_starts": 0,
+     "votes": {
+      "MP": 28
+     },
+     "strength": "M",
+     "od": false,
+     "button": "P",
+     "n": 28,
+     "share": 1.0,
+     "od_share": 0.0,
+     "status": "pure",
+     "root": null
+    },
+    "0640": {
+     "name": "ATK_82HP_H",
+     "starts": 1,
+     "status": "part",
+     "strength": null,
+     "od": false,
+     "button": null,
+     "n": 0,
+     "share": 0.0,
+     "od_share": 0.0,
+     "votes": {},
+     "root": "0639",
+     "modern_starts": 0
+    },
+    "0641": {
+     "name": "ATK_5MP",
+     "starts": 4,
+     "modern_starts": 0,
+     "votes": {
+      "MP": 2,
+      "none": 2
+     },
+     "strength": null,
+     "od": false,
+     "button": "P",
+     "n": 2,
+     "share": 1.0,
+     "od_share": 0.0,
+     "status": "unknown",
+     "root": null
+    },
+    "0642": {
+     "name": "ATK_GOKUSA_Kim_5MP_5HP_TC",
+     "starts": 3,
+     "modern_starts": 0,
+     "votes": {
+      "none": 2,
+      "HK": 1
+     },
+     "strength": null,
+     "od": false,
+     "button": "K",
+     "n": 1,
+     "share": 1.0,
+     "od_share": 0.0,
+     "status": "unknown",
+     "root": null
+    },
+    "0643": {
+     "name": "ATK_GOKUSA_Kim_5MP_5HP_5HK_TC_Long",
+     "starts": 3,
      "modern_starts": 0,
      "votes": {
       "HP": 1,
-      "none": 1
+      "LP": 1,
+      "PP": 1
+     },
+     "strength": null,
+     "od": false,
+     "button": "P",
+     "n": 2,
+     "share": 0.5,
+     "od_share": 0.0,
+     "status": "unknown",
+     "root": null
+    },
+    "0646": {
+     "name": "ATK_GOKUSA_Kim_5MP_5HP_TC",
+     "starts": 48,
+     "modern_starts": 0,
+     "votes": {
+      "HP": 33,
+      "none": 15
+     },
+     "strength": "H",
+     "od": false,
+     "button": "P",
+     "n": 33,
+     "share": 1.0,
+     "od_share": 0.0,
+     "status": "pure",
+     "root": null
+    },
+    "0648": {
+     "name": "ATK_GOKUSA_Guy_5MP_5HP_TC",
+     "starts": 1,
+     "modern_starts": 0,
+     "votes": {
+      "HP": 1
      },
      "strength": null,
      "od": false,
@@ -92717,175 +93278,59 @@
      "status": "unknown",
      "root": null
     },
-    "0625": {
-     "name": "ATK_8LK",
-     "starts": 3,
+    "0651": {
+     "name": "ATK_GOKUSA_Guy_NGS",
+     "starts": 1,
      "modern_starts": 0,
      "votes": {
-      "LK": 3
-     },
-     "strength": "L",
-     "od": false,
-     "button": "K",
-     "n": 3,
-     "share": 1.0,
-     "od_share": 0.0,
-     "status": "pure",
-     "root": null
-    },
-    "0626": {
-     "name": "ATK_8MK",
-     "starts": 4,
-     "modern_starts": 0,
-     "votes": {
-      "MK": 4
-     },
-     "strength": "M",
-     "od": false,
-     "button": "K",
-     "n": 4,
-     "share": 1.0,
-     "od_share": 0.0,
-     "status": "pure",
-     "root": null
-    },
-    "0627": {
-     "name": "ATK_8HK",
-     "starts": 10,
-     "modern_starts": 0,
-     "votes": {
-      "HK": 9,
-      "none": 1
-     },
-     "strength": "H",
-     "od": false,
-     "button": "K",
-     "n": 9,
-     "share": 1.0,
-     "od_share": 0.0,
-     "status": "pure",
-     "root": null
-    },
-    "0631": {
-     "name": "ATK_4HK",
-     "starts": 3,
-     "modern_starts": 0,
-     "votes": {
-      "HK": 3
-     },
-     "strength": "H",
-     "od": false,
-     "button": "K",
-     "n": 3,
-     "share": 1.0,
-     "od_share": 0.0,
-     "status": "pure",
-     "root": null
-    },
-    "0632": {
-     "name": "ATK_6HK",
-     "starts": 4,
-     "modern_starts": 0,
-     "votes": {
-      "HK": 4
-     },
-     "strength": "H",
-     "od": false,
-     "button": "K",
-     "n": 4,
-     "share": 1.0,
-     "od_share": 0.0,
-     "status": "pure",
-     "root": null
-    },
-    "0636": {
-     "name": "ATK_6HK_F",
-     "starts": 4,
-     "modern_starts": 0,
-     "votes": {
-      "HK": 2,
-      "HP": 1,
-      "MK": 1
+      "MP": 1
      },
      "strength": null,
      "od": false,
-     "button": "PK",
-     "n": 4,
-     "share": 0.75,
-     "od_share": 0.0,
-     "status": "shared",
-     "root": null
-    },
-    "0637": {
-     "name": "ATK_3MK",
-     "starts": 13,
-     "modern_starts": 0,
-     "votes": {
-      "MK": 13
-     },
-     "strength": "M",
-     "od": false,
-     "button": "K",
-     "n": 13,
-     "share": 1.0,
-     "od_share": 0.0,
-     "status": "pure",
-     "root": null
-    },
-    "0639": {
-     "name": "ATK_82HP",
-     "starts": 13,
-     "modern_starts": 0,
-     "votes": {
-      "MP": 13
-     },
-     "strength": "M",
-     "od": false,
      "button": "P",
-     "n": 13,
-     "share": 1.0,
-     "od_share": 0.0,
-     "status": "pure",
-     "root": null
-    },
-    "0646": {
-     "name": "ATK_GOKUSA_Kim_5MP_5HP_TC",
-     "starts": 22,
-     "modern_starts": 0,
-     "votes": {
-      "none": 15,
-      "HP": 7
-     },
-     "strength": "H",
-     "od": false,
-     "button": "P",
-     "n": 7,
-     "share": 1.0,
-     "od_share": 0.0,
-     "status": "pure",
-     "root": null
-    },
-    "0715": {
-     "name": "NGS",
-     "starts": 26,
-     "modern_starts": 0,
-     "votes": {
-      "multi": 24,
-      "LK": 1,
-      "LP": 1
-     },
-     "strength": null,
-     "od": false,
-     "button": "PK",
-     "n": 2,
+     "n": 1,
      "share": 1.0,
      "od_share": 0.0,
      "status": "unknown",
      "root": null
     },
+    "0652": {
+     "name": "ATK_GOKUSA_Guy_NGA",
+     "starts": 1,
+     "modern_starts": 0,
+     "votes": {
+      "PP": 1
+     },
+     "strength": null,
+     "od": false,
+     "button": "P",
+     "n": 0,
+     "share": 0.0,
+     "od_share": 0.0,
+     "status": "unknown",
+     "root": null
+    },
+    "0715": {
+     "name": "NGS",
+     "starts": 64,
+     "modern_starts": 0,
+     "votes": {
+      "multi": 52,
+      "LP": 11,
+      "LK": 1
+     },
+     "strength": "L",
+     "od": false,
+     "button": "P",
+     "n": 12,
+     "share": 1.0,
+     "od_share": 0.0,
+     "status": "pure",
+     "root": null
+    },
     "0716": {
      "name": "NGA_6",
-     "starts": 2,
+     "starts": 5,
      "status": "part",
      "strength": null,
      "od": false,
@@ -92899,28 +93344,29 @@
     },
     "0720": {
      "name": "NGS",
-     "starts": 11,
+     "starts": 15,
      "modern_starts": 0,
      "votes": {
-      "multi": 9,
-      "LK": 1,
-      "LP": 1
+      "multi": 12,
+      "LP": 2,
+      "LK": 1
      },
-     "strength": null,
+     "strength": "L",
      "od": false,
      "button": "PK",
-     "n": 2,
+     "n": 3,
      "share": 1.0,
      "od_share": 0.0,
-     "status": "unknown",
+     "status": "pure",
      "root": null
     },
     "0852": {
      "name": "ATK_CTA_4",
-     "starts": 7,
+     "starts": 9,
      "modern_starts": 0,
      "votes": {
-      "multi": 7
+      "multi": 7,
+      "none": 2
      },
      "strength": null,
      "od": false,
@@ -92933,15 +93379,32 @@
     },
     "0855": {
      "name": "ATK_CTA",
-     "starts": 5,
+     "starts": 10,
      "modern_starts": 0,
      "votes": {
-      "multi": 4,
-      "none": 1
+      "multi": 8,
+      "none": 1,
+      "HK": 1
      },
      "strength": null,
      "od": false,
-     "button": null,
+     "button": "K",
+     "n": 1,
+     "share": 1.0,
+     "od_share": 0.0,
+     "status": "unknown",
+     "root": null
+    },
+    "0856": {
+     "name": "ATK_CTA",
+     "starts": 1,
+     "modern_starts": 0,
+     "votes": {
+      "PP": 1
+     },
+     "strength": null,
+     "od": false,
+     "button": "P",
      "n": 0,
      "share": 0.0,
      "od_share": 0.0,
@@ -92950,52 +93413,56 @@
     },
     "0900": {
      "name": "SPA_Hayagake_Start",
-     "starts": 12,
+     "starts": 53,
      "modern_starts": 0,
      "votes": {
-      "LK": 6,
-      "HK": 3,
+      "LK": 24,
+      "multi": 14,
+      "MK": 6,
+      "HK": 4,
       "LP": 2,
-      "MK": 1
+      "none": 2,
+      "MP": 1
      },
      "strength": null,
      "od": false,
      "button": "K",
-     "n": 12,
-     "share": 0.667,
-     "od_share": 0.0,
+     "n": 37,
+     "share": 0.703,
+     "od_share": 0.019,
      "status": "shared",
      "root": null
     },
     "0901": {
      "name": "SPA_Hayagake_Start",
-     "starts": 47,
+     "starts": 86,
      "modern_starts": 0,
      "votes": {
-      "LK": 17,
-      "MK": 14,
-      "LP": 5,
-      "none": 5,
-      "multi": 3,
+      "LK": 25,
+      "MK": 21,
+      "none": 14,
+      "HK": 10,
+      "LP": 9,
+      "multi": 4,
       "HP": 2,
       "MP": 1
      },
      "strength": null,
      "od": false,
-     "button": "PK",
-     "n": 39,
-     "share": 0.564,
+     "button": "K",
+     "n": 68,
+     "share": 0.5,
      "od_share": 0.0,
      "status": "shared",
      "root": null
     },
     "0903": {
      "name": "SPA_Hayagake_Start",
-     "starts": 14,
+     "starts": 20,
      "modern_starts": 0,
      "votes": {
-      "KK": 4,
-      "none": 4,
+      "KK": 7,
+      "none": 7,
       "LK": 3,
       "HP": 1,
       "HK": 1,
@@ -93012,20 +93479,20 @@
     },
     "0906": {
      "name": "SPA_Hayagake_LP",
-     "starts": 21,
+     "starts": 55,
      "modern_starts": 0,
      "votes": {
-      "MP": 8,
-      "LP": 7,
-      "multi": 4,
-      "LK": 1,
+      "MP": 22,
+      "multi": 16,
+      "LP": 14,
+      "LK": 2,
       "HP": 1
      },
      "strength": null,
      "od": false,
      "button": "P",
-     "n": 17,
-     "share": 0.471,
+     "n": 39,
+     "share": 0.564,
      "od_share": 0.0,
      "status": "shared",
      "root": null
@@ -93048,31 +93515,47 @@
     },
     "0908": {
      "name": "SPA_Hayagake_LK",
-     "starts": 20,
+     "starts": 36,
      "modern_starts": 0,
      "votes": {
-      "LK": 20
+      "LK": 36
      },
      "strength": "L",
      "od": false,
      "button": "K",
-     "n": 20,
+     "n": 36,
      "share": 1.0,
      "od_share": 0.0,
      "status": "pure",
      "root": null
     },
-    "0910": {
-     "name": "SPA_Hayagake_MK",
-     "starts": 6,
+    "0909": {
+     "name": "SPA_Hayagake_LK",
+     "starts": 1,
      "modern_starts": 0,
      "votes": {
-      "MK": 6
+      "LK": 1
+     },
+     "strength": null,
+     "od": false,
+     "button": "K",
+     "n": 1,
+     "share": 1.0,
+     "od_share": 0.0,
+     "status": "unknown",
+     "root": null
+    },
+    "0910": {
+     "name": "SPA_Hayagake_MK",
+     "starts": 15,
+     "modern_starts": 0,
+     "votes": {
+      "MK": 15
      },
      "strength": "M",
      "od": false,
      "button": "K",
-     "n": 6,
+     "n": 15,
      "share": 1.0,
      "od_share": 0.0,
      "status": "pure",
@@ -93080,15 +93563,15 @@
     },
     "0912": {
      "name": "SPA_Hayagake_HK",
-     "starts": 3,
+     "starts": 15,
      "modern_starts": 0,
      "votes": {
-      "HK": 3
+      "HK": 15
      },
      "strength": "H",
      "od": false,
      "button": "K",
-     "n": 3,
+     "n": 15,
      "share": 1.0,
      "od_share": 0.0,
      "status": "pure",
@@ -93127,50 +93610,50 @@
     },
     "0931": {
      "name": "SPA_Hayagake_Jump_Kick_Start",
-     "starts": 6,
+     "starts": 16,
      "modern_starts": 0,
      "votes": {
-      "LK": 3,
-      "MK": 3
+      "MK": 13,
+      "LK": 3
      },
-     "strength": null,
+     "strength": "M",
      "od": false,
      "button": "K",
-     "n": 6,
-     "share": 0.5,
+     "n": 16,
+     "share": 0.812,
      "od_share": 0.0,
-     "status": "shared",
+     "status": "pure",
      "root": null
     },
     "0934": {
      "name": "SPA_Hayagake_Jump_Kick_EX",
-     "starts": 10,
+     "starts": 16,
      "modern_starts": 0,
      "votes": {
-      "MK": 8,
+      "MK": 14,
       "LK": 1,
       "HK": 1
      },
      "strength": "M",
      "od": false,
      "button": "K",
-     "n": 10,
-     "share": 0.8,
+     "n": 16,
+     "share": 0.875,
      "od_share": 0.0,
      "status": "pure",
      "root": null
     },
     "0940": {
      "name": "SPA_BushinSenpu_Start",
-     "starts": 4,
+     "starts": 10,
      "modern_starts": 0,
      "votes": {
-      "LK": 4
+      "LK": 10
      },
      "strength": "L",
      "od": false,
      "button": "K",
-     "n": 4,
+     "n": 10,
      "share": 1.0,
      "od_share": 0.0,
      "status": "pure",
@@ -93178,18 +93661,18 @@
     },
     "0942": {
      "name": "SPA_BushinSenpu_Start",
-     "starts": 1,
+     "starts": 4,
      "modern_starts": 0,
      "votes": {
-      "HK": 1
+      "HK": 4
      },
-     "strength": null,
+     "strength": "H",
      "od": false,
      "button": "K",
-     "n": 1,
+     "n": 4,
      "share": 1.0,
      "od_share": 0.0,
-     "status": "unknown",
+     "status": "pure",
      "root": null
     },
     "0943": {
@@ -93210,16 +93693,16 @@
     },
     "0957": {
      "name": "SPA_ChargeChop_L_START",
-     "starts": 12,
+     "starts": 20,
      "modern_starts": 0,
      "votes": {
-      "LP": 11,
+      "LP": 19,
       "none": 1
      },
      "strength": "L",
      "od": false,
      "button": "P",
-     "n": 11,
+     "n": 19,
      "share": 1.0,
      "od_share": 0.0,
      "status": "pure",
@@ -93227,28 +93710,46 @@
     },
     "0958": {
      "name": "SPA_ChargeChop_L_START",
-     "starts": 1,
+     "starts": 3,
      "modern_starts": 0,
      "votes": {
-      "MP": 1
+      "MP": 3
      },
-     "strength": null,
+     "strength": "M",
      "od": false,
      "button": "P",
-     "n": 1,
+     "n": 3,
      "share": 1.0,
      "od_share": 0.0,
-     "status": "unknown",
+     "status": "pure",
      "root": null
     },
     "0960": {
      "name": "SPA_ChargeChop_H_START",
-     "starts": 7,
+     "starts": 18,
      "modern_starts": 0,
      "votes": {
-      "HP": 7
+      "none": 10,
+      "HP": 8
      },
      "strength": "H",
+     "od": false,
+     "button": "P",
+     "n": 8,
+     "share": 1.0,
+     "od_share": 0.0,
+     "status": "pure",
+     "root": null
+    },
+    "0965": {
+     "name": "SPA_SpraySmoke",
+     "starts": 13,
+     "modern_starts": 0,
+     "votes": {
+      "LP": 7,
+      "none": 6
+     },
+     "strength": "L",
      "od": false,
      "button": "P",
      "n": 7,
@@ -93257,20 +93758,53 @@
      "status": "pure",
      "root": null
     },
-    "0965": {
+    "0970": {
      "name": "SPA_SpraySmoke",
-     "starts": 3,
+     "starts": 4,
      "modern_starts": 0,
      "votes": {
-      "LP": 3
+      "PP": 3,
+      "MP": 1
+     },
+     "strength": null,
+     "od": true,
+     "button": "P",
+     "n": 1,
+     "share": 1.0,
+     "od_share": 1.0,
+     "status": "od",
+     "root": null
+    },
+    "0973": {
+     "name": "SPA_SprayBomb_R",
+     "starts": 5,
+     "modern_starts": 0,
+     "votes": {
+      "LK": 5
      },
      "strength": "L",
      "od": false,
-     "button": "P",
-     "n": 3,
+     "button": "K",
+     "n": 5,
      "share": 1.0,
      "od_share": 0.0,
      "status": "pure",
+     "root": null
+    },
+    "0974": {
+     "name": "SPA_SprayBomb_R",
+     "starts": 3,
+     "modern_starts": 0,
+     "votes": {
+      "KK": 3
+     },
+     "strength": null,
+     "od": true,
+     "button": "K",
+     "n": 0,
+     "share": 0.0,
+     "od_share": 1.0,
+     "status": "od",
      "root": null
     },
     "0975": {
@@ -93291,31 +93825,31 @@
     },
     "0977": {
      "name": "SPA_SprayBomb_M",
-     "starts": 1,
+     "starts": 3,
      "modern_starts": 0,
      "votes": {
-      "MP": 1
+      "MP": 3
      },
-     "strength": null,
+     "strength": "M",
      "od": false,
      "button": "P",
-     "n": 1,
+     "n": 3,
      "share": 1.0,
      "od_share": 0.0,
-     "status": "unknown",
+     "status": "pure",
      "root": null
     },
     "0979": {
      "name": "SPA_SprayBomb_H",
-     "starts": 5,
+     "starts": 8,
      "modern_starts": 0,
      "votes": {
-      "HP": 5
+      "HP": 8
      },
      "strength": "H",
      "od": false,
      "button": "P",
-     "n": 5,
+     "n": 8,
      "share": 1.0,
      "od_share": 0.0,
      "status": "pure",
@@ -93337,99 +93871,119 @@
      "status": "unknown",
      "root": null
     },
-    "1015": {
-     "name": "SPA_Tengu_MISS",
-     "starts": 1,
+    "0983": {
+     "name": "SPA_SprayBomb_H",
+     "starts": 7,
      "modern_starts": 0,
      "votes": {
-      "MP": 1
+      "PP": 7
      },
      "strength": null,
      "od": false,
      "button": "P",
-     "n": 1,
-     "share": 1.0,
+     "n": 0,
+     "share": 0.0,
      "od_share": 0.0,
      "status": "unknown",
      "root": null
     },
-    "1023": {
+    "1015": {
      "name": "SPA_Tengu_MISS",
-     "starts": 8,
+     "starts": 5,
      "modern_starts": 0,
      "votes": {
-      "PP": 8
+      "HP": 4,
+      "MP": 1
+     },
+     "strength": null,
+     "od": true,
+     "button": "P",
+     "n": 5,
+     "share": 0.8,
+     "od_share": 0.8,
+     "status": "od",
+     "root": null
+    },
+    "1023": {
+     "name": "SPA_Tengu_MISS",
+     "starts": 22,
+     "modern_starts": 0,
+     "votes": {
+      "PP": 22
      },
      "strength": null,
      "od": true,
      "button": "P",
      "n": 0,
      "share": 0.0,
-     "od_share": 1.0,
+     "od_share": 0.955,
      "status": "od",
      "root": null
     },
     "1200": {
      "name": "SAA_Lv1_START",
-     "starts": 2,
+     "starts": 3,
      "modern_starts": 0,
      "votes": {
-      "LK": 2
+      "LK": 3
      },
-     "strength": null,
+     "strength": "L",
      "od": false,
      "button": "K",
-     "n": 2,
+     "n": 3,
      "share": 1.0,
      "od_share": 0.0,
-     "status": "unknown",
+     "status": "pure",
      "root": null
     },
     "1203": {
      "name": "SAA_Lv1_START",
-     "starts": 3,
+     "starts": 5,
      "modern_starts": 0,
      "votes": {
-      "LK": 2,
-      "MK": 1
+      "LK": 3,
+      "MK": 2
      },
      "strength": null,
      "od": false,
      "button": "K",
-     "n": 3,
-     "share": 0.667,
+     "n": 5,
+     "share": 0.6,
      "od_share": 0.0,
      "status": "shared",
      "root": null
     },
     "1209": {
      "name": "SAA_Lv2_START",
-     "starts": 1,
+     "starts": 3,
      "modern_starts": 0,
      "votes": {
+      "MP": 2,
       "LP": 1
      },
      "strength": null,
      "od": false,
      "button": "P",
-     "n": 1,
-     "share": 1.0,
+     "n": 3,
+     "share": 0.667,
      "od_share": 0.0,
-     "status": "unknown",
+     "status": "shared",
      "root": null
     },
     "1220": {
      "name": "SAA_Lv3_START",
-     "starts": 1,
+     "starts": 4,
      "modern_starts": 0,
      "votes": {
-      "LP": 1
+      "none": 2,
+      "LP": 1,
+      "MP": 1
      },
      "strength": null,
      "od": false,
      "button": "P",
-     "n": 1,
-     "share": 1.0,
+     "n": 2,
+     "share": 0.5,
      "od_share": 0.0,
      "status": "unknown",
      "root": null
@@ -93518,7 +94072,7 @@
      "share": 0.0,
      "od_share": 0.0,
      "votes": {},
-     "root": "1023",
+     "root": "1015",
      "modern_starts": 0
     },
     "1025": {
@@ -93532,7 +94086,35 @@
      "share": 0.0,
      "od_share": 0.0,
      "votes": {},
-     "root": "1023",
+     "root": "1015",
+     "modern_starts": 0
+    },
+    "1031": {
+     "name": null,
+     "starts": 0,
+     "status": "part",
+     "strength": null,
+     "od": false,
+     "button": null,
+     "n": 0,
+     "share": 0.0,
+     "od_share": 0.0,
+     "votes": {},
+     "root": "1015",
+     "modern_starts": 0
+    },
+    "0718": {
+     "name": null,
+     "starts": 0,
+     "status": "part",
+     "strength": null,
+     "od": false,
+     "button": null,
+     "n": 0,
+     "share": 0.0,
+     "od_share": 0.0,
+     "votes": {},
+     "root": "0715",
      "modern_starts": 0
     },
     "0614": {
@@ -93560,7 +94142,7 @@
      "share": 0.0,
      "od_share": 0.0,
      "votes": {},
-     "root": "0908",
+     "root": "0900",
      "modern_starts": 0
     },
     "0935": {
@@ -93602,7 +94184,7 @@
      "share": 0.0,
      "od_share": 0.0,
      "votes": {},
-     "root": "0901",
+     "root": "0900",
      "modern_starts": 0
     },
     "1225": {
@@ -93644,7 +94226,7 @@
      "share": 0.0,
      "od_share": 0.0,
      "votes": {},
-     "root": "1203",
+     "root": "1200",
      "modern_starts": 0
     },
     "1204": {
@@ -93717,20 +94299,6 @@
      "root": "0965",
      "modern_starts": 0
     },
-    "0856": {
-     "name": null,
-     "starts": 0,
-     "status": "part",
-     "strength": null,
-     "od": false,
-     "button": null,
-     "n": 0,
-     "share": 0.0,
-     "od_share": 0.0,
-     "votes": {},
-     "root": "0855",
-     "modern_starts": 0
-    },
     "0857": {
      "name": null,
      "starts": 0,
@@ -93757,20 +94325,6 @@
      "od_share": 0.0,
      "votes": {},
      "root": "0931",
-     "modern_starts": 0
-    },
-    "0640": {
-     "name": null,
-     "starts": 0,
-     "status": "part",
-     "strength": null,
-     "od": false,
-     "button": null,
-     "n": 0,
-     "share": 0.0,
-     "od_share": 0.0,
-     "votes": {},
-     "root": "0639",
      "modern_starts": 0
     },
     "1212": {
@@ -93829,7 +94383,7 @@
      "root": "1209",
      "modern_starts": 0
     },
-    "1031": {
+    "0959": {
      "name": null,
      "starts": 0,
      "status": "part",
@@ -93840,7 +94394,7 @@
      "share": 0.0,
      "od_share": 0.0,
      "votes": {},
-     "root": "1015",
+     "root": "0958",
      "modern_starts": 0
     },
     "1221": {
@@ -96781,15 +97335,15 @@
    "Mai": {
     "0600": {
      "name": "ATK_5LP",
-     "starts": 23,
+     "starts": 30,
      "modern_starts": 0,
      "votes": {
-      "LP": 23
+      "LP": 30
      },
      "strength": "L",
      "od": false,
      "button": "P",
-     "n": 23,
+     "n": 30,
      "share": 1.0,
      "od_share": 0.0,
      "status": "pure",
@@ -96797,15 +97351,16 @@
     },
     "0601": {
      "name": "ATK_5LP_B",
-     "starts": 4,
-     "modern_starts": 0,
+     "starts": 14,
+     "modern_starts": 5,
      "votes": {
-      "LP": 4
+      "LP": 8,
+      "none": 1
      },
      "strength": "L",
      "od": false,
      "button": "P",
-     "n": 4,
+     "n": 8,
      "share": 1.0,
      "od_share": 0.0,
      "status": "pure",
@@ -96813,16 +97368,16 @@
     },
     "0602": {
      "name": "ATK_5LP_C",
-     "starts": 2,
+     "starts": 6,
      "modern_starts": 0,
      "votes": {
-      "LP": 1,
-      "none": 1
+      "none": 4,
+      "LP": 2
      },
      "strength": null,
      "od": false,
      "button": "P",
-     "n": 1,
+     "n": 2,
      "share": 1.0,
      "od_share": 0.0,
      "status": "unknown",
@@ -96846,16 +97401,16 @@
     },
     "0605": {
      "name": "ATK_5HP",
-     "starts": 31,
-     "modern_starts": 0,
+     "starts": 47,
+     "modern_starts": 4,
      "votes": {
-      "HP": 30,
+      "HP": 42,
       "none": 1
      },
      "strength": "H",
      "od": false,
      "button": "P",
-     "n": 30,
+     "n": 42,
      "share": 1.0,
      "od_share": 0.0,
      "status": "pure",
@@ -96863,15 +97418,15 @@
     },
     "0606": {
      "name": "ATK_5LK",
-     "starts": 8,
+     "starts": 9,
      "modern_starts": 0,
      "votes": {
-      "LK": 8
+      "LK": 9
      },
      "strength": "L",
      "od": false,
      "button": "K",
-     "n": 8,
+     "n": 9,
      "share": 1.0,
      "od_share": 0.0,
      "status": "pure",
@@ -96879,15 +97434,15 @@
     },
     "0610": {
      "name": "ATK_5MK",
-     "starts": 18,
-     "modern_starts": 0,
+     "starts": 22,
+     "modern_starts": 1,
      "votes": {
-      "MK": 18
+      "MK": 21
      },
      "strength": "M",
      "od": false,
      "button": "K",
-     "n": 18,
+     "n": 21,
      "share": 1.0,
      "od_share": 0.0,
      "status": "pure",
@@ -96895,16 +97450,16 @@
     },
     "0611": {
      "name": "ATK_5HK",
-     "starts": 12,
-     "modern_starts": 0,
+     "starts": 16,
+     "modern_starts": 1,
      "votes": {
-      "HK": 11,
+      "HK": 14,
       "none": 1
      },
      "strength": "H",
      "od": false,
      "button": "K",
-     "n": 11,
+     "n": 14,
      "share": 1.0,
      "od_share": 0.0,
      "status": "pure",
@@ -96912,15 +97467,15 @@
     },
     "0613": {
      "name": "ATK_2LP",
-     "starts": 37,
+     "starts": 38,
      "modern_starts": 0,
      "votes": {
-      "LP": 37
+      "LP": 38
      },
      "strength": "L",
      "od": false,
      "button": "P",
-     "n": 37,
+     "n": 38,
      "share": 1.0,
      "od_share": 0.0,
      "status": "pure",
@@ -96928,16 +97483,16 @@
     },
     "0614": {
      "name": "ATK_2LP_B",
-     "starts": 18,
+     "starts": 24,
      "modern_starts": 0,
      "votes": {
-      "LP": 16,
+      "LP": 22,
       "none": 2
      },
      "strength": "L",
      "od": false,
      "button": "P",
-     "n": 16,
+     "n": 22,
      "share": 1.0,
      "od_share": 0.0,
      "status": "pure",
@@ -96945,16 +97500,16 @@
     },
     "0615": {
      "name": "ATK_2LP_C",
-     "starts": 5,
+     "starts": 10,
      "modern_starts": 0,
      "votes": {
-      "LP": 3,
+      "LP": 8,
       "none": 2
      },
      "strength": "L",
      "od": false,
      "button": "P",
-     "n": 3,
+     "n": 8,
      "share": 1.0,
      "od_share": 0.0,
      "status": "pure",
@@ -96962,15 +97517,15 @@
     },
     "0616": {
      "name": "ATK_2MP",
-     "starts": 41,
-     "modern_starts": 0,
+     "starts": 56,
+     "modern_starts": 2,
      "votes": {
-      "MP": 41
+      "MP": 54
      },
      "strength": "M",
      "od": false,
      "button": "P",
-     "n": 41,
+     "n": 54,
      "share": 1.0,
      "od_share": 0.0,
      "status": "pure",
@@ -96994,15 +97549,15 @@
     },
     "0620": {
      "name": "ATK_2LK",
-     "starts": 26,
-     "modern_starts": 0,
+     "starts": 37,
+     "modern_starts": 5,
      "votes": {
-      "LK": 26
+      "LK": 32
      },
      "strength": "L",
      "od": false,
      "button": "K",
-     "n": 26,
+     "n": 32,
      "share": 1.0,
      "od_share": 0.0,
      "status": "pure",
@@ -97026,15 +97581,15 @@
     },
     "0623": {
      "name": "ATK_2MK",
-     "starts": 21,
-     "modern_starts": 0,
+     "starts": 30,
+     "modern_starts": 3,
      "votes": {
-      "MK": 21
+      "MK": 27
      },
      "strength": "M",
      "od": false,
      "button": "K",
-     "n": 21,
+     "n": 27,
      "share": 1.0,
      "od_share": 0.0,
      "status": "pure",
@@ -97056,10 +97611,26 @@
      "status": "pure",
      "root": null
     },
+    "0627": {
+     "name": "ATK_8LP",
+     "starts": 4,
+     "modern_starts": 0,
+     "votes": {
+      "LP": 4
+     },
+     "strength": "L",
+     "od": false,
+     "button": "P",
+     "n": 4,
+     "share": 1.0,
+     "od_share": 0.0,
+     "status": "pure",
+     "root": null
+    },
     "0630": {
      "name": "ATK_8HP",
-     "starts": 1,
-     "modern_starts": 0,
+     "starts": 2,
+     "modern_starts": 1,
      "votes": {
       "HP": 1
      },
@@ -97074,8 +97645,8 @@
     },
     "0632": {
      "name": "ATK_8LK",
-     "starts": 1,
-     "modern_starts": 0,
+     "starts": 7,
+     "modern_starts": 6,
      "votes": {
       "LK": 1
      },
@@ -97106,8 +97677,8 @@
     },
     "0634": {
      "name": "ATK_8HK",
-     "starts": 11,
-     "modern_starts": 0,
+     "starts": 16,
+     "modern_starts": 5,
      "votes": {
       "HK": 11
      },
@@ -97122,15 +97693,15 @@
     },
     "0643": {
      "name": "ATK_4HK",
-     "starts": 17,
+     "starts": 24,
      "modern_starts": 0,
      "votes": {
-      "HK": 17
+      "HK": 24
      },
      "strength": "H",
      "od": false,
      "button": "K",
-     "n": 17,
+     "n": 24,
      "share": 1.0,
      "od_share": 0.0,
      "status": "pure",
@@ -97138,15 +97709,15 @@
     },
     "0651": {
      "name": "ATK_6MP",
-     "starts": 5,
-     "modern_starts": 0,
+     "starts": 8,
+     "modern_starts": 1,
      "votes": {
-      "MP": 5
+      "MP": 7
      },
      "strength": "M",
      "od": false,
      "button": "P",
-     "n": 5,
+     "n": 7,
      "share": 1.0,
      "od_share": 0.0,
      "status": "pure",
@@ -97154,16 +97725,16 @@
     },
     "0715": {
      "name": "NGS",
-     "starts": 16,
-     "modern_starts": 0,
+     "starts": 35,
+     "modern_starts": 14,
      "votes": {
-      "multi": 15,
-      "LP": 1
+      "multi": 19,
+      "LP": 2
      },
      "strength": null,
      "od": false,
      "button": "P",
-     "n": 1,
+     "n": 2,
      "share": 1.0,
      "od_share": 0.0,
      "status": "unknown",
@@ -97171,8 +97742,8 @@
     },
     "0717": {
      "name": "NGS",
-     "starts": 7,
-     "modern_starts": 0,
+     "starts": 8,
+     "modern_starts": 1,
      "votes": {
       "multi": 5,
       "LP": 2
@@ -97186,17 +97757,47 @@
      "status": "unknown",
      "root": null
     },
+    "0855": {
+     "name": "ATK_CTA",
+     "starts": 3,
+     "modern_starts": 2,
+     "votes": {
+      "multi": 1
+     },
+     "strength": null,
+     "od": false,
+     "button": null,
+     "n": 0,
+     "share": 0.0,
+     "od_share": 0.0,
+     "status": "unknown",
+     "root": null
+    },
+    "0856": {
+     "name": "ATK_CTA",
+     "starts": 1,
+     "modern_starts": 1,
+     "votes": {},
+     "strength": null,
+     "od": false,
+     "button": null,
+     "n": 0,
+     "share": 0.0,
+     "od_share": 0.0,
+     "status": "unknown",
+     "root": null
+    },
     "0900": {
      "name": "SPA_236P_Normal_M_Start",
-     "starts": 7,
+     "starts": 10,
      "modern_starts": 0,
      "votes": {
-      "LP": 7
+      "LP": 10
      },
      "strength": "L",
      "od": false,
      "button": "P",
-     "n": 7,
+     "n": 10,
      "share": 1.0,
      "od_share": 0.0,
      "status": "pure",
@@ -97220,24 +97821,24 @@
     },
     "0904": {
      "name": "SPA_236P_Normal_M_Start",
-     "starts": 3,
-     "modern_starts": 0,
+     "starts": 21,
+     "modern_starts": 13,
      "votes": {
-      "HP": 3
+      "HP": 8
      },
      "strength": "H",
      "od": false,
      "button": "P",
-     "n": 3,
+     "n": 8,
      "share": 1.0,
-     "od_share": 0.333,
+     "od_share": 0.095,
      "status": "pure",
      "root": null
     },
     "0906": {
      "name": "SPA_236P_OD_Start",
-     "starts": 14,
-     "modern_starts": 0,
+     "starts": 16,
+     "modern_starts": 2,
      "votes": {
       "multi": 8,
       "PP": 6
@@ -97247,7 +97848,7 @@
      "button": "P",
      "n": 0,
      "share": 0.0,
-     "od_share": 0.929,
+     "od_share": 0.938,
      "status": "od",
      "root": null
     },
@@ -97285,18 +97886,32 @@
     },
     "1012": {
      "name": "SPA_236K_L",
-     "starts": 14,
-     "modern_starts": 0,
+     "starts": 27,
+     "modern_starts": 2,
      "votes": {
-      "LK": 14
+      "LK": 25
      },
      "strength": "L",
      "od": false,
      "button": "K",
-     "n": 14,
+     "n": 25,
      "share": 1.0,
      "od_share": 0.0,
      "status": "pure",
+     "root": null
+    },
+    "1015": {
+     "name": "SPA_236K_OD",
+     "starts": 1,
+     "modern_starts": 1,
+     "votes": {},
+     "strength": null,
+     "od": false,
+     "button": null,
+     "n": 0,
+     "share": 0.0,
+     "od_share": 1.0,
+     "status": "unknown",
      "root": null
     },
     "1018": {
@@ -97365,16 +97980,16 @@
     },
     "1027": {
      "name": "SPA_214P_H",
-     "starts": 10,
-     "modern_starts": 0,
+     "starts": 18,
+     "modern_starts": 1,
      "votes": {
-      "HP": 8,
+      "HP": 15,
       "none": 2
      },
      "strength": "H",
      "od": false,
      "button": "P",
-     "n": 8,
+     "n": 15,
      "share": 1.0,
      "od_share": 0.0,
      "status": "pure",
@@ -97444,6 +98059,22 @@
      "status": "unknown",
      "root": null
     },
+    "1048": {
+     "name": "SPA_623K_M_Start",
+     "starts": 1,
+     "modern_starts": 0,
+     "votes": {
+      "MK": 1
+     },
+     "strength": null,
+     "od": false,
+     "button": "K",
+     "n": 1,
+     "share": 1.0,
+     "od_share": 0.0,
+     "status": "unknown",
+     "root": null
+    },
     "1049": {
      "name": "SPA_623K_H_Start",
      "starts": 2,
@@ -97462,11 +98093,11 @@
     },
     "1050": {
      "name": "SPA_623K_OD_Start",
-     "starts": 5,
-     "modern_starts": 0,
+     "starts": 10,
+     "modern_starts": 4,
      "votes": {
       "multi": 3,
-      "KK": 2
+      "KK": 3
      },
      "strength": null,
      "od": true,
@@ -97544,8 +98175,8 @@
     },
     "1219": {
      "name": "SAA_2_Normal",
-     "starts": 1,
-     "modern_starts": 0,
+     "starts": 2,
+     "modern_starts": 1,
      "votes": {
       "MK": 1
      },
@@ -97560,16 +98191,17 @@
     },
     "1233": {
      "name": "START_HIT",
-     "starts": 1,
+     "starts": 2,
      "modern_starts": 0,
      "votes": {
-      "none": 1
+      "none": 1,
+      "HP": 1
      },
      "strength": null,
      "od": false,
-     "button": null,
-     "n": 0,
-     "share": 0.0,
+     "button": "P",
+     "n": 1,
+     "share": 1.0,
      "od_share": 0.0,
      "status": "unknown",
      "root": null
@@ -97671,7 +98303,7 @@
      "share": 0.0,
      "od_share": 0.0,
      "votes": {},
-     "root": "1049",
+     "root": "1048",
      "modern_starts": 0
     },
     "0725": {
@@ -101814,15 +102446,15 @@
    "Sagat": {
     "0600": {
      "name": "ATK_5LP",
-     "starts": 110,
+     "starts": 124,
      "modern_starts": 0,
      "votes": {
-      "LP": 110
+      "LP": 124
      },
      "strength": "L",
      "od": false,
      "button": "P",
-     "n": 110,
+     "n": 124,
      "share": 1.0,
      "od_share": 0.0,
      "status": "pure",
@@ -101830,16 +102462,16 @@
     },
     "0601": {
      "name": "ATK_5LP_B",
-     "starts": 64,
+     "starts": 77,
      "modern_starts": 0,
      "votes": {
-      "LP": 57,
+      "LP": 70,
       "none": 7
      },
      "strength": "L",
      "od": false,
      "button": "P",
-     "n": 57,
+     "n": 70,
      "share": 1.0,
      "od_share": 0.0,
      "status": "pure",
@@ -101863,16 +102495,16 @@
     },
     "0604": {
      "name": "ATK_5MP",
-     "starts": 287,
+     "starts": 354,
      "modern_starts": 0,
      "votes": {
-      "MP": 282,
+      "MP": 349,
       "none": 5
      },
      "strength": "M",
      "od": false,
      "button": "P",
-     "n": 282,
+     "n": 349,
      "share": 1.0,
      "od_share": 0.0,
      "status": "pure",
@@ -101880,15 +102512,15 @@
     },
     "0606": {
      "name": "ATK_5HP",
-     "starts": 64,
+     "starts": 94,
      "modern_starts": 0,
      "votes": {
-      "HP": 64
+      "HP": 94
      },
      "strength": "H",
      "od": false,
      "button": "P",
-     "n": 64,
+     "n": 94,
      "share": 1.0,
      "od_share": 0.0,
      "status": "pure",
@@ -101896,15 +102528,15 @@
     },
     "0608": {
      "name": "ATK_5HP_HK",
-     "starts": 9,
+     "starts": 11,
      "modern_starts": 0,
      "votes": {
-      "HK": 9
+      "HK": 11
      },
      "strength": "H",
      "od": false,
      "button": "K",
-     "n": 9,
+     "n": 11,
      "share": 1.0,
      "od_share": 0.0,
      "status": "pure",
@@ -101912,15 +102544,15 @@
     },
     "0611": {
      "name": "ATK_5LK",
-     "starts": 92,
+     "starts": 124,
      "modern_starts": 0,
      "votes": {
-      "LK": 92
+      "LK": 124
      },
      "strength": "L",
      "od": false,
      "button": "K",
-     "n": 92,
+     "n": 124,
      "share": 1.0,
      "od_share": 0.0,
      "status": "pure",
@@ -101928,15 +102560,15 @@
     },
     "0614": {
      "name": "ATK_5MK",
-     "starts": 138,
+     "starts": 228,
      "modern_starts": 0,
      "votes": {
-      "MK": 138
+      "MK": 228
      },
      "strength": "M",
      "od": false,
      "button": "K",
-     "n": 138,
+     "n": 228,
      "share": 1.0,
      "od_share": 0.0,
      "status": "pure",
@@ -101944,16 +102576,16 @@
     },
     "0615": {
      "name": "ATK_5MK_MK",
-     "starts": 20,
+     "starts": 26,
      "modern_starts": 0,
      "votes": {
-      "HK": 16,
-      "none": 4
+      "HK": 21,
+      "none": 5
      },
      "strength": "H",
      "od": false,
      "button": "K",
-     "n": 16,
+     "n": 21,
      "share": 1.0,
      "od_share": 0.0,
      "status": "pure",
@@ -101961,16 +102593,16 @@
     },
     "0617": {
      "name": "ATK_5HK",
-     "starts": 84,
+     "starts": 108,
      "modern_starts": 0,
      "votes": {
-      "HK": 82,
+      "HK": 106,
       "none": 2
      },
      "strength": "H",
      "od": false,
      "button": "K",
-     "n": 82,
+     "n": 106,
      "share": 1.0,
      "od_share": 0.0,
      "status": "pure",
@@ -101978,16 +102610,16 @@
     },
     "0622": {
      "name": "ATK_2LP",
-     "starts": 359,
+     "starts": 520,
      "modern_starts": 0,
      "votes": {
-      "LP": 356,
+      "LP": 517,
       "none": 3
      },
      "strength": "L",
      "od": false,
      "button": "P",
-     "n": 356,
+     "n": 517,
      "share": 1.0,
      "od_share": 0.0,
      "status": "pure",
@@ -101995,16 +102627,16 @@
     },
     "0623": {
      "name": "ATK_2LP_B",
-     "starts": 34,
+     "starts": 53,
      "modern_starts": 0,
      "votes": {
-      "LP": 33,
+      "LP": 52,
       "none": 1
      },
      "strength": "L",
      "od": false,
      "button": "P",
-     "n": 33,
+     "n": 52,
      "share": 1.0,
      "od_share": 0.0,
      "status": "pure",
@@ -102028,15 +102660,15 @@
     },
     "0627": {
      "name": "ATK_2MP",
-     "starts": 389,
+     "starts": 571,
      "modern_starts": 0,
      "votes": {
-      "MP": 389
+      "MP": 571
      },
      "strength": "M",
      "od": false,
      "button": "P",
-     "n": 389,
+     "n": 571,
      "share": 1.0,
      "od_share": 0.0,
      "status": "pure",
@@ -102044,19 +102676,19 @@
     },
     "0630": {
      "name": "ATK_2MP_HP",
-     "starts": 12,
+     "starts": 16,
      "modern_starts": 0,
      "votes": {
-      "none": 10,
-      "HP": 2
+      "none": 13,
+      "HP": 3
      },
-     "strength": null,
+     "strength": "H",
      "od": false,
      "button": "P",
-     "n": 2,
+     "n": 3,
      "share": 1.0,
      "od_share": 0.0,
-     "status": "unknown",
+     "status": "pure",
      "root": null
     },
     "0631": {
@@ -102077,16 +102709,16 @@
     },
     "0633": {
      "name": "ATK_2HP",
-     "starts": 58,
+     "starts": 92,
      "modern_starts": 0,
      "votes": {
-      "HP": 57,
+      "HP": 91,
       "PP": 1
      },
      "strength": "H",
      "od": false,
      "button": "P",
-     "n": 57,
+     "n": 91,
      "share": 1.0,
      "od_share": 0.0,
      "status": "pure",
@@ -102094,15 +102726,15 @@
     },
     "0636": {
      "name": "ATK_2LK",
-     "starts": 85,
+     "starts": 112,
      "modern_starts": 0,
      "votes": {
-      "LK": 85
+      "LK": 112
      },
      "strength": "L",
      "od": false,
      "button": "K",
-     "n": 85,
+     "n": 112,
      "share": 1.0,
      "od_share": 0.0,
      "status": "pure",
@@ -102127,34 +102759,34 @@
     },
     "0638": {
      "name": "ATK_2LK_B",
-     "starts": 3,
+     "starts": 5,
      "modern_starts": 0,
      "votes": {
+      "LK": 3,
       "KK": 1,
-      "none": 1,
-      "LK": 1
+      "none": 1
      },
-     "strength": null,
+     "strength": "L",
      "od": false,
      "button": "K",
-     "n": 1,
+     "n": 3,
      "share": 1.0,
      "od_share": 0.0,
-     "status": "unknown",
+     "status": "pure",
      "root": null
     },
     "0640": {
      "name": "ATK_2MK",
-     "starts": 142,
+     "starts": 213,
      "modern_starts": 0,
      "votes": {
-      "MK": 140,
+      "MK": 211,
       "none": 2
      },
      "strength": "M",
      "od": false,
      "button": "K",
-     "n": 140,
+     "n": 211,
      "share": 1.0,
      "od_share": 0.0,
      "status": "pure",
@@ -102162,15 +102794,15 @@
     },
     "0643": {
      "name": "ATK_2HK",
-     "starts": 4,
+     "starts": 5,
      "modern_starts": 0,
      "votes": {
-      "HK": 4
+      "HK": 5
      },
      "strength": "H",
      "od": false,
      "button": "K",
-     "n": 4,
+     "n": 5,
      "share": 1.0,
      "od_share": 0.0,
      "status": "pure",
@@ -102194,15 +102826,15 @@
     },
     "0648": {
      "name": "ATK_8MP",
-     "starts": 3,
+     "starts": 9,
      "modern_starts": 0,
      "votes": {
-      "MP": 3
+      "MP": 9
      },
      "strength": "M",
      "od": false,
      "button": "P",
-     "n": 3,
+     "n": 9,
      "share": 1.0,
      "od_share": 0.0,
      "status": "pure",
@@ -102210,15 +102842,15 @@
     },
     "0650": {
      "name": "ATK_8HP",
-     "starts": 32,
+     "starts": 33,
      "modern_starts": 0,
      "votes": {
-      "HP": 32
+      "HP": 33
      },
      "strength": "H",
      "od": false,
      "button": "P",
-     "n": 32,
+     "n": 33,
      "share": 1.0,
      "od_share": 0.0,
      "status": "pure",
@@ -102226,15 +102858,15 @@
     },
     "0654": {
      "name": "ATK_8LK",
-     "starts": 25,
+     "starts": 34,
      "modern_starts": 0,
      "votes": {
-      "LK": 25
+      "LK": 34
      },
      "strength": "L",
      "od": false,
      "button": "K",
-     "n": 25,
+     "n": 34,
      "share": 1.0,
      "od_share": 0.0,
      "status": "pure",
@@ -102242,16 +102874,16 @@
     },
     "0656": {
      "name": "ATK_8MK",
-     "starts": 41,
+     "starts": 49,
      "modern_starts": 0,
      "votes": {
-      "MK": 40,
+      "MK": 48,
       "multi": 1
      },
      "strength": "M",
      "od": false,
      "button": "K",
-     "n": 40,
+     "n": 48,
      "share": 1.0,
      "od_share": 0.0,
      "status": "pure",
@@ -102259,16 +102891,16 @@
     },
     "0664": {
      "name": "ATK_6LK",
-     "starts": 92,
+     "starts": 128,
      "modern_starts": 0,
      "votes": {
-      "LK": 91,
+      "LK": 127,
       "none": 1
      },
      "strength": "L",
      "od": false,
      "button": "K",
-     "n": 91,
+     "n": 127,
      "share": 1.0,
      "od_share": 0.0,
      "status": "pure",
@@ -102276,16 +102908,16 @@
     },
     "0667": {
      "name": "ATK_6MP",
-     "starts": 29,
+     "starts": 35,
      "modern_starts": 0,
      "votes": {
-      "MP": 28,
+      "MP": 34,
       "none": 1
      },
      "strength": "M",
      "od": false,
      "button": "P",
-     "n": 28,
+     "n": 34,
      "share": 1.0,
      "od_share": 0.0,
      "status": "pure",
@@ -102293,16 +102925,16 @@
     },
     "0669": {
      "name": "ATK_4HP",
-     "starts": 70,
+     "starts": 84,
      "modern_starts": 0,
      "votes": {
-      "HP": 69,
+      "HP": 83,
       "none": 1
      },
      "strength": "H",
      "od": false,
      "button": "P",
-     "n": 69,
+     "n": 83,
      "share": 1.0,
      "od_share": 0.0,
      "status": "pure",
@@ -102310,15 +102942,15 @@
     },
     "0673": {
      "name": "ATK_6HK",
-     "starts": 85,
+     "starts": 116,
      "modern_starts": 0,
      "votes": {
-      "HK": 85
+      "HK": 116
      },
      "strength": "H",
      "od": false,
      "button": "K",
-     "n": 85,
+     "n": 116,
      "share": 1.0,
      "od_share": 0.0,
      "status": "pure",
@@ -102342,17 +102974,17 @@
     },
     "0715": {
      "name": "NGS",
-     "starts": 117,
+     "starts": 163,
      "modern_starts": 0,
      "votes": {
-      "multi": 100,
-      "LP": 12,
-      "LK": 5
+      "multi": 132,
+      "LP": 25,
+      "LK": 6
      },
      "strength": "L",
      "od": false,
-     "button": "PK",
-     "n": 17,
+     "button": "P",
+     "n": 31,
      "share": 1.0,
      "od_share": 0.0,
      "status": "pure",
@@ -102360,17 +102992,17 @@
     },
     "0717": {
      "name": "NGS",
-     "starts": 52,
+     "starts": 63,
      "modern_starts": 0,
      "votes": {
-      "multi": 38,
-      "LK": 7,
-      "LP": 7
+      "multi": 48,
+      "LP": 8,
+      "LK": 7
      },
      "strength": "L",
      "od": false,
      "button": "PK",
-     "n": 14,
+     "n": 15,
      "share": 1.0,
      "od_share": 0.0,
      "status": "pure",
@@ -102394,10 +103026,10 @@
     },
     "0850": {
      "name": "ATK_CTA_4",
-     "starts": 1,
+     "starts": 2,
      "modern_starts": 0,
      "votes": {
-      "multi": 1
+      "multi": 2
      },
      "strength": null,
      "od": false,
@@ -102410,11 +103042,11 @@
     },
     "0852": {
      "name": "ATK_CTA_4",
-     "starts": 8,
+     "starts": 11,
      "modern_starts": 0,
      "votes": {
-      "none": 5,
-      "multi": 3
+      "none": 7,
+      "multi": 4
      },
      "strength": null,
      "od": false,
@@ -102427,10 +103059,10 @@
     },
     "0855": {
      "name": "ATK_CTA",
-     "starts": 27,
+     "starts": 39,
      "modern_starts": 0,
      "votes": {
-      "multi": 26,
+      "multi": 38,
       "none": 1
      },
      "strength": null,
@@ -102444,19 +103076,20 @@
     },
     "0856": {
      "name": "ATK_CTA",
-     "starts": 9,
+     "starts": 11,
      "modern_starts": 0,
      "votes": {
       "none": 5,
+      "multi": 2,
       "HP": 2,
-      "multi": 1,
-      "LP": 1
+      "LP": 1,
+      "LK": 1
      },
      "strength": null,
      "od": false,
-     "button": "P",
-     "n": 3,
-     "share": 0.667,
+     "button": "PK",
+     "n": 4,
+     "share": 0.5,
      "od_share": 0.0,
      "status": "shared",
      "root": null
@@ -102477,15 +103110,15 @@
     },
     "0900": {
      "name": "SPA_TigerShot_CRH",
-     "starts": 71,
+     "starts": 114,
      "modern_starts": 0,
      "votes": {
-      "LP": 71
+      "LP": 114
      },
      "strength": "L",
      "od": false,
      "button": "P",
-     "n": 71,
+     "n": 114,
      "share": 1.0,
      "od_share": 0.0,
      "status": "pure",
@@ -102493,53 +103126,53 @@
     },
     "0901": {
      "name": "SPA_TigerShot_STD",
-     "starts": 21,
+     "starts": 24,
      "modern_starts": 0,
      "votes": {
-      "MP": 13,
+      "MP": 16,
       "none": 5,
       "multi": 3
      },
      "strength": "M",
      "od": false,
      "button": "P",
-     "n": 13,
+     "n": 16,
      "share": 1.0,
-     "od_share": 0.048,
+     "od_share": 0.042,
      "status": "pure",
      "root": null
     },
     "0902": {
      "name": "SPA_TigerShot_STD",
-     "starts": 76,
+     "starts": 94,
      "modern_starts": 0,
      "votes": {
-      "HP": 75,
+      "HP": 93,
       "none": 1
      },
      "strength": "H",
      "od": false,
      "button": "P",
-     "n": 75,
+     "n": 93,
      "share": 1.0,
-     "od_share": 0.026,
+     "od_share": 0.053,
      "status": "pure",
      "root": null
     },
     "0903": {
      "name": "SPA_TigerShot_CRH_OD",
-     "starts": 7,
+     "starts": 13,
      "modern_starts": 0,
      "votes": {
-      "LP": 3,
-      "PP": 3,
+      "LP": 6,
+      "PP": 6,
       "MP": 1
      },
      "strength": null,
      "od": true,
      "button": "P",
-     "n": 4,
-     "share": 0.75,
+     "n": 7,
+     "share": 0.857,
      "od_share": 1.0,
      "status": "od",
      "root": null
@@ -102565,15 +103198,15 @@
     },
     "0920": {
      "name": "SPA_TigerUppercut_L_START",
-     "starts": 54,
+     "starts": 62,
      "modern_starts": 0,
      "votes": {
-      "LP": 54
+      "LP": 62
      },
      "strength": "L",
      "od": false,
      "button": "P",
-     "n": 54,
+     "n": 62,
      "share": 1.0,
      "od_share": 0.0,
      "status": "pure",
@@ -102581,34 +103214,34 @@
     },
     "0921": {
      "name": "SPA_TigerUppercut_M_START",
-     "starts": 28,
+     "starts": 35,
      "modern_starts": 0,
      "votes": {
-      "MP": 28
+      "MP": 35
      },
      "strength": "M",
      "od": false,
      "button": "P",
-     "n": 28,
+     "n": 35,
      "share": 1.0,
-     "od_share": 0.036,
+     "od_share": 0.057,
      "status": "pure",
      "root": null
     },
     "0922": {
      "name": "SPA_TigerUppercut_H_Charge",
-     "starts": 30,
+     "starts": 34,
      "modern_starts": 0,
      "votes": {
-      "HP": 28,
+      "HP": 32,
       "none": 2
      },
      "strength": "H",
      "od": false,
      "button": "P",
-     "n": 28,
+     "n": 32,
      "share": 1.0,
-     "od_share": 0.0,
+     "od_share": 0.029,
      "status": "pure",
      "root": null
     },
@@ -102633,33 +103266,33 @@
     },
     "0939": {
      "name": "SPA_TigerKnee_L",
-     "starts": 76,
+     "starts": 87,
      "modern_starts": 0,
      "votes": {
-      "LK": 74,
+      "LK": 85,
       "none": 2
      },
      "strength": "L",
      "od": false,
      "button": "K",
-     "n": 74,
+     "n": 85,
      "share": 1.0,
-     "od_share": 0.013,
+     "od_share": 0.011,
      "status": "pure",
      "root": null
     },
     "0941": {
      "name": "SPA_TigerKnee_L",
-     "starts": 140,
+     "starts": 199,
      "modern_starts": 0,
      "votes": {
-      "MK": 138,
+      "MK": 197,
       "none": 2
      },
      "strength": "M",
      "od": false,
      "button": "K",
-     "n": 138,
+     "n": 197,
      "share": 1.0,
      "od_share": 0.0,
      "status": "pure",
@@ -102667,17 +103300,17 @@
     },
     "0943": {
      "name": "SPA_TigerKnee",
-     "starts": 32,
+     "starts": 33,
      "modern_starts": 0,
      "votes": {
-      "HK": 18,
+      "HK": 19,
       "none": 13,
       "HP": 1
      },
      "strength": "H",
      "od": false,
      "button": "K",
-     "n": 19,
+     "n": 20,
      "share": 1.0,
      "od_share": 0.0,
      "status": "pure",
@@ -102685,10 +103318,10 @@
     },
     "0944": {
      "name": "SPA_TigerKnee_OD_A",
-     "starts": 13,
+     "starts": 14,
      "modern_starts": 0,
      "votes": {
-      "KK": 7,
+      "KK": 8,
       "none": 4,
       "MK": 1,
       "HK": 1
@@ -102698,21 +103331,21 @@
      "button": "K",
      "n": 2,
      "share": 0.5,
-     "od_share": 0.923,
+     "od_share": 0.929,
      "status": "od",
      "root": null
     },
     "0951": {
      "name": "SPA_03_L",
-     "starts": 187,
+     "starts": 257,
      "modern_starts": 0,
      "votes": {
-      "LK": 187
+      "LK": 257
      },
      "strength": "L",
      "od": false,
      "button": "K",
-     "n": 187,
+     "n": 257,
      "share": 1.0,
      "od_share": 0.0,
      "status": "pure",
@@ -102720,34 +103353,34 @@
     },
     "0953": {
      "name": "SPA_03_M",
-     "starts": 33,
+     "starts": 34,
      "modern_starts": 0,
      "votes": {
-      "MK": 22,
+      "MK": 23,
       "HK": 7,
       "none": 4
      },
      "strength": null,
      "od": false,
      "button": "K",
-     "n": 29,
-     "share": 0.759,
+     "n": 30,
+     "share": 0.767,
      "od_share": 0.0,
      "status": "shared",
      "root": null
     },
     "0955": {
      "name": "SPA_03_H",
-     "starts": 67,
+     "starts": 96,
      "modern_starts": 0,
      "votes": {
-      "HK": 61,
-      "none": 6
+      "HK": 89,
+      "none": 7
      },
      "strength": "H",
      "od": false,
      "button": "K",
-     "n": 61,
+     "n": 89,
      "share": 1.0,
      "od_share": 0.0,
      "status": "pure",
@@ -102755,16 +103388,16 @@
     },
     "0958": {
      "name": "SPA_3_L_HIT",
-     "starts": 67,
+     "starts": 78,
      "modern_starts": 0,
      "votes": {
-      "LK": 39,
-      "none": 28
+      "LK": 46,
+      "none": 32
      },
      "strength": "L",
      "od": false,
      "button": "K",
-     "n": 39,
+     "n": 46,
      "share": 1.0,
      "od_share": 0.0,
      "status": "pure",
@@ -102772,16 +103405,16 @@
     },
     "0960": {
      "name": "SPA_3_M_HIT",
-     "starts": 78,
+     "starts": 105,
      "modern_starts": 0,
      "votes": {
-      "MK": 55,
-      "none": 23
+      "MK": 70,
+      "none": 35
      },
      "strength": "M",
      "od": false,
      "button": "K",
-     "n": 55,
+     "n": 70,
      "share": 1.0,
      "od_share": 0.0,
      "status": "pure",
@@ -102789,45 +103422,48 @@
     },
     "0963": {
      "name": "SPA_3_H_HIT",
-     "starts": 66,
+     "starts": 92,
      "modern_starts": 0,
      "votes": {
-      "none": 40,
-      "HK": 26
+      "none": 58,
+      "HK": 33,
+      "LK": 1
      },
      "strength": "H",
      "od": false,
      "button": "K",
-     "n": 26,
-     "share": 1.0,
+     "n": 34,
+     "share": 0.971,
      "od_share": 0.0,
      "status": "pure",
      "root": null
     },
     "0967": {
      "name": "SPA_03_H",
-     "starts": 9,
+     "starts": 19,
      "modern_starts": 0,
      "votes": {
-      "KK": 5,
-      "none": 3,
-      "LK": 1
+      "KK": 9,
+      "none": 8,
+      "LK": 1,
+      "HK": 1
      },
      "strength": null,
      "od": true,
      "button": "K",
-     "n": 1,
-     "share": 1.0,
+     "n": 2,
+     "share": 0.5,
      "od_share": 1.0,
      "status": "od",
      "root": null
     },
     "0970": {
      "name": "SPA_3_L_HIT",
-     "starts": 3,
+     "starts": 6,
      "modern_starts": 0,
      "votes": {
-      "LK": 3
+      "LK": 3,
+      "none": 3
      },
      "strength": "L",
      "od": false,
@@ -102840,51 +103476,51 @@
     },
     "0972": {
      "name": "SPA_3_M_HIT",
-     "starts": 2,
+     "starts": 8,
      "modern_starts": 0,
      "votes": {
-      "MK": 1,
-      "none": 1
+      "MK": 4,
+      "none": 4
      },
-     "strength": null,
+     "strength": "M",
      "od": false,
      "button": "K",
-     "n": 1,
+     "n": 4,
      "share": 1.0,
      "od_share": 0.0,
-     "status": "unknown",
+     "status": "pure",
      "root": null
     },
     "0975": {
      "name": "SPA_3_H_HIT",
-     "starts": 3,
+     "starts": 4,
      "modern_starts": 0,
      "votes": {
-      "HK": 2,
-      "LK": 1
+      "LK": 2,
+      "HK": 2
      },
      "strength": null,
      "od": false,
      "button": "K",
-     "n": 3,
-     "share": 0.667,
+     "n": 4,
+     "share": 0.5,
      "od_share": 0.0,
      "status": "shared",
      "root": null
     },
     "1200": {
      "name": "SAA_SA1",
-     "starts": 7,
+     "starts": 9,
      "modern_starts": 0,
      "votes": {
-      "LP": 5,
-      "HP": 2
+      "LP": 6,
+      "HP": 3
      },
      "strength": null,
      "od": false,
      "button": "P",
-     "n": 7,
-     "share": 0.714,
+     "n": 9,
+     "share": 0.667,
      "od_share": 0.0,
      "status": "shared",
      "root": null
@@ -102924,54 +103560,55 @@
     },
     "1228": {
      "name": "START_HIT",
-     "starts": 7,
+     "starts": 9,
      "modern_starts": 0,
      "votes": {
-      "LK": 6,
+      "LK": 8,
       "HK": 1
      },
      "strength": "L",
      "od": false,
      "button": "K",
-     "n": 7,
-     "share": 0.857,
+     "n": 9,
+     "share": 0.889,
      "od_share": 0.0,
      "status": "pure",
      "root": null
     },
     "1229": {
      "name": "START_HIT",
-     "starts": 5,
+     "starts": 6,
      "modern_starts": 0,
      "votes": {
+      "LK": 2,
       "HK": 2,
-      "none": 2,
-      "LK": 1
+      "none": 2
      },
      "strength": null,
      "od": false,
      "button": "K",
-     "n": 3,
-     "share": 0.667,
+     "n": 4,
+     "share": 0.5,
      "od_share": 0.0,
      "status": "shared",
      "root": null
     },
     "1235": {
      "name": "START_HIT",
-     "starts": 4,
+     "starts": 7,
      "modern_starts": 0,
      "votes": {
-      "LK": 3,
-      "HK": 1
+      "LK": 5,
+      "HK": 1,
+      "multi": 1
      },
-     "strength": null,
+     "strength": "L",
      "od": false,
      "button": "K",
-     "n": 4,
-     "share": 0.75,
+     "n": 6,
+     "share": 0.833,
      "od_share": 0.0,
-     "status": "shared",
+     "status": "pure",
      "root": null
     },
     "1236": {
@@ -102993,10 +103630,10 @@
     },
     "1237": {
      "name": "CA_HIT",
-     "starts": 3,
+     "starts": 5,
      "modern_starts": 0,
      "votes": {
-      "none": 2,
+      "none": 4,
       "multi": 1
      },
      "strength": null,
@@ -103075,7 +103712,7 @@
      "share": 0.0,
      "od_share": 0.0,
      "votes": {},
-     "root": "0927",
+     "root": "0922",
      "modern_starts": 0
     },
     "0720": {
@@ -103357,20 +103994,34 @@
      "votes": {},
      "root": "0922",
      "modern_starts": 0
+    },
+    "0973": {
+     "name": null,
+     "starts": 0,
+     "status": "part",
+     "strength": null,
+     "od": false,
+     "button": null,
+     "n": 0,
+     "share": 0.0,
+     "od_share": 0.0,
+     "votes": {},
+     "root": "0972",
+     "modern_starts": 0
     }
    },
    "Terry": {
     "0600": {
      "name": "ATK_5LP",
-     "starts": 46,
+     "starts": 86,
      "modern_starts": 0,
      "votes": {
-      "LP": 46
+      "LP": 86
      },
      "strength": "L",
      "od": false,
      "button": "P",
-     "n": 46,
+     "n": 86,
      "share": 1.0,
      "od_share": 0.0,
      "status": "pure",
@@ -103378,31 +104029,32 @@
     },
     "0601": {
      "name": "ATK_5LP_B",
-     "starts": 1,
+     "starts": 6,
      "modern_starts": 0,
      "votes": {
-      "LP": 1
+      "LP": 3,
+      "none": 3
      },
-     "strength": null,
+     "strength": "L",
      "od": false,
      "button": "P",
-     "n": 1,
+     "n": 3,
      "share": 1.0,
      "od_share": 0.0,
-     "status": "unknown",
+     "status": "pure",
      "root": null
     },
     "0604": {
      "name": "ATK_5MP",
-     "starts": 67,
+     "starts": 145,
      "modern_starts": 0,
      "votes": {
-      "MP": 67
+      "MP": 145
      },
      "strength": "M",
      "od": false,
      "button": "P",
-     "n": 67,
+     "n": 145,
      "share": 1.0,
      "od_share": 0.0,
      "status": "pure",
@@ -103410,16 +104062,16 @@
     },
     "0606": {
      "name": "ATK_5HP",
-     "starts": 41,
+     "starts": 107,
      "modern_starts": 0,
      "votes": {
-      "HP": 40,
+      "HP": 106,
       "none": 1
      },
      "strength": "H",
      "od": false,
      "button": "P",
-     "n": 40,
+     "n": 106,
      "share": 1.0,
      "od_share": 0.0,
      "status": "pure",
@@ -103427,15 +104079,15 @@
     },
     "0609": {
      "name": "ATK_5LK",
-     "starts": 28,
+     "starts": 65,
      "modern_starts": 0,
      "votes": {
-      "LK": 28
+      "LK": 65
      },
      "strength": "L",
      "od": false,
      "button": "K",
-     "n": 28,
+     "n": 65,
      "share": 1.0,
      "od_share": 0.0,
      "status": "pure",
@@ -103443,15 +104095,15 @@
     },
     "0612": {
      "name": "ATK_5MK",
-     "starts": 14,
+     "starts": 60,
      "modern_starts": 0,
      "votes": {
-      "MK": 14
+      "MK": 60
      },
      "strength": "M",
      "od": false,
      "button": "K",
-     "n": 14,
+     "n": 60,
      "share": 1.0,
      "od_share": 0.0,
      "status": "pure",
@@ -103459,15 +104111,15 @@
     },
     "0615": {
      "name": "ATK_5HK",
-     "starts": 23,
+     "starts": 54,
      "modern_starts": 0,
      "votes": {
-      "HK": 23
+      "HK": 54
      },
      "strength": "H",
      "od": false,
      "button": "K",
-     "n": 23,
+     "n": 54,
      "share": 1.0,
      "od_share": 0.0,
      "status": "pure",
@@ -103475,15 +104127,16 @@
     },
     "0618": {
      "name": "ATK_2LP",
-     "starts": 48,
+     "starts": 104,
      "modern_starts": 0,
      "votes": {
-      "LP": 48
+      "LP": 99,
+      "none": 5
      },
      "strength": "L",
      "od": false,
      "button": "P",
-     "n": 48,
+     "n": 99,
      "share": 1.0,
      "od_share": 0.0,
      "status": "pure",
@@ -103491,16 +104144,16 @@
     },
     "0619": {
      "name": "ATK_2LP_B",
-     "starts": 7,
+     "starts": 34,
      "modern_starts": 0,
      "votes": {
-      "LP": 5,
-      "none": 2
+      "none": 22,
+      "LP": 12
      },
      "strength": "L",
      "od": false,
      "button": "P",
-     "n": 5,
+     "n": 12,
      "share": 1.0,
      "od_share": 0.0,
      "status": "pure",
@@ -103508,11 +104161,11 @@
     },
     "0620": {
      "name": "ATK_2LP_C",
-     "starts": 2,
+     "starts": 4,
      "modern_starts": 0,
      "votes": {
-      "LP": 1,
-      "none": 1
+      "none": 3,
+      "LP": 1
      },
      "strength": null,
      "od": false,
@@ -103525,17 +104178,17 @@
     },
     "0623": {
      "name": "ATK_2MP",
-     "starts": 88,
+     "starts": 185,
      "modern_starts": 0,
      "votes": {
-      "MP": 84,
-      "PP": 2,
+      "MP": 180,
+      "PP": 3,
       "none": 2
      },
      "strength": "M",
      "od": false,
      "button": "P",
-     "n": 84,
+     "n": 180,
      "share": 1.0,
      "od_share": 0.0,
      "status": "pure",
@@ -103543,31 +104196,31 @@
     },
     "0627": {
      "name": "ATK_2HP_HIT",
-     "starts": 2,
+     "starts": 5,
      "modern_starts": 0,
      "votes": {
-      "HP": 2
+      "HP": 5
      },
-     "strength": null,
+     "strength": "H",
      "od": false,
      "button": "P",
-     "n": 2,
+     "n": 5,
      "share": 1.0,
      "od_share": 0.0,
-     "status": "unknown",
+     "status": "pure",
      "root": null
     },
     "0630": {
      "name": "ATK_2LK",
-     "starts": 18,
+     "starts": 72,
      "modern_starts": 0,
      "votes": {
-      "LK": 18
+      "LK": 72
      },
      "strength": "L",
      "od": false,
      "button": "K",
-     "n": 18,
+     "n": 72,
      "share": 1.0,
      "od_share": 0.0,
      "status": "pure",
@@ -103575,15 +104228,16 @@
     },
     "0631": {
      "name": "ATK_2LK_B",
-     "starts": 7,
+     "starts": 15,
      "modern_starts": 0,
      "votes": {
-      "LK": 7
+      "LK": 14,
+      "multi": 1
      },
      "strength": "L",
      "od": false,
      "button": "K",
-     "n": 7,
+     "n": 14,
      "share": 1.0,
      "od_share": 0.0,
      "status": "pure",
@@ -103607,15 +104261,15 @@
     },
     "0635": {
      "name": "ATK_2MK",
-     "starts": 32,
+     "starts": 100,
      "modern_starts": 0,
      "votes": {
-      "MK": 32
+      "MK": 100
      },
      "strength": "M",
      "od": false,
      "button": "K",
-     "n": 32,
+     "n": 100,
      "share": 1.0,
      "od_share": 0.0,
      "status": "pure",
@@ -103623,34 +104277,34 @@
     },
     "0638": {
      "name": "ATK_2HK",
-     "starts": 2,
+     "starts": 7,
      "modern_starts": 0,
      "votes": {
-      "HK": 2
+      "HK": 7
      },
-     "strength": null,
+     "strength": "H",
      "od": false,
      "button": "K",
-     "n": 2,
+     "n": 7,
      "share": 1.0,
      "od_share": 0.0,
-     "status": "unknown",
+     "status": "pure",
      "root": null
     },
     "0650": {
      "name": "ATK_8LP",
-     "starts": 2,
+     "starts": 3,
      "modern_starts": 0,
      "votes": {
-      "LP": 2
+      "LP": 3
      },
-     "strength": null,
+     "strength": "L",
      "od": false,
      "button": "P",
-     "n": 2,
+     "n": 3,
      "share": 1.0,
      "od_share": 0.0,
-     "status": "unknown",
+     "status": "pure",
      "root": null
     },
     "0651": {
@@ -103671,31 +104325,32 @@
     },
     "0653": {
      "name": "ATK_8LK",
-     "starts": 1,
+     "starts": 5,
      "modern_starts": 0,
      "votes": {
-      "LK": 1
+      "LK": 3,
+      "multi": 2
      },
-     "strength": null,
+     "strength": "L",
      "od": false,
      "button": "K",
-     "n": 1,
+     "n": 3,
      "share": 1.0,
      "od_share": 0.0,
-     "status": "unknown",
+     "status": "pure",
      "root": null
     },
     "0654": {
      "name": "ATK_8MK",
-     "starts": 12,
+     "starts": 41,
      "modern_starts": 0,
      "votes": {
-      "MK": 12
+      "MK": 41
      },
      "strength": "M",
      "od": false,
      "button": "K",
-     "n": 12,
+     "n": 41,
      "share": 1.0,
      "od_share": 0.0,
      "status": "pure",
@@ -103703,15 +104358,15 @@
     },
     "0655": {
      "name": "ATK_8HK",
-     "starts": 19,
+     "starts": 38,
      "modern_starts": 0,
      "votes": {
-      "HK": 19
+      "HK": 38
      },
      "strength": "H",
      "od": false,
      "button": "K",
-     "n": 19,
+     "n": 38,
      "share": 1.0,
      "od_share": 0.0,
      "status": "pure",
@@ -103719,15 +104374,15 @@
     },
     "0665": {
      "name": "ATK_6MP",
-     "starts": 3,
+     "starts": 6,
      "modern_starts": 0,
      "votes": {
-      "HP": 3
+      "HP": 6
      },
      "strength": "H",
      "od": false,
      "button": "P",
-     "n": 3,
+     "n": 6,
      "share": 1.0,
      "od_share": 0.0,
      "status": "pure",
@@ -103735,18 +104390,19 @@
     },
     "0670": {
      "name": "ATK_2MK_TC",
-     "starts": 2,
+     "starts": 22,
      "modern_starts": 0,
      "votes": {
-      "HK": 2
+      "HK": 21,
+      "none": 1
      },
-     "strength": null,
+     "strength": "H",
      "od": false,
      "button": "K",
-     "n": 2,
+     "n": 21,
      "share": 1.0,
      "od_share": 0.0,
-     "status": "unknown",
+     "status": "pure",
      "root": null
     },
     "0674": {
@@ -103767,15 +104423,15 @@
     },
     "0682": {
      "name": "ATK_5MP_TC_MP",
-     "starts": 22,
+     "starts": 46,
      "modern_starts": 0,
      "votes": {
-      "HP": 22
+      "HP": 46
      },
      "strength": "H",
      "od": false,
      "button": "P",
-     "n": 22,
+     "n": 46,
      "share": 1.0,
      "od_share": 0.0,
      "status": "pure",
@@ -103783,10 +104439,27 @@
     },
     "0683": {
      "name": "ATK_5MP_TC_HK",
-     "starts": 1,
+     "starts": 2,
      "modern_starts": 0,
      "votes": {
-      "HK": 1
+      "HK": 2
+     },
+     "strength": null,
+     "od": false,
+     "button": "K",
+     "n": 2,
+     "share": 1.0,
+     "od_share": 0.0,
+     "status": "unknown",
+     "root": null
+    },
+    "0685": {
+     "name": "ATK_5MP_TC_HK_HK_B",
+     "starts": 2,
+     "modern_starts": 0,
+     "votes": {
+      "HK": 1,
+      "none": 1
      },
      "strength": null,
      "od": false,
@@ -103797,8 +104470,43 @@
      "status": "unknown",
      "root": null
     },
-    "0685": {
-     "name": "ATK_5MP_TC_HK_HK_B",
+    "0715": {
+     "name": "NGS",
+     "starts": 91,
+     "modern_starts": 0,
+     "votes": {
+      "multi": 80,
+      "LK": 7,
+      "LP": 4
+     },
+     "strength": "L",
+     "od": false,
+     "button": "PK",
+     "n": 11,
+     "share": 1.0,
+     "od_share": 0.0,
+     "status": "pure",
+     "root": null
+    },
+    "0717": {
+     "name": "NGS",
+     "starts": 18,
+     "modern_starts": 0,
+     "votes": {
+      "multi": 17,
+      "LK": 1
+     },
+     "strength": null,
+     "od": false,
+     "button": "K",
+     "n": 1,
+     "share": 1.0,
+     "od_share": 0.0,
+     "status": "unknown",
+     "root": null
+    },
+    "0852": {
+     "name": "ATK_CTA_4",
      "starts": 1,
      "modern_starts": 0,
      "votes": {
@@ -103813,47 +104521,28 @@
      "status": "unknown",
      "root": null
     },
-    "0715": {
-     "name": "NGS",
-     "starts": 24,
+    "0855": {
+     "name": "ATK_CTA",
+     "starts": 14,
      "modern_starts": 0,
      "votes": {
-      "multi": 19,
-      "LK": 3,
-      "LP": 2
-     },
-     "strength": "L",
-     "od": false,
-     "button": "PK",
-     "n": 5,
-     "share": 1.0,
-     "od_share": 0.0,
-     "status": "pure",
-     "root": null
-    },
-    "0717": {
-     "name": "NGS",
-     "starts": 11,
-     "modern_starts": 0,
-     "votes": {
-      "multi": 10,
-      "LK": 1
+      "multi": 14
      },
      "strength": null,
      "od": false,
-     "button": "K",
-     "n": 1,
-     "share": 1.0,
+     "button": null,
+     "n": 0,
+     "share": 0.0,
      "od_share": 0.0,
      "status": "unknown",
      "root": null
     },
-    "0855": {
+    "0856": {
      "name": "ATK_CTA",
-     "starts": 2,
+     "starts": 1,
      "modern_starts": 0,
      "votes": {
-      "multi": 2
+      "none": 1
      },
      "strength": null,
      "od": false,
@@ -103866,15 +104555,15 @@
     },
     "0900": {
      "name": "SPA_SP0_L_M",
-     "starts": 13,
+     "starts": 64,
      "modern_starts": 0,
      "votes": {
-      "LP": 13
+      "LP": 64
      },
      "strength": "L",
      "od": false,
      "button": "P",
-     "n": 13,
+     "n": 64,
      "share": 1.0,
      "od_share": 0.0,
      "status": "pure",
@@ -103882,15 +104571,15 @@
     },
     "0901": {
      "name": "SPA_SP0_L_M",
-     "starts": 19,
+     "starts": 54,
      "modern_starts": 0,
      "votes": {
-      "MP": 19
+      "MP": 54
      },
      "strength": "M",
      "od": false,
      "button": "P",
-     "n": 19,
+     "n": 54,
      "share": 1.0,
      "od_share": 0.0,
      "status": "pure",
@@ -103898,15 +104587,16 @@
     },
     "0902": {
      "name": "SPA_SP0_H",
-     "starts": 3,
+     "starts": 16,
      "modern_starts": 0,
      "votes": {
-      "HP": 3
+      "HP": 15,
+      "none": 1
      },
      "strength": "H",
      "od": false,
      "button": "P",
-     "n": 3,
+     "n": 15,
      "share": 1.0,
      "od_share": 0.0,
      "status": "pure",
@@ -103914,31 +104604,31 @@
     },
     "0903": {
      "name": "SPA_SP0_EX",
-     "starts": 2,
+     "starts": 10,
      "modern_starts": 0,
      "votes": {
-      "PP": 2
+      "PP": 10
      },
      "strength": null,
-     "od": false,
+     "od": true,
      "button": "P",
      "n": 0,
      "share": 0.0,
      "od_share": 1.0,
-     "status": "unknown",
+     "status": "od",
      "root": null
     },
     "0915": {
      "name": "SPA_SP5_L",
-     "starts": 4,
+     "starts": 11,
      "modern_starts": 0,
      "votes": {
-      "LK": 4
+      "LK": 11
      },
      "strength": "L",
      "od": false,
      "button": "K",
-     "n": 4,
+     "n": 11,
      "share": 1.0,
      "od_share": 0.0,
      "status": "pure",
@@ -103962,16 +104652,16 @@
     },
     "0917": {
      "name": "SPA_SP5_H",
-     "starts": 11,
+     "starts": 28,
      "modern_starts": 0,
      "votes": {
-      "HK": 7,
-      "none": 4
+      "none": 15,
+      "HK": 13
      },
      "strength": "H",
      "od": false,
      "button": "K",
-     "n": 7,
+     "n": 13,
      "share": 1.0,
      "od_share": 0.0,
      "status": "pure",
@@ -103995,15 +104685,15 @@
     },
     "0925": {
      "name": "SPA_SP4_EX_1_2",
-     "starts": 4,
+     "starts": 10,
      "modern_starts": 0,
      "votes": {
-      "LP": 4
+      "LP": 10
      },
      "strength": "L",
      "od": false,
      "button": "P",
-     "n": 4,
+     "n": 10,
      "share": 1.0,
      "od_share": 0.0,
      "status": "pure",
@@ -104011,31 +104701,32 @@
     },
     "0928": {
      "name": "SPA_SP4_EX_1_2",
-     "starts": 1,
+     "starts": 8,
      "modern_starts": 0,
      "votes": {
-      "PP": 1
+      "PP": 7,
+      "LP": 1
      },
      "strength": null,
-     "od": false,
+     "od": true,
      "button": "P",
-     "n": 0,
-     "share": 0.0,
-     "od_share": 1.0,
-     "status": "unknown",
+     "n": 1,
+     "share": 1.0,
+     "od_share": 0.875,
+     "status": "od",
      "root": null
     },
     "0931": {
      "name": "SPA_SP3_M",
-     "starts": 18,
+     "starts": 68,
      "modern_starts": 0,
      "votes": {
-      "MP": 18
+      "MP": 68
      },
      "strength": "M",
      "od": false,
      "button": "P",
-     "n": 18,
+     "n": 68,
      "share": 1.0,
      "od_share": 0.0,
      "status": "pure",
@@ -104043,18 +104734,18 @@
     },
     "0933": {
      "name": "SPA_SP3_H",
-     "starts": 1,
+     "starts": 4,
      "modern_starts": 0,
      "votes": {
-      "HP": 1
+      "HP": 4
      },
-     "strength": null,
+     "strength": "H",
      "od": false,
      "button": "P",
-     "n": 1,
+     "n": 4,
      "share": 1.0,
      "od_share": 0.0,
-     "status": "unknown",
+     "status": "pure",
      "root": null
     },
     "0934": {
@@ -104075,15 +104766,15 @@
     },
     "0940": {
      "name": "ATK_SPA_SP1_L_START",
-     "starts": 7,
+     "starts": 8,
      "modern_starts": 0,
      "votes": {
-      "LP": 7
+      "LP": 8
      },
      "strength": "L",
      "od": false,
      "button": "P",
-     "n": 7,
+     "n": 8,
      "share": 1.0,
      "od_share": 0.0,
      "status": "pure",
@@ -104091,6 +104782,171 @@
     },
     "0941": {
      "name": "ATK_SPA_SP1_M_H_EX_START",
+     "starts": 2,
+     "modern_starts": 0,
+     "votes": {
+      "MP": 2
+     },
+     "strength": null,
+     "od": false,
+     "button": "P",
+     "n": 2,
+     "share": 1.0,
+     "od_share": 0.0,
+     "status": "unknown",
+     "root": null
+    },
+    "0942": {
+     "name": "ATK_SPA_SP1_M_H_EX_START",
+     "starts": 15,
+     "modern_starts": 0,
+     "votes": {
+      "HP": 15
+     },
+     "strength": "H",
+     "od": false,
+     "button": "P",
+     "n": 15,
+     "share": 1.0,
+     "od_share": 0.0,
+     "status": "pure",
+     "root": null
+    },
+    "0943": {
+     "name": "ATK_SPA_SP1_M_H_EX_START",
+     "starts": 21,
+     "modern_starts": 0,
+     "votes": {
+      "PP": 20,
+      "LP": 1
+     },
+     "strength": null,
+     "od": true,
+     "button": "P",
+     "n": 1,
+     "share": 1.0,
+     "od_share": 1.0,
+     "status": "od",
+     "root": null
+    },
+    "0955": {
+     "name": "ATK_SPA_SP2_M",
+     "starts": 36,
+     "modern_starts": 0,
+     "votes": {
+      "LK": 35,
+      "none": 1
+     },
+     "strength": "L",
+     "od": false,
+     "button": "K",
+     "n": 35,
+     "share": 1.0,
+     "od_share": 0.0,
+     "status": "pure",
+     "root": null
+    },
+    "0956": {
+     "name": "ATK_SPA_SP2_M",
+     "starts": 20,
+     "modern_starts": 0,
+     "votes": {
+      "MK": 20
+     },
+     "strength": "M",
+     "od": false,
+     "button": "K",
+     "n": 20,
+     "share": 1.0,
+     "od_share": 0.0,
+     "status": "pure",
+     "root": null
+    },
+    "0957": {
+     "name": "ATK_SPA_SP2_M",
+     "starts": 40,
+     "modern_starts": 0,
+     "votes": {
+      "HK": 40
+     },
+     "strength": "H",
+     "od": false,
+     "button": "K",
+     "n": 40,
+     "share": 1.0,
+     "od_share": 0.0,
+     "status": "pure",
+     "root": null
+    },
+    "0958": {
+     "name": "ATK_SPA_SP2_M",
+     "starts": 1,
+     "modern_starts": 0,
+     "votes": {
+      "KK": 1
+     },
+     "strength": null,
+     "od": false,
+     "button": "K",
+     "n": 0,
+     "share": 0.0,
+     "od_share": 1.0,
+     "status": "unknown",
+     "root": null
+    },
+    "1200": {
+     "name": "SAA_BusterWolf_Start",
+     "starts": 10,
+     "modern_starts": 0,
+     "votes": {
+      "MK": 9,
+      "LK": 1
+     },
+     "strength": "M",
+     "od": false,
+     "button": "K",
+     "n": 10,
+     "share": 0.9,
+     "od_share": 0.0,
+     "status": "pure",
+     "root": null
+    },
+    "1210": {
+     "name": "SAA_2_1",
+     "starts": 3,
+     "modern_starts": 0,
+     "votes": {
+      "PP": 2,
+      "none": 1
+     },
+     "strength": null,
+     "od": false,
+     "button": "P",
+     "n": 0,
+     "share": 0.0,
+     "od_share": 0.0,
+     "status": "unknown",
+     "root": null
+    },
+    "1230": {
+     "name": "SA3_START_HIT",
+     "starts": 3,
+     "modern_starts": 0,
+     "votes": {
+      "LP": 2,
+      "MP": 1
+     },
+     "strength": null,
+     "od": false,
+     "button": "P",
+     "n": 3,
+     "share": 0.667,
+     "od_share": 0.0,
+     "status": "shared",
+     "root": null
+    },
+    "1231": {
+     "name": "SA3_START_HIT",
      "starts": 1,
      "modern_starts": 0,
      "votes": {
@@ -104105,132 +104961,21 @@
      "status": "unknown",
      "root": null
     },
-    "0942": {
-     "name": "ATK_SPA_SP1_M_H_EX_START",
-     "starts": 5,
-     "modern_starts": 0,
-     "votes": {
-      "HP": 5
-     },
-     "strength": "H",
-     "od": false,
-     "button": "P",
-     "n": 5,
-     "share": 1.0,
-     "od_share": 0.0,
-     "status": "pure",
-     "root": null
-    },
-    "0943": {
-     "name": "ATK_SPA_SP1_M_H_EX_START",
-     "starts": 6,
-     "modern_starts": 0,
-     "votes": {
-      "PP": 6
-     },
-     "strength": null,
-     "od": true,
-     "button": "P",
-     "n": 0,
-     "share": 0.0,
-     "od_share": 1.0,
-     "status": "od",
-     "root": null
-    },
-    "0955": {
-     "name": "ATK_SPA_SP2_M",
-     "starts": 12,
-     "modern_starts": 0,
-     "votes": {
-      "LK": 12
-     },
-     "strength": "L",
-     "od": false,
-     "button": "K",
-     "n": 12,
-     "share": 1.0,
-     "od_share": 0.0,
-     "status": "pure",
-     "root": null
-    },
-    "0956": {
-     "name": "ATK_SPA_SP2_M",
-     "starts": 8,
-     "modern_starts": 0,
-     "votes": {
-      "MK": 8
-     },
-     "strength": "M",
-     "od": false,
-     "button": "K",
-     "n": 8,
-     "share": 1.0,
-     "od_share": 0.0,
-     "status": "pure",
-     "root": null
-    },
-    "0957": {
-     "name": "ATK_SPA_SP2_M",
-     "starts": 9,
-     "modern_starts": 0,
-     "votes": {
-      "HK": 9
-     },
-     "strength": "H",
-     "od": false,
-     "button": "K",
-     "n": 9,
-     "share": 1.0,
-     "od_share": 0.0,
-     "status": "pure",
-     "root": null
-    },
-    "1200": {
-     "name": "SAA_BusterWolf_Start",
-     "starts": 7,
-     "modern_starts": 0,
-     "votes": {
-      "MK": 6,
-      "LK": 1
-     },
-     "strength": "M",
-     "od": false,
-     "button": "K",
-     "n": 7,
-     "share": 0.857,
-     "od_share": 0.0,
-     "status": "pure",
-     "root": null
-    },
-    "1230": {
+    "1235": {
      "name": "SA3_START_HIT",
-     "starts": 2,
+     "starts": 1,
      "modern_starts": 0,
      "votes": {
-      "LP": 2
+      "LP": 1
      },
      "strength": null,
      "od": false,
      "button": "P",
-     "n": 2,
+     "n": 1,
      "share": 1.0,
      "od_share": 0.0,
      "status": "unknown",
      "root": null
-    },
-    "0720": {
-     "name": null,
-     "starts": 0,
-     "status": "part",
-     "strength": null,
-     "od": false,
-     "button": null,
-     "n": 0,
-     "share": 0.0,
-     "od_share": 0.0,
-     "votes": {},
-     "root": "0715",
-     "modern_starts": 0
     },
     "0624": {
      "name": null,
@@ -104258,6 +105003,20 @@
      "od_share": 0.0,
      "votes": {},
      "root": "0623",
+     "modern_starts": 0
+    },
+    "0947": {
+     "name": null,
+     "starts": 0,
+     "status": "part",
+     "strength": null,
+     "od": false,
+     "button": null,
+     "n": 0,
+     "share": 0.0,
+     "od_share": 0.0,
+     "votes": {},
+     "root": "0942",
      "modern_starts": 0
     },
     "0607": {
@@ -104302,7 +105061,7 @@
      "root": "0943",
      "modern_starts": 0
     },
-    "0945": {
+    "0720": {
      "name": null,
      "starts": 0,
      "status": "part",
@@ -104313,10 +105072,10 @@
      "share": 0.0,
      "od_share": 0.0,
      "votes": {},
-     "root": "0940",
+     "root": "0715",
      "modern_starts": 0
     },
-    "0724": {
+    "0722": {
      "name": null,
      "starts": 0,
      "status": "part",
@@ -104327,21 +105086,7 @@
      "share": 0.0,
      "od_share": 0.0,
      "votes": {},
-     "root": "0717",
-     "modern_starts": 0
-    },
-    "0726": {
-     "name": null,
-     "starts": 0,
-     "status": "part",
-     "strength": null,
-     "od": false,
-     "button": null,
-     "n": 0,
-     "share": 0.0,
-     "od_share": 0.0,
-     "votes": {},
-     "root": "0717",
+     "root": "0715",
      "modern_starts": 0
     },
     "1201": {
@@ -104372,7 +105117,7 @@
      "root": "1200",
      "modern_starts": 0
     },
-    "1232": {
+    "0857": {
      "name": null,
      "starts": 0,
      "status": "part",
@@ -104383,7 +105128,7 @@
      "share": 0.0,
      "od_share": 0.0,
      "votes": {},
-     "root": "1230",
+     "root": "0855",
      "modern_starts": 0
     },
     "0929": {
@@ -104400,7 +105145,7 @@
      "root": "0928",
      "modern_starts": 0
     },
-    "0947": {
+    "0724": {
      "name": null,
      "starts": 0,
      "status": "part",
@@ -104411,10 +105156,10 @@
      "share": 0.0,
      "od_share": 0.0,
      "votes": {},
-     "root": "0942",
+     "root": "0717",
      "modern_starts": 0
     },
-    "0857": {
+    "0726": {
      "name": null,
      "starts": 0,
      "status": "part",
@@ -104425,10 +105170,10 @@
      "share": 0.0,
      "od_share": 0.0,
      "votes": {},
-     "root": "0855",
+     "root": "0717",
      "modern_starts": 0
     },
-    "0856": {
+    "1211": {
      "name": null,
      "starts": 0,
      "status": "part",
@@ -104439,7 +105184,35 @@
      "share": 0.0,
      "od_share": 0.0,
      "votes": {},
-     "root": "0855",
+     "root": "1210",
+     "modern_starts": 0
+    },
+    "1212": {
+     "name": null,
+     "starts": 0,
+     "status": "part",
+     "strength": null,
+     "od": false,
+     "button": null,
+     "n": 0,
+     "share": 0.0,
+     "od_share": 0.0,
+     "votes": {},
+     "root": "1210",
+     "modern_starts": 0
+    },
+    "0945": {
+     "name": null,
+     "starts": 0,
+     "status": "part",
+     "strength": null,
+     "od": false,
+     "button": null,
+     "n": 0,
+     "share": 0.0,
+     "od_share": 0.0,
+     "votes": {},
+     "root": "0940",
      "modern_starts": 0
     },
     "0628": {
@@ -104454,6 +105227,34 @@
      "od_share": 0.0,
      "votes": {},
      "root": "0627",
+     "modern_starts": 0
+    },
+    "1232": {
+     "name": null,
+     "starts": 0,
+     "status": "part",
+     "strength": null,
+     "od": false,
+     "button": null,
+     "n": 0,
+     "share": 0.0,
+     "od_share": 0.0,
+     "votes": {},
+     "root": "1230",
+     "modern_starts": 0
+    },
+    "1237": {
+     "name": null,
+     "starts": 0,
+     "status": "part",
+     "strength": null,
+     "od": false,
+     "button": null,
+     "n": 0,
+     "share": 0.0,
+     "od_share": 0.0,
+     "votes": {},
+     "root": "1235",
      "modern_starts": 0
     },
     "0946": {

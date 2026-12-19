@@ -105,7 +105,8 @@ CREATE TABLE IF NOT EXISTS review_docs (      -- hand-written Full-review conten
 
 -- ===== facts: what the analyzer saw in each capture; rebuilt from replays\
 
-CREATE TABLE IF NOT EXISTS capture_extras_done (replay_id TEXT PRIMARY KEY, version INTEGER, presses INTEGER, rushes INTEGER, done_at TEXT);
+CREATE TABLE IF NOT EXISTS capture_extras_done (replay_id TEXT PRIMARY KEY, version INTEGER, presses INTEGER, rushes INTEGER, done_at TEXT,
+  labels TEXT);   -- T-140 (2026-12-18): both characters' label signatures (shared_core_analyze.label_signature); another or NULL = redo
 
 CREATE TABLE IF NOT EXISTS combo_routes (   -- 2026-11-30: one row per combo (hits row): the route in shog's notation (DR / DRC), resources and life around it
   hit_id INTEGER PRIMARY KEY REFERENCES hits ON DELETE CASCADE, set_key TEXT, replay_id TEXT, attacker_id INTEGER, attacker_char TEXT,

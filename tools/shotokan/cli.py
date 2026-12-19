@@ -127,7 +127,7 @@ Database and outputs
   spots backfill [--set KEY]              coaching-spot counters (set_stats glp_* gapped light pairs, kr_* keypoint reversal cover, mlt_* minus-light throws taken) from the database (backs up first; after reversal backfill / turns_backfill.py)
   spots show SET_KEY [--player NAME]      one set's gapped light pairs, keypoint wake-ups and minus-light throws (for a review)
   extras (--sets KEY ... | --all | --old-super-labels) [--force] [--limit N]  press_outcomes / fireball_rushes from the captures
-                                          (capture_extras.py; backs up first). --force redoes games done at the current version;
+                                          (capture_extras.py; backs up first). A relabel needs no --force (T-140); --force redoes games done at the current version;
                                           --old-super-labels picks the games still carrying pre-T-78 super labels (implies --force)
   uncancelled backfill [--set KEY]        set_stats / game_stats neutral_2mk, uncancelled_2mk (Uncancelled 2MK) from the behaviour
                                           counts, recounting stale ones from the captures first (backs up first)

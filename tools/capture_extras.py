@@ -8,10 +8,14 @@ Per game (each capture is read once):
   situation (ctx), move, what the opponent was doing, distance, the first outcome within about 70 frames and its net damage.
 - fireball_rushes: every raw Drive Rush, and whether it came behind a fireball (full_review_fireball_drive_rush.scan_game,
   30-frame window): fireball state, contact, follow-up, mixup, damage dealt / taken, Drive spent, round won.
-capture_extras_done records each processed game and the VERSION; games already done at this version are skipped, so
-it is incremental. Runs for the ingested set at every ingest (shared_core_db.py); --all backfills every game whose
+capture_extras_done records each processed game, the VERSION and the label signature of its two characters
+(shared_core_analyze.label_signature, T-140); games already done at this version with the same labels are skipped, so
+it is incremental, and a relabel of a character's moves redoes that character's games at the next ingest, re-analysis
+or `extras --all` (a NULL signature, games done before T-140, counts as stale). Runs for the ingested set at every
+ingest (shared_core_db.py); --all backfills every game whose
 capture is on disk (slow: it re-analyses each capture). --force redoes games already done at this VERSION (2026-12-17: after
-a naming change, such as T-78's super names, that didn't bump VERSION); --old-super-labels picks the games whose
+a naming change, such as T-78's super names, that didn't bump VERSION; since T-140 a change to the label tables is caught
+by the signature); --old-super-labels picks the games whose
 press_outcomes / fireball_rushes still carry the pre-T-78 super labels ('Super LV', 'Super Lv', 'Super 0') and implies
 --force. Back up sf6.db first; no -journal is left on success."""
 import os as _os_, sys as _sys_; _sys_.path.insert(0, _os_.path.dirname(_os_.path.abspath(__file__)))
@@ -22,6 +26,7 @@ import shared_core_analyze as A, paths
 import full_review_fireball_drive_rush as FDR
 
 VERSION = 2   # 2: decision-press outcome window skips super flash frames (SA3 read as whiffs), 2026-12-08
+# A label change needs no bump (labels_of below); bump VERSION for a change to what the extras measure or to the naming code.
 # Tables: shotokan/store/schema.sql (2026-12-10). STORE.ensure(con) creates them.
 FDR.ARGS = types.SimpleNamespace(window=30)   # scan_game reads its window from the module's ARGS
 
@@ -38,16 +43,28 @@ def old_super_games(con):
     return out
 
 
-def process(db, set_keys=None, everything=False, limit=None, replays=None, quiet=False, force=False, replay_ids=None):
-    """force: redo games already done at this VERSION; replay_ids: only these games (with force, e.g. old_super_games())."""
-    con = sqlite3.connect(db); STORE.ensure(con)
-    done = {r: v for r, v in con.execute('select replay_id, version from capture_extras_done')}
-    names = dict(con.execute('select player_id, name from players'))
+def labels_of(c1, c2):
+    """The game's label signature: both characters' shared_core_analyze.label_signature (T-140)."""
+    return f'{A.label_signature(c1)},{A.label_signature(c2)}'
+
+
+def pending(con, set_keys=None, everything=False, force=False, replay_ids=None):
+    """The games rows to (re)do: not done, done at another VERSION, or done with another label signature (a relabel of
+    either character since; NULL before T-140), all of them with force; replay_ids: only these games."""
+    done = {r: (v, lab) for r, v, lab in con.execute('select replay_id, version, labels from capture_extras_done')}
     q = 'select set_key, replay_id, game_no, p1_player_id, p2_player_id, p1_char, p2_char, capture_file from games'
     args = []
     if set_keys and not everything:
         q += f" where set_key in ({','.join('?' * len(set_keys))})"; args = list(set_keys)
-    games = [g for g in con.execute(q, args).fetchall() if (force or done.get(g[1]) != VERSION) and (replay_ids is None or g[1] in replay_ids)]
+    return [g for g in con.execute(q, args).fetchall()
+            if (force or done.get(g[1]) != (VERSION, labels_of(g[5], g[6]))) and (replay_ids is None or g[1] in replay_ids)]
+
+
+def process(db, set_keys=None, everything=False, limit=None, replays=None, quiet=False, force=False, replay_ids=None):
+    """force: redo games already done at this VERSION and labels; replay_ids: only these games (with force, e.g. old_super_games())."""
+    con = sqlite3.connect(db); STORE.ensure(con)
+    names = dict(con.execute('select player_id, name from players'))
+    games = pending(con, set_keys, everything, force, replay_ids)
     if limit: games = games[:limit]
     n = skipped = 0
     for sk, rid, gn, p1, p2, c1, c2, cf in games:
@@ -70,8 +87,8 @@ def process(db, set_keys=None, everything=False, limit=None, replays=None, quiet
                         [(sk, rid, r['player_id'], r['char'], r['kind'], r['round'], r['timer'], r['fireball'], int(r['od']), r['state'], r['follow'], r['follow_move'],
                           r['contact'], r['guard'], r['mix'], r['mix_move'], r['mix_result'], r['dealt'], r['taken'], r['net'], r['first'], r['drive_bars'],
                           None if r['won_round'] is None else int(r['won_round'])) for r in rows])
-        con.execute('insert or replace into capture_extras_done values (?,?,?,?,?)',
-                    (rid, VERSION, len(d['decisions']), len(rows), datetime.datetime.now().isoformat(timespec='seconds')))
+        con.execute('insert or replace into capture_extras_done (replay_id, version, presses, rushes, done_at, labels) values (?,?,?,?,?,?)',
+                    (rid, VERSION, len(d['decisions']), len(rows), datetime.datetime.now().isoformat(timespec='seconds'), labels_of(c1, c2)))
         n += 1
         if n % 20 == 0:
             con.commit()

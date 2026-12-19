@@ -517,3 +517,32 @@ def test_build_keeps_per_state_damage_in_the_table_not_the_export(tiny_db, tmp_p
     assert 'damage_ch' not in json.dumps(saved) and saved['damage_formula'] == MF.DAMAGE_FORMULA_NOTE
     table = dict(con.execute("SELECT field, value FROM move_frames WHERE move_id = 640 AND field LIKE '%damage%'").fetchall())
     assert table == {'damage': 700, 'damage_ch': 840, 'damage_pc': 840, 'drive_damage_hit': 5000, 'drive_damage_pc': 10000}
+
+
+# ---------------------------------------------------------------- T-140 (shog 2026-12-18), each failing on the T-132 code
+
+def test_od_alias_with_two_buttons_is_not_doubled():
+    """An OD alias that already names two buttons stays as it is (Terry's OD Quick Burn read '214LPHPP'); a one-button
+    alias still doubles its button for the OD version."""
+    fd = A.frame_data('Terry')
+    got = MF.assign_input('Terry', 'SPA_SP4_EX_1_2', 'Burning Knuckle (Quick Burn) (OD)', None, True, 'P', None, (), fd, 'special')
+    assert got == ('214LPMP or 214LPHP', 'ours')
+    assert MF.assign_input('Testchar', 'SPA_DIVE', 'Test Dive (OD)', None, True, 'K', None, (),
+                           {'aliases': {'Test Dive': 'j.214K'}}, 'special') == ('j.214KK', 'ours')
+
+
+def test_under_sampled_id_keeps_last_patchs_od_status(monkeypatch, tmp_path):
+    """An id with one start after a patch (status 'unknown') takes the OD / strength the map decided on the patch before:
+    Terry's OD Power Charge 0918 read 'Power Charge (L)', a variant of the LK row 0915, until three post-patch starts."""
+    import collections
+    monkeypatch.setattr(MF, 'check', lambda export, fat=None, folder=None: dict(fields={}, chars={}, lines=[]))
+    row = lambda name, n, vote, od=0: {'name': collections.Counter({name: n}), 'obs': {
+        'start': {'classic': n}, 'vote': {vote: n}, 'od': {'1': od, '0': n - od}}}
+    monkeypatch.setattr(MF, '_load_obs', lambda con, patches=None: {
+        ('20261013', 'Terry', 915): row('SPA_SP5_L', 5, 'LK'), ('20261013', 'Terry', 918): row('SPA_SP5_H', 5, 'KK', 5),
+        ('20261217', 'Terry', 915): row('SPA_SP5_L', 4, 'LK'), ('20261217', 'Terry', 918): row('SPA_SP5_H', 1, 'LK', 1)})
+    ex = MF.build(None, folder=str(tmp_path), write_files=False, write_table=False)
+    b = {m['id']: m for m in ex['characters']['Terry']['20261217']}
+    assert b[918]['label'] == 'Power Charge (OD)' and b[918]['od'] is True and b[918]['input'] == '236KK'
+    assert not b[918].get('variant_of') and b[918]['status_carried'] == '20261013' and b[918]['id_status'] == 'od'
+    assert b[915]['label'] == 'Power Charge (L)' and 'status_carried' not in b[915]   # decided on its own patch

@@ -1609,8 +1609,9 @@ def _assign_input(char, name, label, strength, od, button, motion, parts_names=(
         first, sep, rest = al.partition(' > ')
         if '?' in first:
             first = _fill(first, 'OD' if od else strength)
-        elif od and re.search(r'(?<![PK])[PK]$', first):
-            first = first + first[-1]   # 'j.214K' -> 'j.214KK': an OD version doubles the button
+        elif od and re.search(r'(?<![PK])[PK]$', first) and len(re.findall(r'[PK]', first)) < 2:
+            first = first + first[-1]   # 'j.214K' -> 'j.214KK': an OD version doubles the button (T-140: not one that has
+                                        # two buttons already: Terry's '214LPMP or 214LPHP' read '214LPHPP')
         return first + sep + rest, 'ours'
     btn = button if button in ('P', 'K') else None
     motion = str(motion) if motion is not None else None   # the vote's mode can come back as a number (236)
@@ -1787,6 +1788,18 @@ def _load_obs(con, patches=None):
     return out
 
 
+def carry_status(e, old):
+    """(entry, carried from) for one id on one patch (T-140, shog 2026-12-18): an id the map can't decide on this patch
+    (status 'unknown': under MIN_VOTES single-button votes and no OD majority, e.g. one start right after a patch) takes the
+    OD / strength the map decided on the previous patch (old: that patch's move row, id_status 'od' or 'pure'), so Terry's
+    OD Power Charge 0918 with one post-patch start reads OD instead of an L variant of 0915. Returns e unchanged and None
+    otherwise; the row records the patch the status came from (status_carried)."""
+    if not old or (e or {}).get('status') != 'unknown' or old.get('id_status') not in ('od', 'pure'):
+        return e, None
+    src = old.get('status_carried') or old.get('patch')
+    return dict(e, strength=None if old.get('od') else old.get('strength'), od=bool(old.get('od')), status=old['id_status']), src
+
+
 def id_map(per, chain_of):
     """The per-patch move id map (actionids.json body) from the merged obs: {patch: {char: {'%04d' id: entry}}}."""
     from . import actionids as AID
@@ -1857,6 +1870,7 @@ def build(con=None, patches=None, folder=FRAME_DATA, write_files=True, write_tab
                 continue   # a part of another move (the chain table), not a move of its own
             name = a['name'].most_common(1)[0][0] if a['name'] else None
             e = (ids.get(patch, {}).get(ch) or {}).get('%04d' % mv) or {}
+            e, carried_from = carry_status(e, prev.get((ch, mv)))   # T-140: an under-sampled id keeps last patch's OD / strength
             st = e.get('strength'); od = bool(e.get('od'))
             label = _label(name, ch, A)
             if label:
@@ -1881,7 +1895,7 @@ def build(con=None, patches=None, folder=FRAME_DATA, write_files=True, write_tab
             modern = (ob.get('start') or {}).get('modern', 0)
             here[(ch, mv)] = dict(id=mv, name=name, label=label, input=inp, input_how=how, kind=knd, strength=st, od=od,
                                   _cmp=before, _votes=e.get('votes') or {},
-                                  id_status=e.get('status'), starts=starts, modern_share=round(modern / starts, 3) if starts else 0,
+                                  id_status=e.get('status'), **({'status_carried': carried_from} if carried_from else {}), starts=starts, modern_share=round(modern / starts, 3) if starts else 0,
                                   parts=sorted((chain_of.get((p, ch), {}).get(mv) or {}), key=lambda q: -chain_of[(p, ch)][mv][q])[:8],
                                   fields=fields, patch=patch)
         # carry-forward (F4) and the patch-notes marks (Q9)

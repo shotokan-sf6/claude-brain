@@ -1,5 +1,5 @@
 {
- "_note": "2MK Drive Rush cancel break-even combo rates per character with a cancellable 2MK (py tools\\cli.py recount drc, shotokan/drc.py; 2026-12-18, from sf6.db, 9,569 cancels). be_damage: break-even when a Drive bar is valued at the damage it buys in that character's combos; be_margin: at 1.5x that (Drive also pays for defense / burnout safety). bar: that value (pooled 268 where the character has too few routes). rate: the database average. attempts under 60 = a hint. Left out under 20 cancels: Lily 19, Dhalsim 18, Ed 15, Elena 9. C. Viper has 0 2MK Drive Rush cancels, so is not listed: 2MK~Drive Rush is rare for C. Viper because her Drive goes to super jump cancels (labels checked 2026-12-16).",
+ "_note": "2MK Drive Rush cancel break-even combo rates per character with a cancellable 2MK (py tools\\cli.py recount drc, shotokan/drc.py; 2026-12-18, from sf6.db, 9,600 cancels). be_damage: break-even when a Drive bar is valued at the damage it buys in that character's combos; be_margin: at 1.5x that (Drive also pays for defense / burnout safety). bar: that value (pooled 268 where the character has too few routes). rate: the database average. attempts under 60 = a hint. Left out under 20 cancels: Lily 19, Dhalsim 18, Ed 15, Elena 9. C. Viper has 0 2MK Drive Rush cancels, so is not listed: 2MK~Drive Rush is rare for C. Viper because her Drive goes to super jump cancels (labels checked 2026-12-16).",
  "Akuma": {
   "rate": 0.468,
   "be_damage": 0.268,
@@ -10,13 +10,13 @@
   "d_block": 369
  },
  "Blanka": {
-  "rate": 0.392,
-  "be_damage": 0.425,
-  "be_margin": 0.691,
-  "attempts": 186,
-  "bar": 279,
-  "d_hit": 1740,
-  "d_block": 168
+  "rate": 0.386,
+  "be_damage": 0.44,
+  "be_margin": 0.705,
+  "attempts": 189,
+  "bar": 280,
+  "d_hit": 1728,
+  "d_block": 141
  },
  "Cammy": {
   "rate": 0.54,
@@ -91,13 +91,13 @@
   "d_block": 187
  },
  "Mai": {
-  "rate": 0.646,
-  "be_damage": 0.345,
-  "be_margin": 0.676,
-  "attempts": 892,
-  "bar": 269,
+  "rate": 0.644,
+  "be_damage": 0.342,
+  "be_margin": 0.673,
+  "attempts": 896,
+  "bar": 268,
   "d_hit": 1605,
-  "d_block": 387
+  "d_block": 388
  },
  "Rashid": {
   "rate": 0.543,
@@ -118,13 +118,13 @@
   "d_block": 279
  },
  "Terry": {
-  "rate": 0.406,
-  "be_damage": 0.284,
-  "be_margin": 0.587,
-  "attempts": 545,
-  "bar": 286,
-  "d_hit": 1872,
-  "d_block": 456
+  "rate": 0.399,
+  "be_damage": 0.309,
+  "be_margin": 0.621,
+  "attempts": 569,
+  "bar": 287,
+  "d_hit": 1816,
+  "d_block": 436
  },
  "Yasmine": {
   "rate": 0.46,

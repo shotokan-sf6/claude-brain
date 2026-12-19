@@ -15,5 +15,6 @@ Part of `sf6-character-notes` (split out 2026-12-18, T-100): the notes on Terry.
   - **Neutral control:** Power Wave (236LP; slow ground fireball to walk behind).
   - **Anti-air:** Rising Tackle (623P; light 5f for close jumps, heavy reaches furthest forward), 2HP (8f) as the normal backup.
   - **Whiff punish for a knockdown:** 2HK (10f, -11 on block).
-- (suggested) Burning Knuckle, Power Charge, Crack Shoot and Quick Burn are committal; many are punishable on block. Count blocked specials as a separate leak from neutral pressing.
+- **Burning Knuckle naming (2026-12-18):** 214LP is technically Quick Burn and 214MP / 214HP are Burning Knuckle, but call all of them Burning Knuckle, writing the light one "Burning Knuckle (Quick Burn) (L)" and its OD version "Burning Knuckle (Quick Burn) (OD)"; OD Burning Knuckle (214MP+HP) stays "Burning Knuckle (OD)". The strength goes last because the tools read it off the end (T-140, approved by the player).
+- (suggested) Burning Knuckle (including the light one), Power Charge and Crack Shoot are committal; many are punishable on block. Count blocked specials as a separate leak from neutral pressing.
 - (suggested) Rising Tackle (charge) is their invincible reversal; Buster Wolf is a super reversal option.
