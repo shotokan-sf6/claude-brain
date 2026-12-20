@@ -29,6 +29,9 @@ ALLOW = {
     ('shotokan/reanalyze.py', 'con = sqlite3.connect(db)'):
         "regen_reads / the combos post step: inside reanalyze's session lock (take_lock / inside_session), held by this "
         "process; quick_review_reads.main and character_combos.build run store.ensure",
+    ('shotokan/readsregen.py', 'con = sqlite3.connect(db, timeout=timeout)'):
+        "writable(): a BEGIN IMMEDIATE probe after a failed set, rolled back at once (writes nothing), inside reads regen's "
+        "session lock held by this process (T-154)",
     ('shotokan/cli.py', 'rids = X.old_super_games(c)'):
         'reads only (old_super_games) before `extras` backs up and writes through capture_extras.process (store.ensure)',
 }

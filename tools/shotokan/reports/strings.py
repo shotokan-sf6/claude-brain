@@ -12,7 +12,7 @@ structure report, so `report rebuild` refreshes its tables.
         after     the next string after each outcome (throw landed, strike landed, blocked / whiffed, beaten)
         harvest   oki: the second half of the set after 2+ throws landed in the first half against sets where none landed
 Percentages are of strings; (n) is the strings behind a cell. Sets come from the column's group (sets.focus_char /
-opp_char, so a character-swap set counts under its listed character).
+opp_char, so a set with a mid-set character switch counts under the character played most, T-152).
 """
 import collections as C
 import os, sys

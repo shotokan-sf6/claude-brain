@@ -278,8 +278,10 @@ def backfill(db, only=None, quiet=False):
     from . import store as STORE
     con = sqlite3.connect(db); STORE.ensure(con, db)
     keys = [r[0] for r in con.execute('SELECT set_key FROM sets' + (' WHERE set_key LIKE ?' if only else ''), ((only + '%',) if only else ()))]
+    from .store import chunk as _chunk   # T-150: clean points for the writer lock (a waiting short job gets in)
     for n, k in enumerate(keys, 1):
         store(con, k)
+        _chunk(con)
         if n % 200 == 0:
             con.commit()
             if not quiet: print(f'{n}/{len(keys)} sets', flush=True)

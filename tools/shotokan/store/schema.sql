@@ -433,7 +433,7 @@ CREATE INDEX IF NOT EXISTS ix_knockdowns_set ON knockdowns(set_key);
 CREATE INDEX IF NOT EXISTS ix_knockdowns_att ON knockdowns(attacker_id, attacker_char);
 CREATE INDEX IF NOT EXISTS ix_knockdowns_def ON knockdowns(defender_id, defender_char);
 CREATE INDEX IF NOT EXISTS ix_knockdowns_wake ON knockdowns(replay_id, wake_frame);
-CREATE TABLE IF NOT EXISTS round_states (         -- the game-state timeline (T-36, 2026-12-16, shotokan/timeline.py): one row per event (round start / end, combo end, knockdown, wake-up, burnout start / end, super, Drive Impact, Drive spend, neutral reset) plus a tick every 60 live frames while the round timer is under 40; both players' state from gamestate.state_at
+CREATE TABLE IF NOT EXISTS round_states (         -- the game-state timeline (T-36, 2026-12-16, shotokan/timeline.py): one row per event (round start / end, combo end, knockdown, wake-up, burnout start / end, super, Drive Impact, Drive spend, neutral reset) plus a tick every 60 live frames while the round timer is under timeline.TICK_UNDER (40 until T-12, 100 = the whole round since 2026-12-19); both players' state from gamestate.state_at
   set_key TEXT REFERENCES sets ON DELETE CASCADE, replay_id TEXT,
   round INTEGER, frame INTEGER, round_timer INTEGER,   -- frame: the capture's frame number ('i')
   trigger TEXT,            -- round_start, combo_end, knockdown, wakeup, burnout_start, burnout_end, super, drive_impact, drive_spend, neutral_reset, tick, round_end

@@ -59,7 +59,10 @@ def test_backup_recent_ignores_crash_leftovers(db):
 
 
 def test_reused_only_while_unchanged(db):
+    """Outside a lock window (T-150: inside one, the window's first backup stands; test_store_lock_t150.py)."""
     p, con = db
+    from shotokan.store import lock
+    lock.release(p, force=True)   # tiny_db's store.connect held the process lock: this is T-97's rule on its own
     b1 = store.backup_recent(p, 'first')
     assert store.backup_recent(p, 'second') == b1            # nothing changed: the same backup
     con.execute("INSERT INTO sets (set_key, played_date, ingested_at) VALUES ('T97SET2', '2026-12-17', '2026-12-17T11:00:00')")

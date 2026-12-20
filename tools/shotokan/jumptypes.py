@@ -72,10 +72,12 @@ def backfill(db, only=None, quiet=False):
     con = sqlite3.connect(db); STORE.ensure(con, db)
     keys = [r[0] for r in con.execute('SELECT set_key FROM sets' + (' WHERE set_key LIKE ?' if only else ''), ((only + '%',) if only else ()))]
     tot = C.Counter()
+    from .store import chunk as _chunk   # T-150: clean points for the writer lock (a waiting short job gets in)
     for n, k in enumerate(keys, 1):
         r = retype(con, k)
         if r is None: tot['skipped (no jump-in counters)'] += 1; continue
         tot['sets'] += 1; tot['rows changed'] += r['changed']; tot['arc specials'] += r['arc']; tot['jump-ins'] += r['rows']
+        _chunk(con)
         if n % 500 == 0:
             con.commit()
             if not quiet: print(f'{n}/{len(keys)} sets', flush=True)

@@ -7,7 +7,8 @@ section 5); nothing is scored here and no registry metric comes from it (a state
 
 shog's scope (2026-12-16): "lets start with events, but also timeline sampled when the round timer is under 40 seconds."
 So the rows are the events below, plus a fixed tick every TICK frames of live play once the round timer is under
-TICK_UNDER (full-round sampling can be added later by changing TICK_UNDER to 100).
+TICK_UNDER. Since T-12 step 2 (shog 2026-12-19, Q2) TICK_UNDER is 100: a tick every second of the whole round, so the
+win-chance line (shotokan/winchance.py) is smooth and its training sample doesn't follow where the events cluster.
 
   trigger         frame (capture list index -> its 'i')       side            detail / value
   round_start     first live frame of the round (fight_st 4)  -               - / -
@@ -37,7 +38,7 @@ TICK_UNDER (full-round sampling can be added later by changing TICK_UNDER to 100
                   free on the ground for NEUTRAL_HOLD frames
                   and are NEUTRAL_DIST+ units apart
   tick            every TICK live frames while the round       -               - / -
-                  timer is under TICK_UNDER
+                  timer is under TICK_UNDER (the whole round)
   round_end       first frame after live play ends (KO,        -               ko / time / - / -
                   time) or the round's last captured frame
 
@@ -63,7 +64,7 @@ if TOOLS not in sys.path:
 from . import gamestate as G
 
 TICK = 60               # frames of live play between fixed ticks (1 s)
-TICK_UNDER = 40         # ticks only while the round timer is under this (shog, 2026-12-16; 100 = the whole round)
+TICK_UNDER = 100        # ticks while the round timer is under this: 100 = the whole round (T-12, shog 2026-12-19; was 40 from 2026-12-16)
 NEUTRAL_DIST = 2.0      # units (1 square) apart for a neutral reset (round start is 3.0 units; the proposal's 2 squares rarely happens)
 NEUTRAL_HOLD = 15       # frames both players stay free before a neutral reset (longer than any string's gap)
 SPEND_MIN = 2500        # Drive drop (a quarter bar) that counts as a spend; a raw Drive Rush off a parry drops 5,000
@@ -268,11 +269,14 @@ def backfill(db, only=None, workers=None, quiet=False):
     n_sets = rows = done = ok = 0
     cur, buf = None, {}
 
+    from .store import chunk as _chunk   # T-150: clean points for the writer lock (a waiting short job gets in)
+
     def flush():
         nonlocal n_sets, rows
         if cur is not None and buf:
             rows += _write(con, cur, buf); n_sets += 1
             if n_sets % 200 == 0: con.commit()
+            _chunk(con)
 
     with ProcessPoolExecutor(max_workers=workers or max(1, (os.cpu_count() or 2) - 1)) as ex:
         for sk, rid, r, err in ex.map(_job, jobs, chunksize=4):

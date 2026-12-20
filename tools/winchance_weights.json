@@ -1,0 +1,212 @@
+{
+ "about": "Round win-chance weights (shotokan/winchance.py, T-12). P(p1 wins the round) = sigmoid(sum coef[k] * feature[k]), features p1 minus p2, no intercept. Each version is one fit; \"current\" is the one read. Written only by cli.py winchance fit.",
+ "current": 2,
+ "versions": [
+  {
+   "version": 1,
+   "fitted_at": "2026-12-19 18:34",
+   "note": "T-12 step 1 (work/t12/model.py, sklearn, C = 1e4); health weight = its per-side term + hd",
+   "since": null,
+   "sampling": "events + 1 s ticks under @40",
+   "data": {
+    "rows": 649309,
+    "rounds": 17548,
+    "sets": 2979
+   },
+   "coef": {
+    "hd": 3.3614,
+    "hd_el": -0.1932,
+    "hd_el2": 3.177,
+    "drive_d": 0.0337,
+    "burnout_d": -0.131,
+    "super_d": 0.0821,
+    "lvl3_d": 0.0224,
+    "corner_d": -0.3023,
+    "rpt_d": 0.2618,
+    "gpt_d": 0.264
+   },
+   "cv": {
+    "folds": 5,
+    "always_50": {
+     "log_loss": 0.6931,
+     "brier": 0.25
+    },
+    "model": {
+     "log_loss": 0.5479,
+     "brier": 0.1855,
+     "ece": 0.0036,
+     "curve": [
+      {
+       "bin": "0-10%",
+       "pred": 0.0654,
+       "obs": 0.0603,
+       "rounds_weight": 2174.7
+      },
+      {
+       "bin": "10-20%",
+       "pred": 0.1499,
+       "obs": 0.1543,
+       "rounds_weight": 3301.0
+      },
+      {
+       "bin": "20-30%",
+       "pred": 0.2504,
+       "obs": 0.2551,
+       "rounds_weight": 3425.8
+      },
+      {
+       "bin": "30-40%",
+       "pred": 0.3512,
+       "obs": 0.3501,
+       "rounds_weight": 3763.1
+      },
+      {
+       "bin": "40-50%",
+       "pred": 0.4507,
+       "obs": 0.4472,
+       "rounds_weight": 4711.0
+      },
+      {
+       "bin": "50-60%",
+       "pred": 0.5459,
+       "obs": 0.5492,
+       "rounds_weight": 5055.9
+      },
+      {
+       "bin": "60-70%",
+       "pred": 0.6488,
+       "obs": 0.6499,
+       "rounds_weight": 3763.1
+      },
+      {
+       "bin": "70-80%",
+       "pred": 0.7496,
+       "obs": 0.7449,
+       "rounds_weight": 3425.8
+      },
+      {
+       "bin": "80-90%",
+       "pred": 0.8501,
+       "obs": 0.8457,
+       "rounds_weight": 3301.0
+      },
+      {
+       "bin": "90-100%",
+       "pred": 0.9346,
+       "obs": 0.9397,
+       "rounds_weight": 2174.7
+      }
+     ]
+    },
+    "health_only": {
+     "log_loss": 0.5561,
+     "brier": 0.1889,
+     "ece": 0.0022
+    }
+   }
+  },
+  {
+   "version": 2,
+   "fitted_at": "2026-12-19 18:58",
+   "note": "v2: full-round 1 s ticks (T-12 step 2, 2026-12-19)",
+   "since": null,
+   "sampling": "events + 1 s ticks over the whole round",
+   "data": {
+    "rows": 1420541,
+    "rounds": 17603,
+    "sets": 2985
+   },
+   "coef": {
+    "hd": 3.412272,
+    "hd_el": 0.043307,
+    "hd_el2": 2.729574,
+    "drive_d": 0.040831,
+    "burnout_d": -0.087672,
+    "super_d": -5.5e-05,
+    "lvl3_d": 0.045887,
+    "corner_d": -0.304532,
+    "rpt_d": 0.243483,
+    "gpt_d": 0.261931
+   },
+   "cv": {
+    "folds": 5,
+    "always_50": {
+     "log_loss": 0.6931,
+     "brier": 0.25
+    },
+    "model": {
+     "log_loss": 0.5432,
+     "brier": 0.1838,
+     "ece": 0.0034,
+     "curve": [
+      {
+       "bin": "0-10%",
+       "pred": 0.0636,
+       "obs": 0.0581,
+       "rounds_weight": 2396.2
+      },
+      {
+       "bin": "10-20%",
+       "pred": 0.1498,
+       "obs": 0.1542,
+       "rounds_weight": 3276.8
+      },
+      {
+       "bin": "20-30%",
+       "pred": 0.2503,
+       "obs": 0.2553,
+       "rounds_weight": 3314.4
+      },
+      {
+       "bin": "30-40%",
+       "pred": 0.3514,
+       "obs": 0.3505,
+       "rounds_weight": 3667.2
+      },
+      {
+       "bin": "40-50%",
+       "pred": 0.4516,
+       "obs": 0.4491,
+       "rounds_weight": 4741.2
+      },
+      {
+       "bin": "50-60%",
+       "pred": 0.5445,
+       "obs": 0.5468,
+       "rounds_weight": 5155.7
+      },
+      {
+       "bin": "60-70%",
+       "pred": 0.6486,
+       "obs": 0.6495,
+       "rounds_weight": 3667.2
+      },
+      {
+       "bin": "70-80%",
+       "pred": 0.7497,
+       "obs": 0.7447,
+       "rounds_weight": 3314.4
+      },
+      {
+       "bin": "80-90%",
+       "pred": 0.8502,
+       "obs": 0.8458,
+       "rounds_weight": 3276.8
+      },
+      {
+       "bin": "90-100%",
+       "pred": 0.9364,
+       "obs": 0.9419,
+       "rounds_weight": 2396.2
+      }
+     ]
+    },
+    "health_only": {
+     "log_loss": 0.5506,
+     "brier": 0.1868,
+     "ece": 0.0025
+    }
+   }
+  }
+ ]
+}

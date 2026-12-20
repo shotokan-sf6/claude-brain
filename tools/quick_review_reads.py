@@ -236,9 +236,53 @@ LENS_FIX = {
         'Anti-air with {aa}; watch for the jump after your blocked strings (How to Jump, Reactions).'),
     'Neutral skip': ('Neutral', 'Hit after their neutral skips (teleport, Dragonlash Kick, Spin Knuckle, Hooligan...)',
         'Learn where each neutral skip ends and what it is on block; block it and punish, or press a fast normal as it arrives (Beating Unstable Players, Reactions).'),
-    'Drive Rush / Drive Impact': ('Neutral', 'Hit out of your Drive Rush or by their Drive Impact',
-        'Drive Rush after a confirmed hit; answer their raw Drive Impact with your own (Dealing with Drive Rush, Reactions).'),
+    # T-154: the key is the analyzer's lens name (shared_core_analyze: 'Drive Rush / Impact checked', the player hit out of
+    # their own Drive Rush or Drive Impact); it was 'Drive Rush / Drive Impact', which no hit carries, so the leak never came out
+    'Drive Rush / Impact checked': ('Neutral', 'Hit out of your Drive Rush or Drive Impact',
+        'Drive Rush after a confirmed hit or a blocked button, not raw into their buttons; Drive Impact on a read, not where they can answer it with their own (Dealing with Drive Rush, Reactions).'),
 }
+
+
+AA_RATE_FLOOR = 1 / 3   # the pool's median anti-air rate (2026-12-19); the calibrated median (ARCH deciles 'aa_rate') wins when loaded
+
+
+def pressure_counters(hits, p):
+    """(counter hits, punish counters) player p landed in their own pressure (hits.situation 'pressure': the victim had just
+    blocked). A counter hit there caught a press in its startup, the frame trap; a punish counter caught one recovering (a
+    whiffed throw tech, a Drive Reversal, a mashed button), so the two are kept apart. T-153: the 'Counter hits in pressure'
+    habit counted every counter hit and punish counter in the set (111 where 21 came in pressure)."""
+    mine = [h for h in hits if h['attacker'] == p and h['situation'] == 'pressure']
+    return [h for h in mine if h['hit_kind'] == 'counter hit'], [h for h in mine if h['hit_kind'] == 'punish counter']
+
+
+def aa_rate(ss):
+    """(anti-aired, free jump-ins faced, rate) from one player's set_stats; rate None under 3 free jump-ins (as arch_features)."""
+    ss = ss or {}
+    n, f = int(ss.get('jump_ins_anti_aired') or 0), int(ss.get('jump_ins_free') or 0)
+    return n, f, (n / f if f >= 3 else None)
+
+
+def aa_leak(n_me, n_opp):
+    """The 'Anti-airs X vs Y' leak: the opponent landed 2+ more anti-airs."""
+    return n_opp > n_me + 1
+
+
+def aa_strength(n_me, n_opp, ss_me=None, ss_opp=None):
+    """True when the player's anti-airs are a real edge (T-153; the story row read '2 anti-airs' as Worked well beside the
+    'Anti-airs 2 vs 9' leak): 2+ anti-airs, no fewer than the opponent's (so never with the leak), and, when the player faced
+    3+ free jump-ins, an anti-air rate at the pool's median or better and no worse than the opponent's; with too few jump-ins
+    faced to rate, strictly more anti-airs than the opponent."""
+    if n_me < 2 or n_me < n_opp or aa_leak(n_me, n_opp): return False
+    r_me, r_opp = aa_rate(ss_me)[2], aa_rate(ss_opp)[2]
+    if r_me is None: return n_me > n_opp
+    dec = ((ARCH or {}).get('deciles') or {}).get('aa_rate')
+    floor = dec[len(dec) // 2] if dec else AA_RATE_FLOOR
+    return r_me >= floor and (r_opp is None or r_me >= r_opp)
+
+
+def throw_strength(landed, teched):
+    """'Throws landed' is a strength only with 3+ throws that outnumber the opponent's techs of them (T-153)."""
+    return landed >= 3 and landed > teched
 
 
 def load_set(con, key):
@@ -376,8 +420,10 @@ def build_set(sid, order, key, D):
     burn = {p: [e for e in ev if e['player'] == p and e['type'] == 'burnout'] for p in (ME, opp)}
     aa = {p: [h for h in hits if h['attacker'] == p and h['anti_air']] for p in (ME, opp)}
     ch = {p: [h for h in hits if h['attacker'] == p and h['hit_kind'] in ('counter hit', 'punish counter')] for p in (ME, opp)}
+    chp = {p: pressure_counters(hits, p) for p in (ME, opp)}   # (counter hits, punish counters) in the player's pressure (T-153)
     thr = {p: [h for h in hits if h['attacker'] == p and h['hit_kind'] == 'throw'] for p in (ME, opp)}
     techs = {p: [e for e in ev if e['player'] == p and e['type'] == 'throw tech'] for p in (ME, opp)}
+    sset = D.get('ss') or {}
 
     def timing(p, evn):
         ts = [t for t in tim if t['player'] == p and t['event'] == evn]
@@ -428,7 +474,7 @@ def build_set(sid, order, key, D):
         conf = 'Medium' if len(games) >= 3 else 'Low'
         ev_ = (f"After blocking: {ab['press']} of {ab['n']} first actions were attacks ({ab['f0']} on the first free frame), {ab['nothing']} held still. "
                f"On wake-up: {wk['press']} of {wk['n']} were attacks. {jumps[p]} forward jumps, Drive Rush: {drk[p]['raw drive rush']} raw, {drk[p]['pressure drive rush cancel']} pressure cancels, {drk[p]['combo drive rush cancel']} combo cancels, {dp[p]} Drive Parries, {di[p]} Drive Impacts, "
-               f"{len(burn[p])} burnouts. Anti-airs landed: {len(aa[p])}. Counter hits: {len(ch[p])}. Throws landed: {len(thr[p])}, throw techs: {len(techs[p])}.")
+               f"{len(burn[p])} burnouts. Anti-airs landed: {len(aa[p])}. Counter hits + punish counters: {len(ch[p])}. Throws landed: {len(thr[p])}, throw techs: {len(techs[p])}.")
         if aggp is not None:
             ev_ += f" Aggression {aggp:.0%} of the pool (pressing after blocking / on wake-up, Drive Rush pressure, jumps vs the character's norm)" + (f"; fundamentals (few whiffs per press, anti-air rate) {cpp:.0%}." if cpp is not None else '.')
         ARCH_FEATS[p] = feats
@@ -453,10 +499,13 @@ def build_set(sid, order, key, D):
         if sum(h['damage'] for h in v) >= 2500:
             H(player=ME, kind='Strength', area='Offense', habit=f'{tidy(k)} was a top damage starter', seen=ats(v, 5), times=len(v),
               fix=f"{len(v)} hits for {fmt(sum(h['damage'] for h in v))} damage. Keep it.", origin='Game data', confidence='High')
-    if len(ch[ME]) >= 4:
-        H(player=ME, kind='Strength', area='Offense', habit='Counter hits in pressure', seen=ats(ch[ME], 5), times=len(ch[ME]),
-          fix='Your frame traps caught their presses. Keep the gaps short.', origin='Game data (first-hit damage, hitstun)', confidence='High')
-    if len(thr[ME]) >= 3:
+    cp, pp = chp[ME]
+    if len(cp) >= 4:   # only counter hits in the player's pressure: frame traps (T-153; it counted every CH and PC in the set)
+        H(player=ME, kind='Strength', area='Offense', habit='Counter hits in pressure', seen=ats(cp, 5), times=len(cp),
+          fix=f"{len(cp)} counter hits for {fmt(sum(h['damage'] for h in cp))} damage in your pressure: your frame traps caught their presses. Keep the gaps short."
+              + (f" Plus {len(pp)} punish counters there (a press caught recovering: a whiffed throw tech, a Drive Reversal, a mashed button)." if pp else ''),
+          origin='Game data (counter hits in pressure)', confidence='High')
+    if throw_strength(len(thr[ME]), len(techs[opp])):
         H(player=ME, kind='Strength', area='Offense', habit='Throws landed', seen=ats(thr[ME], 5), times=len(thr[ME]),
           fix=f"{len(thr[ME])} throws landed vs {len(techs[opp])} teched. Keep throwing until they tech twice in a row (Improving Shimmy).", origin='Game data', confidence='High')
     for k, v in leaks[:3]:
@@ -466,14 +515,15 @@ def build_set(sid, order, key, D):
             continue
         H(player=ME, kind='Leak', area=area, habit=name, seen=ats(v, 6), times=len(v),
           fix=f"{fmt(dmg)} damage ({dmg / max(1, taken):.0%} of what you took). {fx}", origin='Game data (what you were doing when hit)', confidence='High' if len(v) >= 3 else 'Medium')
-    if len(aa[opp]) > len(aa[ME]) + 1:
+    if aa_leak(len(aa[ME]), len(aa[opp])):
         H(player=ME, kind='Leak', area='Anti-air', habit=f'Anti-airs {len(aa[ME])} vs {len(aa[opp])}', seen=ats(aa[opp], 6), times=len(aa[opp]),
           fix=f"You jumped forward {jumps[ME]} times" + (f" and dive kicked about {dives} times" if DIVE_KICK.get(fchar) else '') + f"; they anti-aired {len(aa[opp])}.", origin='Game data (anti-air)', confidence='High')
-    # raw Drive Rush is only a leak when it keeps getting checked and the player doesn't adjust
+    # a Drive Rush is only a leak when it keeps getting checked and the player doesn't adjust. hits.victim_move 'Drive Rush'
+    # doesn't tell raw from pressure cancels, so the label no longer says 'Raw' (T-153: label matches the count)
     drc = [h for h in theirs if str(h.get('victim_move') or '').startswith('Drive Rush')]
     drc_games = sorted({h['game_no'] for h in drc})
     if len(drc) >= 3 and len(drc_games) >= 2 and drc_games[-1] == max(g['game_no'] for g in games):
-        H(player=ME, kind='Leak', area='Drive', habit='Raw Drive Rush checked repeatedly, no adjustment', seen=ats(drc, 6), times=len(drc),
+        H(player=ME, kind='Leak', area='Drive', habit='Drive Rush checked repeatedly, no adjustment', seen=ats(drc, 6), times=len(drc),
           fix=f"Checked {len(drc)} times for {fmt(sum(h['damage'] for h in drc))}, still checked in the last game. Drive Rush from further out, "
               "after a blocked button, or bait the check and punish it (Dealing with Drive Rush).", origin='Game data (hit out of Drive Rush)', confidence='Medium')
     if burn[ME]:
@@ -503,10 +553,12 @@ def build_set(sid, order, key, D):
     r = 1
     for k, v in best[:2]:
         add('set', 'Offense', 'Worked well', r, f'{k}: {fmt(sum(h["damage"] for h in v))} damage', f"{len(v)} hits started with {k}.", ats(v, 4), 'Hit Confirms', 'High'); r += 1
-    if len(ch[ME]) >= 3:
-        add('set', 'Offense', 'Worked well', r, f'{len(ch[ME])} counter hits', 'Frame traps and buttons into their presses.', ats(ch[ME], 4), 'Stagger Pressure', 'High'); r += 1
-    if len(aa[ME]) >= 2:
-        add('set', 'Defense', 'Worked well', r, f'{len(aa[ME])} anti-airs', 'Their jumps were answered.', ats(aa[ME], 4), 'How to Jump', 'High'); r += 1
+    if len(cp) >= 3:   # T-153: counter hits in pressure only (it counted every CH and PC in the set)
+        add('set', 'Offense', 'Worked well', r, f'{len(cp)} counter hits in pressure', 'Frame traps caught their presses.', ats(cp, 4), 'Stagger Pressure', 'High'); r += 1
+    if aa_strength(len(aa[ME]), len(aa[opp]), sset.get(ME), sset.get(opp)):   # T-153: a real edge over the opponent, never beside the leak
+        n_, f_, rt_ = aa_rate(sset.get(ME))
+        add('set', 'Defense', 'Worked well', r, f'{len(aa[ME])} anti-airs', f"Their jumps were answered: {len(aa[ME])} anti-airs to {len(aa[opp])}"
+            + (f", {n_} of {f_} free jump-ins anti-aired ({rt_:.0%})." if rt_ is not None else '.'), ats(aa[ME], 4), 'How to Jump', 'High'); r += 1
     r = 1
     for k, v in leaks[:3]:
         area, name, fx = lf(k)
@@ -553,7 +605,7 @@ def build_set(sid, order, key, D):
 
     # ---- findings, fixes, training
     fnd = [dict(finding_id=f'{sid}-F1', set_id=sid, skill='game data', category='Summary', applies_to='both', confidence='High',
-                finding=f"Damage: {ME} dealt {fmt(dealt)}, took {fmt(taken)}. Counter hits {len(ch[ME])}/{len(ch[opp])}, anti-airs {len(aa[ME])}/{len(aa[opp])}, throws {len(thr[ME])}/{len(thr[opp])}, burnouts {len(burn[ME])}/{len(burn[opp])} ({ME} / {opp}).",
+                finding=f"Damage: {ME} dealt {fmt(dealt)}, took {fmt(taken)}. Counter hits + punish counters {len(ch[ME])}/{len(ch[opp])} (in pressure {len(chp[ME][0]) + len(chp[ME][1])}/{len(chp[opp][0]) + len(chp[opp][1])}), anti-airs {len(aa[ME])}/{len(aa[opp])}, throws {len(thr[ME])}/{len(thr[opp])}, burnouts {len(burn[ME])}/{len(burn[opp])} ({ME} / {opp}).",
                 evidence='hits, events')]
     fx, tr = [], []
     for i, (k, v) in enumerate(leaks[:3], 1):

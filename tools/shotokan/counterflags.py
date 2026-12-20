@@ -147,11 +147,13 @@ def backfill(db, only=None, workers=8, quiet=False):
     import lethal_check
     from . import sweeps
     tot = C.Counter(sets=len(keys), games=len(jobs), flagged=sum(1 for v in flags.values() if v), unreadable=sum(1 for v in flags.values() if v is None))
+    from .store import chunk as _chunk   # T-150: clean points for the writer lock (a waiting short job gets in)
     for n, k in enumerate(keys, 1):
         for d in store_set(con, k, flags).values(): tot.update({x: d[x] for x in ('cf_counter_hits', 'cf_punish_counters')})
         sweeps.store(con, k)
         lc = lethal_check.check(con, [k])   # commits
         tot['lethal_chances'] += lc['chances']
+        _chunk(con)
         if n % 500 == 0 and not quiet: print(f'{n}/{len(keys)} sets', flush=True)
     con.commit(); con.close()
     return dict(tot)

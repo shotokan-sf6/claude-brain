@@ -17,7 +17,8 @@ Before writing any review text, read `feedback\corrections.md` (the player's ear
 3. Write `prediction.json` (format: an earlier `reviews\...\prediction.json`) and store it: `review predict`. Only then:
 4. `review analyze DIR <player> FORMAT <IDs in played order>`, `review meta`, `review ingest`, then the Quick reads (`tools\quick_review_reads.py`) or the Full review (`review full DIR full.json`, with `happened` / `lessons` on the graded prediction).
 - Batches of Quick sets: `py tools\cli.py queue plan|run` instead.
-- Back up before writes (the CLI does); sf6.db is WAL: never copy it as a plain file. You are the only sf6.db writer while you run.
+- The CLI backs up once per lock window (T-150); sf6.db is WAL: never copy it as a plain file. You are the only sf6.db writer while you run.
+- sf6.db held by a batch (queue run, reanalyze, a backfill): don't wait for it to end. Run `py tools\cli.py db lock acquire rev-<set> --short --wait` (run_in_background if it may take over 2 minutes; it's granted within about 10 minutes). Then do the prediction store / ingest with `SHOTOKAN_SESSION=rev-<set>`, then `py tools\cli.py db lock release rev-<set>`. The hold is capped at 10 minutes, and a single-set ingest takes no full backup.
 
 ## Writing rules
 CLAUDE.md's review rules apply in full: player names (never pronouns, never the character for the player), "G1 R2 @77", squares not units, throws vs throw techs, the three Drive Rush classes, lethal burnouts not counted, "likely" / "unclear" when the data can't prove it, won / lost with rounds separately. Say when no moment was checked on video.

@@ -151,6 +151,7 @@ def backfill(db, workers=None, steps=None, quiet=False):
     vsets = sorted({g[0] for g in games if SJ_CHAR in (g[6], g[7])})
     allsets = sorted({g[0] for g in games})
     con.close()
+    from .store import chunk as _chunk   # T-150: clean points for the writer lock (a waiting short job gets in)
     if 'analyze' in steps:
         import paths
         con = sqlite3.connect(db)
@@ -162,6 +163,7 @@ def backfill(db, workers=None, steps=None, quiet=False):
         n = C.Counter(); lens_sets = C.defaultdict(set)
         with ProcessPoolExecutor(max_workers=workers or max(1, (os.cpu_count() or 2) - 1)) as ex:
             for i, (rid, res, err) in enumerate(ex.map(_analyze, jobs, chunksize=4), 1):
+                _chunk(con)
                 if err: n['errors'] += 1; say('skip', rid, err); continue
                 g = meta[rid]
                 if _apply(con, g, res, n): lens_sets[g[0]].update((g[4], g[5]))

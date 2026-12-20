@@ -423,9 +423,11 @@ def rescore(db, only=None, quiet=False):
     con = sqlite3.connect(db); STORE.ensure(con, db)
     keys = [r[0] for r in con.execute('SELECT set_key FROM sets' + (' WHERE set_key LIKE ?' if only else ''), ((only + '%',) if only else ()))]
     tot = {k: [0, 0] for k in PW_KEYS + MV_KEYS}
+    from .store import chunk as _chunk   # T-150: clean points for the writer lock (a waiting short job gets in)
     for n, k in enumerate(keys, 1):
         store(con, k)
         for m, (o, nw) in recount(con, k, stored=True).items(): tot[m][0] += o; tot[m][1] += nw
+        _chunk(con)
         if n % 200 == 0:
             con.commit()
             if not quiet: print(f'{n}/{len(keys)} sets', flush=True)
@@ -540,8 +542,10 @@ def backfill(db, only=None, workers=None, quiet=False):
         else: miss += 1
     from . import approach as AP
     obs_all = C.defaultdict(list); stat = C.Counter(); mv_all = dict(walk=[], dash=[], rush=[])
+    from .store import chunk as _chunk   # T-150: clean points for the writer lock (a waiting short job gets in)
     with ProcessPoolExecutor(max_workers=workers or max(1, (os.cpu_count() or 2) - 1)) as ex:
         for i, (rid, pw, ncomb, cal_in, err) in enumerate(ex.map(_job, jobs, chunksize=4), 1):
+            _chunk(con)
             if err:
                 if not quiet: print('skip', rid, err)
                 miss += 1; continue

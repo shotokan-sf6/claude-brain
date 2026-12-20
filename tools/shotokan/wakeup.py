@@ -417,8 +417,10 @@ def backfill(db, only=None, workers=None, quiet=False):
         if p: jobs.append((rid, p)); sets_of[sk].append(rid)
         else: miss += 1
     facts, counts, errors = {}, C.Counter(), []
+    from .store import chunk as _chunk   # T-150: clean points for the writer lock (a waiting short job gets in)
     with ProcessPoolExecutor(max_workers=workers or max(1, (os.cpu_count() or 2) - 1)) as ex:
         for i, (rid, fx, tim, exits, err) in enumerate(ex.map(_job, jobs, chunksize=4), 1):
+            _chunk(con)
             if err:
                 errors.append((rid, err)); miss += 1; continue
             facts[rid] = fx
@@ -435,6 +437,7 @@ def backfill(db, only=None, workers=None, quiet=False):
         recount(con, sk, charof)
         n += 1
         if n % 200 == 0: con.commit()
+        _chunk(con)
     con.commit(); con.close()
     if not quiet:
         for rid, e in errors[:20]: print('skip', rid, e)

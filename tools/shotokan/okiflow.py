@@ -63,6 +63,8 @@ import collections as C
 import re
 import statistics as S
 
+from .chars import game_char_sql as GC   # each game's character, not the set's (T-152)
+
 CHAR, MOVE = 'Cammy', '2HP'
 ADV_OK = (1, 8)
 # The blocked 2HP's advantage when the setup is executed properly (the spec's Situations line, shog; T-121) and what a lower
@@ -322,9 +324,9 @@ def turn_values(con, min_n=MIN_TURN):
     from .tickthrow import block_adv
     strings = C.defaultdict(list)
     for ch, k1, k2, k3, k4, kind, madv, wadv, d in con.execute(f"""
-            SELECT CASE WHEN p.attacker_id = s.focus_player_id THEN s.focus_char ELSE s.opp_char END, p.set_key, p.replay_id,
+            SELECT {GC('p.attacker_id')}, p.set_key, p.replay_id,
                    p.attacker_id, p.string_no, p.kind, p.measured_adv, p.wiki_adv, p.damage
-            FROM pressure_strings p JOIN sets s ON s.set_key = p.set_key WHERE {X}
+            FROM pressure_strings p JOIN sets s ON s.set_key = p.set_key LEFT JOIN games g ON g.replay_id = p.replay_id WHERE {X}
             ORDER BY p.set_key, p.replay_id, p.attacker_id, p.string_no, p.idx"""):
         strings[(k1, k2, k3, k4)].append((ch, kind, block_adv(madv, wadv), d or 0))
     by = C.defaultdict(list)
@@ -358,9 +360,9 @@ def priors(con, char=CHAR, min_n=MIN_PRIOR):
     for mv, act, fu, dfn, mr in con.execute(f"""
             SELECT a.move, a.action, a.frames_until, a.defender_id,
                    CASE WHEN a.defender_id = s.focus_player_id THEN s.focus_mr_start ELSE s.opp_mr_start END
-            FROM after_block a JOIN sets s ON s.set_key = a.set_key
+            FROM after_block a JOIN sets s ON s.set_key = a.set_key LEFT JOIN games g ON g.replay_id = a.replay_id
             WHERE {X} AND a.attacker_continued = 0
-              AND (CASE WHEN a.attacker_id = s.focus_player_id THEN s.focus_char ELSE s.opp_char END) = ?""", (char,)):
+              AND {GC('a.attacker_id')} = ?""", (char,)):
         b = band(mr, dfn in notable)
         cl = ab_class(act, fu, 0)
         cells['all'][b][cl] += 1
@@ -391,10 +393,10 @@ def _strings(con, char):
     for r in con.execute(f"""
             SELECT o.set_key, o.replay_id, o.round, o.round_timer, o.attacker_id, o.defender_id, o.string_no, o.idx, o.move, o.startup,
                    o.wiki_adv, o.measured_adv, o.kind, o.gap, o.result, o.hit_kind, o.damage, o.end_reason, o.follow, g.game_no,
-                   CASE WHEN o.defender_id = s.focus_player_id THEN s.focus_char ELSE s.opp_char END,
+                   {GC('o.defender_id')},
                    CASE WHEN o.defender_id = s.focus_player_id THEN s.focus_mr_start ELSE s.opp_mr_start END
             FROM oki_strings o JOIN sets s ON s.set_key = o.set_key LEFT JOIN games g ON g.replay_id = o.replay_id
-            WHERE {X} AND (CASE WHEN o.attacker_id = s.focus_player_id THEN s.focus_char ELSE s.opp_char END) = ?
+            WHERE {X} AND {GC('o.attacker_id')} = ?
             ORDER BY o.set_key, o.replay_id, o.attacker_id, o.string_no, o.idx""", (char,)):
         d = dict(zip(('set_key', 'replay_id', 'round', 'round_timer', 'attacker_id', 'defender_id', 'string_no', 'idx', 'move', 'startup',
                       'wiki_adv', 'measured_adv', 'kind', 'gap', 'result', 'hit_kind', 'damage', 'end_reason', 'follow', 'game_no',
@@ -523,7 +525,9 @@ def _sets(con, set_key=None, player=None, since=None, everyone=False):
             raise SystemExit(f'2hp-flow: {len(keys)} sets match {set_key!r}')
         k = keys[0]
         fp, op, fc, oc = con.execute('SELECT focus_player_id, opp_player_id, focus_char, opp_char FROM sets WHERE set_key = ?', (k,)).fetchone()
-        cam = [p for p, c in ((fp, fc), (op, oc)) if c == CHAR]
+        from .chars import per_set
+        played = per_set(con, [k])   # a player who played CHAR in any game of the set (T-152), else the set's character
+        cam = [p for p, c in ((fp, fc), (op, oc)) if CHAR in ([x for x in played.get((k, p), []) if x] or [c])]
         if player is not None:
             pid = FO.resolve_player(con, player)
             cam = [p for p in cam if p == pid]

@@ -29,6 +29,7 @@ import json, os, sqlite3, sys, datetime, collections as C
 
 # The schema lives in shotokan/store/schema.sql (2026-12-10); store.ensure() creates and upgrades it.
 from shotokan import store as STORE
+from shotokan import chars as CHARS   # the set's character per player (T-152)
 SCHEMA = STORE.schema_sql()   # kept for scripts that still read it
 
 DR_TYPES = ('raw drive rush', 'pressure drive rush cancel', 'combo drive rush cancel', 'whiff drive rush cancel')
@@ -287,6 +288,19 @@ def focus_name(con, focus, info, names=None):
     raise ValueError(f"focus {focus!r} matches {'both' if hit else 'neither'} of {side['p1'][0]} / {side['p2'][0]}: pass the capture name or CFN ID")
 
 
+def set_chars(games, infos, names):
+    """{player_id: [character per game, in game order]} from the capture info blocks (T-152): sides can swap between games,
+    so each game's character is taken by the player's name in that game's capture."""
+    out = C.defaultdict(list)
+    for g in sorted(games, key=lambda g: g.get('game_no') or 0):   # stable: games without a number keep their order
+        i = infos[g['game_id']]
+        for s in ('p1', 'p2'):
+            pid = names.get(i.get(s + '_name'))
+            if pid is not None:
+                out[pid].append(i.get(s + '_char'))
+    return dict(out)
+
+
 def ingest_set(con, outdir, meta, commit=True):
     """meta: set_key, focus (name), played_date, ranked, review ('Full'/'Quick'), format, note, dashboard,
     games_missing, game_times [..], focus_mr [..] (per game, optional), capture_infos {replay_id: capture info block} (optional), reads [rows], habits [rows] (default: review_docs archetypes / habits), source (reads/habits origin),
@@ -323,10 +337,19 @@ def ingest_set(con, outdir, meta, commit=True):
     fg = sum(g['winner'] == focus for g in games) + meta.get('extra_focus_wins', 0)
     og = len(games) - sum(g['winner'] == focus for g in games) + meta.get('extra_opp_wins', 0)
     winner = None if meta.get('incomplete') else (names[focus] if fg > og else names[opp])   # incomplete set (e.g. FT2 left 1-0 / 1-1): no winner
+    # the set's character per player: the most-played one, ties to the one played first (T-152 Q1, 2026-12-19; was game 1's),
+    # with a warning when a player switches mid-set (Q4). A META focus_char / opp_char still overrides.
+    played = set_chars(games, infos, names)
+    for n_, pid_ in ((focus, names[focus]), (opp, names[opp])):
+        note_ = CHARS.switch_note(played.get(pid_, []))
+        if note_:
+            print(f'WARNING ingest {k}: {n_} switched character mid-set ({note_}); set character {CHARS.main_char(played[pid_])} '
+                  '(most games, ties to the first)', file=sys.stderr)
     cur.execute('INSERT INTO sets (set_key, played_date, ranked, format, review, focus_player_id, opp_player_id, focus_char, opp_char, '
                 'focus_games, opp_games, winner_player_id, focus_mr_start, games_missing, note, dashboard, analyzer, ingested_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
                 (k, seen, meta.get('ranked'), meta.get('format', 'FT2'), meta.get('review'), names[focus], names[opp],
-                 meta.get('focus_char') or i0[fs + '_char'], meta.get('opp_char') or i0[os_ + '_char'], fg, og, winner,
+                 meta.get('focus_char') or CHARS.main_char(played.get(names[focus], [])) or i0[fs + '_char'],
+                 meta.get('opp_char') or CHARS.main_char(played.get(names[opp], [])) or i0[os_ + '_char'], fg, og, winner,
                  (meta.get('focus_mr') or [None])[0] or None, meta.get('games_missing', 0), meta.get('note'), meta.get('dashboard'),
                  meta.get('analyzer', 'shared_core_analyze.py'), datetime.datetime.now().isoformat(timespec='seconds')))
     cur.execute('UPDATE sets SET reviewed_at = ? WHERE set_key = ?',
@@ -561,22 +584,24 @@ def mr_changes(con, set_key):
     next game, else calculated with mr_change(); the last game of a set is always calculated. mr_change_source says which:
     'observed', 'calculated', or 'observed; formula says X / Y' when they disagree, which usually means the games are
     stored out of played order. Returns a list of those disagreements."""
-    ranked = con.execute('SELECT ranked, focus_player_id, opp_player_id FROM sets WHERE set_key=?', (set_key,)).fetchone()
+    ranked = con.execute('SELECT ranked, focus_player_id, opp_player_id, focus_char, opp_char FROM sets WHERE set_key=?', (set_key,)).fetchone()
     if not ranked: return []
-    rk, fpid, opid = ranked
-    g = con.execute('SELECT replay_id, game_no, p1_player_id, p2_player_id, p1_mr, p2_mr, winner_player_id FROM games '
+    rk, fpid, opid, fch, och = ranked
+    g = con.execute('SELECT replay_id, game_no, p1_player_id, p2_player_id, p1_mr, p2_mr, winner_player_id, p1_char, p2_char FROM games '
                     'WHERE set_key=? ORDER BY game_no', (set_key,)).fetchall()
     mr_of = lambda row, pid: row[4] if row[2] == pid else row[5] if row[3] == pid else None
+    # MR is per character: after a mid-set switch (T-152) the next game's MR is another character's, so it observes nothing
+    char_of = lambda row, pid: row[7] if row[2] == pid else row[8] if row[3] == pid else None
     warn = []
     for i, row in enumerate(g):
-        rid, _, p1, p2, m1, m2, w = row
+        rid, _, p1, p2, m1, m2, w = row[:7]
         if not rk or not m1 or not m2 or m1 <= 0 or m2 <= 0:
             con.execute('UPDATE games SET p1_mr_change=NULL, p2_mr_change=NULL, mr_change_source=NULL WHERE replay_id=?', (rid,)); continue
         res = lambda pid: 0.5 if w is None else (1 if w == pid else 0)
         calc = (mr_change(m1, m2, res(p1)), mr_change(m2, m1, res(p2)))
         nxt = g[i + 1] if i + 1 < len(g) else None
         obs = None
-        if nxt:
+        if nxt and char_of(nxt, p1) == char_of(row, p1) and char_of(nxt, p2) == char_of(row, p2):
             n1, n2 = mr_of(nxt, p1), mr_of(nxt, p2)
             if n1 and n2 and n1 > 0 and n2 > 0: obs = (n1 - m1, n2 - m2)
         if obs is None: ch, src = calc, 'calculated'
@@ -586,16 +611,21 @@ def mr_changes(con, set_key):
             warn.append(f'{set_key} game {row[1]} ({rid}): MR moved {obs[0]:+d} / {obs[1]:+d}, formula {calc[0]:+d} / {calc[1]:+d} (games out of order?)')
         con.execute('UPDATE games SET p1_mr_change=?, p2_mr_change=?, mr_change_source=? WHERE replay_id=?', (ch[0], ch[1], src, rid))
     first = g[0] if g else None; last = g[-1] if g else None
+    # each player's first and last game on the set's character (T-152: a player who switched mid-set has their main's MR)
+    on = lambda pid, ch: [row for row in g if not ch or not char_of(row, pid) or char_of(row, pid) == ch] or g
+    firsts = {pid: on(pid, ch)[0] for pid, ch in ((fpid, fch), (opid, och))} if g else {}
+    lasts = {pid: on(pid, ch)[-1] for pid, ch in ((fpid, fch), (opid, och))} if g else {}
     if first:   # MR at the start of the set from game 1, for every set (ranked or not; the MR bands use it). Before
         # 2026-12-10 only ranked sets got opp_mr_start here, so a re-ingest erased it on custom-room and casual sets.
-        o0, f0 = mr_of(first, opid), mr_of(first, fpid)
+        o0, f0 = mr_of(firsts[opid], opid), mr_of(firsts[fpid], fpid)
         con.execute('UPDATE sets SET opp_mr_start=?, focus_mr_start=COALESCE(NULLIF(focus_mr_start, 0), ?) WHERE set_key=?',
                     (o0 if o0 and o0 > 0 else None, f0 if f0 and f0 > 0 else None, set_key))
     ends = {}
     if first and last and rk:
-        lc = con.execute('SELECT p1_mr_change, p2_mr_change FROM games WHERE replay_id=?', (last[0],)).fetchone()
         for pid in (fpid, opid):
-            m = mr_of(last, pid); d = lc[0] if last[2] == pid else lc[1]
+            lg = lasts[pid]
+            lc = con.execute('SELECT p1_mr_change, p2_mr_change FROM games WHERE replay_id=?', (lg[0],)).fetchone()
+            m = mr_of(lg, pid); d = lc[0] if lg[2] == pid else lc[1]
             ends[pid] = m + d if m and m > 0 and d is not None else None
         con.execute('UPDATE sets SET focus_mr_end=?, opp_mr_end=? WHERE set_key=?', (ends.get(fpid), ends.get(opid), set_key))
     return warn

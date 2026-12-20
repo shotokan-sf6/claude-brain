@@ -10,6 +10,7 @@ got hit = every 'got ...' outcome; the rest is blocked, parried or whiffed. Net 
 import collections as C
 
 from .. import metrics as M
+from .. import chars as CHARS
 from . import sections as S
 
 LANDED = {'clean hit', 'counter hit', 'punish counter', 'throw', 'reversal', 'whiff punished'}
@@ -62,10 +63,28 @@ def same_char_groups(ctx, target=None):
     return out + g
 
 
+def _pname(ctx, ps):
+    """Display name(s) for a group's 'player' value (id, name, CFN ID or a list): the subject's name for the subject."""
+    out = []
+    for p in (ps if isinstance(ps, list) else [ps]):
+        i = p if isinstance(p, int) else S.player_id(ctx, p)
+        if i == ctx.get('player_id') and ctx.get('name'): out.append(ctx['name']); continue
+        r = ctx['con'].execute('select name from players where player_id=?', (i,)).fetchone()
+        out.append(r[0] if r and r[0] else str(p))
+    return ', '.join(out)
+
+
+def _gbase(ctx, g):
+    """A column's name: its own label when given ('@' character groups get the character's name in front), else the
+    column's own player; presets as sections.label. T-142: player columns used to read the report subject's name."""
+    if g == 'player': return ctx.get('name') or 'Player'
+    if isinstance(g, dict) and g.get('player') is not None: return g.get('label') or _pname(ctx, g['player'])
+    if isinstance(g, dict) and g.get('char') == '@': return f"{_cname(ctx.get('char'))} {g.get('label')}"
+    return S.label(ctx, g)
+
+
 def _glabel(ctx, g, pairs):
-    if g == 'player' or (isinstance(g, dict) and g.get('player')): base = ctx.get('name') or 'Player'
-    else: base = f"{_cname(ctx.get('char'))} {g.get('label')}" if isinstance(g, dict) and g.get('char') == '@' else S.label(ctx, g)
-    return f"{base} ({len({p for _, p in pairs})} pl., {_rounds(ctx, pairs):,.0f} rd)"
+    return f"{_gbase(ctx, g)} ({len({p for _, p in pairs})} pl., {_rounds(ctx, pairs):,.0f} rd)"
 
 
 def neutral(ctx, who=None, groups=None, top=8, min_rounds=20):
@@ -75,7 +94,7 @@ def neutral(ctx, who=None, groups=None, top=8, min_rounds=20):
     G = [G[0]] + [x for x in G[1:] if _rounds(ctx, x[1]) >= min_rounds]
     P = [_presses(ctx, pairs, "ctx like 'neutral%'") for _, pairs in G]
     R = [_rounds(ctx, pairs) or 1 for _, pairs in G]
-    H = [_glabel(ctx, g, pairs) for g, pairs in G]
+    H = [_glabel(ctx, g, pairs) for g, pairs in G]; N = [_gbase(ctx, g) for g, _ in G]
     rows = []
     for lo, hi, lab in DIST_BANDS:
         row = [lab]
@@ -93,7 +112,7 @@ def neutral(ctx, who=None, groups=None, top=8, min_rounds=20):
         d = sorted(x[1] / 2 for x in L if x[1] is not None)
         rows2.append([m, f'{len(L) / R[0]:.2f}', f'{d[len(d) // 2]:.2f}' if d else '-', f"{_rate(L, lambda x: _landed(x[2]))} / {_rate(L, lambda x: _got(x[2]))}", _net(L)]
                      + [f'{o[m] / r:.2f}' for o, r in zip(others, R[1:])])
-    t2 = ['table', ['Button', f'{H[0].split(" (")[0]} a round', 'Median distance', 'Landed / got hit', 'Net per press'] + [f'{h.split(" (")[0]} a round' for h in H[1:]], rows2]
+    t2 = ['table', ['Button', f'{N[0]} a round', 'Median distance', 'Landed / got hit', 'Net per press'] + [f'{n} a round' for n in N[1:]], rows2]
     note = ['note', "Neutral presses only (press_outcomes). First table: share of each group's neutral presses at that distance, with net damage per press in brackets. "
                     "Landed = clean hit, counter hit, punish counter or throw; net = damage dealt minus taken in the exchange. "
                     f"Groups under {min_rounds} rounds are left out; under 100 rounds is a hint, not a norm."]
@@ -143,7 +162,7 @@ def oki(ctx, who=None, groups=None, top=6, min_rounds=20):
     G = [G[0]] + [x for x in G[1:] if _rounds(ctx, x[1]) >= min_rounds]
     con, st, sides = ctx['con'], S._stats(ctx), S._sides(ctx)
     opp_of = {(k, p): o for k, p, c, mr, o, oc in sides}
-    H = [_glabel(ctx, g, pairs) for g, pairs in G]
+    H = [_glabel(ctx, g, pairs) for g, pairs in G]; N = [_gbase(ctx, g) for g, _ in G]
     cols = []
     for g, pairs in G:
         r = _rounds(ctx, pairs) or 1
@@ -182,7 +201,7 @@ def oki(ctx, who=None, groups=None, top=6, min_rounds=20):
     rows2 = [[m, _onblock(ctx.get('char'), m), f'{100 * len(L) / n0:.0f}%', f"{_rate(L, lambda x: _landed(x[2]))} / {_rate(L, lambda x: _got(x[2]))}", _net(L)]
              + [f"{100 * o[m] / (len(c['L']) or 1):.0f}%" for o, c in zip(others, cols[1:])]
              for m, L in sorted(mv.items(), key=lambda kv: -len(kv[1]))[:top]]
-    t2 = ['table', ['Oki button', 'Startup / on block (wiki)', f'{H[0].split(" (")[0]}: share', 'Landed / got hit', 'Net per press'] + [f'{h.split(" (")[0]}: share' for h in H[1:]], rows2]
+    t2 = ['table', ['Oki button', 'Startup / on block (wiki)', f'{N[0]}: share', 'Landed / got hit', 'Net per press'] + [f'{n}: share' for n in N[1:]], rows2]
     note = ['note', "The analyzer counts a press as oki when it's the attacker's first button timed for the opponent's wake-up; about 1 in 10 knockdowns gets one, "
                     "so compare the mix, not the totals. 'Defender pressed' rows are the opponents' wake-up choices in these sets (all wake-ups). "
                     "On block is the wiki value for a button hitting on its first active frame; a meaty that hits on a later active frame is that many frames more plus. "
@@ -195,9 +214,24 @@ def matchup_records(ctx, who=None, ranked=True):
     most games lost net, then lower game win rate, then more damage taken a round."""
     con, pid, st = ctx['con'], ctx['player_id'], S._stats(ctx)
     who = who or {'player': pid, 'char': '@'}
-    keys = {k for k, _ in S.select(ctx, dict(who, ranked=True) if ranked else who)}
+    base = dict(who, ranked=True) if ranked else dict(who)
+    keys = {k for k, _ in S.select(ctx, base)}
+    # a set where someone switched character mid-set (T-152 Q3): each game counts under the matchup it was played in, the set
+    # under every opponent character the subject met on `char`; its set-level damage stays under the set's characters (Q2)
+    ch = ctx.get('char') if who.get('char') == '@' else who.get('char')
+    wide = {k for k, _ in S.select(ctx, dict(base, char=None))} if ch else keys
+    played = CHARS.per_set(con, wide); mixed = CHARS.mixed(played); recs = CHARS.game_records(con, mixed)
     by = C.defaultdict(lambda: [0, 0, 0, []])
     for k, f, o, fc, oc, fg, og in con.execute("select set_key, focus_player_id, opp_player_id, focus_char, opp_char, focus_games, opp_games from sets where coalesce(excluded,'')=''"):
+        if k in mixed and k in wide and pid in (f, o):
+            occ_main = oc if f == pid else fc
+            seen = set()
+            for (c, occ), (gw, gl) in recs.get((k, pid), {}).items():
+                if ch and c != ch: continue
+                x = by[occ]; x[1] += gw; x[2] += gl
+                if occ not in seen: x[0] += 1; seen.add(occ)
+            if k in keys and (k, pid) in st: by[occ_main][3].append(st[(k, pid)])
+            continue
         if k not in keys: continue
         occ, gw, gl = (oc, fg, og) if f == pid else (fc, og, fg)
         x = by[occ]; x[0] += 1; x[1] += gw or 0; x[2] += gl or 0

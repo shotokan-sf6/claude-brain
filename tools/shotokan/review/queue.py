@@ -228,6 +228,8 @@ def _note_and_grade(s, D, pred, opp, F):
 def run(sets_file, first=1, last=None, source=None):
     """Quick-review a batch. Child steps (quick_review_reads) run as separate processes, so the run holds a session
     writer lock and passes it to them through SHOTOKAN_SESSION (2026-12-16); a session the caller already holds is reused.
+    T-150: the run waits in the lock's wait list while another job holds sf6.db, backs up once for its lock window, and
+    after each set offers the lock to a waiting short job every 25 sets / 10 minutes (store.chunk).
     Frozen code (T-84 H2, 2026-12-17): the run first copies the code into <sets.json folder>\\code (shotokan\\freeze.py) and
     runs from that copy in a new process, so the analyzer (folder.analyze), every ingest step and quick_review_reads use
     one version for the whole batch; <sets.json folder>\\runs.jsonl gets the fingerprint and code version per run, and each
@@ -244,7 +246,9 @@ def run(sets_file, first=1, last=None, source=None):
     if os.environ.get(lock.SESSION_ENV):
         return _run(sets_file, first, last, source)
     label = f'queue-run-{os.getpid()}'
-    lock.acquire(label, kind='session', hours=12, session=label, bind_pid=True)
+    # T-150 (shog 2026-12-19): a second long job waits for the running one to end (the lock file's wait list); a short job
+    # (db lock acquire --short --wait) gets in at this run's next chunk boundary (store.chunk after each set)
+    lock.acquire(label, kind='session', hours=12, session=label, bind_pid=True, wait=True, say=lambda m: print(m, flush=True))
     os.environ[lock.SESSION_ENV] = label
     try:
         return _run(sets_file, first, last, source)
@@ -311,3 +315,5 @@ def _run(sets_file, first=1, last=None, source=None):
         if r.returncode:
             sys.exit(f'quick_review_reads failed:\n{r.stderr[-1500:]}')
         print(f"  INGESTED | {actual} | {verdict}", flush=True)
+        from .. import store
+        store.chunk(db=paths.DB, say=lambda m: print('  ' + m, flush=True))   # T-150: a clean point between sets

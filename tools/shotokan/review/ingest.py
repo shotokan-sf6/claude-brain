@@ -4,7 +4,9 @@
 
 facts (2026-12-16, `cli.py reanalyze`): {'reversal' | 'burnout' | 'timeline' | 'safejump' | 'install' | 'rekka' | 'moveframes': {replay_id: capture facts}}, read
 from the captures beforehand (in worker processes) so those steps don't read each capture again; a replay missing from it
-is read as usual. backup=False skips the 2-hour ingest backup (a caller that took its own, e.g. reanalyze). report: a list
+is read as usual. A single-set ingest is a short job (T-150 Q4, shog 2026-12-19): it takes no full backup (its review
+export, the `export` step, is its restore path; a batch backs up once per lock window). backup=False says so outright (a
+caller that took its own, e.g. reanalyze, the queue run). report: a list
 that gets (step, message, ok) per step, so a caller sees an optional step that was skipped.
 
 STEPS is the whole pipeline. Each step names the table(s) it writes (see store/layers.py); a failing optional step is
@@ -146,6 +148,8 @@ def _sweeps(ctx):
 
 
 def _commit(ctx):
+    from ..store import lock
+    lock.assert_held(ctx['db'])   # T-150: a short hold that ran out (or was handed on) doesn't commit; the set's rows roll back
     ctx['con'].commit()   # the connection stays open: the later steps write through it, one savepoint (= transaction) each
     return None
 
@@ -303,7 +307,7 @@ def ingest(outdir, meta, db=None, skip=(), quiet=False, facts=None, backup=True,
     if isinstance(meta, str):
         meta = json.load(open(meta, encoding='utf-8'))
     if backup:
-        store.backup_recent(db, 'ingest')   # Rule 8 (2026-12-13): one backup per 2 hours, so a queue doesn't copy 800 MB per set
+        store.backup_recent(db, 'ingest', short=True)   # T-150 Q4: a short job, no full backup (was Rule 8's 2-hour backup)
     ctx = dict(db=db, outdir=outdir, meta=meta, con=store.connect(db), facts=facts or {}, code_version=codegate.version())
     con = ctx['con']
     if not con.in_transaction:
@@ -325,6 +329,11 @@ def ingest(outdir, meta, db=None, skip=(), quiet=False, facts=None, backup=True,
         if msg and not quiet:
             print(msg)
     if ctx.get('con'):
+        from ..store import lock
+        try:
+            lock.assert_held(db)   # T-150: the later steps' writes too, when the short hold ran out meanwhile
+        except lock.Locked:
+            ctx['con'].rollback(); ctx['con'].close(); raise
         ctx['con'].commit(); ctx['con'].close()
     if os.path.exists(db + '-journal'):
         raise RuntimeError(f'{db}-journal left behind')

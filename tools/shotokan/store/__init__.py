@@ -11,7 +11,11 @@
                                     written as .tmp / .gz.part and renamed when whole; its content marker goes into
                                     sf6.db.backups.json.
   backup_recent(db, label)          reuse a finished backup under 2 hours old whose content marker equals the database's
-                                    now (marker()), else backup().
+                                    now (marker()), else backup(). T-150: one full backup per lock window (the window's
+                                    backup is recorded in the lock file); none for a short job / short hold.
+  prune_backups(db, apply)          backup retention (T-150 Q5: retention()); dry run unless apply.
+  chunk(con)                        a clean point in a long job's loop (T-150: every 25 sets / 10 min a waiting short job
+                                    gets the lock).
   restore_backup(db, src)           put a backup back as sf6.db (T-86: under the writer lock, this process alone; refused
                                     while another writer holds it or another process has the database open).
   lock                              the writer lock (store/lock.py, 2026-12-15): connect() (writable) and ensure() take it
@@ -232,49 +236,118 @@ def restore_backup(db, src):
     return safety
 
 
-def backup_recent(db, label, max_age_h=2):
+def backup_recent(db, label, max_age_h=2, short=False):
     """Back up db unless a finished backup of it is under max_age_h hours old AND holds the database as it is now (sf6.db
-    is ~800 MB; Rule 8, 2026-12-13). Returns the backup path used.
+    is ~800 MB; Rule 8, 2026-12-13). Returns the backup path used, or None when no full backup is due (below).
     T-97 (the T-72 audit's F20): only finished backups count (no .tmp / .part left by a crash), and one is reused only when
     its recorded content marker (backup(), <db>.backups.json) equals marker(db) now, so a backfill never leans on a backup
     that predates sets ingested since; a backup without a recorded marker (older than T-97) is never reused. A queue run
-    takes one backup before its first set and ingests with backup=False, as reanalyze does."""
+    takes one backup before its first set and ingests with backup=False, as reanalyze does.
+    T-150 Q4 (shog 2026-12-19): one full backup per lock window. The window is the lock this process writes under
+    (lock.window: its process lock, a session it created, or the SHOTOKAN_SESSION it runs in); the first backup in it is
+    recorded in the lock file, and every later call in the same window (later steps of a chain, child processes in the
+    session, a batch after a chunk boundary) returns that one without copying. No full backup at all for a short job
+    (short=True: a single-set ingest, whose review export is its restore path) or inside a short hold (db lock acquire
+    --short). Outside any window (a command that backs up before its first write takes the lock) T-97's rule alone applies."""
     import time
+    from . import lock
+    w = lock.window(db, take=False)
+    if short or (w and w.get('short')):
+        return None
+    if w and w.get('backup') and os.path.exists(w['backup']):
+        return w['backup']
     have = [f for f in finished_backups(db) if f.endswith('.gz')]
+    b = None
     if have and time.time() - os.path.getmtime(have[-1]) < max_age_h * 3600:
         rec = _load_registry(db).get(os.path.basename(have[-1]))
         if rec and rec.get('marker') == marker(db):
-            return have[-1]
-    return backup(db, label)
+            b = have[-1]
+    b = b or backup(db, label)
+    if w:
+        lock.note_backup(db, b)
+    return b
 
 
-def prune_backups(db, keep_days=3, daily_days=7, apply=False, today=None):
-    """Retention for sf6.db backups (shog, 2026-12-14): every backup from the last keep_days days, the last one of each day
-    for the daily_days days before that, then the last one of each ISO week. Dates come from the file name
-    (<db>.bak-<YYYY-MM-DD>-<label>). Returns (keep, drop) lists; deletes the drop list only with apply=True.
+def chunk(con=None, db=None, sets=1, say=None):
+    """A clean point in a long job's loop (T-150 Q1; store/lock.py chunk): every 25 sets or 10 minutes, commit and let a
+    waiting short job in. Backfills call it once per set (and per capture read)."""
+    from . import lock
+    return lock.chunk(con, db, sets=sets, say=say)
+
+
+# Retention (T-150 Q5, shog 2026-12-19): every backup from today; the last RET_LAST_PER_DAY of each of the previous
+# RET_RECENT_DAYS days; the last one of each day up to RET_DAILY_DAYS days back; the first of each month forever; then a
+# RET_BUDGET_BYTES budget, deleting the oldest kept first, never the newest RET_NEWEST.
+RET_RECENT_DAYS = 3
+RET_LAST_PER_DAY = 3
+RET_DAILY_DAYS = 14
+RET_BUDGET_BYTES = 30 * 10 ** 9
+RET_NEWEST = 3
+PRUNE_FLAG_SUFFIX = '.prune-applied'   # <db>.prune-applied: written by the first `db prune-backups --apply` (shog's call)
+
+
+def retention(entries, today, budget=RET_BUDGET_BYTES):
+    """The retention rule on [(name, date, order, size)] (order: a sort key within the day, e.g. mtime). Returns
+    (keep, drop) lists of names, keep oldest first. Pure: tests run it on fake names (T-150)."""
+    es = sorted(entries, key=lambda e: (e[1], e[2]))
+    keep = set()
+    by_day, first_of_month = {}, {}
+    for e in es:
+        by_day.setdefault(e[1], []).append(e)
+        first_of_month.setdefault((e[1].year, e[1].month), e)
+    for d, day in by_day.items():
+        age = (today - d).days
+        if age <= 0:
+            keep.update(x[0] for x in day)
+        elif age <= RET_RECENT_DAYS:
+            keep.update(x[0] for x in day[-RET_LAST_PER_DAY:])
+        elif age <= RET_DAILY_DAYS:
+            keep.add(day[-1][0])
+    keep.update(e[0] for e in first_of_month.values())
+    newest = {e[0] for e in es[-RET_NEWEST:]}
+    keep |= newest   # the newest RET_NEWEST always stay, whatever their age (e.g. nothing backed up for two weeks)
+    kept = [e for e in es if e[0] in keep]
+    total = sum(e[3] for e in kept)
+    for e in list(kept):   # oldest first
+        if total <= budget:
+            break
+        if e[0] in newest:
+            continue
+        kept.remove(e); total -= e[3]
+    names = [e[0] for e in kept]
+    return names, [e[0] for e in es if e[0] not in set(names)]
+
+
+def prune_backups(db, apply=False, today=None, budget=RET_BUDGET_BYTES):
+    """Retention for sf6.db backups (T-150 Q5; was 2026-12-14): retention() over the finished, dated backups (dates from the
+    file name <db>.bak-<YYYY-MM-DD>-<label>, order within a day by file time). Returns (keep, drop) lists of paths; deletes
+    the drop list only with apply=True, and the first apply writes <db>.prune-applied (the publish's automatic prune waits
+    for it: the first deletion is shog's call). A backup without a date in its name is left alone (kept, outside the budget).
     T-97: only finished backups are ranked; a .tmp / .part (a backup being written) is left alone, unless it is over a day
     old (left by a crashed backup), then it is dropped."""
     import time
     today = today or datetime.date.today()
     fs = finished_backups(db)
     stale_tmp = [f for f in glob.glob(f'{db}.bak-*') if f.endswith(TEMP_SUFFIXES) and time.time() - os.path.getmtime(f) > 86400]
-    keep, last_of = [], {}
+    undated, entries = [], []
     for f in fs:
         m = re.search(r'\.bak-(\d{4}-\d\d-\d\d)', f)
         if not m:
-            keep.append(f); continue   # not a dated backup: leave it alone
-        d = datetime.date.fromisoformat(m.group(1)); age = (today - d).days
-        if age < keep_days:
-            keep.append(f)
-        else:
-            k = ('day', d) if age < keep_days + daily_days else ('week',) + tuple(d.isocalendar()[:2])
-            last_of[k] = f   # files are in time order: the last one wins
-    keep += list(last_of.values())
-    drop = [f for f in fs if f not in set(keep)] + stale_tmp
+            undated.append(f); continue   # not a dated backup: leave it alone
+        entries.append((f, datetime.date.fromisoformat(m.group(1)), os.path.getmtime(f), os.path.getsize(f)))
+    keep, drop = retention(entries, today, budget)
+    keep = undated + keep
+    drop = drop + stale_tmp
     if apply:
         for f in drop:
             os.remove(f)
+        open(db + PRUNE_FLAG_SUFFIX, 'w', encoding='utf-8').write(datetime.datetime.now().isoformat(timespec='seconds') + '\n')
     return keep, drop
+
+
+def prune_applied(db):
+    """True once `db prune-backups --apply` has run (T-150 Q5): the publish prunes automatically only after that."""
+    return os.path.exists(db + PRUNE_FLAG_SUFFIX)
 
 
 def delete_set(con, set_key, db=None):

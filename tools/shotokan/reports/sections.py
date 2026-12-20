@@ -263,9 +263,22 @@ def matchup_table(ctx, min_sets=2):
     """The subject's sets by opponent character: sets, games won and lost, damage per press both ways."""
     con, pid, ch = ctx['con'], ctx['player_id'], ctx.get('char'); st = _stats(ctx)
     by = C.defaultdict(lambda: [0, 0, 0, [], []])
+    from .. import chars as CHARS
+    mine = [r[0] for r in con.execute('select set_key from sets where focus_player_id=? or opp_player_id=?', (pid, pid))]
+    played = CHARS.per_set(con, mine); mixed = CHARS.mixed(played); recs = CHARS.game_records(con, mixed)
     for k, f, o, fc, oc, fg, og in con.execute("select set_key, focus_player_id, opp_player_id, focus_char, opp_char, focus_games, opp_games from sets where coalesce(excluded,'')=''"):
         if pid not in (f, o): continue
         me, opp, myc, occ, gw, gl = (f, o, fc, oc, fg, og) if f == pid else (o, f, oc, fc, og, fg)
+        if k in mixed:   # a mid-set switch (T-152 Q3): games under the matchup they were played in, set stats under the set's characters (Q2)
+            seen = set()
+            for (c, oc_), (w_, l_) in recs.get((k, me), {}).items():
+                if ch and c != ch: continue
+                x = by[oc_]; x[1] += w_; x[2] += l_
+                if oc_ not in seen: x[0] += 1; seen.add(oc_)
+            if not ch or myc == ch:
+                if (k, me) in st: by[occ][3].append(st[(k, me)])
+                if (k, opp) in st: by[occ][4].append(st[(k, opp)])
+            continue
         if ch and myc != ch: continue
         x = by[occ]; x[0] += 1; x[1] += gw or 0; x[2] += gl or 0
         if (k, me) in st: x[3].append(st[(k, me)])

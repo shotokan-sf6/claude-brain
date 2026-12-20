@@ -173,9 +173,11 @@ def backfill(db, only=None, quiet=False):
     con = sqlite3.connect(db); STORE.ensure(con, db)
     keys = [r[0] for r in con.execute('SELECT set_key FROM sets' + (' WHERE set_key LIKE ?' if only else ''), ((only + '%',) if only else ()))]
     tot = C.Counter()
+    from .store import chunk as _chunk   # T-150: clean points for the writer lock (a waiting short job gets in)
     for n, k in enumerate(keys, 1):
         for d in store(con, k).values(): tot.update(d)
         for d in sweeps.store(con, k).values(): tot['wp_slide'] += d['wp_slide']; tot['wp_hits'] += d['wp_hits']
+        _chunk(con)
         if n % 500 == 0:
             con.commit()
             if not quiet: print(f'{n}/{len(keys)} sets', flush=True)

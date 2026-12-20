@@ -72,8 +72,10 @@ def backfill(db, only=None, quiet=False):
     keys = [r[0] for r in con.execute('SELECT set_key FROM sets' + (' WHERE set_key LIKE ?' if only else ''), ((only + '%',) if only else ()))]
     if not only: BF.refresh_behavior(con)
     tot = C.Counter()
+    from .store import chunk as _chunk   # T-150: clean points for the writer lock (a waiting short job gets in)
     for n, k in enumerate(keys, 1):
         for d in store(con, k).values(): tot.update(d)
+        _chunk(con)
         if n % 500 == 0:
             con.commit()
             if not quiet: print(f'{n}/{len(keys)} sets', flush=True)

@@ -19,7 +19,7 @@ recent builds). Log: tools\batch\publish_auto.log, one line per run; the full ou
 publish_auto_last.log, and of every failing run in publish_auto_failures.log (rotated at 2 MB, 3 kept). The upload target and the admin SSH alias for the health check come from
 publish.json (`upload_target`, `admin_host`), not from this file.
 """
-import ast, contextlib, datetime, glob, hashlib, io, json, os, re, subprocess, sys, time, traceback
+import ast, contextlib, datetime, glob, hashlib, io, json, os, pathlib, re, subprocess, sys, time, traceback
 
 import paths
 
@@ -36,7 +36,7 @@ FAIL_LOG = os.path.join(BATCH, 'publish_auto_failures.log')
 LAST_LOG = os.path.join(BATCH, 'publish_auto_last.log')   # the whole output of the latest run (overwritten each run)
 LOCK = os.path.join(BATCH, 'publish_auto.lock')
 
-QUIET_S = 600              # a write to sf6.db (or a build in publish\out) this recent defers the run
+QUIET_S = 600              # a build in publish\out this recent defers the run (T-150: sf6.db writes no longer do)
 BUILD_TIMEOUT = 1800       # publish.py --dry-run (about 1-2 minutes today)
 UPLOAD_TIMEOUT = 2400      # publish.py --upload: gzip + scp + swap (publish.py's own ssh / scp time out sooner)
 SSH_OPTS = ['-o', 'BatchMode=yes', '-o', 'ConnectTimeout=20']   # a locked ssh-agent fails at once instead of waiting
@@ -45,6 +45,11 @@ STRAY_RX = re.compile(r'^shotokan_web-.*\.(db\.gz|part)$')
 
 
 # ---- small helpers -----------------------------------------------------------------------------------------------------
+
+def _uri(db):
+    """db as a file: URI (T-150, checker): pathlib escapes '#', '%', '?' and spaces that a raw f'file:{db}' would misread."""
+    return pathlib.Path(db).resolve().as_uri()
+
 
 def _cfg():
     return json.load(open(CONFIG, encoding='utf-8'))
@@ -166,27 +171,69 @@ def prune_report(apply):
 
 # ---- what `cli.py publish` runs before publish.py ----------------------------------------------------------------------
 
+def prune_backups_step(db=None):
+    """The publish's sf6.db backup prune (T-150 Q5): applied only once shog has run the first `db prune-backups --apply`
+    (store.prune_applied, the <db>.prune-applied flag); a dry run until then. Returns (applied, keep, drop)."""
+    from shotokan import store
+    db = db or paths.DB
+    applied = store.prune_applied(db)
+    keep, drop = store.prune_backups(db, apply=applied)
+    return applied, keep, drop
+
+
 def prepare(protect=()):
     """metric_defs current, sf6.db backup retention, local build retention, capture queue sync, the manual (raises
-    manual.Leak). Prints what it did."""
+    manual.Leak). Prints what it did.
+    T-150: the sf6.db writes (metric_defs, the capture queue sync) need the writer lock; while someone else holds it they
+    are skipped (the build reads a VACUUM INTO copy, snapshot_copy, so it needs no lock). The backup prune runs only once
+    shog has applied the first prune by hand (store.prune_applied); until then it reports what it would delete."""
     from shotokan import store
-    con = store.connect(paths.DB); ch = store.ensure(con, paths.DB); con.close()   # metric_defs current before the snapshot copies it
-    if ch: print('store:', '; '.join(ch))
-    k, d = store.prune_backups(paths.DB, apply=True)   # retention (2026-12-14)
-    if d: print(f'backups: deleted {len(d)} outside the retention rule, {len(k)} kept')
+    from shotokan.store import lock as DBL
+    try:
+        con = store.connect(paths.DB); ch = store.ensure(con, paths.DB); con.close()   # metric_defs current before the snapshot copies it
+        if ch: print('store:', '; '.join(ch))
+        can_write = True
+    except DBL.Locked as e:
+        print(f'store: writes skipped while the writer lock is held ({str(e).splitlines()[0][:200]})'); can_write = False
+    applied, k, d = prune_backups_step(paths.DB)   # retention (T-150 Q5); automatic only after shog's first --apply
+    if d and applied:
+        print(f'backups: deleted {len(d)} outside the retention rule, {len(k)} kept')
+    elif d:
+        print(f'backups: {len(d)} outside the retention rule, not deleted: the first prune is shog\'s call '
+              f'(py tools\\cli.py db prune-backups, then --apply)')
     keep, drop = prune_builds(apply=True, protect=protect)   # local builds (2026-12-15): newest 3 + newest per day for 7 days
     if drop: print(f'builds: deleted {len(drop)} in publish\\out outside the retention rule, {len(keep)} kept')
     try:   # capture queue (2026-12-15): replays now in replays\ or sf6.db (e.g. another PC's, via inbox import) -> recorded
         from shotokan.intake import wanted as W
         con = store.connect(paths.DB, readonly=True)
         n_open = con.execute("SELECT COUNT(*) FROM capture_queue WHERE status IN ('wanted', 'failed')").fetchone()[0]; con.close()
-        if n_open:   # Rule 8: sync writes, so a backup first (reuses one under 2 hours old, e.g. the ingest's)
+        if n_open and can_write:   # Rule 8: sync writes, so a backup first (once per lock window, T-150)
             print('backup:', store.backup_recent(paths.DB, 'publish-queue'))
             print('capture queue:', dict(W.sync()) or 'no changes')
     except Exception as e:   # bookkeeping, as in batch_record.py: never stop a publish over it (publish.py marks live replays anyway)
         print(f'capture queue not synced ({e})')
     from shotokan import manual as MN   # the site manual (2026-12-15): today's version; a leak stops the publish
     MN.build()
+
+
+@contextlib.contextmanager
+def snapshot_copy(db=None):
+    """T-150 Q6 (shog 2026-12-19): a frozen copy of sf6.db for the publish build. VACUUM INTO from a read-only connection
+    (consistent while writers carry on, no writer lock needed) into a new folder under the system temp directory (outside
+    the repos), named sf6.db so the snapshot's source_name stays the same; the folder is deleted afterwards."""
+    import shutil, sqlite3, tempfile
+    db = db or paths.DB
+    d = tempfile.mkdtemp(prefix='shotokan-publish-')
+    out = os.path.join(d, os.path.basename(db))
+    try:
+        con = sqlite3.connect(f'{_uri(db)}?mode=ro', uri=True)
+        try:
+            con.execute('VACUUM INTO ?', (out,))
+        finally:
+            con.close()
+        yield out
+    finally:
+        shutil.rmtree(d, ignore_errors=True)
 
 
 # ---- fingerprint -------------------------------------------------------------------------------------------------------
@@ -251,7 +298,7 @@ def fingerprint(cfg=None, db=None):
     import sqlite3
     cfg = cfg or _cfg(); db = db or paths.DB
     stat = quick_stat(cfg, db)
-    con = sqlite3.connect(f'file:{db}?mode=ro', uri=True)
+    con = sqlite3.connect(f'{_uri(db)}?mode=ro', uri=True)
     tables, keep_settings = _publish_tables()
     content = {}
     for t in sorted(tables):
@@ -336,7 +383,7 @@ def findings_since(cfg=None, db=None):
     day = m.group(1) if m else None
     mt = datetime.datetime.fromtimestamp(os.path.getmtime(p))
     marker = mt.strftime('%Y-%m-%dT%H:%M:%S') if (not day or mt.strftime('%Y-%m-%d') == day) else day + 'T99'
-    con = sqlite3.connect(f'file:{db}?mode=ro', uri=True)
+    con = sqlite3.connect(f'{_uri(db)}?mode=ro', uri=True)
     n = con.execute('SELECT COUNT(*) FROM sets WHERE ingested_at > ?', (marker,)).fetchone()[0]; con.close()
     return f"{n} sets since {os.path.splitext(os.path.basename(p))[0]} ({marker[:16].replace('T', ' ') if 'T99' not in marker else day})"
 
@@ -344,16 +391,18 @@ def findings_since(cfg=None, db=None):
 # ---- the hourly run ----------------------------------------------------------------------------------------------------
 
 def busy(db=None, known=()):
-    """Why a run should wait, or None: a live sf6.db writer lock (store/lock.py, 2026-12-15), sf6.db or its WAL written
-    in the last QUIET_S seconds (an ingest, a queue, a backfill), or a build / upload in publish\\out that recent (a manual publish)."""
-    db = db or paths.DB; now = time.time()
-    from .store import lock as DBL   # the writer lock (2026-12-15): someone is writing, or a session claimed sf6.db
-    st = DBL.status(db)
-    if st and st['live'] and not (st.get('kind') == 'process' and st.get('pid') == os.getpid()):
-        return DBL.describe(st)
-    for p in _db_files(db):
-        if os.path.exists(p) and now - os.path.getmtime(p) < QUIET_S:
-            return f'{os.path.basename(p)} written {int((now - os.path.getmtime(p)) / 60)} min ago'
+    """Why the hourly run should skip, or None: a long job holding the sf6.db writer lock, or a build / upload in
+    publish\\out under QUIET_S seconds old (a manual publish).
+    T-150 Q6 (shog 2026-12-19): the build reads a VACUUM INTO copy (snapshot_copy), consistent while writers carry on, so a
+    recent write to sf6.db no longer defers it. E2 (shog 2026-12-19): it still skips while a long job holds the lock (a
+    queue run, reanalyze, a backfill, a session claimed by hand: any live lock that isn't a short hold and isn't this
+    process's own), so it doesn't upload a half-done batch every hour; a short hold (db lock acquire --short) doesn't
+    block it. Only `publish auto` asks: a manual `cli.py publish` never waits."""
+    from .store import lock as DBL
+    st = DBL.status(db or paths.DB)
+    if st and st['live'] and not st.get('short') and not (st.get('kind') == 'process' and st.get('pid') == os.getpid()):
+        return 'a long job holds sf6.db: ' + DBL.describe(st).splitlines()[0]
+    now = time.time()
     if os.path.isdir(OUT):
         for n in os.listdir(OUT):
             if n.split('.')[0] in known:   # finished builds this state knows (the last upload, a pending or recorded build)
@@ -455,7 +504,7 @@ def _built_path(out):
 
 def _snapshot_sets(snap):
     import sqlite3
-    con = sqlite3.connect(f'file:{snap}?mode=ro', uri=True)
+    con = sqlite3.connect(f'{_uri(snap)}?mode=ro', uri=True)
     try:
         return con.execute('SELECT COUNT(*), MAX(played_date) FROM sets').fetchone()
     finally:
@@ -493,11 +542,11 @@ def _auto(force=False, combos=False, check=False):
     from shotokan import store
     from shotokan.store import lock as DBL
     try:   # this run writes sf6.db (backup, notables, metric_defs): hold the writer lock for the rest of the run
-        DBL.hold('publish auto', paths.DB)
-    except DBL.Locked as e:
-        return f'deferred ({e})', 0
+        DBL.hold('publish auto', paths.DB); can_write = True
+    except DBL.Locked as e:   # T-150 Q6: the build needs no lock; only this run's own writes wait for the next run
+        can_write = False; print(f'writes skipped (notables, combos, metric_defs, capture queue): {str(e).splitlines()[0][:200]}')
     sets_added = not pub or pub.get('sets') != fp['sets']
-    if sets_added:   # Stage 1 of the publish skill: notables from the Buckler rankings (backs up first, Rule 8)
+    if sets_added and can_write:   # Stage 1 of the publish skill: notables from the Buckler rankings (backs up first, Rule 8)
         print('backup:', store.backup_recent(paths.DB, 'publish-auto'))
         try:
             sys.path.insert(0, TOOLS); import flag_ranked_notables
@@ -521,7 +570,8 @@ def _auto(force=False, combos=False, check=False):
     if pend.get('content') == fp2['content'] and os.path.exists(pend.get('path', '')):
         snap = pend['path']; print('reusing the unuploaded build', snap)
     else:
-        code, out = _run([sys.executable, PUBLISH_PY, '--source', paths.DB, '--config', CONFIG, '--dry-run'], BUILD_TIMEOUT); print(out)
+        with snapshot_copy(paths.DB) as src:   # T-150 Q6: build from a frozen copy, no lock
+            code, out = _run([sys.executable, PUBLISH_PY, '--source', src, '--config', CONFIG, '--dry-run'], BUILD_TIMEOUT); print(out)
         if 'VALIDATION FAILED' in out:
             return 'failed validation', 1
         snap = _built_path(out)

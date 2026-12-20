@@ -43,7 +43,7 @@ Each has the evidence, what to tell the player, and a drill. Pick the two or thr
    - Damage per decision press is the strongest set-winner at this level (winner higher in 84% of sets) but not a band gap against non-notable 1800+ (535 against 528; notables 666). Read it as "get more out of each hit", which is what wins their own sets.
    - Tell them: one confirm into Drive Rush and one corner route for their character; when the opponent is in kill range, spend everything (chess decision).
    - Check the character's route library before naming a Drive Rush route: not every button can Drive Rush cancel (e.g. A.K.I.'s 2MK can't; A.K.I.'s Drive Rush comes after Serpent Lash, see `sf6-character-notes`), and some characters' combo Drive Rushes are counted as raw Drive Rush.
-   - Drill: the character's route library (`tools\combos\<char>.json`, `mcp__shotokan__combo_routes`): one midscreen and one corner route, 10 in a row each side.
+   - Drill: the character's route library (`tools\combos\<char>.json`, `mcp__shotokan__combo_routes`): one midscreen and one corner route, 10 in a row each side. For each starter and hit type, pick the best common route (the most-used among notables, or the highest median damage for the resources), plus an easier step-up if it's hard (`shared-core-review`, Combo drills; 2026-12-20).
 5. **Mediums at mid range, not far-range pokes.**
    - Mediums a round: ≤1600 4.7, 1800+ 5.8, notables 6.2. Only 18% of ≤1600 presses happen at mid range against 30%, and 15% at far range, where about a third whiff.
    - Tell them: walk to the range where their best medium reaches, then press it or wait for the whiff. Fewer far-range buttons.

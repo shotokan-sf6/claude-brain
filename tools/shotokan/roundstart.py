@@ -196,6 +196,7 @@ def backfill(db, only=None, quiet=False):
     con = sqlite3.connect(db); STORE.ensure(con, db)
     keys = [r[0] for r in con.execute('SELECT set_key FROM sets' + (' WHERE set_key LIKE ?' if only else ''), ((only + '%',) if only else ()))]
     n = 0
+    from .store import chunk as _chunk   # T-150: clean points for the writer lock (a waiting short job gets in)
     for i in range(0, len(keys), 200):
         part = keys[i:i + 200]
         data = load(con, part)
@@ -205,6 +206,7 @@ def backfill(db, only=None, quiet=False):
             con.executemany('INSERT INTO set_stats VALUES (?,?,?,?)', [(k, pid, kk, v) for pid, d in m.items() for kk, v in d.items()])
             n += 1
         con.commit()
+        _chunk(con, sets=len(part))
         if not quiet: print(f'{n}/{len(keys)} sets', flush=True)
     con.close()
     return dict(sets=n)

@@ -665,6 +665,7 @@ def rescore(con, set_keys=None, cal=None):
     cal = load_calibration() if cal is None else cal
     keys = set_keys or [r[0] for r in con.execute('SELECT DISTINCT set_key FROM knockdowns')]
     n = 0
+    from .store import chunk as _chunk   # T-150: clean points for the writer lock (a waiting short job gets in)
     for sk in keys:
         rows = _stored(con, sk)
         wakes = _wakes(con, sk)
@@ -677,6 +678,7 @@ def rescore(con, set_keys=None, cal=None):
             r['exception'] = exception_for(r['defender_char'], wk.get('def_move')) if (r['choice'] == 'safe jump' and wk) else None
         _write(con, sk, rows, charof, wakes); n += 1
         if n % 200 == 0: con.commit()
+        _chunk(con)
     con.commit()
     return n
 
@@ -707,8 +709,10 @@ def backfill(db, only=None, workers=None, quiet=False, recalibrate=True):
         if p: jobs.append((rid, p)); sets_of[sk].append(rid); chars[rid] = {'p1': c1, 'p2': c2}
         else: miss += 1
     facts, samples = {}, dict(air=[], walk=[])
+    from .store import chunk as _chunk   # T-150: clean points for the writer lock (a waiting short job gets in)
     with ProcessPoolExecutor(max_workers=workers or max(1, (os.cpu_count() or 2) - 1)) as ex:
         for i, (rid, f, smp, err) in enumerate(ex.map(_job, jobs, chunksize=4), 1):
+            _chunk(con)
             if err:
                 if not quiet: print('skip', rid, err)
                 miss += 1; continue
@@ -724,6 +728,7 @@ def backfill(db, only=None, workers=None, quiet=False, recalibrate=True):
         if not any(r in facts for r in rids): continue
         rows += len(store(con, sk, facts={r: facts[r] for r in rids if r in facts}, cal=cal)); n += 1
         if n % 200 == 0: con.commit()
+        _chunk(con)
     con.commit(); con.close()
     return dict(sets=n, games=len(facts), knockdowns=rows, skipped=miss, air_samples=len(samples['air']))
 

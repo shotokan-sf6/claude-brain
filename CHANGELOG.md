@@ -2,6 +2,14 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.5.10 (2026-12-19, DB lock wait list and backup retention, mid-set character switch, round win chance, Quick reads fixes)
+- Bundled tools: the neutral / oki report column headers fix (T-142).
+- Bundled tools: the T-150 writer-lock wait list, short holds, per-window backups and backup retention (no skill text changes).
+- Bundled tools synced with T-152 (set character = most-played; per-game matchup counts; migration 0027). No skill or agent text changed.
+- tools/ synced: round win chance (`shotokan/winchance.py`, `winchance_weights.json`, `cli.py winchance fit / show`) and full-round ticks in the game-state timeline (T-12 step 2).
+- Bundled tools: quick_review_reads T-153 fixes (see tools).
+- Bundled tools: `reads regen` command, the Drive Rush / Drive Impact leak fix in quick_review_reads, `ranked_build.py` removed.
+
 ## 0.5.9 (2026-12-18, Terry Burning Knuckle labels, relabel-aware capture extras)
 - Terry: 214LP (Quick Burn) is now labelled 'Burning Knuckle (Quick Burn) (L)' / '(OD)', beside Burning Knuckle (M) / (H) / (OD) (T-140, Sean). The frame data aliases and `invuln.NAME_ALIASES` follow.
 - capture_extras redoes a game when either character's labels change. Migration 0026 adds `capture_extras_done.labels`, the per-character `label_signature`, so a relabel no longer needs `extras --force` (T-140).

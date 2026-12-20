@@ -434,8 +434,10 @@ def backfill(db, only=None, workers=None, quiet=False):
         if p: jobs.append((rid, p)); sets[sk].append(rid)
         else: miss += 1
     facts = {}
+    from .store import chunk as _chunk   # T-150: clean points for the writer lock (a waiting short job gets in)
     with ProcessPoolExecutor(max_workers=workers or max(1, (os.cpu_count() or 2) - 1)) as ex:
         for i, (rid, f, err) in enumerate(ex.map(_job, jobs, chunksize=4), 1):
+            _chunk(con)
             if err:
                 if not quiet: print('skip', rid, err)
                 miss += 1; continue
@@ -445,6 +447,7 @@ def backfill(db, only=None, workers=None, quiet=False):
     for sk, rids in sets.items():
         acts += len(store(con, sk, facts={r: facts[r] for r in rids if r in facts})); n += 1
         if n % 200 == 0: con.commit()
+        _chunk(con)
     con.commit(); con.close()
     return dict(sets=n, captures=len(facts), activations=acts, skipped=miss)
 

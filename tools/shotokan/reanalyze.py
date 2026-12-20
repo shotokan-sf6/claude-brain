@@ -435,20 +435,13 @@ class Run:
         os.replace(tmp, os.path.join(self.d, name))
 
 
-def take_lock(db, label, log, wait=60):
-    """The session lock for the whole run: waits while anyone else holds sf6.db, never forces."""
+def take_lock(db, label, log):
+    """The session lock for the whole run: waits while anyone else holds sf6.db, never forces. T-150: it waits in the lock
+    file's wait list as a long job (after any short waiters, and after a running batch ends)."""
     from .store import lock
-    said = 0
-    while True:
-        try:
-            lock.acquire(label, db, kind='session', hours=LOCK_HOURS, session=label, bind_pid=True)
-            os.environ[lock.SESSION_ENV] = label
-            log(f'lock: session {label} taken')
-            return
-        except lock.Locked as e:
-            if time.time() - said > 300:
-                log(f'lock: waiting ({e})'); said = time.time()
-            time.sleep(wait)
+    lock.acquire(label, db, kind='session', hours=LOCK_HOURS, session=label, bind_pid=True, wait=True, say=log)
+    os.environ[lock.SESSION_ENV] = label
+    log(f'lock: session {label} taken')
 
 
 def inside_session(db):
@@ -510,7 +503,7 @@ def main(sets=None, limit=None, dry=False, workers=None, resume=False, post_only
             st = _state(d)
             if not st.get('keys'):   # --post --out DIR on a folder without a per-set run: every set
                 con = _ro(db); st.update(db=db, live=is_live(db), keys=plan(con), scoped=False); con.close()
-            st['post_backup'] = store.backup(db, 'reanalyze-post'); R.log(f"backup: {st['post_backup']}")
+            st['post_backup'] = store.backup_recent(db, 'reanalyze-post'); R.log(f"backup: {st['post_backup']}")   # T-150: once per lock window
             st.setdefault('code', []).append(dict(code, part='post'))
             R.write('state.json', st)
             return post(db, R, st, steps)
@@ -556,7 +549,7 @@ def per_set(db, R, label, sets, limit, workers, resume, max_errors, code=None):
                   keys=keys, scoped=scope is not None, workers=workers, before=counts(con, scope), before_tables=table_counts(con, scope),
                   before_metrics=metric_sets(con, scope))
         con.close()
-        st['backup'] = store.backup(db, 'reanalyze-pre'); R.log(f"backup: {st['backup']}")
+        st['backup'] = store.backup_recent(db, 'reanalyze-pre'); R.log(f"backup: {st['backup']}")   # T-150: once per lock window
         con = _ro(db)
     st.setdefault('code', []).append(dict(code or code_info(), part='resume' if resume else 'start'))   # T-84: per invocation
     R.write('state.json', st)
@@ -646,6 +639,7 @@ def per_set(db, R, label, sets, limit, workers, resume, max_errors, code=None):
                     with open(os.path.join(R.d, 'errors.log'), 'a', encoding='utf-8') as fe:
                         fe.write(f"{T.datetime.now().isoformat(timespec='seconds')} {k}\n{str(e)}\n\n")
                 R.progress(**rec)
+                store.chunk(db=db, say=R.log)   # T-150: a clean point between sets (a waiting short job gets the lock)
                 n = n_ok + fails
                 el = time.time() - t0
                 eta = el / n * (len(jobs) - n) if n else 0

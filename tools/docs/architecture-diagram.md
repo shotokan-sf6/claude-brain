@@ -1,7 +1,7 @@
 # SHOTOKAN architecture diagram
 
 Hand-maintained with ARCHITECTURE.md (rule 10: a structural change updates both). Mermaid renders on GitHub; edit the
-text, not an image. Last updated 2026-12-18 (whiff-punish chances: punished windows count, a button pressed into the whiff is not busy, learned limb reach for whiffers without boxes, whiffs.py, T-137; Kimberly's spray cans: kimberly_stocks.py, can-aware routes and lethal check, cans in strings, T-136; punish windows after moving first: approach.py movement table, with-movement counters, T-106; frame data: inputs in one notation, missing inputs filled from the cache's move names, the frame data tab's order and hover names, T-132; damage by formula, counter hit / punish counter 1.2 times, the per-state damage internal and its check in frames-formula.txt, T-130; one normal value per move, the state formula, varies with height / spacing, X(Y) totals and recovery, active frames from the meaty spread, T-128; rekka chains keep the defender's real choice with its outcome and damage, and Yasmine's Daloy ng Tubig joins as rekka-like with its own counters, T-125; our own move property reference: move ids, the ingest step moveframes, tables move_obs / move_frames, cli.py frames build / check, move_frames.json and the id map action_ids.json, special strengths from the id map on Modern sides, T-114 / T-117; frame data out of public places: code sync and the snapshot ship only our own fields, T-118; rekka chains: the ingest step rekka, table rekka_chains, and one special-name rule for the analyzer's OD / strength passes, T-109 / T-110 / T-112; punish reach from frame data, raw starters dropped, the window recount and the reach audit, T-104; frozen code for long runs and the code version per set, T-84; ingest steps all or nothing, T-85; earlier: combo link learning from flagged captures only, T-63; light confirms per player, T-66; SF6 patches: the patches table, the ingest step patch and the recorder check, T-65; the game-state timeline, T-36; slides as their own move class, T-37, and arc specials as their own jump type, T-56; counter flags per game, T-61, and the lone punish-counter light in the lethal check, T-53; the 2MK~Drive Rush per-set counters and MR-band split, T-47; the ticket tracker; the 2MK~Drive Rush break-even recount; sweeps and C. Viper's super jumps; safe jumps on oki; install tracking; burnout events and the shared game state; earlier: the manual; the Discord bot; the capture queue on the MCP; the hourly publish; jump-in context). How a round is split into neutral, pokes, pressure and oki (with its own diagrams): situations.md.
+text, not an image. Last updated 2026-12-19 (cli.py reads regen: re-write the generated Quick reads of stored sets, readsregen.py, T-154; before that chunked writer lock with a wait list, short holds, one backup per lock window, backup retention with a 30 GB budget, publish builds from a VACUUM INTO copy, T-150; before that 2026-12-18 (whiff-punish chances: punished windows count, a button pressed into the whiff is not busy, learned limb reach for whiffers without boxes, whiffs.py, T-137; Kimberly's spray cans: kimberly_stocks.py, can-aware routes and lethal check, cans in strings, T-136; punish windows after moving first: approach.py movement table, with-movement counters, T-106; frame data: inputs in one notation, missing inputs filled from the cache's move names, the frame data tab's order and hover names, T-132; damage by formula, counter hit / punish counter 1.2 times, the per-state damage internal and its check in frames-formula.txt, T-130; one normal value per move, the state formula, varies with height / spacing, X(Y) totals and recovery, active frames from the meaty spread, T-128; rekka chains keep the defender's real choice with its outcome and damage, and Yasmine's Daloy ng Tubig joins as rekka-like with its own counters, T-125; our own move property reference: move ids, the ingest step moveframes, tables move_obs / move_frames, cli.py frames build / check, move_frames.json and the id map action_ids.json, special strengths from the id map on Modern sides, T-114 / T-117; frame data out of public places: code sync and the snapshot ship only our own fields, T-118; rekka chains: the ingest step rekka, table rekka_chains, and one special-name rule for the analyzer's OD / strength passes, T-109 / T-110 / T-112; punish reach from frame data, raw starters dropped, the window recount and the reach audit, T-104; frozen code for long runs and the code version per set, T-84; ingest steps all or nothing, T-85; earlier: combo link learning from flagged captures only, T-63; light confirms per player, T-66; SF6 patches: the patches table, the ingest step patch and the recorder check, T-65; the game-state timeline, T-36; slides as their own move class, T-37, and arc specials as their own jump type, T-56; counter flags per game, T-61, and the lone punish-counter light in the lethal check, T-53; the 2MK~Drive Rush per-set counters and MR-band split, T-47; the ticket tracker; the 2MK~Drive Rush break-even recount; sweeps and C. Viper's super jumps; safe jumps on oki; install tracking; burnout events and the shared game state; earlier: the manual; the Discord bot; the capture queue on the MCP; the hourly publish; jump-in context)). How a round is split into neutral, pokes, pressure and oki (with its own diagrams): situations.md.
 
 ## Pipeline: capture to site
 
@@ -32,8 +32,12 @@ flowchart LR
   DBF --> DB
   RP -. "every capture" .-> BOB["cli.py burnout backfill [--workers N]<br/>burnout_events + bo_* counters; no re-analysis"]
   BOB --> DB
-  RP -. "every capture" .-> TLB["cli.py timeline backfill [--workers N]<br/>round_states (events + ticks under 40 on the timer);<br/>no re-analysis"]
+  RP -. "every capture" .-> TLB["cli.py timeline backfill [--workers N]<br/>round_states (events + a 1 s tick over the whole round, T-12);<br/>no re-analysis"]
   TLB --> DB
+  DB -- "round_states, games, sets (read-only)" --> WCF["cli.py winchance fit [--since DATE] (winchance.py, T-12)<br/>logistic round win chance: mirrored rows, 1 / rows per round,<br/>5-fold CV by set; ECE + log loss vs health only"]
+  WCF -- "new version" --> WCW["tools/winchance_weights.json<br/>(versioned weights, current)"]
+  WCW -. "P at read time (no column)" .-> WCS["cli.py winchance show SET_KEY<br/>per-round line + 3 biggest swings per game<br/>(state only, with the caption)"]
+  DB -- "round_states (read-only)" --> WCS
   RP -. "install characters' captures" .-> INB["cli.py install backfill [--workers N]<br/>install_activations, install flag on strings / pokes /<br/>press_outcomes, inst_* counters; no re-analysis"]
   INB --> DB
   RP -. "rekka characters' captures (Jamie, Yasmine)" .-> RKB["cli.py rekka backfill [--workers N]<br/>rekka_chains + rk_* / rkd_* (rekka) and rkl_* / rkld_* (rekka-like) counters; no re-analysis"]
@@ -49,13 +53,15 @@ flowchart LR
   SJX --> DB
   RP -. "every stored set (2026-12-16)" .-> RAN["cli.py reanalyze [--workers N] [--resume] [--dry]<br/>from a frozen copy of the code in OUT/code (T-84; not --dry),<br/>analyzer + capture facts in N processes,<br/>the normal ingest STEPS serially (review layer kept),<br/>then --post [--steps a,b]: combos, spectra_calibrate, archetypes,<br/>recount bands, findings, report rebuild, recount drc"]
   RAN --> DB
+  DB -. "sets whose reads were all generated (T-154)" .-> RRG["cli.py reads regen [--sets K,...] [--dry]<br/>quick_review_reads per set, source label kept,<br/>hand-written reads / Full sets / review_docs untouched;<br/>session lock, one backup, chunk per set;<br/>rows changed / added / removed per habit"]
+  RRG --> DB
   RP -. "all captures" .-> PS["projectile_speeds.py<br/>flight fit per move -> frame_data/projectile_speeds.json"]
   PS -.-> AN
   Q["cli.py queue plan / run<br/>(batches, Quick; run from a frozen copy<br/>of the code in OUT/code, T-84)"] -.-> REV
 
   subgraph ING["Ingest pipeline (review/ingest.py STEPS; each step in its own SAVEPOINT, a failed optional step rolled back and logged, T-85)"]
     direction TB
-    S1["set: sets, games, facts, set_stats, sets.code_version (T-84)<br/>(+ counter flags per game: cf_games / cf_rounds / cf_counter_hits / cf_punish_counters, T-61)"] --> S2["MR changes"] --> S3["prediction link"] --> S3p["patch (patches.py: games.patch / patch_source, sets.patch from the Buckler time; T-65)"] --> S4["lethal check<br/>(lone punish-counter light counts on flagged games, T-53;<br/>light confirms per player: set_stats / game_stats lcf_*, T-66)"] --> S4b["structure and conditioning (set_stats sc_*)"]
+    S1["set: sets, games, facts, set_stats, sets.code_version (T-84)<br/>(+ counter flags per game: cf_games / cf_rounds / cf_counter_hits / cf_punish_counters, T-61)<br/>sets.focus_char / opp_char = most-played character, warning on a mid-set switch (chars.py, T-152)"] --> S2["MR changes<br/>(per character: start / end on the set's character, no observed change across a switch, T-152)"] --> S3["prediction link"] --> S3p["patch (patches.py: games.patch / patch_source, sets.patch from the Buckler time; T-65)"] --> S4["lethal check<br/>(lone punish-counter light counts on flagged games, T-53;<br/>light confirms per player: set_stats / game_stats lcf_*, T-66)"] --> S4b["structure and conditioning (set_stats sc_*)"]
     S4b --> S4c["reversal economy + wake-up options and EV (reversal.py + wakeup.py: wake_ups def_* / ev_*, rev_*, wev_*, burnout exposure)"]
     S4c --> S4bo["burnout events (burnout.py + gamestate.state_at: burnout_events, set_stats / game_stats bo_*)"]
     S4bo --> S4tl["game-state timeline (timeline.py + gamestate.state_at: round_states; T-36)"]
@@ -79,7 +85,7 @@ flowchart LR
   DB --> PB["publish.py<br/>snapshot + indexes + metric_defs<br/>+ capture_queue (column allowlist,<br/>replays already games -> recorded)"]
   PB --> WEB["Site + MCP<br/>shotokan.hogberg.dev<br/>(MCP tool capture_queue)"]
   PB -. "style_labels; common.profile_line -> player_character.profile_line_json (schema 1.10, T-75)" .-> PPL["player page: archetype + trait line,<br/>labels held in most sets, scores in a fold"]
-  HP["cli.py publish auto (publishing.py)<br/>hourly, Task Scheduler: publish_auto.ps1<br/>defer if code not approved (codegate, T-83);<br/>defer if sf6.db written in 10 min; fingerprint of inputs;<br/>notables on new sets; prepare + build + upload (BatchMode)<br/>healthz; prune publish/out (newest 3 + 1 a day, 7 days)"]
+  HP["cli.py publish auto (publishing.py)<br/>hourly, Task Scheduler: publish_auto.ps1<br/>defer if code not approved (codegate, T-83);<br/>builds from a VACUUM INTO copy in temp (T-150);<br/>skips while a long job holds the lock (a short hold doesn't block);<br/>fingerprint of inputs; notables on new sets (skipped while locked);<br/>prepare + build + upload (BatchMode)<br/>healthz; prune publish/out (newest 3 + 1 a day, 7 days)"]
   DB -. "fingerprint (read-only)" .-> HP
   HP -- "only when the inputs changed" --> PB
   HP -. "one line per run" .-> HPL["tools/batch/publish_auto.log<br/>+ failures log"]
@@ -141,6 +147,7 @@ flowchart TB
     MAN2["manual.py<br/>site manual: collect, anonymize, leak check, versions"]
     FOC["focus.py<br/>focus tracker (feedback/focus.json)"]
     OKF["okiflow.py<br/>Cammy oki 2HP flow + EV model<br/>(read-only v1, T-115)"]
+    CHR["chars.py (T-152)<br/>characters per game and per set: main_char (most played, ties first),<br/>label 'Elena (G1 Chun-Li)', game_records (games per matchup),<br/>game_char_sql (a row's game character), switches; migration 0027"]
     RST["roundstart.py<br/>round starts: first hit, opening exchange,<br/>carry (victim cornered), opener repeats"]
     REC["reversal.py<br/>wake_ups, reversal economy, calibration"]
     WKE["wakeup.py<br/>wake-up options (backdash, air options),<br/>option x oki choice EV, wev_* counters, backfill"]
@@ -149,7 +156,8 @@ flowchart TB
     INS["install.py<br/>install tracking: Juri / Guile / Blanka / Jamie / Yasmine SA2,<br/>C.Viper SA1: activations, context, start / end frames,<br/>install flag, relabel (migration 0011)"]
     SJM["safejump.py<br/>safe-jump check: every knockdown's advantage vs the jumper's number<br/>(Chun-Li 46, Zangief 43, A.K.I. 44, others 42, Dhalsim setup),<br/>first oki choice, oki jump class, perfect vs regular parry,<br/>landing advantage, Drive lost, exceptions (Lily wind DP)"]
     GST["gamestate.py<br/>state_at(frames, i): health + white health, Drive,<br/>burnout, super, wall distance, cornered, timer<br/>(shared with the game-state timeline)"]
-    TLM["timeline.py (T-36)<br/>game-state timeline: round_states rows at events<br/>(round start / end, combo end, knockdown, wake-up, burnout,<br/>super, Drive Impact, Drive spend, neutral reset)<br/>+ a tick every 60 frames under 40 on the timer; local only"]
+    TLM["timeline.py (T-36)<br/>game-state timeline: round_states rows at events<br/>(round start / end, combo end, knockdown, wake-up, burnout,<br/>super, Drive Impact, Drive spend, neutral reset)<br/>+ a tick every 60 frames over the whole round (TICK_UNDER 100, T-12); local only"]
+    WCM["winchance.py (T-12)<br/>round win chance from a round_states row: features, p(), swings,<br/>contexts (rounds to win, game point), fit (IRLS, mirrored, grouped CV),<br/>weights in tools/winchance_weights.json"]
     TTE["tickthrow.py<br/>tick-throw economy: plant and harvest;<br/>throw share of turns"]
     PUN["punish.py<br/>punish starter chosen vs best available:<br/>capture facts backfill, startup calibration, verdicts,<br/>window_reach (missed windows out of reach; reach_source:<br/>frame_data reach, not route max_dist, T-104),<br/>rescore recounts punish_windows_* and the _mv twins<br/>(with movement: reaches_moving, T-106), audit file"]
     WFR["whiffs.py (T-137)<br/>learned hurtbox fronts of whiffed moves without boxes:<br/>20th pct of distance - punisher box reach over punished whiffs,<br/>floor 0.40; whiffs learn / whiffs backfill"]
@@ -160,6 +168,7 @@ flowchart TB
     PTM["patches.py (T-65)<br/>patches table (seed from Buckler battle_change, go-lives by hand),<br/>games.patch / sets.patch from the Buckler / played / recording time,<br/>recorder sanity check, migration 0016"]
     CFL["counterflags.py (T-61)<br/>per-game counter-flags fact (capture v3.6+),<br/>cf_* counters, flagged_sql(), backfill,<br/>CH / PC share table; CLI lights / lights-backfill<br/>(lethal_check.light_confirm, T-53 / T-66)"]
     RAN2["reanalyze.py<br/>full re-analysis + re-ingest of every set:<br/>meta from the stored rows, session lock, one backup,<br/>progress / resume, --post, summary.json"]
+    RRG2["readsregen.py (T-154)<br/>re-write generated Quick reads:<br/>plan (SQL of generated_reads), regen_reads per set,<br/>per-habit diff, --dry on a VACUUM INTO copy"]
     SJP["superjump.py<br/>C. Viper super jumps (SJUMP state, SJC steps,<br/>jump_ins jump_type / cancel_from, Drive 'Super Jump'),<br/>targeted backfill, migration 0014"]
     SPT["spots.py<br/>coaching spots: gapped light pairs,<br/>keypoint reversal cover, minus-light throws"]
     DRC["drc.py<br/>2MK~Drive Rush break-even (recount drc):<br/>per character, win split, per player, by MR band;<br/>per-set counters drc_* (ingest step drc, backfill);<br/>writes drc_breakeven.json"]
@@ -171,8 +180,9 @@ flowchart TB
     CLI["cli.py<br/>one entry point"]
   end
   SC -- "store.ensure()" --> DB[("sf6.db")]
-  LCK["store/lock.py<br/>writer lock: sf6.db.lock<br/>(process / session; realpath + normcase path,<br/>unreadable lock retried, T-97)"] -. "one writer: every writer via store.connect / ensure<br/>(old scripts too, T-97; test_sqlite_writers), publish auto,<br/>db restore-backup (alone, no open readers), restore-review" .-> DB
-  DB -. "store.backup: .tmp / .gz.part, renamed to .gz when whole;<br/>backup_recent reuses one only while marker() is unchanged (T-97)" .-> BAK[("history/sf6.db.bak-*.gz<br/>+ sf6.db.backups.json (markers)")]
+  LCK["store/lock.py<br/>writer lock: sf6.db.lock<br/>(process / session / short (10 min cap); realpath + normcase path,<br/>unreadable lock retried, T-97;<br/>wait list + hand-over: short, resume, long;<br/>chunk(): batches yield every 25 sets / 10 min, T-150)"] -. "one writer: every writer via store.connect / ensure<br/>(old scripts too, T-97; test_sqlite_writers), publish auto,<br/>db restore-backup (alone, no open readers), restore-review" .-> DB
+  DB -. "store.backup: .tmp / .gz.part, renamed to .gz when whole;<br/>backup_recent reuses one only while marker() is unchanged (T-97);<br/>one full backup per lock window, none for short jobs (T-150)" .-> BAK[("history/sf6.db.bak-*.gz<br/>+ sf6.db.backups.json (markers)")]
+  BAK -. "db prune-backups: today all, 3 a day x3, 1 a day x14, first of month,<br/>30 GB budget; publish prunes only after the first --apply (T-150)" .-> BAK
   BHC -- "behaviour counts (spectra.BEH, uncancelled)" --> BCF[("history/beh_cache.json")]
   MG --> DB
   LY -- "schema_tables" --> DB
@@ -214,6 +224,8 @@ flowchart TB
   CLI --> SJM
   RV -- "ingest step safejump (after timeline)" --> SJM
   CLI --> TLM
+  CLI --> WCM
+  WCM -- "reads round_states rows" --> TLM
   RV -- "ingest step timeline (after burnout)" --> TLM
   TLM -- "state_at; burnout.round_winners, _drive_cat" --> GST
   AN -. "label_capture (move names for Drive kinds, supers)" .-> TLM
@@ -268,6 +280,9 @@ flowchart TB
   RV -- "sets.code_version = version()" --> CGT
   RAN2 -- "facts_from_capture (one load per game)" --> REC
   RAN2 -. "session lock, renewed hourly" .-> LCK
+  CLI --> RRG2
+  RRG2 -- "generated_reads, regen_reads" --> RAN2
+  RRG2 -. "session lock, backup_recent, chunk" .-> LCK
   MG -- "0014: jump_type, drive_super_jump" --> SJP
   AN -. "mark_super_jumps, drive_cat 'Super Jump', SJC route step" .-> SJP
   REC -- "wake_ups (keypoint cover)" --> SPT

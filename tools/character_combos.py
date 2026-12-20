@@ -574,12 +574,12 @@ def build(con, chars=None, dry_run=False, quiet=False):
 def rebuild(db, chars=None, recent=False, quiet=False):
     """Rebuild the combo sheets in db and write them (build()); returns the sheets. Takes the sf6.db writer lock first
     (re-entrant: `publish auto --combos` calls this in-process while it holds the process lock, T-119; a child process
-    can't share that lock and was refused), then backs up (Rule 8): a fresh backup, as the command line always took, or
-    with recent=True store.backup_recent (publish auto has just backed up; reused while the database is unchanged).
+    can't share that lock and was refused), then backs up through store.backup_recent: since T-150 one full backup per lock
+    window, so inside a window that has one (publish auto, a chain) it reuses it (recent= is kept for callers).
     Raises lock.Locked when another writer holds sf6.db."""
     from shotokan.store import lock
     lock.hold('character_combos.py', db)   # the writer lock (2026-12-15): one writer at a time
-    (STORE.backup_recent if recent else STORE.backup)(db, 'combos')
+    STORE.backup_recent(db, 'combos')   # T-150: the lock window's backup (one per window), not a full one per step
     con = STORE.connect(db)
     try:
         return build(con, chars, quiet=quiet)

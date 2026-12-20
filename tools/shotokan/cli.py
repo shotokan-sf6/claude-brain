@@ -32,14 +32,20 @@ Batches
 Database and outputs
   db delete-set SET_KEY                   remove a set from every table (backup first; its prediction kept, unlinked)
   db restore-backup FILE                  put a backup (.gz or plain) back as sf6.db (backs up the current one first)
-  db prune-backups [--apply]              backup retention: all from the last 3 days, last per day for 7 more, then last per week (dry run without --apply)
+  db prune-backups [--apply] [--list]     backup retention (T-150): all from today, the last 3 a day for 3 days, 1 a day for 14 days,
+                                          the first of each month forever, then a 30 GB budget (oldest first, never the newest 3);
+                                          dry run without --apply (--list: every file it would delete); the first --apply turns on
+                                          the publish's automatic prune
   db check | db migrate | db backup LABEL | db sql "SELECT ..."
   db code-versions [VERSION] [--limit N]  sets per code version (sets.code_version, T-84: the approved code fingerprint or
                                           unapproved:<fingerprint> at ingest); VERSION (a fingerprint prefix, 'unapproved' or
                                           'none') lists that version's sets, newest first (read-only)
-  db lock [status | acquire LABEL [--hours H] | release [LABEL] [--force]]
+  db lock [status | acquire LABEL [--hours H] [--short] [--wait] [--timeout MIN] | release [LABEL] [--force]]
                                           the sf6.db writer lock (one writer at a time): every writer takes it for its process;
-                                          acquire = a session claim (writers in it set SHOTOKAN_SESSION=LABEL); publish auto defers
+                                          acquire = a session claim (writers in it set SHOTOKAN_SESSION=LABEL). T-150: --short = a
+                                          short job (prediction store, one ingest, a re-store), capped at 10 min, no full backup;
+                                          --wait joins the wait list and blocks until handed over (a batch yields every 25 sets /
+                                          10 min; default timeout 30 min); status shows the holder and the wait list
   db export-review [OUT]                  hand-written data -> history\\review-export (ingest does this per set)
   db restore-review SRC [--replace]       load an export back into sf6.db (missing rows only by default)
   report build SPEC.json                  modular report -> reports\\<out>.html (template + data sections + your text)
@@ -101,10 +107,16 @@ Database and outputs
                                           each patch-notes move matched to move ids by input, uncertain matches marked for a hand check
   frames verify-labels [--limit N] [--seed S]  T-117 check on a sample of captures: special strengths with the id map vs the
                                           input rule, Classic and Modern sides apart (read-only)
-  timeline backfill [--set KEY] [--workers N]  round_states (the game-state timeline: events + ticks under 40 on the round timer, both
+  timeline backfill [--set KEY] [--workers N]  round_states (the game-state timeline: events + a 1 s tick over the whole round (T-12), both
                                           players' state) from the captures without a re-analysis (backs up first)
   timeline show SET_KEY [--game G] [--round R] [--trigger T]  one set's timeline rows (@timer, health %, Drive, super, wall in squares)
   timeline size                           round_states rows, rows per round and per trigger, MB on disk
+  winchance fit [--since DATE] [--dry]    refit the round win-chance model on round_states (T-12; shotokan/winchance.py, read-only on
+                                          sf6.db): mirrored rows, each round weighted once, 5-fold CV grouped by set; prints log loss,
+                                          Brier and calibration (ECE) against the health-only baseline and appends a new version to
+                                          tools\\winchance_weights.json (--dry: print only)
+  winchance show SET_KEY [--game N] [--step S] [--version V]  per round the win-chance line at about S s (default 5; timer, each
+                                          player's P) and each game's 3 biggest swings (combo, burnout, super, wake-up); state only
   safejump backfill [--set KEY] [--workers N]  knockdowns + sj_* / sjd_* counters from the captures, no re-analysis; all sets also
                                           remeasure tools\\safejump_calibration.json (air-attack windows, oki-jump reach, walk speed) (backs up first)
   safejump rescore [--set KEY]            reclassify stored knockdowns with the current calibration and rewrite the counters (DB only; backs up first)
@@ -174,6 +186,11 @@ Database and outputs
   reanalyze --post --live [--out DIR] [--steps a,b]  only the whole-database steps after it: combos, spectra_calibrate, archetypes, recount
                                           bands, findings recount, report rebuild, recount drc --write (backs up first)
   reanalyze --dry [--limit N] [--sets K] [--workers N]  analyze into a temp folder and diff key counts per set; writes nothing
+  reads regen [--sets KEY,...] [--dry]    re-write the generated Quick reads and habits of every stored set whose rows were all
+                                          generated (shotokan/readsregen.py, T-154): quick_review_reads per set, source label kept,
+                                          hand-written reads / habits, Full / Tournament sets and review_docs untouched; a long
+                                          job (session lock, waits, never forces; one backup; yields to short jobs every 25 sets);
+                                          prints rows changed / added / removed per habit; --dry runs on a temp copy of sf6.db
   roundstart backfill [--set KEY]         round-start counters (set_stats rs_*: first hit, opening exchange, carry, opener repeats; backs up first)
   roundstart show SET_KEY [--player NAME] one set's round starts round by round (first hit, opener, exchange, cornered, repeats)
   ticket add --title T --kind K [--body TEXT|--body-file F] [--options-json JSON|@FILE] [--owner O] [--source S] [--key K]
@@ -261,10 +278,18 @@ def _main(argv=None):
             con = store.connect(); print(json.dumps(store.delete_set(con, rest[0], store.default_db()))); con.close()
         elif sub == 'restore-backup':
             print('safety backup:', store.restore_backup(store.default_db(), rest[0]), '; restored', rest[0])
-        elif sub == 'prune-backups':
-            keep, drop = store.prune_backups(store.default_db(), apply='--apply' in rest)
-            gb = lambda fs: sum(os.path.getsize(f) for f in fs if os.path.exists(f)) / 1e9
-            print(f"keep {len(keep)} backups ({gb(keep):.1f} GB); {'deleted' if '--apply' in rest else 'would delete'} {len(drop)}" + ('' if '--apply' in rest else f' ({gb(drop):.1f} GB); --apply to delete'))
+        elif sub == 'prune-backups':   # T-150 Q5: the retention rule + 30 GB budget; dry run unless --apply
+            import glob as _glob   # main() imports glob locally elsewhere: a module-level name would be shadowed
+            db = store.default_db(); ap_ = '--apply' in rest
+            size = {f: os.path.getsize(f) for f in store.finished_backups(db) + _glob.glob(db + '.bak-*') if os.path.exists(f)}
+            keep, drop = store.prune_backups(db, apply=False)
+            if '--list' in rest or not ap_:
+                for f in drop: print(f'  delete  {os.path.basename(f)}  {size.get(f, 0) / 1e9:.2f} GB')
+            if ap_:
+                keep, drop = store.prune_backups(db, apply=True)
+            print(f"keep {len(keep)} backups ({sum(size.get(f, 0) for f in keep) / 1e9:.1f} GB); {'deleted' if ap_ else 'would delete'} {len(drop)} "
+                  f"({sum(size.get(f, 0) for f in drop) / 1e9:.1f} GB)" + ('' if ap_ else '; --apply to delete')
+                  + ('' if store.prune_applied(db) else '; the publish prunes automatically only after the first --apply'))
         elif sub == 'backup':
             print(store.backup(store.default_db(), rest[0] if rest else 'manual'))
         elif sub == 'export-review':
@@ -278,13 +303,16 @@ def _main(argv=None):
             from shotokan.store import lock as DBL
             ap = argparse.ArgumentParser(prog='cli.py db lock'); ap.add_argument('action', nargs='?', default='status', choices=['status', 'acquire', 'release'])
             ap.add_argument('label', nargs='?'); ap.add_argument('--hours', type=float, default=DBL.SESSION_HOURS); ap.add_argument('--force', action='store_true')
+            ap.add_argument('--short', action='store_true'); ap.add_argument('--wait', action='store_true')   # T-150
+            ap.add_argument('--timeout', type=float, default=30, help='minutes to wait with --wait (default 30)')
             a = ap.parse_args(rest)
             try:
                 if a.action == 'status':
                     print(DBL.describe(DBL.status()))
                 elif a.action == 'acquire':
-                    if not a.label: sys.exit('db lock acquire LABEL [--hours H]')
-                    info = DBL.acquire(a.label, kind='session', hours=a.hours, session=a.label)
+                    if not a.label: sys.exit('db lock acquire LABEL [--hours H] [--short] [--wait] [--timeout MIN]')
+                    info = DBL.acquire(a.label, kind='session', hours=a.hours, session=a.label, short=a.short, wait=a.wait,
+                                       timeout=a.timeout * 60 if a.wait else None, say=lambda m: print(m, flush=True))
                     print(DBL.describe(dict(info, live=True)))
                     print(f'writers in this session: set {DBL.SESSION_ENV}={a.label} (PowerShell: $env:{DBL.SESSION_ENV}="{a.label}"; '
                           f'bash: export {DBL.SESSION_ENV}={a.label}); release with: py tools\\cli.py db lock release {a.label}')
@@ -720,6 +748,38 @@ def _main(argv=None):
         else:
             sys.exit('timeline backfill [--set KEY] [--workers N] | show SET_KEY [--game G] [--round R] [--trigger T] | size')
         return
+    if cmd == 'winchance':   # 2026-12-19: the round win-chance model (T-12 step 2; shotokan/winchance.py), read-only on sf6.db
+        from shotokan import store, winchance as WC
+        if sub == 'fit':
+            ap = argparse.ArgumentParser(prog='cli.py winchance fit'); ap.add_argument('--since'); ap.add_argument('--dry', action='store_true')
+            ap.add_argument('--folds', type=int, default=5); ap.add_argument('--note'); ap.add_argument('--weights', help='weights file (default tools\\winchance_weights.json)')
+            a = ap.parse_args(rest)
+            con = store.connect(readonly=True)
+            res = WC.fit(con, a.since, a.folds); con.close()
+            try:
+                old = WC.load(a.weights)
+            except (OSError, KeyError, ValueError):
+                old = None
+            print(WC.fit_text(res, old))
+            if a.dry:
+                print('dry run: weights file not written')
+            else:
+                n = WC.write_version(res, a.weights, a.note)
+                print(f"weights v{n} written to {a.weights or WC.WEIGHTS_FILE} (now current)")
+        elif sub == 'show':
+            ap = argparse.ArgumentParser(prog='cli.py winchance show'); ap.add_argument('set_key'); ap.add_argument('--game', type=int)
+            ap.add_argument('--step', type=int, default=5); ap.add_argument('--version', type=int); ap.add_argument('--weights')
+            a = ap.parse_args(rest)
+            con = store.connect(readonly=True)
+            try:
+                print(WC.show_text(con, a.set_key, a.game, a.step, WC.load(a.weights, a.version)))
+            except KeyError as e:
+                sys.exit(str(e))
+            finally:
+                con.close()
+        else:
+            sys.exit('winchance fit [--since DATE] [--dry] [--folds N] [--note T] | show SET_KEY [--game N] [--step S] [--version V]')
+        return
     if cmd == 'safejump':   # 2026-12-16: safe-jump check on oki (shotokan/safejump.py)
         from shotokan import store, safejump as SJ
         db = store.default_db()
@@ -1035,6 +1095,15 @@ def _main(argv=None):
                 post_only=a.post, skip_post=a.skip_post, max_errors=a.max_errors, out=a.out, live=a.live,
                 steps=[x.strip() for x in a.steps.split(',') if x.strip()] if a.steps else None)
         return
+    if cmd == 'reads':   # T-154 (2026-12-19): re-write the generated Quick reads of stored sets (shotokan/readsregen.py)
+        from shotokan import readsregen as RR
+        if sub != 'regen':
+            sys.exit('reads regen [--sets KEY,...] [--dry]')
+        ap = argparse.ArgumentParser(prog='cli.py reads regen'); ap.add_argument('--sets'); ap.add_argument('--dry', action='store_true')
+        a = ap.parse_args(rest)
+        res = RR.main(sets=_ids(a.sets) if a.sets else None, dry=a.dry)   # main() turns a lock refusal into 'refused: ...'
+        print('\n'.join(RR.report(res)))
+        return
     if cmd == 'roundstart':   # 2026-12-15: round starts (shotokan/roundstart.py): set_stats rs_*, from the database
         from shotokan import store, roundstart as RS
         db = store.default_db()
@@ -1093,18 +1162,22 @@ def _main(argv=None):
         if '--config' not in a:
             a += ['--config', P.CONFIG]
         fp = None
+        import contextlib
+        snap = contextlib.nullcontext(None)
         if '--source' not in a and '--upload' not in a:
-            a += ['--source', paths.DB]
             from shotokan import manual as MN
             try: P.prepare()   # metric_defs, backup + build retention, capture queue sync, the manual (a leak stops the publish)
             except MN.Leak as e: sys.exit(str(e))
             fp = P.fingerprint()   # what this build is made from: an upload of it tells the hourly run the site has this data
-        proc = subprocess.Popen([sys.executable, P.PUBLISH_PY] + a, env=P._env(), stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                                encoding='utf-8', errors='replace')
-        out = []
-        for line in proc.stdout:
-            print(line, end=''); out.append(line)
-        code = proc.wait()
+            snap = P.snapshot_copy(paths.DB)   # T-150 Q6: the build reads a VACUUM INTO copy (temp folder, deleted after), no lock
+        with snap as src:
+            if src: a += ['--source', src]
+            proc = subprocess.Popen([sys.executable, P.PUBLISH_PY] + a, env=P._env(), stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                    encoding='utf-8', errors='replace')
+            out = []
+            for line in proc.stdout:
+                print(line, end=''); out.append(line)
+            code = proc.wait()
         built = P._built_path(''.join(out))
         if code == 0 and fp and built:
             P.record_build(built, fp)
