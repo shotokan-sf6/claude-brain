@@ -5,7 +5,8 @@
 
 Per game (each capture is read once):
 - press_outcomes: every decision press (full_review_decision_presses.py's records from shared_core_analyze.analyze):
-  situation (ctx), move, what the opponent was doing, distance, the first outcome within about 70 frames and its net damage.
+  situation (ctx), move, what the opponent was doing, distance, the first outcome within about 70 frames and its net damage
+  (a throw or command grab: the damage that lands later in the grab, T-149).
 - fireball_rushes: every raw Drive Rush, and whether it came behind a fireball (full_review_fireball_drive_rush.scan_game,
   30-frame window): fireball state, contact, follow-up, mixup, damage dealt / taken, Drive spent, round won.
 capture_extras_done records each processed game, the VERSION and the label signature of its two characters
@@ -25,7 +26,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import shared_core_analyze as A, paths
 import full_review_fireball_drive_rush as FDR
 
-VERSION = 2   # 2: decision-press outcome window skips super flash frames (SA3 read as whiffs), 2026-12-08
+VERSION = 3   # 2: decision-press outcome window skips super flash frames (SA3 read as whiffs), 2026-12-08
+#           3: throws and command grabs carry their damage (it lands after the grab), a grabbed presser reads got throw (T-149, 2026-12-20)
 # A label change needs no bump (labels_of below); bump VERSION for a change to what the extras measure or to the naming code.
 # Tables: shotokan/store/schema.sql (2026-12-10). STORE.ensure(con) creates them.
 FDR.ARGS = types.SimpleNamespace(window=30)   # scan_game reads its window from the module's ARGS

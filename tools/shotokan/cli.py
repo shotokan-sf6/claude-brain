@@ -48,8 +48,10 @@ Database and outputs
                                           10 min; default timeout 30 min); status shows the holder and the wait list
   db export-review [OUT]                  hand-written data -> history\\review-export (ingest does this per set)
   db restore-review SRC [--replace]       load an export back into sf6.db (missing rows only by default)
-  report build SPEC.json                  modular report -> reports\\<out>.html (template + data sections + your text)
-  report rebuild [NAME...]                rebuild reports from reports\\specs\\*.json (after a data fix; all, or names containing NAME)
+  report build SPEC.json [--force]        modular report -> reports\\<out>.html (template + data sections + your text);
+                                          a frozen spec ("frozen": true, T-145) only with --force
+  report rebuild [NAME...]                rebuild reports from reports\\specs\\*.json (after a data fix; all, or names containing NAME);
+                                          skips and lists frozen specs
   report sections                         list the data sections and formats (templates) a spec can use
   findings recount [--out FILE] [--min-sets 5]  winners vs losers, spectra, higher MR, notables vs others, per notable (publish stage 1b)
   focus [--player CFN|NAME] [--char C|all] [--last N] [--since DATE] [--set SET_KEY] [--json] [--peers [KEY,...]]
@@ -117,6 +119,14 @@ Database and outputs
                                           tools\\winchance_weights.json (--dry: print only)
   winchance show SET_KEY [--game N] [--step S] [--version V]  per round the win-chance line at about S s (default 5; timer, each
                                           player's P) and each game's 3 biggest swings (combo, burnout, super, wake-up); state only
+  winchance corner [--char C] [--version V]  the corner's worth in health (T-155): the cornered coefficient over the health slope
+                                          at @50, even state; % of max health and damage for C (10,000 unless MAX_HEALTH lists C)
+  carry check --char C [--player NAME|CFN] [--gap 300] [--any-budget] [--examples N]  T-155 read-only check: combos that took the damage route
+                                          when a carry route from the same starter (reaching the corner from that spot) was
+                                          worth 300+ more with the corner value added, for no more Drive / super
+                                          (--any-budget: any the attacker had); counts, by player, examples (G/R/@)
+  carry routes --char C [--starter S]     the route comparison with carry value (median damage + corner value when the route
+                                          reaches the corner from 3 / 5 / 8 squares out)
   safejump backfill [--set KEY] [--workers N]  knockdowns + sj_* / sjd_* counters from the captures, no re-analysis; all sets also
                                           remeasure tools\\safejump_calibration.json (air-attack windows, oki-jump reach, walk speed) (backs up first)
   safejump rescore [--set KEY]            reclassify stored knockdowns with the current calibration and rewrite the counters (DB only; backs up first)
@@ -213,6 +223,20 @@ Database and outputs
   test [-k EXPR] [-v] [-x] [--local] [--stage DIR] [--root DIR]   the test suite (T-89, pytest; shotokan/testing.py): tools\\tests
                                           (synthetic fixtures, temp data paths); --local adds work\\tests-local (real captures,
                                           skips missing ones); --stage DIR tests tools\\ with a stage laid over it (as code land)
+  code try T-NN [--stage DIR] [--test] [-k EXPR]   (T-138 A1) build / refresh work\\<ticket>\\try\\tools as land would
+                                          leave tools\\ (merged with live changes, migrations numbered), hardlinked to one
+                                          shared base (work\\_try-base); --test runs the suite in it; code land deletes it
+  code clean [--days N] [--dry]           (T-138 A1) remove code-try trees of landed stages last used N (3) days ago or
+                                          more; never an open / drifted stage's, never a hand-built one (listed)
+  code stages [--archive] [--days N]      (T-138 A8) every work\\<folder>\\stage: landed / open / drifted (mergeable or
+                                          conflict); --archive zips stages landed over N (7) days ago into stage-archive.zip
+  code finish T-NN [--dry] [--from N]     (T-138 A5) run work\\<ticket>\\after.json: the lock steps in one sf6.db window
+                                          (session finish-tNNN, waits in the wait list, one backup), log in finish.log;
+                                          a second run resumes at the step that failed
+  code ship [--title T] [--commit] [--trailer-file F] | ship --set-trailer-file F   (T-138 A6) landed tickets'
+                                          changelog.md -> the tools / claude-brain / web CHANGELOGs, plugin version bump,
+                                          leak scan, code copies / skills / agents checks, one commit per repo (dry run
+                                          without --commit); never pushes
   code approve [--note T] [--ticket T-NN] | status   record tools\\' code fingerprint as approved by hand (coordinator
                                           one-line fixes) | say whether tools\\ matches it (exit 1 when not). Unapproved code:
                                           publish auto defers, pending migrations are refused, a manual publish needs --force
@@ -438,8 +462,51 @@ def _main(argv=None):
                         print(f'  {k:7} {CG._show(f)}')
                 return
             st = CG.status(); print(CG.describe(st)); sys.exit(0 if st['approved'] else 1)
+        elif sub in ('try', 'clean', 'stages'):   # T-138 A1 / A8 (2026-12-18): try trees, the stage list; shotokan/codetry.py
+            from shotokan import codetry as CT
+            ap = argparse.ArgumentParser(prog=f'cli.py code {sub}')
+            if sub == 'try':
+                ap.add_argument('ticket'); ap.add_argument('--stage'); ap.add_argument('--test', action='store_true'); ap.add_argument('-k')
+            else:
+                ap.add_argument('--days', type=int, default=CT.CLEAN_DAYS if sub == 'clean' else CT.ARCHIVE_DAYS)
+                ap.add_argument('--dry' if sub == 'clean' else '--archive', action='store_true')
+            a = ap.parse_args(rest)
+            if sub == 'try':
+                r = CT.build(a.ticket, stage=a.stage)
+                print(CT.describe_build(r).replace('T-NN', a.ticket))
+                if a.test:
+                    from shotokan import testing as TS
+                    sys.exit(TS.run(r['dir'], a.k, home=os.path.dirname(CT.WORK)))
+            elif sub == 'clean':
+                out, kept = CT.clean(days=a.days, dry=a.dry)
+                for d, why, own in kept:
+                    print(f'  kept {d} ({why}; {own / 1e6:.0f} MB)')
+                for d, why, own in out:
+                    print(f"  {'would remove' if a.dry else 'removed'} {d} ({why}; {own / 1e6:.0f} MB of its own)")
+                print(f"{len(out)} {'would be ' if a.dry else ''}removed, {sum(o[2] for o in out) / 1e6:.0f} MB" if out else 'no try tree to remove')
+            else:
+                rows = CT.stages()
+                print(CT.describe_stages(rows))
+                if a.archive:
+                    for f in CT.archive(rows, days=a.days):
+                        print(f'  archived {f}: stage, orig -> stage-archive.zip')
+        elif sub == 'finish':   # T-138 A5: after.json steps under one sf6.db lock window; shotokan/codefinish.py
+            from shotokan import codefinish as CF
+            ap = argparse.ArgumentParser(prog='cli.py code finish'); ap.add_argument('ticket'); ap.add_argument('--dry', action='store_true')
+            ap.add_argument('--from', dest='start', type=int)
+            a = ap.parse_args(rest)
+            sys.exit(CF.finish(a.ticket, dry=a.dry, start=a.start))
+        elif sub == 'ship':   # T-138 A6: changelog.md -> repo CHANGELOGs, version bump, checks, commits (no push); shotokan/codeship.py
+            from shotokan import codeship as SH
+            ap = argparse.ArgumentParser(prog='cli.py code ship'); ap.add_argument('--title'); ap.add_argument('--commit', action='store_true')
+            ap.add_argument('--trailer-file'); ap.add_argument('--set-trailer-file')
+            a = ap.parse_args(rest)
+            if a.set_trailer_file:
+                SH.set_trailer(a.set_trailer_file); print(f'trailer stored in {SH.STATE}'); return
+            sys.exit(SH.ship(commit=a.commit, title=a.title, trailer_file=a.trailer_file))
         else:
-            sys.exit('code changed | sync [FILES...] | check | land T-NN [--dry] | approve [--note T] | status')
+            sys.exit('code changed | sync [FILES...] | check | land T-NN [--dry] | approve [--note T] | status | try T-NN [--test] '
+                     '| clean [--dry] | stages [--archive] | finish T-NN [--dry] | ship [--commit]')
         return
 
     if cmd == 'wanted':
@@ -493,13 +560,14 @@ def _main(argv=None):
 
     if cmd == 'report':
         from shotokan import reports
-        if sub == 'build':
-            for sp in rest:
-                print('wrote %s (%d bytes)' % reports.build(sp))
-        elif sub == 'rebuild':
-            import glob
-            for sp in sorted(glob.glob(os.path.join(paths.HOME, 'reports', 'specs', '*.json'))):
-                if not rest or any(r in sp for r in rest): print('wrote %s (%d bytes)' % reports.build(sp, keep_spec=False))
+        if sub == 'build':   # T-145: a frozen spec is refused unless --force
+            for sp in [r for r in rest if r != '--force']:
+                try: print('wrote %s (%d bytes)' % reports.build(sp, force='--force' in rest))
+                except reports.Frozen as e: sys.exit(f'refused: {e}')
+        elif sub == 'rebuild':   # T-145: frozen specs are skipped and listed
+            built, skipped = reports.rebuild(rest)
+            for o in built: print('wrote %s (%d bytes)' % o)
+            for sp in skipped: print(f'skipped (frozen) {sp}')
         elif sub == 'evidence':   # coaching evidence for the mr-band format: report evidence CFN CHAR [--from D] [--to D] [--ranked] [--vs C ...]
             ap = argparse.ArgumentParser(prog='cli.py report evidence')
             ap.add_argument('player'); ap.add_argument('char'); ap.add_argument('--from', dest='date_from'); ap.add_argument('--to', dest='date_to')
@@ -777,8 +845,38 @@ def _main(argv=None):
                 sys.exit(str(e))
             finally:
                 con.close()
+        elif sub == 'corner':   # T-155 C1: the corner's worth in health from the current (or given) weights
+            ap = argparse.ArgumentParser(prog='cli.py winchance corner'); ap.add_argument('--char'); ap.add_argument('--version', type=int)
+            ap.add_argument('--weights')
+            a = ap.parse_args(rest)
+            print(WC.corner_text(a.char, a.version, path=a.weights))
         else:
-            sys.exit('winchance fit [--since DATE] [--dry] [--folds N] [--note T] | show SET_KEY [--game N] [--step S] [--version V]')
+            sys.exit('winchance fit [--since DATE] [--dry] [--folds N] [--note T] | show SET_KEY [--game N] [--step S] [--version V] | corner [--char C] [--version V]')
+        return
+    if cmd == 'carry':   # T-155 C3: corner carry priced in damage, the damage-over-carry route check (shotokan/carry.py), read-only
+        from shotokan import store, carry as CA, winchance as WC
+        ap = argparse.ArgumentParser(prog=f'cli.py carry {sub}'); ap.add_argument('--char', required=True)
+        ap.add_argument('--player'); ap.add_argument('--gap', type=int, default=CA.GAP); ap.add_argument('--examples', type=int, default=10)
+        ap.add_argument('--starter'); ap.add_argument('--version', type=int); ap.add_argument('--any-budget', action='store_true')
+        if sub not in ('check', 'routes'):
+            sys.exit('carry check --char C [--player NAME|CFN] [--gap 300] [--examples N] [--version V] | routes --char C [--starter S]')
+        a = ap.parse_args(rest)
+        con = store.connect(readonly=True)
+        try:
+            w = WC.load(None, a.version)
+            if sub == 'routes':
+                print(CA.routes_text(con, a.char, a.starter, w))
+            else:
+                pid = None
+                if a.player:
+                    r = con.execute('SELECT player_id FROM players WHERE cfn_id = ? OR name = ? ORDER BY cfn_id = ? DESC LIMIT 1',
+                                    (a.player, a.player, a.player)).fetchone()
+                    if not r:
+                        sys.exit(f'no player {a.player}')
+                    pid = r[0]
+                print(CA.check_text(CA.check(con, a.char, a.gap, pid, w, 'any' if a.any_budget else 'same'), a.examples))
+        finally:
+            con.close()
         return
     if cmd == 'safejump':   # 2026-12-16: safe-jump check on oki (shotokan/safejump.py)
         from shotokan import store, safejump as SJ

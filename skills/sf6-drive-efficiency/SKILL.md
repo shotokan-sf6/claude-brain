@@ -58,7 +58,8 @@ For each combo or pressure sequence that spent Drive or super, compare it with t
 - `victim_drive_after`: the victim's Drive afterwards.
 
 Then:
-- **Gain** = (damage difference) + (Drive damage difference and Drive gained, at bar value) + (oki and corner difference, judged in words until the thresholds in section 5 exist).
+- **Gain** = (damage difference) + (Drive damage difference and Drive gained, at bar value) + (corner difference, at the corner value) + (oki difference, judged in words until the thresholds in section 5 exist).
+- **Corner value** (T-155, from the win-chance model): a route that leaves the victim cornered (`corner_dist` within 1.5 units, 0.75 squares, the wall behind them) when the other route doesn't is worth about 7.5% of the victim's max health, about 750 damage at 10,000 (being cornered costs about 7.5 win-% at an even state, mid-round). `py tools\cli.py winchance corner [--char C]` gives the current value (it refits with each weights version, and is larger early in the round, smaller late). A route that gives the corner up (the attacker ends cornered) costs the same.
 - **Net cost** = Drive spent - Drive gained back by the route's hits.
 - **Efficiency** = gain per net bar. Compare it with the bar's value from section 2.
 - Verdicts: **worth it** (gain clearly above cost, or it killed, reached the corner, or burnt them out), **marginal**, **waste** (the free route got nearly the same, or the spend left the spender burnt out or at ≤2 bars for little gain).

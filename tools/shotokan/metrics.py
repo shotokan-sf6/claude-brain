@@ -125,9 +125,22 @@ INSTALL_METRICS = [
 
 LENSES = ["Counter-hit at mid range", "Walked in", "Hit walking back", "Hit standing still", "Thrown walking forward",
           "Thrown walking back", "Thrown standing still", "Jumped in on (no anti-air)", "Jumped", "Blocking, opened up",
-          "Challenging okizeme", "Challenging pressure", "Pressed after turn ended", "Own offense beaten by a reversal",
+          "Challenging okizeme", "Challenging pressure", "Pressed after turn ended",
+          # T-146 (2026-12-20): "Own offense beaten by a reversal" split by what beat the offense (shotokan/revlens.py)
+          "Own offense beaten by an invincible reversal", "Own offense beaten by a wake-up button",
           "Unsafe move punished", "Drive Rush / Impact checked", "Whiff punished", "Neutral skip", "Unclear / super"]
 SITUATIONS = ["neutral", "pressure", "oki", "punish", "defense"]
+# T-146 (shog, 2026-12-19): the two lenses that replaced "Own offense beaten by a reversal" (shotokan/revlens.py)
+_LENS_NOTE = {
+    "Own offense beaten by an invincible reversal":
+        " The attacker's move came out of wake-up (or, a special / super, straight out of blockstun) and was a Drive Reversal or a"
+        " special / super frame data marks fully or strike invincible, or armored / countering, from frame 1 (T-146, 2026-12-20;"
+        " with the wake-up button lens it was one lens, \"Own offense beaten by a reversal\", until then).",
+    "Own offense beaten by a wake-up button":
+        " The attacker's move came out of wake-up (or, a special / super, straight out of blockstun) and was not invincible from"
+        " frame 1: a normal (lights included), a throw, a special / super frame data says isn't invincible, or one frame data"
+        " doesn't have (T-146, 2026-12-20; split from \"Own offense beaten by a reversal\").",
+}
 
 # the light-confirm rates' shared meaning (T-66, 2026-12-16); {how}: how the light landed
 _LC = ("A chance is a ground light (5LP, 2LP, 5LK, 2LK) of the player's that landed {how}, in a game whose capture carries the "
@@ -853,11 +866,11 @@ ALL += [
 ] + [Metric(f'dealt_{s}', f'Damage dealt in {s} (%)', 'Offense', 'value', meaning=f'Share of damage dealt from hits in the {s} situation (hits.situation). Source: mr_bands.')
      for s in ('neutral', 'pressure', 'oki', 'punish')] + [
     Metric(f'taken_share: {l}', f'Damage taken: {l} (%)', 'Damage taken', 'share', num=f'taken_share: {l}', better='lower',
-           meaning=f'Share of damage taken through the "{l}" lens (hits.lens).') for l in LENSES] + [
+           meaning=f'Share of damage taken through the "{l}" lens (hits.lens).{_LENS_NOTE.get(l, "")}') for l in LENSES] + [
     # T-107 (2026-12-18): the raw damage behind each share (stored since 2026-12-10 for weighting), per game as the findings
     # recount reports it ("Damage taken by lens: winner vs loser")
     Metric(f'taken_dmg: {l}', f'Damage taken per game: {l}', 'Damage taken', 'count', num=f'taken_dmg: {l}', per='game', better='lower',
-           since='2026-12-18', meaning=f'Damage taken through the "{l}" lens (hits.lens; a hit with no lens counts as "Unclear / super"), per game.')
+           since='2026-12-18', meaning=f'Damage taken through the "{l}" lens (hits.lens; a hit with no lens counts as "Unclear / super"), per game.{_LENS_NOTE.get(l, "")}')
     for l in LENSES] + [
     Metric(f'taken_situation_share: {s}', f'Damage taken in {s} (%)', 'Damage taken', 'share', num=f'taken_situation_share: {s}',
            meaning=f'Share of damage taken in the {s} situation (hits.situation).') for s in SITUATIONS]

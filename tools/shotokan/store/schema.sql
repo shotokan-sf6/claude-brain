@@ -148,7 +148,9 @@ CREATE TABLE IF NOT EXISTS lethal_chances (
   hit_id INTEGER PRIMARY KEY REFERENCES hits ON DELETE CASCADE, set_key TEXT, replay_id TEXT, attacker_id INTEGER, victim_id INTEGER,
   round INTEGER, round_timer INTEGER, starter TEXT, hit_kind TEXT, victim_hp INTEGER, drive_before REAL, super_before REAL, position TEXT,
   converted INTEGER, damage INTEGER, route_taken TEXT, lethal_route TEXT, lethal_route_damage INTEGER, confidence TEXT, lethal_route_oki INTEGER, miss_kind TEXT,
-  super_unspent INTEGER);   -- missed lethal whose killing route spends a super while the route taken spent none (2026-12-13)
+  super_unspent INTEGER,    -- missed lethal whose killing route spends a super while the route taken spent none (2026-12-13)
+  route_patch TEXT,         -- missed lethal: the patch the suggested route's numbers come from (its newest patch at or before the game's; T-105, combo_library.route_view)
+  route_stale INTEGER);     -- missed lethal: 1 = the route was last seen before the game's patch ("not seen since the patch": might have changed), 0 = seen on it, NULL = untagged game or no patch data
 
 CREATE TABLE IF NOT EXISTS parries (              -- each Drive Parry: cost, hits parried, Drive regained, perfect, what happened next
   set_key TEXT REFERENCES sets ON DELETE CASCADE, replay_id TEXT, round INTEGER, round_timer INTEGER, player_id INTEGER,

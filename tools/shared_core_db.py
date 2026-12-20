@@ -12,6 +12,8 @@ sets, games, the analyzer's hits / events / timings, per-set stats, player reads
                                                           # ingest does this for its set. Warns when MR says the games are out of order
   python shared_core_db.py odds  DB MY_MR OPP_MR                  # MR at stake (win / loss), game and FT2 / FT3 win chances from the MR gap
   python shared_core_db.py predict DB PREDICTION.json [--replace]  # store a blind prediction BEFORE the analyzer runs
+                                                          # (ingest and predict queue as a short job while a batch holds
+                                                          # sf6.db, T-151: store/lock.py short_job)
   python shared_core_db.py history DB --opp NAME|CFN [--opp-char C] [--player NAME|CFN (default: shotokan.json)] [--my-char C] [--before ISO] [--exclude ID,ID]
                                                           # pre-set history for a prediction, only from earlier sets
 
@@ -320,6 +322,10 @@ def ingest_set(con, outdir, meta, commit=True):
         for s_, c_ in (meta.get('override') or {}).get(g['game_id'], {}).items():   # stale labels in pre-v3.1 captures
             infos[g['game_id']][s_ + '_char'] = c_
         if meta.get('game_numbers'): g['game_no'] = meta['game_numbers'][n]          # e.g. a game missing from the set
+    # T-146: analyzer output written before the reversal lens split carries the one old lens; sort it the way the analyzer
+    # does now (the attacker's character and the starter label), before the hits rows and the damage-taken shares are written
+    from shotokan import revlens
+    revlens.split_rows(hits, infos)
     k = meta['set_key']
     cur = con.cursor()
     prev_reviewed, prev_excluded = cur.execute('SELECT reviewed_at, excluded FROM sets WHERE set_key = ?', (k,)).fetchone() or (None, None)
@@ -716,14 +722,22 @@ if __name__ == '__main__':
     if cmd in READ_CMDS:
         con = _store.connect(db, readonly=True)
     else:
-        _store.backup_cli(sys.argv, 'shared_core_db')   # Rule 8: back up before writing (2026-12-13)
+        if cmd in ('ingest', 'predict'):   # T-151: a single-set writer queues as a short job while a batch holds sf6.db
+            import atexit as _atexit, contextlib as _cl
+            from shotokan.store import lock as _lock
+            _job = _cl.ExitStack()
+            _atexit.register(_job.close)   # the short hold is released however the command ends (SystemExit included)
+            _job.enter_context(_lock.short_job(f'shared_core_db {cmd}', db))
+        _store.backup_cli(sys.argv, 'shared_core_db')   # Rule 8: back up before writing (2026-12-13); none in a short hold
         con = connect(db)
     if cmd == 'ingest':   # the ingest pipeline lives in shotokan/review/ingest.py (2026-12-10); this command runs it
         con.close()
         from shotokan.review.ingest import ingest as _ingest
         _ingest(sys.argv[3], sys.argv[4], db, skip=('spectra', 'baseline') if '--no-spectra' in sys.argv else ())
+        _job.close()
     elif cmd == 'predict':
         pid = store_prediction(con, json.load(open(sys.argv[3], encoding='utf-8')), replace='--replace' in sys.argv)
+        con.close(); _job.close()
         print('stored prediction', pid)
     elif cmd == 'history':
         a = sys.argv[3:]

@@ -4,7 +4,8 @@
 
 For every ground normal (ATK_<numpad><button>) that made contact (the opponent went into hitstun or blockstun while it was
 out), the distance between the two players (posX, centre to centre) on the contact frame. Stored per character in
-frame_data/<char>.json under "reach": {input: [p90 distance, max distance, contacts]}. The 90th percentile is used as the
+frame_data/<char>.json under "reach": {input: [p90 distance, max distance, contacts]}; the input comes from
+shared_core_analyze.normal_input (the character's label table wins over the motion name, T-148). The 90th percentile is used as the
 button's reach so one odd spacing (a hurtbox stretched by the opponent's own move) doesn't set it.
 """
 import collections as C, glob, json, os, re, sys
@@ -24,10 +25,11 @@ def contacts(path):
             hit = (v.get('hitstun') or 0) > 0 and not (pv.get('hitstun') or 0) > 0
             blk = (v.get('blockstun') or 0) > 0 and not (pv.get('blockstun') or 0) > 0
             if not (hit or blk): continue
-            m = re.match(r'ATK_([1-9][LMH][PK])', A.mname(names, side, fr[k][side].get('action_id')) or '')
-            if m and fr[k][side].get('posX') is not None and v.get('posX') is not None:
+            # the input through the character's label table (T-148): A.K.I.'s ATK_4HK is 6HK, so her reach keys match the wiki frames
+            b = A.normal_input(A.mname(names, side, fr[k][side].get('action_id')), info.get(side + '_char'))
+            if b and fr[k][side].get('posX') is not None and v.get('posX') is not None:
                 vs_move = hit and pv.get('act_st_name') in ('ATCK', 'THROW')   # hit them out of an attack: their limb was out, as in a whiff punish
-                out.append((ch, m.group(1), abs(fr[k][side]['posX'] - v['posX']), vs_move))
+                out.append((ch, b, abs(fr[k][side]['posX'] - v['posX']), vs_move))
     return out
 
 

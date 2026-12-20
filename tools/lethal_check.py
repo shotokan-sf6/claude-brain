@@ -50,6 +50,13 @@ perfect parry start, and the library had a combo from that light the start allow
 counter_hit_light_confirms() uses the same rule, by group. Registry: ch_light_confirm_pct, pc_light_confirm_pct,
 clean_light_confirm_pct, ch_route_pct. Backfill without the rest of the lethal check: `cli.py counterflags lights-backfill`.
 
+Patches (T-105, shog 2026-12-18, grill P2 / P4): each combo is checked against its game's patch (games.patch) through
+library(char, patch): routes seen only on a later patch don't apply (an old set is judged against its own patch's routes),
+routes last seen on an earlier patch still do, marked stale. A missed lethal stores route_patch (the patch the suggested
+route's numbers come from) and route_stale (1: the route hasn't been seen since the game's patch went live, so it might
+have changed; NULL for an untagged game or a route without patch data). The light confirms use the same view. Confidence
+('seen killing' / 'likely') is unchanged: it says what the database saw, on the route's own patch.
+
 usage: lethal_check.py DB [--set SET_KEY ...] [--all]
 """
 import os as _os_, sys as _sys_; _sys_.path.insert(0, _os_.path.dirname(_os_.path.abspath(__file__)))
@@ -60,12 +67,13 @@ import json, os, re, sqlite3, sys, collections as C
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import combo_efficiency as E   # noqa: E402  link rules (COND_ORDER, REQUIRES, link_need)
-from combo_library import CA_RE   # noqa: E402  Critical Art labels (CA_HIT, CAA, ...; 2026-12-08)
+from combo_library import CA_RE, route_view   # noqa: E402  Critical Art labels (CA_HIT, CAA, ...; 2026-12-08); a route on one patch (T-105)
 _drc = {}   # char -> {"X > DRC > Y": need}, learned from the library like character_combos.learn_drc_links
 CORNER = 2.5
 CA_HP = 2500   # Critical Art: the attacker at 25% of 10,000 life or less
 # Tables: shotokan/store/schema.sql (2026-12-10). STORE.ensure(con) creates them.
-_lib = {}
+_lib = {}   # (char, patch) -> routes (T-105: one view per patch)
+_raw = {}   # char -> (routes, patch_order) as stored
 LONE_OK = re.compile(r'^(j\.)?[25]?L[PK]$|^2MK$')   # a lone light or 2MK: can't be confirmed, never a missed lethal
 LIGHT = re.compile(r'^(j\.)?[25]?L[PK]$')
 LONE_LIGHT_PC = True    # T-53 (shog, 2026-12-16): a lone punish-counter light can be a missed lethal (captures with counter flags)
@@ -83,6 +91,8 @@ def lone_ok(route, char, kind=None, flagged=False):
     if flagged and LIGHT.match(r) and ((kind == 'punish counter' and LONE_LIGHT_PC) or (kind == 'counter hit' and LONE_LIGHT_CH)):
         return False
     return bool(LONE_OK.match(r)) or r.startswith('Drive Impact') or '(fireball)' in r or is_fb(r, char)
+LC_COLS = ('hit_id,set_key,replay_id,attacker_id,victim_id,round,round_timer,starter,hit_kind,victim_hp,drive_before,super_before,position,'
+           'converted,damage,route_taken,lethal_route,lethal_route_damage,confidence,lethal_route_oki,miss_kind,super_unspent,route_patch,route_stale')
 METRICS = ('lethal_chances', 'lethals_converted', 'lethal_missed_confirm', 'lethal_wrong_route', 'lethal_super_unspent', 'lethal_missed_burnout')
 SUPER_RE = re.compile(r'(SA[123]|Super|Critical Art|CA)')   # a route step that spends super bars
 
@@ -92,12 +102,24 @@ def super_unspent(route_taken, lethal_route, lethal_super):
     return bool(lethal_super) and not SUPER_RE.search(route_taken or '')
 
 
-def library(char):
-    if char not in _lib:
+def _load(char):
+    """(routes, patch_order) of a character's library file, read once."""
+    if char not in _raw:
         p = os.path.join(HERE, 'combos', re.sub(r'[^a-z0-9]+', '_', (char or '').lower()).strip('_') + '.json')
         d = json.load(open(p, encoding='utf-8')) if os.path.exists(p) else {}
-        _lib[char] = (d.get('seen') or []) + (d.get('composed') or []) + (d.get('hand') or [])   # composed super routes: 2026-12-08
-    return _lib[char]
+        _raw[char] = ((d.get('seen') or []) + (d.get('composed') or []) + (d.get('hand') or []),   # composed super routes: 2026-12-08
+                      list(d.get('patch_order') or []))
+    return _raw[char]
+
+
+def library(char, patch=None):
+    """The character's routes. patch None: every route as stored (pooled over patches; the pre-T-105 view). patch = a
+    version (the game's games.patch): the routes that applied on that patch (combo_library.route_view, T-105): a route seen
+    only on later patches is left out, one last seen on an earlier patch is kept with stale = True and basis = that patch."""
+    if (char, patch) not in _lib:
+        routes, order = _load(char)
+        _lib[(char, patch)] = routes if patch is None else [v for v in (route_view(r, patch, order) for r in routes) if v is not None]
+    return _lib[(char, patch)]
 
 
 def _drc_key(route):
@@ -148,10 +170,12 @@ def affordable(r, drive, sup, stocks=None):
     return 'DRC' in r['route'] and drive > 0 and drive + 1e-6 >= need - 3 + 0.01   # last DRC on what's left (burns out)
 
 
-def best_lethal(char, starter, kind, pos, drive, sup, hp, dist, stocks=None, att_hp=None, cond='natural'):
+def best_lethal(char, starter, kind, pos, drive, sup, hp, dist, stocks=None, att_hp=None, cond='natural', patch=None):
+    """The cheapest library route that kills from this start (see the module notes), on the game's patch (T-105: patch None =
+    the pooled library). -> (route view, damage, uses, key) or None."""
     ca_ok = att_hp is not None and 0 < att_hp <= CA_HP
     best = None
-    for r in library(char):
+    for r in library(char, patch):
         if r.get('starter') != starter or r.get('position') != pos or not r['route'].startswith(starter): continue
         if dist is None or r.get('max_dist') is None or dist > r['max_dist'] + 0.1: continue
         if (CA_RE.search(r['route']) and not ca_ok) or not affordable(r, drive, sup, stocks): continue
@@ -175,26 +199,32 @@ def check(con, set_keys, commit=True):
         sit_of = dict(con.execute('SELECT hit_id, situation FROM hits WHERE set_key=?', (sk,)))
         fl = CF.flagged(con, set_key=sk)   # games whose capture has the counter flags (T-53 lone-light exception)
         rows = con.execute('''SELECT h.hit_id, h.replay_id, h.attacker_id, h.victim_id, h.round, h.round_timer, h.starter, h.hit_kind, h.damage,
-                                     h.attacker_char, r.route, r.drive_before, r.super_before, r.victim_hp_before, r.killed, r.corner_dist_start, r.dist_start, r.stocks_before, r.attacker_hp_before
-                              FROM hits h JOIN combo_routes r USING (hit_id) WHERE h.set_key=? AND h.hit_kind NOT IN ('throw', 'reversal', 'armor')''', (sk,)).fetchall()
+                                     h.attacker_char, r.route, r.drive_before, r.super_before, r.victim_hp_before, r.killed, r.corner_dist_start, r.dist_start, r.stocks_before, r.attacker_hp_before,
+                                     g.patch
+                              FROM hits h JOIN combo_routes r USING (hit_id) LEFT JOIN games g ON g.replay_id = h.replay_id
+                              WHERE h.set_key=? AND h.hit_kind NOT IN ('throw', 'reversal', 'armor')''', (sk,)).fetchall()
         per = C.Counter()
-        for (hid, rid, a, v, rnd, timer, starter, kind, dmg, char, route, drive, sup, hp, killed, cd, dist, stocks, att_hp) in rows:
+        for (hid, rid, a, v, rnd, timer, starter, kind, dmg, char, route, drive, sup, hp, killed, cd, dist, stocks, att_hp, gpatch) in rows:
+            gpatch = gpatch if gpatch and gpatch != 'mixed' else None   # T-105: the game's patch picks the library's view
             if not hp or hp <= 0 or drive is None or sup is None: continue
             pos = 'corner' if cd is not None and cd <= CORNER else 'midscreen'
             if (starter or '').startswith('j.'): cond = 'natural'   # jump-in
             elif any((rid, rnd, a, timer + i) in rush for i in range(3)) or sit_of.get(hid) == 'oki': cond = 'DR/meaty'
             else: cond = {'clean hit': 'natural', 'counter hit': 'CH', 'punish counter': 'PC'}.get(kind, 'natural')
-            b = None if (lone_ok(route, char, kind, rid in fl) and not killed) else best_lethal(char, starter, kind, pos, drive, sup, hp, dist, stocks, att_hp, cond)
+            b = None if (lone_ok(route, char, kind, rid in fl) and not killed) else best_lethal(char, starter, kind, pos, drive, sup, hp, dist, stocks, att_hp, cond, gpatch)
             if not killed and not b: continue
             conf = None
             if b: conf = 'seen killing' if (b[0].get('killed') and b[2] > 1) else 'likely'
             miss = b and not killed
             mk = ('wrong route' if ' > ' in (route or '') else 'missed confirm') if miss else None
             su = int(super_unspent(route, b[0]['route'], b[0].get('super'))) if miss else None
-            con.execute('INSERT INTO lethal_chances VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+            # T-105: the patch the suggested route's numbers come from, and whether it was last seen before the game's patch
+            rp = b[0].get('basis') if miss else None
+            rs = (int(bool(b[0].get('stale'))) if 'stale' in b[0] else None) if miss else None
+            con.execute(f'INSERT INTO lethal_chances ({LC_COLS}) VALUES ({",".join("?" * len(LC_COLS.split(",")))})',
                         (hid, sk, rid, a, v, rnd, timer, starter, kind, hp, drive, sup, pos, int(bool(killed)), dmg, route,
                          b[0]['route'] if miss else None, b[1] if miss else None, None if killed else conf,
-                         (b[0].get('oki') or {}).get('adv') if miss else None, mk, su))
+                         (b[0].get('oki') or {}).get('adv') if miss else None, mk, su, rp, rs))
             per[(a, 'lethal_chances')] += 1
             per[(a, 'lethals_converted')] += int(bool(killed))
             if mk: per[(a, 'lethal_missed_confirm' if mk == 'missed confirm' else 'lethal_wrong_route')] += 1; out[mk] += 1
@@ -212,12 +242,12 @@ def check(con, set_keys, commit=True):
     return out
 
 
-def _combo_route_exists(char, starter, pos, drive, sup, dist, stocks, att_hp, cond):
+def _combo_route_exists(char, starter, pos, drive, sup, dist, stocks, att_hp, cond, patch=None):
     """(any, ch_link): a library combo from this light (a step past lights) fits the start, the position, the distance and the
     resources; and one whose links need a counter hit exactly (the bigger route a counter hit opens)."""
     ca_ok = att_hp is not None and 0 < att_hp <= CA_HP
     anyr = chr_ = False
-    for r in library(char):
+    for r in library(char, patch):   # the game's patch (T-105)
         if r.get('starter') != starter or r.get('position') != pos or not r['route'].startswith(starter): continue
         steps = r['route'].split(' > ')
         if not any(not LIGHT.match(x) for x in steps[1:]): continue
@@ -242,8 +272,8 @@ def _light_rows(con, where='', params=()):
     """Ground lights (GROUND_LIGHTS) that landed as a clean hit, counter hit or punish counter, with their combo_routes row, in games
     whose capture has the counter flags. `where` adds a condition on hits h / sets s."""
     q = f"""SELECT h.set_key, h.replay_id, h.attacker_id, h.round, h.round_timer, h.starter, h.hit_kind, h.situation, h.attacker_char, r.route,
-                   r.drive_before, r.super_before, r.corner_dist_start, r.dist_start, r.stocks_before, r.attacker_hp_before
-            FROM hits h JOIN combo_routes r USING (hit_id) JOIN sets s ON s.set_key = h.set_key
+                   r.drive_before, r.super_before, r.corner_dist_start, r.dist_start, r.stocks_before, r.attacker_hp_before, g.patch
+            FROM hits h JOIN combo_routes r USING (hit_id) JOIN sets s ON s.set_key = h.set_key LEFT JOIN games g ON g.replay_id = h.replay_id
             WHERE h.hit_kind IN ('clean hit', 'counter hit', 'punish counter') AND h.starter IN ({','.join('?' * len(GROUND_LIGHTS))})
               AND {CF.flagged_sql('h.replay_id')}{' AND ' + where if where else ''}"""
     return con.execute(q, (*GROUND_LIGHTS, *params))
@@ -262,10 +292,11 @@ def light_confirm(row, rush):
     punish counter), the position, the distance and the resources (_combo_route_exists). combo: the route taken has a step past
     lights. ch_route: a counter hit where a route whose links need exactly a counter hit existed; ch_took: the player took a
     route needing a counter hit (or more)."""
-    _sk, rid, a, rnd, timer, starter, kind, sit, char, route, drive, sup, cd, dist, stocks, att_hp = row
+    _sk, rid, a, rnd, timer, starter, kind, sit, char, route, drive, sup, cd, dist, stocks, att_hp = row[:16]
+    gpatch = row[16] if len(row) > 16 and row[16] != 'mixed' else None   # the game's patch (T-105; _light_rows' last column)
     if drive is None or sup is None or sit == 'oki' or any((rid, rnd, a, (timer or 0) + i) in rush for i in range(3)): return None
     pos = 'corner' if cd is not None and cd <= CORNER else 'midscreen'
-    anyr, chr_ = _combo_route_exists(char, starter, pos, drive, sup, dist, stocks, att_hp, KIND_COND[kind])
+    anyr, chr_ = _combo_route_exists(char, starter, pos, drive, sup, dist, stocks, att_hp, KIND_COND[kind], gpatch)
     if not anyr: return None
     combo = any(not LIGHT.match(x) for x in (route or '').split(' > ')[1:])
     ch_route = kind == 'counter hit' and chr_

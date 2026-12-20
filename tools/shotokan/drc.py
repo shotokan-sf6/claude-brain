@@ -36,6 +36,9 @@ removes those players' cancels, combos and blocked 2MKs everywhere (the bias che
   breakeven(model_result)                      -> the tools\\drc_breakeven.json dict (read by shared_core_analyze.py on
                                                   every review: keys rate, be_damage, be_margin, attempts, bar, d_hit, d_block, _note)
   write(model_result, path=BE_FILE)            backs the file up (<file>.bak-<date>-<HHMM>) and writes it
+  patch_models(model_result) / for_patch(be, char, patch)  (T-105) the model per patch, written to the file's `_patches`
+                                                  (and `_patch_order`); the analyzer reads a set's patch entry with for_patch:
+                                                  the newest patch at or before the set's with 20+ cancels, marked stale when older
 
   compute(con, set_key) / store(con, set_key)  the per-set counters drc_* (T-47, 2026-12-16; the ingest step `drc`, after
                                                   `extras`, which writes press_outcomes) into set_stats / game_stats: drc_n,
@@ -98,7 +101,14 @@ def load(con, set_key=None):
     ev = [r for r in con.execute(f"SELECT set_key, replay_id, round, round_timer, player_id, type FROM events "
                                  f"WHERE note LIKE 'from 2MK%' AND type IN ({q}){ew}", TYPES + sa) if r[0] not in excl]
     blocked = [r for r in con.execute(*bq) if r[0] not in excl] if bq[1] or not set_key else []
-    return dict(excl=excl, ch=ch, hits=hits, events=ev, blocked=blocked)
+    patch, order = {}, []
+    if not set_key:   # T-105: each set's patch and the go-live order, for the per-patch break-evens (breakeven())
+        try:
+            patch = dict(con.execute('SELECT set_key, patch FROM sets'))
+            order = [v for v, in con.execute('SELECT version FROM patches WHERE go_live_utc IS NOT NULL ORDER BY go_live_utc, version')]
+        except Exception:
+            patch, order = {}, []
+    return dict(excl=excl, ch=ch, hits=hits, events=ev, blocked=blocked, patch=patch, patch_order=order)
 
 
 def _net(D, rid, rnd, t, pid, a, b):
@@ -399,13 +409,63 @@ def _note(res):
             f"database average. attempts under {HINT} = a hint. Left out under {res['min_cancels']} cancels: {left or 'none'}. " + '; '.join(sj) + '.')
 
 
-def breakeven(res):
-    out = {'_note': _note(res)}
-    for r in sorted(res['rows'], key=lambda r: r['char']):
+def _entries(rows):
+    out = {}
+    for r in sorted(rows, key=lambda r: r['char']):
         if r['be_damage'] is None: continue   # d_hit <= d_block: no break-even (the analyzer formats these as numbers)
         out[r['char']] = dict(rate=r['rate'], be_damage=r['be_damage'], be_margin=r['be_margin'], attempts=r['attempts'], bar=r['bar'],
                               d_hit=r['d_hit'], d_block=r['d_block'])
     return out
+
+
+class _OnPatch:
+    """model(only=...) filter: the (set_key, player_id) pairs of sets on one patch (T-105)."""
+    def __init__(self, patch_of, version):
+        self.patch_of, self.version = patch_of, version
+
+    def __contains__(self, key):
+        return self.patch_of.get(key[0]) == self.version
+
+
+def patch_models(res):
+    """{version: model result} for every patch with sets (T-105), from the same data, exclusions and minimum as res; a 'mixed'
+    set (games on two patches) counts only in the pooled model. Empty when res was built from one set or a group."""
+    D = res['_data']
+    if res.get('only') is not None or not D.get('patch'):
+        return {}
+    vs = [v for v in D.get('patch_order') or [] if v in set(D['patch'].values())]
+    return {v: model(None, exclude=res['exclude'], min_cancels=res['min_cancels'], _data=D, only=_OnPatch(D['patch'], v)) for v in vs}
+
+
+def breakeven(res):
+    """The break-even file: per character the pooled entry (every patch, as before T-105), plus `_patches` {version:
+    {character: entry}} from each patch's sets alone (characters with MIN_CANCELS+ cancels on that patch) and `_patch_order`
+    (oldest first). Readers pick a patch's entry with for_patch()."""
+    out = {'_note': _note(res)}
+    out.update(_entries(res['rows']))
+    pm = patch_models(res)
+    if pm:
+        out['_patch_order'] = list(res['_data'].get('patch_order') or [])
+        out['_patches'] = {v: _entries(m['rows']) for v, m in pm.items()}
+    return out
+
+
+def for_patch(be, char, patch):
+    """(entry, basis, stale) for a character on a patch (T-105, grill P2 / P4; the combo libraries' rule): the entry of the
+    newest patch at or before `patch` that has the character, stale when that is an older patch (not enough 2MK cancels
+    since the patch: might have changed); a patch newer than the file counts as after every listed one. Without per-patch
+    entries for the character (or patch None): the pooled entry, basis None, not stale. (None, None, False) when absent."""
+    pooled = be.get(char)
+    per = {v: d[char] for v, d in (be.get('_patches') or {}).items() if char in d}
+    if patch is None or not per:
+        return pooled, None, False
+    order = list(be.get('_patch_order') or [])
+    idx = lambda v: order.index(v) if v in order else len(order)
+    cand = [v for v in per if idx(v) <= idx(patch)]
+    if not cand:
+        return pooled, None, False   # the character has entries only on later patches: the pooled one, unmarked
+    basis = max(cand, key=idx)
+    return per[basis], basis, basis != patch
 
 
 def write(res, path=BE_FILE):

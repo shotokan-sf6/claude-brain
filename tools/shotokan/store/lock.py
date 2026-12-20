@@ -35,6 +35,13 @@ Chunked locks, the wait list and short holds (T-150, shog 2026-12-19):
   window   one lock hold = one window. The window's full backup (store.backup_recent) is recorded in the lock file
            ("backup"), so later steps in the same window, chunk boundaries and child processes in the session skip it; a
            short window ("short": true) takes none (T-150 Q4).
+  queue by themselves (T-151, shog 2026-12-19)  a single-set writer (review ingest, review full's re-store, the prediction
+           store, `shared_core_db.py ingest / predict`) runs inside short_job(): when sf6.db is free it takes the process
+           lock as before (held to the end of the process); when another job holds it, it joins the wait list as a short
+           job, prints a waiting line, waits up to SHORT_WAIT_MINUTES (15; SHOTOKAN_LOCK_WAIT=MIN overrides) and then writes
+           inside a short hold (SHOTOKAN_SESSION set to it for the block) that is released at the block's end. Inside a
+           session (SHOTOKAN_SESSION already set: a queue run, reanalyze, a coordinator's claim) or under a lock this
+           process already holds it never re-queues: it writes as before (or is refused, as before).
 The hourly `publish auto` builds from a VACUUM INTO copy and needs no lock for the build (T-150 Q6); it takes the process
 lock only for its own writes (notables, metric_defs) and skips them while someone else holds the lock.
 
@@ -46,6 +53,7 @@ lock only for its own writes (notables, metric_defs) and skips them while someon
   release(db, force=False)        drop this process's lock, or a session lock (force: any lock); hands over to a waiter
   renew(session, hours, db)       push this process's session lock's expiry out (a long run such as cli.py reanalyze)
   chunk(con, db)                  a clean point in a long job's loop (above)
+  short_job(what, db, timeout)    context manager for a single-set writer: queue as a short job when sf6.db is held (T-151)
   window(db) / note_backup(db, p) the lock this process writes under / record the window's backup in it
 
 The lock file's path is the database's real path, case-folded (T-97, the T-72 audit's F21: os.path.normcase(realpath)), so
@@ -53,11 +61,13 @@ The lock file's path is the database's real path, case-folded (T-97, the T-72 au
 between its creation and its JSON being written) is read again UNREADABLE_TRIES times, UNREADABLE_WAIT s apart, before
 the writer is refused; one that stays unreadable is refused as live (`db lock release --force` once nobody is writing).
 """
-import atexit, contextlib, datetime, json, os, socket, sys, threading, time
+import atexit, contextlib, datetime, json, os, re, socket, sys, threading, time
 
 SESSION_ENV = 'SHOTOKAN_SESSION'
 SESSION_HOURS = 6
 SHORT_MINUTES = 10       # T-150 Q2: a short hold's cap
+SHORT_WAIT_MINUTES = 15  # T-151: how long a single-set writer waits in the wait list (SHOTOKAN_LOCK_WAIT=MIN overrides)
+WAIT_ENV = 'SHOTOKAN_LOCK_WAIT'
 CHUNK_SETS = 25          # T-150 Q1: a long job's clean points: every 25 sets ...
 CHUNK_SECONDS = 600      # ... or 10 minutes, whichever comes first
 POLL = 0.5               # seconds between a waiter's reads of the lock file
@@ -656,6 +666,61 @@ def chunk(con=None, db=None, sets=1, say=None):
     if con is not None:
         con.commit()
     return yield_to_short(db, say=say)
+
+
+def _wait_minutes(timeout):
+    if timeout is not None:
+        return timeout / 60
+    try:
+        return float(os.environ.get(WAIT_ENV) or SHORT_WAIT_MINUTES)
+    except ValueError:
+        return SHORT_WAIT_MINUTES
+
+
+@contextlib.contextmanager
+def short_job(what, db=None, timeout=None, say=None):
+    """A single-set writer's block (T-151, shog 2026-12-19: review ingest, review full's re-store, the prediction store,
+    `shared_core_db.py ingest / predict`). Yields the short hold's label, or None when the block writes as before:
+      - inside a session (SHOTOKAN_SESSION set) or under a lock this process holds: nothing changes, never re-queued (the
+        writer works under that lock, or is refused as before);
+      - sf6.db free: the process lock is taken here (held to the end of the process, as store.connect always did);
+      - held by another job: joins the wait list as a short job (a waiting line via say, default stderr), waits up to
+        timeout s (default SHORT_WAIT_MINUTES, SHOTOKAN_LOCK_WAIT=MIN overrides; then Locked, off the list), and runs the
+        block in the short hold it is handed (a batch hands it over at its next chunk boundary), with SHOTOKAN_SESSION set
+        to it so store.connect / ensure write under it; released (handed back) when the block ends, whatever happens."""
+    p = path(db)
+    if os.environ.get(SESSION_ENV) or p in _held or _mine(p, _read_settled(p)):
+        yield None
+        return
+    from . import _owner
+    try:
+        acquire(_owner(), db)   # free (or stale): the process lock, as before T-151
+        queued = False
+    except Locked:
+        cur = _read_settled(p)
+        if not cur or cur.get('kind') not in ('process', 'session') or not is_live(cur):
+            raise   # unreadable or contended, not "someone holds it": refused as before
+        queued = True
+    if not queued:
+        yield None
+        return
+    mins = _wait_minutes(timeout)
+    say = say or (lambda m: print(m, file=sys.stderr, flush=True))
+    label = f"{re.sub(r'[^A-Za-z0-9_.-]+', '-', what).strip('-') or 'short-job'}-{os.getpid()}"
+    say(f'{what}: sf6.db is held by another job; queued as short job {label} (waits up to {mins:g} min, then writes in a '
+        f'{SHORT_MINUTES}-min short hold; `py tools\\cli.py db lock status` shows the wait list)')
+    acquire(label, db, kind='session', session=label, short=True, wait=True, timeout=mins * 60, say=say)
+    say(f'{what}: short hold {label} granted; writing')
+    os.environ[SESSION_ENV] = label
+    try:
+        yield label
+    finally:
+        if os.environ.get(SESSION_ENV) == label:
+            os.environ.pop(SESSION_ENV)
+        try:
+            release(db, session=label)   # hands the lock back (the batch's resume entry) or frees it
+        except Locked:
+            pass   # already over (expired and handed on): nothing of ours to release
 
 
 def _release_all():

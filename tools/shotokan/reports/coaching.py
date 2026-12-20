@@ -258,7 +258,7 @@ MU_KEYS = ['anti_air_pct', 'whiff_punish_pct', 'close_punish_pct', 'lethal_pct',
 def matchup(ctx, vs, who=None, starters=4):
     """One matchup: the subject against the same character at 1,601+ or notable, and every character by MR, all against `vs`."""
     subj = dict(_subject(ctx, who)) if isinstance(_subject(ctx, who), dict) else {'player': ctx['player_id'], 'char': '@'}
-    subj = {k: v for k, v in subj.items() if k not in ('date_from', 'date_to', 'label')}
+    subj = {k: v for k, v in subj.items() if k not in ('date_from', 'date_to', 'played_before', 'ingested_before', 'label')}   # all dates (T-145 keys too)
     subj.update(vs_char=vs, ranked=True, label=ctx.get('name'))
     G = [subj, {'label': f"{_cname(ctx.get('char'))} 1,601+ or notable", 'char': '@', 'vs_char': vs, 'notable_or_mr': 1601, 'exclude_subject': True},
          {'label': 'Any character 1,201-1,600', 'vs_char': vs, 'mr_min': 1201, 'mr_max': 1600, 'notable': False, 'exclude_subject': True},

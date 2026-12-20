@@ -2,6 +2,8 @@
 
   ingest(outdir, meta, db=None, skip=(), quiet=False, facts=None, backup=True, report=None)   -> set_key
 
+A single-set ingest queues by itself while a batch holds sf6.db (T-151; store/lock.py short_job).
+
 facts (2026-12-16, `cli.py reanalyze`): {'reversal' | 'burnout' | 'timeline' | 'safejump' | 'install' | 'rekka' | 'moveframes': {replay_id: capture facts}}, read
 from the captures beforehand (in worker processes) so those steps don't read each capture again; a replay missing from it
 is read as usual. A single-set ingest is a short job (T-150 Q4, shog 2026-12-19): it takes no full backup (its review
@@ -302,8 +304,18 @@ def _log_failure(ctx, name, ex, required):
 
 
 def ingest(outdir, meta, db=None, skip=(), quiet=False, facts=None, backup=True, report=None):
-    from .. import store, codegate
+    """One set through STEPS (module doc). T-151: a single-set ingest (review ingest, review full's re-store,
+    shared_core_db.py ingest) queues as a short job when another job holds sf6.db (lock.short_job: waits up to 15 min,
+    writes in a short hold released at the end); inside a session (a queue run, reanalyze) it writes as before."""
+    from .. import store
+    from ..store import lock
     db = db or store.default_db()
+    with lock.short_job('ingest', db):
+        return _ingest(outdir, meta, db, skip, quiet, facts, backup, report)
+
+
+def _ingest(outdir, meta, db, skip, quiet, facts, backup, report):
+    from .. import store, codegate
     if isinstance(meta, str):
         meta = json.load(open(meta, encoding='utf-8'))
     if backup:

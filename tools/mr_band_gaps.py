@@ -19,7 +19,8 @@ KEYS = ['throws', 'counter_hits', 'punish_counters', 'jumps_in', 'raw_drive_rush
         'combo_drive_rush_cancel', 'burnouts', 'drive_impacts', 'drive_impact_hit_pct', 'drive_impact_beaten_pct', 'drive_impact_net', 'drive_impact_reactions', 'perfect_parries', 'damage_per_press', 'anti_air_pct', 'whiff_punish_pct', 'tech_whiff_punishes', 'throw_tech_punish_pct', 'own_tech_whiffs_punished',
         'close_punish_pct', 'wake_up_attack_pct', 'after_block_attack_pct', 'lethal_pct', 'cornering_pct', 'damage_taken']
 LENSES = ['Jumped', 'Jumped in on (no anti-air)', 'Counter-hit at mid range', 'Blocking, opened up', 'Whiff punished',
-          'Unsafe move punished', 'Challenging pressure', 'Pressed after turn ended', 'Own offense beaten by a reversal', 'Thrown standing still']
+          'Unsafe move punished', 'Challenging pressure', 'Pressed after turn ended', 'Own offense beaten by an invincible reversal',
+          'Own offense beaten by a wake-up button', 'Thrown standing still']   # T-146: the reversal lens split
 MIX = ['light', 'medium', 'heavy', 'jump attack', 'jump (start)', 'throw', 'special', 'OD special', 'super', 'Drive Rush', 'Drive Impact', 'Drive Reversal', 'Drive Parry']
 GROUPS = [('low', '<=1600'), ('mid', '1601-1799'), ('high', '1800+'), ('notable', 'Notables')]
 

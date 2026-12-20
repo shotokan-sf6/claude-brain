@@ -51,7 +51,7 @@ Checks: if every set is between the two, the numbers are against each other only
 
 ## progress: one player over time
 Answers: did the last report's advice land? Past example: the A.K.I. progress report of 2026-12-03.
-Spec: `columns` with date windows (`{"label": "Before <date>", "player": "@", "char": "@", "date_to": ...}`, `{"label": "Since <date>", ..., "date_from": ...}`) and `peers`; `date_from` for the sets table.
+Spec: `columns` with date windows (`{"label": "Before <date>", "player": "@", "char": "@", "date_to": ...}`, `{"label": "Since <date>", ..., "date_from": ...}`) and `peers`; `date_from` for the sets table. A follow-up never re-counts the last report's sets: give its columns `exclude_sets` (the set keys already counted) or `ingested_before` / `played_before`, and set `"frozen": true` in the earlier report's spec once the follow-up is written.
 Sections: This stretch (D), The last report's feedback, point by point (W: each earlier point, the before / after numbers, kept / improved / not yet), At a glance (D), the metric groups (D + W), What's working (W), Practice plan (W).
 Checks: the two windows' opponents may differ (ranked vs custom room, MR): say so.
 

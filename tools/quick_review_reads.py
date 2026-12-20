@@ -230,8 +230,12 @@ LENS_FIX = {
         'After a blocked string, your turn is over once they recover: block, step back, or use a frame trap that closes the gap instead of a new button (Stagger Pressure, Jab Strings).'),
     'Blocking, opened up': ('Defense', 'Opened up while blocking (throws, overheads, mixups)',
         'Midscreen, taking the throw is fine; in the corner back-jump or back-dash instead of teching (Defense Equation, Delay Option Selects).'),
-    'Own offense beaten by a reversal': ('Offense', 'Pressure beaten by reversals',
+    # T-146: the reversal lens split by what beat the offense (shotokan/revlens.py); a wake-up button is often a read
+    # (sf6-coach-shog, Judging wake-up options), so its fix is about the meaty's timing and baiting the press, not meter
+    'Own offense beaten by an invincible reversal': ('Offense', 'Oki and pressure beaten by invincible reversals',
         'Respect their meter: block or bait the reversal when they have Drive or super and the read is likely (Defense & Offense 101).'),
+    'Own offense beaten by a wake-up button': ('Offense', 'Oki and pressure beaten by wake-up buttons',
+        'A button (or a special that is not invincible) out of wake-up or blockstun beat a late or gapped meaty or string: time it tighter, or block / shimmy and punish the press when they keep doing it (coach <player> wake-up rule, Stagger Pressure).'),
     'Jumped in on (no anti-air)': ('Defense', 'Jump-ins not anti-aired',
         'Anti-air with {aa}; watch for the jump after your blocked strings (How to Jump, Reactions).'),
     'Neutral skip': ('Neutral', 'Hit after their neutral skips (teleport, Dragonlash Kick, Spin Knuckle, Hooligan...)',

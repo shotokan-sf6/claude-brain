@@ -44,17 +44,22 @@ def manifest(d, first_id):
 
 
 def predict(d, prediction, db=None):
-    """Write prediction.json (with the manifest) and store it in sf6.db before the analyzer runs."""
+    """Write prediction.json (with the manifest) and store it in sf6.db before the analyzer runs. T-151: while another job
+    holds sf6.db the store queues as a short job (store/lock.py short_job; inside a session, e.g. a queue run, as before)."""
     import shared_core_db as D
     from .. import store
+    from ..store import lock
     p = dict(prediction)
     mf = os.path.join(d, 'manifest.json')
     if os.path.exists(mf) and 'manifest' not in p:
         p['manifest'] = L(mf)
     W(os.path.join(d, 'prediction.json'), p)
-    con = store.connect(db)
-    pid = D.store_prediction(con, p)
-    con.close()
+    with lock.short_job('prediction store', db or store.default_db()):
+        con = store.connect(db)
+        try:
+            pid = D.store_prediction(con, p)
+        finally:
+            con.close()
     return pid
 
 

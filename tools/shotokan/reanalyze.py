@@ -749,10 +749,9 @@ def _post_step(name, db, d, live):
         from . import reports
         od = None if live else os.path.join(d, 'reports')
         if od: os.makedirs(od, exist_ok=True)
-        n = 0
-        for sp in sorted(glob.glob(os.path.join(paths.HOME, 'reports', 'specs', '*.json'))):
-            reports.build(sp, db=db, out_dir=od, keep_spec=False); n += 1
-        return f"{n} reports -> {od or os.path.join(paths.HOME, 'reports')}"
+        built, skipped = reports.rebuild(db=db, out_dir=od)   # T-145: frozen specs skipped and listed
+        return f"{len(built)} reports -> {od or os.path.join(paths.HOME, 'reports')}" + \
+            (f"; skipped (frozen): {', '.join(os.path.basename(s) for s in skipped)}" if skipped else '')
     if name == 'drc':
         from . import drc as DRC
         con = _ro(db)

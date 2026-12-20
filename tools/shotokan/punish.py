@@ -55,6 +55,10 @@ frame / travel per frame from the captures (frame_data\\movement_measured.json, 
 option the hit frame p + s - 1 is still inside the window (<= |adv| - 1) and the distance there less M is within its reach;
 the same yes / no / unknown thresholds as reaches(). Standing still is one of the options, so 'with movement' is never
 stricter. window_reach(w, moving=True) applies it over the starters; the stand-still rule and its counters are unchanged.
+Patches (T-105, shog 2026-12-18, grill P4): the candidates come from the library as it stood on the window's game patch
+(w['patch'] from games.patch; lethal_check.library(char, patch)): routes seen only on a later patch are left out, routes
+last seen on an earlier patch stay (stale), with that patch's damage. A window without a patch (the analyzer's report
+lines, an untagged game) uses the pooled library as before.
 Stored per window (the punish step): reach_still, reach_moving ('yes' / 'no' / 'unknown', every window, punished ones too).
 Counters beside the stand-still ones (window_counts, MV_KEYS): punish_windows_close_mv / punish_windows_mid_mv and
 punishes_landed_close_mv / punishes_landed_mid_mv (the same punishes, so a set has both halves of the rate); registry
@@ -197,9 +201,14 @@ def reaches_moving(dist, s, a, conf, far, opts):
     return 'unknown'
 
 
-def _lib(char):
+def _lib(char, patch=None):
+    """The defender's library routes on the window's patch (T-105: lethal_check.library's view; None = pooled)."""
     import lethal_check as LC
-    return LC.library(char)
+    return LC.library(char, patch)
+
+
+def _lib_for(char, patch):
+    return _lib(char, patch) if patch and patch != 'mixed' else _lib(char)
 
 
 def window_reach(w, moving=False):
@@ -219,7 +228,7 @@ def window_reach(w, moving=False):
     if isinstance(dist, str):
         try: dist = json.loads(dist)
         except ValueError: dist = None
-    lib = _lib(char) if char else None
+    lib = _lib_for(char, w.get('patch')) if char else None   # the game's patch (T-105; games.patch via _rows)
     if adv is None or not lib or not dist: return 'unknown'
     a, seen, res = abs(adv), set(), []
     if moving:
@@ -245,12 +254,12 @@ def route_value(r):
     return None
 
 
-def starter_values(char, pos, drive, sup, stocks, att_hp):
-    """{starter: (value, route)}: the best feasible library route per ground starter."""
+def starter_values(char, pos, drive, sup, stocks, att_hp, patch=None):
+    """{starter: (value, route)}: the best feasible library route per ground starter (on the game's patch, T-105)."""
     import lethal_check as LC
     ca_ok = att_hp is not None and 0 < att_hp <= LC.CA_HP
     out = {}
-    for r in _lib(char):
+    for r in _lib_for(char, patch):
         st = r.get('starter') or ''
         if not is_starter(st) or r.get('position') != pos or not r['route'].startswith(st): continue
         if (LC.CA_RE.search(r['route']) and not ca_ok) or not LC.affordable(r, drive, sup, stocks): continue
@@ -270,7 +279,8 @@ def judge(w):
     note = ('advantage unknown' if adv is None else 'no punish combo linked' if not w.get('punish_hit_id')
             else 'no combo route row' if w.get('drive_before') is None else None)
     char = w.get('defender_char')
-    if not note and not _lib(char): note = f'no combo library for {char}'
+    patch = w.get('patch')   # the game's patch (T-105): routes as they stood on it
+    if not note and not _lib_for(char, patch): note = f'no combo library for {char}'
     if note:
         v['starter_verdict'], v['verdict_note'] = 'unknown', note
         return v
@@ -278,7 +288,7 @@ def judge(w):
     pos = 'corner' if w.get('corner_dist_start') is not None and w['corner_dist_start'] <= CORNER else 'midscreen'
     dist = json.loads(w['reach_dist']) if w.get('reach_dist') else None
     budget = (w['drive_spent'] or 0, w['super_spent'] or 0)   # what they spent on this punish (so they had it)
-    lib = _lib(char)
+    lib = _lib_for(char, patch)
 
     def best(vals):
         yes, unk = None, None
@@ -289,12 +299,12 @@ def judge(w):
             if r == 'yes' and (yes is None or val > yes[1]): yes = (st, val, route)
             if r == 'unknown' and (unk is None or val > unk[1]): unk = (st, val, route)
         return yes, unk
-    vals = starter_values(char, pos, budget[0], budget[1], w.get('stocks_before'), w.get('attacker_hp_before'))
+    vals = starter_values(char, pos, budget[0], budget[1], w.get('stocks_before'), w.get('attacker_hp_before'), patch)
     used = vals.get(w['punish_starter'])
     v['used_damage'] = used[0] if used else None
     yes, unk = best(vals)
     if used and (yes is None or used[0] > yes[1]): yes = (w['punish_starter'], used[0], used[1])   # it reached: it was done
-    m_yes, _ = best(starter_values(char, pos, 0, 0, w.get('stocks_before'), None))
+    m_yes, _ = best(starter_values(char, pos, 0, 0, w.get('stocks_before'), None, patch))
     if m_yes: v['best_meterless_starter'], v['best_meterless_damage'] = m_yes[0], m_yes[1]
     dmg = w['punish_damage'] or 0
     ref = max(dmg, v['used_damage'] or 0)
@@ -318,7 +328,7 @@ def _rows(con, where, args):
                    w.range, w.result, w.reach_dist, w.punish_hit_id, w.punish_starter, w.punish_damage,
                    coalesce(w.defender_char, CASE WHEN g.p1_player_id = w.defender_id THEN g.p1_char ELSE g.p2_char END) defender_char,
                    coalesce(w.attacker_char, CASE WHEN g.p1_player_id = w.attacker_id THEN g.p1_char ELSE g.p2_char END) attacker_char,
-                   w.defender_drive, h.drive_spent, h.super_spent, r.drive_before, r.super_before, r.stocks_before, r.attacker_hp_before, r.corner_dist_start, g.game_no
+                   w.defender_drive, h.drive_spent, h.super_spent, r.drive_before, r.super_before, r.stocks_before, r.attacker_hp_before, r.corner_dist_start, g.game_no, g.patch
             FROM punish_windows w JOIN games g USING (replay_id)
             LEFT JOIN hits h ON h.hit_id = w.punish_hit_id LEFT JOIN combo_routes r ON r.hit_id = w.punish_hit_id {where}'''
     cur = con.execute(q, args)

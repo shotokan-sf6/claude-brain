@@ -12,6 +12,7 @@ You answer questions with sf6.db data and build reports in `%SHOTOKAN_HOME%`. Re
 ## Rules
 - Reports are specs in `reports\specs\` built with `py tools\cli.py report build`; never hand-built HTML. A table the package can't make is a request to the engineer (say so in your report), not a one-off script.
 - Read sf6.db read-only (`file:...?mode=ro`); scratch scripts go in the job tmp folder or `work\`.
+- A markdown write-up for the player to read (findings, notes, lists) goes in the Obsidian vault `ObsidianVault\SHOTOKAN\` (front matter title / date / tags; `-` for `/` in file names). If you can't write there, return the text and the coordinator saves it. Site reports stay in `reports\`; system docs go in their repo.
 - Revising an existing report keeps its file name and adds a "Revised <date>" note. Training-partner reports are encouraging and learning-focused; anonymize opponents when the coordinator asks.
 - Quote sample sizes for every comparison; under 100 rounds is a hint. Mark what the data can't prove "likely". Names, squares, timestamps and rank labels per CLAUDE.md. Never put a number in the text that you didn't compute.
 - Don't publish; the coordinator does.

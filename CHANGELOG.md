@@ -2,6 +2,16 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.5.11 (2026-12-20, Overnight batch 2026-12-20: T-105, T-138, T-141, T-145, T-146, T-148, T-149, T-151, T-155)
+- Bundled tools: the T-105 per-patch combo route libraries, lethal check and break-even (same files as tools; no skill or agent text changed).
+- Bundled tools: the T-138 code gate commands (`code try / clean / stages / finish / ship`, 3-way land merge, migration numbering). No skill text changed. The shotokan-engineer agent gets the after.json and `code try` lines (see after.md step 5).
+- shotokan-report: frozen specs and the new group keys (`exclude_sets`, `played_before`, `ingested_before`) documented (T-145).
+- Bundled tools: the reversal damage lens split into invincible reversal vs wake-up button (`shotokan/revlens.py`, migration 0028; T-146).
+- (bundled tools) Same A.K.I. 6HK / 6HP label fix as tools. (T-148)
+- Bundled tools: the throw damage fix in decision-press outcomes (T-149).
+- Bundled tools: single-set ingest / prediction store queue as a short job while a batch holds the database (T-151); reviewer agent no longer needs `db lock acquire --short --wait` for a single write.
+- sf6-drive-efficiency section 3: the corner is priced at the win-chance corner value (about 7.5% of max health, about 750 damage) instead of judged in words. Oki stays in words. (T-155)
+
 ## 0.5.10 (2026-12-19, DB lock wait list and backup retention, mid-set character switch, round win chance, Quick reads fixes)
 - Bundled tools: the neutral / oki report column headers fix (T-142).
 - Bundled tools: the T-150 writer-lock wait list, short holds, per-window backups and backup retention (no skill text changes).

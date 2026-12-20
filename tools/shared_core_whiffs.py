@@ -109,11 +109,14 @@ ACT = ('ATCK', 'SPECIAL', 'SUPER', 'THROW', 'CATCH')
 THROWN = ('HOLD', 'DAMAGE')   # the whiffer is being thrown / hit: the action ID is the thrower's animation, not a move (2026-12-15)
 
 
-def move_key(name):
-    """Wiki input for a capture move name: ATK_2MK -> 2MK, ATK_5HP_... -> 5HP, NGS_* (a throw) -> LPLK; else None."""
+def move_key(name, label=None):
+    """Wiki input for a capture move name: ATK_2MK -> 2MK, ATK_5HP_... -> 5HP, NGS_* (a throw) -> LPLK; else None.
+    label: the analyzer's label for it (pretty()); when that is a bare input it wins, since the game's motion name doesn't
+    always follow the input (A.K.I.'s ATK_4HK is 6HK, T-148: before, her 6HK and 6HP whiffs never made a window, the wiki
+    frames have no 4HK / 6MP)."""
     if not name: return None
     m = re.match(r'ATK_([1-9][LMH][PK])', name)
-    if m: return m.group(1)
+    if m: return label if label and re.fullmatch(r'[1-9][LMH][PK]', label) else m.group(1)
     return 'LPLK' if name.startswith('NGS') else None
 
 
@@ -191,7 +194,7 @@ def whiff_windows(fr, names, side_name, side_char, other, frame_data, mname, pre
         while i < len(fr):
             f = fr[i]
             if f.get('fight_st') != 4: i += 1; continue
-            aid = f[w].get('action_id'); key = move_key(mname(names, w, aid))
+            aid = f[w].get('action_id'); raw = mname(names, w, aid); key = move_key(raw, pretty(raw, side_char[w]) if raw.startswith('ATK_') else None)
             if key not in frames or (i and continues(fr[i - 1], f, w, names, mname)) or f[w].get('act_st_name') in THROWN:
                 i += 1; continue
             j = i

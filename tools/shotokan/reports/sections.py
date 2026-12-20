@@ -10,8 +10,11 @@ Comparison groups (the columns of every comparison table; 2026-12-10). A column 
   "notable"  every notable player, any character         "self_before" the subject's own sets before date_from (a baseline)
   {"label": "...", "player": NAME|CFN|[...], "char": C, "notable": true, "band": "low|mid|high", "mr_min": N, "mr_max": N,
    "date_from": D, "date_to": D, "ranked": true, "vs_player": NAME, "vs_char": C, "exclude_subject": true,
-   "exclude_player": NAME|[...], "notable": false (non-notables only)}
-  (every key optional; "char": "@" means the report's character). MR bands match mr_band_gaps.py: low <= 1600 < mid < 1800 <= high.
+   "exclude_player": NAME|[...], "notable": false (non-notables only),
+   "exclude_sets": [SET_KEY, ...] (leaves those sets out), "played_before": D (played_date before D),
+   "ingested_before": D or "D HH:MM" (first ingested before then: sets.reviewed_at, kept on re-ingest, else ingested_at)}
+  (every key optional; "char": "@" means the report's character). The last three (T-145, 2026-12-20) keep a follow-up
+  report's columns off the sets an earlier report already counted. Dates compare as ISO text, so "before" is strict. MR bands match mr_band_gaps.py: low <= 1600 < mid < 1800 <= high.
 A report's default columns come from its spec ("columns"), else player / peers / notable.
 """
 import collections as C, statistics as S
@@ -67,7 +70,19 @@ def _dates(ctx):
     if 'dates' not in ctx:
         ctx['dates'] = dict(ctx['con'].execute('select set_key, played_date from sets'))
         ctx['ranked'] = dict(ctx['con'].execute('select set_key, ranked from sets'))
+        # first ingest (T-145): reviewed_at survives a re-ingest (shared_core_db.ingest_set), ingested_at doesn't
+        ctx['first_in'] = dict(ctx['con'].execute('select set_key, coalesce(reviewed_at, ingested_at) from sets'))
     return ctx['dates']
+
+
+def _set_keys(ctx, g):
+    """A group's exclude_sets as a set; an unknown set key is a spec error (a typo would silently keep the set)."""
+    xs = g.get('exclude_sets')
+    if not xs: return set()
+    xs = {xs} if isinstance(xs, str) else set(xs)
+    bad = sorted(xs - set(_dates(ctx)))
+    if bad: raise SystemExit(f'exclude_sets: no set {", ".join(bad)} in sf6.db')
+    return xs
 
 
 def select(ctx, g):
@@ -83,6 +98,8 @@ def select(ctx, g):
     ps = g.get('player'); ps = None if ps is None else {p if isinstance(p, int) else player_id(ctx, p) for p in (ps if isinstance(ps, list) else [ps])}
     vs = player_id(ctx, g['vs_player']) if g.get('vs_player') else None
     ex = g.get('exclude_player'); ex = set() if not ex else {player_id(ctx, x) for x in (ex if isinstance(ex, list) else [ex])}
+    xs, first_in = _set_keys(ctx, g), ctx['first_in']
+    ib = str(g['ingested_before']).replace(' ', 'T') if g.get('ingested_before') else None   # "2026-12-18 17:18" vs stored ISO "...T17:18:00"
     out = []
     for k, p, c, mr, o, oc in sides:
         d = dates.get(k) or ''
@@ -101,6 +118,9 @@ def select(ctx, g):
         if g.get('date_from') and d < g['date_from']: continue
         if g.get('date_to') and d > g['date_to']: continue
         if g.get('date_to_excl') and d >= g['date_to_excl']: continue
+        if k in xs: continue
+        if g.get('played_before') and d >= g['played_before']: continue
+        if ib and (first_in.get(k) or '') >= ib: continue
         if g.get('ranked') is not None and bool(ctx['ranked'].get(k)) != bool(g['ranked']): continue
         out.append((k, p))
     return out

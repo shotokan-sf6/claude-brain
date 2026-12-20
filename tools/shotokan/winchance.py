@@ -42,8 +42,17 @@ earlier frame), for the player whose event it is (combo_end: the attacker).
   fit(con, since=None, folds=5)             a new fit and its cross-validation (no file written)
   write_version(res, path=None, note=None)  append it to the weights file as the new current version
   fit_text(res, old=None) / show_text(...)  what the CLI prints
+  corner_value(char=None, version=None)     the corner's worth in health (T-155): fraction of max health and damage
+  max_health(char)                          a character's max health (MAX_HEALTH, else 10,000)
 
-  py tools\\cli.py winchance fit [--since DATE] [--dry] | show SET_KEY [--game N] [--step S] [--version V]
+Corner value (T-155, shog 2026-12-19, C1): being cornered priced in health. At an even state the logit moves by the
+cornered coefficient; a health-share change moves it by the health slope hd + hd_el x el + hd_el2 x el^2. So the corner is
+worth |corner_d| / slope of the cornered player's max health. Reference moment: @50 (el = 49/99), the findings' read-out
+moment (work\\t12\\findings.md section 2); the slope doesn't depend on the health level, only on the timer. It refits with
+every weights version (read from the version given, the current one by default). v2: 0.3045 / 4.10 = 7.4% of max health,
+742 damage at 10,000, -7.6 win-% at an even state.
+
+  py tools\\cli.py winchance fit [--since DATE] [--dry] | show SET_KEY [--game N] [--step S] [--version V] | corner [--char C]
 """
 import datetime as _dt
 import json, math, os, sys
@@ -150,6 +159,47 @@ def write_version(res, path=None, note=None):
         f.write('\n')
     os.replace(tmp, path)
     return n
+
+
+# ---------------------------------------------------------------- the corner in health (T-155)
+
+CORNER_REF_TIMER = 50         # the findings' read-out moment (work\t12\findings.md section 2): mid-round
+# Max health by character (the captures' hp_max at round start, round_states 2026-12-19: every game of every character read
+# one value). frame_data has no max health; a character not listed here is 10,000.
+MAX_HEALTH = {'Akuma': 9000, 'Alex': 10500, 'Arjun': 10500, 'E Honda': 10500, 'Marisa': 10500, 'Zangief': 11000}
+DEFAULT_MAX_HEALTH = 10000
+
+
+def max_health(char=None):
+    """A character's max health (MAX_HEALTH; 10,000 for anyone else or no character)."""
+    return MAX_HEALTH.get(char, DEFAULT_MAX_HEALTH) if char else DEFAULT_MAX_HEALTH
+
+
+def health_slope(coef, timer=CORNER_REF_TIMER):
+    """d logit / d health-share difference at a round timer: hd + hd_el x el + hd_el2 x el^2, el = (99 - timer) / 99."""
+    el = (99 - _clip(timer, 0, 99)) / 99.0
+    return coef.get('hd', 0.0) + coef.get('hd_el', 0.0) * el + coef.get('hd_el2', 0.0) * el * el
+
+
+def corner_value(char=None, version=None, timer=CORNER_REF_TIMER, weights=None, path=None):
+    """Being cornered, priced in health (T-155 C1): {'frac' (of max health), 'damage' (frac x the cornered character's max
+    health), 'hp_max', 'win_pct' (the win-% it costs at an even state, negative), 'timer', 'version'}.
+    char: the cornered character (whose health the damage is counted in). weights: a version dict (else load(path, version))."""
+    w = weights or load(path, version)
+    coef = w['coef']
+    slope = health_slope(coef, timer)
+    c = coef.get('corner_d', 0.0)
+    frac = abs(c) / slope if slope > 0 else 0.0
+    hp = max_health(char)
+    return dict(frac=frac, damage=int(round(frac * hp)), hp_max=hp, win_pct=100 * (_sigmoid(-abs(c)) - 0.5), timer=timer,
+                version=w.get('version'))
+
+
+def corner_text(char=None, version=None, weights=None, path=None):
+    cv = corner_value(char, version, weights=weights, path=path)
+    who = char or 'any character'
+    return (f"corner value (weights v{cv['version']}, @{cv['timer']}, even state): cornered costs {cv['win_pct']:.1f} win-%, "
+            f"the same as {100 * cv['frac']:.1f}% health = {cv['damage']:,} damage for {who} ({cv['hp_max']:,} max health)")
 
 
 ABOUT = ('Round win-chance weights (shotokan/winchance.py, T-12). P(p1 wins the round) = sigmoid(sum coef[k] * feature[k]), '

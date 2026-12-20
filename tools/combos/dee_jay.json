@@ -1,7 +1,32 @@
 {
  "character": "Dee Jay",
- "built_from": "sf6.db combo_routes (2591 combos, routes seen 2+ times)",
- "notes": "Groups every combo that character landed by route and starter type (clean hit / counter hit / punish counter), and writes\ntools/combos/<char>.json: for each route its starter, the Drive and super it needs (from its steps: DRC 3 bars, DR 1 bar, each\nOD move 2 bars; SA1/SA2/SA3 and CA 1/2/3/3 super bars), where it was landed (corner when the victim started within 2.5 of the\nwall), how often, best and median damage per starter type, how often it killed, and the farthest players' distance at the\nfirst hit it was landed from (max_dist; the lethal check only offers a route inside that range), and the oki it leaves when it\ndoesn't kill (oki: the median frame advantage when both players are free again, hits.kd_adv, its range, how many combos it's\nmeasured on, and the most common way the victim got up: hard knockdown, back recovery, normal recovery or none; 2026-11-30).\nMai: route steps tagged \"(Homura)\" are powered-up specials; `stocks` is how many flame stocks the route uses (2026-12-01).\nA route seen fewer than MIN times is left out.\nThe 'hand' section of an existing file (hand-added routes, e.g. from the wiki) is kept as is.\nSuper levels (2026-12-08): every label style the analyzer uses counts: SA1-3, Critical Art / CA (3), \"Super Lv1\" / \"Super LV3\",\n\"Super 01\" / \"Super 2\", \"Misogi (level 2 super)\" (super_level). Before this, those unnamed styles counted as 0 bars.\nComposed super routes (2026-12-08, the 'composed' section): super-ending routes rarely repeat exactly (each one seen once), so\nnone reached MIN and the lethal check never offered a super. For each route in 'seen' without a super, ending in move X,\na \"route > S\" is added for each super S that the character has gone into from X at least TRANS_MIN times in any combo. Its\ndamage is the route's median plus the super's added damage: the median of (combo damage - the median damage of the same\ncombo without the super) over that character's combos ending X > S, grouped by the steps before the super (1-2, 3-4, 5+;\nfalls back to all lengths). Needs ADD_MIN such pairs. Composed routes carry seen 0, `composed_from` and `super_add`; the\nlethal check marks them 'likely'.\nCounter flags (2026-12-16, T-63): `flagged` per route is {starter type: uses} counted only in games whose capture has the\ncounter flags (shotokan/counterflags.py); lethal_check.drc_needs learns button > DRC > button links from it, since an older\ncapture's \"clean hit\" may have been a punish counter. `damage` keeps every game.\nStarters and max_dist (2026-12-17, T-104): a route's starter is the most common starter among its uses that the analyzer\nnamed; a raw action name (RAW_NAME: ASSAULT_ROLE, BAS_STD_CRH, 5220_DRD_ML_ST, 623K_START_OD, _237 ...) never is, and a route\nwhose every use has one is left out (the full move vocabulary is T-90). max_dist is the farthest first-hit distance among the\nuses that starter opened: a use labelled with another starter doesn't set it (Mai 2MP > Ryuuenbu (H) > Hissatsu Shinobi\nBachi (L) read 2.42 units from one use whose first hit was an OD Kachousen landing during a forward dash, starter\nBAS_FORWARD_START, the route read from the 2MP after it; the starter's other 47 uses reach 1.05).",
+ "built_from": "sf6.db combo_routes (2947 combos, routes seen 2+ times)",
+ "notes": "Groups every combo that character landed by route and starter type (clean hit / counter hit / punish counter), and writes\ntools/combos/<char>.json: for each route its starter, the Drive and super it needs (from its steps: DRC 3 bars, DR 1 bar, each\nOD move 2 bars; SA1/SA2/SA3 and CA 1/2/3/3 super bars), where it was landed (corner when the victim started within 2.5 of the\nwall), how often, best and median damage per starter type, how often it killed, and the farthest players' distance at the\nfirst hit it was landed from (max_dist; the lethal check only offers a route inside that range), and the oki it leaves when it\ndoesn't kill (oki: the median frame advantage when both players are free again, hits.kd_adv, its range, how many combos it's\nmeasured on, and the most common way the victim got up: hard knockdown, back recovery, normal recovery or none; 2026-11-30).\nMai: route steps tagged \"(Homura)\" are powered-up specials; `stocks` is how many flame stocks the route uses (2026-12-01).\nKimberly (T-136, 2026-12-18): `stocks` is how many spray cans the route throws (a 'Spray can' step 1, 'Double Spray Cans' 2,\nkimberly_stocks.cans_in; a can that opened the combo counts, since combo_routes.stocks_before is read before its throw).\nA route seen fewer than MIN times is left out.\nThe 'hand' section of an existing file (hand-added routes, e.g. from the wiki) is kept as is.\nSuper levels (2026-12-08): every label style the analyzer uses counts: SA1-3, Critical Art / CA (3), \"Super Lv1\" / \"Super LV3\",\n\"Super 01\" / \"Super 2\", \"Misogi (level 2 super)\" (super_level). Before this, those unnamed styles counted as 0 bars.\nComposed super routes (2026-12-08, the 'composed' section): super-ending routes rarely repeat exactly (each one seen once), so\nnone reached MIN and the lethal check never offered a super. For each route in 'seen' without a super, ending in move X,\na \"route > S\" is added for each super S that the character has gone into from X at least TRANS_MIN times in any combo. Its\ndamage is the route's median plus the super's added damage: the median of (combo damage - the median damage of the same\ncombo without the super) over that character's combos ending X > S, grouped by the steps before the super (1-2, 3-4, 5+;\nfalls back to all lengths). Needs ADD_MIN such pairs. Composed routes carry seen 0, `composed_from` and `super_add`; the\nlethal check marks them 'likely'.\nCounter flags (2026-12-16, T-63): `flagged` per route is {starter type: uses} counted only in games whose capture has the\ncounter flags (shotokan/counterflags.py); lethal_check.drc_needs learns button > DRC > button links from it, since an older\ncapture's \"clean hit\" may have been a punish counter. `damage` keeps every game.\nStarters and max_dist (2026-12-17, T-104): a route's starter is the most common starter among its uses that the analyzer\nnamed; a raw action name (RAW_NAME: ASSAULT_ROLE, BAS_STD_CRH, 5220_DRD_ML_ST, 623K_START_OD, _237 ...) never is, and a route\nwhose every use has one is left out (the full move vocabulary is T-90). max_dist is the farthest first-hit distance among the\nuses that starter opened: a use labelled with another starter doesn't set it (Mai 2MP > Ryuuenbu (H) > Hissatsu Shinobi\nBachi (L) read 2.42 units from one use whose first hit was an OD Kachousen landing during a forward dash, starter\nBAS_FORWARD_START, the route read from the 2MP after it; the starter's other 47 uses reach 1.05).\nPatches (T-105, shog 2026-12-18, grill P2 / P4): every use carries its game's patch (games.patch, shotokan/patches.py).\n`patches` per route is {version: uses} (untagged games count only in the pooled fields); a route used on two or more\npatches also gets `by_patch` {version: {seen, killed, best, damage, flagged, max_dist}}, the same fields from that patch's\nuses only (one patch: the pooled fields are that patch's). The file's `patch_order` lists the versions oldest first (the\npatches table's go-lives). Readers ask for a patch's view (lethal_check.library(char, patch), route_view): a route counts\nfrom the newest patch at or before it that saw it (its basis); one whose basis is older is kept, marked stale (\"not seen\nsince the patch\": might have changed), and a route seen only on later patches is left out, so an old set is judged\nagainst its own patch's routes. No data threshold: the first use on a new patch makes a route current again. Composed\nroutes take their base route's `patches` / `by_patch` (the super's added damage is pooled over patches); hand routes have\nno `patches` and count on every patch, never stale.",
+ "patch_order": [
+  "20230724",
+  "20230808",
+  "20230927",
+  "20231201",
+  "20240227",
+  "202405",
+  "20240626",
+  "20240924",
+  "20241202",
+  "20250205",
+  "202506",
+  "20250805",
+  "20250901",
+  "20251015",
+  "20251022",
+  "20251113",
+  "20251216",
+  "20260317",
+  "20260415",
+  "20260528",
+  "20260803",
+  "20261013",
+  "20261217"
+ ],
  "seen": [
   {
    "route": "2HK > Jackknife Maximum (H)",
@@ -36,6 +61,9 @@
     "max": 45,
     "n": 9,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 10
    }
   },
   {
@@ -65,6 +93,9 @@
     "max": 43,
     "n": 2,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -88,7 +119,10 @@
     "punish counter": 2
    },
    "max_dist": 0.8,
-   "oki": null
+   "oki": null,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "2HP > 5HP > 4_M_Macinegunapper > 4_L_Macinegunapper_HIT_1st > 4_L_Macinegunapper_HIT_2nd > SA3 Weekend Pleasure",
@@ -117,6 +151,9 @@
     "max": 26,
     "n": 1,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 3
    }
   },
   {
@@ -146,6 +183,9 @@
     "max": 37,
     "n": 2,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -175,6 +215,79 @@
     "max": 37,
     "n": 2,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
+   "route": "2HP > 5HP > Machine Gun Upper (OD) > Machine Gun Upper (H) > 4_L_Macinegunapper > 4_EX_Macinegunapper_Y4",
+   "starter": "2HP",
+   "position": "midscreen",
+   "drive": 2,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 3760,
+     "median": 3760
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 3760,
+     "median": 3760
+    }
+   },
+   "best": 3760,
+   "flagged": {
+    "punish counter": 1
+   },
+   "max_dist": 0.7,
+   "oki": {
+    "adv": 52,
+    "min": 52,
+    "max": 52,
+    "n": 2,
+    "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 1,
+     "killed": 0,
+     "best": 3760,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 3760,
+       "median": 3760
+      }
+     },
+     "flagged": {},
+     "max_dist": 0.7
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 3760,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 3760,
+       "median": 3760
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 0.7
+    }
    }
   },
   {
@@ -184,9 +297,14 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 4,
+   "seen": 5,
    "killed": 0,
    "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 3210,
+     "median": 3210
+    },
     "punish counter": {
      "n": 4,
      "best": 3670,
@@ -195,15 +313,54 @@
    },
    "best": 3670,
    "flagged": {
-    "punish counter": 4
+    "punish counter": 4,
+    "counter hit": 1
    },
    "max_dist": 0.7,
    "oki": {
     "adv": 37,
     "min": 37,
     "max": 37,
-    "n": 3,
+    "n": 4,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 4,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 4,
+     "killed": 0,
+     "best": 3670,
+     "damage": {
+      "punish counter": {
+       "n": 4,
+       "best": 3670,
+       "median": 3670
+      }
+     },
+     "flagged": {
+      "punish counter": 4
+     },
+     "max_dist": 0.7
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 3210,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 3210,
+       "median": 3210
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 0.7
+    }
    }
   },
   {
@@ -244,6 +401,9 @@
     "max": 37,
     "n": 2,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 4
    }
   },
   {
@@ -273,6 +433,9 @@
     "max": 49,
     "n": 2,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -282,7 +445,7 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 8,
+   "seen": 10,
    "killed": 1,
    "damage": {
     "counter hit": {
@@ -291,22 +454,65 @@
      "median": 3330
     },
     "punish counter": {
-     "n": 7,
+     "n": 9,
      "best": 3330,
      "median": 3330
     }
    },
    "best": 3330,
    "flagged": {
-    "punish counter": 7
+    "punish counter": 9
    },
-   "max_dist": 1.51,
+   "max_dist": 1.57,
    "oki": {
     "adv": 37,
     "min": 37,
     "max": 37,
-    "n": 6,
+    "n": 8,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 8,
+    "20261217": 2
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 8,
+     "killed": 1,
+     "best": 3330,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 3330,
+       "median": 3330
+      },
+      "punish counter": {
+       "n": 7,
+       "best": 3330,
+       "median": 3330
+      }
+     },
+     "flagged": {
+      "punish counter": 7
+     },
+     "max_dist": 1.51
+    },
+    "20261217": {
+     "seen": 2,
+     "killed": 0,
+     "best": 3330,
+     "damage": {
+      "punish counter": {
+       "n": 2,
+       "best": 3330,
+       "median": 3330
+      }
+     },
+     "flagged": {
+      "punish counter": 2
+     },
+     "max_dist": 1.57
+    }
    }
   },
   {
@@ -316,26 +522,131 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
+   "seen": 3,
+   "killed": 0,
+   "damage": {
+    "punish counter": {
+     "n": 3,
+     "best": 3330,
+     "median": 3330
+    }
+   },
+   "best": 3330,
+   "flagged": {
+    "punish counter": 3
+   },
+   "max_dist": 1.41,
+   "oki": {
+    "adv": 37,
+    "min": 37,
+    "max": 41,
+    "n": 3,
+    "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 2,
+     "killed": 0,
+     "best": 3330,
+     "damage": {
+      "punish counter": {
+       "n": 2,
+       "best": 3330,
+       "median": 2332
+      }
+     },
+     "flagged": {
+      "punish counter": 2
+     },
+     "max_dist": 1.41
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 3330,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 3330,
+       "median": 3330
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.38
+    }
+   }
+  },
+  {
+   "route": "2HP > 5HP > 2LP > Jackknife Maximum (M) > Jackknife Maximum (H)",
+   "starter": "2HP",
+   "position": "corner",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
    "seen": 2,
    "killed": 0,
    "damage": {
     "punish counter": {
      "n": 2,
      "best": 3330,
-     "median": 2332
+     "median": 3330
     }
    },
    "best": 3330,
    "flagged": {
     "punish counter": 2
    },
-   "max_dist": 1.41,
+   "max_dist": 1.71,
    "oki": {
-    "adv": 39,
-    "min": 37,
-    "max": 41,
+    "adv": 35,
+    "min": 34,
+    "max": 36,
     "n": 2,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 1,
+     "killed": 0,
+     "best": 3330,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 3330,
+       "median": 3330
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.71
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 3330,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 3330,
+       "median": 3330
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.47
+    }
    }
   },
   {
@@ -345,7 +656,7 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 2,
+   "seen": 3,
    "killed": 0,
    "damage": {
     "clean hit": {
@@ -354,22 +665,97 @@
      "median": 1640
     },
     "punish counter": {
-     "n": 1,
+     "n": 2,
      "best": 3280,
      "median": 3280
     }
    },
    "best": 3280,
    "flagged": {
-    "punish counter": 1
+    "punish counter": 2
    },
    "max_dist": 1.1,
    "oki": {
     "adv": 42,
     "min": 42,
     "max": 42,
-    "n": 1,
+    "n": 2,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 2,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 2,
+     "killed": 0,
+     "best": 3280,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 1640,
+       "median": 1640
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 3280,
+       "median": 3280
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.1
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 3280,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 3280,
+       "median": 3280
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 0.98
+    }
+   }
+  },
+  {
+   "route": "2HP > Jackknife Maximum (M)",
+   "starter": "2HP",
+   "position": "corner",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "punish counter": {
+     "n": 2,
+     "best": 3260,
+     "median": 2482
+    }
+   },
+   "best": 3260,
+   "flagged": {
+    "punish counter": 2
+   },
+   "max_dist": 1.39,
+   "oki": {
+    "adv": 29,
+    "min": 22,
+    "max": 37,
+    "n": 2,
+    "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -411,6 +797,9 @@
     "max": 65,
     "n": 13,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 14
    }
   },
   {
@@ -445,6 +834,9 @@
     "max": 40,
     "n": 2,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -474,6 +866,9 @@
     "max": 42,
     "n": 5,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 5
    }
   },
   {
@@ -508,6 +903,9 @@
     "max": 42,
     "n": 9,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 9
    }
   },
   {
@@ -537,6 +935,9 @@
     "max": 45,
     "n": 2,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -546,7 +947,7 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 8,
+   "seen": 10,
    "killed": 2,
    "damage": {
     "clean hit": {
@@ -555,7 +956,7 @@
      "median": 630
     },
     "counter hit": {
-     "n": 4,
+     "n": 6,
      "best": 2566,
      "median": 2260
     },
@@ -567,7 +968,7 @@
    },
    "best": 2566,
    "flagged": {
-    "counter hit": 3,
+    "counter hit": 5,
     "punish counter": 3
    },
    "max_dist": 1.55,
@@ -575,8 +976,57 @@
     "adv": 42,
     "min": 41,
     "max": 51,
-    "n": 5,
+    "n": 7,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 8,
+    "20261217": 2
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 8,
+     "killed": 2,
+     "best": 2566,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 630,
+       "median": 630
+      },
+      "counter hit": {
+       "n": 4,
+       "best": 2566,
+       "median": 2260
+      },
+      "punish counter": {
+       "n": 3,
+       "best": 2260,
+       "median": 1860
+      }
+     },
+     "flagged": {
+      "counter hit": 3,
+      "punish counter": 3
+     },
+     "max_dist": 1.55
+    },
+    "20261217": {
+     "seen": 2,
+     "killed": 0,
+     "best": 2260,
+     "damage": {
+      "counter hit": {
+       "n": 2,
+       "best": 2260,
+       "median": 2260
+      }
+     },
+     "flagged": {
+      "counter hit": 2
+     },
+     "max_dist": 1.33
+    }
    }
   },
   {
@@ -586,7 +1036,7 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 20,
+   "seen": 22,
    "killed": 0,
    "damage": {
     "clean hit": {
@@ -595,12 +1045,12 @@
      "median": 2100
     },
     "counter hit": {
-     "n": 15,
+     "n": 16,
      "best": 2504,
      "median": 2260
     },
     "punish counter": {
-     "n": 3,
+     "n": 4,
      "best": 2260,
      "median": 2260
     },
@@ -612,8 +1062,8 @@
    },
    "best": 2504,
    "flagged": {
-    "punish counter": 3,
-    "counter hit": 12,
+    "punish counter": 4,
+    "counter hit": 13,
     "reversal": 1,
     "clean hit": 1
    },
@@ -622,8 +1072,70 @@
     "adv": 42,
     "min": 41,
     "max": 52,
-    "n": 20,
+    "n": 22,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 20,
+    "20261217": 2
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 20,
+     "killed": 0,
+     "best": 2504,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 2100,
+       "median": 2100
+      },
+      "counter hit": {
+       "n": 15,
+       "best": 2504,
+       "median": 2260
+      },
+      "punish counter": {
+       "n": 3,
+       "best": 2260,
+       "median": 2260
+      },
+      "reversal": {
+       "n": 1,
+       "best": 2100,
+       "median": 2100
+      }
+     },
+     "flagged": {
+      "punish counter": 3,
+      "counter hit": 12,
+      "reversal": 1,
+      "clean hit": 1
+     },
+     "max_dist": 1.71
+    },
+    "20261217": {
+     "seen": 2,
+     "killed": 0,
+     "best": 2260,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 2260,
+       "median": 2260
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 2260,
+       "median": 2260
+      }
+     },
+     "flagged": {
+      "punish counter": 1,
+      "counter hit": 1
+     },
+     "max_dist": 1.63
+    }
    }
   },
   {
@@ -647,7 +1159,10 @@
     "punish counter": 2
    },
    "max_dist": 0.7,
-   "oki": null
+   "oki": null,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "2HP > Double Rolling Sobat",
@@ -656,7 +1171,7 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 5,
+   "seen": 7,
    "killed": 0,
    "damage": {
     "counter hit": {
@@ -665,22 +1180,65 @@
      "median": 1960
     },
     "punish counter": {
-     "n": 3,
+     "n": 5,
      "best": 1960,
      "median": 1960
     }
    },
    "best": 1960,
    "flagged": {
-    "punish counter": 2
+    "punish counter": 4
    },
-   "max_dist": 1.81,
+   "max_dist": 1.88,
    "oki": {
     "adv": 44,
     "min": 34,
     "max": 44,
-    "n": 5,
+    "n": 7,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 5,
+    "20261217": 2
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 5,
+     "killed": 0,
+     "best": 1960,
+     "damage": {
+      "counter hit": {
+       "n": 2,
+       "best": 1960,
+       "median": 1960
+      },
+      "punish counter": {
+       "n": 3,
+       "best": 1960,
+       "median": 1960
+      }
+     },
+     "flagged": {
+      "punish counter": 2
+     },
+     "max_dist": 1.81
+    },
+    "20261217": {
+     "seen": 2,
+     "killed": 0,
+     "best": 1960,
+     "damage": {
+      "punish counter": {
+       "n": 2,
+       "best": 1960,
+       "median": 1960
+      }
+     },
+     "flagged": {
+      "punish counter": 2
+     },
+     "max_dist": 1.88
+    }
    }
   },
   {
@@ -710,6 +1268,70 @@
     "max": 44,
     "n": 2,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
+   "route": "2HP > 5HP",
+   "starter": "2HP",
+   "position": "corner",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 2,
+   "damage": {
+    "punish counter": {
+     "n": 2,
+     "best": 1630,
+     "median": 1590
+    }
+   },
+   "best": 1630,
+   "flagged": {
+    "punish counter": 2
+   },
+   "max_dist": 1.17,
+   "oki": null,
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 1,
+     "killed": 1,
+     "best": 1630,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 1630,
+       "median": 1630
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 0.7
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 1,
+     "best": 1550,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 1550,
+       "median": 1550
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.17
+    }
    }
   },
   {
@@ -719,8 +1341,8 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 2,
-   "killed": 1,
+   "seen": 3,
+   "killed": 2,
    "damage": {
     "counter hit": {
      "n": 1,
@@ -728,22 +1350,65 @@
      "median": 1465
     },
     "punish counter": {
-     "n": 1,
+     "n": 2,
      "best": 880,
-     "median": 880
+     "median": 784
     }
    },
    "best": 1465,
    "flagged": {
-    "punish counter": 1
+    "punish counter": 2
    },
-   "max_dist": 1.19,
+   "max_dist": 1.2,
    "oki": {
     "adv": 4,
     "min": 4,
     "max": 4,
     "n": 1,
     "knockdown": "none"
+   },
+   "patches": {
+    "20261013": 2,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 2,
+     "killed": 1,
+     "best": 1465,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 1465,
+       "median": 1465
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 880,
+       "median": 880
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.19
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 1,
+     "best": 689,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 689,
+       "median": 689
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.2
+    }
    }
   },
   {
@@ -773,6 +1438,9 @@
     "max": 3,
     "n": 2,
     "knockdown": "none"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -802,6 +1470,9 @@
     "max": 42,
     "n": 2,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -837,6 +1508,9 @@
     "max": 37,
     "n": 7,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 8
    }
   },
   {
@@ -866,6 +1540,9 @@
     "max": 42,
     "n": 2,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -895,6 +1572,9 @@
     "max": 27,
     "n": 2,
     "knockdown": "none"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -924,6 +1604,9 @@
     "max": 42,
     "n": 2,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -933,11 +1616,11 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 11,
+   "seen": 12,
    "killed": 1,
    "damage": {
     "clean hit": {
-     "n": 6,
+     "n": 7,
      "best": 1430,
      "median": 1350
     },
@@ -955,7 +1638,7 @@
    "best": 1470,
    "flagged": {
     "counter hit": 3,
-    "clean hit": 3,
+    "clean hit": 4,
     "reversal": 2
    },
    "max_dist": 1.21,
@@ -963,8 +1646,58 @@
     "adv": 42,
     "min": 42,
     "max": 52,
-    "n": 8,
+    "n": 9,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 11,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 11,
+     "killed": 1,
+     "best": 1470,
+     "damage": {
+      "clean hit": {
+       "n": 6,
+       "best": 1430,
+       "median": 1350
+      },
+      "counter hit": {
+       "n": 3,
+       "best": 1470,
+       "median": 1390
+      },
+      "reversal": {
+       "n": 2,
+       "best": 1350,
+       "median": 1350
+      }
+     },
+     "flagged": {
+      "counter hit": 3,
+      "clean hit": 3,
+      "reversal": 2
+     },
+     "max_dist": 1.21
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 1350,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 1350,
+       "median": 1350
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 1.08
+    }
    }
   },
   {
@@ -974,7 +1707,7 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 2,
+   "seen": 3,
    "killed": 0,
    "damage": {
     "clean hit": {
@@ -983,7 +1716,7 @@
      "median": 1350
     },
     "counter hit": {
-     "n": 1,
+     "n": 2,
      "best": 1390,
      "median": 1390
     }
@@ -991,7 +1724,7 @@
    "best": 1390,
    "flagged": {
     "clean hit": 1,
-    "counter hit": 1
+    "counter hit": 2
    },
    "max_dist": 1.16,
    "oki": {
@@ -1000,33 +1733,50 @@
     "max": 52,
     "n": 2,
     "knockdown": "hard knockdown"
-   }
-  },
-  {
-   "route": "2LK > 2LP > Double Rolling Sobat",
-   "starter": "2LK",
-   "position": "corner",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 3,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 3,
-     "best": 1210,
-     "median": 1180
-    }
    },
-   "best": 1210,
-   "flagged": {},
-   "max_dist": 1.13,
-   "oki": {
-    "adv": 34,
-    "min": 34,
-    "max": 34,
-    "n": 3,
-    "knockdown": "hard knockdown"
+   "patches": {
+    "20261013": 2,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 2,
+     "killed": 0,
+     "best": 1390,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 1350,
+       "median": 1350
+      },
+      "counter hit": {
+       "n": 1,
+       "best": 1390,
+       "median": 1390
+      }
+     },
+     "flagged": {
+      "clean hit": 1,
+      "counter hit": 1
+     },
+     "max_dist": 1.16
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 1390,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 1390,
+       "median": 1390
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 1.1
+    }
    }
   },
   {
@@ -1036,26 +1786,140 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 3,
+   "seen": 4,
    "killed": 0,
    "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 1250,
+     "median": 1250
+    },
     "counter hit": {
      "n": 3,
      "best": 1210,
      "median": 1180
     }
    },
-   "best": 1210,
+   "best": 1250,
    "flagged": {
-    "counter hit": 2
+    "counter hit": 2,
+    "clean hit": 1
    },
    "max_dist": 1.19,
    "oki": {
     "adv": 44,
     "min": 34,
     "max": 44,
-    "n": 3,
+    "n": 4,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 3,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 3,
+     "killed": 0,
+     "best": 1210,
+     "damage": {
+      "counter hit": {
+       "n": 3,
+       "best": 1210,
+       "median": 1180
+      }
+     },
+     "flagged": {
+      "counter hit": 2
+     },
+     "max_dist": 1.19
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 1250,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 1250,
+       "median": 1250
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 0.87
+    }
+   }
+  },
+  {
+   "route": "2LK > 2LP > Double Rolling Sobat",
+   "starter": "2LK",
+   "position": "corner",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 4,
+   "killed": 1,
+   "damage": {
+    "counter hit": {
+     "n": 3,
+     "best": 1210,
+     "median": 1180
+    },
+    "reversal": {
+     "n": 1,
+     "best": 700,
+     "median": 700
+    }
+   },
+   "best": 1210,
+   "flagged": {
+    "reversal": 1
+   },
+   "max_dist": 1.13,
+   "oki": {
+    "adv": 34,
+    "min": 34,
+    "max": 34,
+    "n": 3,
+    "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 3,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 3,
+     "killed": 0,
+     "best": 1210,
+     "damage": {
+      "counter hit": {
+       "n": 3,
+       "best": 1210,
+       "median": 1180
+      }
+     },
+     "flagged": {},
+     "max_dist": 1.13
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 1,
+     "best": 700,
+     "damage": {
+      "reversal": {
+       "n": 1,
+       "best": 700,
+       "median": 700
+      }
+     },
+     "flagged": {
+      "reversal": 1
+     },
+     "max_dist": 1.04
+    }
    }
   },
   {
@@ -1091,6 +1955,9 @@
     "max": 4,
     "n": 2,
     "knockdown": "none"
+   },
+   "patches": {
+    "20261013": 3
    }
   },
   {
@@ -1120,6 +1987,41 @@
     "max": 4,
     "n": 3,
     "knockdown": "none"
+   },
+   "patches": {
+    "20261013": 3
+   }
+  },
+  {
+   "route": "2LP > 2MP > Double Rolling Sobat",
+   "starter": "2LP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 2220,
+     "median": 2170
+    }
+   },
+   "best": 2220,
+   "flagged": {
+    "counter hit": 2
+   },
+   "max_dist": 1.25,
+   "oki": {
+    "adv": 2,
+    "min": 2,
+    "max": 2,
+    "n": 2,
+    "knockdown": "none"
+   },
+   "patches": {
+    "20261217": 2
    }
   },
   {
@@ -1161,6 +2063,9 @@
     "max": 37,
     "n": 2,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 3
    }
   },
   {
@@ -1189,7 +2094,10 @@
     "punish counter": 1
    },
    "max_dist": 1.45,
-   "oki": null
+   "oki": null,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "2LP > Jackknife Maximum (H)",
@@ -1224,6 +2132,9 @@
     "max": 42,
     "n": 2,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -1263,6 +2174,9 @@
     "max": 44,
     "n": 9,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 10
    }
   },
   {
@@ -1272,23 +2186,23 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 10,
+   "seen": 18,
    "killed": 1,
    "damage": {
     "clean hit": {
-     "n": 1,
+     "n": 2,
      "best": 1350,
-     "median": 1350
+     "median": 1225
     },
     "counter hit": {
-     "n": 5,
+     "n": 8,
      "best": 1410,
      "median": 1300
     },
     "punish counter": {
-     "n": 2,
+     "n": 6,
      "best": 1300,
-     "median": 1230
+     "median": 1160
     },
     "reversal": {
      "n": 2,
@@ -1298,18 +2212,86 @@
    },
    "best": 1410,
    "flagged": {
-    "counter hit": 4,
-    "clean hit": 1,
     "reversal": 2,
-    "punish counter": 2
+    "punish counter": 6,
+    "counter hit": 7,
+    "clean hit": 2
    },
-   "max_dist": 1.43,
+   "max_dist": 1.79,
    "oki": {
-    "adv": 34,
+    "adv": 44,
     "min": 34,
     "max": 44,
-    "n": 9,
+    "n": 17,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 10,
+    "20261217": 8
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 10,
+     "killed": 1,
+     "best": 1410,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 1350,
+       "median": 1350
+      },
+      "counter hit": {
+       "n": 5,
+       "best": 1410,
+       "median": 1300
+      },
+      "punish counter": {
+       "n": 2,
+       "best": 1300,
+       "median": 1230
+      },
+      "reversal": {
+       "n": 2,
+       "best": 1300,
+       "median": 1300
+      }
+     },
+     "flagged": {
+      "reversal": 2,
+      "punish counter": 2,
+      "counter hit": 4,
+      "clean hit": 1
+     },
+     "max_dist": 1.43
+    },
+    "20261217": {
+     "seen": 8,
+     "killed": 0,
+     "best": 1410,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 1100,
+       "median": 1100
+      },
+      "counter hit": {
+       "n": 3,
+       "best": 1410,
+       "median": 1410
+      },
+      "punish counter": {
+       "n": 4,
+       "best": 1300,
+       "median": 1160
+      }
+     },
+     "flagged": {
+      "counter hit": 3,
+      "punish counter": 4,
+      "clean hit": 1
+     },
+     "max_dist": 1.79
+    }
    }
   },
   {
@@ -1337,6 +2319,9 @@
     "max": 29,
     "n": 2,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -1360,7 +2345,10 @@
     "counter hit": 2
    },
    "max_dist": 1.06,
-   "oki": null
+   "oki": null,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "2MP > Air Slasher (H) > SA3 Weekend Pleasure",
@@ -1395,6 +2383,9 @@
     "max": 36,
     "n": 1,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -1424,7 +2415,10 @@
     "counter hit": 1
    },
    "max_dist": 0.7,
-   "oki": null
+   "oki": null,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "2MP > SA2 Sunrise Festival",
@@ -1451,6 +2445,9 @@
     "max": 24,
     "n": 2,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -1460,61 +2457,35 @@
    "drive": 3,
    "super": 0,
    "stocks": 0,
-   "seen": 2,
+   "seen": 3,
    "killed": 0,
    "damage": {
     "counter hit": {
      "n": 2,
      "best": 3151,
      "median": 3151
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 3151,
+     "median": 3151
     }
    },
    "best": 3151,
    "flagged": {
-    "counter hit": 2
+    "counter hit": 2,
+    "punish counter": 1
    },
    "max_dist": 1.05,
    "oki": {
     "adv": 37,
     "min": 37,
     "max": 37,
-    "n": 2,
+    "n": 3,
     "knockdown": "back recovery"
-   }
-  },
-  {
-   "route": "2MP > DRC > 5MP > 2HP > 2MP > Jackknife Maximum (H)",
-   "starter": "2MP",
-   "position": "midscreen",
-   "drive": 3,
-   "super": 0,
-   "stocks": 0,
-   "seen": 5,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 1,
-     "best": 2671,
-     "median": 2671
-    },
-    "counter hit": {
-     "n": 4,
-     "best": 3151,
-     "median": 2791
-    }
    },
-   "best": 3151,
-   "flagged": {
-    "counter hit": 2,
-    "clean hit": 1
-   },
-   "max_dist": 1.15,
-   "oki": {
-    "adv": 42,
-    "min": 37,
-    "max": 42,
-    "n": 4,
-    "knockdown": "back recovery"
+   "patches": {
+    "20261013": 3
    }
   },
   {
@@ -1540,8 +2511,8 @@
    },
    "best": 3120,
    "flagged": {
-    "punish counter": 1,
-    "clean hit": 1
+    "clean hit": 1,
+    "punish counter": 1
    },
    "max_dist": 1.05,
    "oki": {
@@ -1550,6 +2521,9 @@
     "max": 37,
     "n": 2,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -1591,6 +2565,155 @@
     "max": 42,
     "n": 11,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 11
+   }
+  },
+  {
+   "route": "2MP > Jackknife Maximum (M)",
+   "starter": "2MP",
+   "position": "corner",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "punish counter": {
+     "n": 2,
+     "best": 2970,
+     "median": 2035
+    }
+   },
+   "best": 2970,
+   "flagged": {
+    "punish counter": 2
+   },
+   "max_dist": 0.7,
+   "oki": {
+    "adv": 39,
+    "min": 37,
+    "max": 41,
+    "n": 2,
+    "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 1,
+     "killed": 0,
+     "best": 2970,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 2970,
+       "median": 2970
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 0.7
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 1100,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 1100,
+       "median": 1100
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 0.7
+    }
+   }
+  },
+  {
+   "route": "2MP > DRC > 5MP > 2HP > 2MP > Jackknife Maximum (H)",
+   "starter": "2MP",
+   "position": "midscreen",
+   "drive": 3,
+   "super": 0,
+   "stocks": 0,
+   "seen": 6,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 2671,
+     "median": 2671
+    },
+    "counter hit": {
+     "n": 5,
+     "best": 2791,
+     "median": 2791
+    }
+   },
+   "best": 2791,
+   "flagged": {
+    "counter hit": 3,
+    "clean hit": 1
+   },
+   "max_dist": 1.23,
+   "oki": {
+    "adv": 42,
+    "min": 42,
+    "max": 42,
+    "n": 5,
+    "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 4,
+    "20261217": 2
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 4,
+     "killed": 0,
+     "best": 2791,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 2671,
+       "median": 2671
+      },
+      "counter hit": {
+       "n": 3,
+       "best": 2791,
+       "median": 2791
+      }
+     },
+     "flagged": {
+      "counter hit": 1,
+      "clean hit": 1
+     },
+     "max_dist": 1.15
+    },
+    "20261217": {
+     "seen": 2,
+     "killed": 0,
+     "best": 2791,
+     "damage": {
+      "counter hit": {
+       "n": 2,
+       "best": 2791,
+       "median": 2791
+      }
+     },
+     "flagged": {
+      "counter hit": 2
+     },
+     "max_dist": 1.23
+    }
    }
   },
   {
@@ -1625,7 +2748,93 @@
     "min": 42,
     "max": 42,
     "n": 4,
-    "knockdown": "back recovery"
+    "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 5
+   }
+  },
+  {
+   "route": "2MP > Double Rolling Sobat",
+   "starter": "2MP",
+   "position": "corner",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 4,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 2,
+     "best": 1060,
+     "median": 1060
+    },
+    "counter hit": {
+     "n": 1,
+     "best": 2440,
+     "median": 2440
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 2120,
+     "median": 2120
+    }
+   },
+   "best": 2440,
+   "flagged": {
+    "punish counter": 1,
+    "counter hit": 1
+   },
+   "max_dist": 0.96,
+   "oki": {
+    "adv": 2,
+    "min": 2,
+    "max": 25,
+    "n": 4,
+    "knockdown": "none"
+   },
+   "patches": {
+    "20261013": 3,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 3,
+     "killed": 0,
+     "best": 2120,
+     "damage": {
+      "clean hit": {
+       "n": 2,
+       "best": 1060,
+       "median": 1060
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 2120,
+       "median": 2120
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 0.96
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 2440,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 2440,
+       "median": 2440
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 0.7
+    }
    }
   },
   {
@@ -1655,6 +2864,9 @@
     "max": 34,
     "n": 2,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -1685,8 +2897,8 @@
    },
    "best": 2360,
    "flagged": {
-    "punish counter": 1,
-    "counter hit": 1
+    "counter hit": 1,
+    "punish counter": 1
    },
    "max_dist": 1.0,
    "oki": {
@@ -1695,40 +2907,76 @@
     "max": 42,
     "n": 3,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 3
    }
   },
   {
-   "route": "2MP > Double Rolling Sobat",
+   "route": "2MP > Machine Gun Upper (M)",
    "starter": "2MP",
    "position": "corner",
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 3,
-   "killed": 0,
+   "seen": 2,
+   "killed": 1,
    "damage": {
     "clean hit": {
      "n": 2,
-     "best": 1060,
-     "median": 1060
-    },
-    "punish counter": {
-     "n": 1,
      "best": 2120,
-     "median": 2120
+     "median": 1654
     }
    },
    "best": 2120,
    "flagged": {
-    "punish counter": 1
+    "clean hit": 2
    },
-   "max_dist": 0.96,
+   "max_dist": 1.35,
    "oki": {
-    "adv": 2,
-    "min": 2,
-    "max": 25,
-    "n": 3,
-    "knockdown": "none"
+    "adv": 32,
+    "min": 32,
+    "max": 32,
+    "n": 1,
+    "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 1,
+     "killed": 1,
+     "best": 1189,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 1189,
+       "median": 1189
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 1.35
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 2120,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 2120,
+       "median": 2120
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 1.13
+    }
    }
   },
   {
@@ -1758,6 +3006,9 @@
     "max": 34,
     "n": 2,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -1767,7 +3018,7 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 14,
+   "seen": 17,
    "killed": 0,
    "damage": {
     "clean hit": {
@@ -1776,7 +3027,7 @@
      "median": 1600
     },
     "counter hit": {
-     "n": 10,
+     "n": 13,
      "best": 1720,
      "median": 1720
     },
@@ -1788,7 +3039,7 @@
    },
    "best": 1900,
    "flagged": {
-    "counter hit": 9,
+    "counter hit": 12,
     "clean hit": 3,
     "punish counter": 1
    },
@@ -1797,8 +3048,58 @@
     "adv": 3,
     "min": 3,
     "max": 25,
-    "n": 14,
+    "n": 17,
     "knockdown": "none"
+   },
+   "patches": {
+    "20261013": 14,
+    "20261217": 3
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 14,
+     "killed": 0,
+     "best": 1900,
+     "damage": {
+      "clean hit": {
+       "n": 3,
+       "best": 1900,
+       "median": 1600
+      },
+      "counter hit": {
+       "n": 10,
+       "best": 1720,
+       "median": 1720
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 1720,
+       "median": 1720
+      }
+     },
+     "flagged": {
+      "counter hit": 9,
+      "clean hit": 3,
+      "punish counter": 1
+     },
+     "max_dist": 1.24
+    },
+    "20261217": {
+     "seen": 3,
+     "killed": 0,
+     "best": 1720,
+     "damage": {
+      "counter hit": {
+       "n": 3,
+       "best": 1720,
+       "median": 1720
+      }
+     },
+     "flagged": {
+      "counter hit": 3
+     },
+     "max_dist": 1.14
+    }
    }
   },
   {
@@ -1808,11 +3109,16 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 3,
+   "seen": 6,
    "killed": 0,
    "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 1600,
+     "median": 1600
+    },
     "counter hit": {
-     "n": 2,
+     "n": 4,
      "best": 1720,
      "median": 1720
     },
@@ -1824,16 +3130,67 @@
    },
    "best": 1720,
    "flagged": {
-    "counter hit": 2,
-    "punish counter": 1
+    "counter hit": 4,
+    "punish counter": 1,
+    "clean hit": 1
    },
-   "max_dist": 1.01,
+   "max_dist": 1.15,
    "oki": {
     "adv": 3,
     "min": 3,
-    "max": 3,
-    "n": 2,
+    "max": 5,
+    "n": 5,
     "knockdown": "none"
+   },
+   "patches": {
+    "20261013": 3,
+    "20261217": 3
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 3,
+     "killed": 0,
+     "best": 1720,
+     "damage": {
+      "counter hit": {
+       "n": 2,
+       "best": 1720,
+       "median": 1720
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 1720,
+       "median": 1720
+      }
+     },
+     "flagged": {
+      "counter hit": 2,
+      "punish counter": 1
+     },
+     "max_dist": 1.01
+    },
+    "20261217": {
+     "seen": 3,
+     "killed": 0,
+     "best": 1720,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 1600,
+       "median": 1600
+      },
+      "counter hit": {
+       "n": 2,
+       "best": 1720,
+       "median": 1720
+      }
+     },
+     "flagged": {
+      "counter hit": 2,
+      "clean hit": 1
+     },
+     "max_dist": 1.15
+    }
    }
   },
   {
@@ -1863,6 +3220,9 @@
     "max": 42,
     "n": 6,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 6
    }
   },
   {
@@ -1892,6 +3252,76 @@
     "max": 42,
     "n": 3,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 3
+   }
+  },
+  {
+   "route": "3MK > 2MP > Double Rolling Sobat",
+   "starter": "3MK",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 3,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 3,
+     "best": 2560,
+     "median": 2560
+    }
+   },
+   "best": 2560,
+   "flagged": {
+    "counter hit": 3
+   },
+   "max_dist": 1.7,
+   "oki": {
+    "adv": 2,
+    "min": 2,
+    "max": 2,
+    "n": 3,
+    "knockdown": "none"
+   },
+   "patches": {
+    "20261013": 1,
+    "20261217": 2
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 1,
+     "killed": 0,
+     "best": 2560,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 2560,
+       "median": 2560
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 0.99
+    },
+    "20261217": {
+     "seen": 2,
+     "killed": 0,
+     "best": 2560,
+     "damage": {
+      "counter hit": {
+       "n": 2,
+       "best": 2560,
+       "median": 2560
+      }
+     },
+     "flagged": {
+      "counter hit": 2
+     },
+     "max_dist": 1.7
+    }
    }
   },
   {
@@ -1932,6 +3362,9 @@
     "max": 42,
     "n": 4,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 4
    }
   },
   {
@@ -1941,26 +3374,64 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 3,
+   "seen": 4,
    "killed": 0,
    "damage": {
     "clean hit": {
-     "n": 3,
+     "n": 4,
      "best": 2150,
      "median": 2040
     }
    },
    "best": 2150,
    "flagged": {
-    "clean hit": 3
+    "clean hit": 4
    },
-   "max_dist": 1.28,
+   "max_dist": 1.31,
    "oki": {
     "adv": 42,
     "min": 42,
     "max": 42,
-    "n": 3,
+    "n": 4,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 3,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 3,
+     "killed": 0,
+     "best": 2150,
+     "damage": {
+      "clean hit": {
+       "n": 3,
+       "best": 2150,
+       "median": 2040
+      }
+     },
+     "flagged": {
+      "clean hit": 3
+     },
+     "max_dist": 1.28
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 2040,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 2040,
+       "median": 2040
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 1.31
+    }
    }
   },
   {
@@ -1970,7 +3441,7 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 6,
+   "seen": 7,
    "killed": 0,
    "damage": {
     "clean hit": {
@@ -1979,7 +3450,7 @@
      "median": 2010
     },
     "counter hit": {
-     "n": 4,
+     "n": 5,
      "best": 2080,
      "median": 2080
     }
@@ -1987,15 +3458,59 @@
    "best": 2080,
    "flagged": {
     "clean hit": 1,
-    "counter hit": 4
+    "counter hit": 5
    },
    "max_dist": 1.14,
    "oki": {
     "adv": 44,
-    "min": 44,
+    "min": 34,
     "max": 44,
-    "n": 6,
+    "n": 7,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 6,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 6,
+     "killed": 0,
+     "best": 2080,
+     "damage": {
+      "clean hit": {
+       "n": 2,
+       "best": 2080,
+       "median": 2010
+      },
+      "counter hit": {
+       "n": 4,
+       "best": 2080,
+       "median": 2080
+      }
+     },
+     "flagged": {
+      "clean hit": 1,
+      "counter hit": 4
+     },
+     "max_dist": 1.14
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 2080,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 2080,
+       "median": 2080
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 0.8
+    }
    }
   },
   {
@@ -2005,26 +3520,64 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 5,
+   "seen": 6,
    "killed": 0,
    "damage": {
     "clean hit": {
-     "n": 5,
+     "n": 6,
      "best": 1940,
      "median": 1940
     }
    },
    "best": 1940,
    "flagged": {
-    "clean hit": 2
+    "clean hit": 3
    },
    "max_dist": 1.27,
    "oki": {
     "adv": 44,
     "min": 34,
     "max": 44,
-    "n": 5,
+    "n": 6,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 5,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 5,
+     "killed": 0,
+     "best": 1940,
+     "damage": {
+      "clean hit": {
+       "n": 5,
+       "best": 1940,
+       "median": 1940
+      }
+     },
+     "flagged": {
+      "clean hit": 2
+     },
+     "max_dist": 1.27
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 1940,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 1940,
+       "median": 1940
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 0.7
+    }
    }
   },
   {
@@ -2054,6 +3607,9 @@
     "max": 39,
     "n": 2,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -2089,6 +3645,9 @@
     "max": 37,
     "n": 3,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 3
    }
   },
   {
@@ -2124,6 +3683,9 @@
     "max": 35,
     "n": 2,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -2153,6 +3715,9 @@
     "max": 29,
     "n": 3,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 3
    }
   },
   {
@@ -2188,6 +3753,9 @@
     "max": 29,
     "n": 1,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -2223,6 +3791,9 @@
     "max": 42,
     "n": 2,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -2252,7 +3823,10 @@
     "counter hit": 1
    },
    "max_dist": 0.86,
-   "oki": null
+   "oki": null,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "5HK > DR > 5MP > 2HP > 2MP > Jackknife Maximum (M)",
@@ -2261,7 +3835,7 @@
    "drive": 1,
    "super": 0,
    "stocks": 0,
-   "seen": 6,
+   "seen": 8,
    "killed": 0,
    "damage": {
     "counter hit": {
@@ -2270,22 +3844,65 @@
      "median": 2982
     },
     "punish counter": {
-     "n": 3,
+     "n": 5,
      "best": 2982,
      "median": 2982
     }
    },
    "best": 2982,
    "flagged": {
-    "punish counter": 3
+    "punish counter": 5
    },
    "max_dist": 1.49,
    "oki": {
     "adv": 37,
     "min": 37,
     "max": 42,
-    "n": 6,
-    "knockdown": "hard knockdown"
+    "n": 8,
+    "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 6,
+    "20261217": 2
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 6,
+     "killed": 0,
+     "best": 2982,
+     "damage": {
+      "counter hit": {
+       "n": 3,
+       "best": 2982,
+       "median": 2982
+      },
+      "punish counter": {
+       "n": 3,
+       "best": 2982,
+       "median": 2982
+      }
+     },
+     "flagged": {
+      "punish counter": 3
+     },
+     "max_dist": 1.49
+    },
+    "20261217": {
+     "seen": 2,
+     "killed": 0,
+     "best": 2982,
+     "damage": {
+      "punish counter": {
+       "n": 2,
+       "best": 2982,
+       "median": 2982
+      }
+     },
+     "flagged": {
+      "punish counter": 2
+     },
+     "max_dist": 1.33
+    }
    }
   },
   {
@@ -2295,26 +3912,64 @@
    "drive": 1,
    "super": 0,
    "stocks": 0,
-   "seen": 10,
+   "seen": 11,
    "killed": 0,
    "damage": {
     "punish counter": {
-     "n": 10,
+     "n": 11,
      "best": 2692,
      "median": 2692
     }
    },
    "best": 2692,
    "flagged": {
-    "punish counter": 10
+    "punish counter": 11
    },
    "max_dist": 1.7,
    "oki": {
     "adv": 42,
     "min": 42,
     "max": 65,
-    "n": 8,
+    "n": 9,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 10,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 10,
+     "killed": 0,
+     "best": 2692,
+     "damage": {
+      "punish counter": {
+       "n": 10,
+       "best": 2692,
+       "median": 2692
+      }
+     },
+     "flagged": {
+      "punish counter": 10
+     },
+     "max_dist": 1.7
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 2692,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 2692,
+       "median": 2692
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.43
+    }
    }
   },
   {
@@ -2350,6 +4005,9 @@
     "max": 36,
     "n": 2,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -2379,6 +4037,9 @@
     "max": 42,
     "n": 3,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 3
    }
   },
   {
@@ -2414,6 +4075,9 @@
     "max": 32,
     "n": 2,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -2443,6 +4107,9 @@
     "max": 40,
     "n": 2,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 3
    }
   },
   {
@@ -2484,6 +4151,9 @@
     "max": 42,
     "n": 3,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 4
    }
   },
   {
@@ -2519,6 +4189,9 @@
     "max": 42,
     "n": 2,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 3
    }
   },
   {
@@ -2554,6 +4227,9 @@
     "max": 52,
     "n": 9,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 9
    }
   },
   {
@@ -2579,8 +4255,8 @@
    },
    "best": 2110,
    "flagged": {
-    "counter hit": 2,
-    "clean hit": 4
+    "clean hit": 4,
+    "counter hit": 2
    },
    "max_dist": 1.4,
    "oki": {
@@ -2589,6 +4265,76 @@
     "max": 42,
     "n": 6,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 6
+   }
+  },
+  {
+   "route": "5HP > 5LP > Double Rolling Sobat",
+   "starter": "5HP",
+   "position": "corner",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 2,
+     "best": 1850,
+     "median": 1745
+    }
+   },
+   "best": 1850,
+   "flagged": {
+    "clean hit": 2
+   },
+   "max_dist": 1.3,
+   "oki": {
+    "adv": 39,
+    "min": 34,
+    "max": 44,
+    "n": 2,
+    "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 1,
+     "killed": 0,
+     "best": 1850,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 1850,
+       "median": 1850
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 0.94
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 1640,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 1640,
+       "median": 1640
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 1.3
+    }
    }
   },
   {
@@ -2618,6 +4364,76 @@
     "max": 47,
     "n": 2,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
+   "route": "5HP > 2LP > Double Rolling Sobat",
+   "starter": "5HP",
+   "position": "corner",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 2,
+     "best": 1740,
+     "median": 1690
+    }
+   },
+   "best": 1740,
+   "flagged": {
+    "clean hit": 2
+   },
+   "max_dist": 1.32,
+   "oki": {
+    "adv": 39,
+    "min": 34,
+    "max": 44,
+    "n": 2,
+    "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 1,
+     "killed": 0,
+     "best": 1740,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 1740,
+       "median": 1740
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 0.78
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 1640,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 1640,
+       "median": 1640
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 1.32
+    }
    }
   },
   {
@@ -2647,6 +4463,9 @@
     "max": 3,
     "n": 1,
     "knockdown": "none"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -2682,6 +4501,9 @@
     "max": 5,
     "n": 2,
     "knockdown": "none"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -2691,26 +4513,137 @@
    "drive": 3,
    "super": 0,
    "stocks": 0,
-   "seen": 2,
+   "seen": 3,
    "killed": 0,
    "damage": {
     "counter hit": {
      "n": 2,
      "best": 2092,
      "median": 2092
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 2092,
+     "median": 2092
     }
    },
    "best": 2092,
    "flagged": {
-    "counter hit": 2
+    "counter hit": 2,
+    "punish counter": 1
    },
    "max_dist": 1.49,
    "oki": {
     "adv": 42,
     "min": 42,
     "max": 42,
+    "n": 3,
+    "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 2,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 2,
+     "killed": 0,
+     "best": 2092,
+     "damage": {
+      "counter hit": {
+       "n": 2,
+       "best": 2092,
+       "median": 2092
+      }
+     },
+     "flagged": {
+      "counter hit": 2
+     },
+     "max_dist": 1.49
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 2092,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 2092,
+       "median": 2092
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.2
+    }
+   }
+  },
+  {
+   "route": "5LK > DRC > 5LP > 2HP > 2MP > Jackknife Maximum (H)",
+   "starter": "5LK",
+   "position": "midscreen",
+   "drive": 3,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "punish counter": {
+     "n": 2,
+     "best": 1888,
+     "median": 1888
+    }
+   },
+   "best": 1888,
+   "flagged": {
+    "punish counter": 2
+   },
+   "max_dist": 1.57,
+   "oki": {
+    "adv": 42,
+    "min": 42,
+    "max": 42,
     "n": 2,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 1,
+     "killed": 0,
+     "best": 1888,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 1888,
+       "median": 1888
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.35
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 1888,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 1888,
+       "median": 1888
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.57
+    }
    }
   },
   {
@@ -2720,18 +4653,18 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 2,
-   "killed": 0,
+   "seen": 4,
+   "killed": 2,
    "damage": {
     "punish counter": {
-     "n": 2,
+     "n": 4,
      "best": 1480,
-     "median": 1480
+     "median": 1130
     }
    },
    "best": 1480,
    "flagged": {
-    "punish counter": 2
+    "punish counter": 4
    },
    "max_dist": 1.4,
    "oki": {
@@ -2740,6 +4673,44 @@
     "max": 2,
     "n": 2,
     "knockdown": "none"
+   },
+   "patches": {
+    "20261013": 2,
+    "20261217": 2
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 2,
+     "killed": 0,
+     "best": 1480,
+     "damage": {
+      "punish counter": {
+       "n": 2,
+       "best": 1480,
+       "median": 1480
+      }
+     },
+     "flagged": {
+      "punish counter": 2
+     },
+     "max_dist": 1.4
+    },
+    "20261217": {
+     "seen": 2,
+     "killed": 2,
+     "best": 780,
+     "damage": {
+      "punish counter": {
+       "n": 2,
+       "best": 780,
+       "median": 650
+      }
+     },
+     "flagged": {
+      "punish counter": 2
+     },
+     "max_dist": 1.33
+    }
    }
   },
   {
@@ -2769,7 +4740,10 @@
     "counter hit": 1
    },
    "max_dist": 1.37,
-   "oki": null
+   "oki": null,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "5LK > Double Rolling Sobat",
@@ -2803,6 +4777,9 @@
     "max": 44,
     "n": 2,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -2832,6 +4809,9 @@
     "max": 34,
     "n": 2,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -2867,6 +4847,9 @@
     "max": 42,
     "n": 4,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 4
    }
   },
   {
@@ -2896,6 +4879,9 @@
     "max": 34,
     "n": 2,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -2925,6 +4911,9 @@
     "max": 37,
     "n": 2,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 3
    }
   },
   {
@@ -2952,6 +4941,9 @@
     "max": 2,
     "n": 3,
     "knockdown": "none"
+   },
+   "patches": {
+    "20261013": 3
    }
   },
   {
@@ -2961,26 +4953,70 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 3,
+   "seen": 4,
    "killed": 0,
    "damage": {
     "counter hit": {
      "n": 3,
      "best": 1980,
      "median": 1980
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 1980,
+     "median": 1980
     }
    },
    "best": 1980,
    "flagged": {
-    "counter hit": 3
+    "counter hit": 3,
+    "punish counter": 1
    },
    "max_dist": 1.4,
    "oki": {
     "adv": 2,
     "min": 2,
     "max": 2,
-    "n": 3,
+    "n": 4,
     "knockdown": "none"
+   },
+   "patches": {
+    "20261013": 3,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 3,
+     "killed": 0,
+     "best": 1980,
+     "damage": {
+      "counter hit": {
+       "n": 3,
+       "best": 1980,
+       "median": 1980
+      }
+     },
+     "flagged": {
+      "counter hit": 3
+     },
+     "max_dist": 1.4
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 1980,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 1980,
+       "median": 1980
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.27
+    }
    }
   },
   {
@@ -3015,6 +5051,9 @@
     "max": 2,
     "n": 3,
     "knockdown": "none"
+   },
+   "patches": {
+    "20261013": 3
    }
   },
   {
@@ -3024,11 +5063,11 @@
    "drive": 3,
    "super": 0,
    "stocks": 0,
-   "seen": 6,
+   "seen": 7,
    "killed": 0,
    "damage": {
     "counter hit": {
-     "n": 5,
+     "n": 6,
      "best": 1879,
      "median": 1879
     },
@@ -3040,7 +5079,7 @@
    },
    "best": 1879,
    "flagged": {
-    "counter hit": 4,
+    "counter hit": 5,
     "punish counter": 1
    },
    "max_dist": 1.38,
@@ -3048,8 +5087,52 @@
     "adv": 42,
     "min": 42,
     "max": 65,
-    "n": 5,
+    "n": 6,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 6,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 6,
+     "killed": 0,
+     "best": 1879,
+     "damage": {
+      "counter hit": {
+       "n": 5,
+       "best": 1879,
+       "median": 1879
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 1879,
+       "median": 1879
+      }
+     },
+     "flagged": {
+      "counter hit": 4,
+      "punish counter": 1
+     },
+     "max_dist": 1.38
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 1828,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 1828,
+       "median": 1828
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 0.84
+    }
    }
   },
   {
@@ -3079,6 +5162,9 @@
     "max": 5,
     "n": 2,
     "knockdown": "none"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -3114,6 +5200,114 @@
     "max": 2,
     "n": 3,
     "knockdown": "none"
+   },
+   "patches": {
+    "20261013": 3
+   }
+  },
+  {
+   "route": "5LP > 2MP > Double Rolling Sobat",
+   "starter": "5LP",
+   "position": "corner",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 1820,
+     "median": 1820
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 1820,
+     "median": 1820
+    }
+   },
+   "best": 1820,
+   "flagged": {
+    "counter hit": 1,
+    "punish counter": 1
+   },
+   "max_dist": 1.13,
+   "oki": {
+    "adv": 2,
+    "min": 2,
+    "max": 2,
+    "n": 2,
+    "knockdown": "none"
+   },
+   "patches": {
+    "20261217": 2
+   }
+  },
+  {
+   "route": "5LP > 2LK > 2LP > Jackknife Maximum (H)",
+   "starter": "5LP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 1560,
+     "median": 1535
+    }
+   },
+   "best": 1560,
+   "flagged": {
+    "counter hit": 2
+   },
+   "max_dist": 0.7,
+   "oki": {
+    "adv": 42,
+    "min": 42,
+    "max": 42,
+    "n": 2,
+    "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 1,
+     "killed": 0,
+     "best": 1560,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 1560,
+       "median": 1560
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 0.7
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 1510,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 1510,
+       "median": 1510
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 0.7
+    }
    }
   },
   {
@@ -3123,11 +5317,11 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 8,
+   "seen": 10,
    "killed": 0,
    "damage": {
     "counter hit": {
-     "n": 7,
+     "n": 9,
      "best": 1490,
      "median": 1410
     },
@@ -3139,7 +5333,7 @@
    },
    "best": 1490,
    "flagged": {
-    "counter hit": 4,
+    "counter hit": 6,
     "punish counter": 1
    },
    "max_dist": 1.21,
@@ -3147,8 +5341,125 @@
     "adv": 34,
     "min": 34,
     "max": 44,
-    "n": 8,
+    "n": 10,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 8,
+    "20261217": 2
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 8,
+     "killed": 0,
+     "best": 1490,
+     "damage": {
+      "counter hit": {
+       "n": 7,
+       "best": 1490,
+       "median": 1410
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 1300,
+       "median": 1300
+      }
+     },
+     "flagged": {
+      "counter hit": 4,
+      "punish counter": 1
+     },
+     "max_dist": 1.21
+    },
+    "20261217": {
+     "seen": 2,
+     "killed": 0,
+     "best": 1410,
+     "damage": {
+      "counter hit": {
+       "n": 2,
+       "best": 1410,
+       "median": 1355
+      }
+     },
+     "flagged": {
+      "counter hit": 2
+     },
+     "max_dist": 1.0
+    }
+   }
+  },
+  {
+   "route": "5LP > Double Rolling Sobat",
+   "starter": "5LP",
+   "position": "corner",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 1100,
+     "median": 1100
+    },
+    "counter hit": {
+     "n": 1,
+     "best": 1480,
+     "median": 1480
+    }
+   },
+   "best": 1480,
+   "flagged": {
+    "clean hit": 1,
+    "counter hit": 1
+   },
+   "max_dist": 1.0,
+   "oki": {
+    "adv": 33,
+    "min": 31,
+    "max": 35,
+    "n": 2,
+    "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 1,
+     "killed": 0,
+     "best": 1100,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 1100,
+       "median": 1100
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 1.0
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 1480,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 1480,
+       "median": 1480
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 0.9
+    }
    }
   },
   {
@@ -3158,18 +5469,23 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 10,
+   "seen": 13,
    "killed": 1,
    "damage": {
     "clean hit": {
-     "n": 3,
+     "n": 4,
      "best": 1350,
      "median": 1350
     },
     "counter hit": {
-     "n": 5,
+     "n": 6,
      "best": 1410,
      "median": 1300
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 1410,
+     "median": 1410
     },
     "reversal": {
      "n": 2,
@@ -3179,17 +5495,80 @@
    },
    "best": 1410,
    "flagged": {
-    "reversal": 2,
-    "counter hit": 1,
-    "clean hit": 3
+    "counter hit": 2,
+    "clean hit": 4,
+    "punish counter": 1,
+    "reversal": 2
    },
    "max_dist": 1.12,
    "oki": {
-    "adv": 39,
+    "adv": 34,
     "min": 34,
     "max": 44,
-    "n": 8,
+    "n": 11,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 10,
+    "20261217": 3
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 10,
+     "killed": 1,
+     "best": 1410,
+     "damage": {
+      "clean hit": {
+       "n": 3,
+       "best": 1350,
+       "median": 1350
+      },
+      "counter hit": {
+       "n": 5,
+       "best": 1410,
+       "median": 1300
+      },
+      "reversal": {
+       "n": 2,
+       "best": 1410,
+       "median": 1355
+      }
+     },
+     "flagged": {
+      "counter hit": 1,
+      "clean hit": 3,
+      "reversal": 2
+     },
+     "max_dist": 1.12
+    },
+    "20261217": {
+     "seen": 3,
+     "killed": 0,
+     "best": 1410,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 1350,
+       "median": 1350
+      },
+      "counter hit": {
+       "n": 1,
+       "best": 1300,
+       "median": 1300
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 1410,
+       "median": 1410
+      }
+     },
+     "flagged": {
+      "clean hit": 1,
+      "counter hit": 1,
+      "punish counter": 1
+     },
+     "max_dist": 1.08
+    }
    }
   },
   {
@@ -3199,7 +5578,7 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 4,
+   "seen": 5,
    "killed": 0,
    "damage": {
     "counter hit": {
@@ -3208,23 +5587,67 @@
      "median": 1300
     },
     "punish counter": {
-     "n": 1,
+     "n": 2,
      "best": 1410,
-     "median": 1410
+     "median": 1285
     }
    },
    "best": 1410,
    "flagged": {
     "counter hit": 3,
-    "punish counter": 1
+    "punish counter": 2
    },
    "max_dist": 1.58,
    "oki": {
-    "adv": 37,
-    "min": 34,
+    "adv": 34,
+    "min": -3,
     "max": 44,
-    "n": 4,
+    "n": 5,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 4,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 4,
+     "killed": 0,
+     "best": 1410,
+     "damage": {
+      "counter hit": {
+       "n": 3,
+       "best": 1410,
+       "median": 1300
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 1410,
+       "median": 1410
+      }
+     },
+     "flagged": {
+      "counter hit": 3,
+      "punish counter": 1
+     },
+     "max_dist": 1.58
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 1160,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 1160,
+       "median": 1160
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.49
+    }
    }
   },
   {
@@ -3234,7 +5657,7 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 14,
+   "seen": 17,
    "killed": 0,
    "damage": {
     "clean hit": {
@@ -3243,7 +5666,7 @@
      "median": 1195
     },
     "counter hit": {
-     "n": 12,
+     "n": 15,
      "best": 1363,
      "median": 1118
     },
@@ -3255,17 +5678,166 @@
    },
    "best": 1363,
    "flagged": {
-    "counter hit": 9,
-    "punish counter": 1,
-    "clean hit": 1
+    "counter hit": 12,
+    "clean hit": 1,
+    "punish counter": 1
    },
-   "max_dist": 1.48,
+   "max_dist": 1.49,
    "oki": {
     "adv": 3,
     "min": 3,
     "max": 3,
-    "n": 14,
+    "n": 17,
     "knockdown": "none"
+   },
+   "patches": {
+    "20261013": 14,
+    "20261217": 3
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 14,
+     "killed": 0,
+     "best": 1363,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 1195,
+       "median": 1195
+      },
+      "counter hit": {
+       "n": 12,
+       "best": 1363,
+       "median": 1118
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 1118,
+       "median": 1118
+      }
+     },
+     "flagged": {
+      "counter hit": 9,
+      "clean hit": 1,
+      "punish counter": 1
+     },
+     "max_dist": 1.48
+    },
+    "20261217": {
+     "seen": 3,
+     "killed": 0,
+     "best": 1118,
+     "damage": {
+      "counter hit": {
+       "n": 3,
+       "best": 1118,
+       "median": 1118
+      }
+     },
+     "flagged": {
+      "counter hit": 3
+     },
+     "max_dist": 1.49
+    }
+   }
+  },
+  {
+   "route": "5LP > 2LK > 2LP > Double Rolling Sobat",
+   "starter": "5LP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 3,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 3,
+     "best": 1330,
+     "median": 1330
+    }
+   },
+   "best": 1330,
+   "flagged": {
+    "counter hit": 3
+   },
+   "max_dist": 0.93,
+   "oki": {
+    "adv": 44,
+    "min": 44,
+    "max": 44,
+    "n": 3,
+    "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 1,
+    "20261217": 2
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 1,
+     "killed": 0,
+     "best": 1330,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 1330,
+       "median": 1330
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 0.89
+    },
+    "20261217": {
+     "seen": 2,
+     "killed": 0,
+     "best": 1330,
+     "damage": {
+      "counter hit": {
+       "n": 2,
+       "best": 1330,
+       "median": 1330
+      }
+     },
+     "flagged": {
+      "counter hit": 2
+     },
+     "max_dist": 0.93
+    }
+   }
+  },
+  {
+   "route": "5LP > 2LK > 2LP > Double Rolling Sobat",
+   "starter": "5LP",
+   "position": "corner",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 1330,
+     "median": 1330
+    }
+   },
+   "best": 1330,
+   "flagged": {
+    "counter hit": 2
+   },
+   "max_dist": 0.83,
+   "oki": {
+    "adv": 34,
+    "min": 34,
+    "max": 34,
+    "n": 2,
+    "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261217": 2
    }
   },
   {
@@ -3275,7 +5847,7 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 21,
+   "seen": 22,
    "killed": 1,
    "damage": {
     "clean hit": {
@@ -3284,7 +5856,7 @@
      "median": 1058
     },
     "counter hit": {
-     "n": 18,
+     "n": 19,
      "best": 1255,
      "median": 1118
     },
@@ -3296,7 +5868,7 @@
    },
    "best": 1255,
    "flagged": {
-    "counter hit": 16,
+    "counter hit": 17,
     "punish counter": 2
    },
    "max_dist": 1.55,
@@ -3304,8 +5876,57 @@
     "adv": 3,
     "min": 3,
     "max": 26,
-    "n": 19,
+    "n": 20,
     "knockdown": "none"
+   },
+   "patches": {
+    "20261013": 21,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 21,
+     "killed": 1,
+     "best": 1255,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 1058,
+       "median": 1058
+      },
+      "counter hit": {
+       "n": 18,
+       "best": 1255,
+       "median": 1118
+      },
+      "punish counter": {
+       "n": 2,
+       "best": 1118,
+       "median": 1117
+      }
+     },
+     "flagged": {
+      "counter hit": 16,
+      "punish counter": 2
+     },
+     "max_dist": 1.55
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 1255,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 1255,
+       "median": 1255
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 0.84
+    }
    }
   },
   {
@@ -3335,6 +5956,9 @@
     "max": 2,
     "n": 2,
     "knockdown": "none"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -3344,13 +5968,13 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 2,
+   "seen": 3,
    "killed": 0,
    "damage": {
     "counter hit": {
-     "n": 1,
+     "n": 2,
      "best": 1110,
-     "median": 1110
+     "median": 855
     },
     "punish counter": {
      "n": 1,
@@ -3360,16 +5984,60 @@
    },
    "best": 1110,
    "flagged": {
-    "counter hit": 1,
-    "punish counter": 1
+    "punish counter": 1,
+    "counter hit": 2
    },
-   "max_dist": 0.93,
+   "max_dist": 1.04,
    "oki": {
     "adv": 4,
-    "min": 4,
+    "min": -7,
     "max": 4,
-    "n": 2,
+    "n": 3,
     "knockdown": "none"
+   },
+   "patches": {
+    "20261013": 2,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 2,
+     "killed": 0,
+     "best": 1110,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 1110,
+       "median": 1110
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 600,
+       "median": 600
+      }
+     },
+     "flagged": {
+      "punish counter": 1,
+      "counter hit": 1
+     },
+     "max_dist": 0.93
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 600,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 600,
+       "median": 600
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 1.04
+    }
    }
   },
   {
@@ -3397,6 +6065,82 @@
     "max": 5,
     "n": 2,
     "knockdown": "none"
+   },
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
+   "route": "5LP > 2LP",
+   "starter": "5LP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 600,
+     "median": 600
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 600,
+     "median": 600
+    }
+   },
+   "best": 600,
+   "flagged": {
+    "counter hit": 1,
+    "punish counter": 1
+   },
+   "max_dist": 1.66,
+   "oki": {
+    "adv": 2,
+    "min": 0,
+    "max": 4,
+    "n": 2,
+    "knockdown": "none"
+   },
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 1,
+     "killed": 0,
+     "best": 600,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 600,
+       "median": 600
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 1.66
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 600,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 600,
+       "median": 600
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 0.9
+    }
    }
   },
   {
@@ -3432,6 +6176,9 @@
     "max": 44,
     "n": 2,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 3
    }
   },
   {
@@ -3461,6 +6208,9 @@
     "max": 29,
     "n": 2,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -3495,6 +6245,9 @@
     "max": 39,
     "n": 2,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -3524,6 +6277,9 @@
     "max": 42,
     "n": 4,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 4
    }
   },
   {
@@ -3553,6 +6309,76 @@
     "max": 37,
     "n": 2,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
+   "route": "5MP > 4HK > Jus Cool (OD) > Jackknife Maximum (H)",
+   "starter": "5MP",
+   "position": "midscreen",
+   "drive": 2,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 2,
+     "best": 2710,
+     "median": 2710
+    }
+   },
+   "best": 2710,
+   "flagged": {
+    "clean hit": 2
+   },
+   "max_dist": 0.75,
+   "oki": {
+    "adv": 52,
+    "min": 40,
+    "max": 65,
+    "n": 2,
+    "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 1,
+     "killed": 0,
+     "best": 2710,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 2710,
+       "median": 2710
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 0.75
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 2710,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 2710,
+       "median": 2710
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 0.7
+    }
    }
   },
   {
@@ -3587,6 +6413,9 @@
     "max": 37,
     "n": 3,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 3
    }
   },
   {
@@ -3621,6 +6450,9 @@
     "max": 39,
     "n": 2,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -3650,6 +6482,9 @@
     "max": 2,
     "n": 3,
     "knockdown": "none"
+   },
+   "patches": {
+    "20261013": 4
    }
   },
   {
@@ -3677,6 +6512,9 @@
     "max": 22,
     "n": 2,
     "knockdown": "knockdown"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -3712,6 +6550,47 @@
     "max": 42,
     "n": 2,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
+   "route": "82LK > 2MP > Jackknife Maximum (H)",
+   "starter": "82LK",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 1940,
+     "median": 1940
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 2000,
+     "median": 2000
+    }
+   },
+   "best": 2000,
+   "flagged": {
+    "clean hit": 1,
+    "punish counter": 1
+   },
+   "max_dist": 0.85,
+   "oki": {
+    "adv": 42,
+    "min": 42,
+    "max": 42,
+    "n": 1,
+    "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -3741,6 +6620,9 @@
     "max": 42,
     "n": 2,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -3770,6 +6652,9 @@
     "max": 34,
     "n": 2,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -3799,6 +6684,9 @@
     "max": 2,
     "n": 2,
     "knockdown": "none"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -3824,8 +6712,8 @@
    },
    "best": 2803,
    "flagged": {
-    "punish counter": 7,
-    "counter hit": 3
+    "counter hit": 3,
+    "punish counter": 7
    },
    "max_dist": 4.09,
    "oki": {
@@ -3834,6 +6722,9 @@
     "max": 44,
     "n": 10,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 10
    }
   },
   {
@@ -3874,6 +6765,9 @@
     "max": 44,
     "n": 3,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 3
    }
   },
   {
@@ -3883,26 +6777,64 @@
    "drive": 1,
    "super": 0,
    "stocks": 0,
-   "seen": 2,
+   "seen": 3,
    "killed": 0,
    "damage": {
     "counter hit": {
-     "n": 2,
+     "n": 3,
      "best": 2803,
      "median": 2803
     }
    },
    "best": 2803,
    "flagged": {
-    "counter hit": 2
+    "counter hit": 3
    },
    "max_dist": 1.95,
    "oki": {
     "adv": 43,
     "min": 43,
-    "max": 43,
-    "n": 2,
+    "max": 68,
+    "n": 3,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 2,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 2,
+     "killed": 0,
+     "best": 2803,
+     "damage": {
+      "counter hit": {
+       "n": 2,
+       "best": 2803,
+       "median": 2803
+      }
+     },
+     "flagged": {
+      "counter hit": 2
+     },
+     "max_dist": 1.95
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 2685,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 2685,
+       "median": 2685
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 1.73
+    }
    }
   },
   {
@@ -3932,6 +6864,9 @@
     "max": 2,
     "n": 5,
     "knockdown": "none"
+   },
+   "patches": {
+    "20261013": 5
    }
   },
   {
@@ -3957,8 +6892,8 @@
    },
    "best": 2502,
    "flagged": {
-    "counter hit": 2,
-    "punish counter": 2
+    "punish counter": 2,
+    "counter hit": 2
    },
    "max_dist": 2.91,
    "oki": {
@@ -3967,6 +6902,9 @@
     "max": 35,
     "n": 4,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 4
    }
   },
   {
@@ -4002,6 +6940,9 @@
     "max": 43,
     "n": 3,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 3
    }
   },
   {
@@ -4043,6 +6984,9 @@
     "max": 44,
     "n": 6,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 6
    }
   },
   {
@@ -4073,9 +7017,9 @@
    },
    "best": 2803,
    "flagged": {
-    "punish counter": 1,
     "counter hit": 1,
-    "reversal": 1
+    "reversal": 1,
+    "punish counter": 1
    },
    "max_dist": 2.2,
    "oki": {
@@ -4084,6 +7028,76 @@
     "max": 44,
     "n": 2,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 3
+   }
+  },
+  {
+   "route": "Air Slasher (OD) > DR > 5HP > Machine Gun Upper (H)",
+   "starter": "Air Slasher (OD)",
+   "position": "corner",
+   "drive": 3,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 2803,
+     "median": 2744
+    }
+   },
+   "best": 2803,
+   "flagged": {
+    "counter hit": 2
+   },
+   "max_dist": 2.24,
+   "oki": {
+    "adv": 43,
+    "min": 43,
+    "max": 43,
+    "n": 2,
+    "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 1,
+     "killed": 0,
+     "best": 2803,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 2803,
+       "median": 2803
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 2.24
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 2685,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 2685,
+       "median": 2685
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 1.84
+    }
    }
   },
   {
@@ -4093,9 +7107,14 @@
    "drive": 2,
    "super": 0,
    "stocks": 0,
-   "seen": 2,
+   "seen": 3,
    "killed": 0,
    "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 2300,
+     "median": 2300
+    },
     "punish counter": {
      "n": 1,
      "best": 2080,
@@ -4107,18 +7126,63 @@
      "median": 2240
     }
    },
-   "best": 2240,
+   "best": 2300,
    "flagged": {
+    "punish counter": 1,
     "reversal": 1,
-    "punish counter": 1
+    "clean hit": 1
    },
    "max_dist": 1.83,
    "oki": {
     "adv": 42,
-    "min": 42,
+    "min": 40,
     "max": 43,
-    "n": 2,
+    "n": 3,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 2,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 2,
+     "killed": 0,
+     "best": 2240,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 2080,
+       "median": 2080
+      },
+      "reversal": {
+       "n": 1,
+       "best": 2240,
+       "median": 2240
+      }
+     },
+     "flagged": {
+      "punish counter": 1,
+      "reversal": 1
+     },
+     "max_dist": 1.83
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 2300,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 2300,
+       "median": 2300
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 1.51
+    }
    }
   },
   {
@@ -4148,6 +7212,9 @@
     "max": 42,
     "n": 2,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -4177,6 +7244,9 @@
     "max": 42,
     "n": 3,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 3
    }
   },
   {
@@ -4206,6 +7276,9 @@
     "max": 40,
     "n": 2,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -4235,6 +7308,9 @@
     "max": 40,
     "n": 2,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -4264,6 +7340,9 @@
     "max": 42,
     "n": 2,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -4293,13 +7372,141 @@
     "max": 6,
     "n": 2,
     "knockdown": "none"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
-   "route": "Jus Cool (L) > 2MP > Machine Gun Upper (M)",
+   "route": "Jus Cool > 2MP > Jackknife Maximum (H)",
+   "starter": "Jus Cool",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 3,
+   "killed": 0,
+   "damage": {
+    "punish counter": {
+     "n": 3,
+     "best": 2158,
+     "median": 2158
+    }
+   },
+   "best": 2158,
+   "flagged": {
+    "punish counter": 3
+   },
+   "max_dist": 1.07,
+   "oki": {
+    "adv": 42,
+    "min": 42,
+    "max": 42,
+    "n": 3,
+    "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 3
+   }
+  },
+  {
+   "route": "Jus Cool > 5LP > 2LP",
+   "starter": "Jus Cool",
+   "position": "corner",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 2,
+   "damage": {
+    "clean hit": {
+     "n": 2,
+     "best": 1580,
+     "median": 1542
+    }
+   },
+   "best": 1580,
+   "flagged": {
+    "clean hit": 2
+   },
+   "max_dist": 0.87,
+   "oki": null,
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 1,
+     "killed": 1,
+     "best": 1505,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 1505,
+       "median": 1505
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 0.8
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 1,
+     "best": 1580,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 1580,
+       "median": 1580
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 0.87
+    }
+   }
+  },
+  {
+   "route": "Jus Cool (L) > 2MP > Machine Gun Upper (M) > SA3 Weekend Pleasure",
    "starter": "Jus Cool (L)",
    "position": "midscreen",
    "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 1,
+   "damage": {
+    "punish counter": {
+     "n": 2,
+     "best": 4525,
+     "median": 4288
+    }
+   },
+   "best": 4525,
+   "flagged": {
+    "punish counter": 2
+   },
+   "max_dist": 1.7,
+   "oki": {
+    "adv": 36,
+    "min": 36,
+    "max": 36,
+    "n": 1,
+    "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261217": 2
+   }
+  },
+  {
+   "route": "Jus Cool (L) > 2MP > Jus Cool (OD) > Jus Cool > Double Rolling Sobat",
+   "starter": "Jus Cool (L)",
+   "position": "midscreen",
+   "drive": 2,
    "super": 0,
    "stocks": 0,
    "seen": 2,
@@ -4307,21 +7514,24 @@
    "damage": {
     "punish counter": {
      "n": 2,
-     "best": 2770,
-     "median": 2770
+     "best": 3150,
+     "median": 3150
     }
    },
-   "best": 2770,
+   "best": 3150,
    "flagged": {
     "punish counter": 2
    },
-   "max_dist": 1.37,
+   "max_dist": 1.26,
    "oki": {
-    "adv": 37,
-    "min": 32,
-    "max": 42,
+    "adv": 29,
+    "min": 29,
+    "max": 29,
     "n": 2,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261217": 2
    }
   },
   {
@@ -4351,6 +7561,41 @@
     "max": 42,
     "n": 6,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 6
+   }
+  },
+  {
+   "route": "Jus Cool (L) > 2MP > Machine Gun Upper (M)",
+   "starter": "Jus Cool (L)",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "punish counter": {
+     "n": 2,
+     "best": 2770,
+     "median": 2770
+    }
+   },
+   "best": 2770,
+   "flagged": {
+    "punish counter": 2
+   },
+   "max_dist": 1.37,
+   "oki": {
+    "adv": 37,
+    "min": 32,
+    "max": 42,
+    "n": 2,
+    "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -4380,6 +7625,9 @@
     "max": 40,
     "n": 3,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 3
    }
   },
   {
@@ -4414,6 +7662,9 @@
     "max": 2,
     "n": 2,
     "knockdown": "none"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -4448,6 +7699,9 @@
     "max": 42,
     "n": 3,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 3
    }
   },
   {
@@ -4482,6 +7736,9 @@
     "max": 3,
     "n": 2,
     "knockdown": "none"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -4523,35 +7780,9 @@
     "max": 45,
     "n": 3,
     "knockdown": "back recovery"
-   }
-  },
-  {
-   "route": "Jus Cool (M) > 2MP > Jackknife Maximum (M)",
-   "starter": "Jus Cool (M)",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 3,
-   "killed": 0,
-   "damage": {
-    "punish counter": {
-     "n": 3,
-     "best": 2158,
-     "median": 2158
-    }
    },
-   "best": 2158,
-   "flagged": {
-    "punish counter": 3
-   },
-   "max_dist": 1.07,
-   "oki": {
-    "adv": 42,
-    "min": 42,
-    "max": 42,
-    "n": 3,
-    "knockdown": "back recovery"
+   "patches": {
+    "20261013": 3
    }
   },
   {
@@ -4581,6 +7812,9 @@
     "max": 44,
     "n": 2,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -4616,6 +7850,9 @@
     "max": 29,
     "n": 2,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -4645,6 +7882,9 @@
     "max": 65,
     "n": 2,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -4674,6 +7914,9 @@
     "max": 37,
     "n": 2,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -4708,6 +7951,82 @@
     "max": 42,
     "n": 5,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 5
+   }
+  },
+  {
+   "route": "j.MK > 5HP > 2LP > Jackknife Maximum (H)",
+   "starter": "j.MK",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 2450,
+     "median": 2450
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 2450,
+     "median": 2450
+    }
+   },
+   "best": 2450,
+   "flagged": {
+    "punish counter": 1,
+    "counter hit": 1
+   },
+   "max_dist": 1.93,
+   "oki": {
+    "adv": 42,
+    "min": 42,
+    "max": 42,
+    "n": 2,
+    "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 1,
+     "killed": 0,
+     "best": 2450,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 2450,
+       "median": 2450
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.93
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 2450,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 2450,
+       "median": 2450
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 1.57
+    }
    }
   },
   {
@@ -4742,6 +8061,9 @@
     "max": 5,
     "n": 3,
     "knockdown": "none"
+   },
+   "patches": {
+    "20261013": 3
    }
   },
   {
@@ -4776,6 +8098,9 @@
     "max": 39,
     "n": 4,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 4
    }
   },
   {
@@ -4811,6 +8136,9 @@
     "max": 37,
     "n": 2,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 2
    }
   }
  ],
@@ -4831,13 +8159,13 @@
      "median": 5200
     },
     "punish counter": {
-     "n": 1,
+     "n": 2,
      "best": 6840,
      "median": 6840
     }
    },
    "flagged": {
-    "punish counter": 1
+    "punish counter": 2
    },
    "best": 6840,
    "max_dist": 1.1,
@@ -4845,72 +8173,50 @@
    "composed_from": "2HP > 5HP > Machine Gun Upper (M)",
    "super_add": 3560,
    "super_add_n": 2,
-   "transition_seen": 4
-  },
-  {
-   "route": "2HP > 2MP > Jackknife Maximum (M) > SA1 The Greatest Sobat",
-   "starter": "2HP",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 1,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "punish counter": {
-     "n": 4,
-     "best": 5111,
-     "median": 5111
-    }
+   "transition_seen": 5,
+   "patches": {
+    "20261013": 2,
+    "20261217": 1
    },
-   "flagged": {
-    "punish counter": 4
-   },
-   "best": 5111,
-   "max_dist": 0.7,
-   "oki": null,
-   "composed_from": "2HP > 2MP > Jackknife Maximum (M)",
-   "super_add": 1441,
-   "super_add_n": 3,
-   "transition_seen": 26
-  },
-  {
-   "route": "2HP > 2MP > Jackknife Maximum (M) > SA1 The Greatest Sobat",
-   "starter": "2HP",
-   "position": "corner",
-   "drive": 0,
-   "super": 1,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 1,
-     "best": 3046,
-     "median": 3046
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 6840,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 5200,
+       "median": 5200
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 6840,
+       "median": 6840
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.1
     },
-    "counter hit": {
-     "n": 1,
-     "best": 4210,
-     "median": 4210
-    },
-    "punish counter": {
-     "n": 2,
-     "best": 5111,
-     "median": 4526
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 6840,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 6840,
+       "median": 6840
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 0.98
     }
-   },
-   "flagged": {
-    "punish counter": 2,
-    "counter hit": 1
-   },
-   "best": 5111,
-   "max_dist": 0.75,
-   "oki": null,
-   "composed_from": "2HP > 2MP > Jackknife Maximum (M)",
-   "super_add": 1441,
-   "super_add_n": 3,
-   "transition_seen": 26
+   }
   },
   {
    "route": "2HP > 5HP > Machine Gun Upper (M) > SA3 Weekend Pleasure",
@@ -4928,56 +8234,67 @@
      "median": 3395
     },
     "punish counter": {
-     "n": 1,
+     "n": 2,
      "best": 5035,
      "median": 5035
     }
    },
    "flagged": {
-    "punish counter": 1
+    "punish counter": 2
    },
    "best": 5035,
    "max_dist": 1.1,
    "oki": null,
    "composed_from": "2HP > 5HP > Machine Gun Upper (M)",
    "super_add": 1755,
-   "super_add_n": 3,
-   "transition_seen": 24
-  },
-  {
-   "route": "2HP > 5HP > 2LP > Jackknife Maximum (M) > SA1 The Greatest Sobat",
-   "starter": "2HP",
-   "position": "corner",
-   "drive": 0,
-   "super": 1,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 1,
-     "best": 4771,
-     "median": 4771
+   "super_add_n": 6,
+   "transition_seen": 28,
+   "patches": {
+    "20261013": 2,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 5035,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 3395,
+       "median": 3395
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 5035,
+       "median": 5035
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.1
     },
-    "punish counter": {
-     "n": 7,
-     "best": 4771,
-     "median": 4771
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 5035,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 5035,
+       "median": 5035
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 0.98
     }
-   },
-   "flagged": {
-    "punish counter": 7
-   },
-   "best": 4771,
-   "max_dist": 1.51,
-   "oki": null,
-   "composed_from": "2HP > 5HP > 2LP > Jackknife Maximum (M)",
-   "super_add": 1441,
-   "super_add_n": 3,
-   "transition_seen": 26
+   }
   },
   {
-   "route": "2HP > 5HP > 2LP > Jackknife Maximum (M) > SA1 The Greatest Sobat",
+   "route": "2HP > 2MP > Jackknife Maximum (M) > SA1 The Greatest Sobat",
    "starter": "2HP",
    "position": "midscreen",
    "drive": 0,
@@ -4986,22 +8303,107 @@
    "seen": 0,
    "killed": 0,
    "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 4430,
+     "median": 4430
+    },
     "punish counter": {
-     "n": 2,
-     "best": 4771,
-     "median": 3773
+     "n": 4,
+     "best": 4890,
+     "median": 4890
     }
    },
    "flagged": {
-    "punish counter": 2
+    "punish counter": 4,
+    "counter hit": 1
    },
-   "best": 4771,
-   "max_dist": 1.41,
+   "best": 4890,
+   "max_dist": 0.7,
    "oki": null,
-   "composed_from": "2HP > 5HP > 2LP > Jackknife Maximum (M)",
-   "super_add": 1441,
+   "composed_from": "2HP > 2MP > Jackknife Maximum (M)",
+   "super_add": 1220,
    "super_add_n": 3,
-   "transition_seen": 26
+   "transition_seen": 26,
+   "patches": {
+    "20261013": 4,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4890,
+     "damage": {
+      "punish counter": {
+       "n": 4,
+       "best": 4890,
+       "median": 4890
+      }
+     },
+     "flagged": {
+      "punish counter": 4
+     },
+     "max_dist": 0.7
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4430,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 4430,
+       "median": 4430
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 0.7
+    }
+   }
+  },
+  {
+   "route": "2HP > 2MP > Jackknife Maximum (M) > SA1 The Greatest Sobat",
+   "starter": "2HP",
+   "position": "corner",
+   "drive": 0,
+   "super": 1,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 2825,
+     "median": 2825
+    },
+    "counter hit": {
+     "n": 1,
+     "best": 3989,
+     "median": 3989
+    },
+    "punish counter": {
+     "n": 2,
+     "best": 4890,
+     "median": 4305
+    }
+   },
+   "flagged": {
+    "punish counter": 2,
+    "counter hit": 1
+   },
+   "best": 4890,
+   "max_dist": 0.75,
+   "oki": null,
+   "composed_from": "2HP > 2MP > Jackknife Maximum (M)",
+   "super_add": 1220,
+   "super_add_n": 3,
+   "transition_seen": 26,
+   "patches": {
+    "20261013": 4
+   }
   },
   {
    "route": "2HP > 2MP > Air Slasher (OD) > 5LK > Jackknife Maximum (M) > SA1 The Greatest Sobat",
@@ -5028,7 +8430,150 @@
    "composed_from": "2HP > 2MP > Air Slasher (OD) > 5LK > Jackknife Maximum (M)",
    "super_add": 570,
    "super_add_n": 2,
-   "transition_seen": 26
+   "transition_seen": 26,
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
+   "route": "2HP > 5HP > 2LP > Jackknife Maximum (M) > SA1 The Greatest Sobat",
+   "starter": "2HP",
+   "position": "corner",
+   "drive": 0,
+   "super": 1,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 4550,
+     "median": 4550
+    },
+    "punish counter": {
+     "n": 9,
+     "best": 4550,
+     "median": 4550
+    }
+   },
+   "flagged": {
+    "punish counter": 9
+   },
+   "best": 4550,
+   "max_dist": 1.57,
+   "oki": null,
+   "composed_from": "2HP > 5HP > 2LP > Jackknife Maximum (M)",
+   "super_add": 1220,
+   "super_add_n": 3,
+   "transition_seen": 26,
+   "patches": {
+    "20261013": 8,
+    "20261217": 2
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4550,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 4550,
+       "median": 4550
+      },
+      "punish counter": {
+       "n": 7,
+       "best": 4550,
+       "median": 4550
+      }
+     },
+     "flagged": {
+      "punish counter": 7
+     },
+     "max_dist": 1.51
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4550,
+     "damage": {
+      "punish counter": {
+       "n": 2,
+       "best": 4550,
+       "median": 4550
+      }
+     },
+     "flagged": {
+      "punish counter": 2
+     },
+     "max_dist": 1.57
+    }
+   }
+  },
+  {
+   "route": "2HP > 5HP > 2LP > Jackknife Maximum (M) > SA1 The Greatest Sobat",
+   "starter": "2HP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 1,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "punish counter": {
+     "n": 3,
+     "best": 4550,
+     "median": 4550
+    }
+   },
+   "flagged": {
+    "punish counter": 3
+   },
+   "best": 4550,
+   "max_dist": 1.41,
+   "oki": null,
+   "composed_from": "2HP > 5HP > 2LP > Jackknife Maximum (M)",
+   "super_add": 1220,
+   "super_add_n": 3,
+   "transition_seen": 26,
+   "patches": {
+    "20261013": 2,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4550,
+     "damage": {
+      "punish counter": {
+       "n": 2,
+       "best": 4550,
+       "median": 3552
+      }
+     },
+     "flagged": {
+      "punish counter": 2
+     },
+     "max_dist": 1.41
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4550,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 4550,
+       "median": 4550
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.38
+    }
+   }
   },
   {
    "route": "2HP > 5HP > 5LK > Air Slasher (OD) > 5LK > Jackknife Maximum (M) > SA1 The Greatest Sobat",
@@ -5055,7 +8600,10 @@
    "composed_from": "2HP > 5HP > 5LK > Air Slasher (OD) > 5LK > Jackknife Maximum (M)",
    "super_add": 570,
    "super_add_n": 2,
-   "transition_seen": 26
+   "transition_seen": 26,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "2HP > Double Rolling Sobat > SA3 Weekend Pleasure",
@@ -5069,25 +8617,68 @@
    "damage": {
     "counter hit": {
      "n": 2,
-     "best": 3987,
-     "median": 3987
+     "best": 4015,
+     "median": 4015
     },
     "punish counter": {
-     "n": 3,
-     "best": 3987,
-     "median": 3987
+     "n": 5,
+     "best": 4015,
+     "median": 4015
     }
    },
    "flagged": {
-    "punish counter": 2
+    "punish counter": 4
    },
-   "best": 3987,
-   "max_dist": 1.81,
+   "best": 4015,
+   "max_dist": 1.88,
    "oki": null,
    "composed_from": "2HP > Double Rolling Sobat",
-   "super_add": 2027,
+   "super_add": 2055,
    "super_add_n": 8,
-   "transition_seen": 11
+   "transition_seen": 12,
+   "patches": {
+    "20261013": 5,
+    "20261217": 2
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4015,
+     "damage": {
+      "counter hit": {
+       "n": 2,
+       "best": 4015,
+       "median": 4015
+      },
+      "punish counter": {
+       "n": 3,
+       "best": 4015,
+       "median": 4015
+      }
+     },
+     "flagged": {
+      "punish counter": 2
+     },
+     "max_dist": 1.81
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4015,
+     "damage": {
+      "punish counter": {
+       "n": 2,
+       "best": 4015,
+       "median": 4015
+      }
+     },
+     "flagged": {
+      "punish counter": 2
+     },
+     "max_dist": 1.88
+    }
+   }
   },
   {
    "route": "2HP > Double Rolling Sobat > SA3 Weekend Pleasure",
@@ -5101,20 +8692,23 @@
    "damage": {
     "punish counter": {
      "n": 2,
-     "best": 3987,
-     "median": 3987
+     "best": 4015,
+     "median": 4015
     }
    },
    "flagged": {
     "punish counter": 2
    },
-   "best": 3987,
+   "best": 4015,
    "max_dist": 1.7,
    "oki": null,
    "composed_from": "2HP > Double Rolling Sobat",
-   "super_add": 2027,
+   "super_add": 2055,
    "super_add_n": 8,
-   "transition_seen": 11
+   "transition_seen": 12,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "2HP > Double Rolling Sobat > Critical Art (Weekend Pleasure)",
@@ -5132,21 +8726,64 @@
      "median": 3088
     },
     "punish counter": {
-     "n": 3,
+     "n": 5,
      "best": 3088,
      "median": 3088
     }
    },
    "flagged": {
-    "punish counter": 2
+    "punish counter": 4
    },
    "best": 3088,
-   "max_dist": 1.81,
+   "max_dist": 1.88,
    "oki": null,
    "composed_from": "2HP > Double Rolling Sobat",
    "super_add": 1128,
    "super_add_n": 2,
-   "transition_seen": 2
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 5,
+    "20261217": 2
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3088,
+     "damage": {
+      "counter hit": {
+       "n": 2,
+       "best": 3088,
+       "median": 3088
+      },
+      "punish counter": {
+       "n": 3,
+       "best": 3088,
+       "median": 3088
+      }
+     },
+     "flagged": {
+      "punish counter": 2
+     },
+     "max_dist": 1.81
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3088,
+     "damage": {
+      "punish counter": {
+       "n": 2,
+       "best": 3088,
+       "median": 3088
+      }
+     },
+     "flagged": {
+      "punish counter": 2
+     },
+     "max_dist": 1.88
+    }
+   }
   },
   {
    "route": "2HP > Double Rolling Sobat > Critical Art (Weekend Pleasure)",
@@ -5173,7 +8810,10 @@
    "composed_from": "2HP > Double Rolling Sobat",
    "super_add": 1128,
    "super_add_n": 2,
-   "transition_seen": 2
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "2HP > 5HP > Jackknife Maximum (M) > SA1 The Greatest Sobat",
@@ -5187,20 +8827,23 @@
    "damage": {
     "punish counter": {
      "n": 2,
-     "best": 2841,
-     "median": 2841
+     "best": 2620,
+     "median": 2620
     }
    },
    "flagged": {
     "punish counter": 2
    },
-   "best": 2841,
+   "best": 2620,
    "max_dist": 1.17,
    "oki": null,
    "composed_from": "2HP > 5HP > Jackknife Maximum (M)",
-   "super_add": 1441,
+   "super_add": 1220,
    "super_add_n": 3,
-   "transition_seen": 26
+   "transition_seen": 26,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "2LK > 2MP > Double Rolling Sobat > SA3 Weekend Pleasure",
@@ -5227,7 +8870,149 @@
    "composed_from": "2LK > 2MP > Double Rolling Sobat",
    "super_add": 2000,
    "super_add_n": 7,
-   "transition_seen": 11
+   "transition_seen": 12,
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
+   "route": "2LK > 2LP > Double Rolling Sobat > SA3 Weekend Pleasure",
+   "starter": "2LK",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 3250,
+     "median": 3250
+    },
+    "counter hit": {
+     "n": 3,
+     "best": 3210,
+     "median": 3180
+    }
+   },
+   "flagged": {
+    "counter hit": 2,
+    "clean hit": 1
+   },
+   "best": 3250,
+   "max_dist": 1.19,
+   "oki": null,
+   "composed_from": "2LK > 2LP > Double Rolling Sobat",
+   "super_add": 2000,
+   "super_add_n": 7,
+   "transition_seen": 12,
+   "patches": {
+    "20261013": 3,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3210,
+     "damage": {
+      "counter hit": {
+       "n": 3,
+       "best": 3210,
+       "median": 3180
+      }
+     },
+     "flagged": {
+      "counter hit": 2
+     },
+     "max_dist": 1.19
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3250,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 3250,
+       "median": 3250
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 0.87
+    }
+   }
+  },
+  {
+   "route": "2LK > 2LP > Double Rolling Sobat > SA3 Weekend Pleasure",
+   "starter": "2LK",
+   "position": "corner",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 3,
+     "best": 3210,
+     "median": 3180
+    },
+    "reversal": {
+     "n": 1,
+     "best": 2700,
+     "median": 2700
+    }
+   },
+   "flagged": {
+    "reversal": 1
+   },
+   "best": 3210,
+   "max_dist": 1.13,
+   "oki": null,
+   "composed_from": "2LK > 2LP > Double Rolling Sobat",
+   "super_add": 2000,
+   "super_add_n": 7,
+   "transition_seen": 12,
+   "patches": {
+    "20261013": 3,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3210,
+     "damage": {
+      "counter hit": {
+       "n": 3,
+       "best": 3210,
+       "median": 3180
+      }
+     },
+     "flagged": {},
+     "max_dist": 1.13
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 2700,
+     "damage": {
+      "reversal": {
+       "n": 1,
+       "best": 2700,
+       "median": 2700
+      }
+     },
+     "flagged": {
+      "reversal": 1
+     },
+     "max_dist": 1.04
+    }
+   }
   },
   {
    "route": "2LK > 2LP > Jackknife Maximum (M) > SA1 The Greatest Sobat",
@@ -5241,78 +9026,29 @@
    "damage": {
     "clean hit": {
      "n": 3,
-     "best": 3311,
-     "median": 3311
+     "best": 3090,
+     "median": 3090
     },
     "counter hit": {
      "n": 5,
-     "best": 3351,
-     "median": 3341
+     "best": 3130,
+     "median": 3120
     }
    },
    "flagged": {
     "counter hit": 5,
     "clean hit": 3
    },
-   "best": 3351,
+   "best": 3130,
    "max_dist": 1.07,
    "oki": null,
    "composed_from": "2LK > 2LP > Jackknife Maximum (M)",
-   "super_add": 1441,
+   "super_add": 1220,
    "super_add_n": 3,
-   "transition_seen": 26
-  },
-  {
-   "route": "2LK > 2LP > Double Rolling Sobat > SA3 Weekend Pleasure",
-   "starter": "2LK",
-   "position": "corner",
-   "drive": 0,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 3,
-     "best": 3210,
-     "median": 3180
-    }
-   },
-   "flagged": {},
-   "best": 3210,
-   "max_dist": 1.13,
-   "oki": null,
-   "composed_from": "2LK > 2LP > Double Rolling Sobat",
-   "super_add": 2000,
-   "super_add_n": 7,
-   "transition_seen": 11
-  },
-  {
-   "route": "2LK > 2LP > Double Rolling Sobat > SA3 Weekend Pleasure",
-   "starter": "2LK",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 3,
-     "best": 3210,
-     "median": 3180
-    }
-   },
-   "flagged": {
-    "counter hit": 2
-   },
-   "best": 3210,
-   "max_dist": 1.19,
-   "oki": null,
-   "composed_from": "2LK > 2LP > Double Rolling Sobat",
-   "super_add": 2000,
-   "super_add_n": 7,
-   "transition_seen": 11
+   "transition_seen": 26,
+   "patches": {
+    "20261013": 8
+   }
   },
   {
    "route": "2LK > 2MP > Double Rolling Sobat > Critical Art (Weekend Pleasure)",
@@ -5339,7 +9075,81 @@
    "composed_from": "2LK > 2MP > Double Rolling Sobat",
    "super_add": 1128,
    "super_add_n": 2,
-   "transition_seen": 2
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
+   "route": "2LK > 2LP > Double Rolling Sobat > Critical Art (Weekend Pleasure)",
+   "starter": "2LK",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 2378,
+     "median": 2378
+    },
+    "counter hit": {
+     "n": 3,
+     "best": 2338,
+     "median": 2308
+    }
+   },
+   "flagged": {
+    "counter hit": 2,
+    "clean hit": 1
+   },
+   "best": 2378,
+   "max_dist": 1.19,
+   "oki": null,
+   "composed_from": "2LK > 2LP > Double Rolling Sobat",
+   "super_add": 1128,
+   "super_add_n": 2,
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 3,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 2338,
+     "damage": {
+      "counter hit": {
+       "n": 3,
+       "best": 2338,
+       "median": 2308
+      }
+     },
+     "flagged": {
+      "counter hit": 2
+     },
+     "max_dist": 1.19
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 2378,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 2378,
+       "median": 2378
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 0.87
+    }
+   }
   },
   {
    "route": "2LK > 2LP > Double Rolling Sobat > Critical Art (Weekend Pleasure)",
@@ -5355,20 +9165,63 @@
      "n": 3,
      "best": 2338,
      "median": 2308
+    },
+    "reversal": {
+     "n": 1,
+     "best": 1828,
+     "median": 1828
     }
    },
-   "flagged": {},
+   "flagged": {
+    "reversal": 1
+   },
    "best": 2338,
    "max_dist": 1.13,
    "oki": null,
    "composed_from": "2LK > 2LP > Double Rolling Sobat",
    "super_add": 1128,
    "super_add_n": 2,
-   "transition_seen": 2
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 3,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 2338,
+     "damage": {
+      "counter hit": {
+       "n": 3,
+       "best": 2338,
+       "median": 2308
+      }
+     },
+     "flagged": {},
+     "max_dist": 1.13
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 1828,
+     "damage": {
+      "reversal": {
+       "n": 1,
+       "best": 1828,
+       "median": 1828
+      }
+     },
+     "flagged": {
+      "reversal": 1
+     },
+     "max_dist": 1.04
+    }
+   }
   },
   {
-   "route": "2LK > 2LP > Double Rolling Sobat > Critical Art (Weekend Pleasure)",
-   "starter": "2LK",
+   "route": "2LP > 2MP > Double Rolling Sobat > SA3 Weekend Pleasure",
+   "starter": "2LP",
    "position": "midscreen",
    "drive": 0,
    "super": 3,
@@ -5377,21 +9230,207 @@
    "killed": 0,
    "damage": {
     "counter hit": {
-     "n": 3,
-     "best": 2338,
-     "median": 2308
+     "n": 2,
+     "best": 4220,
+     "median": 4170
     }
    },
    "flagged": {
     "counter hit": 2
    },
-   "best": 2338,
-   "max_dist": 1.19,
+   "best": 4220,
+   "max_dist": 1.25,
    "oki": null,
-   "composed_from": "2LK > 2LP > Double Rolling Sobat",
+   "composed_from": "2LP > 2MP > Double Rolling Sobat",
+   "super_add": 2000,
+   "super_add_n": 7,
+   "transition_seen": 12,
+   "patches": {
+    "20261217": 2
+   }
+  },
+  {
+   "route": "2LP > Double Rolling Sobat > SA3 Weekend Pleasure",
+   "starter": "2LP",
+   "position": "corner",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 3405,
+     "median": 3405
+    },
+    "counter hit": {
+     "n": 8,
+     "best": 3465,
+     "median": 3355
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 3215,
+     "median": 3215
+    }
+   },
+   "flagged": {
+    "counter hit": 5
+   },
+   "best": 3465,
+   "max_dist": 1.61,
+   "oki": null,
+   "composed_from": "2LP > Double Rolling Sobat",
+   "super_add": 2055,
+   "super_add_n": 8,
+   "transition_seen": 12,
+   "patches": {
+    "20261013": 10
+   }
+  },
+  {
+   "route": "2LP > Double Rolling Sobat > SA3 Weekend Pleasure",
+   "starter": "2LP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 2,
+     "best": 3405,
+     "median": 3280
+    },
+    "counter hit": {
+     "n": 8,
+     "best": 3465,
+     "median": 3355
+    },
+    "punish counter": {
+     "n": 6,
+     "best": 3355,
+     "median": 3215
+    },
+    "reversal": {
+     "n": 2,
+     "best": 3355,
+     "median": 3355
+    }
+   },
+   "flagged": {
+    "reversal": 2,
+    "punish counter": 6,
+    "counter hit": 7,
+    "clean hit": 2
+   },
+   "best": 3465,
+   "max_dist": 1.79,
+   "oki": null,
+   "composed_from": "2LP > Double Rolling Sobat",
+   "super_add": 2055,
+   "super_add_n": 8,
+   "transition_seen": 12,
+   "patches": {
+    "20261013": 10,
+    "20261217": 8
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3465,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 3405,
+       "median": 3405
+      },
+      "counter hit": {
+       "n": 5,
+       "best": 3465,
+       "median": 3355
+      },
+      "punish counter": {
+       "n": 2,
+       "best": 3355,
+       "median": 3285
+      },
+      "reversal": {
+       "n": 2,
+       "best": 3355,
+       "median": 3355
+      }
+     },
+     "flagged": {
+      "reversal": 2,
+      "punish counter": 2,
+      "counter hit": 4,
+      "clean hit": 1
+     },
+     "max_dist": 1.43
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3465,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 3155,
+       "median": 3155
+      },
+      "counter hit": {
+       "n": 3,
+       "best": 3465,
+       "median": 3465
+      },
+      "punish counter": {
+       "n": 4,
+       "best": 3355,
+       "median": 3215
+      }
+     },
+     "flagged": {
+      "counter hit": 3,
+      "punish counter": 4,
+      "clean hit": 1
+     },
+     "max_dist": 1.79
+    }
+   }
+  },
+  {
+   "route": "2LP > 2MP > Double Rolling Sobat > Critical Art (Weekend Pleasure)",
+   "starter": "2LP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 3348,
+     "median": 3298
+    }
+   },
+   "flagged": {
+    "counter hit": 2
+   },
+   "best": 3348,
+   "max_dist": 1.25,
+   "oki": null,
+   "composed_from": "2LP > 2MP > Double Rolling Sobat",
    "super_add": 1128,
    "super_add_n": 2,
-   "transition_seen": 2
+   "transition_seen": 3,
+   "patches": {
+    "20261217": 2
+   }
   },
   {
    "route": "2LP > Jackknife Maximum (M) > SA1 The Greatest Sobat",
@@ -5405,18 +9444,18 @@
    "damage": {
     "clean hit": {
      "n": 1,
-     "best": 3915,
-     "median": 3915
+     "best": 3137,
+     "median": 3137
     },
     "counter hit": {
      "n": 1,
-     "best": 3975,
-     "median": 3975
+     "best": 3197,
+     "median": 3197
     },
     "punish counter": {
      "n": 1,
-     "best": 3975,
-     "median": 3975
+     "best": 3197,
+     "median": 3197
     }
    },
    "flagged": {
@@ -5424,95 +9463,16 @@
     "clean hit": 1,
     "counter hit": 1
    },
-   "best": 3975,
+   "best": 3197,
    "max_dist": 0.7,
    "oki": null,
    "composed_from": "2LP > Jackknife Maximum (M)",
-   "super_add": 1955,
+   "super_add": 1177,
    "super_add_n": 5,
-   "transition_seen": 26
-  },
-  {
-   "route": "2LP > Double Rolling Sobat > SA3 Weekend Pleasure",
-   "starter": "2LP",
-   "position": "corner",
-   "drive": 0,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 1,
-     "best": 3377,
-     "median": 3377
-    },
-    "counter hit": {
-     "n": 8,
-     "best": 3437,
-     "median": 3327
-    },
-    "punish counter": {
-     "n": 1,
-     "best": 3187,
-     "median": 3187
-    }
-   },
-   "flagged": {
-    "counter hit": 5
-   },
-   "best": 3437,
-   "max_dist": 1.61,
-   "oki": null,
-   "composed_from": "2LP > Double Rolling Sobat",
-   "super_add": 2027,
-   "super_add_n": 8,
-   "transition_seen": 11
-  },
-  {
-   "route": "2LP > Double Rolling Sobat > SA3 Weekend Pleasure",
-   "starter": "2LP",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 1,
-     "best": 3377,
-     "median": 3377
-    },
-    "counter hit": {
-     "n": 5,
-     "best": 3437,
-     "median": 3327
-    },
-    "punish counter": {
-     "n": 2,
-     "best": 3327,
-     "median": 3257
-    },
-    "reversal": {
-     "n": 2,
-     "best": 3327,
-     "median": 3327
-    }
-   },
-   "flagged": {
-    "counter hit": 4,
-    "clean hit": 1,
-    "reversal": 2,
-    "punish counter": 2
-   },
-   "best": 3437,
-   "max_dist": 1.43,
-   "oki": null,
-   "composed_from": "2LP > Double Rolling Sobat",
-   "super_add": 2027,
-   "super_add_n": 8,
-   "transition_seen": 11
+   "transition_seen": 26,
+   "patches": {
+    "20261013": 3
+   }
   },
   {
    "route": "2LP > Double Rolling Sobat > Critical Art (Weekend Pleasure)",
@@ -5549,7 +9509,10 @@
    "composed_from": "2LP > Double Rolling Sobat",
    "super_add": 1128,
    "super_add_n": 2,
-   "transition_seen": 2
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 10
+   }
   },
   {
    "route": "2LP > Double Rolling Sobat > Critical Art (Weekend Pleasure)",
@@ -5562,19 +9525,19 @@
    "killed": 0,
    "damage": {
     "clean hit": {
-     "n": 1,
+     "n": 2,
      "best": 2478,
-     "median": 2478
+     "median": 2353
     },
     "counter hit": {
-     "n": 5,
+     "n": 8,
      "best": 2538,
      "median": 2428
     },
     "punish counter": {
-     "n": 2,
+     "n": 6,
      "best": 2428,
-     "median": 2358
+     "median": 2288
     },
     "reversal": {
      "n": 2,
@@ -5583,18 +9546,151 @@
     }
    },
    "flagged": {
-    "counter hit": 4,
-    "clean hit": 1,
     "reversal": 2,
-    "punish counter": 2
+    "punish counter": 6,
+    "counter hit": 7,
+    "clean hit": 2
    },
    "best": 2538,
-   "max_dist": 1.43,
+   "max_dist": 1.79,
    "oki": null,
    "composed_from": "2LP > Double Rolling Sobat",
    "super_add": 1128,
    "super_add_n": 2,
-   "transition_seen": 2
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 10,
+    "20261217": 8
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 2538,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 2478,
+       "median": 2478
+      },
+      "counter hit": {
+       "n": 5,
+       "best": 2538,
+       "median": 2428
+      },
+      "punish counter": {
+       "n": 2,
+       "best": 2428,
+       "median": 2358
+      },
+      "reversal": {
+       "n": 2,
+       "best": 2428,
+       "median": 2428
+      }
+     },
+     "flagged": {
+      "reversal": 2,
+      "punish counter": 2,
+      "counter hit": 4,
+      "clean hit": 1
+     },
+     "max_dist": 1.43
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 2538,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 2228,
+       "median": 2228
+      },
+      "counter hit": {
+       "n": 3,
+       "best": 2538,
+       "median": 2538
+      },
+      "punish counter": {
+       "n": 4,
+       "best": 2428,
+       "median": 2288
+      }
+     },
+     "flagged": {
+      "counter hit": 3,
+      "punish counter": 4,
+      "clean hit": 1
+     },
+     "max_dist": 1.79
+    }
+   }
+  },
+  {
+   "route": "2MP > Machine Gun Upper (M) > Critical Art (Weekend Pleasure)",
+   "starter": "2MP",
+   "position": "corner",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 2,
+     "best": 5680,
+     "median": 5214
+    }
+   },
+   "flagged": {
+    "clean hit": 2
+   },
+   "best": 5680,
+   "max_dist": 1.35,
+   "oki": null,
+   "composed_from": "2MP > Machine Gun Upper (M)",
+   "super_add": 3560,
+   "super_add_n": 2,
+   "transition_seen": 5,
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4749,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 4749,
+       "median": 4749
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 1.35
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 5680,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 5680,
+       "median": 5680
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 1.13
+    }
+   }
   },
   {
    "route": "2MP > Jus Cool (OD) > Jus Cool > Double Rolling Sobat > SA3 Weekend Pleasure",
@@ -5618,8 +9714,8 @@
     }
    },
    "flagged": {
-    "punish counter": 1,
-    "clean hit": 1
+    "clean hit": 1,
+    "punish counter": 1
    },
    "best": 5120,
    "max_dist": 1.05,
@@ -5627,7 +9723,91 @@
    "composed_from": "2MP > Jus Cool (OD) > Jus Cool > Double Rolling Sobat",
    "super_add": 2000,
    "super_add_n": 7,
-   "transition_seen": 11
+   "transition_seen": 12,
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
+   "route": "2MP > Double Rolling Sobat > SA3 Weekend Pleasure",
+   "starter": "2MP",
+   "position": "corner",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 2,
+     "best": 3115,
+     "median": 3115
+    },
+    "counter hit": {
+     "n": 1,
+     "best": 4495,
+     "median": 4495
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 4175,
+     "median": 4175
+    }
+   },
+   "flagged": {
+    "punish counter": 1,
+    "counter hit": 1
+   },
+   "best": 4495,
+   "max_dist": 0.96,
+   "oki": null,
+   "composed_from": "2MP > Double Rolling Sobat",
+   "super_add": 2055,
+   "super_add_n": 8,
+   "transition_seen": 12,
+   "patches": {
+    "20261013": 3,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4175,
+     "damage": {
+      "clean hit": {
+       "n": 2,
+       "best": 3115,
+       "median": 3115
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 4175,
+       "median": 4175
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 0.96
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4495,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 4495,
+       "median": 4495
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 0.7
+    }
+   }
   },
   {
    "route": "2MP > Jus Cool (OD) > Jus Cool > Double Rolling Sobat > Critical Art (Weekend Pleasure)",
@@ -5651,8 +9831,8 @@
     }
    },
    "flagged": {
-    "punish counter": 1,
-    "clean hit": 1
+    "clean hit": 1,
+    "punish counter": 1
    },
    "best": 4248,
    "max_dist": 1.05,
@@ -5660,39 +9840,10 @@
    "composed_from": "2MP > Jus Cool (OD) > Jus Cool > Double Rolling Sobat",
    "super_add": 1128,
    "super_add_n": 2,
-   "transition_seen": 2
-  },
-  {
-   "route": "2MP > Double Rolling Sobat > SA3 Weekend Pleasure",
-   "starter": "2MP",
-   "position": "corner",
-   "drive": 0,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 2,
-     "best": 3087,
-     "median": 3087
-    },
-    "punish counter": {
-     "n": 1,
-     "best": 4147,
-     "median": 4147
-    }
-   },
-   "flagged": {
-    "punish counter": 1
-   },
-   "best": 4147,
-   "max_dist": 0.96,
-   "oki": null,
-   "composed_from": "2MP > Double Rolling Sobat",
-   "super_add": 2027,
-   "super_add_n": 8,
-   "transition_seen": 11
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "2MP > Double Rolling Sobat > SA3 Weekend Pleasure",
@@ -5706,20 +9857,88 @@
    "damage": {
     "counter hit": {
      "n": 2,
-     "best": 4147,
-     "median": 4147
+     "best": 4175,
+     "median": 4175
     }
    },
    "flagged": {
     "counter hit": 2
    },
-   "best": 4147,
+   "best": 4175,
    "max_dist": 1.12,
    "oki": null,
    "composed_from": "2MP > Double Rolling Sobat",
-   "super_add": 2027,
+   "super_add": 2055,
    "super_add_n": 8,
-   "transition_seen": 11
+   "transition_seen": 12,
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
+   "route": "2MP > Jackknife Maximum (M) > SA1 The Greatest Sobat",
+   "starter": "2MP",
+   "position": "corner",
+   "drive": 0,
+   "super": 1,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "punish counter": {
+     "n": 2,
+     "best": 4147,
+     "median": 3212
+    }
+   },
+   "flagged": {
+    "punish counter": 2
+   },
+   "best": 4147,
+   "max_dist": 0.7,
+   "oki": null,
+   "composed_from": "2MP > Jackknife Maximum (M)",
+   "super_add": 1177,
+   "super_add_n": 5,
+   "transition_seen": 26,
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4147,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 4147,
+       "median": 4147
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 0.7
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 2277,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 2277,
+       "median": 2277
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 0.7
+    }
+   }
   },
   {
    "route": "2MP > Air Slasher (H) > SA3 Weekend Pleasure",
@@ -5737,7 +9956,7 @@
      "median": 3655
     },
     "counter hit": {
-     "n": 10,
+     "n": 13,
      "best": 3775,
      "median": 3775
     },
@@ -5748,7 +9967,7 @@
     }
    },
    "flagged": {
-    "counter hit": 9,
+    "counter hit": 12,
     "clean hit": 3,
     "punish counter": 1
    },
@@ -5758,7 +9977,122 @@
    "composed_from": "2MP > Air Slasher (H)",
    "super_add": 2055,
    "super_add_n": 2,
-   "transition_seen": 3
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 14,
+    "20261217": 3
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3955,
+     "damage": {
+      "clean hit": {
+       "n": 3,
+       "best": 3955,
+       "median": 3655
+      },
+      "counter hit": {
+       "n": 10,
+       "best": 3775,
+       "median": 3775
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 3775,
+       "median": 3775
+      }
+     },
+     "flagged": {
+      "counter hit": 9,
+      "clean hit": 3,
+      "punish counter": 1
+     },
+     "max_dist": 1.24
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3775,
+     "damage": {
+      "counter hit": {
+       "n": 3,
+       "best": 3775,
+       "median": 3775
+      }
+     },
+     "flagged": {
+      "counter hit": 3
+     },
+     "max_dist": 1.14
+    }
+   }
+  },
+  {
+   "route": "2MP > Machine Gun Upper (M) > SA3 Weekend Pleasure",
+   "starter": "2MP",
+   "position": "corner",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 2,
+     "best": 3875,
+     "median": 3409
+    }
+   },
+   "flagged": {
+    "clean hit": 2
+   },
+   "best": 3875,
+   "max_dist": 1.35,
+   "oki": null,
+   "composed_from": "2MP > Machine Gun Upper (M)",
+   "super_add": 1755,
+   "super_add_n": 7,
+   "transition_seen": 28,
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 2944,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 2944,
+       "median": 2944
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 1.35
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3875,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 3875,
+       "median": 3875
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 1.13
+    }
+   }
   },
   {
    "route": "2MP > DRC > 5MP > 2HP > 2MP > Jackknife Maximum (M) > SA1 The Greatest Sobat",
@@ -5774,10 +10108,16 @@
      "n": 2,
      "best": 3721,
      "median": 3721
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 3721,
+     "median": 3721
     }
    },
    "flagged": {
-    "counter hit": 2
+    "counter hit": 2,
+    "punish counter": 1
    },
    "best": 3721,
    "max_dist": 1.05,
@@ -5785,7 +10125,10 @@
    "composed_from": "2MP > DRC > 5MP > 2HP > 2MP > Jackknife Maximum (M)",
    "super_add": 570,
    "super_add_n": 2,
-   "transition_seen": 26
+   "transition_seen": 26,
+   "patches": {
+    "20261013": 3
+   }
   },
   {
    "route": "2MP > Double Rolling Sobat > Critical Art (Weekend Pleasure)",
@@ -5802,6 +10145,11 @@
      "best": 2188,
      "median": 2188
     },
+    "counter hit": {
+     "n": 1,
+     "best": 3568,
+     "median": 3568
+    },
     "punish counter": {
      "n": 1,
      "best": 3248,
@@ -5809,15 +10157,59 @@
     }
    },
    "flagged": {
-    "punish counter": 1
+    "punish counter": 1,
+    "counter hit": 1
    },
-   "best": 3248,
+   "best": 3568,
    "max_dist": 0.96,
    "oki": null,
    "composed_from": "2MP > Double Rolling Sobat",
    "super_add": 1128,
    "super_add_n": 2,
-   "transition_seen": 2
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 3,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3248,
+     "damage": {
+      "clean hit": {
+       "n": 2,
+       "best": 2188,
+       "median": 2188
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 3248,
+       "median": 3248
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 0.96
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3568,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 3568,
+       "median": 3568
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 0.7
+    }
+   }
   },
   {
    "route": "2MP > Double Rolling Sobat > Critical Art (Weekend Pleasure)",
@@ -5844,7 +10236,10 @@
    "composed_from": "2MP > Double Rolling Sobat",
    "super_add": 1128,
    "super_add_n": 2,
-   "transition_seen": 2
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "3MK > 2MP > Machine Gun Upper (M) > Critical Art (Weekend Pleasure)",
@@ -5871,7 +10266,10 @@
    "composed_from": "3MK > 2MP > Machine Gun Upper (M)",
    "super_add": 3560,
    "super_add_n": 2,
-   "transition_seen": 4
+   "transition_seen": 5,
+   "patches": {
+    "20261013": 6
+   }
   },
   {
    "route": "3MK > 2MP > Machine Gun Upper (M) > SA3 Weekend Pleasure",
@@ -5897,8 +10295,76 @@
    "oki": null,
    "composed_from": "3MK > 2MP > Machine Gun Upper (M)",
    "super_add": 1755,
-   "super_add_n": 3,
-   "transition_seen": 24
+   "super_add_n": 6,
+   "transition_seen": 28,
+   "patches": {
+    "20261013": 6
+   }
+  },
+  {
+   "route": "3MK > 2MP > Double Rolling Sobat > SA3 Weekend Pleasure",
+   "starter": "3MK",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 3,
+     "best": 4560,
+     "median": 4560
+    }
+   },
+   "flagged": {
+    "counter hit": 3
+   },
+   "best": 4560,
+   "max_dist": 1.7,
+   "oki": null,
+   "composed_from": "3MK > 2MP > Double Rolling Sobat",
+   "super_add": 2000,
+   "super_add_n": 7,
+   "transition_seen": 12,
+   "patches": {
+    "20261013": 1,
+    "20261217": 2
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4560,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 4560,
+       "median": 4560
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 0.99
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4560,
+     "damage": {
+      "counter hit": {
+       "n": 2,
+       "best": 4560,
+       "median": 4560
+      }
+     },
+     "flagged": {
+      "counter hit": 2
+     },
+     "max_dist": 1.7
+    }
+   }
   },
   {
    "route": "3MK > 5LP > 2LP > Double Rolling Sobat > SA3 Weekend Pleasure",
@@ -5916,14 +10382,14 @@
      "median": 4010
     },
     "counter hit": {
-     "n": 4,
+     "n": 5,
      "best": 4080,
      "median": 4080
     }
    },
    "flagged": {
     "clean hit": 1,
-    "counter hit": 4
+    "counter hit": 5
    },
    "best": 4080,
    "max_dist": 1.14,
@@ -5931,7 +10397,51 @@
    "composed_from": "3MK > 5LP > 2LP > Double Rolling Sobat",
    "super_add": 2000,
    "super_add_n": 7,
-   "transition_seen": 11
+   "transition_seen": 12,
+   "patches": {
+    "20261013": 6,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4080,
+     "damage": {
+      "clean hit": {
+       "n": 2,
+       "best": 4080,
+       "median": 4010
+      },
+      "counter hit": {
+       "n": 4,
+       "best": 4080,
+       "median": 4080
+      }
+     },
+     "flagged": {
+      "clean hit": 1,
+      "counter hit": 4
+     },
+     "max_dist": 1.14
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4080,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 4080,
+       "median": 4080
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 0.8
+    }
+   }
   },
   {
    "route": "3MK > 2LP > Double Rolling Sobat > SA3 Weekend Pleasure",
@@ -5944,13 +10454,13 @@
    "killed": 0,
    "damage": {
     "clean hit": {
-     "n": 5,
+     "n": 6,
      "best": 3940,
      "median": 3940
     }
    },
    "flagged": {
-    "clean hit": 2
+    "clean hit": 3
    },
    "best": 3940,
    "max_dist": 1.27,
@@ -5958,7 +10468,110 @@
    "composed_from": "3MK > 2LP > Double Rolling Sobat",
    "super_add": 2000,
    "super_add_n": 7,
-   "transition_seen": 11
+   "transition_seen": 12,
+   "patches": {
+    "20261013": 5,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3940,
+     "damage": {
+      "clean hit": {
+       "n": 5,
+       "best": 3940,
+       "median": 3940
+      }
+     },
+     "flagged": {
+      "clean hit": 2
+     },
+     "max_dist": 1.27
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3940,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 3940,
+       "median": 3940
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 0.7
+    }
+   }
+  },
+  {
+   "route": "3MK > 2MP > Double Rolling Sobat > Critical Art (Weekend Pleasure)",
+   "starter": "3MK",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 3,
+     "best": 3688,
+     "median": 3688
+    }
+   },
+   "flagged": {
+    "counter hit": 3
+   },
+   "best": 3688,
+   "max_dist": 1.7,
+   "oki": null,
+   "composed_from": "3MK > 2MP > Double Rolling Sobat",
+   "super_add": 1128,
+   "super_add_n": 2,
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 1,
+    "20261217": 2
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3688,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 3688,
+       "median": 3688
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 0.99
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3688,
+     "damage": {
+      "counter hit": {
+       "n": 2,
+       "best": 3688,
+       "median": 3688
+      }
+     },
+     "flagged": {
+      "counter hit": 2
+     },
+     "max_dist": 1.7
+    }
+   }
   },
   {
    "route": "3MK > 5LP > 2LP > Double Rolling Sobat > Critical Art (Weekend Pleasure)",
@@ -5976,14 +10589,14 @@
      "median": 3138
     },
     "counter hit": {
-     "n": 4,
+     "n": 5,
      "best": 3208,
      "median": 3208
     }
    },
    "flagged": {
     "clean hit": 1,
-    "counter hit": 4
+    "counter hit": 5
    },
    "best": 3208,
    "max_dist": 1.14,
@@ -5991,7 +10604,51 @@
    "composed_from": "3MK > 5LP > 2LP > Double Rolling Sobat",
    "super_add": 1128,
    "super_add_n": 2,
-   "transition_seen": 2
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 6,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3208,
+     "damage": {
+      "clean hit": {
+       "n": 2,
+       "best": 3208,
+       "median": 3138
+      },
+      "counter hit": {
+       "n": 4,
+       "best": 3208,
+       "median": 3208
+      }
+     },
+     "flagged": {
+      "clean hit": 1,
+      "counter hit": 4
+     },
+     "max_dist": 1.14
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3208,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 3208,
+       "median": 3208
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 0.8
+    }
+   }
   },
   {
    "route": "3MK > 2LP > Double Rolling Sobat > Critical Art (Weekend Pleasure)",
@@ -6004,13 +10661,13 @@
    "killed": 0,
    "damage": {
     "clean hit": {
-     "n": 5,
+     "n": 6,
      "best": 3068,
      "median": 3068
     }
    },
    "flagged": {
-    "clean hit": 2
+    "clean hit": 3
    },
    "best": 3068,
    "max_dist": 1.27,
@@ -6018,7 +10675,45 @@
    "composed_from": "3MK > 2LP > Double Rolling Sobat",
    "super_add": 1128,
    "super_add_n": 2,
-   "transition_seen": 2
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 5,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3068,
+     "damage": {
+      "clean hit": {
+       "n": 5,
+       "best": 3068,
+       "median": 3068
+      }
+     },
+     "flagged": {
+      "clean hit": 2
+     },
+     "max_dist": 1.27
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3068,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 3068,
+       "median": 3068
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 0.7
+    }
+   }
   },
   {
    "route": "4HK > Jus Cool (OD) > Jus Cool > Double Rolling Sobat > SA3 Weekend Pleasure",
@@ -6045,7 +10740,10 @@
    "composed_from": "4HK > Jus Cool (OD) > Jus Cool > Double Rolling Sobat",
    "super_add": 2000,
    "super_add_n": 7,
-   "transition_seen": 11
+   "transition_seen": 12,
+   "patches": {
+    "20261013": 3
+   }
   },
   {
    "route": "4HK > Jus Cool (OD) > Jus Cool > Double Rolling Sobat > SA3 Weekend Pleasure",
@@ -6078,7 +10776,10 @@
    "composed_from": "4HK > Jus Cool (OD) > Jus Cool > Double Rolling Sobat",
    "super_add": 2000,
    "super_add_n": 7,
-   "transition_seen": 11
+   "transition_seen": 12,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "4HK > Air Slasher (OD) > 2LP > Jackknife Maximum (M) > SA1 The Greatest Sobat",
@@ -6092,26 +10793,29 @@
    "damage": {
     "clean hit": {
      "n": 2,
-     "best": 4911,
-     "median": 4911
+     "best": 4690,
+     "median": 4690
     },
     "counter hit": {
      "n": 1,
-     "best": 5061,
-     "median": 5061
+     "best": 4840,
+     "median": 4840
     }
    },
    "flagged": {
     "counter hit": 1,
     "clean hit": 2
    },
-   "best": 5061,
+   "best": 4840,
    "max_dist": 0.96,
    "oki": null,
    "composed_from": "4HK > Air Slasher (OD) > 2LP > Jackknife Maximum (M)",
-   "super_add": 1441,
+   "super_add": 1220,
    "super_add_n": 3,
-   "transition_seen": 26
+   "transition_seen": 26,
+   "patches": {
+    "20261013": 3
+   }
   },
   {
    "route": "4HK > Jus Cool (OD) > Jus Cool > Double Rolling Sobat > Critical Art (Weekend Pleasure)",
@@ -6138,7 +10842,10 @@
    "composed_from": "4HK > Jus Cool (OD) > Jus Cool > Double Rolling Sobat",
    "super_add": 1128,
    "super_add_n": 2,
-   "transition_seen": 2
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 3
+   }
   },
   {
    "route": "4HK > Jus Cool (OD) > Jus Cool > Double Rolling Sobat > Critical Art (Weekend Pleasure)",
@@ -6171,7 +10878,10 @@
    "composed_from": "4HK > Jus Cool (OD) > Jus Cool > Double Rolling Sobat",
    "super_add": 1128,
    "super_add_n": 2,
-   "transition_seen": 2
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "5HK > DR > 5MP > 2HP > 2MP > Jackknife Maximum (M) > SA1 The Greatest Sobat",
@@ -6189,13 +10899,13 @@
      "median": 3552
     },
     "punish counter": {
-     "n": 3,
+     "n": 5,
      "best": 3552,
      "median": 3552
     }
    },
    "flagged": {
-    "punish counter": 3
+    "punish counter": 5
    },
    "best": 3552,
    "max_dist": 1.49,
@@ -6203,7 +10913,50 @@
    "composed_from": "5HK > DR > 5MP > 2HP > 2MP > Jackknife Maximum (M)",
    "super_add": 570,
    "super_add_n": 2,
-   "transition_seen": 26
+   "transition_seen": 26,
+   "patches": {
+    "20261013": 6,
+    "20261217": 2
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3552,
+     "damage": {
+      "counter hit": {
+       "n": 3,
+       "best": 3552,
+       "median": 3552
+      },
+      "punish counter": {
+       "n": 3,
+       "best": 3552,
+       "median": 3552
+      }
+     },
+     "flagged": {
+      "punish counter": 3
+     },
+     "max_dist": 1.49
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3552,
+     "damage": {
+      "punish counter": {
+       "n": 2,
+       "best": 3552,
+       "median": 3552
+      }
+     },
+     "flagged": {
+      "punish counter": 2
+     },
+     "max_dist": 1.33
+    }
+   }
   },
   {
    "route": "5HP > 2MP > Machine Gun Upper (M) > Critical Art (Weekend Pleasure)",
@@ -6236,7 +10989,10 @@
    "composed_from": "5HP > 2MP > Machine Gun Upper (M)",
    "super_add": 3560,
    "super_add_n": 2,
-   "transition_seen": 4
+   "transition_seen": 5,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "5HP > 2MP > 4_M_Macinegunapper > 4_L_Macinegunapper_HIT_1st > 4_L_Macinegunapper_HIT_2nd > SA3 Weekend Pleasure",
@@ -6263,7 +11019,10 @@
    "composed_from": "5HP > 2MP > 4_M_Macinegunapper > 4_L_Macinegunapper_HIT_1st > 4_L_Macinegunapper_HIT_2nd",
    "super_add": 3040,
    "super_add_n": 3,
-   "transition_seen": 11
+   "transition_seen": 11,
+   "patches": {
+    "20261013": 3
+   }
   },
   {
    "route": "5HP > 2MP > Machine Gun Upper (M) > SA3 Weekend Pleasure",
@@ -6295,8 +11054,11 @@
    "oki": null,
    "composed_from": "5HP > 2MP > Machine Gun Upper (M)",
    "super_add": 1755,
-   "super_add_n": 3,
-   "transition_seen": 24
+   "super_add_n": 6,
+   "transition_seen": 28,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "5HP > 2MP > SA2 Sunrise Festival",
@@ -6329,7 +11091,75 @@
    "composed_from": "5HP > 2MP",
    "super_add": 3000,
    "super_add_n": 3,
-   "transition_seen": 5
+   "transition_seen": 5,
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
+   "route": "5HP > 5LP > Double Rolling Sobat > SA3 Weekend Pleasure",
+   "starter": "5HP",
+   "position": "corner",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 2,
+     "best": 3850,
+     "median": 3745
+    }
+   },
+   "flagged": {
+    "clean hit": 2
+   },
+   "best": 3850,
+   "max_dist": 1.3,
+   "oki": null,
+   "composed_from": "5HP > 5LP > Double Rolling Sobat",
+   "super_add": 2000,
+   "super_add_n": 7,
+   "transition_seen": 12,
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3850,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 3850,
+       "median": 3850
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 0.94
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3640,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 3640,
+       "median": 3640
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 1.3
+    }
+   }
   },
   {
    "route": "5HP > Double Rolling Sobat > SA3 Weekend Pleasure",
@@ -6343,20 +11173,153 @@
    "damage": {
     "counter hit": {
      "n": 2,
-     "best": 3787,
-     "median": 3727
+     "best": 3815,
+     "median": 3755
     }
    },
    "flagged": {
     "counter hit": 2
    },
-   "best": 3787,
+   "best": 3815,
    "max_dist": 1.4,
    "oki": null,
    "composed_from": "5HP > Double Rolling Sobat",
-   "super_add": 2027,
+   "super_add": 2055,
    "super_add_n": 8,
-   "transition_seen": 11
+   "transition_seen": 12,
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
+   "route": "5HP > 2LP > Double Rolling Sobat > SA3 Weekend Pleasure",
+   "starter": "5HP",
+   "position": "corner",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 2,
+     "best": 3740,
+     "median": 3690
+    }
+   },
+   "flagged": {
+    "clean hit": 2
+   },
+   "best": 3740,
+   "max_dist": 1.32,
+   "oki": null,
+   "composed_from": "5HP > 2LP > Double Rolling Sobat",
+   "super_add": 2000,
+   "super_add_n": 7,
+   "transition_seen": 12,
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3740,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 3740,
+       "median": 3740
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 0.78
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3640,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 3640,
+       "median": 3640
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 1.32
+    }
+   }
+  },
+  {
+   "route": "5HP > 5LP > Double Rolling Sobat > Critical Art (Weekend Pleasure)",
+   "starter": "5HP",
+   "position": "corner",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 2,
+     "best": 2978,
+     "median": 2873
+    }
+   },
+   "flagged": {
+    "clean hit": 2
+   },
+   "best": 2978,
+   "max_dist": 1.3,
+   "oki": null,
+   "composed_from": "5HP > 5LP > Double Rolling Sobat",
+   "super_add": 1128,
+   "super_add_n": 2,
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 2978,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 2978,
+       "median": 2978
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 0.94
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 2768,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 2768,
+       "median": 2768
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 1.3
+    }
+   }
   },
   {
    "route": "5HP > Double Rolling Sobat > Critical Art (Weekend Pleasure)",
@@ -6383,7 +11346,75 @@
    "composed_from": "5HP > Double Rolling Sobat",
    "super_add": 1128,
    "super_add_n": 2,
-   "transition_seen": 2
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
+   "route": "5HP > 2LP > Double Rolling Sobat > Critical Art (Weekend Pleasure)",
+   "starter": "5HP",
+   "position": "corner",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 2,
+     "best": 2868,
+     "median": 2818
+    }
+   },
+   "flagged": {
+    "clean hit": 2
+   },
+   "best": 2868,
+   "max_dist": 1.32,
+   "oki": null,
+   "composed_from": "5HP > 2LP > Double Rolling Sobat",
+   "super_add": 1128,
+   "super_add_n": 2,
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 2868,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 2868,
+       "median": 2868
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 0.78
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 2768,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 2768,
+       "median": 2768
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 1.32
+    }
+   }
   },
   {
    "route": "5LK > Double Rolling Sobat > SA3 Weekend Pleasure",
@@ -6396,21 +11427,59 @@
    "killed": 0,
    "damage": {
     "punish counter": {
-     "n": 2,
-     "best": 3507,
-     "median": 3507
+     "n": 4,
+     "best": 3535,
+     "median": 3185
     }
    },
    "flagged": {
-    "punish counter": 2
+    "punish counter": 4
    },
-   "best": 3507,
+   "best": 3535,
    "max_dist": 1.4,
    "oki": null,
    "composed_from": "5LK > Double Rolling Sobat",
-   "super_add": 2027,
+   "super_add": 2055,
    "super_add_n": 8,
-   "transition_seen": 11
+   "transition_seen": 12,
+   "patches": {
+    "20261013": 2,
+    "20261217": 2
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3535,
+     "damage": {
+      "punish counter": {
+       "n": 2,
+       "best": 3535,
+       "median": 3535
+      }
+     },
+     "flagged": {
+      "punish counter": 2
+     },
+     "max_dist": 1.4
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 2835,
+     "damage": {
+      "punish counter": {
+       "n": 2,
+       "best": 2835,
+       "median": 2705
+      }
+     },
+     "flagged": {
+      "punish counter": 2
+     },
+     "max_dist": 1.33
+    }
+   }
   },
   {
    "route": "5LK > Double Rolling Sobat > SA3 Weekend Pleasure",
@@ -6424,25 +11493,28 @@
    "damage": {
     "clean hit": {
      "n": 1,
-     "best": 3127,
-     "median": 3127
+     "best": 3155,
+     "median": 3155
     },
     "counter hit": {
      "n": 1,
-     "best": 3187,
-     "median": 3187
+     "best": 3215,
+     "median": 3215
     }
    },
    "flagged": {
     "clean hit": 1
    },
-   "best": 3187,
+   "best": 3215,
    "max_dist": 1.23,
    "oki": null,
    "composed_from": "5LK > Double Rolling Sobat",
-   "super_add": 2027,
+   "super_add": 2055,
    "super_add_n": 8,
-   "transition_seen": 11
+   "transition_seen": 12,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "5LK > Double Rolling Sobat > Critical Art (Weekend Pleasure)",
@@ -6455,13 +11527,13 @@
    "killed": 0,
    "damage": {
     "punish counter": {
-     "n": 2,
+     "n": 4,
      "best": 2608,
-     "median": 2608
+     "median": 2258
     }
    },
    "flagged": {
-    "punish counter": 2
+    "punish counter": 4
    },
    "best": 2608,
    "max_dist": 1.4,
@@ -6469,7 +11541,45 @@
    "composed_from": "5LK > Double Rolling Sobat",
    "super_add": 1128,
    "super_add_n": 2,
-   "transition_seen": 2
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 2,
+    "20261217": 2
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 2608,
+     "damage": {
+      "punish counter": {
+       "n": 2,
+       "best": 2608,
+       "median": 2608
+      }
+     },
+     "flagged": {
+      "punish counter": 2
+     },
+     "max_dist": 1.4
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 1908,
+     "damage": {
+      "punish counter": {
+       "n": 2,
+       "best": 1908,
+       "median": 1778
+      }
+     },
+     "flagged": {
+      "punish counter": 2
+     },
+     "max_dist": 1.33
+    }
+   }
   },
   {
    "route": "5LK > Double Rolling Sobat > Critical Art (Weekend Pleasure)",
@@ -6501,7 +11611,10 @@
    "composed_from": "5LK > Double Rolling Sobat",
    "super_add": 1128,
    "super_add_n": 2,
-   "transition_seen": 2
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "5LP > 4HK > Double Rolling Sobat > SA3 Weekend Pleasure",
@@ -6526,7 +11639,10 @@
    "composed_from": "5LP > 4HK > Double Rolling Sobat",
    "super_add": 2000,
    "super_add_n": 7,
-   "transition_seen": 11
+   "transition_seen": 12,
+   "patches": {
+    "20261013": 3
+   }
   },
   {
    "route": "5LP > 4HK > Double Rolling Sobat > SA3 Weekend Pleasure",
@@ -6542,10 +11658,16 @@
      "n": 3,
      "best": 3980,
      "median": 3980
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 3980,
+     "median": 3980
     }
    },
    "flagged": {
-    "counter hit": 3
+    "counter hit": 3,
+    "punish counter": 1
    },
    "best": 3980,
    "max_dist": 1.4,
@@ -6553,7 +11675,45 @@
    "composed_from": "5LP > 4HK > Double Rolling Sobat",
    "super_add": 2000,
    "super_add_n": 7,
-   "transition_seen": 11
+   "transition_seen": 12,
+   "patches": {
+    "20261013": 3,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3980,
+     "damage": {
+      "counter hit": {
+       "n": 3,
+       "best": 3980,
+       "median": 3980
+      }
+     },
+     "flagged": {
+      "counter hit": 3
+     },
+     "max_dist": 1.4
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3980,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 3980,
+       "median": 3980
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.27
+    }
+   }
   },
   {
    "route": "5LP > 2MP > Air Slasher (H) > SA3 Weekend Pleasure",
@@ -6580,7 +11740,10 @@
    "composed_from": "5LP > 2MP > Air Slasher (H)",
    "super_add": 2055,
    "super_add_n": 2,
-   "transition_seen": 3
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "5LP > 5MP > 5LK > Double Rolling Sobat > SA3 Weekend Pleasure",
@@ -6612,7 +11775,10 @@
    "composed_from": "5LP > 5MP > 5LK > Double Rolling Sobat",
    "super_add": 2000,
    "super_add_n": 7,
-   "transition_seen": 11
+   "transition_seen": 12,
+   "patches": {
+    "20261013": 3
+   }
   },
   {
    "route": "5LP > 2MP > SA2 Sunrise Festival",
@@ -6637,7 +11803,10 @@
    "composed_from": "5LP > 2MP",
    "super_add": 3000,
    "super_add_n": 3,
-   "transition_seen": 5
+   "transition_seen": 5,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "5LP > 2MP > Double Rolling Sobat > SA3 Weekend Pleasure",
@@ -6670,7 +11839,117 @@
    "composed_from": "5LP > 2MP > Double Rolling Sobat",
    "super_add": 2000,
    "super_add_n": 7,
-   "transition_seen": 11
+   "transition_seen": 12,
+   "patches": {
+    "20261013": 3
+   }
+  },
+  {
+   "route": "5LP > 2MP > Double Rolling Sobat > SA3 Weekend Pleasure",
+   "starter": "5LP",
+   "position": "corner",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 3820,
+     "median": 3820
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 3820,
+     "median": 3820
+    }
+   },
+   "flagged": {
+    "counter hit": 1,
+    "punish counter": 1
+   },
+   "best": 3820,
+   "max_dist": 1.13,
+   "oki": null,
+   "composed_from": "5LP > 2MP > Double Rolling Sobat",
+   "super_add": 2000,
+   "super_add_n": 7,
+   "transition_seen": 12,
+   "patches": {
+    "20261217": 2
+   }
+  },
+  {
+   "route": "5LP > Double Rolling Sobat > SA3 Weekend Pleasure",
+   "starter": "5LP",
+   "position": "corner",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 3155,
+     "median": 3155
+    },
+    "counter hit": {
+     "n": 1,
+     "best": 3535,
+     "median": 3535
+    }
+   },
+   "flagged": {
+    "clean hit": 1,
+    "counter hit": 1
+   },
+   "best": 3535,
+   "max_dist": 1.0,
+   "oki": null,
+   "composed_from": "5LP > Double Rolling Sobat",
+   "super_add": 2055,
+   "super_add_n": 8,
+   "transition_seen": 12,
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3155,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 3155,
+       "median": 3155
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 1.0
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3535,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 3535,
+       "median": 3535
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 0.9
+    }
+   }
   },
   {
    "route": "5LP > 2LP > Double Rolling Sobat > SA3 Weekend Pleasure",
@@ -6683,7 +11962,7 @@
    "killed": 0,
    "damage": {
     "counter hit": {
-     "n": 7,
+     "n": 9,
      "best": 3490,
      "median": 3410
     },
@@ -6694,7 +11973,7 @@
     }
    },
    "flagged": {
-    "counter hit": 4,
+    "counter hit": 6,
     "punish counter": 1
    },
    "best": 3490,
@@ -6703,7 +11982,51 @@
    "composed_from": "5LP > 2LP > Double Rolling Sobat",
    "super_add": 2000,
    "super_add_n": 7,
-   "transition_seen": 11
+   "transition_seen": 12,
+   "patches": {
+    "20261013": 8,
+    "20261217": 2
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3490,
+     "damage": {
+      "counter hit": {
+       "n": 7,
+       "best": 3490,
+       "median": 3410
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 3300,
+       "median": 3300
+      }
+     },
+     "flagged": {
+      "counter hit": 4,
+      "punish counter": 1
+     },
+     "max_dist": 1.21
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3410,
+     "damage": {
+      "counter hit": {
+       "n": 2,
+       "best": 3410,
+       "median": 3355
+      }
+     },
+     "flagged": {
+      "counter hit": 2
+     },
+     "max_dist": 1.0
+    }
+   }
   },
   {
    "route": "5LP > Double Rolling Sobat > SA3 Weekend Pleasure",
@@ -6717,26 +12040,70 @@
    "damage": {
     "counter hit": {
      "n": 3,
-     "best": 3437,
-     "median": 3327
+     "best": 3465,
+     "median": 3355
     },
     "punish counter": {
-     "n": 1,
-     "best": 3437,
-     "median": 3437
+     "n": 2,
+     "best": 3465,
+     "median": 3340
     }
    },
    "flagged": {
     "counter hit": 3,
-    "punish counter": 1
+    "punish counter": 2
    },
-   "best": 3437,
+   "best": 3465,
    "max_dist": 1.58,
    "oki": null,
    "composed_from": "5LP > Double Rolling Sobat",
-   "super_add": 2027,
+   "super_add": 2055,
    "super_add_n": 8,
-   "transition_seen": 11
+   "transition_seen": 12,
+   "patches": {
+    "20261013": 4,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3465,
+     "damage": {
+      "counter hit": {
+       "n": 3,
+       "best": 3465,
+       "median": 3355
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 3465,
+       "median": 3465
+      }
+     },
+     "flagged": {
+      "counter hit": 3,
+      "punish counter": 1
+     },
+     "max_dist": 1.58
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3215,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 3215,
+       "median": 3215
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.49
+    }
+   }
   },
   {
    "route": "5LP > 2LP > Double Rolling Sobat > SA3 Weekend Pleasure",
@@ -6749,14 +12116,19 @@
    "killed": 0,
    "damage": {
     "clean hit": {
-     "n": 3,
+     "n": 4,
      "best": 3350,
      "median": 3350
     },
     "counter hit": {
-     "n": 5,
+     "n": 6,
      "best": 3410,
      "median": 3300
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 3410,
+     "median": 3410
     },
     "reversal": {
      "n": 2,
@@ -6765,9 +12137,10 @@
     }
    },
    "flagged": {
-    "reversal": 2,
-    "counter hit": 1,
-    "clean hit": 3
+    "counter hit": 2,
+    "clean hit": 4,
+    "punish counter": 1,
+    "reversal": 2
    },
    "best": 3410,
    "max_dist": 1.12,
@@ -6775,7 +12148,164 @@
    "composed_from": "5LP > 2LP > Double Rolling Sobat",
    "super_add": 2000,
    "super_add_n": 7,
-   "transition_seen": 11
+   "transition_seen": 12,
+   "patches": {
+    "20261013": 10,
+    "20261217": 3
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3410,
+     "damage": {
+      "clean hit": {
+       "n": 3,
+       "best": 3350,
+       "median": 3350
+      },
+      "counter hit": {
+       "n": 5,
+       "best": 3410,
+       "median": 3300
+      },
+      "reversal": {
+       "n": 2,
+       "best": 3410,
+       "median": 3355
+      }
+     },
+     "flagged": {
+      "counter hit": 1,
+      "clean hit": 3,
+      "reversal": 2
+     },
+     "max_dist": 1.12
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3410,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 3350,
+       "median": 3350
+      },
+      "counter hit": {
+       "n": 1,
+       "best": 3300,
+       "median": 3300
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 3410,
+       "median": 3410
+      }
+     },
+     "flagged": {
+      "clean hit": 1,
+      "counter hit": 1,
+      "punish counter": 1
+     },
+     "max_dist": 1.08
+    }
+   }
+  },
+  {
+   "route": "5LP > 2LK > 2LP > Double Rolling Sobat > SA3 Weekend Pleasure",
+   "starter": "5LP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 3,
+     "best": 3330,
+     "median": 3330
+    }
+   },
+   "flagged": {
+    "counter hit": 3
+   },
+   "best": 3330,
+   "max_dist": 0.93,
+   "oki": null,
+   "composed_from": "5LP > 2LK > 2LP > Double Rolling Sobat",
+   "super_add": 2000,
+   "super_add_n": 7,
+   "transition_seen": 12,
+   "patches": {
+    "20261013": 1,
+    "20261217": 2
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3330,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 3330,
+       "median": 3330
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 0.89
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3330,
+     "damage": {
+      "counter hit": {
+       "n": 2,
+       "best": 3330,
+       "median": 3330
+      }
+     },
+     "flagged": {
+      "counter hit": 2
+     },
+     "max_dist": 0.93
+    }
+   }
+  },
+  {
+   "route": "5LP > 2LK > 2LP > Double Rolling Sobat > SA3 Weekend Pleasure",
+   "starter": "5LP",
+   "position": "corner",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 3330,
+     "median": 3330
+    }
+   },
+   "flagged": {
+    "counter hit": 2
+   },
+   "best": 3330,
+   "max_dist": 0.83,
+   "oki": null,
+   "composed_from": "5LP > 2LK > 2LP > Double Rolling Sobat",
+   "super_add": 2000,
+   "super_add_n": 7,
+   "transition_seen": 12,
+   "patches": {
+    "20261217": 2
+   }
   },
   {
    "route": "5LP > 4HK > Double Rolling Sobat > Critical Art (Weekend Pleasure)",
@@ -6800,7 +12330,10 @@
    "composed_from": "5LP > 4HK > Double Rolling Sobat",
    "super_add": 1128,
    "super_add_n": 2,
-   "transition_seen": 2
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 3
+   }
   },
   {
    "route": "5LP > 4HK > Double Rolling Sobat > Critical Art (Weekend Pleasure)",
@@ -6816,10 +12349,16 @@
      "n": 3,
      "best": 3108,
      "median": 3108
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 3108,
+     "median": 3108
     }
    },
    "flagged": {
-    "counter hit": 3
+    "counter hit": 3,
+    "punish counter": 1
    },
    "best": 3108,
    "max_dist": 1.4,
@@ -6827,7 +12366,45 @@
    "composed_from": "5LP > 4HK > Double Rolling Sobat",
    "super_add": 1128,
    "super_add_n": 2,
-   "transition_seen": 2
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 3,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3108,
+     "damage": {
+      "counter hit": {
+       "n": 3,
+       "best": 3108,
+       "median": 3108
+      }
+     },
+     "flagged": {
+      "counter hit": 3
+     },
+     "max_dist": 1.4
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3108,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 3108,
+       "median": 3108
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.27
+    }
+   }
   },
   {
    "route": "5LP > 5MP > 5LK > Double Rolling Sobat > Critical Art (Weekend Pleasure)",
@@ -6859,7 +12436,10 @@
    "composed_from": "5LP > 5MP > 5LK > Double Rolling Sobat",
    "super_add": 1128,
    "super_add_n": 2,
-   "transition_seen": 2
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 3
+   }
   },
   {
    "route": "5LP > 2MP > Double Rolling Sobat > Critical Art (Weekend Pleasure)",
@@ -6892,7 +12472,46 @@
    "composed_from": "5LP > 2MP > Double Rolling Sobat",
    "super_add": 1128,
    "super_add_n": 2,
-   "transition_seen": 2
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 3
+   }
+  },
+  {
+   "route": "5LP > 2MP > Double Rolling Sobat > Critical Art (Weekend Pleasure)",
+   "starter": "5LP",
+   "position": "corner",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 2948,
+     "median": 2948
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 2948,
+     "median": 2948
+    }
+   },
+   "flagged": {
+    "counter hit": 1,
+    "punish counter": 1
+   },
+   "best": 2948,
+   "max_dist": 1.13,
+   "oki": null,
+   "composed_from": "5LP > 2MP > Double Rolling Sobat",
+   "super_add": 1128,
+   "super_add_n": 2,
+   "transition_seen": 3,
+   "patches": {
+    "20261217": 2
+   }
   },
   {
    "route": "5LP > 2LP > DRC > 5LP > 2HP > 2MP > Jackknife Maximum (M) > SA1 The Greatest Sobat",
@@ -6919,7 +12538,10 @@
    "composed_from": "5LP > 2LP > DRC > 5LP > 2HP > 2MP > Jackknife Maximum (M)",
    "super_add": 570,
    "super_add_n": 2,
-   "transition_seen": 26
+   "transition_seen": 26,
+   "patches": {
+    "20261013": 3
+   }
   },
   {
    "route": "5LP > 2LP > Double Rolling Sobat > Critical Art (Weekend Pleasure)",
@@ -6932,7 +12554,7 @@
    "killed": 0,
    "damage": {
     "counter hit": {
-     "n": 7,
+     "n": 9,
      "best": 2618,
      "median": 2538
     },
@@ -6943,7 +12565,7 @@
     }
    },
    "flagged": {
-    "counter hit": 4,
+    "counter hit": 6,
     "punish counter": 1
    },
    "best": 2618,
@@ -6952,7 +12574,122 @@
    "composed_from": "5LP > 2LP > Double Rolling Sobat",
    "super_add": 1128,
    "super_add_n": 2,
-   "transition_seen": 2
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 8,
+    "20261217": 2
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 2618,
+     "damage": {
+      "counter hit": {
+       "n": 7,
+       "best": 2618,
+       "median": 2538
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 2428,
+       "median": 2428
+      }
+     },
+     "flagged": {
+      "counter hit": 4,
+      "punish counter": 1
+     },
+     "max_dist": 1.21
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 2538,
+     "damage": {
+      "counter hit": {
+       "n": 2,
+       "best": 2538,
+       "median": 2483
+      }
+     },
+     "flagged": {
+      "counter hit": 2
+     },
+     "max_dist": 1.0
+    }
+   }
+  },
+  {
+   "route": "5LP > Double Rolling Sobat > Critical Art (Weekend Pleasure)",
+   "starter": "5LP",
+   "position": "corner",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 2228,
+     "median": 2228
+    },
+    "counter hit": {
+     "n": 1,
+     "best": 2608,
+     "median": 2608
+    }
+   },
+   "flagged": {
+    "clean hit": 1,
+    "counter hit": 1
+   },
+   "best": 2608,
+   "max_dist": 1.0,
+   "oki": null,
+   "composed_from": "5LP > Double Rolling Sobat",
+   "super_add": 1128,
+   "super_add_n": 2,
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 2228,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 2228,
+       "median": 2228
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 1.0
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 2608,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 2608,
+       "median": 2608
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 0.9
+    }
+   }
   },
   {
    "route": "5LP > 2LP > Double Rolling Sobat > Critical Art (Weekend Pleasure)",
@@ -6965,14 +12702,19 @@
    "killed": 0,
    "damage": {
     "clean hit": {
-     "n": 3,
+     "n": 4,
      "best": 2478,
      "median": 2478
     },
     "counter hit": {
-     "n": 5,
+     "n": 6,
      "best": 2538,
      "median": 2428
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 2538,
+     "median": 2538
     },
     "reversal": {
      "n": 2,
@@ -6981,9 +12723,10 @@
     }
    },
    "flagged": {
-    "reversal": 2,
-    "counter hit": 1,
-    "clean hit": 3
+    "counter hit": 2,
+    "clean hit": 4,
+    "punish counter": 1,
+    "reversal": 2
    },
    "best": 2538,
    "max_dist": 1.12,
@@ -6991,7 +12734,69 @@
    "composed_from": "5LP > 2LP > Double Rolling Sobat",
    "super_add": 1128,
    "super_add_n": 2,
-   "transition_seen": 2
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 10,
+    "20261217": 3
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 2538,
+     "damage": {
+      "clean hit": {
+       "n": 3,
+       "best": 2478,
+       "median": 2478
+      },
+      "counter hit": {
+       "n": 5,
+       "best": 2538,
+       "median": 2428
+      },
+      "reversal": {
+       "n": 2,
+       "best": 2538,
+       "median": 2483
+      }
+     },
+     "flagged": {
+      "counter hit": 1,
+      "clean hit": 3,
+      "reversal": 2
+     },
+     "max_dist": 1.12
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 2538,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 2478,
+       "median": 2478
+      },
+      "counter hit": {
+       "n": 1,
+       "best": 2428,
+       "median": 2428
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 2538,
+       "median": 2538
+      }
+     },
+     "flagged": {
+      "clean hit": 1,
+      "counter hit": 1,
+      "punish counter": 1
+     },
+     "max_dist": 1.08
+    }
+   }
   },
   {
    "route": "5LP > Double Rolling Sobat > Critical Art (Weekend Pleasure)",
@@ -7009,14 +12814,14 @@
      "median": 2428
     },
     "punish counter": {
-     "n": 1,
+     "n": 2,
      "best": 2538,
-     "median": 2538
+     "median": 2413
     }
    },
    "flagged": {
     "counter hit": 3,
-    "punish counter": 1
+    "punish counter": 2
    },
    "best": 2538,
    "max_dist": 1.58,
@@ -7024,7 +12829,146 @@
    "composed_from": "5LP > Double Rolling Sobat",
    "super_add": 1128,
    "super_add_n": 2,
-   "transition_seen": 2
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 4,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 2538,
+     "damage": {
+      "counter hit": {
+       "n": 3,
+       "best": 2538,
+       "median": 2428
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 2538,
+       "median": 2538
+      }
+     },
+     "flagged": {
+      "counter hit": 3,
+      "punish counter": 1
+     },
+     "max_dist": 1.58
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 2288,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 2288,
+       "median": 2288
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.49
+    }
+   }
+  },
+  {
+   "route": "5LP > 2LK > 2LP > Double Rolling Sobat > Critical Art (Weekend Pleasure)",
+   "starter": "5LP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 3,
+     "best": 2458,
+     "median": 2458
+    }
+   },
+   "flagged": {
+    "counter hit": 3
+   },
+   "best": 2458,
+   "max_dist": 0.93,
+   "oki": null,
+   "composed_from": "5LP > 2LK > 2LP > Double Rolling Sobat",
+   "super_add": 1128,
+   "super_add_n": 2,
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 1,
+    "20261217": 2
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 2458,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 2458,
+       "median": 2458
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 0.89
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 2458,
+     "damage": {
+      "counter hit": {
+       "n": 2,
+       "best": 2458,
+       "median": 2458
+      }
+     },
+     "flagged": {
+      "counter hit": 2
+     },
+     "max_dist": 0.93
+    }
+   }
+  },
+  {
+   "route": "5LP > 2LK > 2LP > Double Rolling Sobat > Critical Art (Weekend Pleasure)",
+   "starter": "5LP",
+   "position": "corner",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 2458,
+     "median": 2458
+    }
+   },
+   "flagged": {
+    "counter hit": 2
+   },
+   "best": 2458,
+   "max_dist": 0.83,
+   "oki": null,
+   "composed_from": "5LP > 2LK > 2LP > Double Rolling Sobat",
+   "super_add": 1128,
+   "super_add_n": 2,
+   "transition_seen": 3,
+   "patches": {
+    "20261217": 2
+   }
   },
   {
    "route": "5MP > 2MP > Jackknife Maximum (M) > SA1 The Greatest Sobat",
@@ -7038,20 +12982,23 @@
    "damage": {
     "counter hit": {
      "n": 2,
-     "best": 4411,
-     "median": 4411
+     "best": 4190,
+     "median": 4190
     }
    },
    "flagged": {
     "counter hit": 2
    },
-   "best": 4411,
+   "best": 4190,
    "max_dist": 0.7,
    "oki": null,
    "composed_from": "5MP > 2MP > Jackknife Maximum (M)",
-   "super_add": 1441,
+   "super_add": 1220,
    "super_add_n": 3,
-   "transition_seen": 26
+   "transition_seen": 26,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "5MP > 2LP > Jackknife Maximum (M) > SA1 The Greatest Sobat",
@@ -7065,25 +13012,28 @@
    "damage": {
     "clean hit": {
      "n": 2,
-     "best": 3991,
-     "median": 3991
+     "best": 3770,
+     "median": 3770
     },
     "counter hit": {
      "n": 1,
-     "best": 4111,
-     "median": 4111
+     "best": 3890,
+     "median": 3890
     }
    },
    "flagged": {
     "clean hit": 2
    },
-   "best": 4111,
+   "best": 3890,
    "max_dist": 0.87,
    "oki": null,
    "composed_from": "5MP > 2LP > Jackknife Maximum (M)",
-   "super_add": 1441,
+   "super_add": 1220,
    "super_add_n": 3,
-   "transition_seen": 26
+   "transition_seen": 26,
+   "patches": {
+    "20261013": 3
+   }
   },
   {
    "route": "82LK > 2LP > Double Rolling Sobat > SA3 Weekend Pleasure",
@@ -7110,7 +13060,10 @@
    "composed_from": "82LK > 2LP > Double Rolling Sobat",
    "super_add": 2000,
    "super_add_n": 7,
-   "transition_seen": 11
+   "transition_seen": 12,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "82LK > 2LP > Double Rolling Sobat > Critical Art (Weekend Pleasure)",
@@ -7137,7 +13090,10 @@
    "composed_from": "82LK > 2LP > Double Rolling Sobat",
    "super_add": 1128,
    "super_add_n": 2,
-   "transition_seen": 2
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "Air Slasher (H) > 5LK > Double Rolling Sobat > SA3 Weekend Pleasure",
@@ -7164,7 +13120,10 @@
    "composed_from": "Air Slasher (H) > 5LK > Double Rolling Sobat",
    "super_add": 2000,
    "super_add_n": 7,
-   "transition_seen": 11
+   "transition_seen": 12,
+   "patches": {
+    "20261013": 5
+   }
   },
   {
    "route": "Air Slasher (H) > DR > 5HP > Double Rolling Sobat > SA3 Weekend Pleasure",
@@ -7188,8 +13147,8 @@
     }
    },
    "flagged": {
-    "counter hit": 2,
-    "punish counter": 2
+    "punish counter": 2,
+    "counter hit": 2
    },
    "best": 4502,
    "max_dist": 2.91,
@@ -7197,7 +13156,10 @@
    "composed_from": "Air Slasher (H) > DR > 5HP > Double Rolling Sobat",
    "super_add": 2000,
    "super_add_n": 7,
-   "transition_seen": 11
+   "transition_seen": 12,
+   "patches": {
+    "20261013": 4
+   }
   },
   {
    "route": "Air Slasher (H) > 5LK > Double Rolling Sobat > Critical Art (Weekend Pleasure)",
@@ -7224,7 +13186,10 @@
    "composed_from": "Air Slasher (H) > 5LK > Double Rolling Sobat",
    "super_add": 1128,
    "super_add_n": 2,
-   "transition_seen": 2
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 5
+   }
   },
   {
    "route": "Air Slasher (H) > DR > 5HP > Double Rolling Sobat > Critical Art (Weekend Pleasure)",
@@ -7248,8 +13213,8 @@
     }
    },
    "flagged": {
-    "counter hit": 2,
-    "punish counter": 2
+    "punish counter": 2,
+    "counter hit": 2
    },
    "best": 3630,
    "max_dist": 2.91,
@@ -7257,7 +13222,10 @@
    "composed_from": "Air Slasher (H) > DR > 5HP > Double Rolling Sobat",
    "super_add": 1128,
    "super_add_n": 2,
-   "transition_seen": 2
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 4
+   }
   },
   {
    "route": "Drive Impact > 2HP > 2MP > 4_M_Macinegunapper > 4_L_Macinegunapper_HIT_1st > 4_L_Macinegunapper_HIT_2nd > SA3 Weekend Pleasure",
@@ -7284,7 +13252,10 @@
    "composed_from": "Drive Impact > 2HP > 2MP > 4_M_Macinegunapper > 4_L_Macinegunapper_HIT_1st > 4_L_Macinegunapper_HIT_2nd",
    "super_add": 3040,
    "super_add_n": 3,
-   "transition_seen": 11
+   "transition_seen": 11,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "Jus Cool (L) > 2MP > Machine Gun Upper (M) > Critical Art (Weekend Pleasure)",
@@ -7311,7 +13282,10 @@
    "composed_from": "Jus Cool (L) > 2MP > Machine Gun Upper (M)",
    "super_add": 3560,
    "super_add_n": 2,
-   "transition_seen": 4
+   "transition_seen": 5,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "Jus Cool (L) > 2MP > 4_M_Macinegunapper > 4_L_Macinegunapper_HIT_1st > 4_L_Macinegunapper_HIT_2nd > SA3 Weekend Pleasure",
@@ -7338,13 +13312,16 @@
    "composed_from": "Jus Cool (L) > 2MP > 4_M_Macinegunapper > 4_L_Macinegunapper_HIT_1st > 4_L_Macinegunapper_HIT_2nd",
    "super_add": 3040,
    "super_add_n": 3,
-   "transition_seen": 11
+   "transition_seen": 11,
+   "patches": {
+    "20261013": 6
+   }
   },
   {
-   "route": "Jus Cool (L) > 2MP > Machine Gun Upper (M) > SA3 Weekend Pleasure",
+   "route": "Jus Cool (L) > 2MP > Jus Cool (OD) > Jus Cool > Double Rolling Sobat > SA3 Weekend Pleasure",
    "starter": "Jus Cool (L)",
    "position": "midscreen",
-   "drive": 0,
+   "drive": 2,
    "super": 3,
    "stocks": 0,
    "seen": 0,
@@ -7352,20 +13329,23 @@
    "damage": {
     "punish counter": {
      "n": 2,
-     "best": 4525,
-     "median": 4525
+     "best": 5205,
+     "median": 5205
     }
    },
    "flagged": {
     "punish counter": 2
    },
-   "best": 4525,
-   "max_dist": 1.37,
+   "best": 5205,
+   "max_dist": 1.26,
    "oki": null,
-   "composed_from": "Jus Cool (L) > 2MP > Machine Gun Upper (M)",
-   "super_add": 1755,
-   "super_add_n": 3,
-   "transition_seen": 24
+   "composed_from": "Jus Cool (L) > 2MP > Jus Cool (OD) > Jus Cool > Double Rolling Sobat",
+   "super_add": 2055,
+   "super_add_n": 8,
+   "transition_seen": 12,
+   "patches": {
+    "20261217": 2
+   }
   },
   {
    "route": "Jus Cool (L) > 2MP > Double Rolling Sobat > SA3 Weekend Pleasure",
@@ -7397,7 +13377,40 @@
    "composed_from": "Jus Cool (L) > 2MP > Double Rolling Sobat",
    "super_add": 2000,
    "super_add_n": 7,
-   "transition_seen": 11
+   "transition_seen": 12,
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
+   "route": "Jus Cool (L) > 2MP > Jus Cool (OD) > Jus Cool > Double Rolling Sobat > Critical Art (Weekend Pleasure)",
+   "starter": "Jus Cool (L)",
+   "position": "midscreen",
+   "drive": 2,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "punish counter": {
+     "n": 2,
+     "best": 4278,
+     "median": 4278
+    }
+   },
+   "flagged": {
+    "punish counter": 2
+   },
+   "best": 4278,
+   "max_dist": 1.26,
+   "oki": null,
+   "composed_from": "Jus Cool (L) > 2MP > Jus Cool (OD) > Jus Cool > Double Rolling Sobat",
+   "super_add": 1128,
+   "super_add_n": 2,
+   "transition_seen": 3,
+   "patches": {
+    "20261217": 2
+   }
   },
   {
    "route": "Jus Cool (L) > 2MP > Double Rolling Sobat > Critical Art (Weekend Pleasure)",
@@ -7429,7 +13442,10 @@
    "composed_from": "Jus Cool (L) > 2MP > Double Rolling Sobat",
    "super_add": 1128,
    "super_add_n": 2,
-   "transition_seen": 2
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "Jus Cool (M) > Double Rolling Sobat > SA3 Weekend Pleasure",
@@ -7443,18 +13459,18 @@
    "damage": {
     "clean hit": {
      "n": 1,
-     "best": 4027,
-     "median": 4027
+     "best": 4055,
+     "median": 4055
     },
     "counter hit": {
      "n": 1,
-     "best": 4627,
-     "median": 4627
+     "best": 4655,
+     "median": 4655
     },
     "punish counter": {
      "n": 1,
-     "best": 4227,
-     "median": 4227
+     "best": 4255,
+     "median": 4255
     }
    },
    "flagged": {
@@ -7462,13 +13478,16 @@
     "clean hit": 1,
     "counter hit": 1
    },
-   "best": 4627,
+   "best": 4655,
    "max_dist": 0.7,
    "oki": null,
    "composed_from": "Jus Cool (M) > Double Rolling Sobat",
-   "super_add": 2027,
+   "super_add": 2055,
    "super_add_n": 8,
-   "transition_seen": 11
+   "transition_seen": 12,
+   "patches": {
+    "20261013": 3
+   }
   },
   {
    "route": "Jus Cool (M) > Double Rolling Sobat > Critical Art (Weekend Pleasure)",
@@ -7507,34 +13526,10 @@
    "composed_from": "Jus Cool (M) > Double Rolling Sobat",
    "super_add": 1128,
    "super_add_n": 2,
-   "transition_seen": 2
-  },
-  {
-   "route": "Jus Cool (M) > 2MP > Jackknife Maximum (M) > SA1 The Greatest Sobat",
-   "starter": "Jus Cool (M)",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 1,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "punish counter": {
-     "n": 3,
-     "best": 3599,
-     "median": 3599
-    }
-   },
-   "flagged": {
-    "punish counter": 3
-   },
-   "best": 3599,
-   "max_dist": 1.07,
-   "oki": null,
-   "composed_from": "Jus Cool (M) > 2MP > Jackknife Maximum (M)",
-   "super_add": 1441,
-   "super_add_n": 3,
-   "transition_seen": 26
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 3
+   }
   },
   {
    "route": "j.HP > 2HP > 2MP > Jackknife Maximum (M) > SA1 The Greatest Sobat",
@@ -7548,20 +13543,23 @@
    "damage": {
     "clean hit": {
      "n": 2,
-     "best": 3991,
-     "median": 3991
+     "best": 3770,
+     "median": 3770
     }
    },
    "flagged": {
     "clean hit": 1
    },
-   "best": 3991,
+   "best": 3770,
    "max_dist": 0.6,
    "oki": null,
    "composed_from": "j.HP > 2HP > 2MP > Jackknife Maximum (M)",
-   "super_add": 1441,
+   "super_add": 1220,
    "super_add_n": 3,
-   "transition_seen": 26
+   "transition_seen": 26,
+   "patches": {
+    "20261013": 2
+   }
   }
  ],
  "hand": []

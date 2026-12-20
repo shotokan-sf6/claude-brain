@@ -1,7 +1,32 @@
 {
  "character": "JP",
- "built_from": "sf6.db combo_routes (3132 combos, routes seen 2+ times)",
- "notes": "Groups every combo that character landed by route and starter type (clean hit / counter hit / punish counter), and writes\ntools/combos/<char>.json: for each route its starter, the Drive and super it needs (from its steps: DRC 3 bars, DR 1 bar, each\nOD move 2 bars; SA1/SA2/SA3 and CA 1/2/3/3 super bars), where it was landed (corner when the victim started within 2.5 of the\nwall), how often, best and median damage per starter type, how often it killed, and the farthest players' distance at the\nfirst hit it was landed from (max_dist; the lethal check only offers a route inside that range), and the oki it leaves when it\ndoesn't kill (oki: the median frame advantage when both players are free again, hits.kd_adv, its range, how many combos it's\nmeasured on, and the most common way the victim got up: hard knockdown, back recovery, normal recovery or none; 2026-11-30).\nMai: route steps tagged \"(Homura)\" are powered-up specials; `stocks` is how many flame stocks the route uses (2026-12-01).\nA route seen fewer than MIN times is left out.\nThe 'hand' section of an existing file (hand-added routes, e.g. from the wiki) is kept as is.\nSuper levels (2026-12-08): every label style the analyzer uses counts: SA1-3, Critical Art / CA (3), \"Super Lv1\" / \"Super LV3\",\n\"Super 01\" / \"Super 2\", \"Misogi (level 2 super)\" (super_level). Before this, those unnamed styles counted as 0 bars.\nComposed super routes (2026-12-08, the 'composed' section): super-ending routes rarely repeat exactly (each one seen once), so\nnone reached MIN and the lethal check never offered a super. For each route in 'seen' without a super, ending in move X,\na \"route > S\" is added for each super S that the character has gone into from X at least TRANS_MIN times in any combo. Its\ndamage is the route's median plus the super's added damage: the median of (combo damage - the median damage of the same\ncombo without the super) over that character's combos ending X > S, grouped by the steps before the super (1-2, 3-4, 5+;\nfalls back to all lengths). Needs ADD_MIN such pairs. Composed routes carry seen 0, `composed_from` and `super_add`; the\nlethal check marks them 'likely'.\nCounter flags (2026-12-16, T-63): `flagged` per route is {starter type: uses} counted only in games whose capture has the\ncounter flags (shotokan/counterflags.py); lethal_check.drc_needs learns button > DRC > button links from it, since an older\ncapture's \"clean hit\" may have been a punish counter. `damage` keeps every game.\nStarters and max_dist (2026-12-17, T-104): a route's starter is the most common starter among its uses that the analyzer\nnamed; a raw action name (RAW_NAME: ASSAULT_ROLE, BAS_STD_CRH, 5220_DRD_ML_ST, 623K_START_OD, _237 ...) never is, and a route\nwhose every use has one is left out (the full move vocabulary is T-90). max_dist is the farthest first-hit distance among the\nuses that starter opened: a use labelled with another starter doesn't set it (Mai 2MP > Ryuuenbu (H) > Hissatsu Shinobi\nBachi (L) read 2.42 units from one use whose first hit was an OD Kachousen landing during a forward dash, starter\nBAS_FORWARD_START, the route read from the 2MP after it; the starter's other 47 uses reach 1.05).",
+ "built_from": "sf6.db combo_routes (3335 combos, routes seen 2+ times)",
+ "notes": "Groups every combo that character landed by route and starter type (clean hit / counter hit / punish counter), and writes\ntools/combos/<char>.json: for each route its starter, the Drive and super it needs (from its steps: DRC 3 bars, DR 1 bar, each\nOD move 2 bars; SA1/SA2/SA3 and CA 1/2/3/3 super bars), where it was landed (corner when the victim started within 2.5 of the\nwall), how often, best and median damage per starter type, how often it killed, and the farthest players' distance at the\nfirst hit it was landed from (max_dist; the lethal check only offers a route inside that range), and the oki it leaves when it\ndoesn't kill (oki: the median frame advantage when both players are free again, hits.kd_adv, its range, how many combos it's\nmeasured on, and the most common way the victim got up: hard knockdown, back recovery, normal recovery or none; 2026-11-30).\nMai: route steps tagged \"(Homura)\" are powered-up specials; `stocks` is how many flame stocks the route uses (2026-12-01).\nKimberly (T-136, 2026-12-18): `stocks` is how many spray cans the route throws (a 'Spray can' step 1, 'Double Spray Cans' 2,\nkimberly_stocks.cans_in; a can that opened the combo counts, since combo_routes.stocks_before is read before its throw).\nA route seen fewer than MIN times is left out.\nThe 'hand' section of an existing file (hand-added routes, e.g. from the wiki) is kept as is.\nSuper levels (2026-12-08): every label style the analyzer uses counts: SA1-3, Critical Art / CA (3), \"Super Lv1\" / \"Super LV3\",\n\"Super 01\" / \"Super 2\", \"Misogi (level 2 super)\" (super_level). Before this, those unnamed styles counted as 0 bars.\nComposed super routes (2026-12-08, the 'composed' section): super-ending routes rarely repeat exactly (each one seen once), so\nnone reached MIN and the lethal check never offered a super. For each route in 'seen' without a super, ending in move X,\na \"route > S\" is added for each super S that the character has gone into from X at least TRANS_MIN times in any combo. Its\ndamage is the route's median plus the super's added damage: the median of (combo damage - the median damage of the same\ncombo without the super) over that character's combos ending X > S, grouped by the steps before the super (1-2, 3-4, 5+;\nfalls back to all lengths). Needs ADD_MIN such pairs. Composed routes carry seen 0, `composed_from` and `super_add`; the\nlethal check marks them 'likely'.\nCounter flags (2026-12-16, T-63): `flagged` per route is {starter type: uses} counted only in games whose capture has the\ncounter flags (shotokan/counterflags.py); lethal_check.drc_needs learns button > DRC > button links from it, since an older\ncapture's \"clean hit\" may have been a punish counter. `damage` keeps every game.\nStarters and max_dist (2026-12-17, T-104): a route's starter is the most common starter among its uses that the analyzer\nnamed; a raw action name (RAW_NAME: ASSAULT_ROLE, BAS_STD_CRH, 5220_DRD_ML_ST, 623K_START_OD, _237 ...) never is, and a route\nwhose every use has one is left out (the full move vocabulary is T-90). max_dist is the farthest first-hit distance among the\nuses that starter opened: a use labelled with another starter doesn't set it (Mai 2MP > Ryuuenbu (H) > Hissatsu Shinobi\nBachi (L) read 2.42 units from one use whose first hit was an OD Kachousen landing during a forward dash, starter\nBAS_FORWARD_START, the route read from the 2MP after it; the starter's other 47 uses reach 1.05).\nPatches (T-105, shog 2026-12-18, grill P2 / P4): every use carries its game's patch (games.patch, shotokan/patches.py).\n`patches` per route is {version: uses} (untagged games count only in the pooled fields); a route used on two or more\npatches also gets `by_patch` {version: {seen, killed, best, damage, flagged, max_dist}}, the same fields from that patch's\nuses only (one patch: the pooled fields are that patch's). The file's `patch_order` lists the versions oldest first (the\npatches table's go-lives). Readers ask for a patch's view (lethal_check.library(char, patch), route_view): a route counts\nfrom the newest patch at or before it that saw it (its basis); one whose basis is older is kept, marked stale (\"not seen\nsince the patch\": might have changed), and a route seen only on later patches is left out, so an old set is judged\nagainst its own patch's routes. No data threshold: the first use on a new patch makes a route current again. Composed\nroutes take their base route's `patches` / `by_patch` (the super's added damage is pooled over patches); hand routes have\nno `patches` and count on every patch, never stale.",
+ "patch_order": [
+  "20230724",
+  "20230808",
+  "20230927",
+  "20231201",
+  "20240227",
+  "202405",
+  "20240626",
+  "20240924",
+  "20241202",
+  "20250205",
+  "202506",
+  "20250805",
+  "20250901",
+  "20251015",
+  "20251022",
+  "20251113",
+  "20251216",
+  "20260317",
+  "20260415",
+  "20260528",
+  "20260803",
+  "20261013",
+  "20261217"
+ ],
  "seen": [
   {
    "route": "2HP > Stribog > Torbalan (M)",
@@ -30,6 +55,9 @@
     "max": 62,
     "n": 2,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -65,6 +93,9 @@
     "max": 58,
     "n": 3,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 3
    }
   },
   {
@@ -99,6 +130,9 @@
     "max": 38,
     "n": 3,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 3
    }
   },
   {
@@ -134,6 +168,9 @@
     "max": 38,
     "n": 3,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 3
    }
   },
   {
@@ -163,6 +200,9 @@
     "max": 38,
     "n": 2,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -172,31 +212,81 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 2,
+   "seen": 5,
    "killed": 0,
    "damage": {
     "clean hit": {
-     "n": 1,
+     "n": 2,
      "best": 1140,
      "median": 1140
     },
     "counter hit": {
-     "n": 1,
+     "n": 3,
      "best": 1180,
      "median": 1180
     }
    },
    "best": 1180,
    "flagged": {
-    "clean hit": 1
+    "clean hit": 2,
+    "counter hit": 2
    },
    "max_dist": 1.2,
    "oki": {
     "adv": 38,
     "min": 38,
     "max": 38,
-    "n": 2,
+    "n": 5,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2,
+    "20261217": 3
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 2,
+     "killed": 0,
+     "best": 1180,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 1140,
+       "median": 1140
+      },
+      "counter hit": {
+       "n": 1,
+       "best": 1180,
+       "median": 1180
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 1.2
+    },
+    "20261217": {
+     "seen": 3,
+     "killed": 0,
+     "best": 1180,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 1140,
+       "median": 1140
+      },
+      "counter hit": {
+       "n": 2,
+       "best": 1180,
+       "median": 1180
+      }
+     },
+     "flagged": {
+      "counter hit": 2,
+      "clean hit": 1
+     },
+     "max_dist": 1.19
+    }
    }
   },
   {
@@ -226,6 +316,76 @@
     "max": 38,
     "n": 2,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
+   "route": "2LP > 5MK > DRC > 2HP > Stribog > Torbalan (M) > Triglav",
+   "starter": "2LP",
+   "position": "midscreen",
+   "drive": 3,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "punish counter": {
+     "n": 2,
+     "best": 2412,
+     "median": 2412
+    }
+   },
+   "best": 2412,
+   "flagged": {
+    "punish counter": 2
+   },
+   "max_dist": 1.4,
+   "oki": {
+    "adv": 44,
+    "min": 44,
+    "max": 44,
+    "n": 2,
+    "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 1,
+     "killed": 0,
+     "best": 2412,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 2412,
+       "median": 2412
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.1
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 2412,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 2412,
+       "median": 2412
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.4
+    }
    }
   },
   {
@@ -235,7 +395,7 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 16,
+   "seen": 17,
    "killed": 0,
    "damage": {
     "clean hit": {
@@ -244,7 +404,7 @@
      "median": 1240
     },
     "counter hit": {
-     "n": 9,
+     "n": 10,
      "best": 1410,
      "median": 1160
     },
@@ -261,18 +421,74 @@
    },
    "best": 2160,
    "flagged": {
-    "counter hit": 7,
-    "reversal": 3,
+    "counter hit": 8,
     "punish counter": 3,
-    "clean hit": 1
+    "clean hit": 1,
+    "reversal": 3
    },
    "max_dist": 1.58,
    "oki": {
     "adv": 38,
     "min": 38,
     "max": 42,
-    "n": 16,
+    "n": 17,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 16,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 16,
+     "killed": 0,
+     "best": 2160,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 1240,
+       "median": 1240
+      },
+      "counter hit": {
+       "n": 9,
+       "best": 1410,
+       "median": 1160
+      },
+      "punish counter": {
+       "n": 3,
+       "best": 2160,
+       "median": 1410
+      },
+      "reversal": {
+       "n": 3,
+       "best": 1410,
+       "median": 1410
+      }
+     },
+     "flagged": {
+      "counter hit": 7,
+      "punish counter": 3,
+      "clean hit": 1,
+      "reversal": 3
+     },
+     "max_dist": 1.58
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 1160,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 1160,
+       "median": 1160
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 1.44
+    }
    }
   },
   {
@@ -302,6 +518,9 @@
     "max": 38,
     "n": 2,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -337,6 +556,9 @@
     "max": 49,
     "n": 2,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -366,6 +588,9 @@
     "max": 49,
     "n": 3,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 3
    }
   },
   {
@@ -375,26 +600,76 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 3,
+   "seen": 5,
    "killed": 0,
    "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 1710,
+     "median": 1710
+    },
     "punish counter": {
-     "n": 3,
+     "n": 4,
      "best": 1990,
      "median": 1710
     }
    },
    "best": 1990,
    "flagged": {
-    "punish counter": 3
+    "punish counter": 4,
+    "counter hit": 1
    },
    "max_dist": 1.25,
    "oki": {
-    "adv": 44,
+    "adv": 42,
     "min": 42,
     "max": 52,
-    "n": 3,
-    "knockdown": "back recovery"
+    "n": 5,
+    "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 3,
+    "20261217": 2
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 3,
+     "killed": 0,
+     "best": 1990,
+     "damage": {
+      "punish counter": {
+       "n": 3,
+       "best": 1990,
+       "median": 1710
+      }
+     },
+     "flagged": {
+      "punish counter": 3
+     },
+     "max_dist": 1.25
+    },
+    "20261217": {
+     "seen": 2,
+     "killed": 0,
+     "best": 1710,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 1710,
+       "median": 1710
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 1710,
+       "median": 1710
+      }
+     },
+     "flagged": {
+      "punish counter": 1,
+      "counter hit": 1
+     },
+     "max_dist": 0.86
+    }
    }
   },
   {
@@ -436,6 +711,9 @@
     "max": 38,
     "n": 6,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 7
    }
   },
   {
@@ -471,6 +749,9 @@
     "max": 42,
     "n": 1,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -498,6 +779,9 @@
     "max": 42,
     "n": 2,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -527,6 +811,9 @@
     "max": 42,
     "n": 3,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 3
    }
   },
   {
@@ -561,6 +848,9 @@
     "max": 52,
     "n": 6,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 6
    }
   },
   {
@@ -590,6 +880,9 @@
     "max": 42,
     "n": 3,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 3
    }
   },
   {
@@ -625,6 +918,9 @@
     "max": 42,
     "n": 5,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 6
    }
   },
   {
@@ -634,7 +930,7 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 20,
+   "seen": 21,
    "killed": 0,
    "damage": {
     "clean hit": {
@@ -643,7 +939,7 @@
      "median": 1240
     },
     "counter hit": {
-     "n": 11,
+     "n": 12,
      "best": 1410,
      "median": 1410
     },
@@ -661,7 +957,7 @@
    "best": 1488,
    "flagged": {
     "punish counter": 6,
-    "counter hit": 9,
+    "counter hit": 10,
     "reversal": 1,
     "clean hit": 2
    },
@@ -670,8 +966,64 @@
     "adv": 38,
     "min": 38,
     "max": 38,
-    "n": 19,
+    "n": 20,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 20,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 20,
+     "killed": 0,
+     "best": 1488,
+     "damage": {
+      "clean hit": {
+       "n": 2,
+       "best": 1240,
+       "median": 1240
+      },
+      "counter hit": {
+       "n": 11,
+       "best": 1410,
+       "median": 1410
+      },
+      "punish counter": {
+       "n": 6,
+       "best": 1410,
+       "median": 1300
+      },
+      "reversal": {
+       "n": 1,
+       "best": 1488,
+       "median": 1488
+      }
+     },
+     "flagged": {
+      "punish counter": 6,
+      "counter hit": 9,
+      "reversal": 1,
+      "clean hit": 2
+     },
+     "max_dist": 1.17
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 1300,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 1300,
+       "median": 1300
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 0.93
+    }
    }
   },
   {
@@ -701,6 +1053,9 @@
     "max": 38,
     "n": 4,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 4
    }
   },
   {
@@ -742,6 +1097,9 @@
     "max": 38,
     "n": 13,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 14
    }
   },
   {
@@ -751,7 +1109,7 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 20,
+   "seen": 22,
    "killed": 0,
    "damage": {
     "clean hit": {
@@ -760,7 +1118,7 @@
      "median": 1240
     },
     "counter hit": {
-     "n": 12,
+     "n": 14,
      "best": 1410,
      "median": 1410
     },
@@ -777,18 +1135,74 @@
    },
    "best": 1410,
    "flagged": {
-    "counter hit": 10,
-    "punish counter": 1,
+    "counter hit": 12,
     "clean hit": 2,
-    "reversal": 3
+    "reversal": 3,
+    "punish counter": 1
    },
    "max_dist": 1.28,
    "oki": {
     "adv": 38,
     "min": 38,
     "max": 48,
-    "n": 20,
+    "n": 22,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 20,
+    "20261217": 2
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 20,
+     "killed": 0,
+     "best": 1410,
+     "damage": {
+      "clean hit": {
+       "n": 4,
+       "best": 1350,
+       "median": 1240
+      },
+      "counter hit": {
+       "n": 12,
+       "best": 1410,
+       "median": 1410
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 1410,
+       "median": 1410
+      },
+      "reversal": {
+       "n": 3,
+       "best": 1410,
+       "median": 1410
+      }
+     },
+     "flagged": {
+      "counter hit": 10,
+      "clean hit": 2,
+      "reversal": 3,
+      "punish counter": 1
+     },
+     "max_dist": 1.28
+    },
+    "20261217": {
+     "seen": 2,
+     "killed": 0,
+     "best": 1410,
+     "damage": {
+      "counter hit": {
+       "n": 2,
+       "best": 1410,
+       "median": 1355
+      }
+     },
+     "flagged": {
+      "counter hit": 2
+     },
+     "max_dist": 0.93
+    }
    }
   },
   {
@@ -818,6 +1232,9 @@
     "max": 48,
     "n": 7,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 7
    }
   },
   {
@@ -827,7 +1244,7 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 2,
+   "seen": 3,
    "killed": 0,
    "damage": {
     "clean hit": {
@@ -839,20 +1256,70 @@
      "n": 1,
      "best": 1330,
      "median": 1330
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 1330,
+     "median": 1330
     }
    },
    "best": 1330,
    "flagged": {
     "clean hit": 1,
-    "counter hit": 1
+    "counter hit": 1,
+    "punish counter": 1
    },
    "max_dist": 0.7,
    "oki": {
     "adv": 38,
     "min": 38,
     "max": 38,
-    "n": 2,
+    "n": 3,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 2,
+     "killed": 0,
+     "best": 1330,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 1270,
+       "median": 1270
+      },
+      "counter hit": {
+       "n": 1,
+       "best": 1330,
+       "median": 1330
+      }
+     },
+     "flagged": {
+      "clean hit": 1,
+      "counter hit": 1
+     },
+     "max_dist": 0.7
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 1330,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 1330,
+       "median": 1330
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 0.7
+    }
    }
   },
   {
@@ -888,6 +1355,9 @@
     "max": 38,
     "n": 2,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -917,6 +1387,9 @@
     "max": 44,
     "n": 7,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 7
    }
   },
   {
@@ -946,6 +1419,9 @@
     "max": 3,
     "n": 1,
     "knockdown": "none"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -975,6 +1451,9 @@
     "max": 19,
     "n": 3,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 3
    }
   },
   {
@@ -1010,6 +1489,9 @@
     "max": 24,
     "n": 2,
     "knockdown": "none"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -1039,6 +1521,9 @@
     "max": 36,
     "n": 2,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -1074,6 +1559,9 @@
     "max": 43,
     "n": 2,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -1107,7 +1595,10 @@
     "min": 15,
     "max": 25,
     "n": 2,
-    "knockdown": "back recovery"
+    "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -1137,35 +1628,9 @@
     "max": 37,
     "n": 2,
     "knockdown": "hard knockdown"
-   }
-  },
-  {
-   "route": "2MK > Departure (H) > 5HP > Drive Impact",
-   "starter": "2MK",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 2,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 2,
-     "best": 2590,
-     "median": 2465
-    }
    },
-   "best": 2590,
-   "flagged": {
-    "clean hit": 2
-   },
-   "max_dist": 1.17,
-   "oki": {
-    "adv": 97,
-    "min": 67,
-    "max": 128,
-    "n": 2,
-    "knockdown": "hard knockdown"
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -1195,6 +1660,41 @@
     "max": 25,
     "n": 2,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
+   "route": "2MK > Departure (H) > 5HP > Drive Impact",
+   "starter": "2MK",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 2,
+     "best": 2590,
+     "median": 2465
+    }
+   },
+   "best": 2590,
+   "flagged": {
+    "clean hit": 2
+   },
+   "max_dist": 1.17,
+   "oki": {
+    "adv": 97,
+    "min": 67,
+    "max": 128,
+    "n": 2,
+    "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -1235,6 +1735,9 @@
     "max": 49,
     "n": 4,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 4
    }
   },
   {
@@ -1270,6 +1773,9 @@
     "max": 15,
     "n": 1,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -1299,6 +1805,9 @@
     "max": 38,
     "n": 6,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 6
    }
   },
   {
@@ -1308,11 +1817,11 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 7,
+   "seen": 9,
    "killed": 0,
    "damage": {
     "clean hit": {
-     "n": 3,
+     "n": 4,
      "best": 2020,
      "median": 2020
     },
@@ -1322,15 +1831,15 @@
      "median": 2160
     },
     "punish counter": {
-     "n": 1,
-     "best": 1810,
-     "median": 1810
+     "n": 2,
+     "best": 2160,
+     "median": 1985
     }
    },
    "best": 2160,
    "flagged": {
-    "punish counter": 1,
-    "clean hit": 3,
+    "punish counter": 2,
+    "clean hit": 4,
     "counter hit": 2
    },
    "max_dist": 1.17,
@@ -1338,8 +1847,64 @@
     "adv": 42,
     "min": 38,
     "max": 42,
-    "n": 7,
+    "n": 9,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 7,
+    "20261217": 2
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 7,
+     "killed": 0,
+     "best": 2160,
+     "damage": {
+      "clean hit": {
+       "n": 3,
+       "best": 2020,
+       "median": 2020
+      },
+      "counter hit": {
+       "n": 3,
+       "best": 2160,
+       "median": 2160
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 1810,
+       "median": 1810
+      }
+     },
+     "flagged": {
+      "punish counter": 1,
+      "clean hit": 3,
+      "counter hit": 2
+     },
+     "max_dist": 1.17
+    },
+    "20261217": {
+     "seen": 2,
+     "killed": 0,
+     "best": 2160,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 2020,
+       "median": 2020
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 2160,
+       "median": 2160
+      }
+     },
+     "flagged": {
+      "clean hit": 1,
+      "punish counter": 1
+     },
+     "max_dist": 0.95
+    }
    }
   },
   {
@@ -1375,6 +1940,9 @@
     "max": 42,
     "n": 4,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 4
    }
   },
   {
@@ -1410,6 +1978,9 @@
     "max": 42,
     "n": 3,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 3
    }
   },
   {
@@ -1445,6 +2016,9 @@
     "max": 38,
     "n": 16,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 16
    }
   },
   {
@@ -1474,6 +2048,9 @@
     "max": 38,
     "n": 7,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 7
    }
   },
   {
@@ -1503,6 +2080,9 @@
     "max": 38,
     "n": 5,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 5
    }
   },
   {
@@ -1532,6 +2112,9 @@
     "max": 38,
     "n": 2,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -1561,6 +2144,9 @@
     "max": 38,
     "n": 5,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 5
    }
   },
   {
@@ -1601,6 +2187,9 @@
     "max": 29,
     "n": 1,
     "knockdown": "none"
+   },
+   "patches": {
+    "20261013": 3
    }
   },
   {
@@ -1636,6 +2225,73 @@
     "max": 25,
     "n": 2,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
+   "route": "2MK > 2LP",
+   "starter": "2MK",
+   "position": "corner",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 2,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 875,
+     "median": 875
+    },
+    "counter hit": {
+     "n": 1,
+     "best": 1052,
+     "median": 1052
+    }
+   },
+   "best": 1052,
+   "flagged": {
+    "clean hit": 1
+   },
+   "max_dist": 0.7,
+   "oki": null,
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 1,
+     "killed": 1,
+     "best": 1052,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 1052,
+       "median": 1052
+      }
+     },
+     "flagged": {},
+     "max_dist": 0.7
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 1,
+     "best": 875,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 875,
+       "median": 875
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 0.7
+    }
    }
   },
   {
@@ -1659,7 +2315,10 @@
     "counter hit": 1
    },
    "max_dist": 1.61,
-   "oki": null
+   "oki": null,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "2MP > DRC > 2HP > Stribog > Torbalan > Triglav > SA3 Interdiction",
@@ -1693,6 +2352,9 @@
     "max": 23,
     "n": 1,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -1727,6 +2389,9 @@
     "max": 44,
     "n": 2,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 3
    }
   },
   {
@@ -1762,6 +2427,9 @@
     "max": 44,
     "n": 2,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -1796,6 +2464,9 @@
     "max": 49,
     "n": 3,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 3
    }
   },
   {
@@ -1825,6 +2496,9 @@
     "max": 44,
     "n": 2,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -1866,35 +2540,9 @@
     "max": 44,
     "n": 9,
     "knockdown": "hard knockdown"
-   }
-  },
-  {
-   "route": "2MP > DRC > 2HP > Stribog > Torbalan (M) > Triglav",
-   "starter": "2MP",
-   "position": "midscreen",
-   "drive": 3,
-   "super": 0,
-   "stocks": 0,
-   "seen": 4,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 4,
-     "best": 2942,
-     "median": 2942
-    }
    },
-   "best": 2942,
-   "flagged": {
-    "counter hit": 4
-   },
-   "max_dist": 1.53,
-   "oki": {
-    "adv": 43,
-    "min": 42,
-    "max": 44,
-    "n": 4,
-    "knockdown": "hard knockdown"
+   "patches": {
+    "20261013": 10
    }
   },
   {
@@ -1924,6 +2572,9 @@
     "max": 44,
     "n": 4,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 4
    }
   },
   {
@@ -1958,6 +2609,76 @@
     "max": 44,
     "n": 2,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
+   "route": "2MP > DRC > 2HP > Stribog (H) > Torbalan > Triglav (H)",
+   "starter": "2MP",
+   "position": "midscreen",
+   "drive": 3,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "punish counter": {
+     "n": 2,
+     "best": 2942,
+     "median": 2942
+    }
+   },
+   "best": 2942,
+   "flagged": {
+    "punish counter": 2
+   },
+   "max_dist": 1.76,
+   "oki": {
+    "adv": 43,
+    "min": 43,
+    "max": 43,
+    "n": 2,
+    "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 1,
+     "killed": 0,
+     "best": 2942,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 2942,
+       "median": 2942
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.76
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 2942,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 2942,
+       "median": 2942
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.62
+    }
    }
   },
   {
@@ -1985,6 +2706,9 @@
     "max": 44,
     "n": 2,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -2020,6 +2744,41 @@
     "max": 44,
     "n": 2,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
+   "route": "2MP > DRC > 2HP > Stribog > Torbalan (M) > Triglav",
+   "starter": "2MP",
+   "position": "midscreen",
+   "drive": 3,
+   "super": 0,
+   "stocks": 0,
+   "seen": 4,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 4,
+     "best": 2942,
+     "median": 2942
+    }
+   },
+   "best": 2942,
+   "flagged": {
+    "counter hit": 4
+   },
+   "max_dist": 1.53,
+   "oki": {
+    "adv": 43,
+    "min": 42,
+    "max": 44,
+    "n": 4,
+    "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 4
    }
   },
   {
@@ -2054,6 +2813,9 @@
     "max": 49,
     "n": 4,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 4
    }
   },
   {
@@ -2088,6 +2850,9 @@
     "max": 49,
     "n": 2,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -2117,6 +2882,9 @@
     "max": 48,
     "n": 2,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -2146,6 +2914,9 @@
     "max": 17,
     "n": 2,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -2180,6 +2951,9 @@
     "max": 42,
     "n": 2,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -2221,6 +2995,9 @@
     "max": 42,
     "n": 10,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 10
    }
   },
   {
@@ -2230,13 +3007,13 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 2,
+   "seen": 3,
    "killed": 0,
    "damage": {
     "counter hit": {
-     "n": 1,
-     "best": 1920,
-     "median": 1920
+     "n": 2,
+     "best": 2280,
+     "median": 2100
     },
     "punish counter": {
      "n": 1,
@@ -2244,9 +3021,9 @@
      "median": 1920
     }
    },
-   "best": 1920,
+   "best": 2280,
    "flagged": {
-    "counter hit": 1,
+    "counter hit": 2,
     "punish counter": 1
    },
    "max_dist": 1.51,
@@ -2254,8 +3031,119 @@
     "adv": 42,
     "min": 42,
     "max": 42,
-    "n": 2,
+    "n": 3,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 2,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 2,
+     "killed": 0,
+     "best": 1920,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 1920,
+       "median": 1920
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 1920,
+       "median": 1920
+      }
+     },
+     "flagged": {
+      "counter hit": 1,
+      "punish counter": 1
+     },
+     "max_dist": 1.51
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 2280,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 2280,
+       "median": 2280
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 0.7
+    }
+   }
+  },
+  {
+   "route": "2MP > 5MK > Stribog",
+   "starter": "2MP",
+   "position": "corner",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "punish counter": {
+     "n": 2,
+     "best": 2280,
+     "median": 1710
+    }
+   },
+   "best": 2280,
+   "flagged": {
+    "punish counter": 2
+   },
+   "max_dist": 1.2,
+   "oki": {
+    "adv": 42,
+    "min": 42,
+    "max": 42,
+    "n": 2,
+    "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 1,
+     "killed": 0,
+     "best": 1140,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 1140,
+       "median": 1140
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.08
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 2280,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 2280,
+       "median": 2280
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.2
+    }
    }
   },
   {
@@ -2281,11 +3169,14 @@
    },
    "best": 1610,
    "flagged": {
-    "punish counter": 1,
-    "clean hit": 1
+    "clean hit": 1,
+    "punish counter": 1
    },
    "max_dist": 0.98,
-   "oki": null
+   "oki": null,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "3MK > Stribog > Torbalan (M) > Triglav",
@@ -2314,6 +3205,9 @@
     "max": 39,
     "n": 1,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -2343,6 +3237,9 @@
     "max": 42,
     "n": 3,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 3
    }
   },
   {
@@ -2384,6 +3281,9 @@
     "max": 47,
     "n": 5,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 5
    }
   },
   {
@@ -2419,6 +3319,9 @@
     "max": 25,
     "n": 3,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 4
    }
   },
   {
@@ -2460,6 +3363,9 @@
     "max": 45,
     "n": 8,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 8
    }
   },
   {
@@ -2495,6 +3401,76 @@
     "max": 51,
     "n": 6,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 6
+   }
+  },
+  {
+   "route": "4HK > Torbalan",
+   "starter": "4HK",
+   "position": "corner",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 4,
+   "killed": 0,
+   "damage": {
+    "punish counter": {
+     "n": 4,
+     "best": 2380,
+     "median": 2275
+    }
+   },
+   "best": 2380,
+   "flagged": {
+    "punish counter": 4
+   },
+   "max_dist": 1.08,
+   "oki": {
+    "adv": 40,
+    "min": 39,
+    "max": 43,
+    "n": 4,
+    "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 3,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 3,
+     "killed": 0,
+     "best": 2380,
+     "damage": {
+      "punish counter": {
+       "n": 3,
+       "best": 2380,
+       "median": 2170
+      }
+     },
+     "flagged": {
+      "punish counter": 3
+     },
+     "max_dist": null
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 2380,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 2380,
+       "median": 2380
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.08
+    }
    }
   },
   {
@@ -2526,8 +3502,8 @@
    "best": 1880,
    "flagged": {
     "punish counter": 2,
-    "counter hit": 1,
-    "clean hit": 1
+    "clean hit": 1,
+    "counter hit": 1
    },
    "max_dist": 1.19,
    "oki": {
@@ -2536,6 +3512,9 @@
     "max": 52,
     "n": 3,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 4
    }
   },
   {
@@ -2565,6 +3544,9 @@
     "max": 25,
     "n": 1,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -2594,6 +3576,9 @@
     "max": 49,
     "n": 1,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -2629,6 +3614,9 @@
     "max": 49,
     "n": 5,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 5
    }
   },
   {
@@ -2652,7 +3640,77 @@
     "punish counter": 2
    },
    "max_dist": 0.7,
-   "oki": null
+   "oki": null,
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
+   "route": "5HK > 5HK_HP > Stribog (OD) > Triglav (OD)",
+   "starter": "5HK",
+   "position": "midscreen",
+   "drive": 4,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 2,
+     "best": 2660,
+     "median": 2660
+    }
+   },
+   "best": 2660,
+   "flagged": {
+    "clean hit": 2
+   },
+   "max_dist": 1.3,
+   "oki": {
+    "adv": 49,
+    "min": 49,
+    "max": 49,
+    "n": 2,
+    "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 1,
+     "killed": 0,
+     "best": 2660,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 2660,
+       "median": 2660
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 1.3
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 2660,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 2660,
+       "median": 2660
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 0.75
+    }
+   }
   },
   {
    "route": "5HK > 2MP > Stribog",
@@ -2661,7 +3719,7 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 3,
+   "seen": 4,
    "killed": 0,
    "damage": {
     "clean hit": {
@@ -2670,7 +3728,7 @@
      "median": 2200
     },
     "counter hit": {
-     "n": 2,
+     "n": 3,
      "best": 2520,
      "median": 2520
     }
@@ -2678,15 +3736,59 @@
    "best": 2520,
    "flagged": {
     "clean hit": 1,
-    "counter hit": 1
+    "counter hit": 2
    },
    "max_dist": 0.9,
    "oki": {
     "adv": 42,
     "min": 38,
     "max": 42,
-    "n": 3,
+    "n": 4,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 3,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 3,
+     "killed": 0,
+     "best": 2520,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 2200,
+       "median": 2200
+      },
+      "counter hit": {
+       "n": 2,
+       "best": 2520,
+       "median": 2520
+      }
+     },
+     "flagged": {
+      "clean hit": 1,
+      "counter hit": 1
+     },
+     "max_dist": 0.9
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 2520,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 2520,
+       "median": 2520
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 0.75
+    }
    }
   },
   {
@@ -2715,7 +3817,10 @@
     "min": 42,
     "max": 42,
     "n": 2,
-    "knockdown": "hard knockdown"
+    "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -2745,6 +3850,9 @@
     "max": 42,
     "n": 2,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -2774,6 +3882,9 @@
     "max": 42,
     "n": 3,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 4
    }
   },
   {
@@ -2809,6 +3920,9 @@
     "max": 3,
     "n": 1,
     "knockdown": "none"
+   },
+   "patches": {
+    "20261013": 3
    }
   },
   {
@@ -2838,6 +3952,9 @@
     "max": 43,
     "n": 2,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -2866,7 +3983,10 @@
     "min": 15,
     "max": 15,
     "n": 2,
-    "knockdown": "back recovery"
+    "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -2895,7 +4015,10 @@
     "min": 44,
     "max": 44,
     "n": 2,
-    "knockdown": "hard knockdown"
+    "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -2930,6 +4053,9 @@
     "max": 51,
     "n": 6,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 6
    }
   },
   {
@@ -2959,6 +4085,9 @@
     "max": 16,
     "n": 2,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -2988,6 +4117,9 @@
     "max": 55,
     "n": 2,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -3023,6 +4155,82 @@
     "max": 59,
     "n": 8,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 8
+   }
+  },
+  {
+   "route": "5HP > Torbalan (OD) > Triglav (OD)",
+   "starter": "5HP",
+   "position": "midscreen",
+   "drive": 4,
+   "super": 0,
+   "stocks": 0,
+   "seen": 3,
+   "killed": 1,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 2270,
+     "median": 2270
+    },
+    "punish counter": {
+     "n": 2,
+     "best": 2160,
+     "median": 2160
+    }
+   },
+   "best": 2270,
+   "flagged": {
+    "punish counter": 2,
+    "clean hit": 1
+   },
+   "max_dist": 1.81,
+   "oki": {
+    "adv": 44,
+    "min": 44,
+    "max": 44,
+    "n": 2,
+    "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 2,
+     "killed": 0,
+     "best": 2160,
+     "damage": {
+      "punish counter": {
+       "n": 2,
+       "best": 2160,
+       "median": 2160
+      }
+     },
+     "flagged": {
+      "punish counter": 2
+     },
+     "max_dist": 1.78
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 1,
+     "best": 2270,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 2270,
+       "median": 2270
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 1.81
+    }
    }
   },
   {
@@ -3058,35 +4266,9 @@
     "max": 34,
     "n": 3,
     "knockdown": "back recovery"
-   }
-  },
-  {
-   "route": "5HP > Torbalan (OD) > Triglav (OD)",
-   "starter": "5HP",
-   "position": "midscreen",
-   "drive": 4,
-   "super": 0,
-   "stocks": 0,
-   "seen": 2,
-   "killed": 0,
-   "damage": {
-    "punish counter": {
-     "n": 2,
-     "best": 2160,
-     "median": 2160
-    }
    },
-   "best": 2160,
-   "flagged": {
-    "punish counter": 2
-   },
-   "max_dist": 1.78,
-   "oki": {
-    "adv": 44,
-    "min": 44,
-    "max": 44,
-    "n": 2,
-    "knockdown": "back recovery"
+   "patches": {
+    "20261013": 3
    }
   },
   {
@@ -3116,6 +4298,9 @@
     "max": 35,
     "n": 1,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -3151,6 +4336,9 @@
     "max": 42,
     "n": 1,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -3176,8 +4364,8 @@
    },
    "best": 1800,
    "flagged": {
-    "punish counter": 1,
-    "clean hit": 1
+    "clean hit": 1,
+    "punish counter": 1
    },
    "max_dist": 1.97,
    "oki": {
@@ -3185,7 +4373,10 @@
     "min": 44,
     "max": 44,
     "n": 2,
-    "knockdown": "hard knockdown"
+    "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -3227,6 +4418,9 @@
     "max": 46,
     "n": 9,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 9
    }
   },
   {
@@ -3236,11 +4430,11 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 10,
+   "seen": 11,
    "killed": 1,
    "damage": {
     "clean hit": {
-     "n": 2,
+     "n": 3,
      "best": 1440,
      "median": 1440
     },
@@ -3259,15 +4453,65 @@
    "flagged": {
     "counter hit": 4,
     "punish counter": 2,
-    "clean hit": 2
+    "clean hit": 3
    },
-   "max_dist": 1.89,
+   "max_dist": 1.91,
    "oki": {
     "adv": 44,
     "min": 18,
     "max": 44,
-    "n": 9,
+    "n": 10,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 10,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 10,
+     "killed": 1,
+     "best": 1760,
+     "damage": {
+      "clean hit": {
+       "n": 2,
+       "best": 1440,
+       "median": 1440
+      },
+      "counter hit": {
+       "n": 6,
+       "best": 1760,
+       "median": 1600
+      },
+      "punish counter": {
+       "n": 2,
+       "best": 1600,
+       "median": 1600
+      }
+     },
+     "flagged": {
+      "counter hit": 4,
+      "punish counter": 2,
+      "clean hit": 2
+     },
+     "max_dist": 1.89
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 1440,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 1440,
+       "median": 1440
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 1.91
+    }
    }
   },
   {
@@ -3303,6 +4547,9 @@
     "max": 38,
     "n": 2,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -3332,6 +4579,9 @@
     "max": 44,
     "n": 2,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -3361,6 +4611,9 @@
     "max": 45,
     "n": 3,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 3
    }
   },
   {
@@ -3390,6 +4643,9 @@
     "max": 44,
     "n": 2,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -3419,6 +4675,9 @@
     "max": 42,
     "n": 2,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -3448,6 +4707,9 @@
     "max": 55,
     "n": 2,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -3476,7 +4738,10 @@
     "min": 58,
     "max": 59,
     "n": 2,
-    "knockdown": "back recovery"
+    "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -3506,7 +4771,10 @@
     "clean hit": 1
    },
    "max_dist": 0.9,
-   "oki": null
+   "oki": null,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "5LK > Stribog",
@@ -3535,35 +4803,9 @@
     "max": 38,
     "n": 2,
     "knockdown": "hard knockdown"
-   }
-  },
-  {
-   "route": "5LK > Stribog (L)",
-   "starter": "5LK",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 2,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 2,
-     "best": 1160,
-     "median": 1160
-    }
    },
-   "best": 1160,
-   "flagged": {
-    "counter hit": 2
-   },
-   "max_dist": 1.28,
-   "oki": {
-    "adv": 38,
-    "min": 38,
-    "max": 38,
-    "n": 2,
-    "knockdown": "hard knockdown"
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -3593,6 +4835,164 @@
     "max": 38,
     "n": 3,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 3
+   }
+  },
+  {
+   "route": "5LK > Stribog (L)",
+   "starter": "5LK",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 1160,
+     "median": 1160
+    }
+   },
+   "best": 1160,
+   "flagged": {
+    "counter hit": 2
+   },
+   "max_dist": 1.28,
+   "oki": {
+    "adv": 38,
+    "min": 38,
+    "max": 38,
+    "n": 2,
+    "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
+   "route": "5LP > Stribog",
+   "starter": "5LP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 9,
+   "killed": 1,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 1100,
+     "median": 1100
+    },
+    "counter hit": {
+     "n": 7,
+     "best": 1740,
+     "median": 1160
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 1300,
+     "median": 1300
+    }
+   },
+   "best": 1740,
+   "flagged": {
+    "counter hit": 6,
+    "clean hit": 1,
+    "punish counter": 1
+   },
+   "max_dist": 1.68,
+   "oki": {
+    "adv": 38,
+    "min": 36,
+    "max": 38,
+    "n": 8,
+    "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 7,
+    "20261217": 2
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 7,
+     "killed": 1,
+     "best": 1300,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 1100,
+       "median": 1100
+      },
+      "counter hit": {
+       "n": 5,
+       "best": 1300,
+       "median": 1160
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 1300,
+       "median": 1300
+      }
+     },
+     "flagged": {
+      "counter hit": 4,
+      "clean hit": 1,
+      "punish counter": 1
+     },
+     "max_dist": 1.63
+    },
+    "20261217": {
+     "seen": 2,
+     "killed": 0,
+     "best": 1740,
+     "damage": {
+      "counter hit": {
+       "n": 2,
+       "best": 1740,
+       "median": 1450
+      }
+     },
+     "flagged": {
+      "counter hit": 2
+     },
+     "max_dist": 1.68
+    }
+   }
+  },
+  {
+   "route": "5LP > 6MP_1HIT_END > Stribog",
+   "starter": "5LP",
+   "position": "corner",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 1600,
+     "median": 1600
+    }
+   },
+   "best": 1600,
+   "flagged": {
+    "counter hit": 2
+   },
+   "max_dist": 0.7,
+   "oki": {
+    "adv": 42,
+    "min": 42,
+    "max": 42,
+    "n": 2,
+    "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261217": 2
    }
   },
   {
@@ -3628,6 +5028,9 @@
     "max": 38,
     "n": 2,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -3657,6 +5060,9 @@
     "max": 38,
     "n": 3,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 3
    }
   },
   {
@@ -3692,26 +5098,24 @@
     "max": 38,
     "n": 3,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 4
    }
   },
   {
    "route": "5LP > Stribog",
    "starter": "5LP",
-   "position": "midscreen",
+   "position": "corner",
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 7,
-   "killed": 1,
+   "seen": 2,
+   "killed": 0,
    "damage": {
-    "clean hit": {
-     "n": 1,
-     "best": 1100,
-     "median": 1100
-    },
     "counter hit": {
-     "n": 5,
-     "best": 1300,
+     "n": 1,
+     "best": 1160,
      "median": 1160
     },
     "punish counter": {
@@ -3722,17 +5126,54 @@
    },
    "best": 1300,
    "flagged": {
-    "counter hit": 4,
     "punish counter": 1,
-    "clean hit": 1
+    "counter hit": 1
    },
-   "max_dist": 1.63,
+   "max_dist": 1.67,
    "oki": {
     "adv": 38,
     "min": 38,
     "max": 38,
-    "n": 6,
+    "n": 2,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 1,
+     "killed": 0,
+     "best": 1300,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 1300,
+       "median": 1300
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 0.83
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 1160,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 1160,
+       "median": 1160
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 1.67
+    }
    }
   },
   {
@@ -3762,6 +5203,9 @@
     "max": 38,
     "n": 2,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -3789,6 +5233,9 @@
     "max": 43,
     "n": 2,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -3818,6 +5265,79 @@
     "max": 44,
     "n": 2,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
+   "route": "5MK > DRC > 2HP > Stribog > Torbalan (M) > Triglav (H)",
+   "starter": "5MK",
+   "position": "corner",
+   "drive": 3,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 2942,
+     "median": 2942
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 2942,
+     "median": 2942
+    }
+   },
+   "best": 2942,
+   "flagged": {
+    "punish counter": 1
+   },
+   "max_dist": 1.45,
+   "oki": {
+    "adv": 44,
+    "min": 44,
+    "max": 44,
+    "n": 2,
+    "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 1,
+     "killed": 0,
+     "best": 2942,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 2942,
+       "median": 2942
+      }
+     },
+     "flagged": {},
+     "max_dist": 1.33
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 2942,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 2942,
+       "median": 2942
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.45
+    }
    }
   },
   {
@@ -3847,6 +5367,9 @@
     "max": 45,
     "n": 2,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -3876,6 +5399,9 @@
     "max": 44,
     "n": 1,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -3905,6 +5431,9 @@
     "max": 94,
     "n": 2,
     "knockdown": "normal recovery"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -3914,7 +5443,7 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 12,
+   "seen": 13,
    "killed": 1,
    "damage": {
     "clean hit": {
@@ -3923,7 +5452,7 @@
      "median": 1600
     },
     "counter hit": {
-     "n": 6,
+     "n": 7,
      "best": 1920,
      "median": 1720
     },
@@ -3935,58 +5464,67 @@
    },
    "best": 1920,
    "flagged": {
-    "clean hit": 5,
-    "counter hit": 5,
-    "punish counter": 1
+    "counter hit": 6,
+    "punish counter": 1,
+    "clean hit": 5
    },
-   "max_dist": 1.52,
+   "max_dist": 1.59,
    "oki": {
-    "adv": 38,
+    "adv": 40,
     "min": 38,
     "max": 42,
-    "n": 11,
+    "n": 12,
     "knockdown": "hard knockdown"
-   }
-  },
-  {
-   "route": "5MK > Stribog",
-   "starter": "5MK",
-   "position": "corner",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 3,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 1,
-     "best": 1600,
-     "median": 1600
-    },
-    "counter hit": {
-     "n": 1,
-     "best": 1720,
-     "median": 1720
-    },
-    "punish counter": {
-     "n": 1,
+   },
+   "patches": {
+    "20261013": 12,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 12,
+     "killed": 1,
      "best": 1920,
-     "median": 1920
+     "damage": {
+      "clean hit": {
+       "n": 5,
+       "best": 1800,
+       "median": 1600
+      },
+      "counter hit": {
+       "n": 6,
+       "best": 1920,
+       "median": 1720
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 960,
+       "median": 960
+      }
+     },
+     "flagged": {
+      "counter hit": 5,
+      "punish counter": 1,
+      "clean hit": 5
+     },
+     "max_dist": 1.52
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 1920,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 1920,
+       "median": 1920
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 1.59
     }
-   },
-   "best": 1920,
-   "flagged": {
-    "counter hit": 1,
-    "clean hit": 1,
-    "punish counter": 1
-   },
-   "max_dist": 1.15,
-   "oki": {
-    "adv": 38,
-    "min": 38,
-    "max": 42,
-    "n": 3,
-    "knockdown": "hard knockdown"
    }
   },
   {
@@ -4019,6 +5557,53 @@
     "max": 42,
     "n": 2,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
+   "route": "5MK > Stribog",
+   "starter": "5MK",
+   "position": "corner",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 3,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 1600,
+     "median": 1600
+    },
+    "counter hit": {
+     "n": 1,
+     "best": 1720,
+     "median": 1720
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 1920,
+     "median": 1920
+    }
+   },
+   "best": 1920,
+   "flagged": {
+    "punish counter": 1,
+    "counter hit": 1,
+    "clean hit": 1
+   },
+   "max_dist": 1.15,
+   "oki": {
+    "adv": 38,
+    "min": 38,
+    "max": 42,
+    "n": 3,
+    "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 3
    }
   },
   {
@@ -4048,6 +5633,9 @@
     "max": 48,
     "n": 2,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -4082,6 +5670,9 @@
     "max": 42,
     "n": 1,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -4111,6 +5702,9 @@
     "max": 49,
     "n": 2,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -4136,8 +5730,8 @@
    },
    "best": 2920,
    "flagged": {
-    "clean hit": 1,
-    "counter hit": 1
+    "counter hit": 1,
+    "clean hit": 1
    },
    "max_dist": 3.16,
    "oki": {
@@ -4145,7 +5739,10 @@
     "min": 40,
     "max": 43,
     "n": 2,
-    "knockdown": "hard knockdown"
+    "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -4175,6 +5772,9 @@
     "max": 41,
     "n": 2,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -4210,6 +5810,9 @@
     "max": 47,
     "n": 2,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -4251,6 +5854,9 @@
     "max": 39,
     "n": 8,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 9
    }
   },
   {
@@ -4286,6 +5892,9 @@
     "max": 39,
     "n": 2,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -4327,6 +5936,9 @@
     "max": 39,
     "n": 4,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 4
    }
   },
   {
@@ -4356,6 +5968,76 @@
     "max": 48,
     "n": 3,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 3
+   }
+  },
+  {
+   "route": "Drive Impact > 2LP > Stribog > j.MK > 5HP",
+   "starter": "Drive Impact",
+   "position": "corner",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 2,
+     "best": 3260,
+     "median": 3260
+    }
+   },
+   "best": 3260,
+   "flagged": {
+    "clean hit": 2
+   },
+   "max_dist": 0.79,
+   "oki": {
+    "adv": 16,
+    "min": 15,
+    "max": 17,
+    "n": 2,
+    "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 1,
+     "killed": 0,
+     "best": 3260,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 3260,
+       "median": 3260
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 0.79
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 3260,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 3260,
+       "median": 3260
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 0.74
+    }
    }
   },
   {
@@ -4385,6 +6067,9 @@
     "max": 40,
     "n": 2,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -4414,6 +6099,9 @@
     "max": 39,
     "n": 1,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -4443,6 +6131,9 @@
     "max": 160,
     "n": 3,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 3
    }
   },
   {
@@ -4472,6 +6163,9 @@
     "max": 49,
     "n": 2,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -4500,7 +6194,10 @@
     "min": 41,
     "max": 44,
     "n": 2,
-    "knockdown": "hard knockdown"
+    "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -4526,11 +6223,14 @@
    },
    "best": 1370,
    "flagged": {
-    "clean hit": 1,
-    "punish counter": 1
+    "punish counter": 1,
+    "clean hit": 1
    },
    "max_dist": 4.9,
-   "oki": null
+   "oki": null,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "Torbalan (L) > Triglav (H)",
@@ -4555,8 +6255,8 @@
    },
    "best": 1600,
    "flagged": {
-    "punish counter": 1,
-    "clean hit": 3
+    "clean hit": 3,
+    "punish counter": 1
    },
    "max_dist": 4.9,
    "oki": {
@@ -4565,6 +6265,9 @@
     "max": 44,
     "n": 4,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 4
    }
   },
   {
@@ -4594,6 +6297,9 @@
     "max": 38,
     "n": 2,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -4628,6 +6334,9 @@
     "max": 34,
     "n": 1,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -4663,6 +6372,9 @@
     "max": 44,
     "n": 3,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 3
    }
   },
   {
@@ -4698,6 +6410,9 @@
     "max": 43,
     "n": 2,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -4732,6 +6447,9 @@
     "max": 22,
     "n": 2,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -4779,6 +6497,41 @@
     "max": 39,
     "n": 5,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 5
+   }
+  },
+  {
+   "route": "j.HK > 5HK > 2MP > DRC > 2HP > 2MK > 5HK > 5HK_HP > Departure > 5HK > 5HK_HP",
+   "starter": "j.HK",
+   "position": "midscreen",
+   "drive": 3,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "punish counter": {
+     "n": 2,
+     "best": 4109,
+     "median": 4109
+    }
+   },
+   "best": 4109,
+   "flagged": {
+    "punish counter": 2
+   },
+   "max_dist": 0.84,
+   "oki": {
+    "adv": -18,
+    "min": -39,
+    "max": 3,
+    "n": 2,
+    "knockdown": "none"
+   },
+   "patches": {
+    "20261217": 2
    }
   },
   {
@@ -4808,6 +6561,9 @@
     "max": 15,
     "n": 2,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -4843,6 +6599,9 @@
     "max": 44,
     "n": 2,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -4872,6 +6631,82 @@
     "max": 44,
     "n": 2,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
+   "route": "j.HK > 5HK > 2MP > Stribog",
+   "starter": "j.HK",
+   "position": "corner",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 3080,
+     "median": 3080
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 3080,
+     "median": 3080
+    }
+   },
+   "best": 3080,
+   "flagged": {
+    "punish counter": 1,
+    "counter hit": 1
+   },
+   "max_dist": 0.77,
+   "oki": {
+    "adv": 42,
+    "min": 42,
+    "max": 42,
+    "n": 2,
+    "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 1,
+     "killed": 0,
+     "best": 3080,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 3080,
+       "median": 3080
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 0.59
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 3080,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 3080,
+       "median": 3080
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 0.77
+    }
    }
   },
   {
@@ -4901,6 +6736,76 @@
     "max": 29,
     "n": 1,
     "knockdown": "none"
+   },
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
+   "route": "j.HK > 5HK",
+   "starter": "j.HK",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 1,
+   "damage": {
+    "punish counter": {
+     "n": 2,
+     "best": 1760,
+     "median": 1725
+    }
+   },
+   "best": 1760,
+   "flagged": {
+    "punish counter": 2
+   },
+   "max_dist": 1.44,
+   "oki": {
+    "adv": 7,
+    "min": 7,
+    "max": 7,
+    "n": 1,
+    "knockdown": "none"
+   },
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 1,
+     "killed": 0,
+     "best": 1760,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 1760,
+       "median": 1760
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.44
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 1,
+     "best": 1691,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 1691,
+       "median": 1691
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 0.43
+    }
    }
   },
   {
@@ -4930,6 +6835,9 @@
     "max": 68,
     "n": 2,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -4958,7 +6866,10 @@
     "min": 42,
     "max": 45,
     "n": 2,
-    "knockdown": "back recovery"
+    "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -4988,6 +6899,9 @@
     "max": 18,
     "n": 3,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 3
    }
   },
   {
@@ -5017,6 +6931,9 @@
     "max": 49,
     "n": 4,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 4
    }
   },
   {
@@ -5046,6 +6963,9 @@
     "max": 42,
     "n": 2,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -5075,6 +6995,9 @@
     "max": 42,
     "n": 2,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -5105,9 +7028,9 @@
    },
    "best": 1710,
    "flagged": {
-    "counter hit": 2,
     "clean hit": 3,
-    "punish counter": 2
+    "punish counter": 2,
+    "counter hit": 2
    },
    "max_dist": 0.87,
    "oki": {
@@ -5116,6 +7039,9 @@
     "max": 38,
     "n": 7,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 7
    }
   },
   {
@@ -5151,6 +7077,9 @@
     "max": 38,
     "n": 3,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 3
    }
   },
   {
@@ -5183,6 +7112,9 @@
     "max": 38,
     "n": 2,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -5212,6 +7144,9 @@
     "max": 48,
     "n": 2,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -5246,6 +7181,9 @@
     "max": 38,
     "n": 3,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 3
    }
   },
   {
@@ -5275,6 +7213,9 @@
     "max": 4,
     "n": 2,
     "knockdown": "none"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -5307,6 +7248,9 @@
     "max": 47,
     "n": 2,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -5342,6 +7286,9 @@
     "max": 15,
     "n": 1,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -5377,6 +7324,76 @@
     "max": 50,
     "n": 2,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
+   "route": "j.MK > 4HK > Triglav",
+   "starter": "j.MK",
+   "position": "corner",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 2260,
+     "median": 1880
+    }
+   },
+   "best": 2260,
+   "flagged": {
+    "counter hit": 2
+   },
+   "max_dist": 0.5,
+   "oki": {
+    "adv": 53,
+    "min": 51,
+    "max": 55,
+    "n": 2,
+    "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 1,
+     "killed": 0,
+     "best": 1500,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 1500,
+       "median": 1500
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": null
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 2260,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 2260,
+       "median": 2260
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 0.5
+    }
    }
   }
  ],
@@ -5411,7 +7428,10 @@
    "composed_from": "2LK > 2LP > 5LP > Stribog",
    "super_add": 3150,
    "super_add_n": 3,
-   "transition_seen": 4
+   "transition_seen": 4,
+   "patches": {
+    "20261013": 3
+   }
   },
   {
    "route": "2LK > 2LP > 5LP > Stribog > Critical Art (Interdiction)",
@@ -5444,7 +7464,10 @@
    "composed_from": "2LK > 2LP > 5LP > Stribog",
    "super_add": 3150,
    "super_add_n": 3,
-   "transition_seen": 4
+   "transition_seen": 4,
+   "patches": {
+    "20261013": 3
+   }
   },
   {
    "route": "2LK > 5LP > Stribog > Critical Art (Interdiction)",
@@ -5457,18 +7480,19 @@
    "killed": 0,
    "damage": {
     "clean hit": {
-     "n": 1,
+     "n": 2,
      "best": 4290,
      "median": 4290
     },
     "counter hit": {
-     "n": 1,
+     "n": 3,
      "best": 4330,
      "median": 4330
     }
    },
    "flagged": {
-    "clean hit": 1
+    "clean hit": 2,
+    "counter hit": 2
    },
    "best": 4330,
    "max_dist": 1.2,
@@ -5476,7 +7500,56 @@
    "composed_from": "2LK > 5LP > Stribog",
    "super_add": 3150,
    "super_add_n": 3,
-   "transition_seen": 4
+   "transition_seen": 4,
+   "patches": {
+    "20261013": 2,
+    "20261217": 3
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4330,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 4290,
+       "median": 4290
+      },
+      "counter hit": {
+       "n": 1,
+       "best": 4330,
+       "median": 4330
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 1.2
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4330,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 4290,
+       "median": 4290
+      },
+      "counter hit": {
+       "n": 2,
+       "best": 4330,
+       "median": 4330
+      }
+     },
+     "flagged": {
+      "counter hit": 2,
+      "clean hit": 1
+     },
+     "max_dist": 1.19
+    }
+   }
   },
   {
    "route": "2LK > 2LP > 5LP > Stribog > SA3 Interdiction",
@@ -5508,7 +7581,10 @@
    "composed_from": "2LK > 2LP > 5LP > Stribog",
    "super_add": 1613,
    "super_add_n": 2,
-   "transition_seen": 3
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 3
+   }
   },
   {
    "route": "2LK > 2LP > 5LP > Stribog > SA3 Interdiction",
@@ -5541,7 +7617,10 @@
    "composed_from": "2LK > 2LP > 5LP > Stribog",
    "super_add": 1613,
    "super_add_n": 2,
-   "transition_seen": 3
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 3
+   }
   },
   {
    "route": "2LK > 5LP > Stribog > SA3 Interdiction",
@@ -5554,18 +7633,19 @@
    "killed": 0,
    "damage": {
     "clean hit": {
-     "n": 1,
+     "n": 2,
      "best": 2753,
      "median": 2753
     },
     "counter hit": {
-     "n": 1,
+     "n": 3,
      "best": 2793,
      "median": 2793
     }
    },
    "flagged": {
-    "clean hit": 1
+    "clean hit": 2,
+    "counter hit": 2
    },
    "best": 2793,
    "max_dist": 1.2,
@@ -5573,7 +7653,56 @@
    "composed_from": "2LK > 5LP > Stribog",
    "super_add": 1613,
    "super_add_n": 2,
-   "transition_seen": 3
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 2,
+    "20261217": 3
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 2793,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 2753,
+       "median": 2753
+      },
+      "counter hit": {
+       "n": 1,
+       "best": 2793,
+       "median": 2793
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 1.2
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 2793,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 2753,
+       "median": 2753
+      },
+      "counter hit": {
+       "n": 2,
+       "best": 2793,
+       "median": 2793
+      }
+     },
+     "flagged": {
+      "counter hit": 2,
+      "clean hit": 1
+     },
+     "max_dist": 1.19
+    }
+   }
   },
   {
    "route": "2LP > Stribog > Critical Art (Interdiction)",
@@ -5591,7 +7720,7 @@
      "median": 4390
     },
     "counter hit": {
-     "n": 9,
+     "n": 10,
      "best": 4560,
      "median": 4310
     },
@@ -5607,10 +7736,10 @@
     }
    },
    "flagged": {
-    "counter hit": 7,
-    "reversal": 3,
+    "counter hit": 8,
     "punish counter": 3,
-    "clean hit": 1
+    "clean hit": 1,
+    "reversal": 3
    },
    "best": 5310,
    "max_dist": 1.58,
@@ -5618,7 +7747,63 @@
    "composed_from": "2LP > Stribog",
    "super_add": 3150,
    "super_add_n": 3,
-   "transition_seen": 4
+   "transition_seen": 4,
+   "patches": {
+    "20261013": 16,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 5310,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 4390,
+       "median": 4390
+      },
+      "counter hit": {
+       "n": 9,
+       "best": 4560,
+       "median": 4310
+      },
+      "punish counter": {
+       "n": 3,
+       "best": 5310,
+       "median": 4560
+      },
+      "reversal": {
+       "n": 3,
+       "best": 4560,
+       "median": 4560
+      }
+     },
+     "flagged": {
+      "counter hit": 7,
+      "punish counter": 3,
+      "clean hit": 1,
+      "reversal": 3
+     },
+     "max_dist": 1.58
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4310,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 4310,
+       "median": 4310
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 1.44
+    }
+   }
   },
   {
    "route": "2LP > 6MP_1HIT_END > 6MP > Stribog > Critical Art (Interdiction)",
@@ -5630,14 +7815,20 @@
    "seen": 0,
    "killed": 0,
    "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 4860,
+     "median": 4860
+    },
     "punish counter": {
-     "n": 3,
+     "n": 4,
      "best": 5140,
      "median": 4860
     }
    },
    "flagged": {
-    "punish counter": 3
+    "punish counter": 4,
+    "counter hit": 1
    },
    "best": 5140,
    "max_dist": 1.25,
@@ -5645,7 +7836,51 @@
    "composed_from": "2LP > 6MP_1HIT_END > 6MP > Stribog",
    "super_add": 3150,
    "super_add_n": 3,
-   "transition_seen": 4
+   "transition_seen": 4,
+   "patches": {
+    "20261013": 3,
+    "20261217": 2
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 5140,
+     "damage": {
+      "punish counter": {
+       "n": 3,
+       "best": 5140,
+       "median": 4860
+      }
+     },
+     "flagged": {
+      "punish counter": 3
+     },
+     "max_dist": 1.25
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4860,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 4860,
+       "median": 4860
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 4860,
+       "median": 4860
+      }
+     },
+     "flagged": {
+      "punish counter": 1,
+      "counter hit": 1
+     },
+     "max_dist": 0.86
+    }
+   }
   },
   {
    "route": "2LP > 6MP_1HIT_END > 6MP > Stribog > Critical Art (Interdiction)",
@@ -5678,7 +7913,10 @@
    "composed_from": "2LP > 6MP_1HIT_END > 6MP > Stribog",
    "super_add": 3150,
    "super_add_n": 3,
-   "transition_seen": 4
+   "transition_seen": 4,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "2LP > 2MP > Stribog > Critical Art (Interdiction)",
@@ -5705,7 +7943,10 @@
    "composed_from": "2LP > 2MP > Stribog",
    "super_add": 3150,
    "super_add_n": 3,
-   "transition_seen": 4
+   "transition_seen": 4,
+   "patches": {
+    "20261013": 3
+   }
   },
   {
    "route": "2LP > 5MK > Stribog > Critical Art (Interdiction)",
@@ -5737,7 +7978,10 @@
    "composed_from": "2LP > 5MK > Stribog",
    "super_add": 3150,
    "super_add_n": 3,
-   "transition_seen": 4
+   "transition_seen": 4,
+   "patches": {
+    "20261013": 6
+   }
   },
   {
    "route": "2LP > 5MK > Stribog > Critical Art (Interdiction)",
@@ -5770,7 +8014,10 @@
    "composed_from": "2LP > 5MK > Stribog",
    "super_add": 3150,
    "super_add_n": 3,
-   "transition_seen": 4
+   "transition_seen": 4,
+   "patches": {
+    "20261013": 6
+   }
   },
   {
    "route": "2LP > 5LP > Stribog > Critical Art (Interdiction)",
@@ -5788,7 +8035,7 @@
      "median": 4390
     },
     "counter hit": {
-     "n": 11,
+     "n": 12,
      "best": 4560,
      "median": 4560
     },
@@ -5805,7 +8052,7 @@
    },
    "flagged": {
     "punish counter": 6,
-    "counter hit": 9,
+    "counter hit": 10,
     "reversal": 1,
     "clean hit": 2
    },
@@ -5815,7 +8062,128 @@
    "composed_from": "2LP > 5LP > Stribog",
    "super_add": 3150,
    "super_add_n": 3,
-   "transition_seen": 4
+   "transition_seen": 4,
+   "patches": {
+    "20261013": 20,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4638,
+     "damage": {
+      "clean hit": {
+       "n": 2,
+       "best": 4390,
+       "median": 4390
+      },
+      "counter hit": {
+       "n": 11,
+       "best": 4560,
+       "median": 4560
+      },
+      "punish counter": {
+       "n": 6,
+       "best": 4560,
+       "median": 4450
+      },
+      "reversal": {
+       "n": 1,
+       "best": 4638,
+       "median": 4638
+      }
+     },
+     "flagged": {
+      "punish counter": 6,
+      "counter hit": 9,
+      "reversal": 1,
+      "clean hit": 2
+     },
+     "max_dist": 1.17
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4450,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 4450,
+       "median": 4450
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 0.93
+    }
+   }
+  },
+  {
+   "route": "2LP > 5MK > DRC > 2HP > Stribog > Torbalan (M) > Triglav > Critical Art (Interdiction)",
+   "starter": "2LP",
+   "position": "midscreen",
+   "drive": 3,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "punish counter": {
+     "n": 2,
+     "best": 4570,
+     "median": 4570
+    }
+   },
+   "flagged": {
+    "punish counter": 2
+   },
+   "best": 4570,
+   "max_dist": 1.4,
+   "oki": null,
+   "composed_from": "2LP > 5MK > DRC > 2HP > Stribog > Torbalan (M) > Triglav",
+   "super_add": 2158,
+   "super_add_n": 2,
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4570,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 4570,
+       "median": 4570
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.1
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4570,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 4570,
+       "median": 4570
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.4
+    }
+   }
   },
   {
    "route": "2LP > Stribog > Critical Art (Interdiction)",
@@ -5854,7 +8222,10 @@
    "composed_from": "2LP > Stribog",
    "super_add": 3150,
    "super_add_n": 3,
-   "transition_seen": 4
+   "transition_seen": 4,
+   "patches": {
+    "20261013": 14
+   }
   },
   {
    "route": "2LP > 5LP > Stribog > Critical Art (Interdiction)",
@@ -5872,7 +8243,7 @@
      "median": 4390
     },
     "counter hit": {
-     "n": 12,
+     "n": 14,
      "best": 4560,
      "median": 4560
     },
@@ -5888,10 +8259,10 @@
     }
    },
    "flagged": {
-    "counter hit": 10,
-    "punish counter": 1,
+    "counter hit": 12,
     "clean hit": 2,
-    "reversal": 3
+    "reversal": 3,
+    "punish counter": 1
    },
    "best": 4560,
    "max_dist": 1.28,
@@ -5899,7 +8270,63 @@
    "composed_from": "2LP > 5LP > Stribog",
    "super_add": 3150,
    "super_add_n": 3,
-   "transition_seen": 4
+   "transition_seen": 4,
+   "patches": {
+    "20261013": 20,
+    "20261217": 2
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4560,
+     "damage": {
+      "clean hit": {
+       "n": 4,
+       "best": 4500,
+       "median": 4390
+      },
+      "counter hit": {
+       "n": 12,
+       "best": 4560,
+       "median": 4560
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 4560,
+       "median": 4560
+      },
+      "reversal": {
+       "n": 3,
+       "best": 4560,
+       "median": 4560
+      }
+     },
+     "flagged": {
+      "counter hit": 10,
+      "clean hit": 2,
+      "reversal": 3,
+      "punish counter": 1
+     },
+     "max_dist": 1.28
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4560,
+     "damage": {
+      "counter hit": {
+       "n": 2,
+       "best": 4560,
+       "median": 4505
+      }
+     },
+     "flagged": {
+      "counter hit": 2
+     },
+     "max_dist": 0.93
+    }
+   }
   },
   {
    "route": "2LP > 2LK > 5LP > Stribog > Critical Art (Interdiction)",
@@ -5920,11 +8347,17 @@
      "n": 1,
      "best": 4480,
      "median": 4480
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 4480,
+     "median": 4480
     }
    },
    "flagged": {
     "clean hit": 1,
-    "counter hit": 1
+    "counter hit": 1,
+    "punish counter": 1
    },
    "best": 4480,
    "max_dist": 0.7,
@@ -5932,7 +8365,116 @@
    "composed_from": "2LP > 2LK > 5LP > Stribog",
    "super_add": 3150,
    "super_add_n": 3,
-   "transition_seen": 4
+   "transition_seen": 4,
+   "patches": {
+    "20261013": 2,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4480,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 4420,
+       "median": 4420
+      },
+      "counter hit": {
+       "n": 1,
+       "best": 4480,
+       "median": 4480
+      }
+     },
+     "flagged": {
+      "clean hit": 1,
+      "counter hit": 1
+     },
+     "max_dist": 0.7
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4480,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 4480,
+       "median": 4480
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 0.7
+    }
+   }
+  },
+  {
+   "route": "2LP > 5MK > DRC > 2HP > Stribog > Torbalan (M) > Triglav > SA3 Interdiction",
+   "starter": "2LP",
+   "position": "midscreen",
+   "drive": 3,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "punish counter": {
+     "n": 2,
+     "best": 4343,
+     "median": 4343
+    }
+   },
+   "flagged": {
+    "punish counter": 2
+   },
+   "best": 4343,
+   "max_dist": 1.4,
+   "oki": null,
+   "composed_from": "2LP > 5MK > DRC > 2HP > Stribog > Torbalan (M) > Triglav",
+   "super_add": 1931,
+   "super_add_n": 6,
+   "transition_seen": 16,
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4343,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 4343,
+       "median": 4343
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.1
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4343,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 4343,
+       "median": 4343
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.4
+    }
+   }
   },
   {
    "route": "2LP > 5MK > Stribog (OD) > Triglav (OD) > SA3 Interdiction",
@@ -5965,7 +8507,10 @@
    "composed_from": "2LP > 5MK > Stribog (OD) > Triglav (OD)",
    "super_add": 2089,
    "super_add_n": 2,
-   "transition_seen": 5
+   "transition_seen": 5,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "2LP > 5MK > Stribog (OD) > Triglav (OD) > SA3 Interdiction",
@@ -5992,7 +8537,10 @@
    "composed_from": "2LP > 5MK > Stribog (OD) > Triglav (OD)",
    "super_add": 2089,
    "super_add_n": 2,
-   "transition_seen": 5
+   "transition_seen": 5,
+   "patches": {
+    "20261013": 3
+   }
   },
   {
    "route": "2LP > Stribog > SA3 Interdiction",
@@ -6010,7 +8558,7 @@
      "median": 2853
     },
     "counter hit": {
-     "n": 9,
+     "n": 10,
      "best": 3023,
      "median": 2773
     },
@@ -6026,10 +8574,10 @@
     }
    },
    "flagged": {
-    "counter hit": 7,
-    "reversal": 3,
+    "counter hit": 8,
     "punish counter": 3,
-    "clean hit": 1
+    "clean hit": 1,
+    "reversal": 3
    },
    "best": 3773,
    "max_dist": 1.58,
@@ -6037,7 +8585,63 @@
    "composed_from": "2LP > Stribog",
    "super_add": 1613,
    "super_add_n": 2,
-   "transition_seen": 3
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 16,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3773,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 2853,
+       "median": 2853
+      },
+      "counter hit": {
+       "n": 9,
+       "best": 3023,
+       "median": 2773
+      },
+      "punish counter": {
+       "n": 3,
+       "best": 3773,
+       "median": 3023
+      },
+      "reversal": {
+       "n": 3,
+       "best": 3023,
+       "median": 3023
+      }
+     },
+     "flagged": {
+      "counter hit": 7,
+      "punish counter": 3,
+      "clean hit": 1,
+      "reversal": 3
+     },
+     "max_dist": 1.58
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 2773,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 2773,
+       "median": 2773
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 1.44
+    }
+   }
   },
   {
    "route": "2LP > 6MP_1HIT_END > 6MP > Stribog > SA3 Interdiction",
@@ -6049,14 +8653,20 @@
    "seen": 0,
    "killed": 0,
    "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 3323,
+     "median": 3323
+    },
     "punish counter": {
-     "n": 3,
+     "n": 4,
      "best": 3603,
      "median": 3323
     }
    },
    "flagged": {
-    "punish counter": 3
+    "punish counter": 4,
+    "counter hit": 1
    },
    "best": 3603,
    "max_dist": 1.25,
@@ -6064,7 +8674,51 @@
    "composed_from": "2LP > 6MP_1HIT_END > 6MP > Stribog",
    "super_add": 1613,
    "super_add_n": 2,
-   "transition_seen": 3
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 3,
+    "20261217": 2
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3603,
+     "damage": {
+      "punish counter": {
+       "n": 3,
+       "best": 3603,
+       "median": 3323
+      }
+     },
+     "flagged": {
+      "punish counter": 3
+     },
+     "max_dist": 1.25
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3323,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 3323,
+       "median": 3323
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 3323,
+       "median": 3323
+      }
+     },
+     "flagged": {
+      "punish counter": 1,
+      "counter hit": 1
+     },
+     "max_dist": 0.86
+    }
+   }
   },
   {
    "route": "2LP > 6MP_1HIT_END > 6MP > Stribog > SA3 Interdiction",
@@ -6097,7 +8751,10 @@
    "composed_from": "2LP > 6MP_1HIT_END > 6MP > Stribog",
    "super_add": 1613,
    "super_add_n": 2,
-   "transition_seen": 3
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "2LP > 2MP > Stribog > SA3 Interdiction",
@@ -6124,7 +8781,10 @@
    "composed_from": "2LP > 2MP > Stribog",
    "super_add": 1613,
    "super_add_n": 2,
-   "transition_seen": 3
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 3
+   }
   },
   {
    "route": "2LP > 5MK > Stribog > SA3 Interdiction",
@@ -6156,7 +8816,10 @@
    "composed_from": "2LP > 5MK > Stribog",
    "super_add": 1613,
    "super_add_n": 2,
-   "transition_seen": 3
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 6
+   }
   },
   {
    "route": "2LP > 5MK > Stribog > SA3 Interdiction",
@@ -6189,7 +8852,10 @@
    "composed_from": "2LP > 5MK > Stribog",
    "super_add": 1613,
    "super_add_n": 2,
-   "transition_seen": 3
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 6
+   }
   },
   {
    "route": "2LP > 5LP > Stribog > SA3 Interdiction",
@@ -6207,7 +8873,7 @@
      "median": 2853
     },
     "counter hit": {
-     "n": 11,
+     "n": 12,
      "best": 3023,
      "median": 3023
     },
@@ -6224,7 +8890,7 @@
    },
    "flagged": {
     "punish counter": 6,
-    "counter hit": 9,
+    "counter hit": 10,
     "reversal": 1,
     "clean hit": 2
    },
@@ -6234,7 +8900,63 @@
    "composed_from": "2LP > 5LP > Stribog",
    "super_add": 1613,
    "super_add_n": 2,
-   "transition_seen": 3
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 20,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3101,
+     "damage": {
+      "clean hit": {
+       "n": 2,
+       "best": 2853,
+       "median": 2853
+      },
+      "counter hit": {
+       "n": 11,
+       "best": 3023,
+       "median": 3023
+      },
+      "punish counter": {
+       "n": 6,
+       "best": 3023,
+       "median": 2913
+      },
+      "reversal": {
+       "n": 1,
+       "best": 3101,
+       "median": 3101
+      }
+     },
+     "flagged": {
+      "punish counter": 6,
+      "counter hit": 9,
+      "reversal": 1,
+      "clean hit": 2
+     },
+     "max_dist": 1.17
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 2913,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 2913,
+       "median": 2913
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 0.93
+    }
+   }
   },
   {
    "route": "2LP > Stribog > SA3 Interdiction",
@@ -6273,7 +8995,10 @@
    "composed_from": "2LP > Stribog",
    "super_add": 1613,
    "super_add_n": 2,
-   "transition_seen": 3
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 14
+   }
   },
   {
    "route": "2LP > 5LP > Stribog > SA3 Interdiction",
@@ -6291,7 +9016,7 @@
      "median": 2853
     },
     "counter hit": {
-     "n": 12,
+     "n": 14,
      "best": 3023,
      "median": 3023
     },
@@ -6307,10 +9032,10 @@
     }
    },
    "flagged": {
-    "counter hit": 10,
-    "punish counter": 1,
+    "counter hit": 12,
     "clean hit": 2,
-    "reversal": 3
+    "reversal": 3,
+    "punish counter": 1
    },
    "best": 3023,
    "max_dist": 1.28,
@@ -6318,7 +9043,63 @@
    "composed_from": "2LP > 5LP > Stribog",
    "super_add": 1613,
    "super_add_n": 2,
-   "transition_seen": 3
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 20,
+    "20261217": 2
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3023,
+     "damage": {
+      "clean hit": {
+       "n": 4,
+       "best": 2963,
+       "median": 2853
+      },
+      "counter hit": {
+       "n": 12,
+       "best": 3023,
+       "median": 3023
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 3023,
+       "median": 3023
+      },
+      "reversal": {
+       "n": 3,
+       "best": 3023,
+       "median": 3023
+      }
+     },
+     "flagged": {
+      "counter hit": 10,
+      "clean hit": 2,
+      "reversal": 3,
+      "punish counter": 1
+     },
+     "max_dist": 1.28
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3023,
+     "damage": {
+      "counter hit": {
+       "n": 2,
+       "best": 3023,
+       "median": 2968
+      }
+     },
+     "flagged": {
+      "counter hit": 2
+     },
+     "max_dist": 0.93
+    }
+   }
   },
   {
    "route": "2LP > 2LK > 5LP > Stribog > SA3 Interdiction",
@@ -6339,11 +9120,17 @@
      "n": 1,
      "best": 2943,
      "median": 2943
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 2943,
+     "median": 2943
     }
    },
    "flagged": {
     "clean hit": 1,
-    "counter hit": 1
+    "counter hit": 1,
+    "punish counter": 1
    },
    "best": 2943,
    "max_dist": 0.7,
@@ -6351,7 +9138,51 @@
    "composed_from": "2LP > 2LK > 5LP > Stribog",
    "super_add": 1613,
    "super_add_n": 2,
-   "transition_seen": 3
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 2,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 2943,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 2883,
+       "median": 2883
+      },
+      "counter hit": {
+       "n": 1,
+       "best": 2943,
+       "median": 2943
+      }
+     },
+     "flagged": {
+      "clean hit": 1,
+      "counter hit": 1
+     },
+     "max_dist": 0.7
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 2943,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 2943,
+       "median": 2943
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 0.7
+    }
+   }
   },
   {
    "route": "2MK > Stribog (H) > Torbalan (M) > Triglav > Critical Art (Interdiction)",
@@ -6384,7 +9215,10 @@
    "composed_from": "2MK > Stribog (H) > Torbalan (M) > Triglav",
    "super_add": 2158,
    "super_add_n": 2,
-   "transition_seen": 3
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "2MK > 2LP > Stribog > Critical Art (Interdiction)",
@@ -6411,40 +9245,10 @@
    "composed_from": "2MK > 2LP > Stribog",
    "super_add": 3150,
    "super_add_n": 3,
-   "transition_seen": 4
-  },
-  {
-   "route": "2MK > Stribog (H) > Torbalan (M) > Triglav > SA3 Interdiction",
-   "starter": "2MK",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 1,
-     "best": 5320,
-     "median": 5320
-    },
-    "punish counter": {
-     "n": 1,
-     "best": 5200,
-     "median": 5200
-    }
-   },
-   "flagged": {
-    "clean hit": 1,
-    "punish counter": 1
-   },
-   "best": 5320,
-   "max_dist": 1.59,
-   "oki": null,
-   "composed_from": "2MK > Stribog (H) > Torbalan (M) > Triglav",
-   "super_add": 2000,
-   "super_add_n": 9,
-   "transition_seen": 15
+   "transition_seen": 4,
+   "patches": {
+    "20261013": 6
+   }
   },
   {
    "route": "2MK > 2MP > Stribog > Critical Art (Interdiction)",
@@ -6457,7 +9261,7 @@
    "killed": 0,
    "damage": {
     "clean hit": {
-     "n": 3,
+     "n": 4,
      "best": 5170,
      "median": 5170
     },
@@ -6467,14 +9271,14 @@
      "median": 5310
     },
     "punish counter": {
-     "n": 1,
-     "best": 4960,
-     "median": 4960
+     "n": 2,
+     "best": 5310,
+     "median": 5135
     }
    },
    "flagged": {
-    "punish counter": 1,
-    "clean hit": 3,
+    "punish counter": 2,
+    "clean hit": 4,
     "counter hit": 2
    },
    "best": 5310,
@@ -6483,7 +9287,63 @@
    "composed_from": "2MK > 2MP > Stribog",
    "super_add": 3150,
    "super_add_n": 3,
-   "transition_seen": 4
+   "transition_seen": 4,
+   "patches": {
+    "20261013": 7,
+    "20261217": 2
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 5310,
+     "damage": {
+      "clean hit": {
+       "n": 3,
+       "best": 5170,
+       "median": 5170
+      },
+      "counter hit": {
+       "n": 3,
+       "best": 5310,
+       "median": 5310
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 4960,
+       "median": 4960
+      }
+     },
+     "flagged": {
+      "punish counter": 1,
+      "clean hit": 3,
+      "counter hit": 2
+     },
+     "max_dist": 1.17
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 5310,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 5170,
+       "median": 5170
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 5310,
+       "median": 5310
+      }
+     },
+     "flagged": {
+      "clean hit": 1,
+      "punish counter": 1
+     },
+     "max_dist": 0.95
+    }
+   }
   },
   {
    "route": "2MK > 2MP > Stribog > Critical Art (Interdiction)",
@@ -6516,7 +9376,46 @@
    "composed_from": "2MK > 2MP > Stribog",
    "super_add": 3150,
    "super_add_n": 3,
-   "transition_seen": 4
+   "transition_seen": 4,
+   "patches": {
+    "20261013": 3
+   }
+  },
+  {
+   "route": "2MK > Stribog (H) > Torbalan (M) > Triglav > SA3 Interdiction",
+   "starter": "2MK",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 5302,
+     "median": 5302
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 5182,
+     "median": 5182
+    }
+   },
+   "flagged": {
+    "clean hit": 1,
+    "punish counter": 1
+   },
+   "best": 5302,
+   "max_dist": 1.59,
+   "oki": null,
+   "composed_from": "2MK > Stribog (H) > Torbalan (M) > Triglav",
+   "super_add": 1982,
+   "super_add_n": 9,
+   "transition_seen": 16,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "2MK > 5LK > Stribog > Critical Art (Interdiction)",
@@ -6549,7 +9448,10 @@
    "composed_from": "2MK > 5LK > Stribog",
    "super_add": 3150,
    "super_add_n": 3,
-   "transition_seen": 4
+   "transition_seen": 4,
+   "patches": {
+    "20261013": 16
+   }
   },
   {
    "route": "2MK > 5LK > Stribog > Critical Art (Interdiction)",
@@ -6576,7 +9478,10 @@
    "composed_from": "2MK > 5LK > Stribog",
    "super_add": 3150,
    "super_add_n": 3,
-   "transition_seen": 4
+   "transition_seen": 4,
+   "patches": {
+    "20261013": 5
+   }
   },
   {
    "route": "2MK > 2MP > Stribog (OD) > Triglav (OD) > SA3 Interdiction",
@@ -6614,7 +9519,10 @@
    "composed_from": "2MK > 2MP > Stribog (OD) > Triglav (OD)",
    "super_add": 2089,
    "super_add_n": 2,
-   "transition_seen": 5
+   "transition_seen": 5,
+   "patches": {
+    "20261013": 4
+   }
   },
   {
    "route": "2MK > 2LP > Stribog > SA3 Interdiction",
@@ -6641,7 +9549,10 @@
    "composed_from": "2MK > 2LP > Stribog",
    "super_add": 1613,
    "super_add_n": 2,
-   "transition_seen": 3
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 6
+   }
   },
   {
    "route": "2MK > 2MP > Stribog > SA3 Interdiction",
@@ -6654,7 +9565,7 @@
    "killed": 0,
    "damage": {
     "clean hit": {
-     "n": 3,
+     "n": 4,
      "best": 3633,
      "median": 3633
     },
@@ -6664,14 +9575,14 @@
      "median": 3773
     },
     "punish counter": {
-     "n": 1,
-     "best": 3423,
-     "median": 3423
+     "n": 2,
+     "best": 3773,
+     "median": 3598
     }
    },
    "flagged": {
-    "punish counter": 1,
-    "clean hit": 3,
+    "punish counter": 2,
+    "clean hit": 4,
     "counter hit": 2
    },
    "best": 3773,
@@ -6680,7 +9591,63 @@
    "composed_from": "2MK > 2MP > Stribog",
    "super_add": 1613,
    "super_add_n": 2,
-   "transition_seen": 3
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 7,
+    "20261217": 2
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3773,
+     "damage": {
+      "clean hit": {
+       "n": 3,
+       "best": 3633,
+       "median": 3633
+      },
+      "counter hit": {
+       "n": 3,
+       "best": 3773,
+       "median": 3773
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 3423,
+       "median": 3423
+      }
+     },
+     "flagged": {
+      "punish counter": 1,
+      "clean hit": 3,
+      "counter hit": 2
+     },
+     "max_dist": 1.17
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3773,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 3633,
+       "median": 3633
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 3773,
+       "median": 3773
+      }
+     },
+     "flagged": {
+      "clean hit": 1,
+      "punish counter": 1
+     },
+     "max_dist": 0.95
+    }
+   }
   },
   {
    "route": "2MK > 2MP > Stribog > SA3 Interdiction",
@@ -6713,7 +9680,10 @@
    "composed_from": "2MK > 2MP > Stribog",
    "super_add": 1613,
    "super_add_n": 2,
-   "transition_seen": 3
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 3
+   }
   },
   {
    "route": "2MK > 5LK > Stribog > SA3 Interdiction",
@@ -6746,7 +9716,10 @@
    "composed_from": "2MK > 5LK > Stribog",
    "super_add": 1613,
    "super_add_n": 2,
-   "transition_seen": 3
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 16
+   }
   },
   {
    "route": "2MK > 5LK > Stribog > SA3 Interdiction",
@@ -6773,7 +9746,10 @@
    "composed_from": "2MK > 5LK > Stribog",
    "super_add": 1613,
    "super_add_n": 2,
-   "transition_seen": 3
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 5
+   }
   },
   {
    "route": "2MP > 5MK > Stribog > Critical Art (Interdiction)",
@@ -6805,7 +9781,10 @@
    "composed_from": "2MP > 5MK > Stribog",
    "super_add": 3150,
    "super_add_n": 3,
-   "transition_seen": 4
+   "transition_seen": 4,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "2MP > Stribog > Critical Art (Interdiction)",
@@ -6844,7 +9823,152 @@
    "composed_from": "2MP > Stribog",
    "super_add": 3150,
    "super_add_n": 3,
-   "transition_seen": 4
+   "transition_seen": 4,
+   "patches": {
+    "20261013": 10
+   }
+  },
+  {
+   "route": "2MP > Stribog > Critical Art (Interdiction)",
+   "starter": "2MP",
+   "position": "corner",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 5430,
+     "median": 5250
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 5070,
+     "median": 5070
+    }
+   },
+   "flagged": {
+    "counter hit": 2,
+    "punish counter": 1
+   },
+   "best": 5430,
+   "max_dist": 1.51,
+   "oki": null,
+   "composed_from": "2MP > Stribog",
+   "super_add": 3150,
+   "super_add_n": 3,
+   "transition_seen": 4,
+   "patches": {
+    "20261013": 2,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 5070,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 5070,
+       "median": 5070
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 5070,
+       "median": 5070
+      }
+     },
+     "flagged": {
+      "counter hit": 1,
+      "punish counter": 1
+     },
+     "max_dist": 1.51
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 5430,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 5430,
+       "median": 5430
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 0.7
+    }
+   }
+  },
+  {
+   "route": "2MP > 5MK > Stribog > Critical Art (Interdiction)",
+   "starter": "2MP",
+   "position": "corner",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "punish counter": {
+     "n": 2,
+     "best": 5430,
+     "median": 4860
+    }
+   },
+   "flagged": {
+    "punish counter": 2
+   },
+   "best": 5430,
+   "max_dist": 1.2,
+   "oki": null,
+   "composed_from": "2MP > 5MK > Stribog",
+   "super_add": 3150,
+   "super_add_n": 3,
+   "transition_seen": 4,
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4290,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 4290,
+       "median": 4290
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.08
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 5430,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 5430,
+       "median": 5430
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.2
+    }
+   }
   },
   {
    "route": "2MP > 5HK > 5HK_HP > Stribog (OD) > Triglav (OD) > SA3 Interdiction",
@@ -6876,7 +10000,10 @@
    "composed_from": "2MP > 5HK > 5HK_HP > Stribog (OD) > Triglav (OD)",
    "super_add": 2089,
    "super_add_n": 2,
-   "transition_seen": 5
+   "transition_seen": 5,
+   "patches": {
+    "20261013": 3
+   }
   },
   {
    "route": "2MP > DRC > 2HP > Stribog > Torbalan > Triglav > Critical Art (Interdiction)",
@@ -6915,7 +10042,10 @@
    "composed_from": "2MP > DRC > 2HP > Stribog > Torbalan > Triglav",
    "super_add": 2158,
    "super_add_n": 2,
-   "transition_seen": 3
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 10
+   }
   },
   {
    "route": "2MP > DRC > 2HP > Stribog > Torbalan > Triglav > SA3 Interdiction",
@@ -6947,34 +10077,10 @@
    "composed_from": "2MP > DRC > 2HP > Stribog > Torbalan > Triglav",
    "super_add": 1931,
    "super_add_n": 6,
-   "transition_seen": 15
-  },
-  {
-   "route": "2MP > DRC > 2HP > Stribog > Torbalan (M) > Triglav > Critical Art (Interdiction)",
-   "starter": "2MP",
-   "position": "midscreen",
-   "drive": 3,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 4,
-     "best": 5100,
-     "median": 5100
-    }
-   },
-   "flagged": {
-    "counter hit": 4
-   },
-   "best": 5100,
-   "max_dist": 1.53,
-   "oki": null,
-   "composed_from": "2MP > DRC > 2HP > Stribog > Torbalan (M) > Triglav",
-   "super_add": 2158,
-   "super_add_n": 2,
-   "transition_seen": 3
+   "transition_seen": 16,
+   "patches": {
+    "20261013": 3
+   }
   },
   {
    "route": "2MP > DRC > 5HP > Stribog > Torbalan > Triglav > Critical Art (Interdiction)",
@@ -7007,40 +10113,40 @@
    "composed_from": "2MP > DRC > 5HP > Stribog > Torbalan > Triglav",
    "super_add": 2158,
    "super_add_n": 2,
-   "transition_seen": 3
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
-   "route": "2MP > Stribog > Critical Art (Interdiction)",
+   "route": "2MP > DRC > 2HP > Stribog > Torbalan (M) > Triglav > Critical Art (Interdiction)",
    "starter": "2MP",
-   "position": "corner",
-   "drive": 0,
+   "position": "midscreen",
+   "drive": 3,
    "super": 3,
    "stocks": 0,
    "seen": 0,
    "killed": 0,
    "damage": {
     "counter hit": {
-     "n": 1,
-     "best": 5070,
-     "median": 5070
-    },
-    "punish counter": {
-     "n": 1,
-     "best": 5070,
-     "median": 5070
+     "n": 4,
+     "best": 5100,
+     "median": 5100
     }
    },
    "flagged": {
-    "counter hit": 1,
-    "punish counter": 1
+    "counter hit": 4
    },
-   "best": 5070,
-   "max_dist": 1.51,
+   "best": 5100,
+   "max_dist": 1.53,
    "oki": null,
-   "composed_from": "2MP > Stribog",
-   "super_add": 3150,
-   "super_add_n": 3,
-   "transition_seen": 4
+   "composed_from": "2MP > DRC > 2HP > Stribog > Torbalan (M) > Triglav",
+   "super_add": 2158,
+   "super_add_n": 2,
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 4
+   }
   },
   {
    "route": "2MP > 4HK > Triglav (OD) > SA3 Interdiction",
@@ -7067,7 +10173,10 @@
    "composed_from": "2MP > 4HK > Triglav (OD)",
    "super_add": 2089,
    "super_add_n": 2,
-   "transition_seen": 5
+   "transition_seen": 5,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "2MP > 2HP > Stribog (OD) > Triglav (OD) > SA3 Interdiction",
@@ -7099,34 +10208,10 @@
    "composed_from": "2MP > 2HP > Stribog (OD) > Triglav (OD)",
    "super_add": 2089,
    "super_add_n": 2,
-   "transition_seen": 5
-  },
-  {
-   "route": "2MP > DRC > 2HP > Stribog > Torbalan (M) > Triglav > SA3 Interdiction",
-   "starter": "2MP",
-   "position": "midscreen",
-   "drive": 3,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 4,
-     "best": 4873,
-     "median": 4873
-    }
-   },
-   "flagged": {
-    "counter hit": 4
-   },
-   "best": 4873,
-   "max_dist": 1.53,
-   "oki": null,
-   "composed_from": "2MP > DRC > 2HP > Stribog > Torbalan (M) > Triglav",
-   "super_add": 1931,
-   "super_add_n": 6,
-   "transition_seen": 15
+   "transition_seen": 5,
+   "patches": {
+    "20261013": 4
+   }
   },
   {
    "route": "2MP > DRC > 5HP > Stribog > Torbalan > Triglav > SA3 Interdiction",
@@ -7159,7 +10244,40 @@
    "composed_from": "2MP > DRC > 5HP > Stribog > Torbalan > Triglav",
    "super_add": 1931,
    "super_add_n": 6,
-   "transition_seen": 15
+   "transition_seen": 16,
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
+   "route": "2MP > DRC > 2HP > Stribog > Torbalan (M) > Triglav > SA3 Interdiction",
+   "starter": "2MP",
+   "position": "midscreen",
+   "drive": 3,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 4,
+     "best": 4873,
+     "median": 4873
+    }
+   },
+   "flagged": {
+    "counter hit": 4
+   },
+   "best": 4873,
+   "max_dist": 1.53,
+   "oki": null,
+   "composed_from": "2MP > DRC > 2HP > Stribog > Torbalan (M) > Triglav",
+   "super_add": 1931,
+   "super_add_n": 6,
+   "transition_seen": 16,
+   "patches": {
+    "20261013": 4
+   }
   },
   {
    "route": "2MP > Stribog (OD) > Triglav (OD) > SA3 Interdiction",
@@ -7191,7 +10309,10 @@
    "composed_from": "2MP > Stribog (OD) > Triglav (OD)",
    "super_add": 2089,
    "super_add_n": 2,
-   "transition_seen": 5
+   "transition_seen": 5,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "2MP > 5MK > Stribog (OD) > Triglav (OD) > SA3 Interdiction",
@@ -7218,7 +10339,10 @@
    "composed_from": "2MP > 5MK > Stribog (OD) > Triglav (OD)",
    "super_add": 2089,
    "super_add_n": 2,
-   "transition_seen": 5
+   "transition_seen": 5,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "2MP > 5MK > DRC > 2HP > Stribog > Torbalan (M) > Triglav (H) > SA3 Interdiction",
@@ -7251,7 +10375,10 @@
    "composed_from": "2MP > 5MK > DRC > 2HP > Stribog > Torbalan (M) > Triglav (H)",
    "super_add": 1275,
    "super_add_n": 2,
-   "transition_seen": 5
+   "transition_seen": 5,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "2MP > DRC > 2HP > Stribog > Torbalan > Triglav (H) > SA3 Interdiction",
@@ -7278,7 +10405,10 @@
    "composed_from": "2MP > DRC > 2HP > Stribog > Torbalan > Triglav (H)",
    "super_add": 1275,
    "super_add_n": 2,
-   "transition_seen": 5
+   "transition_seen": 5,
+   "patches": {
+    "20261013": 4
+   }
   },
   {
    "route": "2MP > DRC > 2HP > Stribog (H) > Torbalan (M) > Triglav (H) > SA3 Interdiction",
@@ -7310,7 +10440,75 @@
    "composed_from": "2MP > DRC > 2HP > Stribog (H) > Torbalan (M) > Triglav (H)",
    "super_add": 1275,
    "super_add_n": 2,
-   "transition_seen": 5
+   "transition_seen": 5,
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
+   "route": "2MP > DRC > 2HP > Stribog (H) > Torbalan > Triglav (H) > SA3 Interdiction",
+   "starter": "2MP",
+   "position": "midscreen",
+   "drive": 3,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "punish counter": {
+     "n": 2,
+     "best": 4217,
+     "median": 4217
+    }
+   },
+   "flagged": {
+    "punish counter": 2
+   },
+   "best": 4217,
+   "max_dist": 1.76,
+   "oki": null,
+   "composed_from": "2MP > DRC > 2HP > Stribog (H) > Torbalan > Triglav (H)",
+   "super_add": 1275,
+   "super_add_n": 2,
+   "transition_seen": 5,
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4217,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 4217,
+       "median": 4217
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.76
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4217,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 4217,
+       "median": 4217
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.62
+    }
+   }
   },
   {
    "route": "2MP > DRC > 2HP > Stribog > Torbalan (H) > Triglav (H) > SA3 Interdiction",
@@ -7335,7 +10533,10 @@
    "composed_from": "2MP > DRC > 2HP > Stribog > Torbalan (H) > Triglav (H)",
    "super_add": 1275,
    "super_add_n": 2,
-   "transition_seen": 5
+   "transition_seen": 5,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "2MP > 5MK > Stribog > SA3 Interdiction",
@@ -7367,7 +10568,10 @@
    "composed_from": "2MP > 5MK > Stribog",
    "super_add": 1613,
    "super_add_n": 2,
-   "transition_seen": 3
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "2MP > Stribog > SA3 Interdiction",
@@ -7406,7 +10610,10 @@
    "composed_from": "2MP > Stribog",
    "super_add": 1613,
    "super_add_n": 2,
-   "transition_seen": 3
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 10
+   }
   },
   {
    "route": "2MP > Stribog > SA3 Interdiction",
@@ -7419,9 +10626,9 @@
    "killed": 0,
    "damage": {
     "counter hit": {
-     "n": 1,
-     "best": 3533,
-     "median": 3533
+     "n": 2,
+     "best": 3893,
+     "median": 3713
     },
     "punish counter": {
      "n": 1,
@@ -7430,16 +10637,125 @@
     }
    },
    "flagged": {
-    "counter hit": 1,
+    "counter hit": 2,
     "punish counter": 1
    },
-   "best": 3533,
+   "best": 3893,
    "max_dist": 1.51,
    "oki": null,
    "composed_from": "2MP > Stribog",
    "super_add": 1613,
    "super_add_n": 2,
-   "transition_seen": 3
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 2,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3533,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 3533,
+       "median": 3533
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 3533,
+       "median": 3533
+      }
+     },
+     "flagged": {
+      "counter hit": 1,
+      "punish counter": 1
+     },
+     "max_dist": 1.51
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3893,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 3893,
+       "median": 3893
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 0.7
+    }
+   }
+  },
+  {
+   "route": "2MP > 5MK > Stribog > SA3 Interdiction",
+   "starter": "2MP",
+   "position": "corner",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "punish counter": {
+     "n": 2,
+     "best": 3893,
+     "median": 3323
+    }
+   },
+   "flagged": {
+    "punish counter": 2
+   },
+   "best": 3893,
+   "max_dist": 1.2,
+   "oki": null,
+   "composed_from": "2MP > 5MK > Stribog",
+   "super_add": 1613,
+   "super_add_n": 2,
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 2753,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 2753,
+       "median": 2753
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.08
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3893,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 3893,
+       "median": 3893
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.2
+    }
+   }
   },
   {
    "route": "3MK > Stribog > Torbalan (M) > Triglav > Critical Art (Interdiction)",
@@ -7466,7 +10782,10 @@
    "composed_from": "3MK > Stribog > Torbalan (M) > Triglav",
    "super_add": 2158,
    "super_add_n": 2,
-   "transition_seen": 3
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "3MK > Stribog > Torbalan (M) > Triglav > SA3 Interdiction",
@@ -7480,20 +10799,23 @@
    "damage": {
     "clean hit": {
      "n": 2,
-     "best": 5840,
-     "median": 5377
+     "best": 5822,
+     "median": 5359
     }
    },
    "flagged": {
     "clean hit": 2
    },
-   "best": 5840,
+   "best": 5822,
    "max_dist": 1.55,
    "oki": null,
    "composed_from": "3MK > Stribog > Torbalan (M) > Triglav",
-   "super_add": 2000,
+   "super_add": 1982,
    "super_add_n": 9,
-   "transition_seen": 15
+   "transition_seen": 16,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "3MK > 2MP > Stribog > Critical Art (Interdiction)",
@@ -7520,7 +10842,10 @@
    "composed_from": "3MK > 2MP > Stribog",
    "super_add": 3150,
    "super_add_n": 3,
-   "transition_seen": 4
+   "transition_seen": 4,
+   "patches": {
+    "20261013": 3
+   }
   },
   {
    "route": "3MK > 2MP > Stribog > SA3 Interdiction",
@@ -7547,7 +10872,10 @@
    "composed_from": "3MK > 2MP > Stribog",
    "super_add": 1613,
    "super_add_n": 2,
-   "transition_seen": 3
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 3
+   }
   },
   {
    "route": "4HK > Triglav > SA3 Interdiction",
@@ -7580,7 +10908,10 @@
    "composed_from": "4HK > Triglav",
    "super_add": 3240,
    "super_add_n": 3,
-   "transition_seen": 15
+   "transition_seen": 16,
+   "patches": {
+    "20261013": 6
+   }
   },
   {
    "route": "4HK > Triglav (OD) > SA3 Interdiction",
@@ -7619,7 +10950,10 @@
    "composed_from": "4HK > Triglav (OD)",
    "super_add": 2089,
    "super_add_n": 2,
-   "transition_seen": 5
+   "transition_seen": 5,
+   "patches": {
+    "20261013": 5
+   }
   },
   {
    "route": "4HK > Triglav > Critical Art (Interdiction)",
@@ -7652,7 +10986,10 @@
    "composed_from": "4HK > Triglav",
    "super_add": 2158,
    "super_add_n": 2,
-   "transition_seen": 3
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 6
+   }
   },
   {
    "route": "5HK > 2MP > Stribog > Critical Art (Interdiction)",
@@ -7670,14 +11007,14 @@
      "median": 5350
     },
     "counter hit": {
-     "n": 2,
+     "n": 3,
      "best": 5670,
      "median": 5670
     }
    },
    "flagged": {
     "clean hit": 1,
-    "counter hit": 1
+    "counter hit": 2
    },
    "best": 5670,
    "max_dist": 0.9,
@@ -7685,7 +11022,51 @@
    "composed_from": "5HK > 2MP > Stribog",
    "super_add": 3150,
    "super_add_n": 3,
-   "transition_seen": 4
+   "transition_seen": 4,
+   "patches": {
+    "20261013": 3,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 5670,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 5350,
+       "median": 5350
+      },
+      "counter hit": {
+       "n": 2,
+       "best": 5670,
+       "median": 5670
+      }
+     },
+     "flagged": {
+      "clean hit": 1,
+      "counter hit": 1
+     },
+     "max_dist": 0.9
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 5670,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 5670,
+       "median": 5670
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 0.75
+    }
+   }
   },
   {
    "route": "5HK > 2MP > Stribog > Critical Art (Interdiction)",
@@ -7712,7 +11093,10 @@
    "composed_from": "5HK > 2MP > Stribog",
    "super_add": 3150,
    "super_add_n": 3,
-   "transition_seen": 4
+   "transition_seen": 4,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "5HK > 5MK > Stribog > Critical Art (Interdiction)",
@@ -7739,7 +11123,10 @@
    "composed_from": "5HK > 5MK > Stribog",
    "super_add": 3150,
    "super_add_n": 3,
-   "transition_seen": 4
+   "transition_seen": 4,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "5HK > 5HK_HP > Stribog > Critical Art (Interdiction)",
@@ -7766,7 +11153,10 @@
    "composed_from": "5HK > 5HK_HP > Stribog",
    "super_add": 3150,
    "super_add_n": 3,
-   "transition_seen": 4
+   "transition_seen": 4,
+   "patches": {
+    "20261013": 4
+   }
   },
   {
    "route": "5HK > 2MP > Stribog (OD) > Triglav (OD) > SA3 Interdiction",
@@ -7793,7 +11183,10 @@
    "composed_from": "5HK > 2MP > Stribog (OD) > Triglav (OD)",
    "super_add": 2089,
    "super_add_n": 2,
-   "transition_seen": 5
+   "transition_seen": 5,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "5HK > 2MP > Stribog (OD) > Triglav (OD) > SA3 Interdiction",
@@ -7826,7 +11219,75 @@
    "composed_from": "5HK > 2MP > Stribog (OD) > Triglav (OD)",
    "super_add": 2089,
    "super_add_n": 2,
-   "transition_seen": 5
+   "transition_seen": 5,
+   "patches": {
+    "20261013": 5
+   }
+  },
+  {
+   "route": "5HK > 5HK_HP > Stribog (OD) > Triglav (OD) > SA3 Interdiction",
+   "starter": "5HK",
+   "position": "midscreen",
+   "drive": 4,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 2,
+     "best": 4749,
+     "median": 4749
+    }
+   },
+   "flagged": {
+    "clean hit": 2
+   },
+   "best": 4749,
+   "max_dist": 1.3,
+   "oki": null,
+   "composed_from": "5HK > 5HK_HP > Stribog (OD) > Triglav (OD)",
+   "super_add": 2089,
+   "super_add_n": 2,
+   "transition_seen": 5,
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4749,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 4749,
+       "median": 4749
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 1.3
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4749,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 4749,
+       "median": 4749
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 0.75
+    }
+   }
   },
   {
    "route": "5HK > 2MP > Stribog > SA3 Interdiction",
@@ -7844,14 +11305,14 @@
      "median": 3813
     },
     "counter hit": {
-     "n": 2,
+     "n": 3,
      "best": 4133,
      "median": 4133
     }
    },
    "flagged": {
     "clean hit": 1,
-    "counter hit": 1
+    "counter hit": 2
    },
    "best": 4133,
    "max_dist": 0.9,
@@ -7859,7 +11320,51 @@
    "composed_from": "5HK > 2MP > Stribog",
    "super_add": 1613,
    "super_add_n": 2,
-   "transition_seen": 3
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 3,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4133,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 3813,
+       "median": 3813
+      },
+      "counter hit": {
+       "n": 2,
+       "best": 4133,
+       "median": 4133
+      }
+     },
+     "flagged": {
+      "clean hit": 1,
+      "counter hit": 1
+     },
+     "max_dist": 0.9
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4133,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 4133,
+       "median": 4133
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 0.75
+    }
+   }
   },
   {
    "route": "5HK > 2MP > Stribog > SA3 Interdiction",
@@ -7886,7 +11391,10 @@
    "composed_from": "5HK > 2MP > Stribog",
    "super_add": 1613,
    "super_add_n": 2,
-   "transition_seen": 3
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "5HK > 5MK > Stribog > SA3 Interdiction",
@@ -7913,7 +11421,10 @@
    "composed_from": "5HK > 5MK > Stribog",
    "super_add": 1613,
    "super_add_n": 2,
-   "transition_seen": 3
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "5HK > 5HK_HP > Stribog > SA3 Interdiction",
@@ -7940,7 +11451,10 @@
    "composed_from": "5HK > 5HK_HP > Stribog",
    "super_add": 1613,
    "super_add_n": 2,
-   "transition_seen": 3
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 4
+   }
   },
   {
    "route": "5HP > Stribog > Torbalan > Triglav > Critical Art (Interdiction)",
@@ -7967,7 +11481,10 @@
    "composed_from": "5HP > Stribog > Torbalan > Triglav",
    "super_add": 2158,
    "super_add_n": 2,
-   "transition_seen": 3
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "5HP > Stribog > Torbalan > Triglav > SA3 Interdiction",
@@ -7981,20 +11498,23 @@
    "damage": {
     "punish counter": {
      "n": 2,
-     "best": 5300,
-     "median": 4509
+     "best": 5282,
+     "median": 4491
     }
    },
    "flagged": {
     "punish counter": 2
    },
-   "best": 5300,
+   "best": 5282,
    "max_dist": 1.38,
    "oki": null,
    "composed_from": "5HP > Stribog > Torbalan > Triglav",
-   "super_add": 2000,
+   "super_add": 1982,
    "super_add_n": 9,
-   "transition_seen": 15
+   "transition_seen": 16,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "5HP > Triglav > SA3 Interdiction",
@@ -8018,8 +11538,8 @@
     }
    },
    "flagged": {
-    "punish counter": 1,
-    "clean hit": 1
+    "clean hit": 1,
+    "punish counter": 1
    },
    "best": 5040,
    "max_dist": 1.97,
@@ -8027,7 +11547,10 @@
    "composed_from": "5HP > Triglav",
    "super_add": 3240,
    "super_add_n": 3,
-   "transition_seen": 15
+   "transition_seen": 16,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "5HP > DR > 5HP > Stribog > DR > 4HK > Triglav > Critical Art (Interdiction)",
@@ -8059,7 +11582,10 @@
    "composed_from": "5HP > DR > 5HP > Stribog > DR > 4HK > Triglav",
    "super_add": 2158,
    "super_add_n": 2,
-   "transition_seen": 3
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 6
+   }
   },
   {
    "route": "5HP > Stribog > Critical Art (Interdiction)",
@@ -8092,7 +11618,10 @@
    "composed_from": "5HP > Stribog",
    "super_add": 3150,
    "super_add_n": 3,
-   "transition_seen": 4
+   "transition_seen": 4,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "5HP > Torbalan > j.MK > 4HK > Triglav > Critical Art (Interdiction)",
@@ -8119,7 +11648,10 @@
    "composed_from": "5HP > Torbalan > j.MK > 4HK > Triglav",
    "super_add": 2158,
    "super_add_n": 2,
-   "transition_seen": 3
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "5HP > DR > 5HP > Stribog > DR > 4HK > Triglav > SA3 Interdiction",
@@ -8151,7 +11683,10 @@
    "composed_from": "5HP > DR > 5HP > Stribog > DR > 4HK > Triglav",
    "super_add": 1931,
    "super_add_n": 6,
-   "transition_seen": 15
+   "transition_seen": 16,
+   "patches": {
+    "20261013": 6
+   }
   },
   {
    "route": "5HP > Stribog > DR > 4HK > Triglav > Critical Art (Interdiction)",
@@ -8184,7 +11719,10 @@
    "composed_from": "5HP > Stribog > DR > 4HK > Triglav",
    "super_add": 2158,
    "super_add_n": 2,
-   "transition_seen": 3
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 8
+   }
   },
   {
    "route": "5HP > Torbalan > j.MK > 4HK > Triglav > SA3 Interdiction",
@@ -8211,7 +11749,10 @@
    "composed_from": "5HP > Torbalan > j.MK > 4HK > Triglav",
    "super_add": 1931,
    "super_add_n": 6,
-   "transition_seen": 15
+   "transition_seen": 16,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "5HP > Stribog > DR > 4HK > Triglav > SA3 Interdiction",
@@ -8244,7 +11785,10 @@
    "composed_from": "5HP > Stribog > DR > 4HK > Triglav",
    "super_add": 1931,
    "super_add_n": 6,
-   "transition_seen": 15
+   "transition_seen": 16,
+   "patches": {
+    "20261013": 8
+   }
   },
   {
    "route": "5HP > Stribog > DR > 4HK > Stribog > Critical Art (Interdiction)",
@@ -8271,7 +11815,10 @@
    "composed_from": "5HP > Stribog > DR > 4HK > Stribog",
    "super_add": 3150,
    "super_add_n": 3,
-   "transition_seen": 4
+   "transition_seen": 4,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "5HP > Torbalan (OD) > Triglav (OD) > SA3 Interdiction",
@@ -8283,6 +11830,11 @@
    "seen": 0,
    "killed": 0,
    "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 4359,
+     "median": 4359
+    },
     "punish counter": {
      "n": 2,
      "best": 4249,
@@ -8290,15 +11842,54 @@
     }
    },
    "flagged": {
-    "punish counter": 2
+    "punish counter": 2,
+    "clean hit": 1
    },
-   "best": 4249,
-   "max_dist": 1.78,
+   "best": 4359,
+   "max_dist": 1.81,
    "oki": null,
    "composed_from": "5HP > Torbalan (OD) > Triglav (OD)",
    "super_add": 2089,
    "super_add_n": 2,
-   "transition_seen": 5
+   "transition_seen": 5,
+   "patches": {
+    "20261013": 2,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4249,
+     "damage": {
+      "punish counter": {
+       "n": 2,
+       "best": 4249,
+       "median": 4249
+      }
+     },
+     "flagged": {
+      "punish counter": 2
+     },
+     "max_dist": 1.78
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4359,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 4359,
+       "median": 4359
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 1.81
+    }
+   }
   },
   {
    "route": "5HP > Stribog > Torbalan (M) > Triglav (H) > SA3 Interdiction",
@@ -8325,7 +11916,10 @@
    "composed_from": "5HP > Stribog > Torbalan (M) > Triglav (H)",
    "super_add": 1275,
    "super_add_n": 2,
-   "transition_seen": 5
+   "transition_seen": 5,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "5HP > Triglav > Critical Art (Interdiction)",
@@ -8349,8 +11943,8 @@
     }
    },
    "flagged": {
-    "punish counter": 1,
-    "clean hit": 1
+    "clean hit": 1,
+    "punish counter": 1
    },
    "best": 3958,
    "max_dist": 1.97,
@@ -8358,7 +11952,10 @@
    "composed_from": "5HP > Triglav",
    "super_add": 2158,
    "super_add_n": 2,
-   "transition_seen": 3
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "5HP > Stribog > Torbalan > Triglav > Critical Art (Interdiction)",
@@ -8385,7 +11982,10 @@
    "composed_from": "5HP > Stribog > Torbalan > Triglav",
    "super_add": 2158,
    "super_add_n": 2,
-   "transition_seen": 3
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "5HP > Stribog > Torbalan (M) > Triglav > Critical Art (Interdiction)",
@@ -8412,61 +12012,10 @@
    "composed_from": "5HP > Stribog > Torbalan (M) > Triglav",
    "super_add": 2158,
    "super_add_n": 2,
-   "transition_seen": 3
-  },
-  {
-   "route": "5HP > Stribog > Torbalan > Triglav > SA3 Interdiction",
-   "starter": "5HP",
-   "position": "corner",
-   "drive": 0,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "punish counter": {
-     "n": 2,
-     "best": 3390,
-     "median": 3390
-    }
-   },
-   "flagged": {
-    "punish counter": 2
-   },
-   "best": 3390,
-   "max_dist": 1.57,
-   "oki": null,
-   "composed_from": "5HP > Stribog > Torbalan > Triglav",
-   "super_add": 2000,
-   "super_add_n": 9,
-   "transition_seen": 15
-  },
-  {
-   "route": "5HP > Stribog > Torbalan (M) > Triglav > SA3 Interdiction",
-   "starter": "5HP",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "punish counter": {
-     "n": 2,
-     "best": 3390,
-     "median": 3330
-    }
-   },
-   "flagged": {
-    "punish counter": 2
-   },
-   "best": 3390,
-   "max_dist": 1.98,
-   "oki": null,
-   "composed_from": "5HP > Stribog > Torbalan (M) > Triglav",
-   "super_add": 2000,
-   "super_add_n": 9,
-   "transition_seen": 15
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "5HP > Stribog > SA3 Interdiction",
@@ -8499,7 +12048,70 @@
    "composed_from": "5HP > Stribog",
    "super_add": 1613,
    "super_add_n": 2,
-   "transition_seen": 3
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
+   "route": "5HP > Stribog > Torbalan > Triglav > SA3 Interdiction",
+   "starter": "5HP",
+   "position": "corner",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "punish counter": {
+     "n": 2,
+     "best": 3372,
+     "median": 3372
+    }
+   },
+   "flagged": {
+    "punish counter": 2
+   },
+   "best": 3372,
+   "max_dist": 1.57,
+   "oki": null,
+   "composed_from": "5HP > Stribog > Torbalan > Triglav",
+   "super_add": 1982,
+   "super_add_n": 9,
+   "transition_seen": 16,
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
+   "route": "5HP > Stribog > Torbalan (M) > Triglav > SA3 Interdiction",
+   "starter": "5HP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "punish counter": {
+     "n": 2,
+     "best": 3372,
+     "median": 3312
+    }
+   },
+   "flagged": {
+    "punish counter": 2
+   },
+   "best": 3372,
+   "max_dist": 1.98,
+   "oki": null,
+   "composed_from": "5HP > Stribog > Torbalan (M) > Triglav",
+   "super_add": 1982,
+   "super_add_n": 9,
+   "transition_seen": 16,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "5HP > Stribog > DR > 4HK > Stribog > SA3 Interdiction",
@@ -8526,7 +12138,10 @@
    "composed_from": "5HP > Stribog > DR > 4HK > Stribog",
    "super_add": 1613,
    "super_add_n": 2,
-   "transition_seen": 3
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "5LK > Stribog > Critical Art (Interdiction)",
@@ -8553,7 +12168,10 @@
    "composed_from": "5LK > Stribog",
    "super_add": 3150,
    "super_add_n": 3,
-   "transition_seen": 4
+   "transition_seen": 4,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "5LK > Stribog > Critical Art (Interdiction)",
@@ -8580,7 +12198,10 @@
    "composed_from": "5LK > Stribog",
    "super_add": 3150,
    "super_add_n": 3,
-   "transition_seen": 4
+   "transition_seen": 4,
+   "patches": {
+    "20261013": 3
+   }
   },
   {
    "route": "5LK > Stribog > SA3 Interdiction",
@@ -8607,7 +12228,10 @@
    "composed_from": "5LK > Stribog",
    "super_add": 1613,
    "super_add_n": 2,
-   "transition_seen": 3
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "5LK > Stribog > SA3 Interdiction",
@@ -8634,67 +12258,10 @@
    "composed_from": "5LK > Stribog",
    "super_add": 1613,
    "super_add_n": 2,
-   "transition_seen": 3
-  },
-  {
-   "route": "5LP > 2LP > 5LP > Stribog > Critical Art (Interdiction)",
-   "starter": "5LP",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 3,
-     "best": 4560,
-     "median": 4560
-    }
-   },
-   "flagged": {
-    "counter hit": 3
-   },
-   "best": 4560,
-   "max_dist": 0.7,
-   "oki": null,
-   "composed_from": "5LP > 2LP > 5LP > Stribog",
-   "super_add": 3150,
-   "super_add_n": 3,
-   "transition_seen": 4
-  },
-  {
-   "route": "5LP > 2LP > 5LP > Stribog > Critical Art (Interdiction)",
-   "starter": "5LP",
-   "position": "corner",
-   "drive": 0,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 3,
-     "best": 4560,
-     "median": 4560
-    },
-    "punish counter": {
-     "n": 1,
-     "best": 4560,
-     "median": 4560
-    }
-   },
-   "flagged": {
-    "punish counter": 1,
-    "counter hit": 3
-   },
-   "best": 4560,
-   "max_dist": 0.8,
-   "oki": null,
-   "composed_from": "5LP > 2LP > 5LP > Stribog",
-   "super_add": 3150,
-   "super_add_n": 3,
-   "transition_seen": 4
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 3
+   }
   },
   {
    "route": "5LP > Stribog > Critical Art (Interdiction)",
@@ -8712,8 +12279,8 @@
      "median": 4250
     },
     "counter hit": {
-     "n": 5,
-     "best": 4450,
+     "n": 7,
+     "best": 4890,
      "median": 4310
     },
     "punish counter": {
@@ -8723,17 +12290,353 @@
     }
    },
    "flagged": {
-    "counter hit": 4,
-    "punish counter": 1,
-    "clean hit": 1
+    "counter hit": 6,
+    "clean hit": 1,
+    "punish counter": 1
    },
-   "best": 4450,
-   "max_dist": 1.63,
+   "best": 4890,
+   "max_dist": 1.68,
    "oki": null,
    "composed_from": "5LP > Stribog",
    "super_add": 3150,
    "super_add_n": 3,
-   "transition_seen": 4
+   "transition_seen": 4,
+   "patches": {
+    "20261013": 7,
+    "20261217": 2
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4450,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 4250,
+       "median": 4250
+      },
+      "counter hit": {
+       "n": 5,
+       "best": 4450,
+       "median": 4310
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 4450,
+       "median": 4450
+      }
+     },
+     "flagged": {
+      "counter hit": 4,
+      "clean hit": 1,
+      "punish counter": 1
+     },
+     "max_dist": 1.63
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4890,
+     "damage": {
+      "counter hit": {
+       "n": 2,
+       "best": 4890,
+       "median": 4600
+      }
+     },
+     "flagged": {
+      "counter hit": 2
+     },
+     "max_dist": 1.68
+    }
+   }
+  },
+  {
+   "route": "5LP > 6MP_1HIT_END > Stribog > Critical Art (Interdiction)",
+   "starter": "5LP",
+   "position": "corner",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 4750,
+     "median": 4750
+    }
+   },
+   "flagged": {
+    "counter hit": 2
+   },
+   "best": 4750,
+   "max_dist": 0.7,
+   "oki": null,
+   "composed_from": "5LP > 6MP_1HIT_END > Stribog",
+   "super_add": 3150,
+   "super_add_n": 3,
+   "transition_seen": 4,
+   "patches": {
+    "20261217": 2
+   }
+  },
+  {
+   "route": "5LP > 2LP > 5LP > Stribog > Critical Art (Interdiction)",
+   "starter": "5LP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 3,
+     "best": 4560,
+     "median": 4560
+    }
+   },
+   "flagged": {
+    "counter hit": 3
+   },
+   "best": 4560,
+   "max_dist": 0.7,
+   "oki": null,
+   "composed_from": "5LP > 2LP > 5LP > Stribog",
+   "super_add": 3150,
+   "super_add_n": 3,
+   "transition_seen": 4,
+   "patches": {
+    "20261013": 3
+   }
+  },
+  {
+   "route": "5LP > 2LP > 5LP > Stribog > Critical Art (Interdiction)",
+   "starter": "5LP",
+   "position": "corner",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 3,
+     "best": 4560,
+     "median": 4560
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 4560,
+     "median": 4560
+    }
+   },
+   "flagged": {
+    "punish counter": 1,
+    "counter hit": 3
+   },
+   "best": 4560,
+   "max_dist": 0.8,
+   "oki": null,
+   "composed_from": "5LP > 2LP > 5LP > Stribog",
+   "super_add": 3150,
+   "super_add_n": 3,
+   "transition_seen": 4,
+   "patches": {
+    "20261013": 4
+   }
+  },
+  {
+   "route": "5LP > Stribog > Critical Art (Interdiction)",
+   "starter": "5LP",
+   "position": "corner",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 4310,
+     "median": 4310
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 4450,
+     "median": 4450
+    }
+   },
+   "flagged": {
+    "punish counter": 1,
+    "counter hit": 1
+   },
+   "best": 4450,
+   "max_dist": 1.67,
+   "oki": null,
+   "composed_from": "5LP > Stribog",
+   "super_add": 3150,
+   "super_add_n": 3,
+   "transition_seen": 4,
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4450,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 4450,
+       "median": 4450
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 0.83
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4310,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 4310,
+       "median": 4310
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 1.67
+    }
+   }
+  },
+  {
+   "route": "5LP > Stribog > SA3 Interdiction",
+   "starter": "5LP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 2713,
+     "median": 2713
+    },
+    "counter hit": {
+     "n": 7,
+     "best": 3353,
+     "median": 2773
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 2913,
+     "median": 2913
+    }
+   },
+   "flagged": {
+    "counter hit": 6,
+    "clean hit": 1,
+    "punish counter": 1
+   },
+   "best": 3353,
+   "max_dist": 1.68,
+   "oki": null,
+   "composed_from": "5LP > Stribog",
+   "super_add": 1613,
+   "super_add_n": 2,
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 7,
+    "20261217": 2
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 2913,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 2713,
+       "median": 2713
+      },
+      "counter hit": {
+       "n": 5,
+       "best": 2913,
+       "median": 2773
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 2913,
+       "median": 2913
+      }
+     },
+     "flagged": {
+      "counter hit": 4,
+      "clean hit": 1,
+      "punish counter": 1
+     },
+     "max_dist": 1.63
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3353,
+     "damage": {
+      "counter hit": {
+       "n": 2,
+       "best": 3353,
+       "median": 3063
+      }
+     },
+     "flagged": {
+      "counter hit": 2
+     },
+     "max_dist": 1.68
+    }
+   }
+  },
+  {
+   "route": "5LP > 6MP_1HIT_END > Stribog > SA3 Interdiction",
+   "starter": "5LP",
+   "position": "corner",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 3213,
+     "median": 3213
+    }
+   },
+   "flagged": {
+    "counter hit": 2
+   },
+   "best": 3213,
+   "max_dist": 0.7,
+   "oki": null,
+   "composed_from": "5LP > 6MP_1HIT_END > Stribog",
+   "super_add": 1613,
+   "super_add_n": 2,
+   "transition_seen": 3,
+   "patches": {
+    "20261217": 2
+   }
   },
   {
    "route": "5LP > 2LP > 5LP > Stribog > SA3 Interdiction",
@@ -8760,7 +12663,10 @@
    "composed_from": "5LP > 2LP > 5LP > Stribog",
    "super_add": 1613,
    "super_add_n": 2,
-   "transition_seen": 3
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 3
+   }
   },
   {
    "route": "5LP > 2LP > 5LP > Stribog > SA3 Interdiction",
@@ -8793,26 +12699,24 @@
    "composed_from": "5LP > 2LP > 5LP > Stribog",
    "super_add": 1613,
    "super_add_n": 2,
-   "transition_seen": 3
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 4
+   }
   },
   {
    "route": "5LP > Stribog > SA3 Interdiction",
    "starter": "5LP",
-   "position": "midscreen",
+   "position": "corner",
    "drive": 0,
    "super": 3,
    "stocks": 0,
    "seen": 0,
    "killed": 0,
    "damage": {
-    "clean hit": {
-     "n": 1,
-     "best": 2713,
-     "median": 2713
-    },
     "counter hit": {
-     "n": 5,
-     "best": 2913,
+     "n": 1,
+     "best": 2773,
      "median": 2773
     },
     "punish counter": {
@@ -8822,17 +12726,54 @@
     }
    },
    "flagged": {
-    "counter hit": 4,
     "punish counter": 1,
-    "clean hit": 1
+    "counter hit": 1
    },
    "best": 2913,
-   "max_dist": 1.63,
+   "max_dist": 1.67,
    "oki": null,
    "composed_from": "5LP > Stribog",
    "super_add": 1613,
    "super_add_n": 2,
-   "transition_seen": 3
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 2913,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 2913,
+       "median": 2913
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 0.83
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 2773,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 2773,
+       "median": 2773
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 1.67
+    }
+   }
   },
   {
    "route": "5MK > DRC > 2HP > Stribog > DR > 4HK > Stribog > Critical Art (Interdiction)",
@@ -8859,7 +12800,10 @@
    "composed_from": "5MK > DRC > 2HP > Stribog > DR > 4HK > Stribog",
    "super_add": 3150,
    "super_add_n": 3,
-   "transition_seen": 4
+   "transition_seen": 4,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "5MK > DRC > 2HP > Stribog > Critical Art (Interdiction)",
@@ -8886,7 +12830,10 @@
    "composed_from": "5MK > DRC > 2HP > Stribog",
    "super_add": 3150,
    "super_add_n": 3,
-   "transition_seen": 4
+   "transition_seen": 4,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "5MK > Stribog > Critical Art (Interdiction)",
@@ -8904,7 +12851,7 @@
      "median": 4750
     },
     "counter hit": {
-     "n": 6,
+     "n": 7,
      "best": 5070,
      "median": 4870
     },
@@ -8915,17 +12862,67 @@
     }
    },
    "flagged": {
-    "clean hit": 5,
-    "counter hit": 5,
-    "punish counter": 1
+    "counter hit": 6,
+    "punish counter": 1,
+    "clean hit": 5
    },
    "best": 5070,
-   "max_dist": 1.52,
+   "max_dist": 1.59,
    "oki": null,
    "composed_from": "5MK > Stribog",
    "super_add": 3150,
    "super_add_n": 3,
-   "transition_seen": 4
+   "transition_seen": 4,
+   "patches": {
+    "20261013": 12,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 5070,
+     "damage": {
+      "clean hit": {
+       "n": 5,
+       "best": 4950,
+       "median": 4750
+      },
+      "counter hit": {
+       "n": 6,
+       "best": 5070,
+       "median": 4870
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 4110,
+       "median": 4110
+      }
+     },
+     "flagged": {
+      "counter hit": 5,
+      "punish counter": 1,
+      "clean hit": 5
+     },
+     "max_dist": 1.52
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 5070,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 5070,
+       "median": 5070
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 1.59
+    }
+   }
   },
   {
    "route": "5MK > Stribog > Critical Art (Interdiction)",
@@ -8954,9 +12951,9 @@
     }
    },
    "flagged": {
+    "punish counter": 1,
     "counter hit": 1,
-    "clean hit": 1,
-    "punish counter": 1
+    "clean hit": 1
    },
    "best": 5070,
    "max_dist": 1.15,
@@ -8964,7 +12961,10 @@
    "composed_from": "5MK > Stribog",
    "super_add": 3150,
    "super_add_n": 3,
-   "transition_seen": 4
+   "transition_seen": 4,
+   "patches": {
+    "20261013": 3
+   }
   },
   {
    "route": "5MK > DRC > 2HP > Stribog > DR > 4HK > Stribog > SA3 Interdiction",
@@ -8991,7 +12991,10 @@
    "composed_from": "5MK > DRC > 2HP > Stribog > DR > 4HK > Stribog",
    "super_add": 1613,
    "super_add_n": 2,
-   "transition_seen": 3
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "5MK > Torbalan (OD) > Triglav (OD) > SA3 Interdiction",
@@ -9018,7 +13021,10 @@
    "composed_from": "5MK > Torbalan (OD) > Triglav (OD)",
    "super_add": 2089,
    "super_add_n": 2,
-   "transition_seen": 5
+   "transition_seen": 5,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "5MK > DRC > 2HP > Stribog > Torbalan > Triglav (H) > SA3 Interdiction",
@@ -9045,7 +13051,78 @@
    "composed_from": "5MK > DRC > 2HP > Stribog > Torbalan > Triglav (H)",
    "super_add": 1275,
    "super_add_n": 2,
-   "transition_seen": 5
+   "transition_seen": 5,
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
+   "route": "5MK > DRC > 2HP > Stribog > Torbalan (M) > Triglav (H) > SA3 Interdiction",
+   "starter": "5MK",
+   "position": "corner",
+   "drive": 3,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 4217,
+     "median": 4217
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 4217,
+     "median": 4217
+    }
+   },
+   "flagged": {
+    "punish counter": 1
+   },
+   "best": 4217,
+   "max_dist": 1.45,
+   "oki": null,
+   "composed_from": "5MK > DRC > 2HP > Stribog > Torbalan (M) > Triglav (H)",
+   "super_add": 1275,
+   "super_add_n": 2,
+   "transition_seen": 5,
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4217,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 4217,
+       "median": 4217
+      }
+     },
+     "flagged": {},
+     "max_dist": 1.33
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4217,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 4217,
+       "median": 4217
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.45
+    }
+   }
   },
   {
    "route": "5MK > DRC > 2HP > Stribog > SA3 Interdiction",
@@ -9072,7 +13149,10 @@
    "composed_from": "5MK > DRC > 2HP > Stribog",
    "super_add": 1613,
    "super_add_n": 2,
-   "transition_seen": 3
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "5MK > Stribog > SA3 Interdiction",
@@ -9090,7 +13170,7 @@
      "median": 3213
     },
     "counter hit": {
-     "n": 6,
+     "n": 7,
      "best": 3533,
      "median": 3333
     },
@@ -9101,17 +13181,67 @@
     }
    },
    "flagged": {
-    "clean hit": 5,
-    "counter hit": 5,
-    "punish counter": 1
+    "counter hit": 6,
+    "punish counter": 1,
+    "clean hit": 5
    },
    "best": 3533,
-   "max_dist": 1.52,
+   "max_dist": 1.59,
    "oki": null,
    "composed_from": "5MK > Stribog",
    "super_add": 1613,
    "super_add_n": 2,
-   "transition_seen": 3
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 12,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3533,
+     "damage": {
+      "clean hit": {
+       "n": 5,
+       "best": 3413,
+       "median": 3213
+      },
+      "counter hit": {
+       "n": 6,
+       "best": 3533,
+       "median": 3333
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 2573,
+       "median": 2573
+      }
+     },
+     "flagged": {
+      "counter hit": 5,
+      "punish counter": 1,
+      "clean hit": 5
+     },
+     "max_dist": 1.52
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3533,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 3533,
+       "median": 3533
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 1.59
+    }
+   }
   },
   {
    "route": "5MK > Stribog > SA3 Interdiction",
@@ -9140,9 +13270,9 @@
     }
    },
    "flagged": {
+    "punish counter": 1,
     "counter hit": 1,
-    "clean hit": 1,
-    "punish counter": 1
+    "clean hit": 1
    },
    "best": 3533,
    "max_dist": 1.15,
@@ -9150,7 +13280,10 @@
    "composed_from": "5MK > Stribog",
    "super_add": 1613,
    "super_add_n": 2,
-   "transition_seen": 3
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 3
+   }
   },
   {
    "route": "Departure: Shadow > 5HP > Torbalan (OD) > Triglav > Critical Art (Interdiction)",
@@ -9177,7 +13310,10 @@
    "composed_from": "Departure: Shadow > 5HP > Torbalan (OD) > Triglav",
    "super_add": 2158,
    "super_add_n": 2,
-   "transition_seen": 3
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "Departure: Shadow > 5HP > Torbalan (OD) > Triglav > SA3 Interdiction",
@@ -9191,20 +13327,23 @@
    "damage": {
     "clean hit": {
      "n": 2,
-     "best": 4480,
-     "median": 4380
+     "best": 4462,
+     "median": 4362
     }
    },
    "flagged": {
     "clean hit": 1
    },
-   "best": 4480,
+   "best": 4462,
    "max_dist": 1.63,
    "oki": null,
    "composed_from": "Departure: Shadow > 5HP > Torbalan (OD) > Triglav",
-   "super_add": 2000,
+   "super_add": 1982,
    "super_add_n": 9,
-   "transition_seen": 15
+   "transition_seen": 16,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "Departure: Shadow (H) > Stribog > Torbalan (M) > Triglav > Critical Art (Interdiction)",
@@ -9228,8 +13367,8 @@
     }
    },
    "flagged": {
-    "clean hit": 1,
-    "counter hit": 1
+    "counter hit": 1,
+    "clean hit": 1
    },
    "best": 5078,
    "max_dist": 3.16,
@@ -9237,7 +13376,10 @@
    "composed_from": "Departure: Shadow (H) > Stribog > Torbalan (M) > Triglav",
    "super_add": 2158,
    "super_add_n": 2,
-   "transition_seen": 3
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "Departure: Shadow (H) > 4HK > Triglav (OD) > SA3 Interdiction",
@@ -9270,7 +13412,10 @@
    "composed_from": "Departure: Shadow (H) > 4HK > Triglav (OD)",
    "super_add": 2089,
    "super_add_n": 2,
-   "transition_seen": 5
+   "transition_seen": 5,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "Departure: Shadow (H) > Stribog > Torbalan (M) > Triglav > SA3 Interdiction",
@@ -9284,26 +13429,29 @@
    "damage": {
     "clean hit": {
      "n": 1,
-     "best": 4620,
-     "median": 4620
+     "best": 4602,
+     "median": 4602
     },
     "counter hit": {
      "n": 1,
-     "best": 4920,
-     "median": 4920
+     "best": 4902,
+     "median": 4902
     }
    },
    "flagged": {
-    "clean hit": 1,
-    "counter hit": 1
+    "counter hit": 1,
+    "clean hit": 1
    },
-   "best": 4920,
+   "best": 4902,
    "max_dist": 3.16,
    "oki": null,
    "composed_from": "Departure: Shadow (H) > Stribog > Torbalan (M) > Triglav",
-   "super_add": 2000,
+   "super_add": 1982,
    "super_add_n": 9,
-   "transition_seen": 15
+   "transition_seen": 16,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "Departure: Shadow (H) > Triglav > SA3 Interdiction",
@@ -9342,7 +13490,10 @@
    "composed_from": "Departure: Shadow (H) > Triglav",
    "super_add": 3240,
    "super_add_n": 3,
-   "transition_seen": 15
+   "transition_seen": 16,
+   "patches": {
+    "20261013": 4
+   }
   },
   {
    "route": "Departure: Shadow (H) > DR > 4HK > Stribog > Torbalan > Triglav (H) > SA3 Interdiction",
@@ -9369,7 +13520,10 @@
    "composed_from": "Departure: Shadow (H) > DR > 4HK > Stribog > Torbalan > Triglav (H)",
    "super_add": 1275,
    "super_add_n": 2,
-   "transition_seen": 5
+   "transition_seen": 5,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "Departure: Shadow (H) > Triglav > Critical Art (Interdiction)",
@@ -9408,7 +13562,10 @@
    "composed_from": "Departure: Shadow (H) > Triglav",
    "super_add": 2158,
    "super_add_n": 2,
-   "transition_seen": 3
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 4
+   }
   },
   {
    "route": "Departure: Shadow (H) > Triglav (H) > SA3 Interdiction",
@@ -9447,7 +13604,10 @@
    "composed_from": "Departure: Shadow (H) > Triglav (H)",
    "super_add": 1275,
    "super_add_n": 2,
-   "transition_seen": 5
+   "transition_seen": 5,
+   "patches": {
+    "20261013": 9
+   }
   },
   {
    "route": "Departure: Shadow (H) > Triglav (H) > SA3 Interdiction",
@@ -9480,7 +13640,10 @@
    "composed_from": "Departure: Shadow (H) > Triglav (H)",
    "super_add": 1275,
    "super_add_n": 2,
-   "transition_seen": 5
+   "transition_seen": 5,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "Drive Impact > 2LP > Stribog > j.MK > 5HP > Triglav > Critical Art (Interdiction)",
@@ -9507,7 +13670,10 @@
    "composed_from": "Drive Impact > 2LP > Stribog > j.MK > 5HP > Triglav",
    "super_add": 2158,
    "super_add_n": 2,
-   "transition_seen": 3
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 3
+   }
   },
   {
    "route": "Drive Impact > 2LP > Stribog > j.MK > 5HP > Triglav > SA3 Interdiction",
@@ -9534,7 +13700,10 @@
    "composed_from": "Drive Impact > 2LP > Stribog > j.MK > 5HP > Triglav",
    "super_add": 1931,
    "super_add_n": 6,
-   "transition_seen": 15
+   "transition_seen": 16,
+   "patches": {
+    "20261013": 3
+   }
   },
   {
    "route": "Drive Impact > 5HP > Stribog > Torbalan (M) > Triglav > Critical Art (Interdiction)",
@@ -9561,7 +13730,10 @@
    "composed_from": "Drive Impact > 5HP > Stribog > Torbalan (M) > Triglav",
    "super_add": 2158,
    "super_add_n": 2,
-   "transition_seen": 3
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "Drive Impact > 5HP > Stribog > Torbalan > Triglav > Critical Art (Interdiction)",
@@ -9588,7 +13760,10 @@
    "composed_from": "Drive Impact > 5HP > Stribog > Torbalan > Triglav",
    "super_add": 2158,
    "super_add_n": 2,
-   "transition_seen": 3
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "Drive Impact > 5HP > Stribog > Torbalan > Triglav > Critical Art (Interdiction)",
@@ -9615,7 +13790,10 @@
    "composed_from": "Drive Impact > 5HP > Stribog > Torbalan > Triglav",
    "super_add": 2158,
    "super_add_n": 2,
-   "transition_seen": 3
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 3
+   }
   },
   {
    "route": "Drive Impact > 5HP > Stribog > Torbalan (M) > Triglav > SA3 Interdiction",
@@ -9642,7 +13820,10 @@
    "composed_from": "Drive Impact > 5HP > Stribog > Torbalan (M) > Triglav",
    "super_add": 1931,
    "super_add_n": 6,
-   "transition_seen": 15
+   "transition_seen": 16,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "Drive Impact > 5HP > Stribog > Torbalan > Triglav > SA3 Interdiction",
@@ -9669,7 +13850,10 @@
    "composed_from": "Drive Impact > 5HP > Stribog > Torbalan > Triglav",
    "super_add": 1931,
    "super_add_n": 6,
-   "transition_seen": 15
+   "transition_seen": 16,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "Drive Impact > 5HP > Stribog > Torbalan > Triglav > SA3 Interdiction",
@@ -9696,7 +13880,10 @@
    "composed_from": "Drive Impact > 5HP > Stribog > Torbalan > Triglav",
    "super_add": 1931,
    "super_add_n": 6,
-   "transition_seen": 15
+   "transition_seen": 16,
+   "patches": {
+    "20261013": 3
+   }
   },
   {
    "route": "Stribog (OD) > Triglav (OD) > SA3 Interdiction",
@@ -9723,7 +13910,10 @@
    "composed_from": "Stribog (OD) > Triglav (OD)",
    "super_add": 2089,
    "super_add_n": 2,
-   "transition_seen": 5
+   "transition_seen": 5,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "Torbalan > Triglav (H) > SA3 Interdiction",
@@ -9750,7 +13940,10 @@
    "composed_from": "Torbalan > Triglav (H)",
    "super_add": 1275,
    "super_add_n": 2,
-   "transition_seen": 5
+   "transition_seen": 5,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "Torbalan > Triglav (H) > SA3 Interdiction",
@@ -9774,8 +13967,8 @@
     }
    },
    "flagged": {
-    "clean hit": 1,
-    "punish counter": 1
+    "punish counter": 1,
+    "clean hit": 1
    },
    "best": 2645,
    "max_dist": 4.9,
@@ -9783,7 +13976,10 @@
    "composed_from": "Torbalan > Triglav (H)",
    "super_add": 1275,
    "super_add_n": 2,
-   "transition_seen": 5
+   "transition_seen": 5,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "Torbalan (L) > Triglav (H) > SA3 Interdiction",
@@ -9807,8 +14003,8 @@
     }
    },
    "flagged": {
-    "punish counter": 1,
-    "clean hit": 3
+    "clean hit": 3,
+    "punish counter": 1
    },
    "best": 2875,
    "max_dist": 4.9,
@@ -9816,7 +14012,10 @@
    "composed_from": "Torbalan (L) > Triglav (H)",
    "super_add": 1275,
    "super_add_n": 2,
-   "transition_seen": 5
+   "transition_seen": 5,
+   "patches": {
+    "20261013": 4
+   }
   },
   {
    "route": "Torbalan (OD) > Triglav > SA3 Interdiction",
@@ -9849,7 +14048,10 @@
    "composed_from": "Torbalan (OD) > Triglav",
    "super_add": 3240,
    "super_add_n": 3,
-   "transition_seen": 15
+   "transition_seen": 16,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "Torbalan (OD) > Triglav > Critical Art (Interdiction)",
@@ -9882,7 +14084,10 @@
    "composed_from": "Torbalan (OD) > Triglav",
    "super_add": 2158,
    "super_add_n": 2,
-   "transition_seen": 3
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "Torbalan (OD) > Triglav (H) > SA3 Interdiction",
@@ -9915,7 +14120,10 @@
    "composed_from": "Torbalan (OD) > Triglav (H)",
    "super_add": 1275,
    "super_add_n": 2,
-   "transition_seen": 5
+   "transition_seen": 5,
+   "patches": {
+    "20261013": 3
+   }
   },
   {
    "route": "Triglav (OD) > Triglav (H) > SA3 Interdiction",
@@ -9960,7 +14168,81 @@
    "composed_from": "Triglav (OD) > Triglav (H)",
    "super_add": 1275,
    "super_add_n": 2,
-   "transition_seen": 5
+   "transition_seen": 5,
+   "patches": {
+    "20261013": 5
+   }
+  },
+  {
+   "route": "j.HK > 5HK > 2MP > Stribog > Critical Art (Interdiction)",
+   "starter": "j.HK",
+   "position": "corner",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 6230,
+     "median": 6230
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 6230,
+     "median": 6230
+    }
+   },
+   "flagged": {
+    "punish counter": 1,
+    "counter hit": 1
+   },
+   "best": 6230,
+   "max_dist": 0.77,
+   "oki": null,
+   "composed_from": "j.HK > 5HK > 2MP > Stribog",
+   "super_add": 3150,
+   "super_add_n": 3,
+   "transition_seen": 4,
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 6230,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 6230,
+       "median": 6230
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 0.59
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 6230,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 6230,
+       "median": 6230
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 0.77
+    }
+   }
   },
   {
    "route": "j.HK > 5HK > 5HK_HP > DRC > 2HP > Stribog > Torbalan > Triglav > Critical Art (Interdiction)",
@@ -9987,7 +14269,10 @@
    "composed_from": "j.HK > 5HK > 5HK_HP > DRC > 2HP > Stribog > Torbalan > Triglav",
    "super_add": 2158,
    "super_add_n": 2,
-   "transition_seen": 3
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "j.HK > 5HK > 5HK_HP > DRC > 2HP > Stribog > Torbalan > Triglav > SA3 Interdiction",
@@ -10014,7 +14299,10 @@
    "composed_from": "j.HK > 5HK > 5HK_HP > DRC > 2HP > Stribog > Torbalan > Triglav",
    "super_add": 1931,
    "super_add_n": 6,
-   "transition_seen": 15
+   "transition_seen": 16,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "j.HK > 5HK > 2MP > DRC > 2HP > Stribog > Torbalan (M) > Triglav (H) > SA3 Interdiction",
@@ -10047,7 +14335,81 @@
    "composed_from": "j.HK > 5HK > 2MP > DRC > 2HP > Stribog > Torbalan (M) > Triglav (H)",
    "super_add": 1275,
    "super_add_n": 2,
-   "transition_seen": 5
+   "transition_seen": 5,
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
+   "route": "j.HK > 5HK > 2MP > Stribog > SA3 Interdiction",
+   "starter": "j.HK",
+   "position": "corner",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 4693,
+     "median": 4693
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 4693,
+     "median": 4693
+    }
+   },
+   "flagged": {
+    "punish counter": 1,
+    "counter hit": 1
+   },
+   "best": 4693,
+   "max_dist": 0.77,
+   "oki": null,
+   "composed_from": "j.HK > 5HK > 2MP > Stribog",
+   "super_add": 1613,
+   "super_add_n": 2,
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4693,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 4693,
+       "median": 4693
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 0.59
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4693,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 4693,
+       "median": 4693
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 0.77
+    }
+   }
   },
   {
    "route": "j.LK > 2MP > Stribog > Critical Art (Interdiction)",
@@ -10074,7 +14436,10 @@
    "composed_from": "j.LK > 2MP > Stribog",
    "super_add": 3150,
    "super_add_n": 3,
-   "transition_seen": 4
+   "transition_seen": 4,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "j.LK > 2MP > Stribog > Critical Art (Interdiction)",
@@ -10101,7 +14466,10 @@
    "composed_from": "j.LK > 2MP > Stribog",
    "super_add": 3150,
    "super_add_n": 3,
-   "transition_seen": 4
+   "transition_seen": 4,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "j.LK > 2LP > 5LP > Stribog > Critical Art (Interdiction)",
@@ -10130,9 +14498,9 @@
     }
    },
    "flagged": {
-    "counter hit": 2,
     "clean hit": 3,
-    "punish counter": 2
+    "punish counter": 2,
+    "counter hit": 2
    },
    "best": 4860,
    "max_dist": 0.87,
@@ -10140,7 +14508,10 @@
    "composed_from": "j.LK > 2LP > 5LP > Stribog",
    "super_add": 3150,
    "super_add_n": 3,
-   "transition_seen": 4
+   "transition_seen": 4,
+   "patches": {
+    "20261013": 7
+   }
   },
   {
    "route": "j.LK > 2LP > Stribog > Critical Art (Interdiction)",
@@ -10170,7 +14541,10 @@
    "composed_from": "j.LK > 2LP > Stribog",
    "super_add": 3150,
    "super_add_n": 3,
-   "transition_seen": 4
+   "transition_seen": 4,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "j.LK > 2LK > 2LP > 5LP > Stribog > Critical Art (Interdiction)",
@@ -10202,7 +14576,10 @@
    "composed_from": "j.LK > 2LK > 2LP > 5LP > Stribog",
    "super_add": 3150,
    "super_add_n": 3,
-   "transition_seen": 4
+   "transition_seen": 4,
+   "patches": {
+    "20261013": 3
+   }
   },
   {
    "route": "j.LK > 4HK > Triglav (OD) > SA3 Interdiction",
@@ -10229,7 +14606,10 @@
    "composed_from": "j.LK > 4HK > Triglav (OD)",
    "super_add": 2089,
    "super_add_n": 2,
-   "transition_seen": 5
+   "transition_seen": 5,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "j.LK > 2MP > Stribog (OD) > Triglav (OD) > SA3 Interdiction",
@@ -10256,7 +14636,10 @@
    "composed_from": "j.LK > 2MP > Stribog (OD) > Triglav (OD)",
    "super_add": 2089,
    "super_add_n": 2,
-   "transition_seen": 5
+   "transition_seen": 5,
+   "patches": {
+    "20261013": 4
+   }
   },
   {
    "route": "j.LK > 2MP > Stribog > SA3 Interdiction",
@@ -10283,7 +14666,10 @@
    "composed_from": "j.LK > 2MP > Stribog",
    "super_add": 1613,
    "super_add_n": 2,
-   "transition_seen": 3
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "j.LK > 2MP > Stribog > SA3 Interdiction",
@@ -10310,7 +14696,10 @@
    "composed_from": "j.LK > 2MP > Stribog",
    "super_add": 1613,
    "super_add_n": 2,
-   "transition_seen": 3
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "j.LK > 2LP > 5LP > Stribog > SA3 Interdiction",
@@ -10339,9 +14728,9 @@
     }
    },
    "flagged": {
-    "counter hit": 2,
     "clean hit": 3,
-    "punish counter": 2
+    "punish counter": 2,
+    "counter hit": 2
    },
    "best": 3323,
    "max_dist": 0.87,
@@ -10349,7 +14738,10 @@
    "composed_from": "j.LK > 2LP > 5LP > Stribog",
    "super_add": 1613,
    "super_add_n": 2,
-   "transition_seen": 3
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 7
+   }
   },
   {
    "route": "j.LK > 2LP > Stribog > SA3 Interdiction",
@@ -10379,7 +14771,10 @@
    "composed_from": "j.LK > 2LP > Stribog",
    "super_add": 1613,
    "super_add_n": 2,
-   "transition_seen": 3
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "j.LK > 2LK > 2LP > 5LP > Stribog > SA3 Interdiction",
@@ -10411,7 +14806,10 @@
    "composed_from": "j.LK > 2LK > 2LP > 5LP > Stribog",
    "super_add": 1613,
    "super_add_n": 2,
-   "transition_seen": 3
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 3
+   }
   },
   {
    "route": "j.MK > 4HK > Triglav (OD) > SA3 Interdiction",
@@ -10441,7 +14839,10 @@
    "composed_from": "j.MK > 4HK > Triglav (OD)",
    "super_add": 2089,
    "super_add_n": 2,
-   "transition_seen": 5
+   "transition_seen": 5,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "j.MK > 4HK > Triglav > Critical Art (Interdiction)",
@@ -10474,7 +14875,75 @@
    "composed_from": "j.MK > 4HK > Triglav",
    "super_add": 2158,
    "super_add_n": 2,
-   "transition_seen": 3
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
+   "route": "j.MK > 4HK > Triglav > Critical Art (Interdiction)",
+   "starter": "j.MK",
+   "position": "corner",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 4418,
+     "median": 4038
+    }
+   },
+   "flagged": {
+    "counter hit": 2
+   },
+   "best": 4418,
+   "max_dist": 0.5,
+   "oki": null,
+   "composed_from": "j.MK > 4HK > Triglav",
+   "super_add": 2158,
+   "super_add_n": 2,
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3658,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 3658,
+       "median": 3658
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": null
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4418,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 4418,
+       "median": 4418
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 0.5
+    }
+   }
   },
   {
    "route": "j.MK > 4HK > Triglav > SA3 Interdiction",
@@ -10488,26 +14957,94 @@
    "damage": {
     "counter hit": {
      "n": 1,
-     "best": 4260,
-     "median": 4260
+     "best": 4242,
+     "median": 4242
     },
     "punish counter": {
      "n": 1,
-     "best": 4240,
-     "median": 4240
+     "best": 4222,
+     "median": 4222
     }
    },
    "flagged": {
     "counter hit": 1,
     "punish counter": 1
    },
-   "best": 4260,
+   "best": 4242,
    "max_dist": 0.9,
    "oki": null,
    "composed_from": "j.MK > 4HK > Triglav",
-   "super_add": 2000,
+   "super_add": 1982,
    "super_add_n": 9,
-   "transition_seen": 15
+   "transition_seen": 16,
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
+   "route": "j.MK > 4HK > Triglav > SA3 Interdiction",
+   "starter": "j.MK",
+   "position": "corner",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 4242,
+     "median": 3862
+    }
+   },
+   "flagged": {
+    "counter hit": 2
+   },
+   "best": 4242,
+   "max_dist": 0.5,
+   "oki": null,
+   "composed_from": "j.MK > 4HK > Triglav",
+   "super_add": 1982,
+   "super_add_n": 9,
+   "transition_seen": 16,
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3482,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 3482,
+       "median": 3482
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": null
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4242,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 4242,
+       "median": 4242
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 0.5
+    }
+   }
   }
  ],
  "hand": []

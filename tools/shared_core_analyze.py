@@ -338,7 +338,11 @@ for _c, _rows in {
     CHAR_SPECIALS.setdefault(_c, [])[:0] = _rows
 for _c, _rows in {
     'Jamie': [('ATK_22P', 'The Devil Inside (drink)')],
-    'AKI': [('ATK_82HP', 'j.2HP (Gong Fu)'), ('SPD_Akidako_Ganzigarame_Miss', 'Entrapment (whiff)'), ('SPD_Akidako_Ganzigarame', 'Entrapment (Sinister Slide grab)')],
+    # A.K.I. command normals (T-148, shog 2026-12-19): the game's motion names don't follow the input. ATK_4HK is 6HK Qiu Niu
+    # (every Classic start held forward + HK, side-aware; 14f startup, +2 on block, as the wiki's 6HK) and ATK_6MP is 6HP
+    # Chi Wen (forward + HP, 16f). A.K.I. has no 4HK or 6MP. Before, 166 presses read '4HK' and 0 read '6HK'.
+    'AKI': [('ATK_82HP', 'j.2HP (Gong Fu)'), ('SPD_Akidako_Ganzigarame_Miss', 'Entrapment (whiff)'), ('SPD_Akidako_Ganzigarame', 'Entrapment (Sinister Slide grab)'),
+            ('ATK_4HK', '6HK'), ('ATK_6MP', '6HP')],
     # Alex: ATK_S_* are Prowler Stance (2PP) and its follow-ups
     'Alex': [('ATK_S_STD_CRH', 'Prowler Stance'), ('ATK_S_DASH_ATTACK', 'Prowler > Slashing Elbow'), ('ATK_S_DASH_F', 'Prowler > Low Rush'),
              ('ATK_S_DASH_B', 'Prowler > Low Retreat'), ('ATK_S_LP', 'Prowler > Palm Jab'), ('ATK_S_MP', 'Prowler > Shoulder Launcher'),
@@ -509,6 +513,17 @@ def pretty(n, char=None):
                      ('ATK_CTA_RUSH', 'Drive Rush'), ('ATK_CTA_DASH', 'Drive Rush'), ('DRIVE_RUSH', 'Drive Rush'), ('ATK_CTA', 'Drive Impact')):
         if n.startswith(pre): return (lab + n[len(pre):]).strip() if lab in ('', 'SA1 ', 'SA2 ', 'Super ', 'Critical Art ') else lab
     return n
+
+
+def normal_input(n, char=None):
+    """The numpad input of a ground normal from its raw name (ATK_2MK_... -> '2MK'), or None when n isn't one. Where the
+    character's CHAR_NORMALS name the move as a bare input, that wins: the game's motion name doesn't always follow the input
+    (A.K.I.'s ATK_4HK is 6HK, T-148). whiff_reach.py and the whiff windows key frame data by this, so reach, the wiki frames
+    and the labels agree."""
+    m = re.match(r'ATK_([1-9][LMH][PK])', n or '')
+    if not m: return None
+    lab = pretty(n, char)
+    return lab if re.fullmatch(r'[1-9][LMH][PK]', lab or '') else m.group(1)
 
 
 def tstr(rnd, timer):
@@ -1170,7 +1185,70 @@ def cancel_drop(before, after):
     return dd >= 25000 or (dd > 5000 and (after or 0) <= 0)
 
 
+PRESS_MOVE_ST = ('ATCK', 'SPECIAL', 'SUPER', 'THROW')
+HELD_ST = ('HOLD', 'CATCH', 'DAMAGE')   # a grabbed player's states between the grab and the throw's damage
+HELD_LIM = 400   # frames from the grab to its damage: throws 11-185 (T-149 probe), grab supers run long cinematics
+
+
+def held_damage_row(fr, j, victim, rows_at):
+    """The hit row (rows_at: first hit frame -> row, the thrower's) that carries the damage of the grab that held `victim`
+    from fr[j]: a throw's or command grab's damage lands well after the grab (median 49 frames, up to 185), so the row
+    comes later. Scans while the victim stays held (HOLD / CATCH / DAMAGE) in the same round, up to HELD_LIM frames;
+    None when no damage lands (e.g. a teched throw)."""
+    rnd = fr[j]['round']
+    for jj in range(j, min(len(fr), j + HELD_LIM)):
+        if fr[jj]['round'] != rnd or (jj > j and fr[jj][victim].get('act_st_name') not in HELD_ST): return None
+        r = rows_at.get(fr[jj]['i'])
+        if r: return r
+    return None
+
+
+def press_outcome(fr, k, side, o, by_att, side_name):
+    """The first thing a decision press at frame index k led to, and its net damage (+ dealt, - taken), within about 70
+    frames (stretched by the presser's SUPER frames): the press's own hit (its hit kind and combo damage), the opponent's
+    hit ('got ...', 'whiff punished', 'got hit after'), 'throw' / 'got throw' when someone is grabbed, 'blocked', 'parried',
+    or 'whiffed / nothing'. by_att: player name -> {first hit frame: hits row}.
+    T-149 (2026-12-20): a grab ends the window at once, but its damage lands later (median 49 frames after the grab), so
+    the throw's damage is read from the thrower's hit row while the victim stays held (held_damage_row). Before, 'throw'
+    kept damage 0 unless the row landed on the grab frame itself (about 222 per landed throw against about 1,235), and a
+    presser who was grabbed read 'whiffed / nothing' once 25 frames had passed without the damage."""
+    out_, dmg = 'whiffed / nothing', 0
+    done = None
+    # the ~70-frame window starts after any super flash / cinematic startup: frames the presser spends in
+    # SUPER (Cammy SA3 holds it ~117 frames before the hit) don't count, or every long super reads as a whiff (2026-12-08)
+    lim, j = 70, k - 1
+    while True:
+        j += 1
+        if j >= len(fr) or j - k >= lim: break
+        if fr[j][side].get('act_st_name') == 'SUPER' and lim < 400: lim += 1
+        fi = fr[j]['i']
+        if fr[j]['round'] != fr[k]['round']: break
+        r1 = by_att[side_name[side]].get(fi)
+        if r1: out_, dmg = r1['hit_kind'], r1['damage']; break
+        r2 = by_att[side_name[o]].get(fi)
+        if r2:
+            out_ = ('got ' + r2['hit_kind']) if done is None else ('whiff punished' if r2['hit_kind'] in ('counter hit', 'punish counter') else 'got hit after')
+            dmg = -r2['damage']; break
+        if fr[j][o].get('act_st_name') == 'HOLD':   # the opponent is being thrown: the damage lands later in the throw
+            r = held_damage_row(fr, j, o, by_att[side_name[side]])
+            out_, dmg = 'throw', (r['damage'] if r else 0); break
+        if fr[j][side].get('act_st_name') == 'HOLD':   # the presser was grabbed (T-149: read 'whiffed / nothing' before)
+            r = held_damage_row(fr, j, side, by_att[side_name[o]])
+            if r:
+                out_ = ('got ' + r['hit_kind']) if done is None else ('whiff punished' if r['hit_kind'] in ('counter hit', 'punish counter') else 'got hit after')
+                dmg = -r['damage']
+            break
+        if (fr[j][o].get('blockstun') or 0) > 0 and fr[j][o].get('act_st_name') != 'DAMAGE': out_ = 'blocked'; break
+        if fr[j][o].get('act_st_name') == 'PARRY' and j > k: out_ = 'parried'; break
+        if done is None and fr[j][side].get('act_st_name') not in PRESS_MOVE_ST: done = j
+        if done is not None and j - done > 25: break
+    return out_, dmg
+
+
+
+
 def analyze(path, game_no, focus):
+    from shotokan import revlens   # T-146: the reversal lens split
     d = load_capture(path)
     side_char, names = label_capture(d)
     info, fr = d['info'], d['frames']
@@ -1386,7 +1464,10 @@ def analyze(path, game_no, focus):
                     n_ = mname(names, v, x.get('action_id'))
                     return 'forward' if n_.startswith(('BAS_FORWARD', 'BAS_DASH_F')) else 'back' if n_.startswith(('BAS_BACKWARD', 'BAS_DASH_B')) else 'still'
             return 'still'
-        if reversal: lens = 'Own offense beaten by a reversal'
+        # T-146 (shog, 2026-12-19): a move out of wake-up / blockstun is split by sf6-coach-shog's wake-up classes: invincible
+        # reversal (Drive Reversal; invincible, armor or counter from frame 1 by frame data) vs wake-up button (the rest,
+        # lights included: one lens counted both before, 54 of 81 in one player's sets were lights). shotokan/revlens.py
+        if reversal: lens = revlens.lens_for(side_char[a], label)
         elif airborne and not is_throw: lens = 'Jumped'
         elif skip_by: lens = 'Neutral skip'
         elif attacker_air and not is_throw: lens = 'Jumped in on (no anti-air)'
@@ -1881,28 +1962,7 @@ def analyze(path, game_no, focus):
             else: ctx = 'neutral far'
             ost = ob.get('act_st_name')
             opp_doing = 'pressing' if ost in MOVE_ST else ('blocking' if ost == 'DEF' or (ob.get('blockstun') or 0) > 0 else ('parrying' if ost == 'PARRY' else ('rushing/dashing' if ost in ('DASH', 'KDASH') or 'RUSH' in mname(names, o, ob.get('action_id')) else 'other')))
-            out_, dmg = 'whiffed / nothing', 0
-            done = None
-            # the ~70-frame window starts after any super flash / cinematic startup: frames the presser spends in
-            # SUPER (Cammy SA3 holds it ~117 frames before the hit) don't count, or every long super reads as a whiff (2026-12-08)
-            lim, j = 70, k - 1
-            while True:
-                j += 1
-                if j >= len(fr) or j - k >= lim: break
-                if fr[j][side].get('act_st_name') == 'SUPER' and lim < 400: lim += 1
-                fi = fr[j]['i']
-                if fr[j]['round'] != fr[k]['round']: break
-                r1 = by_att[side_name[side]].get(fi)
-                if r1: out_, dmg = r1['hit_kind'], r1['damage']; break
-                r2 = by_att[side_name[o]].get(fi)
-                if r2:
-                    out_ = ('got ' + r2['hit_kind']) if done is None else ('whiff punished' if r2['hit_kind'] in ('counter hit', 'punish counter') else 'got hit after')
-                    dmg = -r2['damage']; break
-                if fr[j][o].get('act_st_name') == 'HOLD': out_ = 'throw'; break   # being thrown (long throws deal damage after the window)
-                if (fr[j][o].get('blockstun') or 0) > 0 and fr[j][o].get('act_st_name') != 'DAMAGE': out_ = 'blocked'; break
-                if fr[j][o].get('act_st_name') == 'PARRY' and j > k: out_ = 'parried'; break
-                if done is None and fr[j][side].get('act_st_name') not in MOVE_ST: done = j
-                if done is not None and j - done > 25: break
+            out_, dmg = press_outcome(fr, k, side, o, by_att, side_name)   # the outcome window (T-149: grabs read their damage)
             decisions.append(dict(game_id=rid, round=fr[k]['round'] + 1, round_timer=fr[k]['round_timer'], side=side, player=side_name[side],
                                   move=mv, ctx=ctx, dist=round(dist, 2), opp=opp_doing, outcome=out_, damage=dmg))
     import corner_time   # time each player spends cornered, per round (corner.json)
@@ -1959,15 +2019,23 @@ def main():
     try: _be = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'drc_breakeven.json'), encoding='utf-8'))
     except FileNotFoundError: _be = {}
     pchar = {A['side_name'][s_]: A['side_char'][s_] for A, _ in report for s_ in ('p1', 'p2')}
+    # T-105: the break-even of the set's patch (game 1's, from its sidecar), the newest earlier one when the character has
+    # too few cancels since the patch (marked: might have changed); no patch known: the pooled entry
+    try:
+        from shotokan import drc as _DRC, actionids as _ACT
+        _bp = _ACT.patch_of_replay(report[0][0]['info'].get('replay_id')) if report else None
+    except Exception:
+        _DRC, _bp = None, None
     for p_, c_ in pchar.items():
-        b_ = _be.get(c_)
+        b_, _bbasis, _bstale = _DRC.for_patch(_be, c_, _bp) if _DRC else (_be.get(c_), None, False)
         if not b_: continue
         xs = [e for e in events if e['player'] == p_ and (e.get('note') or '').startswith('from 2MK;') and e['type'] in ('combo drive rush cancel', 'pressure drive rush cancel', 'whiff drive rush cancel')]
         if not xs: continue
         k_ = C.Counter(e['type'].split()[0] for e in xs); rt = k_['combo'] / len(xs)
         verdict = 'efficient' if rt >= b_['be_margin'] else 'efficient at full Drive only' if rt >= b_['be_damage'] else 'below break-even'
         L.append(f"  2MK Drive Rush cancels {p_} ({c_}): {len(xs)}, combo {k_['combo']}, pressure {k_['pressure']}, whiff {k_['whiff']}; combo rate {rt:.0%} "
-                 f"(break-even {b_['be_damage']:.0%}, {b_['be_margin']:.0%} with a Drive margin; {c_} average {b_['rate']:.0%}) -> {verdict}{' (small sample)' if len(xs) < 5 else ''}")
+                 f"(break-even {b_['be_damage']:.0%}, {b_['be_margin']:.0%} with a Drive margin; {c_} average {b_['rate']:.0%}) -> {verdict}{' (small sample)' if len(xs) < 5 else ''}"
+                 + (f"; break-even from patch {_bbasis}, not enough cancels since the patch: might have changed" if _bstale else ''))
     L.append('# Drive Parries (cost, hits parried, Drive regained, net, what happened next)')
     for x in parries:
         L.append(f"  {x['game_id'][:3]} R{x['round']} @{x['round_timer']} {x['player']}: {x['frames']}f, cost {x['cost']}, parried {x['hits_parried']} (+{x['regained']}), net {x['net']}{' PERFECT' if x['perfect'] else ''} -> {x['next']}")

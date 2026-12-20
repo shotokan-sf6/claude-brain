@@ -30,6 +30,16 @@ whose every use has one is left out (the full move vocabulary is T-90). max_dist
 uses that starter opened: a use labelled with another starter doesn't set it (Mai 2MP > Ryuuenbu (H) > Hissatsu Shinobi
 Bachi (L) read 2.42 units from one use whose first hit was an OD Kachousen landing during a forward dash, starter
 BAS_FORWARD_START, the route read from the 2MP after it; the starter's other 47 uses reach 1.05).
+Patches (T-105, shog 2026-12-18, grill P2 / P4): every use carries its game's patch (games.patch, shotokan/patches.py).
+`patches` per route is {version: uses} (untagged games count only in the pooled fields); a route used on two or more
+patches also gets `by_patch` {version: {seen, killed, best, damage, flagged, max_dist}}, the same fields from that patch's
+uses only (one patch: the pooled fields are that patch's). The file's `patch_order` lists the versions oldest first (the
+patches table's go-lives). Readers ask for a patch's view (lethal_check.library(char, patch), route_view): a route counts
+from the newest patch at or before it that saw it (its basis); one whose basis is older is kept, marked stale ("not seen
+since the patch": might have changed), and a route seen only on later patches is left out, so an old set is judged
+against its own patch's routes. No data threshold: the first use on a new patch makes a route current again. Composed
+routes take their base route's `patches` / `by_patch` (the super's added damage is pooled over patches); hand routes have
+no `patches` and count on every patch, never stale.
 
 usage: combo_library.py DB CHARACTER|--all [--min 2]   (--all: every character with combos in combo_routes)
 """
@@ -85,15 +95,46 @@ def main():
     for ch in chars: build(con, ch, mn)
 
 
-def build(con, char, mn):
+def patch_order(con):
+    """The patches table's versions, oldest go-live first (T-105); [] without the table."""
+    try:
+        return [v for v, in con.execute('SELECT version FROM patches WHERE go_live_utc IS NOT NULL ORDER BY go_live_utc, version')]
+    except sqlite3.OperationalError:
+        return []
+
+
+def _uses(xs, starter):
+    """The per-patch fields of one route from its uses xs (T-105; the same rules as the pooled fields)."""
+    dists = [x[4] for x in xs if x[0] == starter and x[4] is not None]
+    by = {}
+    for kind in sorted({x[1] for x in xs}):
+        d = [x[2] for x in xs if x[1] == kind]
+        by[kind] = dict(n=len(d), best=max(d), median=int(S.median(d)))
+    return dict(seen=len(xs), killed=sum(bool(x[3]) for x in xs), best=max(x[2] for x in xs), damage=by,
+                flagged=dict(C.Counter(x[1] for x in xs if x[7])), max_dist=max(dists) if dists else None)
+
+
+def patch_fields(xs, starter):
+    """(patches, by_patch) of one route (T-105): {version: uses} over its tagged uses, and the per-patch fields when two or
+    more patches saw it (else None: the pooled fields are that one patch's)."""
+    per = C.defaultdict(list)
+    for x in xs:
+        if x[8]: per[x[8]].append(x)
+    pats = {p: len(v) for p, v in sorted(per.items())}
+    return pats, ({p: _uses(v, starter) for p, v in sorted(per.items())} if len(per) > 1 else None)
+
+
+def build(con, char, mn, out_dir=None):
+    """Write tools/combos/<slug>.json for one character (out_dir: another folder, for tests; T-105). Returns the path."""
     rows = con.execute(f'''SELECT r.route, h.starter, h.hit_kind, h.damage, r.killed, r.corner_dist_start, r.dist_start, h.kd_adv, h.knockdown,
-                                 {CF.flagged_sql('h.replay_id')}
+                                 {CF.flagged_sql('h.replay_id')}, g.patch
                           FROM combo_routes r JOIN hits h USING (hit_id) JOIN sets s ON s.set_key = h.set_key
+                          LEFT JOIN games g ON g.replay_id = h.replay_id
                           WHERE r.attacker_char = ? AND COALESCE(s.excluded, '') = '' AND h.hit_kind != 'throw' AND r.route != '' ''', (char,)).fetchall()
     g = C.defaultdict(list)
-    for route, starter, kind, dmg, killed, cd, dist, kd, kdn, flg in rows:
+    for route, starter, kind, dmg, killed, cd, dist, kd, kdn, flg, patch in rows:
         pos = 'corner' if cd is not None and cd <= CORNER else 'midscreen'
-        g[(route, pos)].append((starter, kind, dmg, killed, dist, kd, kdn, bool(flg)))
+        g[(route, pos)].append((starter, kind, dmg, killed, dist, kd, kdn, bool(flg), patch if patch and patch != 'mixed' else None))
     out, raw_only = [], 0
     for (route, pos), xs in g.items():
         if len(xs) < mn or ' > ' not in route: continue
@@ -113,16 +154,50 @@ def build(con, char, mn):
                         flagged=dict(C.Counter(x[1] for x in xs if x[7])),   # uses in flagged captures by starter type (T-63, 2026-12-16)
                         max_dist=max(dists) if dists else None,
                         oki=oki(xs)))
+        pats, byp = patch_fields(xs, starter)   # T-105: the patches that saw it, and per patch when more than one
+        out[-1]['patches'] = pats
+        if byp: out[-1]['by_patch'] = byp
     out.sort(key=lambda r: (r['starter'], -r['best']))
     composed = compose(g, out)
     slug = re.sub(r'[^a-z0-9]+', '_', char.lower()).strip('_')
-    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'combos', f'{slug}.json')
+    path = os.path.join(out_dir or os.path.join(os.path.dirname(os.path.abspath(__file__)), 'combos'), f'{slug}.json')
     os.makedirs(os.path.dirname(path), exist_ok=True)
     hand = json.load(open(path, encoding='utf-8')).get('hand', []) if os.path.exists(path) else []
     json.dump(dict(character=char, built_from=f'sf6.db combo_routes ({len(rows)} combos, routes seen {mn}+ times)', notes=__doc__.split('\n\n')[1],
-                   seen=out, composed=composed, hand=hand), open(path, 'w', encoding='utf-8'), indent=1, ensure_ascii=False)
+                   patch_order=patch_order(con), seen=out, composed=composed, hand=hand), open(path, 'w', encoding='utf-8'), indent=1, ensure_ascii=False)
     print(f'{char}: {len(rows)} combos -> {len(out)} routes + {len(composed)} composed super routes -> {path}'
           + (f' ({raw_only} routes opened only by raw action names left out)' if raw_only else ''))
+    return path
+
+
+VIEW_FIELDS = ('seen', 'killed', 'best', 'damage', 'flagged', 'max_dist')
+
+
+def patch_index(order, patch):
+    """A patch's place in patch_order; a version the file doesn't list (a patch newer than the build) comes after all."""
+    return order.index(patch) if patch in order else len(order)
+
+
+def route_view(r, patch, order):
+    """One route as the lethal check sees it on `patch` (T-105, grill P2 / P4), or None when it doesn't apply yet.
+    patch None (an untagged game) or a route without `patches` (hand-added, or a library built before T-105): the route as
+    stored, unmarked. Else its basis is the newest patch at or before `patch` that saw it: None (only later patches saw
+    it) -> left out; the basis's own fields from `by_patch` when it has them; `basis` = that version and `stale` = True when
+    the basis is older than `patch` ("not seen since the patch": might have changed). A route whose uses were all in
+    untagged games (patches {}) counts as stored, unmarked."""
+    pats = r.get('patches')
+    if patch is None or pats is None:
+        return r
+    if not pats:
+        return r
+    i = patch_index(order, patch)
+    seen = [p for p in pats if patch_index(order, p) <= i]
+    if not seen:
+        return None
+    basis = max(seen, key=lambda p: patch_index(order, p))
+    v = dict(r, basis=basis, stale=basis != patch)
+    v.update({k: (r.get('by_patch') or {}).get(basis, {}).get(k, r.get(k)) for k in VIEW_FIELDS} if r.get('by_patch') else {})
+    return v
 
 
 def _bucket(n):
@@ -165,6 +240,12 @@ def compose(g, out):
             res.append(dict(route=route, starter=r['starter'], position=r['position'], drive=drive, super=sup, stocks=r['stocks'],
                             seen=0, killed=0, damage=dmg, flagged=r['flagged'], best=r['best'] + a, max_dist=r['max_dist'], oki=None,
                             composed_from=r['route'], super_add=a, super_add_n=len(inc), transition_seen=n))
+            if 'patches' in r:   # T-105: the base route's patches; per patch its damage + the (pooled) super increment
+                res[-1]['patches'] = dict(r['patches'])
+            if r.get('by_patch'):
+                res[-1]['by_patch'] = {p: dict(v, seen=0, killed=0, best=v['best'] + a,
+                                               damage={k: dict(n=d['n'], best=d['best'] + a, median=d['median'] + a) for k, d in v['damage'].items()})
+                                       for p, v in r['by_patch'].items()}
     res.sort(key=lambda r: (r['starter'], -r['best']))
     return res
 

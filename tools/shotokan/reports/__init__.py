@@ -1,7 +1,8 @@
 """Modular reports (2026-12-10): a report = a template (ordered sections) + a spec (subject + hand-written text).
 
-  py cli.py report build SPEC.json       -> reports\\<out>.html (published by shotokan-publish to the Reports page)
-  py cli.py report rebuild [NAME]        rebuilds reports from reports\\specs\\*.json (every build saves its spec there)
+  py cli.py report build SPEC.json [--force]  -> reports\\<out>.html (published by shotokan-publish to the Reports page)
+  py cli.py report rebuild [NAME]        rebuilds reports from reports\\specs\\*.json (every build saves its spec there);
+                                         frozen specs are skipped and listed
   py cli.py report sections               lists the data sections and formats
 
 Spec (JSON):
@@ -9,7 +10,13 @@ Spec (JSON):
    "date": "2026-12-10", "title": "...", "heading": "...", "byline": "...", "players": "...", "summary": "...",
    "intro": [blocks], "sections": {"<section title>": [blocks]},
    optional: "columns": [groups] (the comparison columns of every data table; see sections.py), "date_from" / "date_to"
-   (limits the sets table; "self_before" compares with the player's sets before date_from), "opponent" (head-to-head)}
+   (limits the sets table; "self_before" compares with the player's sets before date_from), "opponent" (head-to-head),
+   "frozen": true (T-145)}
+
+Frozen specs (T-145, 2026-12-20): a report whose text was written against the data of its day (e.g. a progress report that a
+later one follows up) gets "frozen": true in its spec. `report rebuild` (and `reanalyze --post`, both through rebuild()) skips
+it and lists it as skipped; `report build` refuses it, and refuses any spec whose saved spec in reports\\specs\\ is frozen
+(the same out name would overwrite the frozen page), unless --force.
 
 Templates (formats): player, mr-band, character, head-to-head, progress, session, matchups, free. Hand-written sections
 with no blocks in the spec are dropped. How to write each format: the shotokan-report skill.
@@ -95,10 +102,45 @@ def _player(con, who):
     return r
 
 
-def build(spec, db=None, out_dir=None, keep_spec=True):
+class Frozen(Exception):
+    """A frozen spec (T-145): build() refuses it unless force=True; rebuild() skips it."""
+
+
+def _spec_dir():
     import paths
+    return os.path.join(paths.HOME, 'reports', 'specs')
+
+
+def _load(spec):
     if isinstance(spec, str):
-        spec = json.load(open(spec, encoding='utf-8'))
+        with open(spec, encoding='utf-8') as f:
+            return json.load(f)
+    return spec
+
+
+def frozen(spec, out_dir=None):
+    """Why building this spec would touch a frozen report, else None: the spec says "frozen": true, or (building into
+    reports\\) the saved spec with the same out name does."""
+    spec = _load(spec)
+    name = spec['out'].rsplit('.', 1)[0]
+    if spec.get('frozen'):
+        return f'report {name} is frozen ("frozen": true in its spec)'
+    if not out_dir:
+        saved = os.path.join(_spec_dir(), name + '.json')
+        try:
+            if os.path.isfile(saved) and _load(saved).get('frozen'):
+                return f'report {name} is frozen ("frozen": true in {saved}) and this build would overwrite it'
+        except (OSError, ValueError):
+            pass
+    return None
+
+
+def build(spec, db=None, out_dir=None, keep_spec=True, force=False):
+    import paths
+    spec = _load(spec)
+    why = None if force else frozen(spec, out_dir)
+    if why:
+        raise Frozen(why + ': not built (report build SPEC --force builds it anyway)')
     con = sqlite3.connect(f"file:{db or paths.DB}?mode=ro", uri=True)
     pid, name = _player(con, spec['player']) if spec.get('player') else (None, None)
     cols = spec.get('columns')
@@ -125,6 +167,21 @@ def build(spec, db=None, out_dir=None, keep_spec=True):
         with open(os.path.join(sd, spec['out'].rsplit('.', 1)[0] + '.json'), 'w', encoding='utf-8') as f:
             json.dump(spec, f, ensure_ascii=False, indent=1)
     return out, len(doc)
+
+
+def rebuild(names=(), db=None, out_dir=None):
+    """Rebuild the saved specs in reports\\specs\\ (all, or those whose path contains one of `names`), never forcing:
+    ([(out, bytes)] built, [spec path] skipped as frozen). `report rebuild` and `reanalyze --post` both use it (T-145)."""
+    import glob
+    built, skipped = [], []
+    for sp in sorted(glob.glob(os.path.join(_spec_dir(), '*.json'))):
+        if names and not any(n in sp for n in names):
+            continue
+        if _load(sp).get('frozen'):
+            skipped.append(sp)
+            continue
+        built.append(build(sp, db=db, out_dir=out_dir, keep_spec=False))
+    return built, skipped
 
 
 def _text(blocks):

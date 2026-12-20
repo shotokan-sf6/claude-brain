@@ -1,8 +1,106 @@
 {
  "character": "Dhalsim",
- "built_from": "sf6.db combo_routes (3284 combos, routes seen 2+ times)",
- "notes": "Groups every combo that character landed by route and starter type (clean hit / counter hit / punish counter), and writes\ntools/combos/<char>.json: for each route its starter, the Drive and super it needs (from its steps: DRC 3 bars, DR 1 bar, each\nOD move 2 bars; SA1/SA2/SA3 and CA 1/2/3/3 super bars), where it was landed (corner when the victim started within 2.5 of the\nwall), how often, best and median damage per starter type, how often it killed, and the farthest players' distance at the\nfirst hit it was landed from (max_dist; the lethal check only offers a route inside that range), and the oki it leaves when it\ndoesn't kill (oki: the median frame advantage when both players are free again, hits.kd_adv, its range, how many combos it's\nmeasured on, and the most common way the victim got up: hard knockdown, back recovery, normal recovery or none; 2026-11-30).\nMai: route steps tagged \"(Homura)\" are powered-up specials; `stocks` is how many flame stocks the route uses (2026-12-01).\nA route seen fewer than MIN times is left out.\nThe 'hand' section of an existing file (hand-added routes, e.g. from the wiki) is kept as is.\nSuper levels (2026-12-08): every label style the analyzer uses counts: SA1-3, Critical Art / CA (3), \"Super Lv1\" / \"Super LV3\",\n\"Super 01\" / \"Super 2\", \"Misogi (level 2 super)\" (super_level). Before this, those unnamed styles counted as 0 bars.\nComposed super routes (2026-12-08, the 'composed' section): super-ending routes rarely repeat exactly (each one seen once), so\nnone reached MIN and the lethal check never offered a super. For each route in 'seen' without a super, ending in move X,\na \"route > S\" is added for each super S that the character has gone into from X at least TRANS_MIN times in any combo. Its\ndamage is the route's median plus the super's added damage: the median of (combo damage - the median damage of the same\ncombo without the super) over that character's combos ending X > S, grouped by the steps before the super (1-2, 3-4, 5+;\nfalls back to all lengths). Needs ADD_MIN such pairs. Composed routes carry seen 0, `composed_from` and `super_add`; the\nlethal check marks them 'likely'.\nCounter flags (2026-12-16, T-63): `flagged` per route is {starter type: uses} counted only in games whose capture has the\ncounter flags (shotokan/counterflags.py); lethal_check.drc_needs learns button > DRC > button links from it, since an older\ncapture's \"clean hit\" may have been a punish counter. `damage` keeps every game.\nStarters and max_dist (2026-12-17, T-104): a route's starter is the most common starter among its uses that the analyzer\nnamed; a raw action name (RAW_NAME: ASSAULT_ROLE, BAS_STD_CRH, 5220_DRD_ML_ST, 623K_START_OD, _237 ...) never is, and a route\nwhose every use has one is left out (the full move vocabulary is T-90). max_dist is the farthest first-hit distance among the\nuses that starter opened: a use labelled with another starter doesn't set it (Mai 2MP > Ryuuenbu (H) > Hissatsu Shinobi\nBachi (L) read 2.42 units from one use whose first hit was an OD Kachousen landing during a forward dash, starter\nBAS_FORWARD_START, the route read from the 2MP after it; the starter's other 47 uses reach 1.05).",
+ "built_from": "sf6.db combo_routes (3799 combos, routes seen 2+ times)",
+ "notes": "Groups every combo that character landed by route and starter type (clean hit / counter hit / punish counter), and writes\ntools/combos/<char>.json: for each route its starter, the Drive and super it needs (from its steps: DRC 3 bars, DR 1 bar, each\nOD move 2 bars; SA1/SA2/SA3 and CA 1/2/3/3 super bars), where it was landed (corner when the victim started within 2.5 of the\nwall), how often, best and median damage per starter type, how often it killed, and the farthest players' distance at the\nfirst hit it was landed from (max_dist; the lethal check only offers a route inside that range), and the oki it leaves when it\ndoesn't kill (oki: the median frame advantage when both players are free again, hits.kd_adv, its range, how many combos it's\nmeasured on, and the most common way the victim got up: hard knockdown, back recovery, normal recovery or none; 2026-11-30).\nMai: route steps tagged \"(Homura)\" are powered-up specials; `stocks` is how many flame stocks the route uses (2026-12-01).\nKimberly (T-136, 2026-12-18): `stocks` is how many spray cans the route throws (a 'Spray can' step 1, 'Double Spray Cans' 2,\nkimberly_stocks.cans_in; a can that opened the combo counts, since combo_routes.stocks_before is read before its throw).\nA route seen fewer than MIN times is left out.\nThe 'hand' section of an existing file (hand-added routes, e.g. from the wiki) is kept as is.\nSuper levels (2026-12-08): every label style the analyzer uses counts: SA1-3, Critical Art / CA (3), \"Super Lv1\" / \"Super LV3\",\n\"Super 01\" / \"Super 2\", \"Misogi (level 2 super)\" (super_level). Before this, those unnamed styles counted as 0 bars.\nComposed super routes (2026-12-08, the 'composed' section): super-ending routes rarely repeat exactly (each one seen once), so\nnone reached MIN and the lethal check never offered a super. For each route in 'seen' without a super, ending in move X,\na \"route > S\" is added for each super S that the character has gone into from X at least TRANS_MIN times in any combo. Its\ndamage is the route's median plus the super's added damage: the median of (combo damage - the median damage of the same\ncombo without the super) over that character's combos ending X > S, grouped by the steps before the super (1-2, 3-4, 5+;\nfalls back to all lengths). Needs ADD_MIN such pairs. Composed routes carry seen 0, `composed_from` and `super_add`; the\nlethal check marks them 'likely'.\nCounter flags (2026-12-16, T-63): `flagged` per route is {starter type: uses} counted only in games whose capture has the\ncounter flags (shotokan/counterflags.py); lethal_check.drc_needs learns button > DRC > button links from it, since an older\ncapture's \"clean hit\" may have been a punish counter. `damage` keeps every game.\nStarters and max_dist (2026-12-17, T-104): a route's starter is the most common starter among its uses that the analyzer\nnamed; a raw action name (RAW_NAME: ASSAULT_ROLE, BAS_STD_CRH, 5220_DRD_ML_ST, 623K_START_OD, _237 ...) never is, and a route\nwhose every use has one is left out (the full move vocabulary is T-90). max_dist is the farthest first-hit distance among the\nuses that starter opened: a use labelled with another starter doesn't set it (Mai 2MP > Ryuuenbu (H) > Hissatsu Shinobi\nBachi (L) read 2.42 units from one use whose first hit was an OD Kachousen landing during a forward dash, starter\nBAS_FORWARD_START, the route read from the 2MP after it; the starter's other 47 uses reach 1.05).\nPatches (T-105, shog 2026-12-18, grill P2 / P4): every use carries its game's patch (games.patch, shotokan/patches.py).\n`patches` per route is {version: uses} (untagged games count only in the pooled fields); a route used on two or more\npatches also gets `by_patch` {version: {seen, killed, best, damage, flagged, max_dist}}, the same fields from that patch's\nuses only (one patch: the pooled fields are that patch's). The file's `patch_order` lists the versions oldest first (the\npatches table's go-lives). Readers ask for a patch's view (lethal_check.library(char, patch), route_view): a route counts\nfrom the newest patch at or before it that saw it (its basis); one whose basis is older is kept, marked stale (\"not seen\nsince the patch\": might have changed), and a route seen only on later patches is left out, so an old set is judged\nagainst its own patch's routes. No data threshold: the first use on a new patch makes a route current again. Composed\nroutes take their base route's `patches` / `by_patch` (the super's added damage is pooled over patches); hand routes have\nno `patches` and count on every patch, never stale.",
+ "patch_order": [
+  "20230724",
+  "20230808",
+  "20230927",
+  "20231201",
+  "20240227",
+  "202405",
+  "20240626",
+  "20240924",
+  "20241202",
+  "20250205",
+  "202506",
+  "20250805",
+  "20250901",
+  "20251015",
+  "20251022",
+  "20251113",
+  "20251216",
+  "20260317",
+  "20260415",
+  "20260528",
+  "20260803",
+  "20261013",
+  "20261217"
+ ],
  "seen": [
+  {
+   "route": "1HP > Yoga Flame (H) > SA3 Yoga Gaia",
+   "starter": "1HP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 4960,
+     "median": 4960
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 4960,
+     "median": 4960
+    }
+   },
+   "best": 4960,
+   "flagged": {
+    "punish counter": 1,
+    "counter hit": 1
+   },
+   "max_dist": 1.06,
+   "oki": {
+    "adv": 19,
+    "min": 19,
+    "max": 19,
+    "n": 2,
+    "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 1,
+     "killed": 0,
+     "best": 4960,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 4960,
+       "median": 4960
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.06
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 4960,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 4960,
+       "median": 4960
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 0.92
+    }
+   }
+  },
   {
    "route": "1HP > DRC > 1HP > 4MK > Yoga Blast > SA1 Yoga Inferno",
    "starter": "1HP",
@@ -36,6 +134,9 @@
     "max": 39,
     "n": 4,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 4
    }
   },
   {
@@ -71,6 +172,9 @@
     "max": 7,
     "n": 2,
     "knockdown": "none"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -89,29 +193,79 @@
      "median": 1530
     },
     "counter hit": {
-     "n": 2,
+     "n": 3,
      "best": 1860,
      "median": 1860
     },
     "punish counter": {
-     "n": 4,
+     "n": 3,
      "best": 2930,
-     "median": 2010
+     "median": 1860
     }
    },
    "best": 2930,
    "flagged": {
     "clean hit": 4,
-    "counter hit": 2,
-    "punish counter": 4
+    "counter hit": 3,
+    "punish counter": 3
    },
    "max_dist": 1.85,
    "oki": {
     "adv": 33,
     "min": 33,
-    "max": 45,
+    "max": 33,
     "n": 8,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 9,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 9,
+     "killed": 2,
+     "best": 2930,
+     "damage": {
+      "clean hit": {
+       "n": 4,
+       "best": 1700,
+       "median": 1530
+      },
+      "counter hit": {
+       "n": 2,
+       "best": 1860,
+       "median": 1860
+      },
+      "punish counter": {
+       "n": 3,
+       "best": 2930,
+       "median": 1860
+      }
+     },
+     "flagged": {
+      "clean hit": 4,
+      "counter hit": 2,
+      "punish counter": 3
+     },
+     "max_dist": 1.85
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 1860,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 1860,
+       "median": 1860
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 1.07
+    }
    }
   },
   {
@@ -121,7 +275,7 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 7,
+   "seen": 9,
    "killed": 0,
    "damage": {
     "clean hit": {
@@ -130,22 +284,31 @@
      "median": 2000
     },
     "punish counter": {
-     "n": 6,
+     "n": 7,
      "best": 2860,
+     "median": 2160
+    },
+    "reversal": {
+     "n": 1,
+     "best": 2160,
      "median": 2160
     }
    },
    "best": 2860,
    "flagged": {
-    "punish counter": 6
+    "punish counter": 7,
+    "reversal": 1
    },
-   "max_dist": 1.82,
+   "max_dist": 1.84,
    "oki": {
     "adv": 45,
     "min": 45,
     "max": 47,
-    "n": 7,
-    "knockdown": "back recovery"
+    "n": 9,
+    "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 9
    }
   },
   {
@@ -175,41 +338,9 @@
     "max": 42,
     "n": 2,
     "knockdown": "hard knockdown"
-   }
-  },
-  {
-   "route": "1HP > DRC > 1HP > 4MK > Yoga Blast",
-   "starter": "1HP",
-   "position": "corner",
-   "drive": 3,
-   "super": 0,
-   "stocks": 0,
-   "seen": 2,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 1,
-     "best": 2612,
-     "median": 2612
-    },
-    "punish counter": {
-     "n": 1,
-     "best": 2756,
-     "median": 2756
-    }
    },
-   "best": 2756,
-   "flagged": {
-    "punish counter": 1,
-    "counter hit": 1
-   },
-   "max_dist": 1.79,
-   "oki": {
-    "adv": 44,
-    "min": 42,
-    "max": 47,
-    "n": 2,
-    "knockdown": "hard knockdown"
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -245,6 +376,79 @@
     "max": 47,
     "n": 4,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 6
+   }
+  },
+  {
+   "route": "1HP > DRC > 1HP > 4MK > Yoga Blast",
+   "starter": "1HP",
+   "position": "corner",
+   "drive": 3,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 2612,
+     "median": 2612
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 2756,
+     "median": 2756
+    }
+   },
+   "best": 2756,
+   "flagged": {
+    "counter hit": 1,
+    "punish counter": 1
+   },
+   "max_dist": 1.79,
+   "oki": {
+    "adv": 44,
+    "min": 42,
+    "max": 47,
+    "n": 2,
+    "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
+   "route": "1HP > DRC > 1HP > 4MK > Yoga Flame (M)",
+   "starter": "1HP",
+   "position": "midscreen",
+   "drive": 3,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 2578,
+     "median": 2578
+    }
+   },
+   "best": 2578,
+   "flagged": {
+    "counter hit": 2
+   },
+   "max_dist": 1.5,
+   "oki": {
+    "adv": 33,
+    "min": 33,
+    "max": 33,
+    "n": 2,
+    "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -274,6 +478,9 @@
     "max": 47,
     "n": 2,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -309,6 +516,9 @@
     "max": 47,
     "n": 2,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -348,6 +558,9 @@
     "max": 57,
     "n": 8,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 8
    }
   },
   {
@@ -357,7 +570,7 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 20,
+   "seen": 21,
    "killed": 0,
    "damage": {
     "clean hit": {
@@ -366,7 +579,7 @@
      "median": 1700
     },
     "counter hit": {
-     "n": 8,
+     "n": 9,
      "best": 1860,
      "median": 1860
     },
@@ -378,17 +591,67 @@
    },
    "best": 1860,
    "flagged": {
-    "clean hit": 7,
     "punish counter": 4,
-    "counter hit": 6
+    "counter hit": 7,
+    "clean hit": 7
    },
    "max_dist": 1.86,
    "oki": {
     "adv": 33,
     "min": 33,
     "max": 43,
-    "n": 20,
+    "n": 21,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 20,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 20,
+     "killed": 0,
+     "best": 1860,
+     "damage": {
+      "clean hit": {
+       "n": 7,
+       "best": 1700,
+       "median": 1700
+      },
+      "counter hit": {
+       "n": 8,
+       "best": 1860,
+       "median": 1860
+      },
+      "punish counter": {
+       "n": 5,
+       "best": 1860,
+       "median": 1860
+      }
+     },
+     "flagged": {
+      "punish counter": 4,
+      "counter hit": 6,
+      "clean hit": 7
+     },
+     "max_dist": 1.86
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 1860,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 1860,
+       "median": 1860
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 0.86
+    }
    }
   },
   {
@@ -418,6 +681,9 @@
     "max": 33,
     "n": 4,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 4
    }
   },
   {
@@ -441,7 +707,74 @@
     "punish counter": 2
    },
    "max_dist": 1.11,
-   "oki": null
+   "oki": null,
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
+   "route": "1HP > DRC (burnout) > 1HP",
+   "starter": "1HP",
+   "position": "corner",
+   "drive": 3,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 2,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 1570,
+     "median": 1570
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 1338,
+     "median": 1338
+    }
+   },
+   "best": 1570,
+   "flagged": {
+    "punish counter": 1
+   },
+   "max_dist": 1.5,
+   "oki": null,
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 1,
+     "killed": 1,
+     "best": 1570,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 1570,
+       "median": 1570
+      }
+     },
+     "flagged": {},
+     "max_dist": 1.5
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 1,
+     "best": 1338,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 1338,
+       "median": 1338
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.36
+    }
+   }
   },
   {
    "route": "2LK > 2LP > SA1 Yoga Inferno",
@@ -470,6 +803,9 @@
     "max": 29,
     "n": 3,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 3
    }
   },
   {
@@ -495,8 +831,8 @@
    },
    "best": 1320,
    "flagged": {
-    "clean hit": 1,
-    "counter hit": 1
+    "counter hit": 1,
+    "clean hit": 1
    },
    "max_dist": 0.7,
    "oki": {
@@ -504,7 +840,10 @@
     "min": 52,
     "max": 52,
     "n": 2,
-    "knockdown": "hard knockdown"
+    "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -539,6 +878,9 @@
     "max": 51,
     "n": 3,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 3
    }
   },
   {
@@ -566,6 +908,82 @@
     "max": 4,
     "n": 2,
     "knockdown": "none"
+   },
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
+   "route": "2LP > Yoga Blast",
+   "starter": "2LP",
+   "position": "corner",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 2170,
+     "median": 2170
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 1320,
+     "median": 1320
+    }
+   },
+   "best": 2170,
+   "flagged": {
+    "clean hit": 1,
+    "punish counter": 1
+   },
+   "max_dist": 1.46,
+   "oki": {
+    "adv": 66,
+    "min": 65,
+    "max": 67,
+    "n": 2,
+    "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 1,
+     "killed": 0,
+     "best": 2170,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 2170,
+       "median": 2170
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": null
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 1320,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 1320,
+       "median": 1320
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.46
+    }
    }
   },
   {
@@ -596,8 +1014,8 @@
    },
    "best": 1638,
    "flagged": {
-    "counter hit": 2,
     "punish counter": 1,
+    "counter hit": 2,
     "clean hit": 1
    },
    "max_dist": 1.22,
@@ -607,6 +1025,9 @@
     "max": 47,
     "n": 4,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 4
    }
   },
   {
@@ -616,7 +1037,7 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 3,
+   "seen": 4,
    "killed": 0,
    "damage": {
     "clean hit": {
@@ -625,22 +1046,66 @@
      "median": 780
     },
     "counter hit": {
-     "n": 2,
+     "n": 3,
      "best": 1438,
-     "median": 1229
+     "median": 1020
     }
    },
    "best": 1438,
    "flagged": {
-    "clean hit": 1
+    "clean hit": 1,
+    "counter hit": 1
    },
    "max_dist": 1.28,
    "oki": {
     "adv": -2,
     "min": -2,
     "max": -2,
-    "n": 3,
+    "n": 4,
     "knockdown": "none"
+   },
+   "patches": {
+    "20261013": 3,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 3,
+     "killed": 0,
+     "best": 1438,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 780,
+       "median": 780
+      },
+      "counter hit": {
+       "n": 2,
+       "best": 1438,
+       "median": 1229
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 1.28
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 840,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 840,
+       "median": 840
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 1.18
+    }
    }
   },
   {
@@ -681,6 +1146,9 @@
     "max": 54,
     "n": 14,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 14
    }
   },
   {
@@ -690,7 +1158,7 @@
    "drive": 2,
    "super": 0,
    "stocks": 0,
-   "seen": 8,
+   "seen": 9,
    "killed": 0,
    "damage": {
     "clean hit": {
@@ -699,7 +1167,7 @@
      "median": 1240
     },
     "counter hit": {
-     "n": 5,
+     "n": 6,
      "best": 1300,
      "median": 1300
     },
@@ -711,16 +1179,65 @@
    },
    "best": 1300,
    "flagged": {
-    "counter hit": 4,
+    "counter hit": 5,
     "clean hit": 1
    },
-   "max_dist": 1.08,
+   "max_dist": 1.38,
    "oki": {
     "adv": 49,
     "min": 49,
     "max": 49,
-    "n": 7,
+    "n": 8,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 8,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 8,
+     "killed": 0,
+     "best": 1300,
+     "damage": {
+      "clean hit": {
+       "n": 2,
+       "best": 1240,
+       "median": 1240
+      },
+      "counter hit": {
+       "n": 5,
+       "best": 1300,
+       "median": 1300
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 1300,
+       "median": 1300
+      }
+     },
+     "flagged": {
+      "counter hit": 4,
+      "clean hit": 1
+     },
+     "max_dist": 1.08
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 1160,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 1160,
+       "median": 1160
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 1.38
+    }
    }
   },
   {
@@ -750,6 +1267,9 @@
     "max": -1,
     "n": 2,
     "knockdown": "none"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -759,11 +1279,11 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 2,
+   "seen": 3,
    "killed": 0,
    "damage": {
     "counter hit": {
-     "n": 1,
+     "n": 2,
      "best": 1000,
      "median": 1000
     },
@@ -776,15 +1296,59 @@
    "best": 1000,
    "flagged": {
     "punish counter": 1,
-    "counter hit": 1
+    "counter hit": 2
    },
    "max_dist": 1.35,
    "oki": {
     "adv": 33,
     "min": 33,
     "max": 33,
-    "n": 2,
+    "n": 3,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 2,
+     "killed": 0,
+     "best": 1000,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 1000,
+       "median": 1000
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 1000,
+       "median": 1000
+      }
+     },
+     "flagged": {
+      "punish counter": 1,
+      "counter hit": 1
+     },
+     "max_dist": 1.35
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 1000,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 1000,
+       "median": 1000
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 1.16
+    }
    }
   },
   {
@@ -820,6 +1384,9 @@
     "max": 43,
     "n": 2,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 3
    }
   },
   {
@@ -855,6 +1422,9 @@
     "max": 5,
     "n": 3,
     "knockdown": "none"
+   },
+   "patches": {
+    "20261013": 3
    }
   },
   {
@@ -884,6 +1454,9 @@
     "max": 7,
     "n": 2,
     "knockdown": "none"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -913,7 +1486,10 @@
     "clean hit": 1
    },
    "max_dist": 2.26,
-   "oki": null
+   "oki": null,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "2MP > DRC > 4MK > Yoga Blast > SA1 Yoga Inferno",
@@ -948,6 +1524,9 @@
     "max": 31,
     "n": 6,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 6
    }
   },
   {
@@ -983,6 +1562,9 @@
     "max": 31,
     "n": 3,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 3
    }
   },
   {
@@ -1023,6 +1605,9 @@
     "max": 31,
     "n": 3,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 5
    }
   },
   {
@@ -1046,7 +1631,10 @@
     "punish counter": 2
    },
    "max_dist": 1.83,
-   "oki": null
+   "oki": null,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "2MP > DRC > 4MK > Yoga Blast > 5MP",
@@ -1081,6 +1669,9 @@
     "max": 7,
     "n": 3,
     "knockdown": "none"
+   },
+   "patches": {
+    "20261013": 3
    }
   },
   {
@@ -1116,6 +1707,9 @@
     "max": 27,
     "n": 3,
     "knockdown": "none"
+   },
+   "patches": {
+    "20261013": 3
    }
   },
   {
@@ -1141,8 +1735,8 @@
    },
    "best": 2573,
    "flagged": {
-    "counter hit": 1,
-    "punish counter": 1
+    "punish counter": 1,
+    "counter hit": 1
    },
    "max_dist": 2.19,
    "oki": {
@@ -1151,6 +1745,9 @@
     "max": 7,
     "n": 2,
     "knockdown": "none"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -1180,7 +1777,10 @@
     "counter hit": 1
    },
    "max_dist": 1.89,
-   "oki": null
+   "oki": null,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "2MP > DRC > 1HP > 4MK > Yoga Blast (H)",
@@ -1209,6 +1809,9 @@
     "max": 47,
     "n": 1,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -1238,6 +1841,9 @@
     "max": 47,
     "n": 3,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 3
    }
   },
   {
@@ -1272,6 +1878,9 @@
     "max": 47,
     "n": 5,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 6
    }
   },
   {
@@ -1301,6 +1910,9 @@
     "max": 33,
     "n": 2,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -1310,7 +1922,7 @@
    "drive": 3,
    "super": 0,
    "stocks": 0,
-   "seen": 7,
+   "seen": 8,
    "killed": 0,
    "damage": {
     "counter hit": {
@@ -1319,14 +1931,14 @@
      "median": 2216
     },
     "punish counter": {
-     "n": 4,
+     "n": 5,
      "best": 2216,
      "median": 2216
     }
    },
    "best": 2216,
    "flagged": {
-    "punish counter": 4,
+    "punish counter": 5,
     "counter hit": 3
    },
    "max_dist": 2.65,
@@ -1334,8 +1946,52 @@
     "adv": 46,
     "min": 45,
     "max": 47,
-    "n": 7,
+    "n": 8,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 7,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 7,
+     "killed": 0,
+     "best": 2216,
+     "damage": {
+      "counter hit": {
+       "n": 3,
+       "best": 2216,
+       "median": 2216
+      },
+      "punish counter": {
+       "n": 4,
+       "best": 2216,
+       "median": 2216
+      }
+     },
+     "flagged": {
+      "punish counter": 4,
+      "counter hit": 3
+     },
+     "max_dist": 2.65
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 2216,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 2216,
+       "median": 2216
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 2.47
+    }
    }
   },
   {
@@ -1345,32 +2001,82 @@
    "drive": 3,
    "super": 0,
    "stocks": 0,
-   "seen": 3,
+   "seen": 5,
    "killed": 0,
    "damage": {
     "counter hit": {
-     "n": 1,
+     "n": 2,
      "best": 2216,
      "median": 2216
     },
     "punish counter": {
-     "n": 2,
+     "n": 3,
      "best": 2216,
      "median": 2216
     }
    },
    "best": 2216,
    "flagged": {
-    "counter hit": 1,
-    "punish counter": 2
+    "counter hit": 2,
+    "punish counter": 3
    },
-   "max_dist": 2.1,
+   "max_dist": 2.23,
    "oki": {
     "adv": 45,
     "min": 45,
     "max": 46,
-    "n": 2,
+    "n": 4,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 3,
+    "20261217": 2
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 3,
+     "killed": 0,
+     "best": 2216,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 2216,
+       "median": 2216
+      },
+      "punish counter": {
+       "n": 2,
+       "best": 2216,
+       "median": 2216
+      }
+     },
+     "flagged": {
+      "counter hit": 1,
+      "punish counter": 2
+     },
+     "max_dist": 2.1
+    },
+    "20261217": {
+     "seen": 2,
+     "killed": 0,
+     "best": 2216,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 2216,
+       "median": 2216
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 2216,
+       "median": 2216
+      }
+     },
+     "flagged": {
+      "counter hit": 1,
+      "punish counter": 1
+     },
+     "max_dist": 2.23
+    }
    }
   },
   {
@@ -1400,6 +2106,9 @@
     "max": 33,
     "n": 2,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -1429,6 +2138,9 @@
     "max": 46,
     "n": 2,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -1458,6 +2170,9 @@
     "max": 46,
     "n": 3,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 3
    }
   },
   {
@@ -1483,8 +2198,8 @@
    },
    "best": 1620,
    "flagged": {
-    "punish counter": 2,
-    "counter hit": 2
+    "counter hit": 2,
+    "punish counter": 2
    },
    "max_dist": 1.97,
    "oki": {
@@ -1493,6 +2208,9 @@
     "max": 43,
     "n": 4,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 4
    }
   },
   {
@@ -1522,6 +2240,9 @@
     "max": 33,
     "n": 2,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -1557,6 +2278,9 @@
     "max": -1,
     "n": 3,
     "knockdown": "none"
+   },
+   "patches": {
+    "20261013": 3
    }
   },
   {
@@ -1586,6 +2310,9 @@
     "max": 1,
     "n": 3,
     "knockdown": "none"
+   },
+   "patches": {
+    "20261013": 3
    }
   },
   {
@@ -1626,6 +2353,9 @@
     "max": 7,
     "n": 2,
     "knockdown": "none"
+   },
+   "patches": {
+    "20261013": 3
    }
   },
   {
@@ -1661,6 +2391,9 @@
     "max": 31,
     "n": 2,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -1695,6 +2428,9 @@
     "max": 3,
     "n": 2,
     "knockdown": "none"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -1704,26 +2440,64 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 2,
+   "seen": 3,
    "killed": 0,
    "damage": {
     "clean hit": {
-     "n": 2,
+     "n": 3,
      "best": 2360,
-     "median": 2090
+     "median": 1820
     }
    },
    "best": 2360,
    "flagged": {
-    "clean hit": 1
+    "clean hit": 2
    },
    "max_dist": 1.52,
    "oki": {
     "adv": 47,
     "min": 47,
-    "max": 47,
-    "n": 2,
+    "max": 67,
+    "n": 3,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 2,
+     "killed": 0,
+     "best": 2360,
+     "damage": {
+      "clean hit": {
+       "n": 2,
+       "best": 2360,
+       "median": 2090
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 1.52
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 1820,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 1820,
+       "median": 1820
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 0.8
+    }
    }
   },
   {
@@ -1759,6 +2533,9 @@
     "max": 29,
     "n": 2,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -1794,6 +2571,74 @@
     "max": 7,
     "n": 2,
     "knockdown": "none"
+   },
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
+   "route": "3MK > Yoga Flame (M)",
+   "starter": "3MK",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 2,
+     "best": 2120,
+     "median": 2110
+    }
+   },
+   "best": 2120,
+   "flagged": {
+    "clean hit": 1
+   },
+   "max_dist": 1.91,
+   "oki": {
+    "adv": 33,
+    "min": 33,
+    "max": 33,
+    "n": 2,
+    "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 1,
+     "killed": 0,
+     "best": 2100,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 2100,
+       "median": 2100
+      }
+     },
+     "flagged": {},
+     "max_dist": 1.91
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 2120,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 2120,
+       "median": 2120
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 1.66
+    }
    }
   },
   {
@@ -1835,6 +2680,9 @@
     "max": 49,
     "n": 8,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 8
    }
   },
   {
@@ -1870,6 +2718,9 @@
     "max": 47,
     "n": 1,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -1905,6 +2756,41 @@
     "max": 49,
     "n": 2,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
+   "route": "3MK > 4MK > Yoga Flame (M)",
+   "starter": "3MK",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 3,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 3,
+     "best": 1610,
+     "median": 1610
+    }
+   },
+   "best": 1610,
+   "flagged": {
+    "clean hit": 3
+   },
+   "max_dist": 1.59,
+   "oki": {
+    "adv": 33,
+    "min": 33,
+    "max": 33,
+    "n": 1,
+    "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261217": 3
    }
   },
   {
@@ -1934,6 +2820,9 @@
     "max": 47,
     "n": 2,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -1963,6 +2852,9 @@
     "max": 47,
     "n": 3,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 3
    }
   },
   {
@@ -1997,6 +2889,9 @@
     "max": 47,
     "n": 2,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -2026,6 +2921,9 @@
     "max": 48,
     "n": 2,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -2051,8 +2949,8 @@
    },
    "best": 2040,
    "flagged": {
-    "counter hit": 1,
-    "clean hit": 1
+    "clean hit": 1,
+    "counter hit": 1
    },
    "max_dist": 1.53,
    "oki": {
@@ -2061,6 +2959,9 @@
     "max": 47,
     "n": 1,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -2088,6 +2989,9 @@
     "max": 43,
     "n": 2,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -2123,6 +3027,9 @@
     "max": 39,
     "n": 5,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 6
    }
   },
   {
@@ -2148,8 +3055,8 @@
    },
    "best": 3540,
    "flagged": {
-    "counter hit": 2,
-    "clean hit": 1
+    "clean hit": 1,
+    "counter hit": 2
    },
    "max_dist": 0.85,
    "oki": {
@@ -2158,6 +3065,9 @@
     "max": 31,
     "n": 3,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 3
    }
   },
   {
@@ -2187,6 +3097,9 @@
     "max": 31,
     "n": 2,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -2222,6 +3135,82 @@
     "max": 37,
     "n": 2,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
+   "route": "4MK > Yoga Flame (OD) > j.MP > j.2P (drill) > 2HK",
+   "starter": "4MK",
+   "position": "corner",
+   "drive": 2,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 3200,
+     "median": 3200
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 2970,
+     "median": 2970
+    }
+   },
+   "best": 3200,
+   "flagged": {
+    "punish counter": 1,
+    "counter hit": 1
+   },
+   "max_dist": 1.56,
+   "oki": {
+    "adv": 40,
+    "min": 40,
+    "max": 41,
+    "n": 2,
+    "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 1,
+     "killed": 0,
+     "best": 2970,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 2970,
+       "median": 2970
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.56
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 3200,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 3200,
+       "median": 3200
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 0.78
+    }
    }
   },
   {
@@ -2257,6 +3246,9 @@
     "max": 27,
     "n": 3,
     "knockdown": "none"
+   },
+   "patches": {
+    "20261013": 3
    }
   },
   {
@@ -2292,6 +3284,41 @@
     "max": 60,
     "n": 1,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
+   "route": "4MK > Yoga Flame (OD) > j.MP > j.2P (drill)",
+   "starter": "4MK",
+   "position": "midscreen",
+   "drive": 2,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 2750,
+     "median": 2590
+    }
+   },
+   "best": 2750,
+   "flagged": {
+    "counter hit": 2
+   },
+   "max_dist": 0.91,
+   "oki": {
+    "adv": 49,
+    "min": 49,
+    "max": 49,
+    "n": 2,
+    "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261217": 2
    }
   },
   {
@@ -2326,6 +3353,9 @@
     "max": 7,
     "n": 3,
     "knockdown": "none"
+   },
+   "patches": {
+    "20261013": 4
    }
   },
   {
@@ -2335,7 +3365,7 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 2,
+   "seen": 3,
    "killed": 0,
    "damage": {
     "clean hit": {
@@ -2344,23 +3374,67 @@
      "median": 2520
     },
     "counter hit": {
-     "n": 1,
+     "n": 2,
      "best": 2640,
      "median": 2640
     }
    },
    "best": 2640,
    "flagged": {
-    "clean hit": 1,
-    "counter hit": 1
+    "counter hit": 2,
+    "clean hit": 1
    },
    "max_dist": 0.7,
    "oki": {
     "adv": 25,
     "min": 23,
     "max": 27,
-    "n": 2,
+    "n": 3,
     "knockdown": "none"
+   },
+   "patches": {
+    "20261013": 2,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 2,
+     "killed": 0,
+     "best": 2640,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 2520,
+       "median": 2520
+      },
+      "counter hit": {
+       "n": 1,
+       "best": 2640,
+       "median": 2640
+      }
+     },
+     "flagged": {
+      "counter hit": 1,
+      "clean hit": 1
+     },
+     "max_dist": 0.7
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 2640,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 2640,
+       "median": 2640
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 0.7
+    }
    }
   },
   {
@@ -2395,6 +3469,9 @@
     "max": 47,
     "n": 3,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 3
    }
   },
   {
@@ -2404,11 +3481,11 @@
    "drive": 3,
    "super": 0,
    "stocks": 0,
-   "seen": 6,
+   "seen": 7,
    "killed": 0,
    "damage": {
     "counter hit": {
-     "n": 5,
+     "n": 6,
      "best": 2338,
      "median": 2338
     },
@@ -2420,7 +3497,7 @@
    },
    "best": 2338,
    "flagged": {
-    "counter hit": 5,
+    "counter hit": 6,
     "punish counter": 1
    },
    "max_dist": 1.58,
@@ -2428,8 +3505,52 @@
     "adv": 33,
     "min": -43,
     "max": 33,
-    "n": 6,
+    "n": 7,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 6,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 6,
+     "killed": 0,
+     "best": 2338,
+     "damage": {
+      "counter hit": {
+       "n": 5,
+       "best": 2338,
+       "median": 2338
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 2338,
+       "median": 2338
+      }
+     },
+     "flagged": {
+      "counter hit": 5,
+      "punish counter": 1
+     },
+     "max_dist": 1.58
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 2338,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 2338,
+       "median": 2338
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 1.57
+    }
    }
   },
   {
@@ -2459,6 +3580,9 @@
     "max": 47,
     "n": 2,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -2494,6 +3618,9 @@
     "max": 33,
     "n": 2,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -2523,6 +3650,106 @@
     "max": 33,
     "n": 2,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
+   "route": "4MK > Yoga Flame (M)",
+   "starter": "4MK",
+   "position": "corner",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 14,
+   "killed": 1,
+   "damage": {
+    "counter hit": {
+     "n": 10,
+     "best": 2040,
+     "median": 1620
+    },
+    "punish counter": {
+     "n": 3,
+     "best": 1620,
+     "median": 1620
+    },
+    "reversal": {
+     "n": 1,
+     "best": 1620,
+     "median": 1620
+    }
+   },
+   "best": 2040,
+   "flagged": {
+    "counter hit": 7,
+    "reversal": 1,
+    "punish counter": 3
+   },
+   "max_dist": 1.64,
+   "oki": {
+    "adv": 33,
+    "min": 33,
+    "max": 56,
+    "n": 13,
+    "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 10,
+    "20261217": 4
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 10,
+     "killed": 1,
+     "best": 1620,
+     "damage": {
+      "counter hit": {
+       "n": 7,
+       "best": 1620,
+       "median": 1620
+      },
+      "punish counter": {
+       "n": 2,
+       "best": 1620,
+       "median": 1456
+      },
+      "reversal": {
+       "n": 1,
+       "best": 1620,
+       "median": 1620
+      }
+     },
+     "flagged": {
+      "counter hit": 4,
+      "reversal": 1,
+      "punish counter": 2
+     },
+     "max_dist": 1.64
+    },
+    "20261217": {
+     "seen": 4,
+     "killed": 0,
+     "best": 2040,
+     "damage": {
+      "counter hit": {
+       "n": 3,
+       "best": 2040,
+       "median": 1620
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 1620,
+       "median": 1620
+      }
+     },
+     "flagged": {
+      "counter hit": 3,
+      "punish counter": 1
+     },
+     "max_dist": 1.59
+    }
    }
   },
   {
@@ -2532,16 +3759,16 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 25,
+   "seen": 32,
    "killed": 1,
    "damage": {
     "clean hit": {
-     "n": 3,
+     "n": 4,
      "best": 1920,
      "median": 1500
     },
     "counter hit": {
-     "n": 15,
+     "n": 21,
      "best": 2040,
      "median": 1620
     },
@@ -2553,17 +3780,67 @@
    },
    "best": 2040,
    "flagged": {
-    "counter hit": 12,
     "punish counter": 7,
-    "clean hit": 3
+    "counter hit": 18,
+    "clean hit": 4
    },
-   "max_dist": 1.62,
+   "max_dist": 1.64,
    "oki": {
     "adv": 33,
     "min": 33,
     "max": 58,
-    "n": 24,
+    "n": 31,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 26,
+    "20261217": 6
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 26,
+     "killed": 1,
+     "best": 2040,
+     "damage": {
+      "clean hit": {
+       "n": 4,
+       "best": 1920,
+       "median": 1500
+      },
+      "counter hit": {
+       "n": 15,
+       "best": 2040,
+       "median": 1620
+      },
+      "punish counter": {
+       "n": 7,
+       "best": 2040,
+       "median": 1620
+      }
+     },
+     "flagged": {
+      "punish counter": 7,
+      "counter hit": 12,
+      "clean hit": 4
+     },
+     "max_dist": 1.62
+    },
+    "20261217": {
+     "seen": 6,
+     "killed": 0,
+     "best": 1620,
+     "damage": {
+      "counter hit": {
+       "n": 6,
+       "best": 1620,
+       "median": 1620
+      }
+     },
+     "flagged": {
+      "counter hit": 6
+     },
+     "max_dist": 1.64
+    }
    }
   },
   {
@@ -2599,47 +3876,9 @@
     "max": 46,
     "n": 2,
     "knockdown": "hard knockdown"
-   }
-  },
-  {
-   "route": "4MK > Yoga Flame (M)",
-   "starter": "4MK",
-   "position": "corner",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 10,
-   "killed": 1,
-   "damage": {
-    "counter hit": {
-     "n": 7,
-     "best": 1620,
-     "median": 1620
-    },
-    "punish counter": {
-     "n": 2,
-     "best": 1620,
-     "median": 1456
-    },
-    "reversal": {
-     "n": 1,
-     "best": 1620,
-     "median": 1620
-    }
    },
-   "best": 1620,
-   "flagged": {
-    "counter hit": 4,
-    "punish counter": 2,
-    "reversal": 1
-   },
-   "max_dist": 1.64,
-   "oki": {
-    "adv": 33,
-    "min": 33,
-    "max": 56,
-    "n": 9,
-    "knockdown": "hard knockdown"
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -2669,6 +3908,9 @@
     "max": 29,
     "n": 1,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -2678,13 +3920,13 @@
    "drive": 0,
    "super": 1,
    "stocks": 0,
-   "seen": 2,
-   "killed": 1,
+   "seen": 3,
+   "killed": 2,
    "damage": {
     "clean hit": {
-     "n": 1,
+     "n": 2,
      "best": 3328,
-     "median": 3328
+     "median": 3144
     },
     "reversal": {
      "n": 1,
@@ -2694,7 +3936,7 @@
    },
    "best": 3328,
    "flagged": {
-    "clean hit": 1
+    "clean hit": 2
    },
    "max_dist": 0.75,
    "oki": {
@@ -2703,6 +3945,49 @@
     "max": 29,
     "n": 1,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 2,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 2,
+     "killed": 1,
+     "best": 3328,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 3328,
+       "median": 3328
+      },
+      "reversal": {
+       "n": 1,
+       "best": 2896,
+       "median": 2896
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 0.75
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 1,
+     "best": 2960,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 2960,
+       "median": 2960
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 0.7
+    }
    }
   },
   {
@@ -2732,6 +4017,9 @@
     "max": 34,
     "n": 2,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -2741,26 +4029,64 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 2,
+   "seen": 3,
    "killed": 1,
    "damage": {
     "counter hit": {
-     "n": 2,
+     "n": 3,
      "best": 2040,
-     "median": 1860
+     "median": 2040
     }
    },
    "best": 2040,
    "flagged": {
-    "counter hit": 2
+    "counter hit": 3
    },
    "max_dist": 1.08,
    "oki": {
-    "adv": 47,
+    "adv": 59,
     "min": 47,
-    "max": 47,
-    "n": 1,
+    "max": 72,
+    "n": 2,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 2,
+     "killed": 1,
+     "best": 2040,
+     "damage": {
+      "counter hit": {
+       "n": 2,
+       "best": 2040,
+       "median": 1860
+      }
+     },
+     "flagged": {
+      "counter hit": 2
+     },
+     "max_dist": 1.08
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 2040,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 2040,
+       "median": 2040
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 0.43
+    }
    }
   },
   {
@@ -2796,6 +4122,76 @@
     "max": 9,
     "n": 3,
     "knockdown": "none"
+   },
+   "patches": {
+    "20261013": 3
+   }
+  },
+  {
+   "route": "5HK > DR > 1HP > 4MK > Yoga Blast > SA1 Yoga Inferno",
+   "starter": "5HK",
+   "position": "midscreen",
+   "drive": 1,
+   "super": 1,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "punish counter": {
+     "n": 2,
+     "best": 3608,
+     "median": 3608
+    }
+   },
+   "best": 3608,
+   "flagged": {
+    "punish counter": 2
+   },
+   "max_dist": 1.72,
+   "oki": {
+    "adv": 29,
+    "min": 29,
+    "max": 29,
+    "n": 2,
+    "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 1,
+     "killed": 0,
+     "best": 3608,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 3608,
+       "median": 3608
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.72
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 3608,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 3608,
+       "median": 3608
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.08
+    }
    }
   },
   {
@@ -2825,6 +4221,9 @@
     "max": 7,
     "n": 2,
     "knockdown": "none"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -2834,7 +4233,7 @@
    "drive": 3,
    "super": 0,
    "stocks": 0,
-   "seen": 3,
+   "seen": 4,
    "killed": 0,
    "damage": {
     "clean hit": {
@@ -2843,23 +4242,67 @@
      "median": 2596
     },
     "punish counter": {
-     "n": 2,
+     "n": 3,
      "best": 2756,
      "median": 2756
     }
    },
    "best": 2756,
    "flagged": {
-    "punish counter": 2,
+    "punish counter": 3,
     "clean hit": 1
    },
-   "max_dist": 1.71,
+   "max_dist": 2.5,
    "oki": {
     "adv": 47,
     "min": 42,
-    "max": 47,
-    "n": 3,
+    "max": 67,
+    "n": 4,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 3,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 3,
+     "killed": 0,
+     "best": 2756,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 2596,
+       "median": 2596
+      },
+      "punish counter": {
+       "n": 2,
+       "best": 2756,
+       "median": 2756
+      }
+     },
+     "flagged": {
+      "punish counter": 2,
+      "clean hit": 1
+     },
+     "max_dist": 1.71
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 2756,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 2756,
+       "median": 2756
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 2.5
+    }
    }
   },
   {
@@ -2895,6 +4338,9 @@
     "max": 47,
     "n": 1,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -2924,6 +4370,9 @@
     "max": 33,
     "n": 2,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -2953,6 +4402,9 @@
     "max": 35,
     "n": 3,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 3
    }
   },
   {
@@ -2994,6 +4446,9 @@
     "max": 47,
     "n": 5,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 5
    }
   },
   {
@@ -3023,6 +4478,76 @@
     "max": -5,
     "n": 4,
     "knockdown": "none"
+   },
+   "patches": {
+    "20261013": 4
+   }
+  },
+  {
+   "route": "5HK > Yoga Fire",
+   "starter": "5HK",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 1560,
+     "median": 1560
+    }
+   },
+   "best": 1560,
+   "flagged": {
+    "counter hit": 2
+   },
+   "max_dist": 1.8,
+   "oki": {
+    "adv": 4,
+    "min": 3,
+    "max": 5,
+    "n": 2,
+    "knockdown": "none"
+   },
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 1,
+     "killed": 0,
+     "best": 1560,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 1560,
+       "median": 1560
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 1.75
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 1560,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 1560,
+       "median": 1560
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 1.8
+    }
    }
   },
   {
@@ -3052,6 +4577,9 @@
     "max": 47,
     "n": 2,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -3081,6 +4609,9 @@
     "max": 27,
     "n": 2,
     "knockdown": "none"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -3116,6 +4647,9 @@
     "max": 33,
     "n": 2,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -3151,6 +4685,9 @@
     "max": 47,
     "n": 1,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -3180,7 +4717,83 @@
     "reversal": 1
    },
    "max_dist": 1.31,
-   "oki": null
+   "oki": null,
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
+   "route": "5LP > 2LP > SA1 Yoga Inferno",
+   "starter": "5LP",
+   "position": "corner",
+   "drive": 0,
+   "super": 1,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 2070,
+     "median": 2070
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 1962,
+     "median": 1962
+    }
+   },
+   "best": 2070,
+   "flagged": {
+    "counter hit": 1,
+    "punish counter": 1
+   },
+   "max_dist": 0.78,
+   "oki": {
+    "adv": 29,
+    "min": 29,
+    "max": 29,
+    "n": 2,
+    "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 1,
+     "killed": 0,
+     "best": 2070,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 2070,
+       "median": 2070
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 0.7
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 1962,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 1962,
+       "median": 1962
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 0.78
+    }
+   }
   },
   {
    "route": "5LP > 4MK > Yoga Blast (H) > 5MP",
@@ -3209,6 +4822,9 @@
     "max": 7,
     "n": 2,
     "knockdown": "none"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -3238,6 +4854,82 @@
     "max": 7,
     "n": 3,
     "knockdown": "none"
+   },
+   "patches": {
+    "20261013": 3
+   }
+  },
+  {
+   "route": "5LP > 2LP > DRC > 5LP > 4MP > DRC (burnout) > 1HP > 4MK > Yoga Blast",
+   "starter": "5LP",
+   "position": "corner",
+   "drive": 6,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 1,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 1860,
+     "median": 1860
+    },
+    "counter hit": {
+     "n": 1,
+     "best": 1883,
+     "median": 1883
+    }
+   },
+   "best": 1883,
+   "flagged": {
+    "clean hit": 1,
+    "counter hit": 1
+   },
+   "max_dist": 1.01,
+   "oki": {
+    "adv": 67,
+    "min": 67,
+    "max": 67,
+    "n": 1,
+    "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 1,
+     "killed": 1,
+     "best": 1860,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 1860,
+       "median": 1860
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 1.01
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 1883,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 1883,
+       "median": 1883
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 0.71
+    }
    }
   },
   {
@@ -3273,6 +4965,9 @@
     "max": 27,
     "n": 2,
     "knockdown": "none"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -3282,7 +4977,7 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 3,
+   "seen": 4,
    "killed": 0,
    "damage": {
     "counter hit": {
@@ -3291,22 +4986,65 @@
      "median": 1760
     },
     "punish counter": {
-     "n": 2,
+     "n": 3,
      "best": 1760,
      "median": 1760
     }
    },
    "best": 1760,
    "flagged": {
-    "punish counter": 2
+    "punish counter": 3
    },
-   "max_dist": 0.8,
+   "max_dist": 1.2,
    "oki": {
     "adv": 47,
     "min": 47,
-    "max": 47,
-    "n": 3,
+    "max": 67,
+    "n": 4,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 3,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 3,
+     "killed": 0,
+     "best": 1760,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 1760,
+       "median": 1760
+      },
+      "punish counter": {
+       "n": 2,
+       "best": 1760,
+       "median": 1760
+      }
+     },
+     "flagged": {
+      "punish counter": 2
+     },
+     "max_dist": 0.8
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 1760,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 1760,
+       "median": 1760
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.2
+    }
    }
   },
   {
@@ -3342,6 +5080,9 @@
     "max": 47,
     "n": 2,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -3377,6 +5118,9 @@
     "max": 47,
     "n": 2,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -3386,26 +5130,102 @@
    "drive": 3,
    "super": 0,
    "stocks": 0,
-   "seen": 4,
+   "seen": 5,
    "killed": 0,
    "damage": {
     "counter hit": {
      "n": 4,
      "best": 1665,
      "median": 1638
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 1638,
+     "median": 1638
     }
    },
    "best": 1665,
    "flagged": {
-    "counter hit": 4
+    "counter hit": 4,
+    "punish counter": 1
    },
    "max_dist": 1.16,
    "oki": {
     "adv": 47,
     "min": 47,
-    "max": 47,
-    "n": 3,
+    "max": 67,
+    "n": 4,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 4,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 4,
+     "killed": 0,
+     "best": 1665,
+     "damage": {
+      "counter hit": {
+       "n": 4,
+       "best": 1665,
+       "median": 1638
+      }
+     },
+     "flagged": {
+      "counter hit": 4
+     },
+     "max_dist": 1.16
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 1638,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 1638,
+       "median": 1638
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 0.7
+    }
+   }
+  },
+  {
+   "route": "5LP > 2LP > DRC > 2LP > 4MP > Yoga Blast",
+   "starter": "5LP",
+   "position": "midscreen",
+   "drive": 3,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 1665,
+     "median": 1665
+    }
+   },
+   "best": 1665,
+   "flagged": {
+    "counter hit": 2
+   },
+   "max_dist": 0.72,
+   "oki": {
+    "adv": 67,
+    "min": 67,
+    "max": 67,
+    "n": 2,
+    "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261217": 2
    }
   },
   {
@@ -3440,47 +5260,9 @@
     "max": 42,
     "n": 2,
     "knockdown": "back recovery"
-   }
-  },
-  {
-   "route": "5LP > 2LP > Yoga Fire (OD)",
-   "starter": "5LP",
-   "position": "midscreen",
-   "drive": 2,
-   "super": 0,
-   "stocks": 0,
-   "seen": 6,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 1,
-     "best": 1240,
-     "median": 1240
-    },
-    "counter hit": {
-     "n": 3,
-     "best": 1410,
-     "median": 1300
-    },
-    "punish counter": {
-     "n": 2,
-     "best": 1300,
-     "median": 1300
-    }
    },
-   "best": 1410,
-   "flagged": {
-    "counter hit": 3,
-    "punish counter": 2,
-    "clean hit": 1
-   },
-   "max_dist": 1.14,
-   "oki": {
-    "adv": 49,
-    "min": 49,
-    "max": 74,
-    "n": 6,
-    "knockdown": "hard knockdown"
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -3490,7 +5272,7 @@
    "drive": 2,
    "super": 0,
    "stocks": 0,
-   "seen": 13,
+   "seen": 14,
    "killed": 1,
    "damage": {
     "clean hit": {
@@ -3504,9 +5286,9 @@
      "median": 1300
     },
     "punish counter": {
-     "n": 2,
+     "n": 3,
      "best": 1410,
-     "median": 1355
+     "median": 1300
     },
     "reversal": {
      "n": 4,
@@ -3516,8 +5298,8 @@
    },
    "best": 1410,
    "flagged": {
+    "punish counter": 3,
     "counter hit": 6,
-    "punish counter": 2,
     "reversal": 2
    },
    "max_dist": 1.13,
@@ -3525,8 +5307,154 @@
     "adv": 49,
     "min": 49,
     "max": 50,
-    "n": 11,
+    "n": 12,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 13,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 13,
+     "killed": 1,
+     "best": 1410,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 1240,
+       "median": 1240
+      },
+      "counter hit": {
+       "n": 6,
+       "best": 1300,
+       "median": 1300
+      },
+      "punish counter": {
+       "n": 2,
+       "best": 1410,
+       "median": 1355
+      },
+      "reversal": {
+       "n": 4,
+       "best": 1300,
+       "median": 1300
+      }
+     },
+     "flagged": {
+      "punish counter": 2,
+      "counter hit": 6,
+      "reversal": 2
+     },
+     "max_dist": 1.13
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 1300,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 1300,
+       "median": 1300
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 0.75
+    }
+   }
+  },
+  {
+   "route": "5LP > 2LP > Yoga Fire (OD)",
+   "starter": "5LP",
+   "position": "midscreen",
+   "drive": 2,
+   "super": 0,
+   "stocks": 0,
+   "seen": 8,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 1240,
+     "median": 1240
+    },
+    "counter hit": {
+     "n": 5,
+     "best": 1410,
+     "median": 1300
+    },
+    "punish counter": {
+     "n": 2,
+     "best": 1300,
+     "median": 1300
+    }
+   },
+   "best": 1410,
+   "flagged": {
+    "counter hit": 5,
+    "punish counter": 2,
+    "clean hit": 1
+   },
+   "max_dist": 1.14,
+   "oki": {
+    "adv": 49,
+    "min": 49,
+    "max": 74,
+    "n": 8,
+    "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 6,
+    "20261217": 2
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 6,
+     "killed": 0,
+     "best": 1410,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 1240,
+       "median": 1240
+      },
+      "counter hit": {
+       "n": 3,
+       "best": 1410,
+       "median": 1300
+      },
+      "punish counter": {
+       "n": 2,
+       "best": 1300,
+       "median": 1300
+      }
+     },
+     "flagged": {
+      "counter hit": 3,
+      "punish counter": 2,
+      "clean hit": 1
+     },
+     "max_dist": 1.14
+    },
+    "20261217": {
+     "seen": 2,
+     "killed": 0,
+     "best": 1328,
+     "damage": {
+      "counter hit": {
+       "n": 2,
+       "best": 1328,
+       "median": 1314
+      }
+     },
+     "flagged": {
+      "counter hit": 2
+     },
+     "max_dist": 0.84
+    }
    }
   },
   {
@@ -3536,11 +5464,11 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 2,
+   "seen": 3,
    "killed": 0,
    "damage": {
     "counter hit": {
-     "n": 1,
+     "n": 2,
      "best": 1080,
      "median": 1080
     },
@@ -3552,16 +5480,60 @@
    },
    "best": 1080,
    "flagged": {
-    "counter hit": 1,
+    "counter hit": 2,
     "punish counter": 1
    },
-   "max_dist": 0.67,
+   "max_dist": 0.84,
    "oki": {
-    "adv": 44,
-    "min": 43,
+    "adv": 43,
+    "min": 31,
     "max": 45,
-    "n": 2,
+    "n": 3,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 2,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 2,
+     "killed": 0,
+     "best": 1080,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 1080,
+       "median": 1080
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 1080,
+       "median": 1080
+      }
+     },
+     "flagged": {
+      "counter hit": 1,
+      "punish counter": 1
+     },
+     "max_dist": 0.67
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 1080,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 1080,
+       "median": 1080
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 0.84
+    }
    }
   },
   {
@@ -3571,12 +5543,12 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 6,
+   "seen": 7,
    "killed": 0,
    "damage": {
     "counter hit": {
-     "n": 4,
-     "best": 810,
+     "n": 5,
+     "best": 1014,
      "median": 600
     },
     "punish counter": {
@@ -3590,10 +5562,10 @@
      "median": 586
     }
    },
-   "best": 810,
+   "best": 1014,
    "flagged": {
     "punish counter": 1,
-    "counter hit": 2,
+    "counter hit": 3,
     "reversal": 1
    },
    "max_dist": 1.06,
@@ -3603,6 +5575,56 @@
     "max": 13,
     "n": 6,
     "knockdown": "none"
+   },
+   "patches": {
+    "20261013": 6,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 6,
+     "killed": 0,
+     "best": 810,
+     "damage": {
+      "counter hit": {
+       "n": 4,
+       "best": 810,
+       "median": 600
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 810,
+       "median": 810
+      },
+      "reversal": {
+       "n": 1,
+       "best": 586,
+       "median": 586
+      }
+     },
+     "flagged": {
+      "punish counter": 1,
+      "counter hit": 2,
+      "reversal": 1
+     },
+     "max_dist": 1.06
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 1014,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 1014,
+       "median": 1014
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 0.7
+    }
    }
   },
   {
@@ -3612,13 +5634,18 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 3,
+   "seen": 5,
    "killed": 1,
    "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 540,
+     "median": 540
+    },
     "counter hit": {
-     "n": 2,
+     "n": 3,
      "best": 600,
-     "median": 598
+     "median": 600
     },
     "reversal": {
      "n": 1,
@@ -3628,15 +5655,65 @@
    },
    "best": 600,
    "flagged": {
-    "counter hit": 1
+    "counter hit": 2,
+    "clean hit": 1
    },
    "max_dist": 1.08,
    "oki": {
-    "adv": -1,
+    "adv": 0,
     "min": -7,
-    "max": 4,
-    "n": 2,
+    "max": 11,
+    "n": 4,
     "knockdown": "none"
+   },
+   "patches": {
+    "20261013": 3,
+    "20261217": 2
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 3,
+     "killed": 1,
+     "best": 600,
+     "damage": {
+      "counter hit": {
+       "n": 2,
+       "best": 600,
+       "median": 598
+      },
+      "reversal": {
+       "n": 1,
+       "best": 600,
+       "median": 600
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 1.08
+    },
+    "20261217": {
+     "seen": 2,
+     "killed": 0,
+     "best": 600,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 540,
+       "median": 540
+      },
+      "counter hit": {
+       "n": 1,
+       "best": 600,
+       "median": 600
+      }
+     },
+     "flagged": {
+      "clean hit": 1,
+      "counter hit": 1
+     },
+     "max_dist": 1.05
+    }
    }
   },
   {
@@ -3666,6 +5743,9 @@
     "max": 29,
     "n": 6,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 6
    }
   },
   {
@@ -3695,6 +5775,9 @@
     "max": 56,
     "n": 2,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -3718,7 +5801,10 @@
     "clean hit": 2
    },
    "max_dist": 0.79,
-   "oki": null
+   "oki": null,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "Drive Impact > Throw",
@@ -3747,7 +5833,10 @@
     "counter hit": 2
    },
    "max_dist": 0.74,
-   "oki": null
+   "oki": null,
+   "patches": {
+    "20261013": 3
+   }
   },
   {
    "route": "Yoga Arch (OD) > DR > 4MP > Yoga Blast > 3HK",
@@ -3774,6 +5863,9 @@
     "max": 34,
     "n": 2,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -3803,6 +5895,9 @@
     "max": 39,
     "n": 2,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -3838,6 +5933,9 @@
     "max": 32,
     "n": 1,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -3873,6 +5971,9 @@
     "max": 31,
     "n": 1,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 3
    }
   },
   {
@@ -3908,6 +6009,9 @@
     "max": 59,
     "n": 1,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 3
    }
   },
   {
@@ -3917,13 +6021,13 @@
    "drive": 2,
    "super": 1,
    "stocks": 0,
-   "seen": 9,
+   "seen": 10,
    "killed": 5,
    "damage": {
     "clean hit": {
-     "n": 4,
+     "n": 5,
      "best": 3100,
-     "median": 2918
+     "median": 3100
     },
     "counter hit": {
      "n": 4,
@@ -3939,7 +6043,7 @@
    "best": 3300,
    "flagged": {
     "counter hit": 4,
-    "clean hit": 4,
+    "clean hit": 5,
     "punish counter": 1
    },
    "max_dist": 1.17,
@@ -3947,8 +6051,58 @@
     "adv": 35,
     "min": 29,
     "max": 37,
-    "n": 4,
+    "n": 5,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 9,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 9,
+     "killed": 5,
+     "best": 3300,
+     "damage": {
+      "clean hit": {
+       "n": 4,
+       "best": 3100,
+       "median": 2918
+      },
+      "counter hit": {
+       "n": 4,
+       "best": 3300,
+       "median": 2837
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 3120,
+       "median": 3120
+      }
+     },
+     "flagged": {
+      "counter hit": 4,
+      "clean hit": 4,
+      "punish counter": 1
+     },
+     "max_dist": 1.17
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 3100,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 3100,
+       "median": 3100
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 0.61
+    }
    }
   },
   {
@@ -3958,7 +6112,7 @@
    "drive": 2,
    "super": 1,
    "stocks": 0,
-   "seen": 5,
+   "seen": 7,
    "killed": 3,
    "damage": {
     "clean hit": {
@@ -3967,23 +6121,67 @@
      "median": 2717
     },
     "counter hit": {
-     "n": 4,
+     "n": 6,
      "best": 3240,
-     "median": 3026
+     "median": 3240
     }
    },
    "best": 3240,
    "flagged": {
-    "counter hit": 4,
+    "counter hit": 6,
     "clean hit": 1
    },
    "max_dist": 1.14,
    "oki": {
-    "adv": 34,
-    "min": 33,
+    "adv": 32,
+    "min": 31,
     "max": 35,
-    "n": 2,
+    "n": 4,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 5,
+    "20261217": 2
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 5,
+     "killed": 3,
+     "best": 3240,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 2717,
+       "median": 2717
+      },
+      "counter hit": {
+       "n": 4,
+       "best": 3240,
+       "median": 3026
+      }
+     },
+     "flagged": {
+      "counter hit": 4,
+      "clean hit": 1
+     },
+     "max_dist": 1.14
+    },
+    "20261217": {
+     "seen": 2,
+     "killed": 0,
+     "best": 3240,
+     "damage": {
+      "counter hit": {
+       "n": 2,
+       "best": 3240,
+       "median": 3240
+      }
+     },
+     "flagged": {
+      "counter hit": 2
+     },
+     "max_dist": 1.03
+    }
    }
   },
   {
@@ -4019,6 +6217,9 @@
     "max": 0,
     "n": 2,
     "knockdown": "none"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -4060,6 +6261,9 @@
     "max": 35,
     "n": 6,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 7
    }
   },
   {
@@ -4089,6 +6293,9 @@
     "max": 2,
     "n": 2,
     "knockdown": "none"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -4124,6 +6331,9 @@
     "max": 60,
     "n": 6,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 6
    }
   },
   {
@@ -4149,8 +6359,8 @@
    },
    "best": 1420,
    "flagged": {
-    "clean hit": 1,
-    "counter hit": 1
+    "counter hit": 1,
+    "clean hit": 1
    },
    "max_dist": 2.41,
    "oki": {
@@ -4158,7 +6368,10 @@
     "min": 0,
     "max": 23,
     "n": 2,
-    "knockdown": "none"
+    "knockdown": "knockdown"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -4188,6 +6401,9 @@
     "max": 60,
     "n": 3,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 3
    }
   },
   {
@@ -4217,6 +6433,9 @@
     "max": -2,
     "n": 2,
     "knockdown": "none"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -4244,6 +6463,9 @@
     "max": 1,
     "n": 2,
     "knockdown": "none"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -4278,6 +6500,9 @@
     "max": 52,
     "n": 3,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 3
    }
   },
   {
@@ -4313,6 +6538,9 @@
     "max": 49,
     "n": 2,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -4336,7 +6564,10 @@
     "clean hit": 1
    },
    "max_dist": 0.6,
-   "oki": null
+   "oki": null,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "j.2K (drill) > 2LP > Yoga Fire (OD)",
@@ -4370,6 +6601,9 @@
     "max": 49,
     "n": 2,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -4395,8 +6629,8 @@
    },
    "best": 2512,
    "flagged": {
-    "clean hit": 1,
-    "counter hit": 1
+    "counter hit": 1,
+    "clean hit": 1
    },
    "max_dist": 1.36,
    "oki": {
@@ -4405,6 +6639,82 @@
     "max": 27,
     "n": 2,
     "knockdown": "none"
+   },
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
+   "route": "j.2K (drill) > 5LP > 2LP > Yoga Blast (M)",
+   "starter": "j.2K (drill)",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 2196,
+     "median": 2196
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 1770,
+     "median": 1770
+    }
+   },
+   "best": 2196,
+   "flagged": {
+    "punish counter": 1,
+    "counter hit": 1
+   },
+   "max_dist": 1.24,
+   "oki": {
+    "adv": 47,
+    "min": 42,
+    "max": 52,
+    "n": 2,
+    "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 1,
+     "killed": 0,
+     "best": 1770,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 1770,
+       "median": 1770
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 0.99
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 2196,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 2196,
+       "median": 2196
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 1.24
+    }
    }
   },
   {
@@ -4440,6 +6750,9 @@
     "max": 47,
     "n": 3,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 3
    }
   },
   {
@@ -4449,7 +6762,7 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 5,
+   "seen": 6,
    "killed": 0,
    "damage": {
     "clean hit": {
@@ -4463,7 +6776,7 @@
      "median": 1770
     },
     "punish counter": {
-     "n": 1,
+     "n": 2,
      "best": 1770,
      "median": 1770
     }
@@ -4472,15 +6785,65 @@
    "flagged": {
     "counter hit": 3,
     "clean hit": 1,
-    "punish counter": 1
+    "punish counter": 2
    },
    "max_dist": 1.47,
    "oki": {
     "adv": 42,
     "min": 42,
     "max": 52,
-    "n": 5,
+    "n": 6,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 5,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 5,
+     "killed": 0,
+     "best": 1770,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 1670,
+       "median": 1670
+      },
+      "counter hit": {
+       "n": 3,
+       "best": 1770,
+       "median": 1770
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 1770,
+       "median": 1770
+      }
+     },
+     "flagged": {
+      "counter hit": 3,
+      "clean hit": 1,
+      "punish counter": 1
+     },
+     "max_dist": 1.47
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 1770,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 1770,
+       "median": 1770
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.02
+    }
    }
   },
   {
@@ -4510,6 +6873,9 @@
     "max": 42,
     "n": 3,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 3
    }
   },
   {
@@ -4519,13 +6885,13 @@
    "drive": 2,
    "super": 0,
    "stocks": 0,
-   "seen": 2,
-   "killed": 0,
+   "seen": 3,
+   "killed": 1,
    "damage": {
     "clean hit": {
-     "n": 1,
+     "n": 2,
      "best": 1650,
-     "median": 1650
+     "median": 1316
     },
     "punish counter": {
      "n": 1,
@@ -4535,7 +6901,8 @@
    },
    "best": 1650,
    "flagged": {
-    "punish counter": 1
+    "punish counter": 1,
+    "clean hit": 1
    },
    "max_dist": 1.86,
    "oki": {
@@ -4544,6 +6911,49 @@
     "max": 49,
     "n": 2,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 2,
+     "killed": 0,
+     "best": 1650,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 1650,
+       "median": 1650
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 1650,
+       "median": 1650
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.86
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 1,
+     "best": 982,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 982,
+       "median": 982
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 1.26
+    }
    }
   },
   {
@@ -4573,6 +6983,76 @@
     "max": 49,
     "n": 2,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
+   "route": "j.2K (drill) > 2LK > 2LP > Yoga Fire (OD)",
+   "starter": "j.2K (drill)",
+   "position": "corner",
+   "drive": 2,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "punish counter": {
+     "n": 2,
+     "best": 1570,
+     "median": 1570
+    }
+   },
+   "best": 1570,
+   "flagged": {
+    "punish counter": 2
+   },
+   "max_dist": 1.63,
+   "oki": {
+    "adv": 49,
+    "min": 49,
+    "max": 49,
+    "n": 2,
+    "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 1,
+     "killed": 0,
+     "best": 1570,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 1570,
+       "median": 1570
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.01
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 1570,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 1570,
+       "median": 1570
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.63
+    }
    }
   },
   {
@@ -4608,6 +7088,9 @@
     "max": 4,
     "n": 2,
     "knockdown": "none"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -4631,7 +7114,10 @@
     "counter hit": 2
    },
    "max_dist": 1.37,
-   "oki": null
+   "oki": null,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "j.HK > 1HP > Yoga Blast > SA3 Yoga Gaia",
@@ -4660,6 +7146,9 @@
     "max": 19,
     "n": 1,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -4694,6 +7183,9 @@
     "max": 7,
     "n": 3,
     "knockdown": "none"
+   },
+   "patches": {
+    "20261013": 3
    }
   },
   {
@@ -4723,6 +7215,76 @@
     "max": 57,
     "n": 4,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 4
+   }
+  },
+  {
+   "route": "j.HP > 4MK > Yoga Flame (OD) > j.MP > j.2P (drill) > SA1 Yoga Inferno",
+   "starter": "j.HP",
+   "position": "midscreen",
+   "drive": 2,
+   "super": 1,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "punish counter": {
+     "n": 2,
+     "best": 3510,
+     "median": 3510
+    }
+   },
+   "best": 3510,
+   "flagged": {
+    "punish counter": 2
+   },
+   "max_dist": 1.11,
+   "oki": {
+    "adv": 32,
+    "min": 32,
+    "max": 32,
+    "n": 2,
+    "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 1,
+     "killed": 0,
+     "best": 3510,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 3510,
+       "median": 3510
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 0.62
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 3510,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 3510,
+       "median": 3510
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.11
+    }
    }
   },
   {
@@ -4752,6 +7314,9 @@
     "max": 29,
     "n": 2,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -4787,6 +7352,76 @@
     "max": 29,
     "n": 3,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 3
+   }
+  },
+  {
+   "route": "j.HP > 1HP > DRC > 1HP > 4MK > Yoga Blast",
+   "starter": "j.HP",
+   "position": "midscreen",
+   "drive": 3,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 1,
+   "damage": {
+    "punish counter": {
+     "n": 2,
+     "best": 2882,
+     "median": 2677
+    }
+   },
+   "best": 2882,
+   "flagged": {
+    "punish counter": 2
+   },
+   "max_dist": 1.59,
+   "oki": {
+    "adv": 47,
+    "min": 47,
+    "max": 47,
+    "n": 1,
+    "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 1,
+     "killed": 0,
+     "best": 2882,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 2882,
+       "median": 2882
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.59
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 1,
+     "best": 2472,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 2472,
+       "median": 2472
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.02
+    }
    }
   },
   {
@@ -4822,6 +7457,9 @@
     "max": 42,
     "n": 2,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -4831,9 +7469,14 @@
    "drive": 2,
    "super": 0,
    "stocks": 0,
-   "seen": 2,
+   "seen": 3,
    "killed": 0,
    "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 2480,
+     "median": 2480
+    },
     "counter hit": {
      "n": 1,
      "best": 2640,
@@ -4847,15 +7490,59 @@
    },
    "best": 2640,
    "flagged": {
-    "punish counter": 1
+    "punish counter": 1,
+    "clean hit": 1
    },
    "max_dist": 1.27,
    "oki": {
-    "adv": 16,
+    "adv": 13,
     "min": 13,
     "max": 19,
-    "n": 2,
+    "n": 3,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 2,
+     "killed": 0,
+     "best": 2640,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 2640,
+       "median": 2640
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 2640,
+       "median": 2640
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.27
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 2480,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 2480,
+       "median": 2480
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 0.6
+    }
    }
   },
   {
@@ -4890,6 +7577,41 @@
     "max": 7,
     "n": 2,
     "knockdown": "none"
+   },
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
+   "route": "j.HP > 4MK > Yoga Flame (OD) > 5HK",
+   "starter": "j.HP",
+   "position": "midscreen",
+   "drive": 2,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "punish counter": {
+     "n": 2,
+     "best": 2480,
+     "median": 2480
+    }
+   },
+   "best": 2480,
+   "flagged": {
+    "punish counter": 2
+   },
+   "max_dist": 1.1,
+   "oki": {
+    "adv": 13,
+    "min": 13,
+    "max": 13,
+    "n": 2,
+    "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261217": 2
    }
   },
   {
@@ -4919,6 +7641,9 @@
     "max": 13,
     "n": 2,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -4953,6 +7678,9 @@
     "max": 47,
     "n": 2,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -4988,6 +7716,9 @@
     "max": 33,
     "n": 5,
     "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 5
    }
   },
   {
@@ -4997,32 +7728,161 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 3,
+   "seen": 5,
    "killed": 0,
    "damage": {
     "counter hit": {
-     "n": 1,
+     "n": 2,
      "best": 2230,
      "median": 2230
     },
     "punish counter": {
-     "n": 2,
+     "n": 3,
      "best": 2230,
      "median": 2230
     }
    },
    "best": 2230,
    "flagged": {
-    "counter hit": 1,
-    "punish counter": 2
+    "counter hit": 2,
+    "punish counter": 3
    },
    "max_dist": 1.69,
    "oki": {
     "adv": 33,
     "min": 33,
     "max": 33,
-    "n": 3,
+    "n": 4,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 3,
+    "20261217": 2
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 3,
+     "killed": 0,
+     "best": 2230,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 2230,
+       "median": 2230
+      },
+      "punish counter": {
+       "n": 2,
+       "best": 2230,
+       "median": 2230
+      }
+     },
+     "flagged": {
+      "counter hit": 1,
+      "punish counter": 2
+     },
+     "max_dist": 1.69
+    },
+    "20261217": {
+     "seen": 2,
+     "killed": 0,
+     "best": 2230,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 2230,
+       "median": 2230
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 2230,
+       "median": 2230
+      }
+     },
+     "flagged": {
+      "counter hit": 1,
+      "punish counter": 1
+     },
+     "max_dist": 1.49
+    }
+   }
+  },
+  {
+   "route": "j.HP > 4MK > Yoga Flame (M)",
+   "starter": "j.HP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 4,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 1910,
+     "median": 1910
+    },
+    "punish counter": {
+     "n": 3,
+     "best": 2070,
+     "median": 2070
+    }
+   },
+   "best": 2070,
+   "flagged": {
+    "punish counter": 3,
+    "clean hit": 1
+   },
+   "max_dist": 1.68,
+   "oki": {
+    "adv": 33,
+    "min": 33,
+    "max": 33,
+    "n": 4,
+    "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 1,
+    "20261217": 3
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 1,
+     "killed": 0,
+     "best": 2070,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 2070,
+       "median": 2070
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 0.31
+    },
+    "20261217": {
+     "seen": 3,
+     "killed": 0,
+     "best": 2070,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 1910,
+       "median": 1910
+      },
+      "punish counter": {
+       "n": 2,
+       "best": 2070,
+       "median": 2070
+      }
+     },
+     "flagged": {
+      "punish counter": 2,
+      "clean hit": 1
+     },
+     "max_dist": 1.68
+    }
    }
   },
   {
@@ -5052,6 +7912,9 @@
     "max": 33,
     "n": 2,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -5061,11 +7924,11 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 2,
+   "seen": 3,
    "killed": 0,
    "damage": {
     "clean hit": {
-     "n": 1,
+     "n": 2,
      "best": 1280,
      "median": 1280
     },
@@ -5077,15 +7940,58 @@
    },
    "best": 1688,
    "flagged": {
-    "clean hit": 1
+    "clean hit": 2
    },
    "max_dist": 2.24,
    "oki": {
-    "adv": 8,
-    "min": 0,
+    "adv": 0,
+    "min": -27,
     "max": 17,
-    "n": 2,
+    "n": 3,
     "knockdown": "none"
+   },
+   "patches": {
+    "20261013": 2,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 2,
+     "killed": 0,
+     "best": 1688,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 1280,
+       "median": 1280
+      },
+      "counter hit": {
+       "n": 1,
+       "best": 1688,
+       "median": 1688
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 2.24
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 1280,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 1280,
+       "median": 1280
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 2.07
+    }
    }
   },
   {
@@ -5114,7 +8020,10 @@
     "clean hit": 1
    },
    "max_dist": 1.41,
-   "oki": null
+   "oki": null,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "j.HP > 2MP",
@@ -5155,6 +8064,9 @@
     "max": 17,
     "n": 3,
     "knockdown": "none"
+   },
+   "patches": {
+    "20261013": 3
    }
   },
   {
@@ -5190,6 +8102,79 @@
     "max": -2,
     "n": 2,
     "knockdown": "none"
+   },
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
+   "route": "j.LK > 2LK > 2LP",
+   "starter": "j.LK",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 740,
+     "median": 740
+    },
+    "counter hit": {
+     "n": 1,
+     "best": 800,
+     "median": 800
+    }
+   },
+   "best": 800,
+   "flagged": {
+    "clean hit": 1
+   },
+   "max_dist": 1.0,
+   "oki": {
+    "adv": 7,
+    "min": 4,
+    "max": 11,
+    "n": 2,
+    "knockdown": "none"
+   },
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 1,
+     "killed": 0,
+     "best": 800,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 800,
+       "median": 800
+      }
+     },
+     "flagged": {},
+     "max_dist": 1.0
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 740,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 740,
+       "median": 740
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 0.95
+    }
    }
   },
   {
@@ -5224,6 +8209,9 @@
     "max": 7,
     "n": 2,
     "knockdown": "none"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -5259,6 +8247,9 @@
     "max": 33,
     "n": 5,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 6
    }
   },
   {
@@ -5288,6 +8279,9 @@
     "max": 42,
     "n": 1,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -5323,6 +8317,9 @@
     "max": 4,
     "n": 1,
     "knockdown": "none"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -5358,6 +8355,9 @@
     "max": 39,
     "n": 3,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 3
    }
   },
   {
@@ -5393,6 +8393,9 @@
     "max": 58,
     "n": 2,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -5418,8 +8421,8 @@
    },
    "best": 1320,
    "flagged": {
-    "punish counter": 1,
-    "clean hit": 2
+    "clean hit": 2,
+    "punish counter": 1
    },
    "max_dist": 2.64,
    "oki": {
@@ -5428,10 +8431,54 @@
     "max": -2,
     "n": 3,
     "knockdown": "none"
+   },
+   "patches": {
+    "20261013": 3
    }
   }
  ],
  "composed": [
+  {
+   "route": "1HP > Yoga Flame (H) > SA3 Yoga Gaia",
+   "starter": "1HP",
+   "position": "corner",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 4800,
+     "median": 4800
+    },
+    "punish counter": {
+     "n": 7,
+     "best": 5660,
+     "median": 4960
+    },
+    "reversal": {
+     "n": 1,
+     "best": 4960,
+     "median": 4960
+    }
+   },
+   "flagged": {
+    "punish counter": 7,
+    "reversal": 1
+   },
+   "best": 5660,
+   "max_dist": 1.84,
+   "oki": null,
+   "composed_from": "1HP > Yoga Flame (H)",
+   "super_add": 2800,
+   "super_add_n": 2,
+   "transition_seen": 2,
+   "patches": {
+    "20261013": 9
+   }
+  },
   {
    "route": "1HP > Yoga Flame (M) > SA3 Yoga Gaia",
    "starter": "1HP",
@@ -5448,20 +8495,20 @@
      "median": 3605
     },
     "counter hit": {
-     "n": 2,
+     "n": 3,
      "best": 3935,
      "median": 3935
     },
     "punish counter": {
-     "n": 4,
+     "n": 3,
      "best": 5005,
-     "median": 4085
+     "median": 3935
     }
    },
    "flagged": {
     "clean hit": 4,
-    "counter hit": 2,
-    "punish counter": 4
+    "counter hit": 3,
+    "punish counter": 3
    },
    "best": 5005,
    "max_dist": 1.85,
@@ -5469,7 +8516,87 @@
    "composed_from": "1HP > Yoga Flame (M)",
    "super_add": 2075,
    "super_add_n": 2,
-   "transition_seen": 8
+   "transition_seen": 11,
+   "patches": {
+    "20261013": 9,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 5005,
+     "damage": {
+      "clean hit": {
+       "n": 4,
+       "best": 3775,
+       "median": 3605
+      },
+      "counter hit": {
+       "n": 2,
+       "best": 3935,
+       "median": 3935
+      },
+      "punish counter": {
+       "n": 3,
+       "best": 5005,
+       "median": 3935
+      }
+     },
+     "flagged": {
+      "clean hit": 4,
+      "counter hit": 2,
+      "punish counter": 3
+     },
+     "max_dist": 1.85
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3935,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 3935,
+       "median": 3935
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 1.07
+    }
+   }
+  },
+  {
+   "route": "1HP > DRC > 1HP > 4MK > Yoga Flame (M) > SA3 Yoga Gaia",
+   "starter": "1HP",
+   "position": "midscreen",
+   "drive": 3,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 4578,
+     "median": 4578
+    }
+   },
+   "flagged": {
+    "counter hit": 2
+   },
+   "best": 4578,
+   "max_dist": 1.5,
+   "oki": null,
+   "composed_from": "1HP > DRC > 1HP > 4MK > Yoga Flame (M)",
+   "super_add": 2000,
+   "super_add_n": 3,
+   "transition_seen": 11,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "1HP > 4MK > Yoga Blast > SA3 Yoga Gaia",
@@ -5496,7 +8623,10 @@
    "composed_from": "1HP > 4MK > Yoga Blast",
    "super_add": 2000,
    "super_add_n": 6,
-   "transition_seen": 29
+   "transition_seen": 31,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "1HP > DRC > 4HK > 5LP > 2LP > Yoga Blast > SA3 Yoga Gaia",
@@ -5523,73 +8653,10 @@
    "composed_from": "1HP > DRC > 4HK > 5LP > 2LP > Yoga Blast",
    "super_add": 1200,
    "super_add_n": 14,
-   "transition_seen": 29
-  },
-  {
-   "route": "1HP > Yoga Blast > SA1 Yoga Inferno",
-   "starter": "1HP",
-   "position": "corner",
-   "drive": 0,
-   "super": 1,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 1,
-     "best": 3404,
-     "median": 3404
-    },
-    "punish counter": {
-     "n": 1,
-     "best": 3964,
-     "median": 3964
-    }
-   },
-   "flagged": {
-    "clean hit": 1,
-    "punish counter": 1
-   },
-   "best": 3964,
-   "max_dist": 1.47,
-   "oki": null,
-   "composed_from": "1HP > Yoga Blast",
-   "super_add": 1804,
-   "super_add_n": 17,
-   "transition_seen": 93
-  },
-  {
-   "route": "1HP > DRC > 1HP > 4MK > Yoga Blast > SA3 Yoga Gaia",
-   "starter": "1HP",
-   "position": "corner",
-   "drive": 3,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 1,
-     "best": 3812,
-     "median": 3812
-    },
-    "punish counter": {
-     "n": 1,
-     "best": 3956,
-     "median": 3956
-    }
-   },
-   "flagged": {
-    "punish counter": 1,
-    "counter hit": 1
-   },
-   "best": 3956,
-   "max_dist": 1.79,
-   "oki": null,
-   "composed_from": "1HP > DRC > 1HP > 4MK > Yoga Blast",
-   "super_add": 1200,
-   "super_add_n": 14,
-   "transition_seen": 29
+   "transition_seen": 31,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "1HP > DRC > 1HP > 4MK > Yoga Blast > SA3 Yoga Gaia",
@@ -5622,7 +8689,46 @@
    "composed_from": "1HP > DRC > 1HP > 4MK > Yoga Blast",
    "super_add": 1200,
    "super_add_n": 14,
-   "transition_seen": 29
+   "transition_seen": 31,
+   "patches": {
+    "20261013": 6
+   }
+  },
+  {
+   "route": "1HP > DRC > 1HP > 4MK > Yoga Blast > SA3 Yoga Gaia",
+   "starter": "1HP",
+   "position": "corner",
+   "drive": 3,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 3812,
+     "median": 3812
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 3956,
+     "median": 3956
+    }
+   },
+   "flagged": {
+    "counter hit": 1,
+    "punish counter": 1
+   },
+   "best": 3956,
+   "max_dist": 1.79,
+   "oki": null,
+   "composed_from": "1HP > DRC > 1HP > 4MK > Yoga Blast",
+   "super_add": 1200,
+   "super_add_n": 14,
+   "transition_seen": 31,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "1HP > Yoga Flame (M) > SA3 Yoga Gaia",
@@ -5640,7 +8746,7 @@
      "median": 3775
     },
     "counter hit": {
-     "n": 8,
+     "n": 9,
      "best": 3935,
      "median": 3935
     },
@@ -5651,9 +8757,9 @@
     }
    },
    "flagged": {
-    "clean hit": 7,
     "punish counter": 4,
-    "counter hit": 6
+    "counter hit": 7,
+    "clean hit": 7
    },
    "best": 3935,
    "max_dist": 1.86,
@@ -5661,7 +8767,93 @@
    "composed_from": "1HP > Yoga Flame (M)",
    "super_add": 2075,
    "super_add_n": 2,
-   "transition_seen": 8
+   "transition_seen": 11,
+   "patches": {
+    "20261013": 20,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3935,
+     "damage": {
+      "clean hit": {
+       "n": 7,
+       "best": 3775,
+       "median": 3775
+      },
+      "counter hit": {
+       "n": 8,
+       "best": 3935,
+       "median": 3935
+      },
+      "punish counter": {
+       "n": 5,
+       "best": 3935,
+       "median": 3935
+      }
+     },
+     "flagged": {
+      "punish counter": 4,
+      "counter hit": 6,
+      "clean hit": 7
+     },
+     "max_dist": 1.86
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3935,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 3935,
+       "median": 3935
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 0.86
+    }
+   }
+  },
+  {
+   "route": "1HP > Yoga Blast > SA1 Yoga Inferno",
+   "starter": "1HP",
+   "position": "corner",
+   "drive": 0,
+   "super": 1,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 3366,
+     "median": 3366
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 3926,
+     "median": 3926
+    }
+   },
+   "flagged": {
+    "clean hit": 1,
+    "punish counter": 1
+   },
+   "best": 3926,
+   "max_dist": 1.47,
+   "oki": null,
+   "composed_from": "1HP > Yoga Blast",
+   "super_add": 1766,
+   "super_add_n": 18,
+   "transition_seen": 98,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "1HP > DRC > 4HK > 5LP > 2LP > Yoga Blast > SA1 Yoga Inferno",
@@ -5687,8 +8879,11 @@
    "oki": null,
    "composed_from": "1HP > DRC > 4HK > 5LP > 2LP > Yoga Blast",
    "super_add": 852,
-   "super_add_n": 18,
-   "transition_seen": 93
+   "super_add_n": 21,
+   "transition_seen": 98,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "1HP > DRC > 1HP > 4MK > Yoga Blast > SA1 Yoga Inferno",
@@ -5712,16 +8907,19 @@
     }
    },
    "flagged": {
-    "punish counter": 1,
-    "counter hit": 1
+    "counter hit": 1,
+    "punish counter": 1
    },
    "best": 3608,
    "max_dist": 1.79,
    "oki": null,
    "composed_from": "1HP > DRC > 1HP > 4MK > Yoga Blast",
    "super_add": 852,
-   "super_add_n": 18,
-   "transition_seen": 93
+   "super_add_n": 21,
+   "transition_seen": 98,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "1HP > 4MK > Yoga Blast > SA1 Yoga Inferno",
@@ -5747,8 +8945,11 @@
    "oki": null,
    "composed_from": "1HP > 4MK > Yoga Blast",
    "super_add": 1020,
-   "super_add_n": 33,
-   "transition_seen": 93
+   "super_add_n": 34,
+   "transition_seen": 98,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "1HP > Yoga Blast > SA3 Yoga Gaia",
@@ -5781,7 +8982,10 @@
    "composed_from": "1HP > Yoga Blast",
    "super_add": 1300,
    "super_add_n": 20,
-   "transition_seen": 29
+   "transition_seen": 31,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "2LK > 2LP > Yoga Blast > SA3 Yoga Gaia",
@@ -5805,8 +9009,8 @@
     }
    },
    "flagged": {
-    "clean hit": 1,
-    "counter hit": 1
+    "counter hit": 1,
+    "clean hit": 1
    },
    "best": 3320,
    "max_dist": 0.7,
@@ -5814,7 +9018,38 @@
    "composed_from": "2LK > 2LP > Yoga Blast",
    "super_add": 2000,
    "super_add_n": 6,
-   "transition_seen": 29
+   "transition_seen": 31,
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
+   "route": "2LK > 2LP > SA3 Yoga Gaia",
+   "starter": "2LK",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 2,
+     "best": 2840,
+     "median": 2840
+    }
+   },
+   "flagged": {},
+   "best": 2840,
+   "max_dist": 0.97,
+   "oki": null,
+   "composed_from": "2LK > 2LP",
+   "super_add": 2400,
+   "super_add_n": 2,
+   "transition_seen": 2,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "2LK > 2LP > Yoga Blast > SA1 Yoga Inferno",
@@ -5838,16 +9073,161 @@
     }
    },
    "flagged": {
-    "clean hit": 1,
-    "counter hit": 1
+    "counter hit": 1,
+    "clean hit": 1
    },
    "best": 2340,
    "max_dist": 0.7,
    "oki": null,
    "composed_from": "2LK > 2LP > Yoga Blast",
    "super_add": 1020,
-   "super_add_n": 33,
-   "transition_seen": 93
+   "super_add_n": 34,
+   "transition_seen": 98,
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
+   "route": "2LP > Yoga Blast > SA1 Yoga Inferno",
+   "starter": "2LP",
+   "position": "corner",
+   "drive": 0,
+   "super": 1,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 3936,
+     "median": 3936
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 3086,
+     "median": 3086
+    }
+   },
+   "flagged": {
+    "clean hit": 1,
+    "punish counter": 1
+   },
+   "best": 3936,
+   "max_dist": 1.46,
+   "oki": null,
+   "composed_from": "2LP > Yoga Blast",
+   "super_add": 1766,
+   "super_add_n": 18,
+   "transition_seen": 98,
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3936,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 3936,
+       "median": 3936
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": null
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3086,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 3086,
+       "median": 3086
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.46
+    }
+   }
+  },
+  {
+   "route": "2LP > Yoga Blast > SA3 Yoga Gaia",
+   "starter": "2LP",
+   "position": "corner",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 3470,
+     "median": 3470
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 2620,
+     "median": 2620
+    }
+   },
+   "flagged": {
+    "clean hit": 1,
+    "punish counter": 1
+   },
+   "best": 3470,
+   "max_dist": 1.46,
+   "oki": null,
+   "composed_from": "2LP > Yoga Blast",
+   "super_add": 1300,
+   "super_add_n": 20,
+   "transition_seen": 31,
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3470,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 3470,
+       "median": 3470
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": null
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 2620,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 2620,
+       "median": 2620
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.46
+    }
+   }
   },
   {
    "route": "2LP > DRC > 5LP > 4MP > Yoga Blast > SA3 Yoga Gaia",
@@ -5876,8 +9256,8 @@
     }
    },
    "flagged": {
-    "counter hit": 2,
     "punish counter": 1,
+    "counter hit": 2,
     "clean hit": 1
    },
    "best": 2838,
@@ -5886,7 +9266,10 @@
    "composed_from": "2LP > DRC > 5LP > 4MP > Yoga Blast",
    "super_add": 1200,
    "super_add_n": 14,
-   "transition_seen": 29
+   "transition_seen": 31,
+   "patches": {
+    "20261013": 4
+   }
   },
   {
    "route": "2LP > DRC > 5LP > 4MP > Yoga Blast > SA1 Yoga Inferno",
@@ -5915,8 +9298,8 @@
     }
    },
    "flagged": {
-    "counter hit": 2,
     "punish counter": 1,
+    "counter hit": 2,
     "clean hit": 1
    },
    "best": 2490,
@@ -5924,8 +9307,11 @@
    "oki": null,
    "composed_from": "2LP > DRC > 5LP > 4MP > Yoga Blast",
    "super_add": 852,
-   "super_add_n": 18,
-   "transition_seen": 93
+   "super_add_n": 21,
+   "transition_seen": 98,
+   "patches": {
+    "20261013": 4
+   }
   },
   {
    "route": "2MK > DRC > 4MK > SA1 Yoga Inferno",
@@ -5952,7 +9338,230 @@
    "composed_from": "2MK > DRC > 4MK",
    "super_add": 1434,
    "super_add_n": 2,
-   "transition_seen": 3
+   "transition_seen": 4,
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
+   "route": "2MP > DRC > 1HP > Yoga Flame (H) > SA3 Yoga Gaia",
+   "starter": "2MP",
+   "position": "midscreen",
+   "drive": 3,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 3,
+     "best": 5016,
+     "median": 5016
+    },
+    "punish counter": {
+     "n": 5,
+     "best": 5016,
+     "median": 5016
+    }
+   },
+   "flagged": {
+    "punish counter": 5,
+    "counter hit": 3
+   },
+   "best": 5016,
+   "max_dist": 2.65,
+   "oki": null,
+   "composed_from": "2MP > DRC > 1HP > Yoga Flame (H)",
+   "super_add": 2800,
+   "super_add_n": 2,
+   "transition_seen": 2,
+   "patches": {
+    "20261013": 7,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 5016,
+     "damage": {
+      "counter hit": {
+       "n": 3,
+       "best": 5016,
+       "median": 5016
+      },
+      "punish counter": {
+       "n": 4,
+       "best": 5016,
+       "median": 5016
+      }
+     },
+     "flagged": {
+      "punish counter": 4,
+      "counter hit": 3
+     },
+     "max_dist": 2.65
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 5016,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 5016,
+       "median": 5016
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 2.47
+    }
+   }
+  },
+  {
+   "route": "2MP > DRC > 1HP > Yoga Flame (H) > SA3 Yoga Gaia",
+   "starter": "2MP",
+   "position": "corner",
+   "drive": 3,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 5016,
+     "median": 5016
+    },
+    "punish counter": {
+     "n": 3,
+     "best": 5016,
+     "median": 5016
+    }
+   },
+   "flagged": {
+    "counter hit": 2,
+    "punish counter": 3
+   },
+   "best": 5016,
+   "max_dist": 2.23,
+   "oki": null,
+   "composed_from": "2MP > DRC > 1HP > Yoga Flame (H)",
+   "super_add": 2800,
+   "super_add_n": 2,
+   "transition_seen": 2,
+   "patches": {
+    "20261013": 3,
+    "20261217": 2
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 5016,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 5016,
+       "median": 5016
+      },
+      "punish counter": {
+       "n": 2,
+       "best": 5016,
+       "median": 5016
+      }
+     },
+     "flagged": {
+      "counter hit": 1,
+      "punish counter": 2
+     },
+     "max_dist": 2.1
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 5016,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 5016,
+       "median": 5016
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 5016,
+       "median": 5016
+      }
+     },
+     "flagged": {
+      "counter hit": 1,
+      "punish counter": 1
+     },
+     "max_dist": 2.23
+    }
+   }
+  },
+  {
+   "route": "2MP > DRC > 4MK > Yoga Flame (H) > SA3 Yoga Gaia",
+   "starter": "2MP",
+   "position": "corner",
+   "drive": 3,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 4846,
+     "median": 4846
+    }
+   },
+   "flagged": {
+    "counter hit": 1
+   },
+   "best": 4846,
+   "max_dist": 2.19,
+   "oki": null,
+   "composed_from": "2MP > DRC > 4MK > Yoga Flame (H)",
+   "super_add": 2800,
+   "super_add_n": 2,
+   "transition_seen": 2,
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
+   "route": "2MP > DRC > 4MK > Yoga Flame (H) > SA3 Yoga Gaia",
+   "starter": "2MP",
+   "position": "midscreen",
+   "drive": 3,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 3,
+     "best": 4726,
+     "median": 4726
+    }
+   },
+   "flagged": {
+    "clean hit": 2
+   },
+   "best": 4726,
+   "max_dist": 2.22,
+   "oki": null,
+   "composed_from": "2MP > DRC > 4MK > Yoga Flame (H)",
+   "super_add": 2800,
+   "super_add_n": 2,
+   "transition_seen": 2,
+   "patches": {
+    "20261013": 3
+   }
   },
   {
    "route": "2MP > DRC > 4MK > Yoga Blast > SA3 Yoga Gaia",
@@ -5979,7 +9588,10 @@
    "composed_from": "2MP > DRC > 4MK > Yoga Blast",
    "super_add": 2000,
    "super_add_n": 6,
-   "transition_seen": 29
+   "transition_seen": 31,
+   "patches": {
+    "20261013": 3
+   }
   },
   {
    "route": "2MP > DRC > 4MK > Yoga Blast > SA3 Yoga Gaia",
@@ -6011,7 +9623,10 @@
    "composed_from": "2MP > DRC > 4MK > Yoga Blast",
    "super_add": 2000,
    "super_add_n": 6,
-   "transition_seen": 29
+   "transition_seen": 31,
+   "patches": {
+    "20261013": 6
+   }
   },
   {
    "route": "2MP > DRC > 1HP > 4MK > Yoga Flame (M) > SA3 Yoga Gaia",
@@ -6038,7 +9653,10 @@
    "composed_from": "2MP > DRC > 1HP > 4MK > Yoga Flame (M)",
    "super_add": 2000,
    "super_add_n": 3,
-   "transition_seen": 8
+   "transition_seen": 11,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "2MP > DRC > 1HP > 4MK > DRC (burnout) > 1HP > 4MK > Yoga Blast > SA3 Yoga Gaia",
@@ -6065,7 +9683,10 @@
    "composed_from": "2MP > DRC > 1HP > 4MK > DRC (burnout) > 1HP > 4MK > Yoga Blast",
    "super_add": 1200,
    "super_add_n": 14,
-   "transition_seen": 29
+   "transition_seen": 31,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "2MP > DRC > 4MK > Yoga Blast > 2MP > SA1 Yoga Inferno",
@@ -6098,7 +9719,10 @@
    "composed_from": "2MP > DRC > 4MK > Yoga Blast > 2MP",
    "super_add": 1632,
    "super_add_n": 4,
-   "transition_seen": 4
+   "transition_seen": 4,
+   "patches": {
+    "20261013": 3
+   }
   },
   {
    "route": "2MP > DRC > 4MK > Yoga Flame (M) > SA3 Yoga Gaia",
@@ -6124,8 +9748,11 @@
    "oki": null,
    "composed_from": "2MP > DRC > 4MK > Yoga Flame (M)",
    "super_add": 2000,
-   "super_add_n": 3,
-   "transition_seen": 8
+   "super_add_n": 5,
+   "transition_seen": 11,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "2MP > DRC > 1HP > 4MK > DRC (burnout) > 1HP > 4MK > Yoga Blast > SA1 Yoga Inferno",
@@ -6151,8 +9778,11 @@
    "oki": null,
    "composed_from": "2MP > DRC > 1HP > 4MK > DRC (burnout) > 1HP > 4MK > Yoga Blast",
    "super_add": 852,
-   "super_add_n": 18,
-   "transition_seen": 93
+   "super_add_n": 21,
+   "transition_seen": 98,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "2MP > DRC > 4MK > DRC (burnout) > 1HP > 4MK > Yoga Blast > SA3 Yoga Gaia",
@@ -6185,7 +9815,10 @@
    "composed_from": "2MP > DRC > 4MK > DRC (burnout) > 1HP > 4MK > Yoga Blast",
    "super_add": 1200,
    "super_add_n": 14,
-   "transition_seen": 29
+   "transition_seen": 31,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "2MP > Yoga Flame (M) > SA3 Yoga Gaia",
@@ -6209,8 +9842,8 @@
     }
    },
    "flagged": {
-    "punish counter": 2,
-    "counter hit": 2
+    "counter hit": 2,
+    "punish counter": 2
    },
    "best": 3695,
    "max_dist": 1.97,
@@ -6218,7 +9851,10 @@
    "composed_from": "2MP > Yoga Flame (M)",
    "super_add": 2075,
    "super_add_n": 2,
-   "transition_seen": 8
+   "transition_seen": 11,
+   "patches": {
+    "20261013": 4
+   }
   },
   {
    "route": "2MP > Yoga Flame (M) > SA3 Yoga Gaia",
@@ -6245,7 +9881,10 @@
    "composed_from": "2MP > Yoga Flame (M)",
    "super_add": 2075,
    "super_add_n": 2,
-   "transition_seen": 8
+   "transition_seen": 11,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "2MP > DRC > 4MK > DRC (burnout) > 1HP > 4MK > Yoga Blast > SA1 Yoga Inferno",
@@ -6277,8 +9916,11 @@
    "oki": null,
    "composed_from": "2MP > DRC > 4MK > DRC (burnout) > 1HP > 4MK > Yoga Blast",
    "super_add": 852,
-   "super_add_n": 18,
-   "transition_seen": 93
+   "super_add_n": 21,
+   "transition_seen": 98,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "2MP > DRC > 1HP > 4MK > Yoga Blast (H) > SA1 Yoga Inferno",
@@ -6305,7 +9947,10 @@
    "composed_from": "2MP > DRC > 1HP > 4MK > Yoga Blast (H)",
    "super_add": 852,
    "super_add_n": 3,
-   "transition_seen": 7
+   "transition_seen": 9,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "2MP > DRC > 4MK > SA1 Yoga Inferno",
@@ -6343,7 +9988,10 @@
    "composed_from": "2MP > DRC > 4MK",
    "super_add": 1434,
    "super_add_n": 2,
-   "transition_seen": 3
+   "transition_seen": 4,
+   "patches": {
+    "20261013": 3
+   }
   },
   {
    "route": "3MK > 4MK > Yoga Blast > SA3 Yoga Gaia",
@@ -6356,13 +10004,13 @@
    "killed": 0,
    "damage": {
     "clean hit": {
-     "n": 2,
+     "n": 3,
      "best": 4360,
-     "median": 4090
+     "median": 3820
     }
    },
    "flagged": {
-    "clean hit": 1
+    "clean hit": 2
    },
    "best": 4360,
    "max_dist": 1.52,
@@ -6370,7 +10018,108 @@
    "composed_from": "3MK > 4MK > Yoga Blast",
    "super_add": 2000,
    "super_add_n": 6,
-   "transition_seen": 29
+   "transition_seen": 31,
+   "patches": {
+    "20261013": 2,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4360,
+     "damage": {
+      "clean hit": {
+       "n": 2,
+       "best": 4360,
+       "median": 4090
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 1.52
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3820,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 3820,
+       "median": 3820
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 0.8
+    }
+   }
+  },
+  {
+   "route": "3MK > Yoga Flame (M) > SA3 Yoga Gaia",
+   "starter": "3MK",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 2,
+     "best": 4195,
+     "median": 4185
+    }
+   },
+   "flagged": {
+    "clean hit": 1
+   },
+   "best": 4195,
+   "max_dist": 1.91,
+   "oki": null,
+   "composed_from": "3MK > Yoga Flame (M)",
+   "super_add": 2075,
+   "super_add_n": 2,
+   "transition_seen": 11,
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4175,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 4175,
+       "median": 4175
+      }
+     },
+     "flagged": {},
+     "max_dist": 1.91
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4195,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 4195,
+       "median": 4195
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 1.66
+    }
+   }
   },
   {
    "route": "3MK > 4MK > Yoga Blast > SA3 Yoga Gaia",
@@ -6403,7 +10152,40 @@
    "composed_from": "3MK > 4MK > Yoga Blast",
    "super_add": 2000,
    "super_add_n": 6,
-   "transition_seen": 29
+   "transition_seen": 31,
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
+   "route": "3MK > 4MK > Yoga Flame (M) > SA3 Yoga Gaia",
+   "starter": "3MK",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 3,
+     "best": 3610,
+     "median": 3610
+    }
+   },
+   "flagged": {
+    "clean hit": 3
+   },
+   "best": 3610,
+   "max_dist": 1.59,
+   "oki": null,
+   "composed_from": "3MK > 4MK > Yoga Flame (M)",
+   "super_add": 2000,
+   "super_add_n": 5,
+   "transition_seen": 11,
+   "patches": {
+    "20261217": 3
+   }
   },
   {
    "route": "3MK > 4MK > Yoga Blast > SA1 Yoga Inferno",
@@ -6435,8 +10217,107 @@
    "oki": null,
    "composed_from": "3MK > 4MK > Yoga Blast",
    "super_add": 1020,
-   "super_add_n": 33,
-   "transition_seen": 93
+   "super_add_n": 34,
+   "transition_seen": 98,
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
+   "route": "4HP > DRC > 1HP > Yoga Flame (H) > SA3 Yoga Gaia",
+   "starter": "4HP",
+   "position": "midscreen",
+   "drive": 3,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 3,
+     "best": 5132,
+     "median": 5132
+    }
+   },
+   "flagged": {
+    "counter hit": 3
+   },
+   "best": 5132,
+   "max_dist": 2.25,
+   "oki": null,
+   "composed_from": "4HP > DRC > 1HP > Yoga Flame (H)",
+   "super_add": 2800,
+   "super_add_n": 2,
+   "transition_seen": 2,
+   "patches": {
+    "20261013": 3
+   }
+  },
+  {
+   "route": "4HP > Yoga Flame (H) > SA3 Yoga Gaia",
+   "starter": "4HP",
+   "position": "corner",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 4840,
+     "median": 4840
+    }
+   },
+   "flagged": {
+    "counter hit": 2
+   },
+   "best": 4840,
+   "max_dist": 1.66,
+   "oki": null,
+   "composed_from": "4HP > Yoga Flame (H)",
+   "super_add": 2800,
+   "super_add_n": 2,
+   "transition_seen": 2,
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
+   "route": "4HP > Yoga Flame (H) > SA3 Yoga Gaia",
+   "starter": "4HP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 4660,
+     "median": 4660
+    },
+    "counter hit": {
+     "n": 1,
+     "best": 4840,
+     "median": 4840
+    }
+   },
+   "flagged": {
+    "clean hit": 1,
+    "counter hit": 1
+   },
+   "best": 4840,
+   "max_dist": 1.53,
+   "oki": null,
+   "composed_from": "4HP > Yoga Flame (H)",
+   "super_add": 2800,
+   "super_add_n": 2,
+   "transition_seen": 2,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "4HP > DRC > 4MP > Yoga Blast > SA3 Yoga Gaia",
@@ -6468,7 +10349,10 @@
    "composed_from": "4HP > DRC > 4MP > Yoga Blast",
    "super_add": 2000,
    "super_add_n": 6,
-   "transition_seen": 29
+   "transition_seen": 31,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "4HP > Yoga Flame (M) > SA3 Yoga Gaia",
@@ -6493,7 +10377,10 @@
    "composed_from": "4HP > Yoga Flame (M)",
    "super_add": 2075,
    "super_add_n": 2,
-   "transition_seen": 8
+   "transition_seen": 11,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "4HP > DRC > 4MP > Yoga Blast > SA1 Yoga Inferno",
@@ -6524,8 +10411,47 @@
    "oki": null,
    "composed_from": "4HP > DRC > 4MP > Yoga Blast",
    "super_add": 1020,
-   "super_add_n": 33,
-   "transition_seen": 93
+   "super_add_n": 34,
+   "transition_seen": 98,
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
+   "route": "4MK > Yoga Flame (H) > SA3 Yoga Gaia",
+   "starter": "4MK",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 4600,
+     "median": 4600
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 3760,
+     "median": 3760
+    }
+   },
+   "flagged": {
+    "punish counter": 1,
+    "clean hit": 1
+   },
+   "best": 4600,
+   "max_dist": 1.39,
+   "oki": null,
+   "composed_from": "4MK > Yoga Flame (H)",
+   "super_add": 2800,
+   "super_add_n": 2,
+   "transition_seen": 2,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "4MK > DRC > 1HP > 4MK > Yoga Blast > 2MP > SA1 Yoga Inferno",
@@ -6558,7 +10484,10 @@
    "composed_from": "4MK > DRC > 1HP > 4MK > Yoga Blast > 2MP",
    "super_add": 1632,
    "super_add_n": 4,
-   "transition_seen": 4
+   "transition_seen": 4,
+   "patches": {
+    "20261013": 3
+   }
   },
   {
    "route": "4MK > DRC > 1HP > 4MK > Yoga Flame (M) > SA3 Yoga Gaia",
@@ -6571,7 +10500,7 @@
    "killed": 0,
    "damage": {
     "counter hit": {
-     "n": 5,
+     "n": 6,
      "best": 4338,
      "median": 4338
     },
@@ -6582,7 +10511,7 @@
     }
    },
    "flagged": {
-    "counter hit": 5,
+    "counter hit": 6,
     "punish counter": 1
    },
    "best": 4338,
@@ -6591,7 +10520,51 @@
    "composed_from": "4MK > DRC > 1HP > 4MK > Yoga Flame (M)",
    "super_add": 2000,
    "super_add_n": 3,
-   "transition_seen": 8
+   "transition_seen": 11,
+   "patches": {
+    "20261013": 6,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4338,
+     "damage": {
+      "counter hit": {
+       "n": 5,
+       "best": 4338,
+       "median": 4338
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 4338,
+       "median": 4338
+      }
+     },
+     "flagged": {
+      "counter hit": 5,
+      "punish counter": 1
+     },
+     "max_dist": 1.58
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4338,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 4338,
+       "median": 4338
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 1.57
+    }
+   }
   },
   {
    "route": "4MK > Yoga Blast > 2MP > SA1 Yoga Inferno",
@@ -6609,14 +10582,14 @@
      "median": 4152
     },
     "counter hit": {
-     "n": 1,
+     "n": 2,
      "best": 4272,
      "median": 4272
     }
    },
    "flagged": {
-    "clean hit": 1,
-    "counter hit": 1
+    "counter hit": 2,
+    "clean hit": 1
    },
    "best": 4272,
    "max_dist": 0.7,
@@ -6624,7 +10597,51 @@
    "composed_from": "4MK > Yoga Blast > 2MP",
    "super_add": 1632,
    "super_add_n": 4,
-   "transition_seen": 4
+   "transition_seen": 4,
+   "patches": {
+    "20261013": 2,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4272,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 4152,
+       "median": 4152
+      },
+      "counter hit": {
+       "n": 1,
+       "best": 4272,
+       "median": 4272
+      }
+     },
+     "flagged": {
+      "counter hit": 1,
+      "clean hit": 1
+     },
+     "max_dist": 0.7
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4272,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 4272,
+       "median": 4272
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 0.7
+    }
+   }
   },
   {
    "route": "4MK > DRC > 4MK > Yoga Flame (M) > SA3 Yoga Gaia",
@@ -6656,8 +10673,11 @@
    "oki": null,
    "composed_from": "4MK > DRC > 4MK > Yoga Flame (M)",
    "super_add": 2000,
-   "super_add_n": 3,
-   "transition_seen": 8
+   "super_add_n": 5,
+   "transition_seen": 11,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "4MK > DRC > 4MK > Yoga Flame (M) > SA3 Yoga Gaia",
@@ -6683,8 +10703,106 @@
    "oki": null,
    "composed_from": "4MK > DRC > 4MK > Yoga Flame (M)",
    "super_add": 2000,
-   "super_add_n": 3,
-   "transition_seen": 8
+   "super_add_n": 5,
+   "transition_seen": 11,
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
+   "route": "4MK > Yoga Flame (M) > SA3 Yoga Gaia",
+   "starter": "4MK",
+   "position": "corner",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 10,
+     "best": 4115,
+     "median": 3695
+    },
+    "punish counter": {
+     "n": 3,
+     "best": 3695,
+     "median": 3695
+    },
+    "reversal": {
+     "n": 1,
+     "best": 3695,
+     "median": 3695
+    }
+   },
+   "flagged": {
+    "counter hit": 7,
+    "reversal": 1,
+    "punish counter": 3
+   },
+   "best": 4115,
+   "max_dist": 1.64,
+   "oki": null,
+   "composed_from": "4MK > Yoga Flame (M)",
+   "super_add": 2075,
+   "super_add_n": 2,
+   "transition_seen": 11,
+   "patches": {
+    "20261013": 10,
+    "20261217": 4
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3695,
+     "damage": {
+      "counter hit": {
+       "n": 7,
+       "best": 3695,
+       "median": 3695
+      },
+      "punish counter": {
+       "n": 2,
+       "best": 3695,
+       "median": 3531
+      },
+      "reversal": {
+       "n": 1,
+       "best": 3695,
+       "median": 3695
+      }
+     },
+     "flagged": {
+      "counter hit": 4,
+      "reversal": 1,
+      "punish counter": 2
+     },
+     "max_dist": 1.64
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4115,
+     "damage": {
+      "counter hit": {
+       "n": 3,
+       "best": 4115,
+       "median": 3695
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 3695,
+       "median": 3695
+      }
+     },
+     "flagged": {
+      "counter hit": 3,
+      "punish counter": 1
+     },
+     "max_dist": 1.59
+    }
+   }
   },
   {
    "route": "4MK > Yoga Flame (M) > SA3 Yoga Gaia",
@@ -6697,12 +10815,12 @@
    "killed": 0,
    "damage": {
     "clean hit": {
-     "n": 3,
+     "n": 4,
      "best": 3995,
      "median": 3575
     },
     "counter hit": {
-     "n": 15,
+     "n": 21,
      "best": 4115,
      "median": 3695
     },
@@ -6713,17 +10831,67 @@
     }
    },
    "flagged": {
-    "counter hit": 12,
     "punish counter": 7,
-    "clean hit": 3
+    "counter hit": 18,
+    "clean hit": 4
    },
    "best": 4115,
-   "max_dist": 1.62,
+   "max_dist": 1.64,
    "oki": null,
    "composed_from": "4MK > Yoga Flame (M)",
    "super_add": 2075,
    "super_add_n": 2,
-   "transition_seen": 8
+   "transition_seen": 11,
+   "patches": {
+    "20261013": 26,
+    "20261217": 6
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4115,
+     "damage": {
+      "clean hit": {
+       "n": 4,
+       "best": 3995,
+       "median": 3575
+      },
+      "counter hit": {
+       "n": 15,
+       "best": 4115,
+       "median": 3695
+      },
+      "punish counter": {
+       "n": 7,
+       "best": 4115,
+       "median": 3695
+      }
+     },
+     "flagged": {
+      "punish counter": 7,
+      "counter hit": 12,
+      "clean hit": 4
+     },
+     "max_dist": 1.62
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3695,
+     "damage": {
+      "counter hit": {
+       "n": 6,
+       "best": 3695,
+       "median": 3695
+      }
+     },
+     "flagged": {
+      "counter hit": 6
+     },
+     "max_dist": 1.64
+    }
+   }
   },
   {
    "route": "4MK > Yoga Blast > SA3 Yoga Gaia",
@@ -6756,7 +10924,10 @@
    "composed_from": "4MK > Yoga Blast",
    "super_add": 1300,
    "super_add_n": 20,
-   "transition_seen": 29
+   "transition_seen": 31,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "4MK > DRC > 1HP > 4MK > Yoga Blast > SA3 Yoga Gaia",
@@ -6788,46 +10959,10 @@
    "composed_from": "4MK > DRC > 1HP > 4MK > Yoga Blast",
    "super_add": 1200,
    "super_add_n": 14,
-   "transition_seen": 29
-  },
-  {
-   "route": "4MK > Yoga Flame (M) > SA3 Yoga Gaia",
-   "starter": "4MK",
-   "position": "corner",
-   "drive": 0,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 7,
-     "best": 3695,
-     "median": 3695
-    },
-    "punish counter": {
-     "n": 2,
-     "best": 3695,
-     "median": 3531
-    },
-    "reversal": {
-     "n": 1,
-     "best": 3695,
-     "median": 3695
-    }
-   },
-   "flagged": {
-    "counter hit": 4,
-    "punish counter": 2,
-    "reversal": 1
-   },
-   "best": 3695,
-   "max_dist": 1.64,
-   "oki": null,
-   "composed_from": "4MK > Yoga Flame (M)",
-   "super_add": 2075,
-   "super_add_n": 2,
-   "transition_seen": 8
+   "transition_seen": 31,
+   "patches": {
+    "20261013": 3
+   }
   },
   {
    "route": "4MK > Yoga Blast > SA3 Yoga Gaia",
@@ -6854,7 +10989,10 @@
    "composed_from": "4MK > Yoga Blast",
    "super_add": 1300,
    "super_add_n": 20,
-   "transition_seen": 29
+   "transition_seen": 31,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "4MK > DRC > 1HP > 4MK > Yoga Blast > SA1 Yoga Inferno",
@@ -6885,8 +11023,11 @@
    "oki": null,
    "composed_from": "4MK > DRC > 1HP > 4MK > Yoga Blast",
    "super_add": 852,
-   "super_add_n": 18,
-   "transition_seen": 93
+   "super_add_n": 21,
+   "transition_seen": 98,
+   "patches": {
+    "20261013": 3
+   }
   },
   {
    "route": "4MP > Yoga Blast > SA3 Yoga Gaia",
@@ -6899,13 +11040,13 @@
    "killed": 0,
    "damage": {
     "counter hit": {
-     "n": 2,
+     "n": 3,
      "best": 3340,
-     "median": 3160
+     "median": 3340
     }
    },
    "flagged": {
-    "counter hit": 2
+    "counter hit": 3
    },
    "best": 3340,
    "max_dist": 1.08,
@@ -6913,7 +11054,87 @@
    "composed_from": "4MP > Yoga Blast",
    "super_add": 1300,
    "super_add_n": 20,
-   "transition_seen": 29
+   "transition_seen": 31,
+   "patches": {
+    "20261013": 2,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3340,
+     "damage": {
+      "counter hit": {
+       "n": 2,
+       "best": 3340,
+       "median": 3160
+      }
+     },
+     "flagged": {
+      "counter hit": 2
+     },
+     "max_dist": 1.08
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3340,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 3340,
+       "median": 3340
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 0.43
+    }
+   }
+  },
+  {
+   "route": "5HK > DRC > 1HP > Yoga Flame (H) > SA3 Yoga Gaia",
+   "starter": "5HK",
+   "position": "midscreen",
+   "drive": 3,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 2,
+     "best": 5096,
+     "median": 5096
+    },
+    "counter hit": {
+     "n": 2,
+     "best": 5256,
+     "median": 5256
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 5256,
+     "median": 5256
+    }
+   },
+   "flagged": {
+    "clean hit": 2,
+    "counter hit": 2,
+    "punish counter": 1
+   },
+   "best": 5256,
+   "max_dist": 2.97,
+   "oki": null,
+   "composed_from": "5HK > DRC > 1HP > Yoga Flame (H)",
+   "super_add": 2800,
+   "super_add_n": 2,
+   "transition_seen": 2,
+   "patches": {
+    "20261013": 5
+   }
   },
   {
    "route": "5HK > DRC > 1HP > 4MK > Yoga Flame (M) > SA3 Yoga Gaia",
@@ -6940,7 +11161,10 @@
    "composed_from": "5HK > DRC > 1HP > 4MK > Yoga Flame (M)",
    "super_add": 2000,
    "super_add_n": 3,
-   "transition_seen": 8
+   "transition_seen": 11,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "5HK > DRC > 1HP > 4MK > Yoga Blast > SA3 Yoga Gaia",
@@ -6958,22 +11182,66 @@
      "median": 3796
     },
     "punish counter": {
-     "n": 2,
+     "n": 3,
      "best": 3956,
      "median": 3956
     }
    },
    "flagged": {
-    "punish counter": 2,
+    "punish counter": 3,
     "clean hit": 1
    },
    "best": 3956,
-   "max_dist": 1.71,
+   "max_dist": 2.5,
    "oki": null,
    "composed_from": "5HK > DRC > 1HP > 4MK > Yoga Blast",
    "super_add": 1200,
    "super_add_n": 14,
-   "transition_seen": 29
+   "transition_seen": 31,
+   "patches": {
+    "20261013": 3,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3956,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 3796,
+       "median": 3796
+      },
+      "punish counter": {
+       "n": 2,
+       "best": 3956,
+       "median": 3956
+      }
+     },
+     "flagged": {
+      "punish counter": 2,
+      "clean hit": 1
+     },
+     "max_dist": 1.71
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3956,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 3956,
+       "median": 3956
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 2.5
+    }
+   }
   },
   {
    "route": "5HK > DRC > 1HP > 4MK > Yoga Blast > SA3 Yoga Gaia",
@@ -7006,7 +11274,10 @@
    "composed_from": "5HK > DRC > 1HP > 4MK > Yoga Blast",
    "super_add": 1200,
    "super_add_n": 14,
-   "transition_seen": 29
+   "transition_seen": 31,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "5HK > DRC > 1HP > 4MK > Yoga Blast > SA1 Yoga Inferno",
@@ -7024,22 +11295,66 @@
      "median": 3448
     },
     "punish counter": {
-     "n": 2,
+     "n": 3,
      "best": 3608,
      "median": 3608
     }
    },
    "flagged": {
-    "punish counter": 2,
+    "punish counter": 3,
     "clean hit": 1
    },
    "best": 3608,
-   "max_dist": 1.71,
+   "max_dist": 2.5,
    "oki": null,
    "composed_from": "5HK > DRC > 1HP > 4MK > Yoga Blast",
    "super_add": 852,
-   "super_add_n": 18,
-   "transition_seen": 93
+   "super_add_n": 21,
+   "transition_seen": 98,
+   "patches": {
+    "20261013": 3,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3608,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 3448,
+       "median": 3448
+      },
+      "punish counter": {
+       "n": 2,
+       "best": 3608,
+       "median": 3608
+      }
+     },
+     "flagged": {
+      "punish counter": 2,
+      "clean hit": 1
+     },
+     "max_dist": 1.71
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3608,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 3608,
+       "median": 3608
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 2.5
+    }
+   }
   },
   {
    "route": "5HK > DRC > 1HP > 4MK > Yoga Blast > SA1 Yoga Inferno",
@@ -7071,8 +11386,11 @@
    "oki": null,
    "composed_from": "5HK > DRC > 1HP > 4MK > Yoga Blast",
    "super_add": 852,
-   "super_add_n": 18,
-   "transition_seen": 93
+   "super_add_n": 21,
+   "transition_seen": 98,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "5HK > 4HP > Yoga Blast > SA3 Yoga Gaia",
@@ -7099,7 +11417,10 @@
    "composed_from": "5HK > 4HP > Yoga Blast",
    "super_add": 2000,
    "super_add_n": 6,
-   "transition_seen": 29
+   "transition_seen": 31,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "5HK > 4HP > Yoga Blast > SA1 Yoga Inferno",
@@ -7125,8 +11446,11 @@
    "oki": null,
    "composed_from": "5HK > 4HP > Yoga Blast",
    "super_add": 1020,
-   "super_add_n": 33,
-   "transition_seen": 93
+   "super_add_n": 34,
+   "transition_seen": 98,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "5LK > DRC > 4MK > Yoga Flame (M) > SA3 Yoga Gaia",
@@ -7158,8 +11482,11 @@
    "oki": null,
    "composed_from": "5LK > DRC > 4MK > Yoga Flame (M)",
    "super_add": 2000,
-   "super_add_n": 3,
-   "transition_seen": 8
+   "super_add_n": 5,
+   "transition_seen": 11,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "5LK > DRC > 4MK > Yoga Blast > 2MP > SA1 Yoga Inferno",
@@ -7186,7 +11513,10 @@
    "composed_from": "5LK > DRC > 4MK > Yoga Blast > 2MP",
    "super_add": 1632,
    "super_add_n": 4,
-   "transition_seen": 4
+   "transition_seen": 4,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "5LK > DRC > 4MK > Yoga Blast > SA3 Yoga Gaia",
@@ -7219,7 +11549,10 @@
    "composed_from": "5LK > DRC > 4MK > Yoga Blast",
    "super_add": 2000,
    "super_add_n": 6,
-   "transition_seen": 29
+   "transition_seen": 31,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "5LK > DRC > 4MK > Yoga Blast > SA1 Yoga Inferno",
@@ -7251,8 +11584,11 @@
    "oki": null,
    "composed_from": "5LK > DRC > 4MK > Yoga Blast",
    "super_add": 1020,
-   "super_add_n": 33,
-   "transition_seen": 93
+   "super_add_n": 34,
+   "transition_seen": 98,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "5LP > 4MP > Yoga Blast > SA3 Yoga Gaia",
@@ -7270,21 +11606,64 @@
      "median": 3760
     },
     "punish counter": {
-     "n": 2,
+     "n": 3,
      "best": 3760,
      "median": 3760
     }
    },
    "flagged": {
-    "punish counter": 2
+    "punish counter": 3
    },
    "best": 3760,
-   "max_dist": 0.8,
+   "max_dist": 1.2,
    "oki": null,
    "composed_from": "5LP > 4MP > Yoga Blast",
    "super_add": 2000,
    "super_add_n": 6,
-   "transition_seen": 29
+   "transition_seen": 31,
+   "patches": {
+    "20261013": 3,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3760,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 3760,
+       "median": 3760
+      },
+      "punish counter": {
+       "n": 2,
+       "best": 3760,
+       "median": 3760
+      }
+     },
+     "flagged": {
+      "punish counter": 2
+     },
+     "max_dist": 0.8
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3760,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 3760,
+       "median": 3760
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.2
+    }
+   }
   },
   {
    "route": "5LP > 4MK > Yoga Blast > SA3 Yoga Gaia",
@@ -7317,7 +11696,10 @@
    "composed_from": "5LP > 4MK > Yoga Blast",
    "super_add": 2000,
    "super_add_n": 6,
-   "transition_seen": 29
+   "transition_seen": 31,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "5LP > 4MK > Yoga Blast > SA3 Yoga Gaia",
@@ -7350,7 +11732,10 @@
    "composed_from": "5LP > 4MK > Yoga Blast",
    "super_add": 2000,
    "super_add_n": 6,
-   "transition_seen": 29
+   "transition_seen": 31,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "5LP > 2LP > Yoga Blast > SA3 Yoga Gaia",
@@ -7382,7 +11767,10 @@
    "composed_from": "5LP > 2LP > Yoga Blast",
    "super_add": 2000,
    "super_add_n": 6,
-   "transition_seen": 29
+   "transition_seen": 31,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "5LP > 2LP > DRC > 5LP > 4MP > Yoga Blast > 2MP > SA1 Yoga Inferno",
@@ -7415,7 +11803,257 @@
    "composed_from": "5LP > 2LP > DRC > 5LP > 4MP > Yoga Blast > 2MP",
    "super_add": 1632,
    "super_add_n": 4,
-   "transition_seen": 4
+   "transition_seen": 4,
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
+   "route": "5LP > 2LP > SA3 Yoga Gaia",
+   "starter": "5LP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 5,
+     "best": 3414,
+     "median": 3000
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 3210,
+     "median": 3210
+    },
+    "reversal": {
+     "n": 1,
+     "best": 2986,
+     "median": 2986
+    }
+   },
+   "flagged": {
+    "punish counter": 1,
+    "counter hit": 3,
+    "reversal": 1
+   },
+   "best": 3414,
+   "max_dist": 1.06,
+   "oki": null,
+   "composed_from": "5LP > 2LP",
+   "super_add": 2400,
+   "super_add_n": 2,
+   "transition_seen": 2,
+   "patches": {
+    "20261013": 6,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3210,
+     "damage": {
+      "counter hit": {
+       "n": 4,
+       "best": 3210,
+       "median": 3000
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 3210,
+       "median": 3210
+      },
+      "reversal": {
+       "n": 1,
+       "best": 2986,
+       "median": 2986
+      }
+     },
+     "flagged": {
+      "punish counter": 1,
+      "counter hit": 2,
+      "reversal": 1
+     },
+     "max_dist": 1.06
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3414,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 3414,
+       "median": 3414
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 0.7
+    }
+   }
+  },
+  {
+   "route": "5LP > 2LP > DRC > 5LP > 4MP > DRC (burnout) > 1HP > 4MK > Yoga Blast > SA3 Yoga Gaia",
+   "starter": "5LP",
+   "position": "corner",
+   "drive": 6,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 3060,
+     "median": 3060
+    },
+    "counter hit": {
+     "n": 1,
+     "best": 3083,
+     "median": 3083
+    }
+   },
+   "flagged": {
+    "clean hit": 1,
+    "counter hit": 1
+   },
+   "best": 3083,
+   "max_dist": 1.01,
+   "oki": null,
+   "composed_from": "5LP > 2LP > DRC > 5LP > 4MP > DRC (burnout) > 1HP > 4MK > Yoga Blast",
+   "super_add": 1200,
+   "super_add_n": 14,
+   "transition_seen": 31,
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3060,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 3060,
+       "median": 3060
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 1.01
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3083,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 3083,
+       "median": 3083
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 0.71
+    }
+   }
+  },
+  {
+   "route": "5LP > 2LP > SA3 Yoga Gaia",
+   "starter": "5LP",
+   "position": "corner",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 2940,
+     "median": 2940
+    },
+    "counter hit": {
+     "n": 3,
+     "best": 3000,
+     "median": 3000
+    },
+    "reversal": {
+     "n": 1,
+     "best": 3000,
+     "median": 3000
+    }
+   },
+   "flagged": {
+    "counter hit": 2,
+    "clean hit": 1
+   },
+   "best": 3000,
+   "max_dist": 1.08,
+   "oki": null,
+   "composed_from": "5LP > 2LP",
+   "super_add": 2400,
+   "super_add_n": 2,
+   "transition_seen": 2,
+   "patches": {
+    "20261013": 3,
+    "20261217": 2
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3000,
+     "damage": {
+      "counter hit": {
+       "n": 2,
+       "best": 3000,
+       "median": 2998
+      },
+      "reversal": {
+       "n": 1,
+       "best": 3000,
+       "median": 3000
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 1.08
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3000,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 2940,
+       "median": 2940
+      },
+      "counter hit": {
+       "n": 1,
+       "best": 3000,
+       "median": 3000
+      }
+     },
+     "flagged": {
+      "clean hit": 1,
+      "counter hit": 1
+     },
+     "max_dist": 1.05
+    }
+   }
   },
   {
    "route": "5LP > 2LP > DRC > 5LP > 4MP > Yoga Blast > SA3 Yoga Gaia",
@@ -7431,10 +12069,16 @@
      "n": 4,
      "best": 2865,
      "median": 2838
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 2838,
+     "median": 2838
     }
    },
    "flagged": {
-    "counter hit": 4
+    "counter hit": 4,
+    "punish counter": 1
    },
    "best": 2865,
    "max_dist": 1.16,
@@ -7442,7 +12086,75 @@
    "composed_from": "5LP > 2LP > DRC > 5LP > 4MP > Yoga Blast",
    "super_add": 1200,
    "super_add_n": 14,
-   "transition_seen": 29
+   "transition_seen": 31,
+   "patches": {
+    "20261013": 4,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 2865,
+     "damage": {
+      "counter hit": {
+       "n": 4,
+       "best": 2865,
+       "median": 2838
+      }
+     },
+     "flagged": {
+      "counter hit": 4
+     },
+     "max_dist": 1.16
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 2838,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 2838,
+       "median": 2838
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 0.7
+    }
+   }
+  },
+  {
+   "route": "5LP > 2LP > DRC > 2LP > 4MP > Yoga Blast > SA3 Yoga Gaia",
+   "starter": "5LP",
+   "position": "midscreen",
+   "drive": 3,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 2865,
+     "median": 2865
+    }
+   },
+   "flagged": {
+    "counter hit": 2
+   },
+   "best": 2865,
+   "max_dist": 0.72,
+   "oki": null,
+   "composed_from": "5LP > 2LP > DRC > 2LP > 4MP > Yoga Blast",
+   "super_add": 1200,
+   "super_add_n": 14,
+   "transition_seen": 31,
+   "patches": {
+    "20261217": 2
+   }
   },
   {
    "route": "5LP > 4MP > Yoga Blast > SA1 Yoga Inferno",
@@ -7460,21 +12172,64 @@
      "median": 2780
     },
     "punish counter": {
-     "n": 2,
+     "n": 3,
      "best": 2780,
      "median": 2780
     }
    },
    "flagged": {
-    "punish counter": 2
+    "punish counter": 3
    },
    "best": 2780,
-   "max_dist": 0.8,
+   "max_dist": 1.2,
    "oki": null,
    "composed_from": "5LP > 4MP > Yoga Blast",
    "super_add": 1020,
-   "super_add_n": 33,
-   "transition_seen": 93
+   "super_add_n": 34,
+   "transition_seen": 98,
+   "patches": {
+    "20261013": 3,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 2780,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 2780,
+       "median": 2780
+      },
+      "punish counter": {
+       "n": 2,
+       "best": 2780,
+       "median": 2780
+      }
+     },
+     "flagged": {
+      "punish counter": 2
+     },
+     "max_dist": 0.8
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 2780,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 2780,
+       "median": 2780
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.2
+    }
+   }
   },
   {
    "route": "5LP > 4MK > Yoga Blast > SA1 Yoga Inferno",
@@ -7506,8 +12261,11 @@
    "oki": null,
    "composed_from": "5LP > 4MK > Yoga Blast",
    "super_add": 1020,
-   "super_add_n": 33,
-   "transition_seen": 93
+   "super_add_n": 34,
+   "transition_seen": 98,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "5LP > 4MK > Yoga Blast > SA1 Yoga Inferno",
@@ -7539,8 +12297,11 @@
    "oki": null,
    "composed_from": "5LP > 4MK > Yoga Blast",
    "super_add": 1020,
-   "super_add_n": 33,
-   "transition_seen": 93
+   "super_add_n": 34,
+   "transition_seen": 98,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "5LP > 2LP > DRC > 5LP > 4MP > Yoga Blast > SA1 Yoga Inferno",
@@ -7556,18 +12317,181 @@
      "n": 4,
      "best": 2517,
      "median": 2490
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 2490,
+     "median": 2490
     }
    },
    "flagged": {
-    "counter hit": 4
+    "counter hit": 4,
+    "punish counter": 1
    },
    "best": 2517,
    "max_dist": 1.16,
    "oki": null,
    "composed_from": "5LP > 2LP > DRC > 5LP > 4MP > Yoga Blast",
    "super_add": 852,
-   "super_add_n": 18,
-   "transition_seen": 93
+   "super_add_n": 21,
+   "transition_seen": 98,
+   "patches": {
+    "20261013": 4,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 2517,
+     "damage": {
+      "counter hit": {
+       "n": 4,
+       "best": 2517,
+       "median": 2490
+      }
+     },
+     "flagged": {
+      "counter hit": 4
+     },
+     "max_dist": 1.16
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 2490,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 2490,
+       "median": 2490
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 0.7
+    }
+   }
+  },
+  {
+   "route": "5LP > 2LP > DRC > 2LP > 4MP > Yoga Blast > SA1 Yoga Inferno",
+   "starter": "5LP",
+   "position": "midscreen",
+   "drive": 3,
+   "super": 1,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 2517,
+     "median": 2517
+    }
+   },
+   "flagged": {
+    "counter hit": 2
+   },
+   "best": 2517,
+   "max_dist": 0.72,
+   "oki": null,
+   "composed_from": "5LP > 2LP > DRC > 2LP > 4MP > Yoga Blast",
+   "super_add": 852,
+   "super_add_n": 21,
+   "transition_seen": 98,
+   "patches": {
+    "20261217": 2
+   }
+  },
+  {
+   "route": "5LP > 2LP > SA1 Yoga Inferno",
+   "starter": "5LP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 1,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 5,
+     "best": 2478,
+     "median": 2064
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 2274,
+     "median": 2274
+    },
+    "reversal": {
+     "n": 1,
+     "best": 2050,
+     "median": 2050
+    }
+   },
+   "flagged": {
+    "punish counter": 1,
+    "counter hit": 3,
+    "reversal": 1
+   },
+   "best": 2478,
+   "max_dist": 1.06,
+   "oki": null,
+   "composed_from": "5LP > 2LP",
+   "super_add": 1464,
+   "super_add_n": 7,
+   "transition_seen": 13,
+   "patches": {
+    "20261013": 6,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 2274,
+     "damage": {
+      "counter hit": {
+       "n": 4,
+       "best": 2274,
+       "median": 2064
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 2274,
+       "median": 2274
+      },
+      "reversal": {
+       "n": 1,
+       "best": 2050,
+       "median": 2050
+      }
+     },
+     "flagged": {
+      "punish counter": 1,
+      "counter hit": 2,
+      "reversal": 1
+     },
+     "max_dist": 1.06
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 2478,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 2478,
+       "median": 2478
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 0.7
+    }
+   }
   },
   {
    "route": "5LP > 2LP > Yoga Blast > SA1 Yoga Inferno",
@@ -7598,79 +12522,11 @@
    "oki": null,
    "composed_from": "5LP > 2LP > Yoga Blast",
    "super_add": 1020,
-   "super_add_n": 33,
-   "transition_seen": 93
-  },
-  {
-   "route": "5LP > 2LP > SA1 Yoga Inferno",
-   "starter": "5LP",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 1,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 4,
-     "best": 2274,
-     "median": 2064
-    },
-    "punish counter": {
-     "n": 1,
-     "best": 2274,
-     "median": 2274
-    },
-    "reversal": {
-     "n": 1,
-     "best": 2050,
-     "median": 2050
-    }
-   },
-   "flagged": {
-    "punish counter": 1,
-    "counter hit": 2,
-    "reversal": 1
-   },
-   "best": 2274,
-   "max_dist": 1.06,
-   "oki": null,
-   "composed_from": "5LP > 2LP",
-   "super_add": 1464,
-   "super_add_n": 5,
-   "transition_seen": 11
-  },
-  {
-   "route": "5LP > 2LP > SA1 Yoga Inferno",
-   "starter": "5LP",
-   "position": "corner",
-   "drive": 0,
-   "super": 1,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 2,
-     "best": 2064,
-     "median": 2062
-    },
-    "reversal": {
-     "n": 1,
-     "best": 2064,
-     "median": 2064
-    }
-   },
-   "flagged": {
-    "counter hit": 1
-   },
-   "best": 2064,
-   "max_dist": 1.08,
-   "oki": null,
-   "composed_from": "5LP > 2LP",
-   "super_add": 1464,
-   "super_add_n": 5,
-   "transition_seen": 11
+   "super_add_n": 34,
+   "transition_seen": 98,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "Yoga Teleport > j.LK > 5LP > 2LP > Yoga Blast > SA3 Yoga Gaia",
@@ -7702,7 +12558,10 @@
    "composed_from": "Yoga Teleport > j.LK > 5LP > 2LP > Yoga Blast",
    "super_add": 1200,
    "super_add_n": 14,
-   "transition_seen": 29
+   "transition_seen": 31,
+   "patches": {
+    "20261013": 3
+   }
   },
   {
    "route": "Yoga Teleport > j.LK > 5LP > 2LP > Yoga Blast > SA1 Yoga Inferno",
@@ -7733,8 +12592,11 @@
    "oki": null,
    "composed_from": "Yoga Teleport > j.LK > 5LP > 2LP > Yoga Blast",
    "super_add": 852,
-   "super_add_n": 18,
-   "transition_seen": 93
+   "super_add_n": 21,
+   "transition_seen": 98,
+   "patches": {
+    "20261013": 3
+   }
   },
   {
    "route": "j.2K (drill) > 4MK > DRC > 1HP > 4MK > Yoga Blast > 2MP > SA1 Yoga Inferno",
@@ -7758,8 +12620,8 @@
     }
    },
    "flagged": {
-    "clean hit": 1,
-    "counter hit": 1
+    "counter hit": 1,
+    "clean hit": 1
    },
    "best": 4144,
    "max_dist": 1.36,
@@ -7767,7 +12629,10 @@
    "composed_from": "j.2K (drill) > 4MK > DRC > 1HP > 4MK > Yoga Blast > 2MP",
    "super_add": 1632,
    "super_add_n": 4,
-   "transition_seen": 4
+   "transition_seen": 4,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "j.2K (drill) > 4MK > Yoga Blast > SA3 Yoga Gaia",
@@ -7800,7 +12665,10 @@
    "composed_from": "j.2K (drill) > 4MK > Yoga Blast",
    "super_add": 2000,
    "super_add_n": 6,
-   "transition_seen": 29
+   "transition_seen": 31,
+   "patches": {
+    "20261013": 3
+   }
   },
   {
    "route": "j.2K (drill) > 5LP > 2LP > Yoga Blast > SA3 Yoga Gaia",
@@ -7823,7 +12691,7 @@
      "median": 3770
     },
     "punish counter": {
-     "n": 1,
+     "n": 2,
      "best": 3770,
      "median": 3770
     }
@@ -7831,7 +12699,7 @@
    "flagged": {
     "counter hit": 3,
     "clean hit": 1,
-    "punish counter": 1
+    "punish counter": 2
    },
    "best": 3770,
    "max_dist": 1.47,
@@ -7839,7 +12707,57 @@
    "composed_from": "j.2K (drill) > 5LP > 2LP > Yoga Blast",
    "super_add": 2000,
    "super_add_n": 6,
-   "transition_seen": 29
+   "transition_seen": 31,
+   "patches": {
+    "20261013": 5,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3770,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 3670,
+       "median": 3670
+      },
+      "counter hit": {
+       "n": 3,
+       "best": 3770,
+       "median": 3770
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 3770,
+       "median": 3770
+      }
+     },
+     "flagged": {
+      "counter hit": 3,
+      "clean hit": 1,
+      "punish counter": 1
+     },
+     "max_dist": 1.47
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3770,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 3770,
+       "median": 3770
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.02
+    }
+   }
   },
   {
    "route": "j.2K (drill) > 5LP > 2LP > Yoga Blast > SA3 Yoga Gaia",
@@ -7866,7 +12784,76 @@
    "composed_from": "j.2K (drill) > 5LP > 2LP > Yoga Blast",
    "super_add": 2000,
    "super_add_n": 6,
-   "transition_seen": 29
+   "transition_seen": 31,
+   "patches": {
+    "20261013": 3
+   }
+  },
+  {
+   "route": "j.2K (drill) > 5LP > 2LP > SA3 Yoga Gaia",
+   "starter": "j.2K (drill)",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 3450,
+     "median": 3450
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 3450,
+     "median": 3450
+    }
+   },
+   "flagged": {
+    "counter hit": 1,
+    "punish counter": 1
+   },
+   "best": 3450,
+   "max_dist": 1.75,
+   "oki": null,
+   "composed_from": "j.2K (drill) > 5LP > 2LP",
+   "super_add": 2400,
+   "super_add_n": 2,
+   "transition_seen": 2,
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
+   "route": "j.2K (drill) > 5LP > 2LP > SA3 Yoga Gaia",
+   "starter": "j.2K (drill)",
+   "position": "corner",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 3450,
+     "median": 3450
+    }
+   },
+   "flagged": {
+    "counter hit": 2
+   },
+   "best": 3450,
+   "max_dist": 1.37,
+   "oki": null,
+   "composed_from": "j.2K (drill) > 5LP > 2LP",
+   "super_add": 2400,
+   "super_add_n": 2,
+   "transition_seen": 2,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "j.2K (drill) > 4MK > Yoga Blast > SA1 Yoga Inferno",
@@ -7898,8 +12885,11 @@
    "oki": null,
    "composed_from": "j.2K (drill) > 4MK > Yoga Blast",
    "super_add": 1020,
-   "super_add_n": 33,
-   "transition_seen": 93
+   "super_add_n": 34,
+   "transition_seen": 98,
+   "patches": {
+    "20261013": 3
+   }
   },
   {
    "route": "j.2K (drill) > 5LP > 2LP > Yoga Blast > SA1 Yoga Inferno",
@@ -7922,7 +12912,7 @@
      "median": 2790
     },
     "punish counter": {
-     "n": 1,
+     "n": 2,
      "best": 2790,
      "median": 2790
     }
@@ -7930,15 +12920,65 @@
    "flagged": {
     "counter hit": 3,
     "clean hit": 1,
-    "punish counter": 1
+    "punish counter": 2
    },
    "best": 2790,
    "max_dist": 1.47,
    "oki": null,
    "composed_from": "j.2K (drill) > 5LP > 2LP > Yoga Blast",
    "super_add": 1020,
-   "super_add_n": 33,
-   "transition_seen": 93
+   "super_add_n": 34,
+   "transition_seen": 98,
+   "patches": {
+    "20261013": 5,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 2790,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 2690,
+       "median": 2690
+      },
+      "counter hit": {
+       "n": 3,
+       "best": 2790,
+       "median": 2790
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 2790,
+       "median": 2790
+      }
+     },
+     "flagged": {
+      "counter hit": 3,
+      "clean hit": 1,
+      "punish counter": 1
+     },
+     "max_dist": 1.47
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 2790,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 2790,
+       "median": 2790
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.02
+    }
+   }
   },
   {
    "route": "j.2K (drill) > 5LP > 2LP > Yoga Blast > SA1 Yoga Inferno",
@@ -7964,8 +13004,11 @@
    "oki": null,
    "composed_from": "j.2K (drill) > 5LP > 2LP > Yoga Blast",
    "super_add": 1020,
-   "super_add_n": 33,
-   "transition_seen": 93
+   "super_add_n": 34,
+   "transition_seen": 98,
+   "patches": {
+    "20261013": 3
+   }
   },
   {
    "route": "j.2K (drill) > 5LP > 2LP > SA1 Yoga Inferno",
@@ -7979,26 +13022,29 @@
    "damage": {
     "counter hit": {
      "n": 1,
-     "best": 2310,
-     "median": 2310
+     "best": 2335,
+     "median": 2335
     },
     "punish counter": {
      "n": 1,
-     "best": 2310,
-     "median": 2310
+     "best": 2335,
+     "median": 2335
     }
    },
    "flagged": {
     "counter hit": 1,
     "punish counter": 1
    },
-   "best": 2310,
+   "best": 2335,
    "max_dist": 1.75,
    "oki": null,
    "composed_from": "j.2K (drill) > 5LP > 2LP",
-   "super_add": 1260,
-   "super_add_n": 3,
-   "transition_seen": 11
+   "super_add": 1285,
+   "super_add_n": 4,
+   "transition_seen": 13,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "j.2K (drill) > 5LP > 2LP > SA1 Yoga Inferno",
@@ -8012,20 +13058,23 @@
    "damage": {
     "counter hit": {
      "n": 2,
-     "best": 2310,
-     "median": 2310
+     "best": 2335,
+     "median": 2335
     }
    },
    "flagged": {
     "counter hit": 2
    },
-   "best": 2310,
+   "best": 2335,
    "max_dist": 1.37,
    "oki": null,
    "composed_from": "j.2K (drill) > 5LP > 2LP",
-   "super_add": 1260,
-   "super_add_n": 3,
-   "transition_seen": 11
+   "super_add": 1285,
+   "super_add_n": 4,
+   "transition_seen": 13,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "j.HK > 1HP > Yoga Blast > SA1 Yoga Inferno",
@@ -8051,8 +13100,11 @@
    "oki": null,
    "composed_from": "j.HK > 1HP > Yoga Blast",
    "super_add": 1020,
-   "super_add_n": 33,
-   "transition_seen": 93
+   "super_add_n": 34,
+   "transition_seen": 98,
+   "patches": {
+    "20261013": 4
+   }
   },
   {
    "route": "j.HP > 4MK > Yoga Blast > SA3 Yoga Gaia",
@@ -8084,7 +13136,10 @@
    "composed_from": "j.HP > 4MK > Yoga Blast",
    "super_add": 2000,
    "super_add_n": 6,
-   "transition_seen": 29
+   "transition_seen": 31,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "j.HP > 1HP > Yoga Flame (M) > SA3 Yoga Gaia",
@@ -8116,8 +13171,11 @@
    "oki": null,
    "composed_from": "j.HP > 1HP > Yoga Flame (M)",
    "super_add": 2000,
-   "super_add_n": 3,
-   "transition_seen": 8
+   "super_add_n": 5,
+   "transition_seen": 11,
+   "patches": {
+    "20261013": 5
+   }
   },
   {
    "route": "j.HP > 1HP > Yoga Flame (M) > SA3 Yoga Gaia",
@@ -8130,27 +13188,219 @@
    "killed": 0,
    "damage": {
     "counter hit": {
-     "n": 1,
+     "n": 2,
      "best": 4230,
      "median": 4230
     },
     "punish counter": {
-     "n": 2,
+     "n": 3,
      "best": 4230,
      "median": 4230
     }
    },
    "flagged": {
-    "counter hit": 1,
-    "punish counter": 2
+    "counter hit": 2,
+    "punish counter": 3
    },
    "best": 4230,
    "max_dist": 1.69,
    "oki": null,
    "composed_from": "j.HP > 1HP > Yoga Flame (M)",
    "super_add": 2000,
-   "super_add_n": 3,
-   "transition_seen": 8
+   "super_add_n": 5,
+   "transition_seen": 11,
+   "patches": {
+    "20261013": 3,
+    "20261217": 2
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4230,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 4230,
+       "median": 4230
+      },
+      "punish counter": {
+       "n": 2,
+       "best": 4230,
+       "median": 4230
+      }
+     },
+     "flagged": {
+      "counter hit": 1,
+      "punish counter": 2
+     },
+     "max_dist": 1.69
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4230,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 4230,
+       "median": 4230
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 4230,
+       "median": 4230
+      }
+     },
+     "flagged": {
+      "counter hit": 1,
+      "punish counter": 1
+     },
+     "max_dist": 1.49
+    }
+   }
+  },
+  {
+   "route": "j.HP > 1HP > DRC > 1HP > 4MK > Yoga Blast > SA3 Yoga Gaia",
+   "starter": "j.HP",
+   "position": "midscreen",
+   "drive": 3,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "punish counter": {
+     "n": 2,
+     "best": 4082,
+     "median": 3877
+    }
+   },
+   "flagged": {
+    "punish counter": 2
+   },
+   "best": 4082,
+   "max_dist": 1.59,
+   "oki": null,
+   "composed_from": "j.HP > 1HP > DRC > 1HP > 4MK > Yoga Blast",
+   "super_add": 1200,
+   "super_add_n": 14,
+   "transition_seen": 31,
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4082,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 4082,
+       "median": 4082
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.59
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3672,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 3672,
+       "median": 3672
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.02
+    }
+   }
+  },
+  {
+   "route": "j.HP > 4MK > Yoga Flame (M) > SA3 Yoga Gaia",
+   "starter": "j.HP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 3910,
+     "median": 3910
+    },
+    "punish counter": {
+     "n": 3,
+     "best": 4070,
+     "median": 4070
+    }
+   },
+   "flagged": {
+    "punish counter": 3,
+    "clean hit": 1
+   },
+   "best": 4070,
+   "max_dist": 1.68,
+   "oki": null,
+   "composed_from": "j.HP > 4MK > Yoga Flame (M)",
+   "super_add": 2000,
+   "super_add_n": 5,
+   "transition_seen": 11,
+   "patches": {
+    "20261013": 1,
+    "20261217": 3
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4070,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 4070,
+       "median": 4070
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 0.31
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4070,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 3910,
+       "median": 3910
+      },
+      "punish counter": {
+       "n": 2,
+       "best": 4070,
+       "median": 4070
+      }
+     },
+     "flagged": {
+      "punish counter": 2,
+      "clean hit": 1
+     },
+     "max_dist": 1.68
+    }
+   }
   },
   {
    "route": "j.HP > 4MK > DRC > 4HK > 5LP > 2LP > Yoga Blast > SA3 Yoga Gaia",
@@ -8183,7 +13433,10 @@
    "composed_from": "j.HP > 4MK > DRC > 4HK > 5LP > 2LP > Yoga Blast",
    "super_add": 1200,
    "super_add_n": 14,
-   "transition_seen": 29
+   "transition_seen": 31,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "j.HP > 4MK > Yoga Flame (M) > SA3 Yoga Gaia",
@@ -8209,8 +13462,11 @@
    "oki": null,
    "composed_from": "j.HP > 4MK > Yoga Flame (M)",
    "super_add": 2000,
-   "super_add_n": 3,
-   "transition_seen": 8
+   "super_add_n": 5,
+   "transition_seen": 11,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "j.HP > 4MK > DRC > 4HK > 5LP > 2LP > Yoga Blast > SA1 Yoga Inferno",
@@ -8242,8 +13498,11 @@
    "oki": null,
    "composed_from": "j.HP > 4MK > DRC > 4HK > 5LP > 2LP > Yoga Blast",
    "super_add": 852,
-   "super_add_n": 18,
-   "transition_seen": 93
+   "super_add_n": 21,
+   "transition_seen": 98,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "j.HP > 2MP > SA1 Yoga Inferno",
@@ -8256,7 +13515,7 @@
    "killed": 0,
    "damage": {
     "clean hit": {
-     "n": 1,
+     "n": 2,
      "best": 2912,
      "median": 2912
     },
@@ -8267,7 +13526,7 @@
     }
    },
    "flagged": {
-    "clean hit": 1
+    "clean hit": 2
    },
    "best": 3320,
    "max_dist": 2.24,
@@ -8275,7 +13534,50 @@
    "composed_from": "j.HP > 2MP",
    "super_add": 1632,
    "super_add_n": 4,
-   "transition_seen": 4
+   "transition_seen": 4,
+   "patches": {
+    "20261013": 2,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3320,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 2912,
+       "median": 2912
+      },
+      "counter hit": {
+       "n": 1,
+       "best": 3320,
+       "median": 3320
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 2.24
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 2912,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 2912,
+       "median": 2912
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 2.07
+    }
+   }
   },
   {
    "route": "j.HP > 4MK > Yoga Blast > SA1 Yoga Inferno",
@@ -8306,8 +13608,11 @@
    "oki": null,
    "composed_from": "j.HP > 4MK > Yoga Blast",
    "super_add": 1020,
-   "super_add_n": 33,
-   "transition_seen": 93
+   "super_add_n": 34,
+   "transition_seen": 98,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "j.HP > 2MP > SA1 Yoga Inferno",
@@ -8346,7 +13651,146 @@
    "composed_from": "j.HP > 2MP",
    "super_add": 1632,
    "super_add_n": 4,
-   "transition_seen": 4
+   "transition_seen": 4,
+   "patches": {
+    "20261013": 3
+   }
+  },
+  {
+   "route": "j.LK > 2LK > 2LP > SA3 Yoga Gaia",
+   "starter": "j.LK",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 3140,
+     "median": 3140
+    },
+    "counter hit": {
+     "n": 1,
+     "best": 3200,
+     "median": 3200
+    }
+   },
+   "flagged": {
+    "clean hit": 1
+   },
+   "best": 3200,
+   "max_dist": 1.0,
+   "oki": null,
+   "composed_from": "j.LK > 2LK > 2LP",
+   "super_add": 2400,
+   "super_add_n": 2,
+   "transition_seen": 2,
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3200,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 3200,
+       "median": 3200
+      }
+     },
+     "flagged": {},
+     "max_dist": 1.0
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3140,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 3140,
+       "median": 3140
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 0.95
+    }
+   }
+  },
+  {
+   "route": "j.LK > 2LK > 2LP > SA1 Yoga Inferno",
+   "starter": "j.LK",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 1,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 2025,
+     "median": 2025
+    },
+    "counter hit": {
+     "n": 1,
+     "best": 2085,
+     "median": 2085
+    }
+   },
+   "flagged": {
+    "clean hit": 1
+   },
+   "best": 2085,
+   "max_dist": 1.0,
+   "oki": null,
+   "composed_from": "j.LK > 2LK > 2LP",
+   "super_add": 1285,
+   "super_add_n": 4,
+   "transition_seen": 13,
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 2085,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 2085,
+       "median": 2085
+      }
+     },
+     "flagged": {},
+     "max_dist": 1.0
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 2025,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 2025,
+       "median": 2025
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 0.95
+    }
+   }
   },
   {
    "route": "j.LP > 4MK > Yoga Flame (M) > SA3 Yoga Gaia",
@@ -8378,8 +13822,11 @@
    "oki": null,
    "composed_from": "j.LP > 4MK > Yoga Flame (M)",
    "super_add": 2000,
-   "super_add_n": 3,
-   "transition_seen": 8
+   "super_add_n": 5,
+   "transition_seen": 11,
+   "patches": {
+    "20261013": 6
+   }
   },
   {
    "route": "j.LP > 5LP > 2LP > Yoga Blast > SA3 Yoga Gaia",
@@ -8406,7 +13853,10 @@
    "composed_from": "j.LP > 5LP > 2LP > Yoga Blast",
    "super_add": 2000,
    "super_add_n": 6,
-   "transition_seen": 29
+   "transition_seen": 31,
+   "patches": {
+    "20261013": 2
+   }
   },
   {
    "route": "j.LP > 5LP > 2LP > Yoga Blast > SA1 Yoga Inferno",
@@ -8432,8 +13882,11 @@
    "oki": null,
    "composed_from": "j.LP > 5LP > 2LP > Yoga Blast",
    "super_add": 1020,
-   "super_add_n": 33,
-   "transition_seen": 93
+   "super_add_n": 34,
+   "transition_seen": 98,
+   "patches": {
+    "20261013": 2
+   }
   }
  ],
  "hand": []
