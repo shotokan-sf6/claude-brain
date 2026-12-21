@@ -320,6 +320,25 @@ def mid_leak_text(n, got):
             "starter that reaches (walk, dash or Drive Rush in first).")
 
 
+LT_MIN = 3   # T-160: lights thrown on wake-up / after blocking in a set before it reads as a habit
+LT_WHERE = {'wake-up': 'on wake-up', 'after blocking': 'after blocking'}   # press_outcomes.ctx -> words, in this order
+
+
+def lights_thrown_habit(rows, player, opp):
+    """T-160 (2026-12-20): `player`'s lights (5LP / 2LP / 5LK / 2LK) pressed on wake-up or after blocking that got thrown, from
+    shotokan.lightsthrown.rows (Drive Rush / Drive Parry grabs left out; dicts with player, move, ctx, game_no, round,
+    round_timer). LT_MIN+ in the set -> (habit title, seen, times, breakdown text), else None. Names only, no pronouns."""
+    rs = sorted((r for r in rows if r.get('player') == player), key=lambda r: (r['game_no'], r['round'], -r['round_timer']))
+    if len(rs) < LT_MIN: return None
+    by = C.Counter((r['move'], r['ctx']) for r in rs)
+    moves = sorted({m for m, _ in by}, key=lambda m: -sum(n for (mm, _), n in by.items() if mm == m))
+    wheres = [w for c, w in LT_WHERE.items() if any(cc == c for _, cc in by)]
+    lead = ' / '.join(moves) if len(moves) <= 2 else 'Lights'
+    title = f"{lead} {' / '.join(wheres)} got thrown {len(rs)} times"
+    parts = ', '.join(f"{m} {LT_WHERE.get(c, c)} {n}" for (m, c), n in by.most_common())
+    return title, '; '.join(at(r) for r in rs[:6]), len(rs), parts
+
+
 def load_set(con, key):
     q = lambda sql, *a: [dict(r) for r in con.execute(sql, a).fetchall()]
     name = lambda pid: con.execute('SELECT name FROM players WHERE player_id=?', (pid,)).fetchone()[0]
@@ -376,7 +395,10 @@ def load_set(con, key):
         pw = q(MID_PW_SQL, key)
     except sqlite3.OperationalError:
         pw = []
-    return dict(s=s, opp=opp, games=games, hits=hits, ev=ev, tim=tim, use=usage_from(us, games), prog=prog, docs=docs, ss=ss, pw=pw)
+    # lights thrown on wake-up / after blocking (T-160), the players' current names matched by player_id
+    from shotokan import lightsthrown as LT
+    lt = [dict(r, player=name(r['player_id'])) for r in LT.rows(con, key) if r['player_id'] is not None]
+    return dict(s=s, opp=opp, games=games, hits=hits, ev=ev, tim=tim, use=usage_from(us, games), prog=prog, docs=docs, ss=ss, pw=pw, lt=lt)
 
 
 def resource_rows(con, key, sid):
@@ -564,6 +586,13 @@ def build_set(sid, order, key, D):
         H(player=ME, kind='Leak', area='Defense', habit='Unsafe moves at range not punished', times=n_ - got_,
           seen='; '.join(at(w) for w in sorted(miss_, key=lambda w: (w['game_no'], w['round'], -w['round_timer']))[:6]) or '—',
           fix=mid_leak_text(n_, got_), origin='Game data (block punish windows at range)', confidence='Medium')
+    lt_ = lights_thrown_habit(D.get('lt', []), ME, opp)
+    if lt_:   # T-160: lights pressed on wake-up / after blocking into a throw (Drive Rush / Drive Parry grabs left out)
+        title_, seen_, n_, parts_ = lt_
+        H(player=ME, kind='Leak', area='Defense', habit=title_, seen=seen_, times=n_,
+          fix=f"{ME} pressed a light on wake-up or after blocking into {opp}'s throw {n_} times ({parts_}): the throw was already "
+              "coming, so the light lost. Likely Drive Rush and Drive Parry grabs are not counted.",
+          origin='Game data (press outcomes: lights thrown)', confidence='Medium')
     # a Drive Rush is only a leak when it keeps getting checked and the player doesn't adjust. hits.victim_move 'Drive Rush'
     # doesn't tell raw from pressure cancels, so the label no longer says 'Raw' (T-153: label matches the count)
     drc = [h for h in theirs if str(h.get('victim_move') or '').startswith('Drive Rush')]
@@ -587,6 +616,12 @@ def build_set(sid, order, key, D):
     if oab['n'] >= 6:
         H(player=opp, kind='Pattern', area='Defense', habit='Their first action after blocking', seen=f"{oab['press']} attacks ({oab['f0']} on frame 0-1), {oab['nothing']} held still, {oab['jump']} jumps, {oab['parry']} parries out of {oab['n']}",
           times=oab['n'], fix='(How to beat it) ' + ('frame-trap after your blocked strings' if oab['press'] > oab['nothing'] else 'throw after your blocked strings'), origin='Game data (timings)', confidence='Medium')
+    olt = lights_thrown_habit(D.get('lt', []), opp, ME)
+    if olt:   # T-160, the opponent's side
+        title_, seen_, n_, parts_ = olt
+        H(player=opp, kind='Leak', area='Defense', habit=title_, seen=seen_, times=n_,
+          fix=f"(How to beat it) {ME}'s throw beat {opp}'s light on wake-up or after blocking {n_} times ({parts_}). Likely Drive Rush and Drive Parry grabs are not counted.",
+          origin='Game data (press outcomes: lights thrown)', confidence='Medium')
     if burn[opp]:
         H(player=opp, kind='Leak', area='Drive', habit=f'Burned out {len(burn[opp])}×', seen='; '.join(f"R{e['round']} @{e['round_timer']}" for e in burn[opp]), times=len(burn[opp]),
           fix='(How to beat it) pressure them while burnt out.', origin='Game data', confidence='High')

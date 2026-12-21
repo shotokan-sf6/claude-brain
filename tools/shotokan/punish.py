@@ -64,6 +64,12 @@ Counters beside the stand-still ones (window_counts, MV_KEYS): punish_windows_cl
 punishes_landed_close_mv / punishes_landed_mid_mv (the same punishes, so a set has both halves of the rate); registry
 close_punish_mv_pct / mid_punish_mv_pct next to close_punish_pct / mid_punish_pct (stand-still).
 
+The attacker's side (T-159, shog 2026-12-20, safe by spacing; attacker_counts, ATT_KEYS): per attacker, unsafe_blocked
+(their blocked moves at -5 or worse within close or mid range, wiki-disagrees windows out), unsafe_at_range (of those, range
+'mid': the line the mid windows use, classified once in the analyzer for both sides) and unsafe_at_range_punished; no reach
+filter (out of reach is the spacing working). Written by the ingest (shared_core_db.set_stats, the 'set' step) and by
+recount / write_attacker from the stored rows. Registry (INTERNAL): unsafe_at_range_pct, unsafe_at_range_punished_pct.
+
 Counters per defender in set_stats (set-level, like tt_*): pst_n (judged), pst_opt, pst_gap, pst_unknown, and per band
 pst_n_46 / pst_opt_46 / pst_gap_46, _710, _11. Registry: punish_starter_optimal_pct, punish_damage_gap and their band splits.
 
@@ -388,6 +394,51 @@ def window_counts(ws, player_id):
     return m
 
 
+ATT_KEYS = ('unsafe_blocked', 'unsafe_at_range', 'unsafe_at_range_punished')   # T-159: the attacker's side of the same windows
+ATT_RANGES = ('close', 'mid')   # shared_core_analyze.PUNISH_CLOSE / PUNISH_MID: 'far' is not a block punish at all
+
+
+def attacker_counts(ws, player_id):
+    """T-159 (shog, 2026-12-20; safe by spacing): the attacker's side of the block punish windows. From punish_windows rows
+    (dicts: attacker_id, range, result, check_note; or the analyzer's attacker / check): the player's blocked moves at -5 or
+    worse within close or mid range (unsafe_blocked), those that ended at range, i.e. on the mid side of the line the mid
+    punish windows use (range 'mid': past shared_core_analyze.PUNISH_CLOSE, the same window classified once for both
+    sides; unsafe_at_range), and how many of those the defender punished (unsafe_at_range_punished). Wiki-disagrees windows
+    are left out, as in window_counts. No reach filter: a window no starter could reach is the spacing working, so it stays
+    counted (window_counts drops it on the defender's side, where it is not a missed punish)."""
+    who = lambda x: x['attacker_id'] if 'attacker_id' in x else x.get('attacker')
+    note = lambda x: (x.get('check_note') if 'check_note' in x else x.get('check')) or ''
+    xs = [x for x in ws if who(x) == player_id and x.get('range') in ATT_RANGES and not note(x).startswith('wiki disagrees')]
+    far = [x for x in xs if x['range'] == 'mid']
+    return dict(unsafe_blocked=len(xs), unsafe_at_range=len(far), unsafe_at_range_punished=sum(x.get('result') == 'punished' for x in far))
+
+
+ATT_SQL = 'SELECT set_key, replay_id, attacker_id, range, result, check_note FROM punish_windows'
+
+
+def write_attacker(con, set_key=None):
+    """T-159: ATT_KEYS into set_stats / game_stats beside every punish_windows_close row there is (the sets and games whose
+    windows were counted; INSERT OR REPLACE), from the stored punish_windows rows. set_key=None: every set in one pass (the
+    migration's backfill). Returns {key: total written}."""
+    one = ' WHERE set_key = ?' if set_key else ''
+    arg = (set_key,) if set_key else ()
+    by_set, by_game = C.defaultdict(list), C.defaultdict(list)
+    for sk, rid, att, rg, res, note in con.execute(ATT_SQL + one, arg).fetchall():
+        w = dict(attacker_id=att, range=rg, result=res, check_note=note)
+        by_set[sk].append(w); by_game[rid].append(w)
+    tot = C.Counter()
+    srows = con.execute("SELECT set_key, player_id FROM set_stats WHERE metric = 'punish_windows_close'" + (' AND set_key = ?' if set_key else ''), arg).fetchall()
+    out = []
+    for sk, p in srows:
+        c = attacker_counts(by_set.get(sk, ()), p); tot.update(c)
+        out += [(sk, p, k, v) for k, v in c.items()]
+    con.executemany('INSERT OR REPLACE INTO set_stats (set_key, player_id, metric, value) VALUES (?,?,?,?)', out)
+    grows = con.execute("SELECT set_key, replay_id, player_id, character FROM game_stats WHERE metric = 'punish_windows_close'" + (' AND set_key = ?' if set_key else ''), arg).fetchall()
+    con.executemany('INSERT OR REPLACE INTO game_stats (set_key, replay_id, player_id, character, metric, value) VALUES (?,?,?,?,?,?)',
+                    [(sk, rid, p, ch, k, v) for sk, rid, p, ch in grows for k, v in attacker_counts(by_game.get(rid, ()), p).items()])
+    return dict(tot)
+
+
 def recount(con, set_key, stored=False):
     """T-104: punish_windows_* / punishes_landed_* of one set from its stored punish_windows rows (no capture read), into
     the set_stats and game_stats rows that hold them (UPDATE: a set without the counters keeps none). T-106: the MV_KEYS
@@ -421,6 +472,7 @@ def recount(con, set_key, stored=False):
         if old != new: con.execute('UPDATE game_stats SET value = ? WHERE replay_id = ? AND player_id = ? AND metric = ?', (new, rid, p, metric))
         con.execute('INSERT OR REPLACE INTO game_stats (set_key, replay_id, player_id, character, metric, value) VALUES (?,?,?,?,?,?)',
                     (set_key, rid, p, ch, metric + '_mv', c[metric + '_mv']))
+    write_attacker(con, set_key)   # T-159: the attacker's side, from the same rows (a backfill may have rebuilt them)
     return {k: tuple(v) for k, v in tot.items()}
 
 

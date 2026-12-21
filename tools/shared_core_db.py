@@ -214,8 +214,9 @@ def set_stats(hits, events, timings, games, pids, presses=None, pwin=None, whf=N
             # an unpunished window no starter of the defender's could reach in time is not a missed punish (2026-12-16,
             # shotokan/punish.window_reach; unknown reach stays counted). One rule with punish.recount (window_counts): the
             # stand-still counters and (T-106) their _mv twins, where the defender may walk, dash or Drive Rush in first
-            from shotokan.punish import window_counts as _wc
+            from shotokan.punish import window_counts as _wc, attacker_counts as _ac
             m.update(_wc(pwin, name))
+            m.update(_ac(pwin, name))   # T-159: the same windows from the attacker's side (unsafe moves left at range)
         m.update(defense_metrics(whf, jin, name))
         for t in DR_TYPES:
             m[t.replace(' ', '_')] = sum(e['player'] == name and e['type'] == t for e in events)

@@ -54,6 +54,10 @@ Database and outputs
                                           skips and lists frozen specs
   report sections                         list the data sections and formats (templates) a spec can use
   findings recount [--out FILE] [--min-sets 5]  winners vs losers, spectra, higher MR, notables vs others, per notable (publish stage 1b)
+  findings recount --by-patch [--out FILE]  (T-161) winner vs loser per patch era (sets.patch; a set spanning two patches split by
+                                          games.patch), then the measures whose winner-higher share moved 8+ points between eras
+                                          (100+ sets on both sides); with three or more eras each is compared with the one before it
+                                          (go-live order)
   focus [--player CFN|NAME] [--char C|all] [--last N] [--since DATE] [--set SET_KEY] [--json] [--peers [KEY,...]]
                                           focus tracker: the coaching fixes in feedback\\focus.json per set, the earlier sets and the
                                           target; --set: one set against its previous 5 sets and the baseline (for the review step);
@@ -617,8 +621,15 @@ def _main(argv=None):
     if cmd == 'findings':   # 2026-12-13: replaces the work\ meta scripts the publish skill ran
         from shotokan import store, findings
         ap = argparse.ArgumentParser(prog='cli.py findings recount'); ap.add_argument('--out'); ap.add_argument('--min-sets', type=int, default=5)
+        ap.add_argument('--by-patch', action='store_true',   # T-161 (2026-12-20)
+                        help='instead of the full recount: the winner-vs-loser table per patch era (sets.patch; a set whose games '
+                             'span two patches is split by games.patch), then the measures whose winner-higher share moved 8+ points '
+                             'between eras, counting measures with 100+ sets on both sides. With three or more eras, consecutive eras '
+                             'are compared (each with the one before it, in go-live order).')
         a = ap.parse_args(rest)
-        con = store.connect(readonly=True); txt = findings.recount(con, a.min_sets); con.close()
+        con = store.connect(readonly=True)
+        txt = findings.by_patch(con) if a.by_patch else findings.recount(con, a.min_sets)
+        con.close()
         if a.out: open(a.out, 'w', encoding='utf-8').write(txt); print('wrote', a.out)
         else: print(txt)
         return

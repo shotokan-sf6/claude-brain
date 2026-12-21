@@ -2,6 +2,10 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.5.13 (2026-12-20, T-159, T-160, T-161: safe by spacing, lights thrown, findings by patch)
+- Bundled tools: the T-159 attacker counters and the T-160 lights-thrown step, metric and Quick reads habit.
+- Bundled tools: `findings recount --by-patch` (T-161).
+
 ## 0.5.12 (2026-12-20, T-158: block punishes wording; mid-range punish windows internal)
 - Skills say "block punishes", never "close punishes"; ranged block punish windows only as a leak (quick-review-report, full-review-report, shared-core-review, sf6-mr-band-coaching, shotokan-report formats); tools as above (T-158).
 

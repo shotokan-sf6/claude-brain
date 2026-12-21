@@ -546,6 +546,32 @@ ALL = [
       'Windows counted where a starter reaches after the defender walks, forward dashes or (with a Drive bar) Drive Rushes in first (T-106). More windows than stand-still, the same punishes. Internal (T-158, 2026-12-20): readers see one figure, block punishes (close range only); ranged windows are named in reviews only as a leak.', since='2026-12-18'),
     R('own_jumps_anti_aired_pct', 'jumps_in_anti_aired', 'jumps_in', "Own jumps that got anti-aired (%)", 'Neutral', 'lower'),
 ]
+# ---- safe by spacing (T-159, 2026-12-20; shotokan/punish.attacker_counts, written by the ingest's set_stats): the attacker's side
+# of the block punish windows. "At range" is the line the mid punish windows use (range 'mid'), one classification for both sides.
+_T159 = (' Internal (T-159, 2026-12-20): kept for the band / findings work and reviews, not on the site or in report group tables.')
+ALL += [
+    B('unsafe_blocked', 'Own unsafe moves blocked (close or mid range)',
+      "The player's moves blocked at -5 or worse (the opponent's block punish windows) within close or mid range; windows the wiki "
+      "disagrees with are left out. Every window counts, reachable or not (T-159, 2026-12-20)." + _T159),
+    B('unsafe_at_range', 'Own unsafe moves blocked at range',
+      "Of the player's unsafe moves blocked, those that ended at mid range (the line the mid block-punish windows use) (T-159, 2026-12-20)." + _T159),
+    R('unsafe_at_range_pct', 'unsafe_at_range', 'unsafe_blocked', 'Own unsafe moves left at range (%)', 'Offense', None, since='2026-12-20',
+      meaning="Safe by spacing: of the player's blocked moves at -5 or worse within close or mid range, the share that ended at mid range, "
+              "where block punishes are rare. Neither end is better by itself: some moves are meant to be spaced, others to be used up close."
+              + _T159),
+    R('unsafe_at_range_punished_pct', 'unsafe_at_range_punished', 'unsafe_at_range', 'Own unsafe moves left at range: punished (%)', 'Offense', 'lower',
+      since='2026-12-20',
+      meaning="Of the player's unsafe moves blocked at mid range, the share the opponent punished; out-of-reach windows stay in the base "
+              "(the spacing worked)." + _T159),
+]
+# ---- lights thrown (T-160, 2026-12-20; shotokan/lightsthrown.py, ingest step 'lightsthrown'): from press_outcomes
+ALL += [
+    C('lights_thrown', 'Lights thrown on wake-up / after blocking', 'Defense', 'lower', since='2026-12-20',
+      meaning="The player's 5LP, 2LP, 5LK or 2LK pressed on wake-up or after blocking that got thrown (press outcome 'got throw'), per round. "
+              "Left out as likely Drive Rush or Drive Parry grabs: the opponent Drive Rushing or parrying when the light started, or a "
+              "Drive Rush / Drive Parry of theirs in the same or the previous second. Internal (T-160, 2026-12-20): for the Quick reads "
+              "habit and coaching, not on the site or in report group tables."),
+]
 # ---- punish starter chosen vs best available (2026-12-16, shog via Discord; shotokan/punish.py, ingest step 'punish'):
 # per punished block punish window, the starter used against the highest-value library route the punisher could start
 # (startup <= the window, reaches, the Drive / super the player spent). Counters per defender, set-level (set_stats pst_*).
@@ -955,7 +981,9 @@ assert len({m.key for m in ALL}) == len(ALL), 'duplicate metric key'
 # (mid) block punish metrics stay internal: kept in the registry, metric_defs, set_stats and the band / findings work, left out
 # of the group-wide tables readers see (reports' metric tables by group; the web API's pooled outputs keep the same list), and
 # named in the generated Quick reads only as a leak (quick_review_reads.mid_punish_leak).
-INTERNAL = frozenset({'mid_punish_pct', 'mid_punish_mv_pct', 'punish_windows_mid', 'punish_windows_mid_mv'})
+# T-159 / T-160 (2026-12-20): the attacker's unsafe moves at range and the lights thrown stay internal the same way.
+INTERNAL = frozenset({'mid_punish_pct', 'mid_punish_mv_pct', 'punish_windows_mid', 'punish_windows_mid_mv',
+                      'unsafe_blocked', 'unsafe_at_range', 'unsafe_at_range_pct', 'unsafe_at_range_punished_pct', 'lights_thrown'})
 assert INTERNAL <= set(BY_KEY), 'INTERNAL names a metric the registry lacks'
 
 

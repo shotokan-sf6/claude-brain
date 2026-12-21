@@ -5,6 +5,8 @@ meta-2026-11-28\per_notable.py and rest.py). Every number comes from the metrics
 
   recount(con, min_sets=5) -> markdown text
   py tools\\cli.py findings recount [--out FILE] [--min-sets 5]
+  by_patch(con, moved=8, min_n=100) -> markdown (T-161, 2026-12-20)
+  py tools\\cli.py findings recount --by-patch [--out FILE]
 
 Parts:
   1. Winner vs loser of the same set: each count / rate / ratio metric pooled over winners and over losers, and the share
@@ -25,6 +27,10 @@ Parts:
   10. Player archetypes (player_archetype.MIN_SETS+ sets): players, sets won of decided, confidence words
      (player_archetype.confidence), A / B splits, and the player in focus's rows.
   11. Set styles (reads.archetype): player-sets and share won, all and ranked, without the player in focus (20+ player-sets).
+  By patch (T-161, 2026-12-20; replaces the scratch work\findings-2026-12-20c\patch_split.py behind obs-0084): part 1's
+  table per patch era (sets.patch; a 'mixed' set split by games.patch over game_stats), eras in go-live order, then the
+  measures whose winner-higher share moved 8+ points between consecutive eras (each era against the one before it),
+  counting only measures with 100+ sets on both sides.
   Spectra, labels and archetypes are records, not metrics: their means and win shares are counted here; every metric
   number goes through the registry (ADR 0003).
 """
@@ -75,6 +81,108 @@ def _fmt(m, v):
     return f'{v:,.0f}' if abs(v) >= 100 else f'{v:.2f}'
 
 
+def _winner_loser(pairs):
+    """Part 1's numbers for [(winner row, loser row)]: {metric key: (m, winners pooled, losers pooled, winner higher, sets)};
+    'sets' counts the pairs where both have a value and they differ (ties left out)."""
+    WP, LP = M.pooled([a for a, _ in pairs]), M.pooled([b for _, b in pairs])   # pooled once, not per metric (T-107)
+    res = {}
+    for m in _metrics():
+        hi = n = 0
+        for a, b in pairs:
+            x, y = _v(m, a), _v(m, b)
+            if x is None or y is None or x == y: continue
+            n += 1; hi += x > y
+        res[m.key] = (m, M.compute(m, WP), M.compute(m, LP), hi, n)
+    return res
+
+
+def _wl_table(res, min_n=20):
+    """Part 1's table rows: metrics with min_n+ sets, the most one-sided first."""
+    rows = sorted((r for r in res.values() if r[4] >= min_n), key=lambda r: -abs(r[3] / r[4] - 0.5))
+    return [f'| {m.label} | {_fmt(m, W)} | {_fmt(m, L)} | {100 * hi / n:.0f}% | {n:,} |' for m, W, L, hi, n in rows]
+
+
+MIXED = 'mixed'   # patches.MIXED: sets.patch when a set's games are on different patches
+
+
+def _eras(con, tags):
+    """The patch tags in go-live order (patches.go_live_utc; a tag not in the table goes last, by name)."""
+    live = dict(con.execute('SELECT version, go_live_utc FROM patches'))
+    return sorted(tags, key=lambda v: (live.get(v) is None, live.get(v) or '', v))
+
+
+def era_pairs(con, sets, st):
+    """(pairs, left) for the by-patch recount. pairs {patch: [(winner row, loser row)]}: a set on one patch (sets.patch)
+    gives its set_stats rows; a 'mixed' set is split by games.patch, each part the sum of that patch's game_stats rows
+    (the same counters per game), with the set's winner and loser. left: Counter of sets left out (untagged, or mixed
+    with no per-game stats)."""
+    spatch = dict(con.execute('SELECT set_key, patch FROM sets'))
+    mixed = {k for k, *_ in sets if spatch.get(k) == MIXED}
+    parts = C.defaultdict(lambda: C.defaultdict(lambda: C.defaultdict(dict)))   # set_key -> patch -> player -> {metric: sum}
+    if mixed:
+        q = ('SELECT gs.set_key, g.patch, gs.player_id, gs.metric, gs.value FROM game_stats gs JOIN games g ON g.replay_id = gs.replay_id '
+             'WHERE g.patch IS NOT NULL AND g.patch != ?')
+        for k, pt, p, m, v in con.execute(q, (MIXED,)):
+            if k in mixed:
+                row = parts[k][pt][p]; row[m] = row.get(m, 0) + (v or 0)
+    pairs, left = C.defaultdict(list), C.Counter()
+    for k, f, o, w, fm, om in sets:
+        l = f if w == o else o
+        pt = spatch.get(k)
+        if not pt:
+            left['untagged (no sets.patch)'] += 1
+        elif pt == MIXED:
+            if k not in parts: left['mixed, no per-game stats'] += 1
+            for e, r in parts.get(k, {}).items():
+                if r.get(w) and r.get(l): pairs[e].append((r[w], r[l]))
+        else:
+            a, b = st.get((k, w)), st.get((k, l))
+            if a and b: pairs[pt].append((a, b))
+    return pairs, left
+
+
+def by_patch(con, moved=8, min_n=100):
+    """The winner-vs-loser recount per patch era, as markdown: part 1's table for each era in go-live order, then the
+    measures whose winner-higher share moved `moved`+ points between consecutive eras (each era against the one before
+    it), counting only measures with `min_n`+ sets on both sides. Sets as in recount(): decided, not excluded."""
+    sets, st, _ = _load(con)
+    pairs, left = era_pairs(con, sets, st)
+    eras = _eras(con, pairs)
+    title = dict(con.execute('SELECT version, title FROM patches'))
+    name = lambda e: f'{e} ({title[e]})' if title.get(e) else e
+    out = ['# Findings recount by patch', '',
+           f'{len(sets):,} decided sets (excluded sets left out), by patch era: sets.patch, or for a set whose games span two '
+           "patches ('mixed') each era's games from games.patch and their per-game stats (such a set counts in both eras). "
+           'Eras in go-live order; each is compared with the one before it.', '']
+    out += [f'- {name(e)}: {len(pairs[e]):,} sets' for e in eras]
+    out += [f'- Left out, {why}: {n:,}' for why, n in sorted(left.items())]
+    res = {}
+    for e in eras:
+        res[e] = _winner_loser(pairs[e])
+        out += ['', f'## {name(e)}: winner vs loser of the same set ({len(pairs[e]):,} sets)', '',
+                '| Metric | Winners | Losers | Winner higher | Sets |', '|---|---|---|---|---|'] + _wl_table(res[e])
+    out += ['', f'## Moved between eras: winner-higher share moved {moved}+ points', '',
+            f'Measures with {min_n}+ sets (winner and loser differ) in both eras; each era against the one before it.']
+    if len(eras) < 2:
+        out += ['', 'Only one patch era in the data: nothing to compare.' if eras else 'No patch-tagged sets.']
+    for a, b in zip(eras, eras[1:]):
+        A, B = res[a], res[b]
+        both = [k for k in B if B[k][4] >= min_n and A[k][4] >= min_n]
+        rows = []
+        for k in both:
+            m, w0, l0, hi0, n0 = A[k]; _, w, l, hi, n = B[k]
+            d = 100 * hi / n - 100 * hi0 / n0
+            if abs(d) >= moved: rows.append((d, m, w0, l0, hi0, n0, w, l, hi, n))
+        out += ['', f'### {name(a)} to {name(b)}', '', f'{len(both):,} measures with {min_n}+ sets in both eras; {len(rows)} moved {moved}+ points.']
+        if rows:
+            out += ['', f'| Metric | Moved | {a}: winners / losers | Winner higher | Sets | {b}: winners / losers | Winner higher | Sets |',
+                    '|---|---|---|---|---|---|---|---|']
+            for d, m, w0, l0, hi0, n0, w, l, hi, n in sorted(rows, key=lambda r: r[0]):
+                out.append(f'| {m.label} | {d:+.0f} | {_fmt(m, w0)} / {_fmt(m, l0)} | {100 * hi0 / n0:.0f}% | {n0:,} | '
+                           f'{_fmt(m, w)} / {_fmt(m, l)} | {100 * hi / n:.0f}% | {n:,} |')
+    return '\n'.join(out) + '\n'
+
+
 def recount(con, min_sets=5, player=None):
     """The findings recount as markdown. player: the player in focus's player_id for the 'without' columns of parts 9-11
     (default paths.player_id(con))."""
@@ -84,18 +192,8 @@ def recount(con, min_sets=5, player=None):
     pairs = [(a, b) for a, b in pairs if a and b]
     # 1. winner vs loser
     out += ['## 1. Winner vs loser of the same set', '', '| Metric | Winners | Losers | Winner higher | Sets |', '|---|---|---|---|---|']
-    rows = []
     WP, LP = M.pooled([a for a, _ in pairs]), M.pooled([b for _, b in pairs])   # pooled once, not per metric (T-107)
-    for m in _metrics():
-        W = M.compute(m, WP); L = M.compute(m, LP)
-        hi = n = 0
-        for a, b in pairs:
-            x, y = _v(m, a), _v(m, b)
-            if x is None or y is None or x == y: continue
-            n += 1; hi += x > y
-        if n >= 20: rows.append((abs(hi / n - 0.5), m, W, L, hi, n))
-    for _, m, W, L, hi, n in sorted(rows, key=lambda r: -r[0]):
-        out.append(f'| {m.label} | {_fmt(m, W)} | {_fmt(m, L)} | {100 * hi / n:.0f}% | {n:,} |')
+    out += _wl_table(_winner_loser(pairs))
     # 2. spectra
     sp = C.defaultdict(dict)
     for k, p, ax, s in con.execute('SELECT set_key, player_id, axis, score FROM spectra'):
