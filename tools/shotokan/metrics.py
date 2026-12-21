@@ -160,16 +160,16 @@ ALL = [
     B('wake_up_n', 'Wake-ups', 'Each knockdown the player woke up from (timings, event "wake-up").'),
     B('jump_ins_free', 'Jumps faced while free to anti-air', 'Opponent jumps (forward / neutral) at this player when the player was not busy. Arc specials left out since 2026-12-16 (arc_faced_free).'),
     B('jump_ins', 'Jumps faced', 'All opponent jumps at this player (arc specials left out since 2026-12-16: arc_faced).'),
-    B('punish_windows_close', 'Close block-punish windows (stand-still)', 'Blocked moves at -5 or worse within close range; unpunished windows no starter fast enough could reach from where the defender stood are left out (punish.window_reach, 2026-12-16). With movement: punish_windows_close_mv.'),
-    B('punish_windows_mid', 'Mid block-punish windows (stand-still)', 'Blocked moves at -5 or worse at mid range; unpunished windows no starter fast enough could reach from where the defender stood are left out (punish.window_reach, 2026-12-16). With movement: punish_windows_mid_mv.'),
-    B('punish_windows_close_mv', 'Close block-punish windows (with movement)', 'The close windows again, an unpunished one left out only when no starter reaches even after the defender walks, forward dashes or (with a Drive bar) Drive Rushes in first, movement and startup inside the window (punish.window_reach moving=True, shotokan/approach.py; T-106, 2026-12-18).'),
-    B('punish_windows_mid_mv', 'Mid block-punish windows (with movement)', 'The mid windows again, an unpunished one left out only when no starter reaches even after the defender walks, forward dashes or (with a Drive bar) Drive Rushes in first, movement and startup inside the window (punish.window_reach moving=True, shotokan/approach.py; T-106, 2026-12-18).'),
+    B('punish_windows_close', 'Block punish windows (stand-still)', 'A block punish: punishing a move that was blocked and is unsafe on block (the defender is in blockstun next to the attacker), as against a whiff punish (the recovery of a move that missed completely, 15+ frames). Blocked moves at -5 or worse within close range (T-158, 2026-12-20); unpunished windows no starter fast enough could reach from where the defender stood are left out (punish.window_reach, 2026-12-16). With movement: punish_windows_close_mv.'),
+    B('punish_windows_mid', 'Mid block-punish windows (stand-still)', 'Blocked moves at -5 or worse at mid range; unpunished windows no starter fast enough could reach from where the defender stood are left out (punish.window_reach, 2026-12-16). With movement: punish_windows_mid_mv. Internal (T-158, 2026-12-20): readers see one figure, block punishes (close range only); ranged windows are named in reviews only as a leak.'),
+    B('punish_windows_close_mv', 'Block punish windows (with movement)', 'The block punish windows again, an unpunished one left out only when no starter reaches even after the defender walks, forward dashes or (with a Drive bar) Drive Rushes in first, movement and startup inside the window (punish.window_reach moving=True, shotokan/approach.py; T-106, 2026-12-18).'),
+    B('punish_windows_mid_mv', 'Mid block-punish windows (with movement)', 'The mid windows again, an unpunished one left out only when no starter reaches even after the defender walks, forward dashes or (with a Drive bar) Drive Rushes in first, movement and startup inside the window (punish.window_reach moving=True, shotokan/approach.py; T-106, 2026-12-18). Internal (T-158, 2026-12-20): readers see one figure, block punishes (close range only); ranged windows are named in reviews only as a leak.'),
     B('whiff_chances', 'Whiff-punish chances', 'Opponent whiffs with a window of 15+ frames, the player free and in reach, or punished '
       '(T-137, 2026-12-18: a landed punish counts whatever the reach estimate says; reach to the whiffed limb, from the box '
       'libraries or a learned front for whiffers without one).'),
     C('whiffs', 'Own whiffs', 'Neutral', 'lower', "The player's whiffed ground normals (throws counted apart since 2026-12-12)."),
     C('neutral_pokes', 'Neutral pokes', 'Neutral', None, "Medium and heavy normals that can't be cancelled, pressed in neutral outside an oki or pressure string, per round: the raw value of the Poke volume spectrum (scored there against the character's average; T-76, 2026-12-17).", num='pokes', since='2026-12-17'),
-    C('uncancelled_2mk', 'Uncancelled 2MK', 'Neutral', None, "A cancellable 2MK (that character's 2MK has been seen cancelled in the captures) pressed in neutral and not cancelled, per round: its cancel can't be hit-confirmed, so a single 2MK is a poke-like use of an offense starter. Counted apart from Poke volume, which leaves cancellable mediums out. Other mediums count only when named as unconfirmable (behavior.UNCONFIRMABLE, empty so far). shog, 2026-12-17.", since='2026-12-17'),
+    C('uncancelled_2mk', 'Uncancelled 2MK', 'Neutral', None, "A cancellable 2MK (that character's 2MK has been seen cancelled in the captures) pressed in neutral and not cancelled, per round: its cancel can't be hit-confirmed, so a single 2MK is a poke-like use of an offense starter. Counted apart from Poke volume, which leaves cancellable mediums out. Other mediums count only when named as unconfirmable (behavior.UNCONFIRMABLE, empty so far). 2026-12-17.", since='2026-12-17'),
     B('neutral_2mk', 'Neutral cancellable 2MKs', "Cancellable 2MKs (and moves in behavior.UNCONFIRMABLE) pressed in neutral, cancelled or not: the base of Uncancelled 2MK (shotokan/uncancelled.py)."),
     B('tech_whiff_chances', 'Whiffed throw techs to punish', "Opponent throw tech attempts that whiffed (out of blockstun or on wake-up), window 15+ frames, the player free and in reach."),
     B('throw_whiff_chances', 'Whiffed throws to punish', 'Opponent offensive throws that whiffed, window 15+ frames, the player free and in reach.'),
@@ -342,7 +342,7 @@ ALL = [
     B('oki_wakeups', 'Opponent wake-ups', 'Every time the opponent woke up from a knockdown, pressed on or not (2026-12-14).'),
     C('oki_held', 'Wake-ups not pressed on', 'Offense', None, 'Opponent wake-ups with no press in the oki window (40f before to 30f after): held, walked, or a setup that is not a button.', since='2026-12-14'),
     R('oki_held_pct', 'oki_held', 'oki_wakeups', 'Wake-ups not pressed on (%)', 'Offense', None, since='2026-12-14', meaning='The baseline for the after-a-reversal held rate.'),
-    B('oki_after_reversal', 'Oki right after being reversaled', 'The next opponent wake-up in the same game after an oki string of the player was beaten by an invincible reversal (respecting a reversal; shog, 2026-12-14).'),
+    B('oki_after_reversal', 'Oki right after being reversaled', 'The next opponent wake-up in the same game after an oki string of the player was beaten by an invincible reversal (respecting a reversal; 2026-12-14).'),
     C('oki_after_reversal_held', 'After a reversal: held', 'Offense', None, 'The next oki after being reversaled had no press in the oki window.', since='2026-12-14'),
     C('oki_after_reversal_baited', 'After a reversal: baited', 'Offense', None, 'The next oki after being reversaled opened with a press that whiffed (a bait, safe-jump or frame kill), or a blocked press followed by walking back or blocking.', since='2026-12-14'),
     C('oki_after_reversal_beaten_again', 'After a reversal: beaten again', 'Offense', 'lower', 'The reversal beat the next oki string too.', since='2026-12-14'),
@@ -355,7 +355,7 @@ ALL = [
     C('oki_landed_followup', 'Oki strings landed by a later strike', 'Offense', None, 'A strike after the first press hit: a frame trap, a blockstring that connected, or a gapped button that won.', since='2026-12-14'),
     C('oki_landed_throw', 'Oki strings landed by a throw', 'Offense', None, 'A throw in the string landed (on any press): its throw hit landed. A throw the defender teched (result teched) is not landed (2026-12-15 fix; teched throws counted before).', since='2026-12-14'),
     C('oki_landed_shimmy', 'Oki strings landed after a shimmy', 'Offense', None, 'The string ended walking back and the attacker hit within 45 frames after the walk-back window, before the defender hit (shimmy punish).', since='2026-12-14'),
-    C('oki_reversal_beaten', 'Oki presses beaten by a reversal', 'Offense', 'lower', 'Presses in the string hit by an invincible reversal (DP, super, Drive Reversal; hit kind reversal). Counted apart from frame-trap failures (shog, 2026-12-14).', since='2026-12-14'),
+    C('oki_reversal_beaten', 'Oki presses beaten by a reversal', 'Offense', 'lower', 'Presses in the string hit by an invincible reversal (DP, super, Drive Reversal; hit kind reversal). Counted apart from frame-trap failures (2026-12-14).', since='2026-12-14'),
     C('oki_got_hit', 'Oki presses that got hit (not by a reversal)', 'Offense', 'lower', 'Presses in the string the defender hit first with a normal hit, counter hit, punish counter or throw; reversals counted apart.', since='2026-12-14'),
     R('oki_landed_pct', 'oki_landed', 'oki_strings', 'Oki strings that landed (%)', 'Offense', 'higher', since='2026-12-14'),
     R('oki_reversal_beaten_pct', 'oki_reversal_beaten', 'oki_strings', 'Oki strings beaten by a reversal (%)', 'Offense', 'lower', since='2026-12-14'),
@@ -431,7 +431,7 @@ ALL = [
     C('pressure_landed_followup', 'Pressure strings landed by a later strike', 'Offense', None, 'A strike after the first press hit: a frame trap, a blockstring that connected, or a gapped button that won.', since='2026-12-14'),
     C('pressure_landed_throw', 'Pressure strings landed by a throw', 'Offense', None, 'A throw in the string landed (on any press): its throw hit landed. A throw the defender teched (result teched) is not landed (2026-12-15 fix; teched throws counted before).', since='2026-12-14'),
     C('pressure_landed_shimmy', 'Pressure strings landed after a shimmy', 'Offense', None, 'The string ended walking back and the attacker hit within 45 frames after the walk-back window, before the defender hit (shimmy punish).', since='2026-12-14'),
-    C('pressure_reversal_beaten', 'Pressure presses beaten by a reversal', 'Offense', 'lower', 'Presses in the string hit by an invincible reversal (DP, super, Drive Reversal; hit kind reversal). Counted apart from frame-trap failures (shog, 2026-12-14).', since='2026-12-14'),
+    C('pressure_reversal_beaten', 'Pressure presses beaten by a reversal', 'Offense', 'lower', 'Presses in the string hit by an invincible reversal (DP, super, Drive Reversal; hit kind reversal). Counted apart from frame-trap failures (2026-12-14).', since='2026-12-14'),
     C('pressure_got_hit', 'Pressure presses that got hit (not by a reversal)', 'Offense', 'lower', 'Presses in the string the defender hit first with a normal hit, counter hit, punish counter or throw; reversals counted apart.', since='2026-12-14'),
     R('pressure_landed_pct', 'pressure_landed', 'pressure_strings', 'Pressure strings that landed (%)', 'Offense', 'higher', since='2026-12-14'),
     R('pressure_reversal_beaten_pct', 'pressure_reversal_beaten', 'pressure_strings', 'Pressure strings beaten by a reversal (%)', 'Offense', 'lower', since='2026-12-14'),
@@ -536,14 +536,14 @@ ALL = [
       aliases=('anti_air_rate', 'jump_ins_anti_aired')),
     R('jump_in_stopped_pct', 'jump_ins_stopped', 'jump_ins_free', 'Jump-ins stopped (anti-air, parry or landing punish), when free to (%)', 'Defense', 'higher',
       aliases=('jump_in_stopped', 'jump_ins_stopped')),
-    R('close_punish_pct', 'punishes_landed_close', 'punish_windows_close', 'Close punish windows punished, stand-still (%)', 'Defense', 'higher',
-      'Windows counted where a starter reaches from where the defender stood (T-104). With movement: close_punish_mv_pct.', aliases=('punish_close',)),
+    R('close_punish_pct', 'punishes_landed_close', 'punish_windows_close', 'Block punishes: windows punished, stand-still (%)', 'Defense', 'higher',
+      'A block punish: punishing a move that was blocked and is unsafe on block (the defender is in blockstun next to the attacker), as against a whiff punish (the recovery of a move that missed completely, 15+ frames). Windows counted where a starter reaches from where the defender stood (T-104). With movement: close_punish_mv_pct.', aliases=('punish_close',)),
     R('mid_punish_pct', 'punishes_landed_mid', 'punish_windows_mid', 'Mid punish windows punished, stand-still (%)', 'Defense', 'higher',
-      'Windows counted where a starter reaches from where the defender stood (T-104). With movement: mid_punish_mv_pct.'),
-    R('close_punish_mv_pct', 'punishes_landed_close_mv', 'punish_windows_close_mv', 'Close punish windows punished, with movement (%)', 'Defense', 'higher',
-      'Windows counted where a starter reaches after the defender walks, forward dashes or (with a Drive bar) Drive Rushes in first (T-106). More windows than stand-still, the same punishes.', since='2026-12-18'),
+      'Windows counted where a starter reaches from where the defender stood (T-104). With movement: mid_punish_mv_pct. Internal (T-158, 2026-12-20): readers see one figure, block punishes (close range only); ranged windows are named in reviews only as a leak.'),
+    R('close_punish_mv_pct', 'punishes_landed_close_mv', 'punish_windows_close_mv', 'Block punishes: windows punished, with movement (%)', 'Defense', 'higher',
+      'Block punish windows counted where a starter reaches after the defender walks, forward dashes or (with a Drive bar) Drive Rushes in first (T-106). More windows than stand-still, the same punishes.', since='2026-12-18'),
     R('mid_punish_mv_pct', 'punishes_landed_mid_mv', 'punish_windows_mid_mv', 'Mid punish windows punished, with movement (%)', 'Defense', 'higher',
-      'Windows counted where a starter reaches after the defender walks, forward dashes or (with a Drive bar) Drive Rushes in first (T-106). More windows than stand-still, the same punishes.', since='2026-12-18'),
+      'Windows counted where a starter reaches after the defender walks, forward dashes or (with a Drive bar) Drive Rushes in first (T-106). More windows than stand-still, the same punishes. Internal (T-158, 2026-12-20): readers see one figure, block punishes (close range only); ranged windows are named in reviews only as a leak.', since='2026-12-18'),
     R('own_jumps_anti_aired_pct', 'jumps_in_anti_aired', 'jumps_in', "Own jumps that got anti-aired (%)", 'Neutral', 'lower'),
 ]
 # ---- punish starter chosen vs best available (2026-12-16, shog via Discord; shotokan/punish.py, ingest step 'punish'):
@@ -564,7 +564,7 @@ ALL += [
 # ---- slides (T-37, shog approved 2026-12-16; shotokan/slides.py, ingest step 'slides'): decision presses of the character's slides
 # (frame_data `slide`, independent of `sweep`) and their first outcome; the whiff punishes started with a slide come from the sweeps step
 _SLIDES = ("Blanka 3HP, Dhalsim 2HK, Elena 3HK, Kimberly 3MK, M. Bison 3HK, Manon 3HK (frame_data `slide`, shotokan/slides.py; "
-           "shog, 2026-12-16)")
+           "2026-12-16)")
 _SL = '2026-12-16'
 ALL += [
     C('slides', 'Slides', 'Neutral', None, num='sl_n', since=_SL,
@@ -825,7 +825,7 @@ ALL += [
       meaning="The opponent's safe jumps the player perfect parried (the capture's ParryJust stat on the contact)."),
     R('safe_jump_faced_parry_pct', 'sjd_safe_parry', 'sjd_safe', 'Safe jumps faced: parried, not perfect (%)', 'Defense', None, since=_SJ),
     R('safe_jump_faced_block_pct', 'sjd_safe_block', 'sjd_safe', 'Safe jumps faced: blocked (%)', 'Defense', None, since=_SJ,
-      meaning='Blocking a safe jump costs Drive and leaves the attacker plus (shog, 2026-12-16).'),
+      meaning='Blocking a safe jump costs Drive and leaves the attacker plus (2026-12-16).'),
     R('safe_jump_faced_hit_pct', 'sjd_safe_hit', 'sjd_safe', 'Safe jumps faced: got hit (%)', 'Defense', 'lower', since=_SJ),
     R('safe_jump_faced_rev_pct', 'sjd_safe_rev', 'sjd_safe', 'Safe jumps faced: reversal attempted (%)', 'Defense', 'lower', since=_SJ,
       meaning="The player reversaled into the opponent's safe jump (wake_ups def_option: invincible, armored, other special / super, Drive Reversal)."),
@@ -839,14 +839,14 @@ ALL += [
 ALL += [
     # ---- neutral
     R('whiff_punish_pct', 'whiff_punishes', 'whiff_chances', 'Whiff-punish chances converted (%)', 'Neutral', 'higher', aliases=('whiff_punish_rate',),
-      meaning='Whiffed ground normals only; whiffed throws and throw techs are counted apart since 2026-12-12 (Throw techs punished, Whiffed throws punished). '
+      meaning='A whiff punish: punishing the recovery of a move that missed completely (15+ frame recovery), as against a block punish (a blocked move unsafe on block). Whiffed ground normals only; whiffed throws and throw techs are counted apart since 2026-12-12 (Throw techs punished, Whiffed throws punished). '
               'Since T-137 (2026-12-18) every punished 15f+ window the player was free for is a chance, and whiffers without a box '
               'library get a learned limb reach, so the chances went up (more reachable misses) and the rate moved with them.'),
     R('whiff_punish_sweep_pct', 'wp_sweep', 'wp_hits', 'Whiff punishes landed with a sweep (%)', 'Neutral', None, since='2026-12-16',
       meaning="Of the player's whiff-punish hits (hits with the damage lens 'Whiff punished'), the share whose starter is one of the "
               "character's sweeps: every 2HK but A.K.I.'s and Ed's, plus A.K.I. 2HP, Arjun 2MP, Blanka 3HP (slide), Dee Jay 2MK, Dhalsim "
               "1HK and 2HK (slide), Ed 2HP, Elena 3HK (slide), JP 3HP, M. Bison 3HK (slide), Manon 3HK (slide) (frame_data `sweep`, "
-              "shotokan/sweeps.py; shog, 2026-12-16)."),
+              "shotokan/sweeps.py; 2026-12-16)."),
     C('whiff_short_chances', 'Short whiffs in range', 'Neutral', None, 'Opponent whiffs recovering in under 15 frames, the player free and in reach: only a spacing trap converts these.', since='2026-12-13'),
     R('whiff_short_punish_pct', 'whiff_short_punishes', 'whiff_short_chances', 'Short whiffs (<15f) converted (%)', 'Neutral', 'higher', since='2026-12-13'),
     C('whiffs_punished', 'Own whiffs punished', 'Neutral', 'lower'),
@@ -950,6 +950,13 @@ for m in ALL:
     for a in m.aliases:
         BY_KEY.setdefault(a, m)
 assert len({m.key for m in ALL}) == len(ALL), 'duplicate metric key'
+
+# T-158 (shog, 2026-12-20): readers see one figure, block punishes (close range: close_punish_pct and its windows). The ranged
+# (mid) block punish metrics stay internal: kept in the registry, metric_defs, set_stats and the band / findings work, left out
+# of the group-wide tables readers see (reports' metric tables by group; the web API's pooled outputs keep the same list), and
+# named in the generated Quick reads only as a leak (quick_review_reads.mid_punish_leak).
+INTERNAL = frozenset({'mid_punish_pct', 'mid_punish_mv_pct', 'punish_windows_mid', 'punish_windows_mid_mv'})
+assert INTERNAL <= set(BY_KEY), 'INTERNAL names a metric the registry lacks'
 
 
 def get(key):

@@ -2,6 +2,9 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.5.12 (2026-12-20, T-158: block punishes wording; mid-range punish windows internal)
+- Skills say "block punishes", never "close punishes"; ranged block punish windows only as a leak (quick-review-report, full-review-report, shared-core-review, sf6-mr-band-coaching, shotokan-report formats); tools as above (T-158).
+
 ## 0.5.11 (2026-12-20, Overnight batch 2026-12-20: T-105, T-138, T-141, T-145, T-146, T-148, T-149, T-151, T-155)
 - Bundled tools: the T-105 per-patch combo route libraries, lethal check and break-even (same files as tools; no skill or agent text changed).
 - Bundled tools: the T-138 code gate commands (`code try / clean / stages / finish / ship`, 3-way land merge, migration numbering). No skill text changed. The shotokan-engineer agent gets the after.json and `code try` lines (see after.md step 5).

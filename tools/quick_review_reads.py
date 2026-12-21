@@ -289,6 +289,37 @@ def throw_strength(landed, teched):
     return landed >= 3 and landed > teched
 
 
+MID_PW_SQL = """SELECT p.name AS defender, g.game_no, w.round, w.round_timer, w.range, w.result, w.check_note, w.reach_still, w.reach_moving
+                FROM punish_windows w JOIN games g USING (replay_id) JOIN players p ON p.player_id=w.defender_id
+                WHERE w.set_key=? AND w.range='mid'"""   # load_set: one set's ranged block punish windows (T-158)
+MID_LEAK_MIN = 5   # T-158: ranged block punish windows a player must have blocked before missing them reads as a leak
+
+
+def mid_punish_leak(ss, windows=()):
+    """T-158 (shog, 2026-12-20): ranged (mid-range) block punish windows stay internal; a review names them only as a leak.
+    From one player's set_stats `ss`: the windows a starter reaches after walking, dashing or (with a bar) Drive Rushing in
+    (punish_windows_mid_mv / punishes_landed_mid_mv; the stand-still counters when the set has no _mv rows). A leak when
+    MID_LEAK_MIN+ windows and at most 1 in 10 punished (0 of 5-9, 1 of 10-19, 2 of 20-29). `windows`: the set's punish_windows rows for
+    the timestamps (dicts: defender, range, result, check_note, reach_moving / reach_still, game_no, round, round_timer).
+    Returns (n, punished, missed rows) or None."""
+    ss = ss or {}
+    mv = 'punish_windows_mid_mv' in ss
+    n = int(ss.get('punish_windows_mid_mv' if mv else 'punish_windows_mid') or 0)
+    got = int(ss.get('punishes_landed_mid_mv' if mv else 'punishes_landed_mid') or 0)
+    if n < MID_LEAK_MIN or got * 10 > n: return None
+    col = 'reach_moving' if mv else 'reach_still'
+    missed = [w for w in windows if w.get('range') == 'mid' and (w.get('result') or '') != 'punished'
+              and not (w.get('check_note') or '').startswith('wiki disagrees') and w.get(col) != 'no']
+    return n, got, missed
+
+
+def mid_leak_text(n, got):
+    """The leak's sentence (T-158): blocked N unsafe moves at range and punished none / only K."""
+    return (f"Blocked {n} unsafe moves at range and punished {'none' if not got else f'only {got}'}: "
+            "a Drive Rush or long-button punish reaches them. Learn which of the opponent's moves are unsafe at that range and the "
+            "starter that reaches (walk, dash or Drive Rush in first).")
+
+
 def load_set(con, key):
     q = lambda sql, *a: [dict(r) for r in con.execute(sql, a).fetchall()]
     name = lambda pid: con.execute('SELECT name FROM players WHERE player_id=?', (pid,)).fetchone()[0]
@@ -340,7 +371,12 @@ def load_set(con, key):
         ss.setdefault(r['player'], {})[r['metric']] = r['value'] or 0
     opp = name(s['opp_player_id'])
     docs = {r['dataset']: json.loads(r['rows']) for r in q('SELECT * FROM review_docs WHERE set_key=?', key)}
-    return dict(s=s, opp=opp, games=games, hits=hits, ev=ev, tim=tim, use=usage_from(us, games), prog=prog, docs=docs, ss=ss)
+    # ranged block punish windows for the mid-range leak (T-158); a db without the T-106 reach columns has none to read
+    try:
+        pw = q(MID_PW_SQL, key)
+    except sqlite3.OperationalError:
+        pw = []
+    return dict(s=s, opp=opp, games=games, hits=hits, ev=ev, tim=tim, use=usage_from(us, games), prog=prog, docs=docs, ss=ss, pw=pw)
 
 
 def resource_rows(con, key, sid):
@@ -522,6 +558,12 @@ def build_set(sid, order, key, D):
     if aa_leak(len(aa[ME]), len(aa[opp])):
         H(player=ME, kind='Leak', area='Anti-air', habit=f'Anti-airs {len(aa[ME])} vs {len(aa[opp])}', seen=ats(aa[opp], 6), times=len(aa[opp]),
           fix=f"You jumped forward {jumps[ME]} times" + (f" and dive kicked about {dives} times" if DIVE_KICK.get(fchar) else '') + f"; they anti-aired {len(aa[opp])}.", origin='Game data (anti-air)', confidence='High')
+    ml = mid_punish_leak(sset.get(ME), [w for w in D.get('pw', []) if w.get('defender') == ME])
+    if ml:   # T-158: ranged block punish windows show up only here, as a leak
+        n_, got_, miss_ = ml
+        H(player=ME, kind='Leak', area='Defense', habit='Unsafe moves at range not punished', times=n_ - got_,
+          seen='; '.join(at(w) for w in sorted(miss_, key=lambda w: (w['game_no'], w['round'], -w['round_timer']))[:6]) or '—',
+          fix=mid_leak_text(n_, got_), origin='Game data (block punish windows at range)', confidence='Medium')
     # a Drive Rush is only a leak when it keeps getting checked and the player doesn't adjust. hits.victim_move 'Drive Rush'
     # doesn't tell raw from pressure cancels, so the label no longer says 'Raw' (T-153: label matches the count)
     drc = [h for h in theirs if str(h.get('victim_move') or '').startswith('Drive Rush')]

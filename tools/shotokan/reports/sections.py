@@ -154,7 +154,8 @@ def fmt(m, v):
 
 def metric_table(ctx, keys=None, group=None, columns=('player', 'peers', 'notable')):
     """One row per registry metric: each column a group (preset or dict), pooled over its sets."""
-    ms = [M.get(k) for k in keys] if keys else [m for m in M.ALL if m.group == group and m.kind in ('count', 'rate', 'ratio')]
+    ms = [M.get(k) for k in keys] if keys else [m for m in M.ALL if m.group == group and m.kind in ('count', 'rate', 'ratio')
+                                                and m.key not in M.INTERNAL]   # T-158: ranged block punishes stay internal
     ex = ctx.get('exclude') or set()   # top-level spec `exclude` (2026-12-16): drops these metrics from every metric table
     ms = [m for m in ms if m.key not in ex]
     cols = list(columns); T = [M.pooled(group_rows(ctx, c)) for c in cols]; H = [label(ctx, c) for c in cols]

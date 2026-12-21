@@ -13,7 +13,7 @@ Answers: what should this player practise, and how do they compare with strong p
 | Neutral and footsies | D | Buttons by range and use case (`sf6-character-notes`), whiff punishes, walk-ins; Footsies Handbook elements used / missing |
 | Anti-airs and jump-ins | D | Forward and neutral jumps together; which anti-air and its reward |
 | Offense and oki | D | Plus frames used, throw / shimmy / meaty mix, corner |
-| Defense | D | Wake-up and after-block choices, what they cost; Drive Reversal, parry |
+| Defense | D | Wake-up and after-block choices, what they cost; Drive Reversal, parry; block punishes (close range; never "close punishes"; ranged windows only as a leak) |
 | Economy of buttons | D | Damage per decision press; buttons that cost more than they win |
 | Damage, Drive and lethals | D | Combo routes, missed lethals with the route, Drive spending and burnouts |
 | What's working: keep it | W | 2-4 strengths with numbers |
