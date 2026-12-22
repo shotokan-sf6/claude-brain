@@ -299,9 +299,10 @@ def get(con, n, events=True):
     return d
 
 
-def listing(con, status=None, kind=None, owner=None, tag=None, q=None, limit=None):
+def listing(con, status=None, kind=None, owner=None, tag=None, q=None, limit=None, source=None):
     """Tickets matching every filter given. status: a list, 'all', or None (= open + deferred). q: words, each must
-    appear in the title, body, source, tags or T-number (case-insensitive)."""
+    appear in the title, body, source, tags or T-number (case-insensitive). source: text the ticket's source must
+    contain (case-insensitive), e.g. 'discord' for the app's From Discord tab (2026-12-21)."""
     where, args = [], []
     st = DEFAULT_VIEW if status in (None, '', []) else status
     if isinstance(st, str):
@@ -314,6 +315,8 @@ def listing(con, status=None, kind=None, owner=None, tag=None, q=None, limit=Non
             vs = [x.strip() for x in (v.split(',') if isinstance(v, str) else v) if x.strip()]
             for x in vs: _choice(col, x, allowed)
             where.append(f"{col} IN ({','.join('?' * len(vs))})"); args += vs
+    if source:
+        where.append("LOWER(IFNULL(source,'')) LIKE ?"); args.append(f'%{str(source).strip().lower()}%')
     if tag:
         where.append('EXISTS (SELECT 1 FROM json_each(tickets.tags) WHERE value = ?)'); args.append(str(tag).strip().lower())
     for w in (q or '').split():

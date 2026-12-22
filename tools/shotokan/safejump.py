@@ -11,15 +11,26 @@ this table only adds what wake_ups doesn't hold, and the counters join the two.
                   wake-up with the defender alive is choice 'round ended'; a knockdown that killed is no oki and gets no row.
   kd_adv          W - the attacker's first free frame after the knockdown hit (the analyzer's rule for hits.kd_adv: a
                   movement state, or a new non-recovery action), frames.
-  sj_need         the jumping character's safe-jump knockdown advantage (shog, 2026-12-16; suggested by satorha):
+  sj_need         the jumping character's standard safe-jump knockdown advantage (shog, 2026-12-16; suggested by satorha):
                   Chun-Li +46, Zangief +43, A.K.I. +44, everyone else +42; Dhalsim has none (his oki jumps are 'setup').
+                  The standard numbers assume a 5-frame reversal (a light DP).
+  sj_magic        the number against this defender at this wake-up (T-164, the coaching rule of 2026-12-21):
+                  sj_need - (the defender's fastest usable reversal startup - 5), from shotokan/wakerev.py's table (frame
+                  data: invincible and anti-air reversals; a super needs its bars, an OD move 2+ Drive bars and no
+                  burnout, Lily's enhanced Tomahawk Buster a Condor Wind stock; otherwise the fastest free one). Ed (10f)
+                  gives a +42 jumper +37, Lily with a stock (4f) +43. No usable reversal: sj_need (wakerev.NO_REVERSAL).
+  rev_move, rev_startup   that reversal ('<Char> <move>') and its startup; NULL when none was usable. Lily's enhanced
+                  Tomahawk Buster resting on the counted stock alone reads '... (likely: stock counted from her actions)'
+                  (until stocks carrying between rounds is checked in training mode); shown so by safejump show.
+  def_drive_w, def_super_w, def_burnout_w, def_stock_w   the defender's Drive (0-60,000), super (0-30,000), burnout (0 / 1)
+                  and Lily's counted Condor Wind stocks (wakerev.lily_stocks; NULL for other characters) on W.
   in_range        the distance check: the attacker at their free frame is within the character's oki-jump reach of where
                   the defender wakes up (reach = the 90th percentile of jump-start distances of that character's meaty oki
                   jumps that connected, safejump_calibration.json; pooled under 10), after walking forward for the spare
-                  frames (kd_adv - sj_need) at the character's median forward walk speed; 1 when the oki jump's attack
+                  frames (kd_adv - sj_magic) at the character's median forward walk speed; 1 when the oki jump's attack
                   connected, 0 when it was active on W and whiffed against a defender who stayed put (blocked, teched or
-                  pressed a normal: too far, or crossed over). sj_available = kd_adv >= sj_need and in range, or the
-                  attacker safe-jumped.
+                  pressed a normal: too far, or crossed over). sj_available = kd_adv >= sj_magic and in range, or the
+                  attacker safe-jumped; 0 when the defender could use an armored reversal (see exception).
   choice          the attacker's first oki choice, what met the wake-up: safe jump, meaty jump (a meaty air attack that
                   isn't safe), late jump, empty jump, setup jump (Dhalsim), jump (class unknown), ground meaty, throw,
                   frame kill (a whiffed button and nothing after), walk back, shimmy (walked back from throw range),
@@ -28,9 +39,10 @@ this table only adds what wake_ups doesn't hold, and the counters join the two.
   jump_class      for the oki jump (one that starts before W, or within LATE_JUMP frames after, and lands no more than
                   EMPTY_EARLY frames before W):
                     safe     the air attack is active on W (it connected within MEATY_TOL frames of W, or the measured active
-                             window covers W) and the jump started at least sj_need frames before W (d = W - jump start),
-                             so the attacker lands in time to block a 4-frame reversal
-                    meaty    active on W but d < sj_need: lands too late to block a reversal
+                             window covers W) and the jump started at least sj_magic frames before W (d = W - jump start),
+                             so the attacker lands in time to block the defender's fastest usable reversal
+                    meaty    active on W but d < sj_magic: lands too late to block that reversal; or the defender could
+                             use an armored reversal (exception 'safe jump beaten by armor')
                     late     the air attack is active only after W (or the jump started after W, or an empty jump landed
                              more than EMPTY_LATE frames after W): the defender was free first
                     empty    no air attack, or one that was over before W, landing no later than EMPTY_LATE frames after W
@@ -46,8 +58,10 @@ this table only adds what wake_ups doesn't hold, and the counters join the two.
   def_drive       the defender's Drive change (bars) from the contact to the end of blockstun (negative = lost).
   next_*          the attacker's first ground press within 60 frames of landing: kind throw / strike / drive rush, the move,
                   and its result: hit, punish counter, throw, teched, blocked, whiff, got hit.
-  exception       a reversal on the exceptions list that beats a +42 safe jump (EXCEPTIONS; Lily Tomahawk Buster with a
-                  Condor Wind stock, 4f), when the defender used it against a safe jump. Others are added only with shog.
+  exception       'safe jump beaten by armor (<Char> <move>)' (T-164, grill Q4): the defender could use an armored reversal
+                  (E. Honda OD Sumo Headbutt; wakerev.py kind armor) on a knockdown where a safe jump would otherwise have
+                  been available or the jump was safe; such a jump is 'meaty', not safe. (Until T-164 it held the
+                  exceptions list's Lily Tomahawk Buster with a Condor Wind stock; the stock is now in sj_magic.)
 
 Counters per player and game (game_stats / set_stats; registry groups Offense / Defense): sj_* as the attacker, sjd_* as
 the defender (see KEYS). Rates are pooled.
@@ -70,6 +84,7 @@ if TOOLS not in sys.path:
     sys.path.insert(0, TOOLS)
 
 from . import gamestate as G
+from . import wakerev as WR
 
 CALIB_FILE = os.path.join(TOOLS, 'safejump_calibration.json')
 
@@ -77,8 +92,9 @@ CALIB_FILE = os.path.join(TOOLS, 'safejump_calibration.json')
 SJ_DEFAULT = 42
 SJ_NEED = {'Chun-Li': 46, 'Zangief': 43, 'AKI': 44}
 SETUP_JUMPERS = {'Dhalsim'}        # no number: his oki jumps are 'setup jump'
-# Reversals that beat a +42 safe jump (shog: "a few exceptions that beat it, like lily stocked dp (4f)"). Ask shog before adding.
-EXCEPTIONS = {'Lily': [(re.compile(r'^Tomahawk Buster \(wind\)'), 'Lily Tomahawk Buster with a Condor Wind stock (4f)')]}
+# The defender's reversal (T-164): the number against each wake-up is sj_need - (fastest usable reversal startup - 5) from
+# shotokan/wakerev.py's table; Lily's stocked Tomahawk Buster (the exceptions list until T-164) is a table row now.
+ARMOR_NOTE = 'safe jump beaten by armor'
 
 LIVE = 4
 GROUND_Y = 0.05
@@ -96,7 +112,7 @@ REACH_MIN = 10       # meaty connecting oki jumps a character needs for its own 
 ACTIVE_MIN = 8       # contacts an air attack needs for its own active window
 
 KD_ST = {'DOWN', 'GETUP'}
-HIT_ST = {'DAMAGE', 'HOLD', 'NOKI'}
+HIT_ST = {'DAMAGE', 'HOLD'}   # hit or held (T-163: NOKI left out, it is the back dash BAS_DASH_B, never hitstun; as wakeup.py)
 ACT = ('ATCK', 'SPECIAL', 'SUPER', 'THROW', 'CATCH')
 MOVE = {'FOOTWORK', 'WALK', 'DASH', 'KDASH', 'DUCK_WALK', 'STAND', 'SIT', 'SITD', 'STAND_TURN', 'SIT_TURN'}
 REV_OPTIONS = ('invrev', 'armrev', 'nonrev', 'unkrev', 'drev')   # wake_ups.def_option values that are reversals
@@ -112,7 +128,8 @@ COLS = ('set_key', 'replay_id', 'round', 'round_timer', 'kd_frame', 'wake_frame'
         'defender_char', 'kd_move', 'kd_kind', 'kd_adv', 'sj_need', 'def_cornered', 'dist_free', 'in_range', 'sj_available',
         'choice', 'frame_kill', 'press_move', 'press_rel',
         'jump_class', 'jump_dir', 'jump_rel', 'land_rel', 'dist_jump', 'air_move', 'air_rel', 'air_active', 'contact', 'contact_rel',
-        'parry', 'land_adv', 'def_drive', 'next_kind', 'next_move', 'next_result', 'exception')
+        'parry', 'land_adv', 'def_drive', 'next_kind', 'next_move', 'next_result', 'exception',
+        'def_drive_w', 'def_super_w', 'def_burnout_w', 'def_stock_w', 'rev_move', 'rev_startup', 'sj_magic')   # T-164
 KEYS = (('sj_kd', 'sj_avail', 'sj_avail_safe', 'sj_avail_jump') + tuple(f'sj_kd_{c}' for _, c in CHOICES) +
         tuple(f'sj_safe_{r}' for r in SAFE_RES) +
         ('sj_safe_adv_n', 'sj_safe_adv', 'sj_safe_drive', 'sj_safe_net_n', 'sj_safe_net',
@@ -127,13 +144,11 @@ def need_for(char):
     return SJ_NEED.get(char, SJ_DEFAULT)
 
 
-def exception_for(defender_char, def_move):
-    """The exceptions-list name when def_move ('<Character> <move>' from wake_ups) is a listed reversal, else None."""
-    if not def_move or defender_char not in EXCEPTIONS: return None
-    mv = def_move[len(defender_char) + 1:] if def_move.startswith(defender_char + ' ') else def_move
-    for rx, name in EXCEPTIONS[defender_char]:
-        if rx.search(mv): return name
-    return None
+def reversal_for(r, wk=None):
+    """The defender's fastest usable reversal at this knockdown's wake-up (wakerev.usable) from the row's stored resources
+    (def_*_w) and the wake-up move (wk: wake_ups fields; a Wind Tomahawk Buster there means Lily held a stock)."""
+    return WR.usable(r.get('defender_char'), r.get('def_drive_w'), r.get('def_burnout_w'), r.get('def_super_w'),
+                     r.get('def_stock_w'), (wk or {}).get('def_move'))
 
 
 # ---------------------------------------------------------------- capture pass (one game)
@@ -264,6 +279,8 @@ def facts_from_capture(path, loaded=None):
                 samples.append((char[s], lab(s, p), x - p))
     samples = dict(air=samples, walk=walk)
 
+    # Lily's counted Condor Wind stocks (T-164; the capture has no stock counter)
+    stocks = {s: WR.lily_stocks(fr, s, lambda k, s=s: raw(s, k)) for s in ('p1', 'p2') if char[s] == 'Lily'}
     rows = []
     for o in ('p1', 'p2'):
         a = other[o]
@@ -307,12 +324,15 @@ def facts_from_capture(path, loaded=None):
                         choice=None, frame_kill=None, press_move=None, press_rel=None, jump_class=None, jump_dir=None,
                         jump_rel=None, land_rel=None, dist_jump=None, air_move=None, air_rel=None, contact=None, contact_rel=None,
                         parry=None, land_adv=None, def_drive=None, next_kind=None, next_move=None, next_result=None,
-                        def_cornered=None, dist_free=None)
+                        def_cornered=None, dist_free=None, def_drive_w=None, def_super_w=None, def_burnout_w=None, def_stock_w=None)
             if W is None:
                 base['choice'] = 'round ended'; rows.append(base); continue
             gs = G.state_at(fr, W, maxhp)
             xo = gs[o]['x']
             base['def_cornered'] = gs[o]['cornered']
+            # the defender's resources on W: which reversals they could use (T-164)
+            base.update(def_drive_w=gs[o]['drive'], def_super_w=gs[o]['super'], def_burnout_w=gs[o]['burnout'],
+                        def_stock_w=stocks[o][W] if o in stocks else None)
             if ka is not None:
                 base['dist_free'] = round(abs((fr[ka][a].get('posX') or 0) - xo), 3)
             # ---- the defender's parry in the 30 frames from W: perfect (ParryJust) / regular
@@ -460,7 +480,7 @@ def calibrate(samples, rows):
                      '[2nd, 99th percentile of contact frame - press frame, contacts] over every jump attack that made contact; '
                      'reach[char] = [90th percentile of the jump-start distance (units) of meaty oki jumps that connected, n]; '
                      f'characters with fewer than {REACH_MIN} use reach_pooled; walk[char] = [median forward walk speed, units per frame, '
-                     'games] (the distance check credits walking forward in the spare frames kd_adv - sj_need).',
+                     'games] (the distance check credits walking forward in the spare frames kd_adv - sj_magic).',
                 air_active={ch: dict(sorted(v.items())) for ch, v in sorted(act.items())},
                 reach={ch: [round(_pct(xs, 0.9), 3), len(xs)] for ch, xs in sorted(reach.items())},
                 reach_pooled=round(_pct(pooled, 0.9), 3) if pooled else None,
@@ -477,19 +497,28 @@ AVOID = REV_OPTIONS + ('backdash', 'dash', 'fjump', 'njump', 'bjump', 'iair', 'd
 
 
 def classify(r, cal, wk=None):
-    """Fill jump_class, choice (for jump rows), sj_need, in_range, sj_available, air_active on a row dict (stored measures).
-    wk: the wake_ups fields for this wake-up (def_option), for the distance check of an oki jump whose attack whiffed."""
+    """Fill jump_class, choice (for jump rows), sj_need, sj_magic, rev_move / rev_startup, in_range, sj_available,
+    air_active and exception on a row dict (stored measures). wk: the wake_ups fields for this wake-up (def_option,
+    def_move), for the distance check of an oki jump whose attack whiffed and for Lily's stock."""
     ch = r['attacker_char']
     need = need_for(ch)
     r['sj_need'] = need
+    rv = reversal_for(r, wk)
+    r['rev_move'], r['rev_startup'] = rv['move'], rv['startup']
+    magic = WR.magic(need, rv['startup'])
+    r['sj_magic'] = magic
+    armor = rv['armor'] if need is not None else None
+    r['exception'] = None
     reach = reach_of(cal, ch)
-    # walking forward in the spare frames (kd_adv - sj_need) closes distance before the jump
-    spare = max(0, (r.get('kd_adv') or 0) - (need or SJ_DEFAULT))
+    # walking forward in the spare frames (kd_adv - sj_magic) closes distance before the jump
+    spare = max(0, (r.get('kd_adv') or 0) - (magic or SJ_DEFAULT))
     walk = ((cal.get('walk') or {}).get(ch) or [0])[0]
     r['in_range'] = None if (reach is None or r.get('dist_free') is None) else int(r['dist_free'] - spare * walk <= reach)
     if r.get('contact') in ('block', 'hit', 'parry', 'perfect parry'): r['in_range'] = 1   # the oki jump's attack did connect
-    r['sj_available'] = None if need is None or r.get('kd_adv') is None or r['in_range'] is None else \
-        int(r['kd_adv'] >= need and r['in_range'] == 1)
+    r['sj_available'] = None if magic is None or r.get('kd_adv') is None or r['in_range'] is None else \
+        int(r['kd_adv'] >= magic and r['in_range'] == 1)
+    if armor and r['sj_available'] == 1:   # an armored reversal goes through a safe jump: not available (T-164 Q4)
+        r['sj_available'] = 0; r['exception'] = f'{ARMOR_NOTE} ({armor})'
     if r.get('jump_rel') is None:
         r['jump_class'] = None; r['air_active'] = None
         if r.get('choice') in JUMP_CHOICE.values(): r['choice'] = 'jump'
@@ -518,7 +547,10 @@ def classify(r, cal, wk=None):
     elif r.get('air_rel') is None or active == 'early':
         cls = 'late' if (r.get('land_rel') is not None and r['land_rel'] > EMPTY_LATE) else 'empty'
     elif active is None: cls = 'unknown'
-    elif active == 1: cls = 'safe' if d >= need else 'meaty'
+    elif active == 1:
+        cls = 'safe' if d >= magic else 'meaty'
+        if cls == 'safe' and armor:   # T-164 Q4: the armored reversal beats it, so it isn't safe
+            cls = 'meaty'; r['exception'] = f'{ARMOR_NOTE} ({armor})'
     else: cls = 'late'
     r['jump_class'] = cls
     r['air_active'] = None if active is None else (0 if active == 'early' else active)
@@ -573,8 +605,6 @@ def build_rows(set_key, rid, pid, chs, facts, cal, wakes):
         r.update(set_key=set_key, replay_id=rid, attacker_id=pid[a], defender_id=pid[o], attacker_char=chs[a], defender_char=chs[o])
         wk = wakes.get((rid, r['wake_frame'])) if r['wake_frame'] is not None else None
         classify(r, cal, wk)
-        if r['choice'] == 'safe jump' and wk:
-            r['exception'] = exception_for(r['defender_char'], wk.get('def_move'))
         rows.append(r)
     return rows
 
@@ -675,7 +705,6 @@ def rescore(con, set_keys=None, cal=None):
         for r in rows:
             wk = wakes.get((r['replay_id'], r['wake_frame'])) if r['wake_frame'] is not None else None
             classify(r, cal, wk)
-            r['exception'] = exception_for(r['defender_char'], wk.get('def_move')) if (r['choice'] == 'safe jump' and wk) else None
         _write(con, sk, rows, charof, wakes); n += 1
         if n % 200 == 0: con.commit()
         _chunk(con)
@@ -752,7 +781,8 @@ def show(con, set_key, player=None):
     L = [f'{sk}: {len(rows)} knockdowns']
     for r in rows:
         wk = wakes.get((r['replay_id'], r['wake_frame'])) or {}
-        need = f"/{r['sj_need']}" if r['sj_need'] else ''
+        need = f"/{r['sj_magic']}" if r['sj_magic'] else ''
+        if r['sj_magic'] and r['rev_move']: need += f" vs {r['rev_move']} {r['rev_startup']}f"
         where = 'corner' if r['def_cornered'] else 'midscreen'
         s = (f"  G{gno.get(r['replay_id'])} R{r['round']} @{r['round_timer']}  {names.get(r['attacker_id'])} ({r['attacker_char']}) "
              f"knocked down {names.get(r['defender_id'])} ({r['kd_move'] or '?'}, {r['kd_kind']}), {where}: "
@@ -772,7 +802,7 @@ def show(con, set_key, player=None):
             s += ')'
         if wk.get('def_option'): s += f"; defender: {wk['def_option']}{' (' + wk['def_move'] + ')' if wk.get('def_move') else ''}"
         if r['parry']: s += f", {r['parry']} parry"
-        if r['exception']: s += f"; EXCEPTION: {r['exception']}"
+        if r['exception']: s += f"; {r['exception']}"
         L.append(s)
     return '\n'.join(L)
 

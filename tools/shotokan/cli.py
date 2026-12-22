@@ -113,6 +113,10 @@ Database and outputs
                                           each patch-notes move matched to move ids by input, uncertain matches marked for a hand check
   frames verify-labels [--limit N] [--seed S]  T-117 check on a sample of captures: special strengths with the id map vs the
                                           input rule, Classic and Modern sides apart (read-only)
+  driveimpact backfill [--set KEY] [--workers N] [--limit N]  drive_impact_events + dix_* / dinf_* / dic_* counters from the captures
+                                          without a re-analysis (T-162; backs up first; --limit: the first N sets, for a timing run on a copy)
+  driveimpact show SET_KEY                one set's Drive Impacts: context, read or likely reaction, outcome, net damage, flags
+  driveimpact table [--player CFN|NAME] [--char C]  Drive Impacts by context and outcome: share, landed %, net per Drive Impact
   timeline backfill [--set KEY] [--workers N]  round_states (the game-state timeline: events + a 1 s tick over the whole round (T-12), both
                                           players' state) from the captures without a re-analysis (backs up first)
   timeline show SET_KEY [--game G] [--round R] [--trigger T]  one set's timeline rows (@timer, health %, Drive, super, wall in squares)
@@ -125,16 +129,21 @@ Database and outputs
                                           player's P) and each game's 3 biggest swings (combo, burnout, super, wake-up); state only
   winchance corner [--char C] [--version V]  the corner's worth in health (T-155): the cornered coefficient over the health slope
                                           at @50, even state; % of max health and damage for C (10,000 unless MAX_HEALTH lists C)
-  carry check --char C [--player NAME|CFN] [--gap 300] [--any-budget] [--examples N]  T-155 read-only check: combos that took the damage route
-                                          when a carry route from the same starter (reaching the corner from that spot) was
-                                          worth 300+ more with the corner value added, for no more Drive / super
-                                          (--any-budget: any the attacker had); counts, by player, examples (G/R/@)
+  carry check --char C [--player NAME|CFN] [--set KEY] [--gap 300] [--any-budget] [--examples N]  T-155 / T-157 read-only check:
+                                          combos that took the damage route when a route from the same starter that reaches
+                                          the corner from that spot (carry against the wall behind the victim at the end, side
+                                          switches included) or escapes it by a side switch was worth 300+ more with the corner
+                                          value added, for no more Drive / super (--any-budget: any the attacker had); counts,
+                                          by kind and player, examples (G/R/@); --set: one set's combos (routes stay pooled)
   carry routes --char C [--starter S]     the route comparison with carry value (median damage + corner value when the route
-                                          reaches the corner from 3 / 5 / 8 squares out)
+                                          reaches the corner from 3 / 5 / 7 squares out); carry '+' = a lower bound, swap = side switches
+  carry backfill [--set KEY]              set_stats / game_stats carry_flags / carry_rounds for every set (or KEY prefix) against
+                                          the current route pool (T-157; the ingest step `carry` does one set; backs up first)
   safejump backfill [--set KEY] [--workers N]  knockdowns + sj_* / sjd_* counters from the captures, no re-analysis; all sets also
                                           remeasure tools\\safejump_calibration.json (air-attack windows, oki-jump reach, walk speed) (backs up first)
   safejump rescore [--set KEY]            reclassify stored knockdowns with the current calibration and rewrite the counters (DB only; backs up first)
-  safejump show SET_KEY [--player NAME]   one set's knockdowns: advantage vs the safe-jump number, oki choice, jump frames, contact, defender's answer
+  safejump show SET_KEY [--player NAME]   one set's knockdowns: advantage vs the safe-jump number against the defender's fastest usable reversal, oki choice, jump frames, contact, defender's answer
+  safejump reversals [--char C]           the fastest-reversal table per character (frame data; free / stock / OD / SA1-3, armored ones, no free reversal) (T-164)
   safejump table [--player CFN|NAME] [--char C] [--vs C] [--notable | --others]  oki choices, safe jumps when available, outcome mix, empty-jump baits
   install backfill [--set KEY] [--workers N]  install_activations, the install flag (pressure_strings, oki_strings, pokes, press_outcomes) and
                                           inst_* counters from the captures of the six install characters, no re-analysis (backs up first)
@@ -809,6 +818,33 @@ def _main(argv=None):
         else:
             sys.exit('burnout backfill [--set KEY] [--workers N] | show SET_KEY [--player NAME] | table [--player CFN|NAME] [--char C] [--control] [--workers N]')
         return
+    if cmd == 'driveimpact':   # 2026-12-21: Drive Impact context and outcome (T-162; shotokan/driveimpact.py)
+        from shotokan import store, driveimpact as DI
+        db = store.default_db()
+        if sub == 'backfill':
+            ap = argparse.ArgumentParser(prog='cli.py driveimpact backfill'); ap.add_argument('--set'); ap.add_argument('--workers', type=int)
+            ap.add_argument('--limit', type=int, help='only the first N sets (a timing run on a copy)')
+            a = ap.parse_args(rest)
+            print('backup:', store.backup_recent(db, 'driveimpact-backfill'))
+            print(DI.backfill(db, a.set, a.workers, limit=a.limit))
+        elif sub == 'show':
+            ap = argparse.ArgumentParser(prog='cli.py driveimpact show'); ap.add_argument('set_key')
+            a = ap.parse_args(rest)
+            con = store.connect(readonly=True); print(DI.show(con, a.set_key)); con.close()
+        elif sub == 'table':
+            ap = argparse.ArgumentParser(prog='cli.py driveimpact table'); ap.add_argument('--player'); ap.add_argument('--char')
+            a = ap.parse_args(rest)
+            con = store.connect(readonly=True); where, args = '', []
+            if a.player:
+                r = con.execute('SELECT player_id FROM players WHERE cfn_id = ? OR name = ?', (a.player, a.player)).fetchone()
+                if not r: sys.exit(f'no player {a.player}')
+                where += ' AND e.player_id = ?'; args.append(r[0])
+            if a.char:
+                where += ' AND e.char = ?'; args.append(a.char)
+            print(DI.table(con, where, tuple(args))); con.close()
+        else:
+            sys.exit('driveimpact backfill [--set KEY] [--workers N] [--limit N] | show SET_KEY | table [--player CFN|NAME] [--char C]')
+        return
     if cmd == 'timeline':   # 2026-12-16: the game-state timeline (T-36; shotokan/timeline.py, state from shotokan/gamestate.py)
         from shotokan import store, timeline as TL
         db = store.default_db()
@@ -869,8 +905,23 @@ def _main(argv=None):
         ap = argparse.ArgumentParser(prog=f'cli.py carry {sub}'); ap.add_argument('--char', required=True)
         ap.add_argument('--player'); ap.add_argument('--gap', type=int, default=CA.GAP); ap.add_argument('--examples', type=int, default=10)
         ap.add_argument('--starter'); ap.add_argument('--version', type=int); ap.add_argument('--any-budget', action='store_true')
+        ap.add_argument('--set')
+        if sub == 'backfill':   # T-157 Q4: carry_flags / carry_rounds for every set against the current route pool (writes sf6.db)
+            bp = argparse.ArgumentParser(prog='cli.py carry backfill'); bp.add_argument('--set'); b = bp.parse_args(rest)
+            import sqlite3
+            from shotokan.store import chunk as _chunk
+            db = store.default_db()
+            print('backup:', store.backup_recent(db, 'carry-backfill'))
+            con = sqlite3.connect(db); store.ensure(con, db)
+            try:
+                n_sets, n_flags = CA.fill_all(con, b.set)
+                con.commit(); _chunk(con, sets=n_sets)
+            finally:
+                con.close()
+            print(f'carry backfill: {n_flags} flagged combos in {n_sets} sets')
+            return
         if sub not in ('check', 'routes'):
-            sys.exit('carry check --char C [--player NAME|CFN] [--gap 300] [--examples N] [--version V] | routes --char C [--starter S]')
+            sys.exit('carry check --char C [--player NAME|CFN] [--set KEY] [--gap 300] [--examples N] [--version V] | routes --char C [--starter S] | backfill [--set KEY]')
         a = ap.parse_args(rest)
         con = store.connect(readonly=True)
         try:
@@ -885,7 +936,7 @@ def _main(argv=None):
                     if not r:
                         sys.exit(f'no player {a.player}')
                     pid = r[0]
-                print(CA.check_text(CA.check(con, a.char, a.gap, pid, w, 'any' if a.any_budget else 'same'), a.examples))
+                print(CA.check_text(CA.check(con, a.char, a.gap, pid, w, 'any' if a.any_budget else 'same', set_key=a.set), a.examples))
         finally:
             con.close()
         return
@@ -905,6 +956,10 @@ def _main(argv=None):
             ap = argparse.ArgumentParser(prog='cli.py safejump show'); ap.add_argument('set_key'); ap.add_argument('--player')
             a = ap.parse_args(rest)
             con = store.connect(readonly=True); print(SJ.show(con, a.set_key, a.player)); con.close()
+        elif sub == 'reversals':   # T-164: the defender's fastest usable reversal per character (shotokan/wakerev.py)
+            from shotokan import wakerev as WR
+            ap = argparse.ArgumentParser(prog='cli.py safejump reversals'); ap.add_argument('--char'); a = ap.parse_args(rest)
+            print(WR.table_text(a.char))
         elif sub == 'table':
             ap = argparse.ArgumentParser(prog='cli.py safejump table'); ap.add_argument('--player'); ap.add_argument('--char')
             ap.add_argument('--vs'); ap.add_argument('--notable', action='store_true'); ap.add_argument('--others', action='store_true')
@@ -922,7 +977,7 @@ def _main(argv=None):
                 where += f" AND {'' if a.notable else 'NOT '}EXISTS (SELECT 1 FROM player_flags f WHERE f.player_id = k.attacker_id AND f.flag = 'notable')"
             print(SJ.table(con, where, tuple(args))); con.close()
         else:
-            sys.exit('safejump backfill [--set KEY] [--workers N] | rescore [--set KEY] | show SET_KEY [--player NAME] | table [--player CFN|NAME] [--char C] [--vs C] [--notable | --others]')
+            sys.exit('safejump backfill [--set KEY] [--workers N] | rescore [--set KEY] | show SET_KEY [--player NAME] | reversals [--char C] | table [--player CFN|NAME] [--char C] [--vs C] [--notable | --others]')
         return
     if cmd == 'install':   # 2026-12-16: install tracking (shotokan/install.py)
         from shotokan import store, install as IN

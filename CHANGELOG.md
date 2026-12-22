@@ -2,6 +2,12 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.5.14 (2026-12-21, T-157, T-162, T-163, T-164: corner carry fix, Drive Impact context, defender-aware safe jumps)
+- Bundled tools: the T-157 corner carry check changes (carry.py, ingest step `carry`, internal carry_flags metric, Full review finding).
+- Bundled tools: Drive Impact context and outcome per Drive Impact (T-162), `cli.py driveimpact`, and the new Drive metrics.
+- Bundled tools: Drive Impact outcome fixes (T-162b: back dash, crumple and wall splat read from the capture's reactions). (T-162)
+- Bundled tools: defender-aware safe-jump numbers (T-164: fastest usable reversal per character, armored reversals flagged) and the back-dash fix in the timeline and safe-jump steps (T-163).
+
 ## 0.5.13 (2026-12-20, T-159, T-160, T-161: safe by spacing, lights thrown, findings by patch)
 - Bundled tools: the T-159 attacker counters and the T-160 lights-thrown step, metric and Quick reads habit.
 - Bundled tools: `findings recount --by-patch` (T-161).

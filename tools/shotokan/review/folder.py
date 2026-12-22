@@ -237,6 +237,8 @@ def full_review(d, story, turns, habits, arch, plan, fixes, training, findings=N
                 if g('S', 'cf_games') else 'Counter hits and punish counters: unclear (captures without the counter flags), ') +
                 f"throws {g('S','throws')}/{g('O','throws')}, burnouts {g('S','burnouts')}/{g('O','burnouts')}, decision presses {g('S','decision_presses')}/{g('O','decision_presses')} ({F} / {O}). "
                 f"Cornered {g('S','cornered_frames')//60} s / {g('O','cornered_frames')//60} s.", evidence='hits, set_stats')] + (findings or [])
+    from .. import carry   # T-157 Q4: one finding per flagged combo of a checked character (Cammy), either player
+    out['findings'] += carry.review_findings(c, K, name)
     c.close()
     if dry:
         return out

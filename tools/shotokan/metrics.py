@@ -572,6 +572,20 @@ ALL += [
               "Drive Rush / Drive Parry of theirs in the same or the previous second. Internal (T-160, 2026-12-20): for the Quick reads "
               "habit and coaching, not on the site or in report group tables."),
 ]
+# ---- corner carry check (T-157, 2026-12-21; shotokan/carry.py, ingest step 'carry'): combos that took the damage route when a
+# route from the same starter that reaches the corner was worth 300+ more; checked characters only (escape credit off, T-166)
+ALL += [
+    B('carry_rounds', 'Rounds on a carry-checked character',
+      "Rounds the player played on a character the corner carry check covers (shotokan/carry.CHARS: Cammy): the per-round base of "
+      "Corner carry flags (T-157, 2026-12-21)."),
+    C('carry_flags', 'Corner carry flags', 'Position', 'lower', den='carry_rounds', since='2026-12-21',
+      meaning="Combos that took the damage route when a route from the same starter, seen 3+ times, would have been worth 300+ more "
+              "with the corner priced in health (the win-chance model's corner value, about 7.4% of max health): it reaches the corner "
+              "from that spot (carry measured against the wall behind the victim at the end, side switches included), for the "
+              "same Drive, super and stocks or less; a side switch out of the attacker's own corner gets no extra credit. Per round on a checked "
+              "character (Cammy). Internal (T-157, 2026-12-21): for the Full review line and coaching, not on the site or in report "
+              "group tables."),
+]
 # ---- punish starter chosen vs best available (2026-12-16, shog via Discord; shotokan/punish.py, ingest step 'punish'):
 # per punished block punish window, the starter used against the highest-value library route the punisher could start
 # (startup <= the window, reaches, the Drive / super the player spent). Counters per defender, set-level (set_stats pst_*).
@@ -792,11 +806,12 @@ for _o, _lab, _what in _WOPT:
     ]
 # Safe jumps on oki (2026-12-16, shotokan/safejump.py, table knockdowns; shog approved via Discord). Safe-jump knockdown
 # advantage by the jumping character: Chun-Li +46, Zangief +43, A.K.I. +44, everyone else +42; Dhalsim's oki jumps are
-# 'setup jump' (no number). Counters sj_* are the attacker's, sjd_* the defender's.
+# 'setup jump' (no number). Counters sj_* are the attacker's, sjd_* the defender's. Since T-164 (2026-12-21) the number
+# against each wake-up is the standard one - (the defender's fastest usable reversal startup - 5) (shotokan/wakerev.py).
 _SJ = '2026-12-16'
 SJ_CHOICES = (
-    ('safe', 'Safe jump', 'a safe jump: the air attack active on the wake-up frame and the jump started at least the character\'s safe-jump number of frames before it'),
-    ('meaty', 'Meaty jump (not safe)', 'a meaty air attack on the wake-up frame from a jump started too late to land in time to block a 4-frame reversal'),
+    ('safe', 'Safe jump', 'a safe jump: the air attack active on the wake-up frame and the jump started at least the safe-jump number of frames before it (the character\'s standard number, which assumes a 5-frame reversal, minus the defender\'s fastest usable reversal startup - 5; since 2026-12-21)'),
+    ('meaty', 'Meaty jump (not safe)', 'a meaty air attack on the wake-up frame from a jump started too late to land in time to block the defender\'s fastest usable reversal, or against a defender who could use an armored reversal (E. Honda OD Sumo Headbutt)'),
     ('late', 'Late jump', 'a jump whose air attack was active only after the wake-up (or an empty jump landing 10+ frames after it)'),
     ('empty', 'Empty jump', 'an oki jump with no air attack (or one that was over before the wake-up)'),
     ('setup', 'Setup jump (Dhalsim)', "a Dhalsim oki jump (no safe-jump number; recorded, not judged)"),
@@ -814,8 +829,9 @@ SJ_RES = (('blocked', 'blocked'), ('hit', 'hit'), ('pparry', 'perfect parried'),
           ('revblocked', 'reversal blocked'), ('beaten', 'beaten (the jumper was hit)'), ('other', 'other (whiffed: backdash, jump, ...)'))
 ALL += [
     B('sj_kd', 'Knockdowns (oki choice base)', 'Knockdowns the player scored (including rounds that ended first): the base of the oki-choice shares (2026-12-16).'),
-    B('sj_avail', 'Knockdowns with a safe jump available', "Knockdowns at or above the player's safe-jump number (Chun-Li +46, Zangief +43, A.K.I. +44, "
-      'others +42; none for Dhalsim) with the defender within oki-jump reach after walking forward in the spare frames (2026-12-16).'),
+    B('sj_avail', 'Knockdowns with a safe jump available', "Knockdowns at or above the player's safe-jump number against the defender (the standard "
+      "Chun-Li +46, Zangief +43, A.K.I. +44, others +42, none for Dhalsim, minus the defender's fastest usable reversal startup - 5 since "
+      '2026-12-21) with the defender within oki-jump reach after walking forward in the spare frames and no usable armored reversal (2026-12-16).'),
     B('sjd_safe', 'Safe jumps faced', "The opponent's safe jumps on the player's wake-up (2026-12-16)."),
     B('sjd_empty', 'Empty oki jumps faced', "The opponent's empty jumps on the player's wake-up (2026-12-16)."),
     R('safe_jump_available_pct', 'sj_avail_safe', 'sj_avail', 'Safe jumps when available (%)', 'Offense', None, since=_SJ,
@@ -824,7 +840,7 @@ ALL += [
       meaning='Knockdowns with a safe jump available where the player jumped at all (safe, meaty, late, empty or unknown).'),
     C('safe_jumps', 'Safe jumps', 'Offense', None, num='sj_kd_safe', since=_SJ,
       meaning="Safe jumps on the opponent's wake-up (the air attack active on the wake-up frame, the jump started at least the "
-              "character's safe-jump number of frames before it)."),
+              "safe-jump number against the defender's fastest usable reversal of frames before it)."),
 ] + [R(f'oki_choice_{_c}_pct', f'sj_kd_{_c}', 'sj_kd', f'Oki choice: {_lab} (%)', 'Offense', None, since=_SJ,
        meaning=f"Share of the player's knockdowns where the first oki choice was {_what} (knockdowns table).")
      for _c, _lab, _what in SJ_CHOICES] + [
@@ -856,7 +872,7 @@ ALL += [
     R('safe_jump_faced_rev_pct', 'sjd_safe_rev', 'sjd_safe', 'Safe jumps faced: reversal attempted (%)', 'Defense', 'lower', since=_SJ,
       meaning="The player reversaled into the opponent's safe jump (wake_ups def_option: invincible, armored, other special / super, Drive Reversal)."),
     R('safe_jump_faced_beat_pct', 'sjd_safe_beat', 'sjd_safe', 'Safe jumps faced: beaten (%)', 'Defense', 'higher', since=_SJ,
-      meaning="The player hit the jumper (a listed exception such as Lily Tomahawk Buster with a Condor Wind stock, an anti-air, or a mistimed jump)."),
+      meaning="The player hit the jumper (an anti-air, a reversal the jump wasn't timed for, or a mistimed jump)."),
     R('empty_jump_faced_parried_pct', 'sjd_empty_parried', 'sjd_empty', 'Empty oki jumps faced: parried (baited) (%)', 'Defense', 'lower', since=_SJ,
       meaning="The opponent's empty oki jumps where the player Drive Parried (baited)."),
     R('empty_jump_faced_punished_pct', 'sjd_empty_punished', 'sjd_empty', 'Empty oki jumps faced: baited and punished (%)', 'Defense', 'lower', since=_SJ,
@@ -971,6 +987,77 @@ def _rekka_metrics(mp, a, d, w, defn, since):
 
 ALL += [m for k in _RK_KINDS for m in _rekka_metrics(*k)]
 
+# ---- Drive Impact context and outcome (T-162, grilled and approved 2026-12-21, Q1-Q6; shotokan/driveimpact.py, table
+# drive_impact_events, ingest step 'driveimpact'). Counters dix_* (per Drive Impact), dinf_* (near-free chances), dic_* (chances
+# per class of the opponent's action, scored like poker: rate and net per chance against how often the opponent showed it).
+_DI = '2026-12-21'
+_DI_LANDED = 'hit, crumple, wall stun or broke their armor (shotokan/driveimpact.py LANDED)'
+_DI_NET = ("permanent life lost, the opponent's minus the player's, from the Drive Impact's start to the end of the next exchange "
+           "(the next neutral reset after a new exchange, or 3 s after both players are free again; a combo still running is followed to its end)")
+_DI_CTX = (
+    ('combo', 'in a combo', 'the opponent in hitstun, held, stunned or juggled when it started', None),
+    ('answer', 'answering a Drive Impact', "the opponent already in their own Drive Impact", None),
+    ('wakeup', 'on wake-up', 'the opponent falling into a knockdown, knocked down or getting up', None),
+    ('committed', 'vs a committed move', 'the opponent in the startup, active or recovery frames of a move, in the air, in a Drive Rush, a dash or a Drive Parry', None),
+    ('cold', 'as a cold read', "none of the above: the opponent standing, crouching, walking or blocking (neutral, or the player's own pressure)", None),
+    ('cold_neutral', 'as a cold read in neutral', "a cold read with the opponent not blocking: the cold neutral Drive Impacts, the 'stop raw Drive Impact' target", 'lower'),
+)
+_DI_CLS = (
+    ('drive_impact', 'Opponent Drive Impacts answered with a Drive Impact', 'opponent Drive Impact', 'a Drive Impact of theirs'),
+    ('drive_rush', 'Opponent Drive Rushes met with a Drive Impact', 'opponent Drive Rush', 'a Drive Rush'),
+    ('jump', 'Opponent jumps met with a Drive Impact', 'opponent jump', 'a jump (any airborne run)'),
+    ('move', 'Opponent attacks met with a Drive Impact', 'opponent attack', 'an attack on the ground (a normal, special, super or throw; a string counts once)'),
+    ('wakeup', 'Opponent knockdowns met with a wake-up Drive Impact', 'opponent knockdown', 'a knockdown (the fall, the time down and the wake-up)'),
+)
+ALL += [B('dix_n', 'Drive Impacts (per-Drive Impact table)', 'Drive Impacts in drive_impact_events (T-162): the base of the per-Drive Impact rates.')]
+for _k, _lab, _what, _better in _DI_CTX:
+    ALL += [
+        C(f'di_{_k}', f'Drive Impacts {_lab}', 'Drive', _better, num=f'dix_{_k}_n', since=_DI,
+          meaning=f'Drive Impacts started {_lab}: {_what}. Per round.'),
+        R(f'di_{_k}_hit_pct', f'dix_{_k}_hit', f'dix_{_k}_n', f'Drive Impacts {_lab} that hit (%)', 'Drive', 'higher', since=_DI,
+          meaning=f'Of the Drive Impacts started {_lab}, the share that landed: {_DI_LANDED}.'),
+        Metric(f'di_{_k}_net', f'Net damage per Drive Impact {_lab}', 'Drive', 'ratio', num=f'dix_{_k}_net', den=f'dix_{_k}_n', better='higher', since=_DI,
+               meaning=f'Per Drive Impact started {_lab}: {_DI_NET}.'),
+    ]
+ALL += [
+    R('di_reaction_pct', 'dix_reaction_n', 'dix_committed_n', 'Drive Impacts vs a committed move that were likely reactions (%)', 'Drive', None, since=_DI,
+      meaning='Of the Drive Impacts thrown at a committed move, the share started 15 or more frames into it: likely reactions '
+              '(the timing allows one; never certain). The rest are reads.'),
+    R('di_reaction_hit_pct', 'dix_reaction_hit', 'dix_reaction_n', 'Likely-reaction Drive Impacts that hit (%)', 'Drive', 'higher', since=_DI,
+      meaning=f'Drive Impacts started 15 or more frames into a committed move (likely reactions) that landed: {_DI_LANDED}.'),
+    Metric('di_reaction_net', 'Net damage per likely-reaction Drive Impact', 'Drive', 'ratio', num='dix_reaction_net', den='dix_reaction_n', better='higher', since=_DI,
+           meaning=f'Per Drive Impact started 15 or more frames into a committed move (a likely reaction): {_DI_NET}.'),
+    R('di_read_hit_pct', 'dix_read_hit', 'dix_read_n', 'Read Drive Impacts that hit (%)', 'Drive', 'higher', since=_DI,
+      meaning=f'Drive Impacts that were reads (not in a combo, not answering a Drive Impact, not a likely reaction) that landed: {_DI_LANDED}.'),
+    Metric('di_read_net', 'Net damage per read Drive Impact', 'Drive', 'ratio', num='dix_read_net', den='dix_read_n', better='higher', since=_DI,
+           meaning=f'Per read Drive Impact (not in a combo, not answering a Drive Impact, not a likely reaction): {_DI_NET}.'),
+    R('di_on_burnout_pct', 'dix_opp_burnout', 'dix_n', 'Drive Impacts on a burnt-out opponent (%)', 'Drive', None, since=_DI,
+      meaning='The share of Drive Impacts started while the opponent was burnt out: the situation mix behind the Drive Impact rates.'),
+    R('di_near_free_taken_pct', 'dinf_taken', 'dinf_chances', 'Near-free Drive Impact chances taken (%)', 'Drive', 'higher', since=_DI,
+      meaning='A near-free chance: the opponent burnt out, or cornered with 1 bar of Drive or less, while the player holds a bar and '
+              'is not burnt out; counted once per burnout and once per cornered spell, left out when that window is shorter than a '
+              'Drive Impact\'s startup (26 frames) or the player spent all of it in hit- or blockstun. Taken: the player started a '
+              'Drive Impact in it. Judged on taken only, not on the result.'),
+    R('di_near_free_burnout_taken_pct', 'dinf_bo_taken', 'dinf_bo_chances', 'Near-free chances on a burnt-out opponent taken (%)', 'Drive', 'higher', since=_DI,
+      meaning='Near-free chances (see Near-free Drive Impact chances taken) from an opponent burnout, taken with a Drive Impact.'),
+    R('di_near_free_cornered_taken_pct', 'dinf_cn_taken', 'dinf_cn_chances', 'Near-free chances on a cornered opponent at 1 bar or less taken (%)', 'Drive', 'higher', since=_DI,
+      meaning='Near-free chances (see Near-free Drive Impact chances taken) from the opponent cornered with 1 bar of Drive or less, not burnt out, taken with a Drive Impact.'),
+    B('dinf_chances', 'Near-free Drive Impact chances', 'Opponent burnouts and cornered spells at 1 bar or less while the player held a bar (see Near-free Drive Impact chances taken).'),
+    B('dinf_bo_chances', 'Near-free chances: opponent burnt out', 'Near-free chances from an opponent burnout.'),
+    B('dinf_cn_chances', 'Near-free chances: opponent cornered at 1 bar or less', 'Near-free chances from the opponent cornered with 1 bar of Drive or less.'),
+]
+for _c, _lab, _word, _what in _DI_CLS:
+    ALL += [
+        R(f'di_vs_{_c}_pct', f'dic_{_c}_taken', f'dic_{_c}_chances', f'{_lab} (%)', 'Drive', None, since=_DI,
+          meaning=f'Scored like poker: a chance is each time the opponent showed {_what} while the player could have started a '
+                  f'Drive Impact (live, 1+ bar, not burnt out, free on the ground, on at least one frame of it); the rate is the '
+                  f'share of those chances the player took. No range cut: a chance is the opponent showing the action, not a sure punish.'),
+        Metric(f'di_vs_{_c}_net', f'Drive Impact net damage per {_word} shown', 'Drive', 'ratio', num=f'dic_{_c}_net', den=f'dic_{_c}_chances',
+               better='higher', since=_DI,
+               meaning=f'The net damage of the Drive Impacts taken against {_what}, per chance (taken or not): {_DI_NET}.'),
+        B(f'dic_{_c}_chances', f'Chances: {_word} shown', f'Times the opponent showed {_what} while the player could have started a Drive Impact.'),
+    ]
+
 BY_KEY = {m.key: m for m in ALL}
 for m in ALL:
     for a in m.aliases:
@@ -981,9 +1068,11 @@ assert len({m.key for m in ALL}) == len(ALL), 'duplicate metric key'
 # (mid) block punish metrics stay internal: kept in the registry, metric_defs, set_stats and the band / findings work, left out
 # of the group-wide tables readers see (reports' metric tables by group; the web API's pooled outputs keep the same list), and
 # named in the generated Quick reads only as a leak (quick_review_reads.mid_punish_leak).
-# T-159 / T-160 (2026-12-20): the attacker's unsafe moves at range and the lights thrown stay internal the same way.
+# T-159 / T-160 (2026-12-20): the attacker's unsafe moves at range and the lights thrown stay internal the same way; T-157
+# (2026-12-21) the corner carry flags too, until they hold for a few sessions.
 INTERNAL = frozenset({'mid_punish_pct', 'mid_punish_mv_pct', 'punish_windows_mid', 'punish_windows_mid_mv',
-                      'unsafe_blocked', 'unsafe_at_range', 'unsafe_at_range_pct', 'unsafe_at_range_punished_pct', 'lights_thrown'})
+                      'unsafe_blocked', 'unsafe_at_range', 'unsafe_at_range_pct', 'unsafe_at_range_punished_pct', 'lights_thrown',
+                      'carry_flags', 'carry_rounds'})   # T-157 (2026-12-21): the corner carry check
 assert INTERNAL <= set(BY_KEY), 'INTERNAL names a metric the registry lacks'
 
 

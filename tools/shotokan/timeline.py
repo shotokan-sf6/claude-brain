@@ -73,7 +73,8 @@ LIVE = G.LIVE
 
 DOWN_ST = {'DOWN', 'GETUP'}       # knocked down (safejump.KD_ST). Not UKEMI: both players run it after a throw tech (HOLD > UKEMI
                                   # 43 frames, checked 2026-12-16); not SLEEP: the KO pose, outside live play
-HELD_ST = {'DAMAGE', 'HOLD', 'NOKI'}                         # being hit or thrown
+HELD_ST = {'DAMAGE', 'HOLD'}                                 # being hit or thrown (T-163: NOKI left out, it is the back dash
+                                                             # BAS_DASH_B, never hitstun; as wakeup.py, driveimpact.py)
 FREE_ST = {'STD', 'STAND', 'SIT', 'SITD', 'WALK', 'DUCK_WALK', 'FOOTWORK', 'DASH', 'KDASH', 'DEF', 'STAND_TURN', 'SIT_TURN'}
 SPEND_KINDS = ('Drive Rush', 'OD', 'Drive Reversal', 'Super Jump')
 TRIGGERS = ('round_start', 'combo_end', 'knockdown', 'wakeup', 'burnout_start', 'burnout_end', 'super', 'drive_impact',

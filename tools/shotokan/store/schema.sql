@@ -409,11 +409,11 @@ CREATE TABLE IF NOT EXISTS knockdowns (           -- one row per knockdown: knoc
   kd_move TEXT,            -- the knockdown hit, with its character ("Ed Psycho Upper")
   kd_kind TEXT,            -- normal recovery / back recovery / hard knockdown / knockdown
   kd_adv INTEGER,          -- frames from the attacker's first free frame to the defender's first actionable frame (hits.kd_adv's rule)
-  sj_need INTEGER,         -- the jumping character's safe-jump knockdown advantage: Chun-Li 46, Zangief 43, A.K.I. 44, others 42; NULL for Dhalsim (shog, 2026-12-16)
+  sj_need INTEGER,         -- the jumping character's standard safe-jump knockdown advantage (it assumes a 5-frame reversal): Chun-Li 46, Zangief 43, A.K.I. 44, others 42; NULL for Dhalsim (2026-12-16)
   def_cornered INTEGER,    -- the defender cornered at the wake-up (gamestate.state_at)
   dist_free REAL,          -- the attacker at their free frame to the defender at the wake-up, units (squares = units / 2)
   in_range INTEGER,        -- distance check: within the character's oki-jump reach after walking forward in the spare frames (safejump_calibration.json)
-  sj_available INTEGER,    -- 1: kd_adv >= sj_need and in range (a safe jump was available)
+  sj_available INTEGER,    -- 1: kd_adv >= sj_magic and in range (a safe jump was available); 0 when the defender could use an armored reversal (T-164)
   choice TEXT,             -- safe jump, meaty jump, late jump, empty jump, setup jump, jump, ground meaty, throw, frame kill, walk back, shimmy, wait, round ended, nothing
   frame_kill TEXT,         -- what killed frames first: '<Char> <move>' (a whiffed button), forward dash, Drive Rush, jump (landed 12+ frames before the wake-up)
   press_move TEXT, press_rel INTEGER,      -- ground meaty / throw: the press, with its character, and its start - the wake-up frame
@@ -430,7 +430,11 @@ CREATE TABLE IF NOT EXISTS knockdowns (           -- one row per knockdown: knoc
   land_adv INTEGER,        -- blocked / parried oki jump: the defender's free frame - the attacker's first actionable frame after landing
   def_drive REAL,          -- the defender's Drive change from the contact to the end of its hitstop (bars; negative = lost)
   next_kind TEXT, next_move TEXT, next_result TEXT,   -- the attacker's first ground press within 60 frames of landing: throw / strike / drive rush; hit, punish counter, throw, teched, blocked, whiff, got hit
-  exception TEXT);         -- a listed reversal that beats a +42 safe jump, used against this safe jump (Lily Tomahawk Buster with a Condor Wind stock)
+  exception TEXT,          -- 'safe jump beaten by armor (<Char> <move>)': the defender could use an armored reversal (E. Honda OD Sumo Headbutt) where a safe jump was otherwise available or the jump was safe (T-164; until then the Lily Condor Wind exception)
+  def_drive_w INTEGER, def_super_w INTEGER, def_burnout_w INTEGER,   -- the defender's Drive (0-60,000), super (0-30,000) and burnout (0 / 1) on the wake-up frame (T-164)
+  def_stock_w INTEGER,     -- Lily's counted Condor Wind stocks on the wake-up frame (shotokan/wakerev.lily_stocks); NULL for other characters (T-164)
+  rev_move TEXT, rev_startup INTEGER,   -- the defender's fastest usable reversal against a jump-in there ('<Char> <move>', its startup; shotokan/wakerev.py; Lily's enhanced Tomahawk Buster from the counted stock alone ends '(likely: stock counted from her actions)'); NULL: none usable (T-164)
+  sj_magic INTEGER);       -- the safe-jump number against this defender: sj_need - (rev_startup - 5); sj_need when no reversal was usable; NULL for Dhalsim (T-164)
 CREATE INDEX IF NOT EXISTS ix_knockdowns_set ON knockdowns(set_key);
 CREATE INDEX IF NOT EXISTS ix_knockdowns_att ON knockdowns(attacker_id, attacker_char);
 CREATE INDEX IF NOT EXISTS ix_knockdowns_def ON knockdowns(defender_id, defender_char);
@@ -451,6 +455,26 @@ CREATE TABLE IF NOT EXISTS round_states (         -- the game-state timeline (T-
   p1_rounds INTEGER, p2_rounds INTEGER,   -- rounds won in this game before this round
   winner TEXT);            -- p1 / p2: who won this round (capture round_results by side); NULL: no winner
 CREATE INDEX IF NOT EXISTS ix_round_states_set ON round_states(set_key);
+CREATE TABLE IF NOT EXISTS drive_impact_events (  -- one row per Drive Impact (T-162, 2026-12-21, shotokan/driveimpact.py): why it was thrown, the game state, the opponent's action (read or likely reaction), the outcome and the net damage; the patch: join games.patch on replay_id
+  set_key TEXT REFERENCES sets ON DELETE CASCADE, replay_id TEXT,
+  round INTEGER, round_timer INTEGER, frame INTEGER,   -- frame: the capture's frame number ('i') of the Drive Impact's first frame
+  player_id INTEGER, opp_id INTEGER, char TEXT, opp_char TEXT,
+  context TEXT,            -- combo / answer to Drive Impact / wake-up / vs committed move / cold read (driveimpact.CONTEXTS; the first that fits)
+  opp_action TEXT,         -- the opponent's move label or state on the first frame: standing, crouching, walking forward / back, blocking, jump, dash, back dash, Drive Rush, Drive Parry, Drive Impact, getting up, in hitstun
+  opp_action_class TEXT,   -- drive_impact / drive_rush / jump / move / wakeup (the poker chance classes), else parry / dash / walk / still / blocking / hitstun
+  opp_frames_in INTEGER,   -- capture frames since the opponent's action began (freezes count: real time)
+  read_kind TEXT,          -- combo / answer to Drive Impact / likely reaction (vs a committed move, 15+ frames in) / read
+  opp_shown INTEGER,       -- chances of the row's class (opp_action_class) the player had faced earlier in the set; NULL for combo rows and classes without chances
+  opp_burnout INTEGER, opp_cornered INTEGER, own_cornered INTEGER,   -- game-state flags at the first frame (corner_time.cornered); opponent cornered with Drive = opp_cornered AND NOT opp_burnout
+  own_drive INTEGER, opp_drive INTEGER, own_burnout INTEGER,   -- Drive 0-60,000 (10,000 a bar), burnout 0 / 1
+  distance REAL,           -- centre to centre, units (squares = units / 2)
+  near_free TEXT,          -- burnout / cornered: taken in a near-free chance (the opponent burnt out, or cornered at 1 bar or less, the player holding a bar); NULL otherwise
+  outcome TEXT,            -- hit / crumple / wall stun / broke their armor / armor broken / blocked and plus / blocked / blocked and punished / perfect parried / whiffed
+  contact_frames INTEGER,  -- capture frames from the first frame to the contact (NULL: whiffed with no contact)
+  block_adv INTEGER,       -- blocked: the opponent's first frame out of blockstun minus the player's first frame out of the Drive Impact (+ = the player is plus)
+  net_di INTEGER,          -- permanent life lost, the opponent's minus the player's, to the Drive Impact's resolution (both players free again)
+  dmg_dealt INTEGER, dmg_taken INTEGER, net INTEGER);   -- the same to the end of the next exchange (next neutral reset after a new exchange, or 3 s after the resolution)
+CREATE INDEX IF NOT EXISTS ix_drive_impact_events_set ON drive_impact_events(set_key);
 CREATE TABLE IF NOT EXISTS whiff_windows (        -- whiffed ground normals / throws and whether the other player punished them
   set_key TEXT REFERENCES sets ON DELETE CASCADE, replay_id TEXT, round INTEGER, round_timer INTEGER, whiffer_id INTEGER, punisher_id INTEGER,
   move TEXT, window INTEGER, distance REAL, punisher_state TEXT, result TEXT, why TEXT, punish TEXT, pressed TEXT, best TEXT, chance INTEGER, in_reach INTEGER,

@@ -22,7 +22,9 @@ SHARED = ['shared-core-review', 'quick-review-report', 'full-review-report', 're
 LOCAL = {'sf6-coach-coosco': 'Coosco material', 'sf6-coach-doctaafrikan': 'private coaching sessions',
          'sf6-coach-dualkevin': 'Dual Kevin material', 'sf6-coach-christ': 'Chris Tatarian material', 'highspeedwara-coaching': 'members-only note.com articles',
          'sf6-replay-feedback': 'E.X. Dojo material', 'shotokan-publish': 'private server hosts and paths',
-         'impeccable': 'not a SHOTOKAN skill'}
+         'impeccable': 'not a SHOTOKAN skill', 'shotokan-coach-satorha': "one player's preferences",
+         'shotokan-coach-dywtaste': "one player's preferences", 'shotokan-coach-cheez': "one player's preferences",
+         'shotokan-coach-exous': "one player's preferences", 'shotokan-coach-ecason': "one player's preferences"}
 LOCAL_SUFFIX = '-exdojo'                     # every E.X. Dojo lens skill
 REPO_ONLY = {'plugin': ['shotokan-setup']}   # skills that exist only in a repo
 

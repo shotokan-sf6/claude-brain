@@ -4,7 +4,7 @@
 
 A single-set ingest queues by itself while a batch holds sf6.db (T-151; store/lock.py short_job).
 
-facts (2026-12-16, `cli.py reanalyze`): {'reversal' | 'burnout' | 'timeline' | 'safejump' | 'install' | 'rekka' | 'moveframes': {replay_id: capture facts}}, read
+facts (2026-12-16, `cli.py reanalyze`): {'reversal' | 'burnout' | 'timeline' | 'driveimpact' | 'safejump' | 'install' | 'rekka' | 'moveframes': {replay_id: capture facts}}, read
 from the captures beforehand (in worker processes) so those steps don't read each capture again; a replay missing from it
 is read as usual. A single-set ingest is a short job (T-150 Q4, shog 2026-12-19): it takes no full backup (its review
 export, the `export` step, is its restore path; a batch backs up once per lock window). backup=False says so outright (a
@@ -99,6 +99,15 @@ def _timeline(ctx):
     return f'game-state timeline: {n} rows'
 
 
+def _driveimpact(ctx):
+    from .. import driveimpact
+    loc = ctx['meta'].get('captures_local')
+    rows = driveimpact.store(ctx['con'], ctx['key'], extra_dirs=[loc] if isinstance(loc, str) else (), facts=ctx['facts'].get('driveimpact'))
+    by = {}
+    for r in rows: by[r['context']] = by.get(r['context'], 0) + 1
+    return f"Drive Impacts: {len(rows)}" + (f" ({', '.join(f'{c} {n}' for c, n in by.items())})" if rows else '')
+
+
 def _safejump(ctx):
     from .. import safejump
     loc = ctx['meta'].get('captures_local')
@@ -147,6 +156,12 @@ def _sweeps(ctx):
     from .. import sweeps
     m = sweeps.store(ctx['con'], ctx['key'])
     return 'sweeps: ' + ', '.join(f"{d['wp_sweep']}/{d['wp_hits']} whiff punishes with a sweep" for d in m.values())
+
+
+def _carry(ctx):
+    from .. import carry
+    m = carry.store(ctx['con'], ctx['key'])
+    return 'corner carry flags: ' + (', '.join(str(n) for n in m.values()) if m else 'no checked character')
 
 
 def _commit(ctx):
@@ -246,6 +261,7 @@ STEPS = [
     ('reversal', _reversal, False, 'wake_ups, set_stats / game_stats rev_* (reversal economy) and burnout exposure (2026-12-15)'),
     ('burnout', _burnout, False, "burnout_events, set_stats / game_stats bo_* (burnouts by cause, round loss after a burnout with a health lead, damage, chip, Drive Impact stuns; 2026-12-16)"),
     ('timeline', _timeline, False, "round_states (the game-state timeline: events and ticks under 40 on the round timer, both players' state from gamestate.state_at; T-36, 2026-12-16)"),
+    ('driveimpact', _driveimpact, False, "drive_impact_events, set_stats / game_stats dix_* / dinf_* / dic_* (every Drive Impact: context, game-state flags, the opponent's action and frames into it, outcome, net damage; near-free chances; chances per class of the opponent's action; T-162, 2026-12-21)"),
     ('safejump', _safejump, False, "knockdowns, set_stats / game_stats sj_* / sjd_* (knockdown advantage, first oki choice, safe / meaty / late / empty / setup jumps frame by frame, perfect vs regular parry, landing advantage, Drive taken, empty-jump baits; needs wake_ups; 2026-12-16)"),
     ('rekka', _rekka, False, "rekka_chains, set_stats / game_stats rk_* / rkd_* (rekka attempts: stage and branch reached, per stage result and advantage, the defender's choice after each blocked stage; Jamie, rekka.REKKAS; T-110, 2026-12-17)"),
     ('moveframes', _moveframes, False, "move_obs (per player and move id: starts, the input vote, total frames, contacts, advantage by state, damage, gauges, hitstop, projectile spawn, chain parts, cancels, knockdown advantage from knockdowns; the move property reference, rolled up by cli.py frames build; T-114, 2026-12-17)"),
@@ -253,6 +269,7 @@ STEPS = [
     ('punish', _punish, False, 'punish_windows verdict columns, set_stats pst_* (punish starter chosen vs best available; 2026-12-16)'),
     ('spots', _spots, False, 'set_stats glp_* / kr_* / mlt_* (coaching spots: gapped light pairs, keypoint reversal cover, minus-light throws taken; needs wake_ups; 2026-12-16)'),
     ('sweeps', _sweeps, False, 'set_stats / game_stats wp_* (whiff-punish hits and the ones started with a sweep from frame_data `sweep`; 2026-12-16)'),
+    ('carry', _carry, False, "set_stats / game_stats carry_flags / carry_rounds (the corner carry check: combos that took the damage route when a route from the same starter reaching the corner (side switches measured from stage positions) was worth 300+ more; checked characters only, carry.CHARS = Cammy; routes pooled over every stored combo of the character; T-157, 2026-12-21)"),
     ('commit', _commit, True, None),
     ('spectra', _spectra, False, 'spectra, spectra_raw, style_labels'),
     ('uncancelled', _uncancelled, False, 'set_stats / game_stats neutral_2mk, uncancelled_2mk (a cancellable 2MK pressed in neutral and not cancelled, from the behaviour counts; shog, 2026-12-17)'),
