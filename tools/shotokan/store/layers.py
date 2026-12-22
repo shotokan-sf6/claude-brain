@@ -49,7 +49,7 @@ TABLES = {
     'parries': ('facts', 'ingest', 'captures', 'each Drive Parry'),
     'punish_windows': ('facts', 'ingest + punish step', 'captures', 'block punish windows; the punish combo and the best starter available (2026-12-16)'),
     'whiff_windows': ('facts', 'ingest', 'captures', 'whiffs and whether they were punished'),
-    'oki_strings': ('facts', 'ingest', 'captures', "The attacker's string on each wake-up, press by press: frame trap / gapped / throw follow-ups (2026-12-13)"),
+    'oki_strings': ('facts', 'ingest', 'captures', "The attacker's string on each wake-up, press by press: frame trap / gapped / throw follow-ups (2026-12-13); the first press's timing against the wake-up (wake_active, meaty) and the 12-frame oki window (T-167, 2026-12-21)"),
     'pressure_strings': ('facts', 'ingest', 'captures', "The attacker's string from a button blocked in neutral, press by press, judged like oki strings (2026-12-13)"),
     'pokes': ('facts', 'ingest', 'captures', 'Ground normals pressed in neutral: result, distance, reward (net damage in 2 s) and the follow-up (2026-12-13)'),
     'after_block': ('facts', 'ingest', 'captures', "Every exit from blockstun: the move blocked, its advantage and the defender's choice (Structure note #4, 2026-12-13)"),

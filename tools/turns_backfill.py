@@ -1,5 +1,7 @@
 """Fill oki strings, pressure strings, pokes and after-block decisions (shared_core_turns.py, 2026-12-13) for sets already in sf6.db, straight from
 their captures, plus their set_stats / game_stats totals (shared_core_turns.metrics). Nothing else in a set changes.
+T-167: oki_strings rows carry the first press's wake_active / meaty, and strings whose first press came later than
+shared_core_turns.OKI_WINDOW are no longer oki (their presses can be pressure strings or pokes now).
 
   python turns_backfill.py DB [--set KEY] [--workers N]
 
@@ -11,7 +13,7 @@ from concurrent.futures import ProcessPoolExecutor
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import paths   # loads tools\.env (SF6_MOVES) before the analyzer reads it
 import shared_core_analyze as A, shared_core_turns as T
-from shared_core_db import AFTER_BLOCK_COLS, STRING_COLS, POKE_COLS
+from shared_core_db import AFTER_BLOCK_COLS, STRING_COLS, POKE_COLS, OKI_COLS
 
 
 def game_rows(job):
@@ -23,7 +25,8 @@ def game_rows(job):
     side_of = {v: s for s, v in r['side_name'].items()}; pid = {'p1': p1, 'p2': p2}
     P = lambda n: pid[side_of[n]]
     oks = [(k, rid, x['round'], x['round_timer'], P(x['attacker']), P(x['defender']), x['string_no'], x['idx'], x['move'], x['startup'], x['wiki_adv'],
-            x['measured_adv'], x['kind'], x['gap'], x['result'], x['hit_kind'], x['damage'], x['ends_turn'], x['end_reason'], x['follow']) for x in r['oki_strings']]
+            x['measured_adv'], x['kind'], x['gap'], x['result'], x['hit_kind'], x['damage'], x['ends_turn'], x['end_reason'], x['follow'],
+            x.get('wake_active'), x.get('meaty')) for x in r['oki_strings']]   # T-167: the first press's timing
     prs = [(k, rid, x['round'], x['round_timer'], P(x['attacker']), P(x['defender']), x['string_no'], x['idx'], x['move'], x['startup'], x['wiki_adv'],
             x['measured_adv'], x['kind'], x['gap'], x['result'], x['hit_kind'], x['damage'], x['ends_turn'], x['end_reason'], x['follow']) for x in r['pressure_strings']]
     pks = [(k, rid, x['round'], x['round_timer'], P(x['attacker']), P(x['defender']), x['move'], x['startup'], x['distance'], x['result'], x['reward'],
@@ -54,7 +57,7 @@ def backfill(db, only=None, workers=None):
                 print('skip', rid, err); miss += 1; continue
             oks, abl, prs, pks = rows
             con.execute('DELETE FROM oki_strings WHERE replay_id=?', (rid,)); con.execute('DELETE FROM after_block WHERE replay_id=?', (rid,)); con.execute('DELETE FROM pressure_strings WHERE replay_id=?', (rid,)); con.execute('DELETE FROM pokes WHERE replay_id=?', (rid,))
-            con.executemany(f'INSERT INTO oki_strings ({STRING_COLS}) VALUES (' + ','.join('?' * 20) + ')', oks)
+            con.executemany(f'INSERT INTO oki_strings ({OKI_COLS}) VALUES (' + ','.join('?' * 22) + ')', oks)
             con.executemany(f'INSERT INTO after_block ({AFTER_BLOCK_COLS}) VALUES (' + ','.join('?' * 17) + ')', abl)
             con.executemany(f'INSERT INTO pressure_strings ({STRING_COLS}) VALUES (' + ','.join('?' * 20) + ')', prs)
             con.executemany(f'INSERT INTO pokes ({POKE_COLS}) VALUES (' + ','.join('?' * 14) + ')', pks)

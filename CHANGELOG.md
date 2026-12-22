@@ -2,6 +2,9 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.5.15 (2026-12-22, T-167: oki first press, real meaty timing, 12-frame oki window)
+- Bundled tools: oki strings' `first press` kind, first-press meaty timing (`wake_active`, `meaty`) and the 12-frame oki window (T-167).
+
 ## 0.5.14 (2026-12-21, T-157, T-162, T-163, T-164: corner carry fix, Drive Impact context, defender-aware safe jumps)
 - Bundled tools: the T-157 corner carry check changes (carry.py, ingest step `carry`, internal carry_flags metric, Full review finding).
 - Bundled tools: Drive Impact context and outcome per Drive Impact (T-162), `cli.py driveimpact`, and the new Drive metrics.

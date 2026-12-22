@@ -20,23 +20,23 @@ def R(move, kind='blockstring', result='blocked', **kw):
 # ---------------------------------------------------------------- pure rules
 
 @pytest.mark.parametrize('rows, option, label, gap', [
-    ([R('2HP', 'meaty'), R('5LP')], 'frame trap', '5LP (gap 2f)', 2),                              # 4 - 1 - 1
-    ([R('2HP', 'meaty'), R('2LP', 'frame trap', gap=-1)], 'frame trap', '2LP (gap 2f)', 2),        # stored gap + 3
-    ([R('2HP', 'meaty'), R('5MP', 'gapped', gap=3)], 'other', '5MP (gapped, gap 6f)', 6),          # by kind: a late button
-    ([R('2HP', 'meaty'), R('2MP'), R('Drive Rush', 'approach', 'approach'), R('2HP')], 'frame trap + DR', '2MP~DRC (gap 5f)', 5),
-    ([R('2HP', 'meaty'), R('2HP', startup=10)], 'stagger', '2HP (gap 8f)', 8),                    # pressed at once: 10 - 1 - 1
-    ([R('2HP', 'meaty'), R('2HP', 'gapped', gap=5)], 'stagger', '2HP (gap 8f)', 8),               # stored gap (vs a 4f button) + 3
-    ([R('2HP', 'meaty'), R('Throw attempt', 'throw', 'throw')], 'throw', 'throw', None),
-    ([R('2HP', 'meaty', follow='shimmy')], 'shimmy', 'shimmy', None),
-    ([R('2HP', 'meaty', follow='walk forward')], 'other', 'walk forward', None),
-    ([R('2HP', 'meaty'), R('2MK')], 'other', '2MK', None),
+    ([R('2HP', 'first press'), R('5LP')], 'frame trap', '5LP (gap 2f)', 2),                              # 4 - 1 - 1
+    ([R('2HP', 'first press'), R('2LP', 'frame trap', gap=-1)], 'frame trap', '2LP (gap 2f)', 2),        # stored gap + 3
+    ([R('2HP', 'first press'), R('5MP', 'gapped', gap=3)], 'other', '5MP (gapped, gap 6f)', 6),          # by kind: a late button
+    ([R('2HP', 'first press'), R('2MP'), R('Drive Rush', 'approach', 'approach'), R('2HP')], 'frame trap + DR', '2MP~DRC (gap 5f)', 5),
+    ([R('2HP', 'first press'), R('2HP', startup=10)], 'stagger', '2HP (gap 8f)', 8),                    # pressed at once: 10 - 1 - 1
+    ([R('2HP', 'first press'), R('2HP', 'gapped', gap=5)], 'stagger', '2HP (gap 8f)', 8),               # stored gap (vs a 4f button) + 3
+    ([R('2HP', 'first press'), R('Throw attempt', 'throw', 'throw')], 'throw', 'throw', None),
+    ([R('2HP', 'first press', follow='shimmy')], 'shimmy', 'shimmy', None),
+    ([R('2HP', 'first press', follow='walk forward')], 'other', 'walk forward', None),
+    ([R('2HP', 'first press'), R('2MK')], 'other', '2MK', None),
 ])
 def test_classify(rows, option, label, gap):
     assert O.classify(rows, 0, 1) == (option, label, gap)
 
 
 def test_stagger_gap_uses_the_advantage():
-    assert O.classify([R('2HP', 'meaty'), R('2HP', startup=10)], 0, 5)[2] == 4     # after a Drive Rush (+5)
+    assert O.classify([R('2HP', 'first press'), R('2HP', startup=10)], 0, 5)[2] == 4     # after a Drive Rush (+5)
 
 
 @pytest.mark.parametrize('move, adv, option, gap', [
@@ -46,7 +46,7 @@ def test_stagger_gap_uses_the_advantage():
 ])
 def test_true_blockstring_rule(move, adv, option, gap):
     # shog's T4: gap = startup - 1 - advantage; below 0 the follow-up connects while the defender is still in blockstun
-    opt, label, g = O.classify([R('2HP', 'meaty'), R(move)], 0, adv)
+    opt, label, g = O.classify([R('2HP', 'first press'), R(move)], 0, adv)
     assert (opt, g) == (option, gap) and label == f'{move} (gap {gap}f)'
 
 
@@ -56,24 +56,24 @@ def test_chained_light_is_always_a_frame_trap():
     assert not O.is_chain(R('2HP'), R('5LP'))                 # 2HP is no light: the gap rule applies
     assert not O.is_chain(R('5LP'), R('5LP', 'frame trap'))   # pressed after the defender was free: a link, judged by its gap
     assert not O.is_chain(R('5LP'), R('5MP'))
-    assert O.classify([R('5LP', 'meaty'), R('5LP')], 0, 4) == ('frame trap', '5LP (chain)', -1)
-    assert O.classify([R('2HP', 'meaty'), R('5LP')], 0, 4)[0] == 'true blockstring'
+    assert O.classify([R('5LP', 'first press'), R('5LP')], 0, 4) == ('frame trap', '5LP (chain)', -1)
+    assert O.classify([R('2HP', 'first press'), R('5LP')], 0, 4)[0] == 'true blockstring'
 
 
 def test_gap_zero_is_its_own_class():
     # shog's T9: neither a true blockstring nor a frame trap; like TB in the model: shows nothing, not a flow option
-    assert O.classify([R('2HP', 'meaty'), R('5LP', 'frame trap', gap=-3)], 0, 1)[:2] == ('gap 0', '5LP (gap 0f)')   # measured
+    assert O.classify([R('2HP', 'first press'), R('5LP', 'frame trap', gap=-3)], 0, 1)[:2] == ('gap 0', '5LP (gap 0f)')   # measured
     assert O.shown_of('gap 0', R('2HP'), R('5LP', result='hit', hit_kind='counter hit')) is None
     assert not O.followed('gap 0', ('frame trap',))
     assert O.step_pick([('frame trap', 'no early press'), ('gap 0', None)])[0] == ('stagger',)   # no step of its own
     assert O.step_pick([('frame trap', 'pressed early'), ('gap 0', None), ('frame trap', 'no early press')])[2] is False   # no 2-of-3 vote
-    assert O.classify([R('5LP', 'meaty'), R('5LP')], 0, 3)[0] == 'frame trap'   # a chained light stays a frame trap
+    assert O.classify([R('5LP', 'first press'), R('5LP')], 0, 3)[0] == 'frame trap'   # a chained light stays a frame trap
 
 
 def test_true_blockstring_with_drive_rush_and_likely_mark():
-    rows = [R('2HP', 'meaty'), R('2MP'), R('Drive Rush', 'approach', 'approach'), R('2HP')]
+    rows = [R('2HP', 'first press'), R('2MP'), R('Drive Rush', 'approach', 'approach'), R('2HP')]
     assert O.classify(rows, 0, 8, 'likely') == ('true blockstring', '2MP~DRC (gap -2f?)', -2)   # inferred advantage: '?'
-    assert O.classify([R('2HP', 'meaty'), R('5LP', 'frame trap', gap=-2)], 0, 3, 'likely')[1] == '5LP (gap 1f)'   # measured gap: no '?'
+    assert O.classify([R('2HP', 'first press'), R('5LP', 'frame trap', gap=-2)], 0, 3, 'likely')[1] == '5LP (gap 1f)'   # measured gap: no '?'
     assert O.shown_of('true blockstring', R('2HP'), R('5LP')) is None
     assert not O.followed('true blockstring', ('frame trap',))
     assert O.step_pick([('true blockstring', None)])[0] == ('frame trap',)   # shows nothing: no step
@@ -115,7 +115,7 @@ def test_execution_stats_typical_and_done_right():
 
 def test_low_measured_advantage_classifies_at_the_measured_value():
     # at the measured +1 a 5LP leaves a 2f gap (a frame trap); at the possible +3 it would have been gap 0
-    rows = [R('2HP', 'meaty'), R('5LP')]
+    rows = [R('2HP', 'first press'), R('5LP')]
     assert O.classify(rows, 0, *O.advantage(dict(measured_adv=1), 'H arrow > dash')) == ('frame trap', '5LP (gap 2f)', 2)
     assert O.classify(rows, 0, *O.advantage(dict(measured_adv=None), 'H arrow > dash'))[:2] == ('gap 0', '5LP (gap 0f?)')
 
@@ -123,12 +123,12 @@ def test_low_measured_advantage_classifies_at_the_measured_value():
 def test_setup_of():
     rows = [R('Drive Rush', 'approach', 'approach'), R('2HP')]
     assert O.setup_of(rows, 1) == ('Drive Rush', 'Drive Rush')
-    rows = [R('2MP', 'meaty'), R('Drive Rush', 'approach', 'approach'), R('2HP')]
+    rows = [R('2MP', 'first press'), R('Drive Rush', 'approach', 'approach'), R('2HP')]
     assert O.setup_of(rows, 2) == ('Drive Rush', '2MP~Drive Rush')
-    rows = [R('5LK', 'frame kill', 'whiff'), R('2HP', 'meaty')]
+    rows = [R('5LK', 'frame kill', 'whiff'), R('2HP', 'first press')]
     assert O.setup_of(rows, 1, 'Cammy Spiral Arrow (H)', None) == ('5LK frame kill', 'H arrow > 5LK frame kill')
-    assert O.setup_of([R('2HP', 'meaty')], 0, 'Cammy Spiral Arrow (H)', 'forward dash') == ('H arrow > dash', 'H arrow > dash')
-    assert O.setup_of([R('2HP', 'meaty'), R('2HP')], 1)[0] == 'later press'
+    assert O.setup_of([R('2HP', 'first press')], 0, 'Cammy Spiral Arrow (H)', 'forward dash') == ('H arrow > dash', 'H arrow > dash')
+    assert O.setup_of([R('2HP', 'first press'), R('2HP')], 1)[0] == 'later press'
 
 
 @pytest.mark.parametrize('option, nx, shown', [
@@ -204,9 +204,9 @@ def test_end_state(last, kd, state):
 
 
 def test_drive_bars():
-    rows = [R('2HP', 'meaty'), R('2MP'), R('Drive Rush', 'approach', 'approach'), R('2HP')]
+    rows = [R('2HP', 'first press'), R('2MP'), R('Drive Rush', 'approach', 'approach'), R('2HP')]
     assert O.drive_bars(rows, 0) == 3                                  # Drive Rush cancel
-    assert O.drive_bars([R('2HP', 'meaty'), R('Drive Rush', 'approach', 'approach'), R('2HP')], 0) == 1   # 2HP can't cancel: raw
+    assert O.drive_bars([R('2HP', 'first press'), R('Drive Rush', 'approach', 'approach'), R('2HP')], 0) == 1   # 2HP can't cancel: raw
     assert O.drive_bars([R('5LK', 'frame kill', 'whiff'), R('Drive Rush', 'approach', 'approach'), R('2HP')], 0) == 1  # raw (after a whiff)
 
 
@@ -250,12 +250,12 @@ def flow_db(tiny_db):
     _ins(con, 'sets', set_key='SETB', played_date='2026-01-02', focus_player_id=2, opp_player_id=3, focus_char='Ryu', opp_char='Ken')
     _ins(con, 'games', replay_id='RPLB1', set_key='SETB', game_no=1, played_time='2026-01-02 21:00', p1_player_id=2, p2_player_id=3)
     # 1: 2HP > 5LP tight, blocked: frame trap, no early press; one blocked 2HP and one after_block row -> linked (E2, E4)
-    _string(con, 1, 90, [dict(move='2HP', kind='meaty', measured_adv=1, follow='blockstring'),
+    _string(con, 1, 90, [dict(move='2HP', kind='first press', measured_adv=1, follow='blockstring'),
                          dict(move='5LP', kind='blockstring', end_reason='not plus')])
     _ins(con, 'after_block', set_key='SETA', replay_id='RPLA1', round=1, round_timer=89, defender_id=2, attacker_id=1, move='2HP',
          attacker_continued=1, action='held', result='blocked again')
     # 2: H arrow > dash, 2HP > 2HP gapped (stagger, held) > nothing: two blocked 2HPs -> no link
-    _string(con, 2, 70, [dict(move='2HP', kind='meaty', follow='gapped'), dict(move='2HP', kind='gapped', gap=5, end_reason='no follow-up')])
+    _string(con, 2, 70, [dict(move='2HP', kind='first press', follow='gapped'), dict(move='2HP', kind='gapped', gap=5, end_reason='no follow-up')])
     _ins(con, 'after_block', set_key='SETA', replay_id='RPLA1', round=1, round_timer=69, defender_id=2, attacker_id=1, move='2HP',
          attacker_continued=0, action='held', result='blocked again')
     _ins(con, 'wake_ups', set_key='SETA', replay_id='RPLA1', round=1, round_timer=70, frame=1000, attacker_id=1, defender_id=2,
@@ -263,12 +263,12 @@ def flow_db(tiny_db):
     _ins(con, 'knockdowns', set_key='SETA', replay_id='RPLA1', round=1, round_timer=72, wake_frame=1000, attacker_id=1, defender_id=2,
          kd_move='Cammy Spiral Arrow (H)', frame_kill='forward dash')
     # 3: 2HP > throw lands (knockdown): the flow said throw (after stagger -> held)
-    _string(con, 3, 50, [dict(move='2HP', kind='meaty', follow='throw'),
+    _string(con, 3, 50, [dict(move='2HP', kind='first press', follow='throw'),
                          dict(move='Throw attempt', kind='throw', result='throw', hit_kind='throw', damage=1200, end_reason='throw')])
     _ins(con, 'hits', set_key='SETA', replay_id='RPLA1', round=1, round_timer=50, attacker_id=1, victim_id=2, attacker_char='Cammy',
          victim_char='Ryu', damage=1200, knockdown='hard knockdown')
     # 4: low life: held showed 2 of the last 3 -> throw, but a punish counter would kill -> frame trap (risky by life state)
-    _string(con, 4, 30, [dict(move='2HP', kind='meaty', follow='blockstring'),
+    _string(con, 4, 30, [dict(move='2HP', kind='first press', follow='blockstring'),
                          dict(move='5MP', kind='blockstring', result='hit', hit_kind='counter hit', damage=2000, end_reason='hit')])
     _ins(con, 'wake_ups', set_key='SETA', replay_id='RPLA1', round=1, round_timer=30, frame=3000, attacker_id=1, defender_id=2,
          string_no=4, att_hp=1000)
@@ -320,7 +320,7 @@ def exec_db(flow_db):
     con = flow_db
     for k in range(22):
         no, frame, timer = 10 + k, 10000 + 100 * k, 99 - k
-        _string(con, no, timer, [dict(move='2HP', kind='meaty', measured_adv=1 if k < 20 else 3, follow='blockstring'),
+        _string(con, no, timer, [dict(move='2HP', kind='first press', measured_adv=1 if k < 20 else 3, follow='blockstring'),
                                  dict(move='5LP', kind='blockstring', end_reason='not plus')], replay='RPLA1')
         _ins(con, 'wake_ups', set_key='SETA', replay_id='RPLA1', round=2, round_timer=timer, frame=frame, attacker_id=1, defender_id=2,
              string_no=no, att_hp=9000)

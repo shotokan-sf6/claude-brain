@@ -11,7 +11,7 @@ ARCHITECTURE.md (rule 10). Defined by shog, 2026-12-13; the code is `tools\share
 | **Neutral** | Neither player has a turn: nobody is plus, nobody is waking up, and no string is running. | Decision presses, whiff windows, jump-ins, round openers; hits with `situation = 'neutral'` |
 | **Poke, light or cancellable** | A ground normal pressed in neutral while the defender is free, that isn't part of an oki or pressure string: it hit, whiffed, got hit, or was blocked out of medium reach (a blocked button in medium reach opens pressure instead). Split three ways (shog, 2026-12-13, may be revised): a **poke** is a medium or heavy that can't be cancelled; a **light** is any light normal; a **cancellable** normal is a medium or heavy that cancels into a special, super or Drive Rush. A neutral action, not a turn. | `pokes` (column `class`: poke / light / cancellable / other), one row per press: result, distance, reward (net damage in the next 2 s) and the follow-up; `poke_*`, `neutral_light_*`, `neutral_cancellable_*` stats |
 | **Pressure** | A button is blocked while the defender was free (not in blockstun, hitstun, a throw or a knockdown) **and** the attacker's longest medium **would reach** when the defender leaves blockstun. A Drive Rush or dash straight into that button starts the string. | `pressure_strings`, one row per press; `pressure_*` stats |
-| **Oki** | The defender wakes up from a knockdown (`GETUP` ends) and the attacker presses within 40 frames before to 30 frames after. A Drive Rush or dash into the first button is part of it. | `oki_strings`, one row per press; `oki_*` stats |
+| **Oki** | The defender wakes up from a knockdown (`GETUP` ends: the defender's first free frame) and the attacker presses within 40 frames before to 30 frames after, with the first press active no later than 12 frames after the first free frame (T-167, 2026-12-21; a later first press isn't oki). A Drive Rush or dash into the first button is part of it. | `oki_strings`, one row per press; `oki_*` stats |
 
 "Longest medium" is the farthest of the attacker's 5MP, 2MP, 5MK and 2MK, centre to centre, measured from the
 captures (`frame_data\<char>.json` `reach`, p90 of contact distances; `whiff_reach.py`). Without data it's 1.4 squares.
@@ -74,14 +74,28 @@ flowchart LR
 
 Oki and pressure strings follow the same rules (`shared_core_turns._walk`); only the start differs.
 
-- **First row:** `meaty` (oki) or `opener` (pressure). A Drive Rush or dash (Quick Dash, run) that leads into the next press
-  within 60 frames is an `approach` row before it; the button after a Drive Rush gets +4 on block.
+- **First row:** `first press` (oki) or `opener` (pressure). A Drive Rush or dash (Quick Dash, run) that leads into the next press
+  within 60 frames is an `approach` row before it; the button after a Drive Rush gets +4 on block. Until T-167 (2026-12-21)
+  the oki kind was `meaty`, though it marked the first press whatever its timing.
+- **The first press's timing (oki, T-167, 2026-12-21):** `wake_active` = the press's first active frame minus the defender's
+  first free frame (the first frame out of `GETUP`); first active = the press's first frame + startup - 1, so 0 or less
+  is active on or before the wake-up. Startup and active frames come from the wiki (`frame_data\<char>.json` `frames`, the
+  same startup as the gap: ground normals, throws 5), else from SHOTOKAN's measured move reference by move id
+  (`frame_data/move_frames.json`, the newest patch whose startup isn't marked few: specials, air attacks, Drive Impact);
+  checked on 60 captures, a blocked first press's block started on exactly that frame (or on the wake-up frame for a meaty)
+  in 229 of 240. `meaty` = 1 when the press is active on or before the first free frame and still active on it (first
+  active + active frames - 1 >= first free frame; without an active count, active on or before it): it hits during the
+  wake-up. Projectiles, stances and moves neither source has stay untimed (and stay oki). Throws keep
+  `wake_active` with `meaty` empty (meaty is a strike's timing); without a startup both are empty. Only a first press active
+  within 12 frames after the first free frame is oki (`shared_core_turns.OKI_WINDOW`): a later one (a late dive kick, a
+  button after a long walk) drops the whole string from `oki_strings`, the wake-up counts as not pressed on, and its presses
+  can be a pressure string or pokes like any press in neutral.
 - **One move, one press:** a move's landing or recovery part, and a special's next state under the same name (Cammy's
   dive kick switches action ID near the ground, Cannon Spike runs through 2-3 IDs), belong to the press that started it
   (fixed 2026-12-13; before that a dive kick showed as `Cannon Strike > Cannon Strike (whiff)`).
 - **Frame kill** (oki, shog 2026-12-13): a button that whiffs while the defender is still down, with another press within
-  60 frames, is a `frame kill` row (whiffed to time the meaty). It doesn't end the string or count as a press; the next press
-  is the meaty.
+  60 frames, is a `frame kill` row (whiffed to time the first press). It doesn't end the string or count as a press; the next
+  press is the first press.
 - **Each later press** is judged against the last blocked press:
   - pressed before the defender left blockstun: `blockstring`;
   - otherwise the gap = (press frame + startup - 1) - (defender's first free frame + 3): the frames past a 4-frame button the
@@ -90,8 +104,8 @@ Oki and pressure strings follow the same rules (`shared_core_turns._walk`); only
   - a throw is `throw`.
   - After a Drive Rush cancel the button is still judged against the blocked press before it, with +4.
 - **The turn ends** (provisional, shog 2026-12-13) on:
-  - a blocked press that isn't plus on block (wiki Block Adv <= 0, else the measured advantage; on a meaty the measured
-    advantage wins, since a meaty hits on later active frames), unless it's a light and fewer than three lights have been
+  - a blocked press that isn't plus on block (wiki Block Adv <= 0, else the measured advantage; on an oki first press the
+    measured advantage wins, since a meaty hits on later active frames), unless it's a light and fewer than three lights have been
     pressed, or the next press came before the defender left blockstun (a chain, special cancel or Drive Rush cancel keeps
     the turn whatever the button's block advantage; fixed 2026-12-13, before that these strings were cut at the minus button),
     or the next press is a frame trap (beats a 4f button pressed on the first free frame; e.g. an H dive kick that was 0 on block
@@ -102,14 +116,15 @@ Oki and pressure strings follow the same rules (`shared_core_turns._walk`); only
   forward, jump, drive rush, block / nothing.
 - **How a string turned out (shog, 2026-12-14).** Per attacker, `oki_*` and `pressure_*` in set_stats:
   - **landed** (`_landed`, rate `_landed_pct`): the string landed, split by which press did it: the **first press**
-    (`_landed_first`: the meaty on oki, the opener in pressure; approach and frame-kill presses skipped), a **later strike**
+    (`_landed_first`: the first press on oki, the opener in pressure; approach and frame-kill presses skipped; `oki_meaty_pct`
+    is the share of timed oki first presses that were meaty), a **later strike**
     (`_landed_followup`: a frame trap, a blockstring that connected or a gapped button that won), a **throw**
     (`_landed_throw`), or **after a shimmy** (`_landed_shimmy`: the string ended walking back and the attacker hit within
     45 frames after the walk-back window, before the defender hit; the last press's row gets `end_reason` `shimmy hit` and the hit's
     damage).
   - **beaten by a reversal** (`_reversal_beaten`, rate `_reversal_beaten_pct`): a press hit by an invincible reversal (DP, super,
     Drive Reversal; `hit_kind` reversal). Counted apart from **got hit** (`_got_hit`, rate `_got_hit_pct`: normal hits,
-    counter hits, punish counters and throws on the attacker), because a meaty beaten by an invincible reversal isn't a frame trap that lost.
+    counter hits, punish counters and throws on the attacker), because a first press beaten by an invincible reversal isn't a frame trap that lost.
   - **respecting a reversal** (oki only; Structure note #10): every opponent wake-up is listed (analyzer output `wake_ups`, not a
     table), so `oki_wakeups` and `oki_held` (no press in the oki window) give the baseline. The wake-up right after an oki string
     the reversal beat, same opponent and game, is `oki_after_reversal`, split into held, baited (first real press whiffed, or a

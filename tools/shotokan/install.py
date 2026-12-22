@@ -333,7 +333,7 @@ def counters(con, set_key, rows):
                 # per activation: strings that started in its window
                 for a in mine:
                     ss = {(r['string_no']) for r in sr if _in_window(a, r['round'], r['round_timer'])}
-                    fol = [r for r in sr if r['string_no'] in ss and r['idx'] > 1 and r['kind'] not in ('approach', 'frame kill', 'meaty', 'opener')]
+                    fol = [r for r in sr if r['string_no'] in ss and r['idx'] > 1 and r['kind'] not in ('approach', 'frame kill', 'first press', 'opener')]
                     if short == 'ps':
                         a['ps_strings'] = len(ss); a['ps_followups'] = len(fol)
                         a['ps_frame_traps'] = sum(r['kind'] in ('frame trap', 'blockstring') for r in fol)
@@ -592,7 +592,7 @@ def table(con, char=None, notable=None, min_sets=1):
         for t, lab in (('pressure_strings', 'pressure'), ('oki_strings', 'oki')):
             q = base.format(t=t, col='attacker_id')
             r = con.execute(f"""SELECT x.install, COUNT(DISTINCT x.replay_id || '/' || x.string_no),
-                                       SUM(x.idx > 1 AND x.kind NOT IN ('approach', 'frame kill', 'meaty', 'opener')),
+                                       SUM(x.idx > 1 AND x.kind NOT IN ('approach', 'frame kill', 'first press', 'opener')),
                                        SUM(x.idx > 1 AND x.kind IN ('frame trap', 'blockstring')), SUM(x.idx > 1 AND x.kind = 'gapped'),
                                        SUM(x.idx > 1 AND x.kind = 'throw'), SUM(x.result IN ('hit', 'throw')), SUM(x.result = 'got hit'),
                                        SUM(CASE WHEN x.damage > 0 THEN x.damage ELSE 0 END), COUNT(*) {q} GROUP BY x.install""", (ch, ch, ch)).fetchall()

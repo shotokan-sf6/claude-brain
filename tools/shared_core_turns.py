@@ -1,13 +1,23 @@
 """Oki strings and after-block decisions (2026-12-13, shog): two passes over a capture's frames.
 
 oki_strings: the attacker's whole string on the defender's wake-up, press by press.
-  - Start: the defender comes out of GETUP (wake-up frame w); the string is the attacker's presses from the first one that
-    starts within 40 frames before w to 30 frames after it (a meaty is pressed before the defender is up). A press that
-    whiffs while the defender is still down, with another press right after, is a 'frame kill' (whiffed to time the meaty) and doesn't end the string.
+  - Start: the defender comes out of GETUP (wake-up frame w, the defender's first free frame); the string is the attacker's
+    presses from the first one that starts within 40 frames before w to 30 frames after it (a meaty is pressed before the
+    defender is up). A press that whiffs while the defender is still down, with another press right after, is a 'frame kill'
+    (whiffed to time the first press) and doesn't end the string.
+  - The first real press (not an approach or frame kill) is kind 'first press' (T-167, shog 2026-12-21; 'meaty' until then,
+    though it marked the first press whatever its timing). Its timing against the wake-up: wake_active = its first active
+    frame - w, first active = the press's first frame + startup - 1 (as `gap`; startup and active frames from the wiki
+    `frames`, else from the measured move reference by move id, frame_data/move_frames.json: specials and air attacks);
+    meaty = 1 when it is active on or before w and still active on w (first active + active frames - 1 >= w; without an
+    active count, active on or before w), else 0; NULL for throws (meaty is a strike's timing) and unknown startup. Only a first press active within
+    OKI_WINDOW (12) frames after w is oki (shog's addition, T-167): a later first press drops the whole string from
+    oki_strings, the wake-up keeps no string (wakes string_no None) and its presses stay free for pressure strings and
+    pokes. A first press with unknown startup can't be timed and is kept.
   - A press: the attacker enters an attack / special / super / throw state, or starts a new move while still in one (a chain
     or cancel; a move's own landing / recovery part isn't a new press).
   - The turn is over (shog, 2026-12-13, provisional until the oki sequence is defined further) when a blocked press is not
-    plus on block (wiki Block Adv <= 0, measured advantage when the wiki has no value or the press was a meaty), or on the third light (lights chain,
+    plus on block (wiki Block Adv <= 0, measured advantage when the wiki has no value or the press was an oki first press), or on the third light (lights chain,
     so up to three keep the turn), unless the next press came before the defender left blockstun (a chain, cancel or Drive
     Rush cancel keeps the turn, 2026-12-13), or when the press didn't end up blocked (it hit, threw, whiffed, was parried, or the
     defender hit first). The press that ends the turn is tracked too, and so is what the attacker did right after it (`follow`).
@@ -58,6 +68,8 @@ def _sjc_start(names, side, mname, a, b):
     return a.get('act_st_name') == 'SJUMP' and b.get('act_st_name') in ACT and (mname(names, side, a.get('action_id')) or '').startswith(SUPER_JUMP)
 LIGHT = re.compile(r'^[25]?L[PK]$')
 BEFORE, AFTER, NEXT = 40, 30, 30
+FIRST_PRESS = 'first press'   # oki_strings kind of a string's first real press (T-167; 'meaty' until 2026-12-21)
+OKI_WINDOW = 12   # frames: an oki first press must be active by w + OKI_WINDOW, later is not oki (T-167, shog 2026-12-21)
 SHIMMY_WAIT = 45   # frames after the walk-back window in which the attacker's hit counts as the shimmy's (2026-12-14)
 HOLD_SLACK = 10    # frames after the defender's hold ends in which the attacker's throw hit still counts as the throw's (2026-12-15)
 CAN_NEXT = 120     # frames: a press this soon after a can throw keeps the string going (the can lands ~105 frames after it; T-136)
@@ -77,11 +89,10 @@ def can_index(cans, side):
     return by, skip
 
 
-def startup(fd, label):
-    """Wiki startup for a move label (normals by input; specials through the frame-data aliases), or None."""
+def frames_of(fd, label):
+    """Wiki [startup, active, recovery] for a move label (normals by input; specials through the frame-data aliases), or None."""
     fr_ = (fd or {}).get('frames') or {}
     if not label: return None
-    if label.startswith('Throw'): return 5
     v = fr_.get(label)
     if v is None:
         al = (fd or {}).get('aliases') or {}
@@ -91,7 +102,73 @@ def startup(fd, label):
         if t and '?' in t:
             t = None if not st else (re.sub(r'\?([PK])', lambda x: x.group(1) * 2, t) if st == 'OD' else t.replace('?', st))
         v = fr_.get(t) if t else None
-    return v[0] if isinstance(v, (list, tuple)) and v and isinstance(v[0], (int, float)) else None
+    return v if isinstance(v, (list, tuple)) and v else None
+
+
+def startup(fd, label):
+    """Wiki startup for a move label (normals by input; specials through the frame-data aliases), or None."""
+    if not label: return None
+    if label.startswith('Throw'): return 5
+    v = frames_of(fd, label)
+    return v[0] if v and isinstance(v[0], (int, float)) else None
+
+
+def active_frames(fd, label):
+    """Wiki active frames for a move label, or None (throws: None; never assumed)."""
+    if not label or label.startswith('Throw'): return None
+    v = frames_of(fd, label)
+    return v[1] if v and len(v) > 1 and isinstance(v[1], (int, float)) and v[1] > 0 else None
+
+
+_MF = {}
+
+
+def measured_frames(char, aid, path=None):
+    """(startup, active) of the character's move id from our measured move property reference (frame_data/move_frames.json,
+    T-114 / T-128, built from the captures by cli.py frames build): the newest patch where the startup isn't marked few;
+    (None, None) without one. T-167 uses it for an oki first press the wiki `frames` don't cover (specials, air attacks)."""
+    import json, os
+    path = path or os.path.join(os.path.dirname(os.path.abspath(__file__)), 'frame_data', 'move_frames.json')
+    if path not in _MF:
+        by = {}
+        try:
+            d = json.load(open(path, encoding='utf-8'))
+        except (OSError, ValueError):
+            d = {}
+        for ch, pts in (d.get('characters') or {}).items():
+            for pt in sorted(pts):   # oldest first: a newer patch overwrites
+                for m in pts[pt]:
+                    f = m.get('fields') or {}; su = f.get('startup') or {}
+                    if isinstance(su.get('value'), int) and not su.get('few'):
+                        ac = (f.get('active') or {}).get('value')
+                        by[(ch, m.get('id'))] = (su['value'], ac if isinstance(ac, int) and ac > 0 else None)
+        _MF[path] = by
+    try:
+        aid = int(aid)
+    except (TypeError, ValueError):
+        return None, None
+    if aid >= 900000: aid %= 100000   # label_capture's OD-chain (900000 + id) and strength (7x00000 + id) ids: the game's id (as moveframes)
+    return _MF[path].get((char, aid), (None, None))
+
+
+def press_frames(fd, label, char, aid):
+    """(startup, active) for timing a press (T-167): the wiki `frames` (as `startup`, throws 5) when it has the move, else the
+    measured reference by move id (measured_frames); (None, None) when neither has a startup."""
+    su = startup(fd, label)
+    if su is not None: return su, active_frames(fd, label)
+    if label and label.startswith('Throw'): return None, None
+    return measured_frames(char, aid)
+
+
+def wake_timing(p, w, su, act=None, throw=False):
+    """(wake_active, meaty) for an oki first press that starts on frame p, against the defender's first free frame w
+    (T-167). wake_active = first active frame - w, first active = p + su - 1 (p is the press's first frame, as `gap`);
+    None without a startup. meaty = 1 when active on or before w and still active on w (act: wiki active frames; without
+    them, active on or before w), else 0; None for a throw (meaty is a strike's timing) or without a startup."""
+    if su is None or p is None or w is None: return None, None
+    wa = int(p + su - 1 - w)
+    if throw: return wa, None
+    return wa, int(wa <= 0 and (act is None or wa + act - 1 >= 0))
 
 
 def _part_of(names, side, mname, same_move, prev_id, aid, st):
@@ -210,6 +287,7 @@ def _walk(fr, side, o, ps, w, sid, first_kind, rid, side_name, side_char, fd, la
           cans=None, k_from=None):
     """One attacker string from the presses ps (wake-up oki or pressure): one row per press, ends on a blocked press that
     isn't plus, the third light, or a press that isn't blocked. A Drive Rush / dash into the next press is an approach.
+    Oki (first_kind FIRST_PRESS): the first press row carries wake_active / meaty against w (wake_timing, T-167).
     cans: can_index() of the attacker (Kimberly's spray cans, T-136, see the module notes); cans landing from k_from on
     are part of the string. Returns (rows, presses used)."""
     out, used = [], []
@@ -257,7 +335,7 @@ def _walk(fr, side, o, ps, w, sid, first_kind, rid, side_name, side_char, fd, la
         if after_approach:   # a button after Drive Rush gets +4 on block and hit
             rush_bonus = 4 if after_approach == 'rush' else 0; after_approach = False
             if wiki is not None: wiki += rush_bonus
-            if prev_free is None: kind = first_kind   # the approach opened the string: this button is the meaty / opener
+            if prev_free is None: kind = first_kind   # the approach opened the string: this button is the first press / opener
         if kind is None and idx > 1:   # judged against the last blocked press (also through a Drive Rush cancel)
             if prev_free is None: kind = 'blockstring'
             elif p < prev_free: kind = 'blockstring'
@@ -270,21 +348,26 @@ def _walk(fr, side, o, ps, w, sid, first_kind, rid, side_name, side_char, fd, la
         rec = dict(game_id=rid, round=fr[p]['round'] + 1, round_timer=fr[w]['round_timer'], attacker=side_name[side],
                    defender=side_name[o], string_no=sid, idx=idx, move=lab, startup=su, wiki_adv=wiki, measured_adv=None,
                    kind=kind or first_kind, gap=gap, result=res[0], hit_kind=None, damage=0, ends_turn=1, end_reason=None, follow=None)
+        if first_kind == FIRST_PRESS:   # T-167: timing against the wake-up, on the first press only
+            rec['wake_active'], rec['meaty'] = (wake_timing(p, w, *press_frames(fd, lab, side_char[side], fr[p][side].get('action_id')),
+                                                            lab.startswith('Throw')) if rec['kind'] == FIRST_PRESS else (None, None))
         ck = next((k for k in (p, p + 1, p - 1) if k in can_by), None)   # a spray can thrown in the string (T-136)
         if ck is not None and res[0] != 'got hit':
             c_ = can_rec(ck, (can_by[ck]['kcs'] or [None])[0], kind or first_kind); c_.update(idx=idx, gap=gap)
+            if 'wake_active' in rec: c_.update(wake_active=rec['wake_active'], meaty=rec['meaty'])
             can_row[ck] = c_; out.append(c_); used.append(p); prev_start = p
             if nxt is not None and nxt - p < CAN_NEXT: continue
             if landed(p + CAN_NEXT): return out, used   # it hit with nothing pressed after it
             c_.update(ends_turn=1, follow=None, end_reason=c_['result']); return out, used
         if res[0] == 'whiff' and APPROACH.match(lab) and nxt is not None and nxt - p < 60:
             rec.update(kind='approach', result='approach', ends_turn=0, follow='next press'); out.append(rec); used.append(p)
+            if 'wake_active' in rec: rec.update(wake_active=None, meaty=None)
             after_approach = 'rush' if lab.startswith('Drive Rush') else 'sjc' if lab == 'SJC' else 'dash'; prev_start = p; continue
         # oki: a button that whiffs because it came out while the defender was still down, with another press right after,
         # is a frame kill (whiffed to time the meaty, shog 2026-12-13); the string goes on (2026-12-13: 14,116 oki strings had stopped there)
-        if res[0] == 'whiff' and first_kind == 'meaty' and p < w and nxt is not None and nxt - p < 60:
-            rec.update(kind='frame kill', ends_turn=0, follow='next press'); out.append(rec); used.append(p)
-            after_approach = 'frame kill'; prev_start = p; continue   # the next press is the real meaty
+        if res[0] == 'whiff' and first_kind == FIRST_PRESS and p < w and nxt is not None and nxt - p < 60:
+            rec.update(kind='frame kill', ends_turn=0, follow='next press', wake_active=None, meaty=None); out.append(rec); used.append(p)
+            after_approach = 'frame kill'; prev_start = p; continue   # the next press is the real first press
         if res[0] in ('hit', 'got hit'):
             rec['hit_kind'] = res[1]['hit_kind']; rec['damage'] = res[1]['damage'] * (1 if res[0] == 'hit' else -1)
             if res[0] == 'hit' and rec['hit_kind'] == 'throw': rec['result'] = 'throw'   # one label for a landed throw (2026-12-13)
@@ -297,8 +380,9 @@ def _walk(fr, side, o, ps, w, sid, first_kind, rid, side_name, side_char, fd, la
         s0 = res[1]; kf = _block_end(fr, o, s0)
         af, how = _att_free(fr, side, s0, p, names, mname, same_move)
         if kf is not None and af is not None and (how == 'free' or af >= kf): rec['measured_adv'] = kf - af
-        # a meaty hits on its later active frames, so it is more plus than the wiki's value: there the measured advantage wins (2026-12-13)
-        if rec['kind'] == 'meaty' and rec['measured_adv'] is not None: plus = rec['measured_adv'] > 0
+        # an oki first press can hit on a later active frame (a meaty), so it can be more plus than the wiki's value: there the
+        # measured advantage wins (2026-12-13)
+        if rec['kind'] == FIRST_PRESS and rec['measured_adv'] is not None: plus = rec['measured_adv'] > 0
         else: plus = (wiki > 0) if wiki is not None else (rec['measured_adv'] is not None and rec['measured_adv'] > 0)
         if LIGHT.match(lab): lights += 1
         in_reach = nxt is not None and kf is not None and nxt < kf + NEXT
@@ -336,6 +420,14 @@ def _walk(fr, side, o, ps, w, sid, first_kind, rid, side_name, side_char, fd, la
     return out, used
 
 
+def in_oki_window(rows, window=None):
+    """False when the string's first press (kind FIRST_PRESS) became active more than `window` (OKI_WINDOW) frames after the
+    defender's first free frame: not oki (T-167). True with no first press or an untimed one (unknown startup)."""
+    window = OKI_WINDOW if window is None else window
+    first = next((r for r in rows if r.get('kind') == FIRST_PRESS), None)
+    return first is None or first.get('wake_active') is None or first['wake_active'] <= window
+
+
 def oki_strings(fr, names, side_name, side_char, other, mname, pretty, rid, rows, fd_of, same_move, block_adv, taken=None, wakes=None, cans=None):
     """taken: {side: set of press frames} filled with the presses used, so pressure_strings skips them.
     wakes: a list filled with every wake-up in order, pressed on or not (game_id, round, round_timer, attacker, defender,
@@ -355,9 +447,10 @@ def oki_strings(fr, names, side_name, side_char, other, mname, pretty, rid, rows
             if wakes is not None: wakes.append(wk)
             if not ps or ps[0] > w + AFTER: continue
             # the attacker mustn't be in a combo / their own wake-up: the first press must start after the knockdown began
-            sid += 1; wk['string_no'] = sid
-            rows_, used_ = _walk(fr, side, o, ps, w, sid, 'meaty', rid, side_name, side_char, fd, label_of, hits, block_adv, names, mname, same_move,
+            rows_, used_ = _walk(fr, side, o, ps, w, sid + 1, FIRST_PRESS, rid, side_name, side_char, fd, label_of, hits, block_adv, names, mname, same_move,
                                  can_index(cans, side), w - BEFORE)
+            if not in_oki_window(rows_): continue   # T-167: the first press came too late to be oki
+            sid += 1; wk['string_no'] = sid
             out += rows_; taken.setdefault(side, set()).update(used_)
     return out
 
@@ -571,7 +664,7 @@ def _string_counts(rows, name, pre):
     mine = [r for r in rows if r['attacker'] == name]
     m[pre + '_strings'] = len({(r['game_id'], r['string_no']) for r in mine})
     m[pre + '_string_presses'] = sum(r['kind'] not in ('approach', 'frame kill') for r in mine)
-    fol = [r for r in mine if r['idx'] > 1 and r['kind'] not in ('approach', 'frame kill', 'meaty', 'opener')]   # judged against a blocked press
+    fol = [r for r in mine if r['idx'] > 1 and r['kind'] not in ('approach', 'frame kill', FIRST_PRESS, 'opener')]   # judged against a blocked press
     m[pre + '_followups'] = len(fol)
     m[pre + '_frame_traps'] = sum(r['kind'] in ('frame trap', 'blockstring') for r in fol)
     m[pre + '_gapped'] = sum(r['kind'] == 'gapped' for r in fol)
@@ -644,6 +737,20 @@ def ab_counters(mine_ab):
                 presses_after_minus_won=sum(r['action'] == 'press' and r['result'] == 'hit first' for r in minus))
 
 
+def legacy_kinds(rows):
+    """Analyzer output written before T-167 (an oki_strings.json in a review folder) calls the first press 'meaty': rename
+    it in place, so a re-store without a new analysis stores and counts it as FIRST_PRESS. Returns rows."""
+    for r in rows:
+        if r.get('kind') == 'meaty': r['kind'] = FIRST_PRESS
+    return rows
+
+
+def meaty_counts(oki, name):
+    """T-167: the player's oki first presses with a meaty verdict (strikes with a known startup) and the meaty ones."""
+    f = [r for r in oki if r['attacker'] == name and r.get('kind') == FIRST_PRESS and r.get('meaty') is not None]
+    return {'oki_first_timed': len(f), 'oki_meaty': sum(r['meaty'] for r in f)}
+
+
 def metrics(oki, ab, name, pressure=(), pokes=(), wakes=None):
     """Per-player totals for set_stats / game_stats."""
     m = {}
@@ -658,6 +765,7 @@ def metrics(oki, ab, name, pressure=(), pokes=(), wakes=None):
         m[pre + '_got_hit'] = sum(r['result'].startswith('got') for r in pk)
         m[pre + '_reward'] = sum(r['reward'] or 0 for r in pk)
     m.update(_string_counts(oki, name, 'oki'))
+    m.update(meaty_counts(oki, name))
     m.update(ab_counters([r for r in ab if r['defender'] == name]))
     return m
 
@@ -668,6 +776,7 @@ KEYS = ('oki_strings', 'oki_string_presses', 'oki_followups', 'oki_frame_traps',
         'pressure_frame_trap_hits', 'pressure_string_damage', 'pokes', 'poke_hits', 'poke_blocked', 'poke_whiffs', 'poke_got_hit', 'poke_reward')
 KEYS += tuple(f'{p}_{s}' for p in ('oki', 'pressure') for s in ('damage_dealt', 'damage_taken', 'landed', 'landed_first', 'landed_followup',
                                                                'landed_throw', 'landed_shimmy', 'reversal_beaten', 'got_hit'))
+KEYS += ('oki_first_timed', 'oki_meaty')   # T-167
 KEYS += ('oki_wakeups', 'oki_held', 'oki_after_reversal', 'oki_after_reversal_held', 'oki_after_reversal_baited', 'oki_after_reversal_beaten_again',
          'oki_after_reversal_pressed', 'oki_after_reversal_respect')
 KEYS += tuple(f'{p}{s}' for p in ('neutral_light', 'neutral_cancellable') for s in ('_hits', '_blocked', '_whiffs', '_got_hit', '_reward')) + ('neutral_lights', 'neutral_cancellables')
