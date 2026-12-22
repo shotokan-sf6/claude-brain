@@ -3,7 +3,9 @@
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
 ## 0.5.16 (2026-12-22, Prompt audit fixes: backup and routing text follow T-150; schmiddy skill local)
-- Bundled tools synced.
+- shared-core-review: backup text follows the one-backup-per-lock-window rule (a batch backs up once at its start; a single-set ingest takes no full backup; `cli.py db backup LABEL` for an extra one).
+- Agents: the engineer's backup rule follows the same rule; the reviewer, checker and recorder reports drop fixed line caps for a statement of what the report is for.
+- Bundled tools synced (one more player-preference skill listed as LOCAL).
 
 ## 0.5.15 (2026-12-22, T-167: oki first press, real meaty timing, 12-frame oki window)
 - Bundled tools: oki strings' `first press` kind, first-press meaty timing (`wake_active`, `meaty`) and the 12-frame oki window (T-167).
