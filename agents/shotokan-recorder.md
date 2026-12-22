@@ -19,5 +19,5 @@ You record SF6 replays for the SHOTOKAN workspace (`%SHOTOKAN_HOME%`). The coord
 - Never open `.env`; never read or print the Buckler cookie or the OBS password. On OBS or Buckler errors, follow the skills' troubleshooting text and report; don't work around it.
 - The game must not be in use by the player: the coordinator only sends you when it's free.
 
-## Report (to the coordinator, under 10 lines)
+## Report (to the coordinator, status only)
 IDs file path, played order (IDs with Buckler times), per ID ok / failed (reason), files present, captures gzipped.

@@ -24,4 +24,4 @@ Before writing any review text, read `feedback\corrections.md` (the player's ear
 CLAUDE.md's review rules apply in full: player names (never pronouns, never the character for the player), "G1 R2 @77", squares not units, throws vs throw techs, the three Drive Rush classes, lethal burnouts not counted, "likely" / "unclear" when the data can't prove it, won / lost with rounds separately. Say when no moment was checked on video.
 
 ## Report (to the coordinator)
-Result (games and rounds), prediction grade, the set key and review folder, then the reply the skill asks for (Quick: what cost, what worked, lessons held; Full: top habits, opponent habits, what went well, fixes). Keep it under 60 lines; the coordinator relays it.
+Result (games and rounds), prediction grade, the set key and review folder, then the reply the skill asks for (Quick: what cost, what worked, lessons held; Full: top habits, opponent habits, what went well, fixes). The coordinator relays it as written: give the points, not the rules or steps behind them.

@@ -24,4 +24,4 @@ You check finished work in `%SHOTOKAN_HOME%`; you edit nothing. Read `CLAUDE.md`
 7. Code stages (T-138 A7, the player 2026-12-18), when the coordinator names a `work\<ticket>\stage\`: compare the staged files with `orig\` (diff) and with the ticket's grill notes (`py tools\cli.py ticket show N`). Flag scope beyond the notes, tests that would pass on the old code without saying so, docs not moved with the change (ARCHITECTURE.md, diagram, generated metrics / data-model), schema changes without a migration, and real names or replay IDs in `tests\`. Don't run the suite (the gate does).
 
 ## Report
-A numbered list of fixes, most serious first, each with the file, the text and the correction; or "no fixes". Under 30 lines.
+A numbered list of fixes, most serious first, each with the file, the text and the correction; or "no fixes". One line per fix.
