@@ -18,7 +18,7 @@ Diagrams (Mermaid, render on GitHub): [architecture-diagram.md](architecture-dia
                                                                                    │
                                                                                    ▼
                                        ingest pipeline (shotokan\review\ingest.py STEPS)
-                                         set ─► MR ─► prediction link ─► patch ─► lethal ─► structure ─► reversal ─► burnout ─► timeline ─► driveimpact ─► safejump ─► rekka ─► moveframes ─► tickthrow ─► punish ─► spots ─► sweeps ─► carry ─► spectra ─► baseline ─► extras ─► roundstart ─► install ─► drc ─► slides ─► combos ─► archetypes ─► export
+                                         set ─► MR ─► prediction link ─► patch ─► lethal ─► structure ─► reversal ─► burnout ─► timeline ─► driveimpact ─► safejump ─► rekka ─► moveframes ─► tickthrow ─► punish ─► spots ─► sweeps ─► guard ─► carry ─► spectra ─► baseline ─► extras ─► roundstart ─► install ─► drc ─► slides ─► combos ─► archetypes ─► export
                                                                                    │
                                                                                    ▼
                                        history\sf6.db  (layers: meta · identity · record · review · facts · aggregates)
@@ -59,6 +59,7 @@ registry (`metrics.py`, copied into sf6.db `metric_defs` and the site snapshot),
 | `tools\shotokan\reversal.py` | the reversal economy (2026-12-15): the ingest step `reversal` (table `wake_ups`, counters `rev_*` and the burnout exposure), `cli.py reversal backfill / calibrate / rescore / show`; calibration in `tools\reversal_calibration.json` (see "Reversal economy") |
 | `tools\shotokan\wakeup.py` | wake-up options and their EV (2026-12-16): the defender's option per `wake_ups` row (called by the `reversal` step), backdash and air-option detection for `timings` / `after_block`, the `wev_*` counters, `cli.py wakeup backfill / show / table` (see "Wake-up options and EV") |
 | `tools\shotokan\invuln.py` | move invincibility from frame data (2026-12-16): `cli.py invuln build FAT_JSON` writes `invuln` / `invuln_moves` into `tools\frame_data\<char>.json` from the wiki's invincibility notes; `reversal_class()` for the wake-up options; internal, never shipped (T-118) |
+| `tools\shotokan\guard.py` | guard type per move (T-173, 2026-12-22): `cli.py guard build FAT_JSON` writes the internal `guard` / `guard_note` keys into `tools\frame_data\<char>.json` from FAT `atkLvl` (low / mid / overhead / throw / none, the first hit's; a jump flag for air moves); `lookup(char, label)` / `guard_of` / `is_jump` for analyzer labels; the ingest step `guard` (`hits.starter_guard`, counters `gd_*`), `cli.py guard backfill / coverage / show`; internal, never shipped (T-118) (see "Guard type per move") |
 | `tools\shotokan\revlens.py` | the reversal lens split (T-146, 2026-12-20): `lens_for(char, label)` sorts a hit kind 'reversal' into 'Own offense beaten by an invincible reversal' (Drive Reversal; invincible, armor or counter from frame 1 by `invuln.reversal_class`, supers by level) or 'Own offense beaten by a wake-up button' (the rest); `split_rows` for old analyzer output at ingest; `relabel(con)` for stored rows (migration 0028) |
 | `tools\shotokan\framedata.py` | frame data, ours vs internal (2026-12-17, T-118): `PUBLIC` (the fields of `tools\frame_data\<char>.json` that are ours and ship), `public(fd)`, `public_text(rel, text)`, `internal_keys(fd)`; `code sync` sends `frame_data\` through it (see "Frame data: ours vs internal") |
 | `tools\shotokan\burnout.py` | burnout events (2026-12-16): the ingest step `burnout` (after `reversal`; table `burnout_events`, counters `bo_*`), `cli.py burnout backfill / show / table` (see "Burnout events") |
@@ -620,6 +621,7 @@ hand-set fields leave it. The local `tools\frame_data\` keeps everything: the an
 | `poke_class`, `sweep`, `slide` | ours (hand marks) | repos yes (`sweep` entries without `knockdown`, read from the wiki); snapshot only `poke_class` |
 | `block_adv`, `frames`, `hit`, `stand`, `source`, `note` | SuperCombo wiki | no |
 | `invuln`, `invuln_moves` | wiki invincibility notes via FAT | no (W5) |
+| `guard`, `guard_note` (guard type per FAT input, T-173) | FAT `atkLvl` | no (the counts built from it ship: set_stats `gd_*`; `hits.starter_guard` stays out of the snapshot) |
 | `move_names` (every normal's name by input; T-132, the frame data tab's hover) | FAT | no (the names reach the snapshot only as `move_frames.json` labels) |
 | any key not listed in `framedata.PUBLIC` | | no (internal until added there) |
 
@@ -645,6 +647,51 @@ from the captures), `startup_measured.json` (the punish calibration: measured st
   `startup_measured.json`. `tests\test_framedata_public.py` pins the filter, the sync and these fallbacks. Measured block
   advantage and frame counts are the replacement: `frame_data\move_frames.json` (T-114, "Move property reference"),
   a whole file of ours that ships as it is.
+
+## Guard type per move (2026-12-22, T-173)
+
+shog approved it on 2026-12-22 (from satorha on Discord: damage per low starter; grill Q1-Q7 in the ticket's last note). The
+crouching-kick proxy for lows was wrong (Ed's 2LK is a mid, his lows are the crouching punches), so each move's guard type
+now comes from frame data.
+
+- **Source (Q1):** the FAT app's `atkLvl` per move (`work\fat-framedata-2026-12-16\SF6FrameData.json`, outside the repos),
+  which writes the Japanese attack levels: `H` jodan (blocks standing or crouching: **mid**), `M` chudan (**overhead**), `L`
+  **low**, `T` **throw**, no value **none** (not an attack: stances, Drive Parry, movement). `unblockable` is in the value
+  list for a move that is; no FAT row carries one yet. A wiki spot check of Ed, Cammy and Ryu in Chrome is shog's
+  (grill Q1); the game-data check through the box probe is its own ticket (Q7).
+- **Values (Q2):** a multi-hit code keeps every hit (`L*H`, `M*H`, `H*M`, `L*L`, `LH`, ...) in `hits`; the move's guard is the
+  first hit's (`LH`, two rows of Lily's, reads low by that rule).
+- **Where (Q3):** `cli.py guard build FAT_JSON [--dry]` writes `guard` {FAT input: {guard, hits, name, jump}} and
+  `guard_note` into each `tools\frame_data\<char>.json`, like `invuln_moves`; not `move_frames` (ours, measured). `jump` marks
+  a move done in the air (input `j.` / `7` / `8` / `9` / "(air)": jumping normals, dive kicks, air specials; Cammy's Reverse
+  Edge out of Hooligan and Ken's Thunder Kick are ground moves). Internal: `framedata.PUBLIC` doesn't list the keys, so
+  `code sync` strips them (T-118); `cli.py guard show CHAR` prints a character's table.
+- **Lookup:** `guard.lookup(char, label)` maps a `hits.starter` value (inputs for normals: `2MK`, `j.HK`, `9HK`, `82HP`;
+  `Throw`, `Drive Impact`, `Drive Reversal`; labels for specials and supers: `Cannon Spike (OD)`, `Hooligan > Razor's Edge
+  Slicer`, `SA1 Spin Drive Smasher`) through, in order: the generic labels, the input (a FAT "4 or 6MP" counts for 4MP and
+  6MP), the jump inputs, the character's `aliases` with the strength / OD rule of `invuln.lookup`, super levels by the
+  wiki's cmnName, then the move name (`invuln._norm`; a follow-up by its last part; `guard.NAME_ALIASES` where the names
+  differ: Elena Spinning Scythe = Spin Scythe, M. Bison Scissor Kicks = Double Knee Press). A ground label never takes an
+  air row. When the matching rows disagree (a label without the strength that decides it: JP Torbalan, M overhead and H
+  low) the answer is None: unknown, never a guess. A ground normal FAT doesn't list (Ryu 3HK, Terry 6MP, Dhalsim 3MK) stays
+  unknown too: no "3HK is 2HK" fallback.
+- **Stored (Q4):** `hits.starter_guard` (migration 0034, which fills every stored row and the counters from sf6.db alone),
+  the ingest step `guard` (after `sweeps`) per set, NULL when the starter isn't matched. Jump-ins read `overhead` (their
+  guard); `guard.is_jump` tells them apart. `cli.py guard backfill [--set KEY] [--dry]` redoes it after a frame data
+  rebuild (`--dry` on a `VACUUM INTO` copy) and prints the coverage; `cli.py guard coverage` reads it (matched / unmatched
+  hits rows, the top unmatched labels per character: mostly raw action names such as `BAS_FORWARD_START`, `5LP_DRK`, and a
+  few specials FAT names differently).
+- **Metrics:** set_stats / game_stats `gd_low_n` / `gd_low_dmg` (hits rows started by a low and their damage), `gd_oh_n` /
+  `gd_oh_dmg` (by a ground overhead: jump-ins and other air moves left out), `gd_known` (rows with a known starter guard,
+  the coverage base); registry `low_starts` and `overhead_starts` (per round), `low_start_damage` and
+  `overhead_start_damage` (damage per such combo, pooled), bases `gd_low_n`, `gd_oh_n`, `gd_known`. A "combo" is a hits row:
+  a combo or a single hit, as everywhere in the registry.
+- **What ships (Q5):** the counts and metrics ship like any registry metric (set_stats + metric_defs in the snapshot, so the
+  MCP's pooled stats and the site read them); the per-move guard table and `hits.starter_guard` don't (the web repo's
+  `publish.py` drops the column and `validate()` refuses a snapshot that has it).
+- **On landing (Q6):** the interim rule (crouching kicks count as lows except Ed's crouching punches) is dropped; counts that
+  used it are recounted from `hits.starter_guard`.
+- Tests: `tests\test_guard_t173.py`.
 
 ## Move property reference (2026-12-17, T-114 Phase 1, T-117)
 

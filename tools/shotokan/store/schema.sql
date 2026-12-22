@@ -132,7 +132,9 @@ CREATE TABLE IF NOT EXISTS hits (
   hit_id INTEGER PRIMARY KEY, set_key TEXT REFERENCES sets ON DELETE CASCADE, replay_id TEXT, round INTEGER, round_timer INTEGER,
   attacker_id INTEGER, victim_id INTEGER, attacker_char TEXT, victim_char TEXT, damage INTEGER, starter TEXT, hits_in_combo INTEGER,
   hit_kind TEXT, anti_air INTEGER, situation TEXT, lens TEXT, victim_state TEXT, victim_move TEXT, note TEXT,
-  drive_spent REAL, super_spent REAL, drive_gained REAL, drive_damage REAL, knockdown TEXT, kd_adv INTEGER, corner_dist REAL, victim_drive_after REAL, recoverable INTEGER, white_cashed INTEGER);
+  drive_spent REAL, super_spent REAL, drive_gained REAL, drive_damage REAL, knockdown TEXT, kd_adv INTEGER, corner_dist REAL, victim_drive_after REAL, recoverable INTEGER, white_cashed INTEGER,
+  starter_guard TEXT);   -- T-173 (2026-12-22): how the starter must be blocked: low / mid / overhead / throw / none / unblockable (the first hit's;
+  -- shotokan/guard.py from frame_data `guard`, FAT atkLvl; jump-ins read overhead, guard.is_jump tells them apart); NULL when the starter isn't matched. Ingest step `guard`
 CREATE INDEX IF NOT EXISTS ix_hits_set ON hits(set_key);
 CREATE INDEX IF NOT EXISTS ix_hits_victim ON hits(victim_id, lens);
 

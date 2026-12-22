@@ -55,7 +55,7 @@ Precious (hand-written, never dropped or rebuilt): `capture_queue`, `patches`, `
 
 | Table | Written by | Rebuilt from | What | Columns |
 |---|---|---|---|---|
-| `hits` | ingest | captures | every hit / combo | hit_id, set_key, replay_id, round, round_timer, attacker_id, victim_id, attacker_char, victim_char, damage, starter, hits_in_combo, hit_kind, anti_air, situation, lens, victim_state, victim_move, note, drive_spent, super_spent, drive_gained, drive_damage, knockdown, kd_adv, corner_dist, victim_drive_after, recoverable, white_cashed |
+| `hits` | ingest | captures | every hit / combo | hit_id, set_key, replay_id, round, round_timer, attacker_id, victim_id, attacker_char, victim_char, damage, starter, hits_in_combo, hit_kind, anti_air, situation, lens, victim_state, victim_move, note, drive_spent, super_spent, drive_gained, drive_damage, knockdown, kd_adv, corner_dist, victim_drive_after, recoverable, white_cashed, starter_guard |
 | `combo_routes` | ingest | captures | one row per combo: route, resources, life | hit_id, set_key, replay_id, attacker_id, attacker_char, route, drive_before, super_before, victim_hp_before, victim_hp_after, killed, corner_dist_start, dist_start, stocks_before, attacker_hp_before, back_dist_start, back_dist_end, carry, side_switch, install, stun |
 | `events` | ingest | captures | burnouts, techs, Drive Rushes, parries... | event_id, set_key, replay_id, round, round_timer, player_id, type, note |
 | `timings` | ingest | captures | first action after block / on wake-up | timing_id, set_key, replay_id, round, round_timer, player_id, event, action, frames_until, recovery, throw_inv, air_delay |

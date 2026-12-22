@@ -577,6 +577,26 @@ ALL += [
               "Drive Rush / Drive Parry of theirs in the same or the previous second. Internal (T-160, 2026-12-20): for the Quick reads "
               "habit and coaching, not on the site or in report group tables."),
 ]
+# ---- starters by guard type (T-173, 2026-12-22; shotokan/guard.py, ingest step 'guard'): hits.starter_guard from the internal
+# frame_data `guard` key (FAT atkLvl: the starter's first hit). A combo here is a hits row (a combo or a single hit). Starters
+# frame data doesn't match stay NULL and count in neither family (coverage: cli.py guard coverage).
+_GD = ("The starter's guard type comes from frame data (the first hit's: low = must be blocked crouching, overhead = standing; "
+       "jump-ins and other air attacks are not ground overheads); starters frame data doesn't cover are left out.")
+ALL += [
+    C('low_starts', 'Combos started by a low', 'Offense', None, num='gd_low_n', since='2026-12-22',
+      meaning="The player's combos and single hits (hits rows) whose first hit was a low, per round. " + _GD),
+    Metric('low_start_damage', 'Damage per low-started combo', 'Offense', 'ratio', num='gd_low_dmg', den='gd_low_n', better='higher',
+           since='2026-12-22', meaning="The damage of the player's combos and single hits started by a low, per such combo. " + _GD),
+    C('overhead_starts', 'Combos started by a ground overhead', 'Offense', None, num='gd_oh_n', since='2026-12-22',
+      meaning="The player's combos and single hits whose first hit was an overhead done on the ground (Ryu 6MP, Cammy Reverse Edge; "
+              "jump-ins left out), per round. " + _GD),
+    Metric('overhead_start_damage', 'Damage per ground-overhead-started combo', 'Offense', 'ratio', num='gd_oh_dmg', den='gd_oh_n',
+           better='higher', since='2026-12-22',
+           meaning="The damage of the player's combos and single hits started by a ground overhead (jump-ins left out), per such combo. " + _GD),
+    B('gd_low_n', 'Low-started combos', "The player's hits rows whose starter's first hit was a low (the base of Damage per low-started combo; T-173)."),
+    B('gd_oh_n', 'Ground-overhead-started combos', "The player's hits rows whose starter was a ground overhead, jump-ins left out (the base of Damage per ground-overhead-started combo; T-173)."),
+    B('gd_known', 'Combos with a known starter guard', "The player's hits rows whose starter frame data matched to a guard type (T-173): the coverage behind the low / overhead counts."),
+]
 # ---- corner carry check (T-157, 2026-12-21; shotokan/carry.py, ingest step 'carry'): combos that took the damage route when a
 # route from the same starter that reaches the corner was worth 300+ more; checked characters only (escape credit off, T-166)
 ALL += [

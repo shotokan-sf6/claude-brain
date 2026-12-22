@@ -158,6 +158,12 @@ def _sweeps(ctx):
     return 'sweeps: ' + ', '.join(f"{d['wp_sweep']}/{d['wp_hits']} whiff punishes with a sweep" for d in m.values())
 
 
+def _guard(ctx):
+    from .. import guard
+    m = guard.store(ctx['con'], ctx['key'])
+    return 'starter guard: ' + ', '.join(f"{int(d['gd_low_n'])} low / {int(d['gd_oh_n'])} ground overhead starts of {int(d['gd_known'])} known" for d in m.values())
+
+
 def _carry(ctx):
     from .. import carry
     m = carry.store(ctx['con'], ctx['key'])
@@ -269,6 +275,7 @@ STEPS = [
     ('punish', _punish, False, 'punish_windows verdict columns, set_stats pst_* (punish starter chosen vs best available; 2026-12-16)'),
     ('spots', _spots, False, 'set_stats glp_* / kr_* / mlt_* (coaching spots: gapped light pairs, keypoint reversal cover, minus-light throws taken; needs wake_ups; 2026-12-16)'),
     ('sweeps', _sweeps, False, 'set_stats / game_stats wp_* (whiff-punish hits and the ones started with a sweep from frame_data `sweep`; 2026-12-16)'),
+    ('guard', _guard, False, "hits.starter_guard (low / mid / overhead / throw / none from frame_data `guard`, FAT atkLvl, the starter's first hit; NULL when unmatched), set_stats / game_stats gd_* (combos started by a low or a ground overhead, jump-ins left out, and their damage; T-173, 2026-12-22)"),
     ('carry', _carry, False, "set_stats / game_stats carry_flags / carry_rounds (the corner carry check: combos that took the damage route when a route from the same starter reaching the corner (side switches measured from stage positions) was worth 300+ more; checked characters only, carry.CHARS = Cammy; routes pooled over every stored combo of the character; T-157, 2026-12-21)"),
     ('commit', _commit, True, None),
     ('spectra', _spectra, False, 'spectra, spectra_raw, style_labels'),

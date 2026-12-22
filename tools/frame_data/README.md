@@ -20,7 +20,7 @@ marked by hand.
 
 ## Not shipped
 
-Block advantage, startup / active / recovery, hit advantage, the "whiffs on crouchers" notes and invincibility come from
+Block advantage, startup / active / recovery, hit advantage, the "whiffs on crouchers" notes, invincibility and the guard type come from
 the SuperCombo wiki (directly, or through the FAT app's data). SHOTOKAN uses them internally but doesn't redistribute
 them: the wiki shows no content licence, and we respect the work of the people who wrote it. `move_frames.json` is the
 measured replacement (T-114); the analyzer still reads the wiki fields for its checks (switching them is later work), so
@@ -38,6 +38,9 @@ a copy of the tools without these fields:
   - pokes: a medium at -10 or worse on block isn't moved to "other" (no block advantage to see it);
   - the minus-light throw check assumes a 4-frame jab;
 - uses `startup_measured.json` for punish starters where the wiki's startup would have been used.
+- leaves every combo starter's guard type unknown (`hits.starter_guard` NULL), so the low- and overhead-started combo
+  counts read 0 (`guard`: low / mid / overhead / throw / none per input, the first hit's, with a jump flag for air moves;
+  built by `cli.py guard build` from the FAT app's `atkLvl`, T-173).
 
 ## Adding your own values
 
@@ -61,5 +64,7 @@ The analyzer reads these keys from `<char>.json` when they are there. Fill them 
 - `invuln`: per super level, true when it beats a meaty from frame 1; `invuln_moves` (per special and super: frame
   ranges of full / strike / throw / projectile / air invincibility, armor, counters) is built by `cli.py invuln build`
   from a FAT `SF6FrameData.json` you download yourself.
+- `guard`: per input, `{"guard": "low", "hits": "L*H", "name": ..., "jump": true}` (the first hit's guard: low, mid,
+  overhead, throw, none; `jump` for a move done in the air), built by `cli.py guard build` from the same FAT file (T-173).
 
 Keep your additions in your local copy; `code sync` strips these keys from anything it copies to a public repo.

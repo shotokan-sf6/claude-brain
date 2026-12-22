@@ -152,6 +152,11 @@ Database and outputs
   install relabel                         name the generic install supers in the stored rows (Blanka SA2, C.Viper SA1, Jamie SA2; migration 0011 runs it)
   invuln build FAT_JSON [--dry] | show CHAR  move invincibility into frame_data\\<char>.json (invuln, invuln_moves) from the wiki notes,
                                           and every normal's name (move_names, T-132: the frame data tab's hover; internal)
+  guard build FAT_JSON [--dry] | show CHAR  guard type per move (low / mid / overhead / throw / none) into frame_data\\<char>.json
+                                          `guard` from FAT atkLvl (internal, never shipped; T-173)
+  guard backfill [--set KEY] [--dry]      hits.starter_guard and the gd_* counters for every set (or KEY prefix) from the database,
+                                          then the coverage (backs up first; --dry runs on a copy and writes nothing)
+  guard coverage                          matched / unmatched combo starters, top unmatched labels per character (read-only)
   tickthrow backfill [--set KEY]          tick-throw economy and throw share of turns counters (set_stats tt_*, ts_*) from the database (backs up first; after turns_backfill.py)
   tickthrow show SET_KEY [--player NAME]  one set's tick throws, frame traps / delayed buttons and their exchange values (for a review)
   punish backfill [--set KEY] [--workers N]  punish windows from the captures (measured advantage, reach, frame-exact punish link), startup calibration, then rescore (backs up first)
@@ -1013,6 +1018,27 @@ def _main(argv=None):
             print(IV.show(' '.join(rest)))
         else:
             sys.exit('invuln build FAT_JSON [--dry] | show CHAR')
+        return
+    if cmd == 'guard':   # T-173 (2026-12-22): guard type per move from frame data (shotokan/guard.py)
+        from shotokan import guard as GD
+        if sub == 'build' and rest:
+            s_ = GD.build(rest[0], dry='--dry' in rest)
+            for ch, v in s_.items():
+                print(ch, v if isinstance(v, str) else f"{v['moves']} moves: " + ', '.join(f'{g} {n}' for g, n in sorted(v['by_guard'].items(), key=lambda x: -x[1]))
+                      + (f"; unknown codes: {', '.join(v['unknown_codes'])}" if v['unknown_codes'] else ''))
+            if '--dry' in rest: print('(dry run: nothing written)')
+        elif sub == 'show' and rest:
+            print(GD.show(' '.join(rest)))
+        elif sub == 'backfill':
+            from shotokan import store
+            ap = argparse.ArgumentParser(prog='cli.py guard backfill'); ap.add_argument('--set'); ap.add_argument('--dry', action='store_true')
+            a = ap.parse_args(rest)
+            print(GD.coverage_text(GD.backfill(store.default_db(), a.set, dry=a.dry)))
+        elif sub == 'coverage':
+            from shotokan import store
+            con = store.connect(readonly=True); print(GD.coverage_text(GD.coverage(con))); con.close()
+        else:
+            sys.exit('guard build FAT_JSON [--dry] | show CHAR | backfill [--set KEY] [--dry] | coverage')
         return
     if cmd == 'tickthrow':   # 2026-12-15: tick-throw economy (shotokan/tickthrow.py): set_stats tt_*, from the database
         from shotokan import store, tickthrow as TT
