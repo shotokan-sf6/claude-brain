@@ -20,6 +20,11 @@ marked by hand.
 
 ## Not shipped
 
+`capcom\<char>.json` (T-186): Capcom's official frame data (streetfighter.com, read through a browser and built by
+`cli.py framedata capcom-build`), every value with its raw text. Kept on the PC that builds it, never in the repos: the
+folder doesn't ship. The tools read it for guard types (Capcom first, then FAT) and as the second step of the frame data
+lookup (our measured values first, then Capcom, then the wiki).
+
 Block advantage, startup / active / recovery, hit advantage, the "whiffs on crouchers" notes, invincibility and the guard type come from
 the SuperCombo wiki (directly, or through the FAT app's data). SHOTOKAN uses them internally but doesn't redistribute
 them: the wiki shows no content licence, and we respect the work of the people who wrote it. `move_frames.json` is the

@@ -13,7 +13,8 @@ CREATE TABLE IF NOT EXISTS metric_defs (      -- every metric shown anywhere: on
   per TEXT,                                   -- count scaling: 'round' | 'game' | 'set' | NULL (rates and shares are pooled)
   better TEXT,                                -- 'higher' | 'lower' | NULL
   meaning TEXT, since TEXT,
-  aliases TEXT);                              -- older keys for the same metric, comma-separated (pages keep their API keys)
+  aliases TEXT,                               -- older keys for the same metric, comma-separated (pages keep their API keys)
+  internal INTEGER DEFAULT 0);                -- 1: metrics.INTERNAL (kept, left out of what readers see; the site and MCP read it, T-181)
 
 -- ===== identity: players, names and flags
 

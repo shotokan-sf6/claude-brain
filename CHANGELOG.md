@@ -2,6 +2,10 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.5.19 (2026-12-23, T-179, T-180, T-181, T-186: wiki values out of the snapshot, economy counters, Capcom frame data)
+- T-181 / T-180: bundled tools updated (economy counters and ingest step, metric_defs.internal, measured frame values in report oki tables).
+- Bundled tools: Capcom frame data support (T-186; the data itself is not bundled).
+
 ## 0.5.18 (2026-12-22, Queue planner groups sets per player pair; queue regroup; subfolder IDs and logs (T-175, T-176))
 - Bundled tools: the queue planner per player pair, `queue regroup`, the delete_set fix and the IDs-file times (T-175 / T-176).
 

@@ -12,7 +12,9 @@ set_stats / game_stats (num, den), and how it is scaled:
   value  computed from other tables (resources, hits) by the code named in `source`; the registry holds its definition
 
 ensure() copies this registry into sf6.db's metric_defs table and publish copies it into the snapshot, so the tools,
-the site, MCP and reports all read one definition. To add a metric: add it here (and compute its stored counter in
+the site, MCP and reports all read one definition. metric_defs.internal (T-181, 2026-12-22) is 1 for the keys in INTERNAL
+(kept in the registry and the band / findings work, left out of what readers see); the site and MCP read the flag instead of
+keeping their own copy of the list. To add a metric: add it here (and compute its stored counter in
 shared_core_db.set_stats if it is new), then `py cli.py db migrate` refreshes metric_defs. docs/metrics.md is generated
 from this file (`py cli.py docs`).
 
@@ -47,8 +49,9 @@ class Metric:
             object.__setattr__(self, 'per', 'round')
 
     def row(self):
+        """The metric_defs row; the last column is the internal flag (1 when the key is in INTERNAL, T-181)."""
         return (self.key, self.label, self.group, self.kind, self.num, self.den, self.per, self.better, self.meaning, self.since,
-                ','.join(self.aliases) or None)
+                ','.join(self.aliases) or None, int(self.key in INTERNAL))
 
     def stored(self):
         """The set_stats metric names this one reads."""
@@ -922,15 +925,30 @@ ALL += [
     R('cornering_pct', 'cornering_frames', 'active_frames', 'Time cornering the opponent (%)', 'Position', 'higher'),
     R('cornered_pct', 'cornered_frames', 'active_frames', 'Time cornered (%)', 'Position', 'lower'),
     C('cornered_entries', 'Times cornered', 'Position', 'lower', 'Stints cornered (within 1.5 of the wall, opponent on the inner side; corner_time.py).', since='2026-12-13'),
-    # ---- values computed from other tables (the source says where)
-    Metric('press_share', "Share of the set's decision presses (%)", 'Button economy', 'value', meaning='This player\'s decision presses / both players\'. Source: mr_bands.'),
-    Metric('drive_spent_pr', 'Drive bars spent per round', 'Drive', 'value', meaning='resources table, all categories. Source: mr_bands.'),
-    Metric('od_pr', 'Drive bars on OD specials per round', 'Drive', 'value', meaning='resources table. Source: mr_bands.'),
-    Metric('drive_lost_block_pr', 'Drive bars lost blocking per round', 'Drive', 'value', better='lower', meaning='resources.loss_block. Source: mr_bands.'),
-    Metric('drive_gain_block_pr', "Drive bars gained on the opponent's block per round", 'Drive', 'value', meaning='resources.gain_block. Source: mr_bands.'),
-    Metric('super_pr', 'Super bars spent per round', 'Drive', 'value', meaning='resources table. Source: mr_bands.'),
-    Metric('lost_round_full_super', 'Lost rounds ended with 3 super bars (%)', 'Drive', 'value', better='lower', meaning='Source: mr_bands.'),
-] + [Metric(f'dealt_{s}', f'Damage dealt in {s} (%)', 'Offense', 'value', meaning=f'Share of damage dealt from hits in the {s} situation (hits.situation). Source: mr_bands.')
+    # ---- the economy counters (T-181, shog 2026-12-22, grill Q5; shotokan/economy.py, ingest step 'economy'). Were 'value'
+    # metrics the MR bands page computed from other tables by itself (Rule 3); now stored counters, pooled like every metric.
+    R('press_share', 'decision_presses', 'set_decision_presses', "Share of the set's decision presses (%)", 'Button economy', None,
+      since='2026-12-22', aliases=('press_share_pct',),
+      meaning="The player's decision presses out of both players' in the same sets (set_decision_presses), pooled."),
+    C('drive_spent_pr', 'Drive bars spent', 'Drive', None, num='econ_drive_spent', since='2026-12-22', aliases=('drive_bars_spent',),
+      meaning='Drive bars spent on everything (resources.drive_total: Drive Rush, Parry, Impact, Reversal, OD, the rest), per round.'),
+    C('od_pr', 'Drive bars spent on OD specials', 'Drive', None, num='econ_od_bars', since='2026-12-22', aliases=('od_bars',),
+      meaning='Drive bars spent on OD specials (resources.od_specials), per round.'),
+    C('drive_lost_block_pr', 'Drive bars lost blocking', 'Drive', 'lower', num='econ_drive_lost_block', since='2026-12-22', aliases=('drive_lost_blocking',),
+      meaning='Drive bars lost to blocked attacks (resources.loss_block), per round.'),
+    C('drive_gain_block_pr', "Drive bars gained on the opponent's block", 'Drive', None, num='econ_drive_gain_block', since='2026-12-22',
+      meaning="Drive bars gained when the opponent blocked the player's attacks (resources.gain_block), per round."),
+    C('super_pr', 'Super bars spent', 'Drive', None, num='econ_super_spent', since='2026-12-22', aliases=('super_bars_spent',),
+      meaning='Super Art bars spent (resources.super_bars), per round.'),
+    R('lost_round_full_super', 'econ_lost_full_super', 'econ_rounds_lost', 'Lost rounds ended with 3 super bars (%)', 'Drive', 'lower', since='2026-12-22',
+      meaning="Of the rounds the player lost, the share they ended holding 3 super bars (resources.super_end 2.95 or more). The round's "
+              "loser comes from the game's round results (games.round_winners, matched to the game's two players by current or "
+              "past name, reversal.round_losers); before T-181 the MR bands page took the player who took the round's last hit."),
+    B('set_decision_presses', "Both players' decision presses in the set", "The player's and the opponent's decision presses in the same set: the base of Share of the set's decision presses (T-181)."),
+    B('econ_rounds_lost', 'Rounds lost', "Rounds the player lost, from the game's round results (reversal.round_losers): the base of Lost rounds ended with 3 super bars (T-181)."),
+    B('econ_dealt_all', 'Damage dealt by hits', "Damage of the player's hits (hits table, every situation): the base of the Damage dealt in <situation> shares (T-181)."),
+] + [R(f'dealt_{s}', f'econ_dealt: {s}', 'econ_dealt_all', f'Damage dealt in {s} (%)', 'Offense', None, since='2026-12-22',
+       meaning=f"Damage of the player's hits in the {s} situation (hits.situation) out of all their hits' damage (econ_dealt_all), pooled (T-181).")
      for s in ('neutral', 'pressure', 'oki', 'punish')] + [
     Metric(f'taken_share: {l}', f'Damage taken: {l} (%)', 'Damage taken', 'share', num=f'taken_share: {l}', better='lower',
            meaning=f'Share of damage taken through the "{l}" lens (hits.lens).{_LENS_NOTE.get(l, "")}') for l in LENSES] + [

@@ -163,6 +163,14 @@ Database and outputs
   guard backfill [--set KEY] [--dry]      hits.starter_guard and the gd_* counters for every set (or KEY prefix) from the database,
                                           then the coverage (backs up first; --dry runs on a copy and writes nothing)
   guard coverage                          matched / unmatched combo starters, top unmatched labels per character (read-only)
+  framedata capcom-build RAW_DIR [--dry] [--patch P]  Capcom's official frame data (a Chrome scrape, T-186) into
+                                          frame_data\\capcom\\<char>.json (internal, never shipped); re-run per patch
+  framedata capcom-match                  Capcom moves matched to our measured moves (move_frames.json), per character
+  framedata capcom-diff [--top N]         moves where Capcom and our measured startup / block advantage differ
+                                          (also history\\capcom-diff.txt; internal)
+  framedata capcom-guard                  guard type: Capcom vs FAT disagreements and how many hits.starter_guard rows
+                                          Capcom first would change (read-only; the change lands with guard backfill)
+  framedata lookup CHAR MOVE FIELD        one value in the lookup order measured > Capcom > wiki, with its source
   tickthrow backfill [--set KEY]          tick-throw economy and throw share of turns counters (set_stats tt_*, ts_*) from the database (backs up first; after turns_backfill.py)
   tickthrow show SET_KEY [--player NAME]  one set's tick throws, frame traps / delayed buttons and their exchange values (for a review)
   punish backfill [--set KEY] [--workers N]  punish windows from the captures (measured advantage, reach, frame-exact punish link), startup calibration, then rescore (backs up first)
@@ -1061,6 +1069,39 @@ def _main(argv=None):
             con = store.connect(readonly=True); print(GD.coverage_text(GD.coverage(con))); con.close()
         else:
             sys.exit('guard build FAT_JSON [--dry] | show CHAR | backfill [--set KEY] [--dry] | coverage')
+        return
+    if cmd == 'framedata':   # T-186 (2026-12-22): Capcom's official frame data as an internal source (shotokan/capcom.py)
+        from shotokan import capcom as CC
+        if sub == 'capcom-build' and rest:
+            ap = argparse.ArgumentParser(prog='cli.py framedata capcom-build'); ap.add_argument('raw_dir')
+            ap.add_argument('--dry', action='store_true'); ap.add_argument('--patch'); a = ap.parse_args(rest)
+            for cs, v in CC.build(a.raw_dir, patch=a.patch, dry=a.dry).items():
+                print(cs, v if isinstance(v, str) else f"-> capcom\\{v['slug']}.json: {v['moves']} moves, modern {v['modern']} "
+                      f"({v['modern_only']} Modern-only), guards " + ', '.join(f'{g} {n}' for g, n in sorted(v['guards'].items(), key=lambda x: -x[1]))
+                      + (f"; no input read: {', '.join(v['no_input'])}" if v['no_input'] else ''))
+            if a.dry: print('(dry run: nothing written)')
+        elif sub == 'capcom-match':
+            print(CC.match_text(CC.match_report()))
+        elif sub == 'capcom-diff':
+            ap = argparse.ArgumentParser(prog='cli.py framedata capcom-diff'); ap.add_argument('--top', type=int, default=40); a = ap.parse_args(rest)
+            rows = CC.diff()
+            out = os.path.join(paths.HOME, 'history', 'capcom-diff.txt')
+            with open(out, 'w', encoding='utf-8') as f: f.write(CC.diff_text(rows) + '\n')
+            print(CC.diff_text(rows, a.top)); print(f'(all {len(rows)} in {out})')
+        elif sub == 'capcom-guard':
+            from shotokan import guard as GD
+            import glob as _g
+            for p_ in sorted(_g.glob(os.path.join(CC.FRAME_DATA, CC.CAPCOM_DIR, '*.json'))):
+                ch = os.path.splitext(os.path.basename(p_))[0]
+                for inp, name, cg, fg in GD.cross_check(ch):
+                    print(f'  {ch} {inp} ({name}): capcom {cg}, FAT {fg}')
+            con = store.connect(readonly=True); print(GD.capcom_effect_text(GD.capcom_effect(con))); con.close()
+        elif sub == 'lookup' and len(rest) >= 3:
+            from shotokan import framedata as FD
+            v, src = FD.lookup(rest[0], ' '.join(rest[1:-1]), rest[-1])
+            print(f'{v} ({src or "no source"})')
+        else:
+            sys.exit('framedata capcom-build RAW_DIR [--dry] [--patch P] | capcom-match | capcom-diff [--top N] | capcom-guard | lookup CHAR MOVE FIELD')
         return
     if cmd == 'tickthrow':   # 2026-12-15: tick-throw economy (shotokan/tickthrow.py): set_stats tt_*, from the database
         from shotokan import store, tickthrow as TT

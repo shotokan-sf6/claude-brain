@@ -152,6 +152,9 @@ Easy to confuse: `jump_ins_*` are jumps the player **faced** (anti-air numbers);
 | `sj_avail` | Knockdowns with a safe jump available | base | sj_avail | - | Knockdowns at or above the player's safe-jump number against the defender (the standard Chun-Li +46, Zangief +43, A.K.I. +44, others +42, none for Dhalsim, minus the defender's fastest usable reversal startup - 5 since 2026-12-21) with the defender within oki-jump reach after walking forward in the spare frames and no usable armored reversal (2026-12-16). |
 | `sjd_safe` | Safe jumps faced | base | sjd_safe | - | The opponent's safe jumps on the player's wake-up (2026-12-16). |
 | `sjd_empty` | Empty oki jumps faced | base | sjd_empty | - | The opponent's empty jumps on the player's wake-up (2026-12-16). |
+| `set_decision_presses` | Both players' decision presses in the set | base | set_decision_presses | - | The player's and the opponent's decision presses in the same set: the base of Share of the set's decision presses (T-181). |
+| `econ_rounds_lost` | Rounds lost | base | econ_rounds_lost | - | Rounds the player lost, from the game's round results (reversal.round_losers): the base of Lost rounds ended with 3 super bars (T-181). |
+| `econ_dealt_all` | Damage dealt by hits | base | econ_dealt_all | - | Damage of the player's hits (hits table, every situation): the base of the Damage dealt in <situation> shares (T-181). |
 | `rkd_s1_n` | Opponent's rekka stage 1 blocked, with a gap | base | rkd_s1_n | - | Rekkas as defined in shotokan/rekka.py REKKAS, kind 'rekka' (Jamie's Freeflow Strikes: 236P, then ~6P~6P or ~6K~6K): the player blocked the opponent's stage 1 and was free before the next stage or move made contact (blocked stages with no gap are left out; 2026-12-17). |
 | `rkd_s1_stop` | Opponent's rekka stage 1 blocked, with a gap, and the chain stopped there | base | rkd_s1_stop | - | Of rkd_s1_n, the times the opponent pressed no further stage (T-125). |
 | `rkd_s1_cont` | Opponent's rekka stage 1 blocked, with a gap, and the chain continued | base | rkd_s1_cont | - | Of rkd_s1_n, the times the opponent pressed a later stage (T-125). |
@@ -186,7 +189,7 @@ Easy to confuse: `jump_ins_*` are jumps the player **faced** (anti-air numbers);
 | `damage_per_press` (was `dmg_per_press`) | Damage per decision press | ratio | damage_dealt / decision_presses | higher | Damage dealt divided by decision presses. |
 | `damage_dealt` (was `damage_dealt_pr`) | Damage dealt | count per round | damage_dealt | higher |  |
 | `presses` | All presses | count per round | presses | - |  |
-| `press_share` | Share of the set's decision presses (%) | value | - | - | This player's decision presses / both players'. Source: mr_bands. |
+| `press_share` (was `press_share_pct`) | Share of the set's decision presses (%) | rate | decision_presses / set_decision_presses | - | The player's decision presses out of both players' in the same sets (set_decision_presses), pooled. |
 
 ## Offense
 
@@ -379,10 +382,10 @@ Easy to confuse: `jump_ins_*` are jumps the player **faced** (anti-air numbers);
 | `empty_jump_bait_paid_pct` | Baited parries punished (%) | rate | sj_empty_bait_paid / sj_empty_baited | higher | After an empty oki jump baited a parry, the player's next press within 60 frames of landing hit, punish countered or threw. |
 | `empty_jump_throw_pct` | Empty oki jumps into a throw (%) | rate | sj_empty_throw / sj_kd_empty | - | The player's empty oki jumps whose next press after landing was a throw. |
 | `empty_jump_net` | Net damage per empty oki jump | ratio | sj_empty_net / sj_empty_net_n | higher | Damage dealt minus damage taken in the 3 s from the wake-up (wake_ups ev_*), per empty oki jump. |
-| `dealt_neutral` | Damage dealt in neutral (%) | value | - | - | Share of damage dealt from hits in the neutral situation (hits.situation). Source: mr_bands. |
-| `dealt_pressure` | Damage dealt in pressure (%) | value | - | - | Share of damage dealt from hits in the pressure situation (hits.situation). Source: mr_bands. |
-| `dealt_oki` | Damage dealt in oki (%) | value | - | - | Share of damage dealt from hits in the oki situation (hits.situation). Source: mr_bands. |
-| `dealt_punish` | Damage dealt in punish (%) | value | - | - | Share of damage dealt from hits in the punish situation (hits.situation). Source: mr_bands. |
+| `dealt_neutral` | Damage dealt in neutral (%) | rate | econ_dealt: neutral / econ_dealt_all | - | Damage of the player's hits in the neutral situation (hits.situation) out of all their hits' damage (econ_dealt_all), pooled (T-181). |
+| `dealt_pressure` | Damage dealt in pressure (%) | rate | econ_dealt: pressure / econ_dealt_all | - | Damage of the player's hits in the pressure situation (hits.situation) out of all their hits' damage (econ_dealt_all), pooled (T-181). |
+| `dealt_oki` | Damage dealt in oki (%) | rate | econ_dealt: oki / econ_dealt_all | - | Damage of the player's hits in the oki situation (hits.situation) out of all their hits' damage (econ_dealt_all), pooled (T-181). |
+| `dealt_punish` | Damage dealt in punish (%) | rate | econ_dealt: punish / econ_dealt_all | - | Damage of the player's hits in the punish situation (hits.situation) out of all their hits' damage (econ_dealt_all), pooled (T-181). |
 | `rekka_chains` | Rekka chains | count per round | rk_n | - | Rekkas as defined in shotokan/rekka.py REKKAS, kind 'rekka' (Jamie's Freeflow Strikes: 236P, then ~6P~6P or ~6K~6K): attempts started (a first stage pressed), per round. Only in games of such a character. |
 | `rekka_stop_s1_pct` | Rekka chains stopped at stage 1 (%) | rate | rk_stop1 / rk_n | - | Rekkas as defined in shotokan/rekka.py REKKAS, kind 'rekka' (Jamie's Freeflow Strikes: 236P, then ~6P~6P or ~6K~6K): of the player's chains, those whose last stage was stage 1 (no follow-up pressed, whatever stage 1 did). |
 | `rekka_stop_s2_pct` | Rekka chains stopped at stage 2 (%) | rate | rk_stop2 / rk_n | - | Rekkas as defined in shotokan/rekka.py REKKAS, kind 'rekka' (Jamie's Freeflow Strikes: 236P, then ~6P~6P or ~6K~6K): of the player's chains, those whose last stage was stage 2. |
@@ -439,12 +442,12 @@ Easy to confuse: `jump_ins_*` are jumps the player **faced** (anti-air numbers);
 | `drc_2mk_combo_damage` | Damage per 2MK Drive Rush combo | ratio | drc_combo_dmg / drc_combo_n | higher | The combo damage alone of the combos in Value per 2MK Drive Rush combo. |
 | `drc_2mk_pressure_value` | Net damage per 2MK Drive Rush cancel into pressure | ratio | drc_press_value / drc_press_n | higher | Per pressure or whiff 2MK Drive Rush cancel: damage dealt minus taken over the next 0-4 s. |
 | `drc_2mk_plain_block_value` | Net damage per plain blocked 2MK | ratio | drc_plain_value / drc_plain_n | higher | Per blocked 2MK with no Drive Rush cancel: damage dealt minus taken over the next 0-4 s (the break-even model's plain-block value). |
-| `drive_spent_pr` | Drive bars spent per round | value | - | - | resources table, all categories. Source: mr_bands. |
-| `od_pr` | Drive bars on OD specials per round | value | - | - | resources table. Source: mr_bands. |
-| `drive_lost_block_pr` | Drive bars lost blocking per round | value | - | lower | resources.loss_block. Source: mr_bands. |
-| `drive_gain_block_pr` | Drive bars gained on the opponent's block per round | value | - | - | resources.gain_block. Source: mr_bands. |
-| `super_pr` | Super bars spent per round | value | - | - | resources table. Source: mr_bands. |
-| `lost_round_full_super` | Lost rounds ended with 3 super bars (%) | value | - | lower | Source: mr_bands. |
+| `drive_spent_pr` (was `drive_bars_spent`) | Drive bars spent | count per round | econ_drive_spent | - | Drive bars spent on everything (resources.drive_total: Drive Rush, Parry, Impact, Reversal, OD, the rest), per round. |
+| `od_pr` (was `od_bars`) | Drive bars spent on OD specials | count per round | econ_od_bars | - | Drive bars spent on OD specials (resources.od_specials), per round. |
+| `drive_lost_block_pr` (was `drive_lost_blocking`) | Drive bars lost blocking | count per round | econ_drive_lost_block | lower | Drive bars lost to blocked attacks (resources.loss_block), per round. |
+| `drive_gain_block_pr` | Drive bars gained on the opponent's block | count per round | econ_drive_gain_block | - | Drive bars gained when the opponent blocked the player's attacks (resources.gain_block), per round. |
+| `super_pr` (was `super_bars_spent`) | Super bars spent | count per round | econ_super_spent | - | Super Art bars spent (resources.super_bars), per round. |
+| `lost_round_full_super` | Lost rounds ended with 3 super bars (%) | rate | econ_lost_full_super / econ_rounds_lost | lower | Of the rounds the player lost, the share they ended holding 3 super bars (resources.super_end 2.95 or more). The round's loser comes from the game's round results (games.round_winners, matched to the game's two players by current or past name, reversal.round_losers); before T-181 the MR bands page took the player who took the round's last hit. |
 | `di_combo` | Drive Impacts in a combo | count per round | dix_combo_n | - | Drive Impacts started in a combo: the opponent in hitstun, held, stunned or juggled when it started. Per round. |
 | `di_combo_hit_pct` | Drive Impacts in a combo that hit (%) | rate | dix_combo_hit / dix_combo_n | higher | Of the Drive Impacts started in a combo, the share that landed: hit, crumple, wall stun or broke their armor (shotokan/driveimpact.py LANDED). |
 | `di_combo_net` | Net damage per Drive Impact in a combo | ratio | dix_combo_net / dix_combo_n | higher | Per Drive Impact started in a combo: permanent life lost, the opponent's minus the player's, from the Drive Impact's start to the end of the next exchange (the next neutral reset after a new exchange, or 3 s after both players are free again; a combo still running is followed to its end). |

@@ -18,7 +18,7 @@ Diagrams (Mermaid, render on GitHub): [architecture-diagram.md](architecture-dia
                                                                                    │
                                                                                    ▼
                                        ingest pipeline (shotokan\review\ingest.py STEPS)
-                                         set ─► MR ─► prediction link ─► patch ─► lethal ─► structure ─► reversal ─► burnout ─► timeline ─► driveimpact ─► safejump ─► rekka ─► moveframes ─► tickthrow ─► punish ─► spots ─► sweeps ─► guard ─► carry ─► spectra ─► baseline ─► extras ─► roundstart ─► install ─► drc ─► slides ─► combos ─► archetypes ─► export
+                                         set ─► MR ─► prediction link ─► patch ─► lethal ─► structure ─► reversal ─► burnout ─► timeline ─► driveimpact ─► safejump ─► rekka ─► moveframes ─► tickthrow ─► punish ─► spots ─► sweeps ─► guard ─► carry ─► economy ─► spectra ─► baseline ─► extras ─► roundstart ─► install ─► drc ─► slides ─► combos ─► archetypes ─► export
                                                                                    │
                                                                                    ▼
                                        history\sf6.db  (layers: meta · identity · record · review · facts · aggregates)
@@ -62,7 +62,8 @@ registry (`metrics.py`, copied into sf6.db `metric_defs` and the site snapshot),
 | `tools\shotokan\invuln.py` | move invincibility from frame data (2026-12-16): `cli.py invuln build FAT_JSON` writes `invuln` / `invuln_moves` into `tools\frame_data\<char>.json` from the wiki's invincibility notes; `reversal_class()` for the wake-up options; internal, never shipped (T-118) |
 | `tools\shotokan\guard.py` | guard type per move (T-173, 2026-12-22): `cli.py guard build FAT_JSON` writes the internal `guard` / `guard_note` keys into `tools\frame_data\<char>.json` from FAT `atkLvl` (low / mid / overhead / throw / none, the first hit's; a jump flag for air moves); `lookup(char, label)` / `guard_of` / `is_jump` for analyzer labels; the ingest step `guard` (`hits.starter_guard`, counters `gd_*`), `cli.py guard backfill / coverage / show`; internal, never shipped (T-118) (see "Guard type per move") |
 | `tools\shotokan\revlens.py` | the reversal lens split (T-146, 2026-12-20): `lens_for(char, label)` sorts a hit kind 'reversal' into 'Own offense beaten by an invincible reversal' (Drive Reversal; invincible, armor or counter from frame 1 by `invuln.reversal_class`, supers by level) or 'Own offense beaten by a wake-up button' (the rest); `split_rows` for old analyzer output at ingest; `relabel(con)` for stored rows (migration 0028) |
-| `tools\shotokan\framedata.py` | frame data, ours vs internal (2026-12-17, T-118): `PUBLIC` (the fields of `tools\frame_data\<char>.json` that are ours and ship), `public(fd)`, `public_text(rel, text)`, `internal_keys(fd)`; `code sync` sends `frame_data\` through it (see "Frame data: ours vs internal") |
+| `tools\shotokan\framedata.py` | frame data, ours vs internal (2026-12-17, T-118): `PUBLIC` (the fields of `tools\frame_data\<char>.json` that are ours and ship), `public(fd)`, `public_text(rel, text)`, `internal_keys(fd)`; `code sync` sends `frame_data\` through it; nothing under `frame_data\capcom\` ships (T-186); `lookup(char, move, field)`: measured > Capcom > wiki, with the source (see "Frame data: ours vs internal") |
+| `tools\shotokan\capcom.py` | Capcom's official frame data as an internal source (T-186, 2026-12-22): `build` turns a Chrome scrape of streetfighter.com (`work\t186\scrape.js`) into `tools\frame_data\capcom\<char>.json` (parsed fields + raw strings, scrape date, patch); `find` / `match_move` map Capcom moves to our labels and inputs, `match_report`, `diff` (Capcom vs measured startup / block advantage), `guard_rows` (guard.py reads Capcom first); `cli.py framedata capcom-build / capcom-match / capcom-diff / capcom-guard / lookup`; internal, never shipped (see "Capcom official frame data") |
 | `tools\shotokan\burnout.py` | burnout events (2026-12-16): the ingest step `burnout` (after `reversal`; table `burnout_events`, counters `bo_*`), `cli.py burnout backfill / show / table` (see "Burnout events") |
 | `tools\shotokan\install.py` | install tracking (2026-12-16): the ingest step `install` (after `roundstart`; table `install_activations`, the `install` flag on `pressure_strings` / `oki_strings` / `pokes` / `press_outcomes`, counters `inst_*`) for the six installs (Juri SA2 Feng Shui Engine, Guile SA2 Solid Puncher, Blanka SA2 Lightning Beast, C.Viper SA1 Limit Decoupler, Jamie SA2 The Devil's Song, Yasmine SA2 Nakatagong Lakas), `relabel()` (migration 0011), `cli.py install backfill / show / table / relabel` (see "Install tracking") |
 | `tools\shotokan\rekka.py` | rekka chains (2026-12-17, T-110): `REKKAS` (the per-character rekka definition, the one place: the game's action ids of each stage -> stage, branch, strength, plus whether the rekka branches and how its enhanced version is told; Jamie's Freeflow Strikes, kind rekka; Yasmine's Daloy ng Tubig, kind rekka-like, since T-125), the ingest step `rekka` (after `safejump`; table `rekka_chains`: per blocked stage the defender's real choice, what came of it and its damage since T-125; counters `rk_*` / `rkd_*`, and `rkl_*` / `rkld_*` for rekka-like chains), `cli.py rekka backfill / show / table` (see "Special names and rekka chains" and "Rekka: the defender's real choice") |
@@ -83,6 +84,7 @@ registry (`metrics.py`, copied into sf6.db `metric_defs` and the site snapshot),
 | `tools\shotokan\driveimpact.py` | Drive Impact context and outcome (T-162, 2026-12-21): the ingest step `driveimpact` (after `timeline`; table `drive_impact_events`, counters `dix_*` / `dinf_*` / `dic_*`), `cli.py driveimpact backfill / show / table` (see "Drive Impact context and outcome") |
 | `tools\shotokan\winchance.py` | the round win chance (T-12 step 2, 2026-12-19): P(a player wins the round) from one `round_states` row at read time (no column), the weights in `tools\winchance_weights.json` (versioned), swings per event, the fit (mirrored rows, 1 / rows per round, grouped CV); `cli.py winchance fit / show / corner`; `corner_value(char, version)` prices being cornered in health (T-155); read-only on sf6.db (see "Round win chance", "Corner carry priced in health") |
 | `tools\shotokan\carry.py` | corner carry priced in damage (T-155, 2026-12-19; T-157, 2026-12-21): carry from stage positions (against the wall behind the victim at the end, side switches included; Kaplan-Meier median with wall-reaching uses censored), the corner escape by side switch (off: `ESCAPE = False` until T-166), the route comparison with carry value and the damage-over-carry check (`check`); the ingest step `carry` (set_stats / game_stats carry_flags / carry_rounds, Cammy only) and the Full review finding per flagged combo (`review_findings`); `cli.py carry check / routes / backfill` (see "Corner carry priced in health") |
+| `tools\shotokan\economy.py` | the economy counters (T-181, 2026-12-22): the ingest step `economy` (after `carry`; set_stats / game_stats `econ_drive_spent`, `econ_od_bars`, `econ_super_spent`, `econ_drive_lost_block`, `econ_drive_gain_block` from `resources`; `econ_rounds_lost` / `econ_lost_full_super` from the game's round results via `reversal.round_losers` and `resources.super_end`; `econ_dealt_all` / `econ_dealt: <situation>` from `hits`; `set_decision_presses`, both players' decision presses), `fill_all` (migration 0035); behind the registry's press_share, drive_spent_pr, od_pr, drive_lost_block_pr, drive_gain_block_pr, super_pr, lost_round_full_super and dealt_<situation>, which the MR bands page used to compute by itself (see "Economy counters") |
 | `tools\shotokan\tickthrow.py` | the tick-throw economy (2026-12-15): the ingest step `tickthrow` (set_stats `tt_*`, from the strings, `after_block`, `hits` and `events`; no table; since 2026-12-16 also the throw share of turns, set_stats `ts_*`, see "Throw share of turns"), `cli.py tickthrow backfill / show`, and `block_adv` (the block-advantage rule the focus item `throw_after_blocked` shares) (see "Tick-throw economy") |
 | `tools\shotokan\punish.py` | punish starter chosen vs best available (2026-12-16): the ingest step `punish` (after `tickthrow`; the verdict columns of `punish_windows`, set_stats `pst_*`), `cli.py punish backfill / rescore / audit / show` (T-104: the reach rule `reach_source`, `is_starter`, the window recount; T-106: `reaches_moving`, `window_reach(moving=True)`, the `_mv` counters); the startup calibration `tools\frame_data\startup_measured.json`; T-159: `attacker_counts` / `write_attacker`, the attacker's side of the same windows (`unsafe_*`), written by the ingest's set_stats and by `recount` (see "Punish starters") |
 | `tools\shotokan\approach.py` | approach movement per character (2026-12-18, T-106): forward walk speed, forward dash frames and distance, raw Drive Rush (parry lead, first attack frame, travel per frame) measured from the captures by `punish backfill` into `tools\frame_data\movement_measured.json`; `options()` lists the (press frame, units gained) a defender has before a punish (see "Punish windows after moving first") |
@@ -142,6 +144,11 @@ both applied by `prepare()` to a temp copy of the stage that the compile check, 
    pick which metrics to show (a curated list of keys), but kind, num / den and label come from `metric_defs` (2026-12-13:
    the MCP pooled stats, MR bands and winning-traits rates read it; the demo snapshot carries a copy in `publish\demo\metric_defs.json`).
    `db check` reports a `metric_defs` older than `metrics.py`, and `cli.py publish` refreshes it before building.
+   **Pooled by key everywhere (T-181, shog 2026-12-22).** The MR bands page and winning traits pool num / den per group
+   (band, winners, losers) by registry key; the median of each player's own pooled values is kept beside it as the spread,
+   never as the value. The player page's Summary is per round from the registry (it was per game with its own num / den);
+   the MCP honours a count's `per` and keeps ratios to 2 decimals. `metric_defs.internal` (1 for `metrics.INTERNAL`) is the
+   one list of internal metrics: the site and the MCP read the flag, no copies.
 4. **One ingest path, all or nothing per step.** `review\ingest.py STEPS` runs every derived step in a fixed order; `shared_core_db.py ingest`,
    `cli.py review ingest` and the queue all call it. A new derived table gets a step there (name, function, required,
    tables written), not a separate script someone has to remember to run. (2026-12-13: `character_combos` became the
@@ -685,6 +692,7 @@ hand-set fields leave it. The local `tools\frame_data\` keeps everything: the an
 | `guard`, `guard_note` (guard type per FAT input, T-173) | FAT `atkLvl` | no (the counts built from it ship: set_stats `gd_*`; `hits.starter_guard` stays out of the snapshot) |
 | `move_names` (every normal's name by input; T-132, the frame data tab's hover) | FAT | no (the names reach the snapshot only as `move_frames.json` labels) |
 | any key not listed in `framedata.PUBLIC` | | no (internal until added there) |
+| everything in `frame_data\capcom\<char>.json` (T-186) | Capcom's official frame data | no (the folder never ships; values derived from it may, like the wiki's) |
 
 Whole files that are ours ship as they are: `<char>_boxes.json` (`box_probe.lua`), `projectile_speeds.json` (fitted
 from the captures), `startup_measured.json` (the punish calibration: measured startup per move label), `movement_measured.json` (walk, dash and raw Drive Rush per character, T-106), `README.md`
@@ -700,6 +708,14 @@ from the captures), `startup_measured.json` (the punish calibration: measured st
   describes the values as measured from SHOTOKAN captures, gives reach in training-room squares and says "not measured
   yet" for block advantage, active and recovery frames and anything else missing. The new API doesn't serve an older
   snapshot's frame data (it held the wiki's values); the next publish fills the new table.
+- **Wiki values in the copied tables** (T-179, 2026-12-22, web repo snapshot schema 1.14): sf6.db keeps the wiki's block
+  advantage and startup beside our values (`punish_windows.wiki_adv`, `pokes.startup`, `oki_strings` / `pressure_strings`
+  `startup` and `wiki_adv`; `shared_core_turns.startup()` reads the wiki's frames), and `punish.py` sets `adv_used` to the
+  wiki's value where the capture gave no `adv`. The web repo's `publish\publish.py` leaves those columns out (`INTERNAL`,
+  with `hits.starter_guard`, T-173), sets `adv_used` / `adv_band` NULL where `adv` is NULL, strips the wiki's number from
+  `check_note` (`ok (wiki -5)` -> `ok`, `wiki -40` -> `recovery not seen`), and `validate()` refuses a snapshot that still
+  has any of them. The counts, verdicts and derived columns built from the wiki's values (`gap`, `kind`, `wake_active`,
+  `meaty`, `starter_verdict`, set_stats) still ship, as the T-173 counts do. The tools write sf6.db as before.
 - **Values cited in prose** (reviews, reports, observations, docs: "Ryu 3HP (-18)") stay as they are (W4).
 - **Without the internal fields** (a public copy) the analyzer runs without errors but thinner: no whiff-punish windows
   (they need `frames`), `unknown startup` instead of frame trap / gapped in oki and pressure strings, block-punish
@@ -708,6 +724,65 @@ from the captures), `startup_measured.json` (the punish calibration: measured st
   `startup_measured.json`. `tests\test_framedata_public.py` pins the filter, the sync and these fallbacks. Measured block
   advantage and frame counts are the replacement: `frame_data\move_frames.json` (T-114, "Move property reference"),
   a whole file of ours that ships as it is.
+
+### Capcom official frame data (2026-12-22, T-186)
+
+shog approved it on 2026-12-22 (grill Q1-Q5 in the ticket). Capcom publishes a frame table per character
+(`streetfighter.com/6/en-us/character/<slug>/frame`; one table, a Classic and a Modern tab). It is a third source beside the
+wiki and FAT, and internal like them (Q1).
+
+- **Scrape (Q2).** The site answers automated fetches with 403, so the table is read through shog's Chrome: the Claude in
+  Chrome `javascript_tool` runs `work\t186\scrape.js` on each character's page (its own tab, a page at a time; the script
+  itself clicks the Modern tab, nothing else). It returns a JSON list: a META line (slug, URL, scrape time, vitality, row
+  counts, an FNV-1a hash and the length of the text) and the rows, tab-separated and joined by newlines, cut into
+  990-character pieces (the tool caps a string at 1,000 characters and a list at about 100 items). The list is copied
+  verbatim into `<raw dir>\<slug>.json` and checked with `work\t186\check_raw.py` (the hash and length catch a bad
+  copy). Input icons become tokens (`[kd]`, `[punch_l]`, `[klc]` a charge, `[kcircle]` 360, `[arrow_3]` a follow-up or
+  target combo part, `[kor]` or); a cell's blocks are joined with ` | `, line breaks with ` / `. Modern rows are kept as the
+  Modern input plus the fields that differ from the Classic row of the same name (`~`), or whole (`M`) when there is none.
+  Re-run per patch: scrape again, then `cli.py framedata capcom-build RAW_DIR`.
+- **File.** `capcom.build` writes `tools\frame_data\capcom\<char>.json` (our slug: `gouki_akuma` -> akuma, `vega_mbison` ->
+  mbison): `character`, `capcom_slug`, `url`, `scraped`, `scrape_date`, `patch` (the newest patch in `move_frames.json`
+  when built; Capcom's page shows no date), `vitality`, `source`, `note`, `moves` and `modern_only`. Per move: `section`,
+  `name`, `input` in our notation (`5LP`, `2MK`, `j.HK`, `4MP~4HK`, `236LP`, OD `236PP`, `[4]6HP`, `360LP`, held
+  `236[HK]`, `LPLK` / `4LPLK` / `j.LPLK`, `HPHK`, `6HPHK`; a move done out of another, "(During Hooligan Combination)",
+  gets the starter's strength-less input in front: `236P > 2K`), `strength`, `od`, `startup`, `active` (first to last
+  active frame, gaps included), `recovery` (or `total` / `landing` when Capcom gives "N total frames" or "N frame(s) after
+  landing"), `hit_adv` / `block_adv` (null on a knockdown: `hit_kd` / `block_kd`), `damage`, `guard` / `guard_hits` /
+  `projectile` from Properties, `jump`, `raw` (every cell as scraped) and `modern`.
+- **Properties.** Capcom writes the Japanese attack levels in English: "High" (jodan) blocks standing or crouching, a
+  **mid**; "Mid" (chudan) an **overhead**; "Low"; "Throw"; "Unblockable"; empty = not an attack (`none`). A multi-hit move
+  lists one per hit (`HighMid`, `High | Mid`); the move's guard is the first hit's, `guard_hits` keeps every hit as FAT
+  writes it (`H*M`). "High - Projectile / High - Mid-air Projectile" is the ground version first.
+- **Matching (Q3).** `capcom.match_move` maps one of our measured moves (a `move_frames.json` entry, one per label and
+  input) to a Capcom row: the input; the input with later parts' directions dropped (`4MP~4HK` = `4MP > HK`); the
+  strength-less input (Capcom lists one `j.214K` for Cammy's dive kick); then the name (strength, OD and super level
+  agree; a follow-up by its last part; a strength-less label takes the one strength Capcom lists; one name inside the
+  other when only one fits). Supers match by level and name first (SA3 and the Critical Art share an input). Capcom's state
+  versions ("[Lightning Beast]", "[Denjin Charge]", "[Drink level 4]") stay apart. `cli.py framedata capcom-match` prints
+  the match rate per character.
+- **Lookup order (Q3).** `framedata.lookup(char, move, field)` -> (value, source) for startup, block_adv, hit_adv, active,
+  recovery, damage: our measured value (not few samples; carried counts), then Capcom, then the wiki. Nothing in the
+  analyzer calls it yet: its `block_adv()` / `startup()` still read the wiki, and switching them changes stored values
+  (a re-analysis), so that is its own ticket; this is the seam.
+- **Disagreements (Q3).** `cli.py framedata capcom-diff [--top N]` lists the moves where Capcom and our measured startup or
+  block advantage differ (measured with enough samples only; a field that varies with height or spacing isn't compared),
+  biggest first, and writes them all to `history\capcom-diff.txt` (internal).
+- **Guard type (Q4, T-174).** `guard.lookup` runs its matching on Capcom's rows first (`capcom.guard_rows`, keyed like FAT's
+  inputs) and falls back to FAT's; the row says which (`source`). Capcom's answer is skipped (FAT asked) when its guard is
+  unknown (Properties empty on a move that deals damage, as on Juri's throws) or when a sequence label ('Quick Dash >
+  Forward Step Kick') found only its non-hitting first part. `guard_rows` leaves out rows for a later part (a target combo
+  or a sequence in the normal / unique sections, '(2)'), except a move done out of a stance or run that doesn't hit. `cli.py framedata capcom-guard` prints the moves where
+  Capcom and FAT disagree and how many `hits.starter_guard` rows would change (read-only); `cli.py guard backfill` stores
+  the change. Our measured guard (T-174) isn't built; when it is, it is the cross-check.
+- **Classic and Modern (Q5).** Classic is the main view; the page offers Modern, kept per move under `modern`
+  (`input_raw` and `diff`) and the Modern-only rows under `modern_only`.
+- **Internal (Q1).** `framedata.ships()` refuses anything under `frame_data\capcom\`; `codesync` lists only the top level of
+  `frame_data\` and passes the path inside it to `public_text`, so a named `frame_data\capcom\x.json` isn't synced
+  either; the web repo's `derive/reference.py` globs only the top level and reads our own fields; publish copies sf6.db
+  tables, never frame_data files. Values derived from Capcom's (a guard type in `hits.starter_guard`, counts) follow the
+  T-118 / T-173 rule: the per-move value stays out of the snapshot, counts ship.
+- Tests: `tests\test_capcom_t186.py`.
 
 ## Guard type per move (2026-12-22, T-173)
 
@@ -753,6 +828,8 @@ now comes from frame data.
 - **On landing (Q6):** the interim rule (crouching kicks count as lows except Ed's crouching punches) is dropped; counts that
   used it are recounted from `hits.starter_guard`.
 - Tests: `tests\test_guard_t173.py`.
+- **Capcom first (T-186, 2026-12-22):** when `frame_data\capcom\<char>.json` exists, `lookup` tries Capcom's Properties
+  rows first and FAT's after (see "Capcom official frame data"); `guard show CHAR` lists both tables.
 
 ## Move property reference (2026-12-17, T-114 Phase 1, T-117)
 
@@ -933,6 +1010,24 @@ shog approved T-132 on 2026-12-18 (grill O1-O5). Glossary: "Input notation", "In
 - **After landing:** no migration. `py tools\cli.py invuln build work\fat-framedata-2026-12-16\SF6FrameData.json` (adds
   `move_names` to the cache), `py tools\cli.py db backup t132`, `py tools\cli.py frames build` (writes `move_frames.json`,
   `action_ids.json` and sf6.db's `move_frames`), then a publish and a server rebuild (web repo: the tab and reference.py).
+
+## Economy counters (2026-12-22, T-181)
+
+Grill Q5 (shog, 2026-12-22): the numbers the MR bands page computed from other tables by itself (Drive, OD and super bars
+spent, Drive lost and gained on block, press share, the damage-dealt shares by situation, lost rounds with full super) are
+registry metrics over stored counters, written by the ingest step `economy` (`shotokan\economy.py`, after `carry`, sf6.db only):
+
+| Counter | From | Metric |
+|---|---|---|
+| `econ_drive_spent`, `econ_od_bars`, `econ_super_spent`, `econ_drive_lost_block`, `econ_drive_gain_block` | `resources` (drive_total, od_specials, super_bars, loss_block, gain_block); written only for a player with resources rows in that game | drive_spent_pr, od_pr, super_pr, drive_lost_block_pr, drive_gain_block_pr (per round) |
+| `econ_rounds_lost`, `econ_lost_full_super` | the game's round results (`games.round_winners` through `reversal.round_losers`, Rule 7) and `resources.super_end` >= 2.95; a lost round without a resources row is left out | lost_round_full_super (rate) |
+| `set_decision_presses` | both players' `decision_presses` in the game (game_stats), else the set's | press_share (rate; alias press_share_pct) |
+| `econ_dealt_all`, `econ_dealt: <neutral / pressure / oki / punish>` | `hits` by attacker | dealt_<situation> (rate) |
+
+Before T-181 the round's loser was the player who took its last hit, which a time-out or chip finish got wrong. Migration
+0035 fills every stored set (`economy.fill_all`, about a minute with its backup on the 2026-12-22 database); new sets get them
+from the ingest. The MCP keys `drive_bars_spent`, `od_bars`, `super_bars_spent`, `drive_lost_blocking` and `press_share_pct`
+are registry aliases now.
 
 ## Tests (2026-12-17, T-89)
 

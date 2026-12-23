@@ -30,6 +30,13 @@ tries, in order: the generic labels (GENERIC), the input itself, a jump label ag
 their last part after ' > '). When several FAT rows match and their guards differ (a label without the strength that decides
 it: JP Torbalan M = overhead, H = low), the answer is None: unknown, never a guess.
 
+Capcom first (T-186 Q4, shog 2026-12-22): when frame_data\capcom\<char>.json exists (Capcom's official Properties
+column, shotokan/capcom.py: "High" = mid, "Mid" = overhead, "Low", "Throw"), lookup runs the same matching on Capcom's rows
+first and falls back to the FAT rows when Capcom has no answer; the row says which (`source` 'capcom' / 'fat'). Our measured
+guard (T-174: a hit on a standing blocker is a low, on a crouching blocker an overhead) isn't built yet; when it is, it is
+the cross-check. `cross_check(char)` lists the moves where Capcom and FAT disagree; `capcom_effect(con)` counts the hits
+rows whose starter_guard would change (read-only; `cli.py framedata capcom-guard`).
+
   py tools\cli.py guard build FAT_JSON [--dry] | show CHAR | backfill [--set KEY] [--dry] | coverage
 """
 import collections as C
@@ -115,20 +122,31 @@ def build(fat_path, dry=False, pulled=None, file_date=None, frame_dir=None):
     return summary
 
 
+SOURCES = ('capcom', 'fat')   # T-186 Q4: Capcom's Properties first, then FAT's atkLvl
+
+
 def clear_cache():
-    lookup.cache_clear(); _moves.cache_clear()
+    lookup.cache_clear(); _lookup.cache_clear(); _moves.cache_clear()
+    from . import capcom as CC
+    CC.clear_cache()
 
 
 @functools.lru_cache(maxsize=None)
-def _moves(char):
-    """(guard rows, aliases, alternatives) for a character, or None without guard data. alternatives: the single inputs a FAT
-    'X or Y' input stands for ('4 or 6MP' -> 4MP and 6MP, '7 or 9HK' -> 7HK and 9HK, '1 or 2 or 3LK (air)' -> 2LK (air)),
-    each -> [(FAT input, row)]."""
+def _moves(char, source='fat'):
+    """(guard rows, aliases, alternatives) for a character from one source ('fat': frame_data's `guard` key; 'capcom':
+    frame_data\\capcom\\<char>.json through capcom.guard_rows), or None without that data. alternatives: the single inputs
+    a FAT 'X or Y' input stands for ('4 or 6MP' -> 4MP and 6MP, '7 or 9HK' -> 7HK and 9HK, '1 or 2 or 3LK (air)' -> 2LK
+    (air)), each -> [(FAT input, row)]."""
     p = os.path.join(FRAME_DATA, _slug(char) + '.json')
-    if not os.path.exists(p): return None
-    fd = json.load(open(p, encoding='utf-8'))
-    if 'guard' not in fd: return None
-    moves = fd.get('guard') or {}
+    fd = json.load(open(p, encoding='utf-8')) if os.path.exists(p) else {}
+    if source == 'capcom':
+        from . import capcom as CC
+        cc = CC.load(char, os.path.join(FRAME_DATA, CC.CAPCOM_DIR))
+        if not cc: return None
+        moves = CC.guard_rows(cc)
+    else:
+        if 'guard' not in fd: return None
+        moves = fd.get('guard') or {}
     alts = C.defaultdict(list)
     for k, e in moves.items():
         m = _ALT.match(k)
@@ -202,10 +220,21 @@ def _jump_lookup(moves, alts, label):
 
 
 @functools.lru_cache(maxsize=None)
-def lookup(char, label):
-    """The guard row for an analyzer label or input (module doc), with 'input' and 'jump'; None when frame data has no
-    guard for it or the matching rows disagree."""
-    mv = _moves(char)
+def lookup(char, label, sources=SOURCES):
+    """The guard row for an analyzer label or input (module doc), with 'input', 'jump' and 'source' (the first source in
+    `sources` that answers: Capcom, then FAT); None when no source has a guard for it or the matching rows disagree."""
+    for src in sources:
+        e = _lookup(char, label, src)
+        if not e or e.get('guard') is None: continue   # Capcom unknown: ask FAT
+        if src == 'capcom' and e['guard'] == 'none' and '>' in str(label) and '>' not in str(e.get('input') or ''):
+            continue   # 'Quick Dash > Forward Step Kick' found only its non-hitting first part: ask FAT
+        return dict(e, source=src)
+    return None
+
+
+@functools.lru_cache(maxsize=None)
+def _lookup(char, label, source='fat'):
+    mv = _moves(char, source)
     if mv is None or not label: return None
     moves, aliases, alts = mv
     label = label.strip()
@@ -393,7 +422,7 @@ def coverage(con, only=None, top=8):
     tot, by, chars = 0, C.Counter(), {}
     for ch, st, g, n in con.execute(f'SELECT attacker_char, starter, starter_guard, COUNT(*) FROM hits{w} GROUP BY 1, 2, 3', a):
         tot += n; by[g or 'unmatched'] += n
-        c = chars.setdefault(ch, dict(hits=0, unmatched=0, top=C.Counter(), no_data=_moves(ch) is None))
+        c = chars.setdefault(ch, dict(hits=0, unmatched=0, top=C.Counter(), no_data=all(_moves(ch, s_) is None for s_ in SOURCES)))
         c['hits'] += n
         if not g: c['unmatched'] += n; c['top'][st] += n
     for c in chars.values(): c['top'] = c['top'].most_common(top)
@@ -412,9 +441,56 @@ def coverage_text(cov):
 
 
 def show(char):
-    mv = _moves(char)
-    if mv is None: return f'{char}: no guard data in frame_data (run cli.py guard build FAT_JSON)'
-    moves, _ = mv
-    by = C.defaultdict(list)
-    for k, e in moves.items(): by[e['guard']].append(f"{k}{' (jump)' if e.get('jump') else ''}{'' if (e.get('hits') or '') in ('H', 'L', 'M', 'T', '') else ' [' + e['hits'] + ']'}")
-    return '\n'.join([f'{char}: guard per input (FAT atkLvl, first hit)'] + [f'  {g}: {", ".join(v)}' for g in GUARDS + (None,) for v in [by.get(g)] if v])
+    L = []
+    for src, title in (('capcom', 'Capcom Properties'), ('fat', 'FAT atkLvl')):
+        mv = _moves(char, src)
+        if mv is None: continue
+        moves = mv[0]   # (rows, aliases, alternatives); T-186: unpacking two of three raised
+        by = C.defaultdict(list)
+        for k, e in moves.items(): by[e['guard']].append(f"{k}{' (jump)' if e.get('jump') else ''}{'' if (e.get('hits') or '') in ('H', 'L', 'M', 'T', '') else ' [' + e['hits'] + ']'}")
+        L += [f'{char}: guard per input ({title}, first hit)'] + [f'  {g}: {", ".join(v)}' for g in GUARDS + (None,) for v in [by.get(g)] if v]
+    return '\n'.join(L) or f'{char}: no guard data in frame_data (run cli.py guard build FAT_JSON, or framedata capcom-build)'
+
+
+# ---------------------------------------------------------------- Capcom vs FAT (T-186)
+
+def cross_check(char):
+    """[(capcom input, capcom name, capcom guard, fat guard)] for the Capcom rows whose FAT answer (the same lookup on the
+    input, then the name) differs; rows FAT has no answer for are left out."""
+    mv = _moves(char, 'capcom')
+    if mv is None or _moves(char, 'fat') is None: return []
+    out = []
+    for k, e in mv[0].items():
+        if e.get('guard') is None: continue
+        inp = k.split(' [')[0]
+        f = _lookup(char, inp, 'fat') or _lookup(char, e.get('name') or '', 'fat')
+        if f and (f['guard'], bool(f.get('jump'))) != (e['guard'], bool(e.get('jump'))) and f['guard'] != e['guard']:
+            out.append((inp, e.get('name'), e['guard'], f['guard']))
+    return out
+
+
+def capcom_effect(con, top=15):
+    """What Capcom first changes in hits.starter_guard, read-only: {'rows', 'changed', 'newly_known', 'now_unknown',
+    'by_change': Counter((old, new) -> rows), 'top': [(char, starter, old, new, rows)]}. old = FAT only (what is stored
+    now), new = Capcom then FAT."""
+    res = dict(rows=0, changed=0, newly_known=0, now_unknown=0, by_change=C.Counter(), top=[])
+    lst = []
+    for ch, st, n in con.execute('SELECT attacker_char, starter, COUNT(*) FROM hits GROUP BY 1, 2'):
+        res['rows'] += n
+        old = lookup(ch, st, ('fat',)); new = lookup(ch, st)
+        og, ng = old and old['guard'], new and new['guard']
+        if og == ng: continue
+        res['changed'] += n; res['by_change'][(og, ng)] += n
+        if og is None: res['newly_known'] += n
+        if ng is None: res['now_unknown'] += n
+        lst.append((ch, st, og, ng, n))
+    res['top'] = sorted(lst, key=lambda r: -r[4])[:top]
+    return res
+
+
+def capcom_effect_text(res):
+    L = [f"hits rows: {res['rows']:,}; starter_guard would change on {res['changed']:,} "
+         f"(newly known {res['newly_known']:,}, now unknown {res['now_unknown']:,})",
+         'by change (FAT only -> Capcom first): ' + ', '.join(f'{a or "unknown"} -> {b or "unknown"} {n:,}' for (a, b), n in res['by_change'].most_common())]
+    L += [f'  {ch} {st}: {og or "unknown"} -> {ng or "unknown"} ({n:,} rows)' for ch, st, og, ng, n in res['top']]
+    return '\n'.join(L)

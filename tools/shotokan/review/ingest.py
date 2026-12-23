@@ -232,6 +232,12 @@ def _lightsthrown(ctx):
     return 'lights thrown on wake-up / after blocking: ' + ', '.join(str(n) for n in m.values())
 
 
+def _economy(ctx):
+    from .. import economy
+    m = economy.store(ctx['con'], ctx['key'])
+    return 'economy counters: Drive bars spent ' + ', '.join(f'{v:g}' for v in m.values() if v is not None)
+
+
 def _combos(ctx):
     import character_combos
     con = sqlite3.connect(ctx['db'])   # own connection: build() runs store.ensure() and commits once at its end
@@ -277,6 +283,7 @@ STEPS = [
     ('sweeps', _sweeps, False, 'set_stats / game_stats wp_* (whiff-punish hits and the ones started with a sweep from frame_data `sweep`; 2026-12-16)'),
     ('guard', _guard, False, "hits.starter_guard (low / mid / overhead / throw / none from frame_data `guard`, FAT atkLvl, the starter's first hit; NULL when unmatched), set_stats / game_stats gd_* (combos started by a low or a ground overhead, jump-ins left out, and their damage; T-173, 2026-12-22)"),
     ('carry', _carry, False, "set_stats / game_stats carry_flags / carry_rounds (the corner carry check: combos that took the damage route when a route from the same starter reaching the corner (side switches measured from stage positions) was worth 300+ more; checked characters only, carry.CHARS = Cammy; routes pooled over every stored combo of the character; T-157, 2026-12-21)"),
+    ('economy', _economy, False, "set_stats / game_stats econ_* and set_decision_presses (Drive / OD / super bars spent, Drive lost and gained on block, rounds lost and the ones lost holding 3 super bars from the game's round results, damage dealt by situation, both players' decision presses; from resources, games, hits and set_stats; T-181, 2026-12-22)"),
     ('commit', _commit, True, None),
     ('spectra', _spectra, False, 'spectra, spectra_raw, style_labels'),
     ('uncancelled', _uncancelled, False, 'set_stats / game_stats neutral_2mk, uncancelled_2mk (a cancellable 2MK pressed in neutral and not cancelled, from the behaviour counts; shog, 2026-12-17)'),

@@ -62,7 +62,7 @@ def render(rel):
     None when the file doesn't ship (a frame_data backup or another type)."""
     text = open(os.path.join(SRC, rel), encoding='utf-8').read()
     if _is_frame_data(rel):
-        text = FD.public_text(os.path.basename(rel), text)
+        text = FD.public_text(os.path.relpath(rel, FRAME_DATA), text)   # the path inside frame_data\ (capcom\ never ships, T-186)
         if text is None: return None
     return anon(text)
 
@@ -90,7 +90,7 @@ def sync(files=None):
     for rel in list(files):
         out = render(rel)
         if out is None:
-            print(f'not synced: {rel} (frame_data ships .json and .md only)'); files = [f for f in files if f != rel]; continue
+            print(f'not synced: {rel} (frame_data ships .json and .md only, nothing under capcom\\)'); files = [f for f in files if f != rel]; continue
         for repo in REPOS:
             dst = os.path.join(repo, rel); os.makedirs(os.path.dirname(dst), exist_ok=True)
             open(dst, 'w', encoding='utf-8', newline='\n').write(out)

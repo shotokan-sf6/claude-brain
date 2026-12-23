@@ -20,7 +20,7 @@ Precious (hand-written, never dropped or rebuilt): `capture_queue`, `patches`, `
 | Table | Written by | Rebuilt from | What | Columns |
 |---|---|---|---|---|
 | `schema_tables` | store | layers.py | this registry, copied into the database | name, layer, written_by, rebuild_from, description |
-| `metric_defs` | store | metrics.py | every metric: label, group, how it is computed and scaled | key, label, grp, kind, num, den, per, better, meaning, since, aliases |
+| `metric_defs` | store | metrics.py | every metric: label, group, how it is computed and scaled | key, label, grp, kind, num, den, per, better, meaning, since, aliases, internal |
 
 ## identity
 

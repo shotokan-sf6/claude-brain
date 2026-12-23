@@ -128,25 +128,44 @@ def _oki_class(m):
     return 'specials'
 
 
-_FD = {}
+_MF = {}
+DASH = '\u2014'   # a field with too few samples (moveframes 'few') or none
 
 
-def _frames(char, move):
-    """(startup, block advantage) for a ground normal from tools/frame_data/<char>.json (wiki), or (None, None)."""
-    import json, os, re
-    c = re.sub(r'[^a-z0-9]', '', (char or '').lower())
-    if c not in _FD:
-        p = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), 'frame_data', c + '.json')
-        try: _FD[c] = json.load(open(p, encoding='utf-8'))
-        except (OSError, ValueError): _FD[c] = {}
-    fd = _FD[c]; fr = (fd.get('frames') or {}).get(move)
-    return (fr[0] if fr else None), (fd.get('block_adv') or {}).get(move)
+def _measured(char, move, export=None):
+    """{field: value dict} for a button (press_outcomes.move, e.g. '2MK') from our measured move property reference
+    (tools/frame_data/move_frames.json, T-114; moveframes.load_export): the character's newest patch that has the input, its
+    main entry (not a variant), the most-used one when several share the input. {} when the reference doesn't have it.
+    T-180 (2026-12-22): replaced the wiki `frames` / `block_adv` read (wiki values are internal, T-118)."""
+    from .. import moveframes
+    if export is None:
+        if 'export' not in _MF: _MF['export'] = moveframes.load_export()
+        export = _MF['export']
+    pts = (export.get('characters') or {}).get(char) or {}
+    for pt in sorted(pts, reverse=True):
+        es = [e for e in pts[pt] if e.get('input') == move and not e.get('variant_of')]
+        if es:
+            return max(es, key=lambda e: e.get('starts') or 0).get('fields') or {}
+    return {}
 
 
-def _onblock(char, move):
-    s, b = _frames(char, move)
-    if b is None or not isinstance(b, (int, float)): return '-'
-    return f"{s}f / {b:+d}" if s else f"{b:+d}"
+def _value(f):
+    """A measured field's value, or None when it has too few samples or none (the report prints a dash)."""
+    if not f or f.get('few') or not isinstance(f.get('value'), (int, float)): return None
+    return f['value']
+
+
+def _frames(char, move, export=None):
+    """(startup, block advantage) measured, each None when it has too few samples or none."""
+    f = _measured(char, move, export)
+    return _value(f.get('startup')), _value(f.get('block_adv'))
+
+
+def _onblock(char, move, export=None):
+    """'Startup / on block (measured)' cell: '5f / -3'; a dash for a part with too few samples or none, one dash for both."""
+    s, b = _frames(char, move, export)
+    if s is None and b is None: return DASH
+    return f"{f'{s}f' if s is not None else DASH} / {f'{b:+d}' if b is not None else DASH}"
 
 
 OKI_CLASSES = ['mediums and heavies', 'lights', 'throws', 'specials', 'Drive Rush', 'OD, super or Drive Impact']
@@ -181,7 +200,7 @@ def oki(ctx, who=None, groups=None, top=6, min_rounds=20):
     def _plus(L):
         k = [x for x in L if isinstance(_frames(ctx.get('char'), x[0])[1], (int, float))]
         return f"{100 * sum(_frames(ctx.get('char'), x[0])[1] >= 0 for x in k) / len(k):.0f}%" if k else '-'
-    rows.append(['  plus on block (wiki, normals with frame data)'] + [_plus(c['L']) for c in cols])
+    rows.append(['  plus on block (measured, buttons with enough samples)'] + [_plus(c['L']) for c in cols])
     rows += [['Net damage per oki press'] + [_net(c['L']) for c in cols],
              ['Defender pressed a button (any time on wake-up)'] + [S.fmt(M.get('wake_up_attack_pct'), M.compute(M.get('wake_up_attack_pct'), c['W'])) for c in cols],
              ['Defender pressed at reversal timing'] + [S.fmt(M.get('wake_up_reversal_timing_pct'), M.compute(M.get('wake_up_reversal_timing_pct'), c['W'])) for c in cols],
@@ -201,10 +220,11 @@ def oki(ctx, who=None, groups=None, top=6, min_rounds=20):
     rows2 = [[m, _onblock(ctx.get('char'), m), f'{100 * len(L) / n0:.0f}%', f"{_rate(L, lambda x: _landed(x[2]))} / {_rate(L, lambda x: _got(x[2]))}", _net(L)]
              + [f"{100 * o[m] / (len(c['L']) or 1):.0f}%" for o, c in zip(others, cols[1:])]
              for m, L in sorted(mv.items(), key=lambda kv: -len(kv[1]))[:top]]
-    t2 = ['table', ['Oki button', 'Startup / on block (wiki)', f'{N[0]}: share', 'Landed / got hit', 'Net per press'] + [f'{n}: share' for n in N[1:]], rows2]
+    t2 = ['table', ['Oki button', 'Startup / on block (measured)', f'{N[0]}: share', 'Landed / got hit', 'Net per press'] + [f'{n}: share' for n in N[1:]], rows2]
     note = ['note', "The analyzer counts a press as oki when it's the attacker's first button timed for the opponent's wake-up; about 1 in 10 knockdowns gets one, "
                     "so compare the mix, not the totals. 'Defender pressed' rows are the opponents' wake-up choices in these sets (all wake-ups). "
-                    "On block is the wiki value for a button hitting on its first active frame; a meaty that hits on a later active frame is that many frames more plus. "
+                    "Startup / on block are our measured values (move property reference, from the captures) for a button hitting on its first active frame; "
+                    f"a meaty that hits on a later active frame is that many frames more plus; {DASH} where the samples are too few. "
                     + ("Doll rows: dolls are read from the capture's projectile log; outcomes are what happened to the players while the doll was out (likely, not checked in training mode)." if ctx.get('char') == 'Blanka' else '')]
     return [t1, t2, note]
 
