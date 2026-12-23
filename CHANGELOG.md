@@ -2,6 +2,11 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.5.22 (2026-12-23, T-193, T-197, T-199, T-200: fast recording, captures checked against the match, "update SHOTOKAN", missing analyzer file)
+- T-193 / T-197: bundled capture_replay.lua v4.1 (fast reading mode, every projectile slot, the match's super gauges), batch_record.py (`--no-obs` is fast by default, `--normal-speed`; replays that drift from the match are set aside and listed for a retry), capture_check.py. The bundled batch_replays.lua was from 2026-11-24 and is now the mods repo's current one (dead replay-ID box fix, Play Again recovery); version bump.
+- shotokan-setup: "update SHOTOKAN" (what to copy from the plugin into the coaching folder and the game, what never to touch, the database step, going back); batch-record-replays skill: fast and normal speed, drift; its control characters in `tools\batch\not_found.txt` fixed.
+- T-199: `kimberly_stocks.py` added. It was missing since 2026-12-18, and without it `shared_core_analyze.py` and `combo_library.py` stopped with ModuleNotFoundError.
+
 ## 0.5.21 (2026-12-23, README rewritten)
 - README: describes the plugin as it is now (replay intake, the three review depths, player styles, MR bands, reports, training drills, agents), with clearer requirements and install steps, what isn't included, and links to the site and the other repos. The retired dashboard skill and the 0.1.0 known gaps are gone.
 - Thanks: Wael, for helping speed up replay capture, with a link to SF6 Overdrive Edition.

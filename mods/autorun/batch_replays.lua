@@ -52,8 +52,14 @@ local DEFAULT_CFG = {
     -- on the replay info screen: start watching
     on_info        = { {"", 30}, {"F", 3}, {"", 30} },
     -- on the result menu after a replay that played to the end: End Replay is one down, then confirm
-    on_end         = { {"", 30}, {"S", 3}, {"", 15}, {"F", 3}, {"", 60} },
+    -- (2026-12-10) longer waits: a dropped S once confirmed Play Again and restarted the replay
+    on_end         = { {"", 45}, {"S", 3}, {"", 30}, {"F", 3}, {"", 60} },
     on_end_retry   = { {"", 10}, {"F", 3}, {"", 60} },   -- cursor is already on End Replay
+    -- (2026-12-22) after "No such replays found" SF6 reopens the ID box with its ResultEvent cleared, so a
+    -- submitted ID goes nowhere. Close that box, then reopen it from Keyword Search: the cursor is still on
+    -- "Search by Replay ID" there, so F alone (no W) opens a fresh box with a live ResultEvent.
+    close_box      = { {"", 20}, {"Escape", 3}, {"", 40} },
+    reopen_box     = { {"", 30}, {"F", 3}, {"", 40} },
     settle_frames  = 45,    -- a screen must stay on top this long before keys are pressed on it
     settle_screen  = { [INFO_FLOW] = 150, [SEARCH_FLOW] = 60 },   -- SF6 shows the info screen briefly while restoring after a replay
     retry_frames   = 240,   -- repeat a screen's sequence if the screen hasn't changed after this
@@ -101,7 +107,18 @@ local function elapsed_ticks()
     return d
 end
 
-local state = { seq = -1, phase = "idle", replay_id = nil, note = "", top_flow = "", fight_st = 0, msg = "",
+-- Playback speed (2026-12-02, test): via.Application GlobalSpeed while a replay plays, 1 everywhere else.
+-- command.json "speed" sets it per job. The capture samples once per rendered frame, so check a sped-up
+-- capture for skipped frames before trusting it.
+local function set_speed(v)
+    return pcall(function() sdk.call_native_func(sdk.get_native_singleton("via.Application"), APP_T, "set_GlobalSpeed", v + 0.0) end)
+end
+local function get_speed()
+    local ok, v = pcall(function() return sdk.call_native_func(sdk.get_native_singleton("via.Application"), APP_T, "get_GlobalSpeed") end)
+    return ok and v or nil
+end
+
+local state = { seq = -1, speed = 1, applied_speed = 1, phase = "idle", replay_id = nil, note = "", top_flow = "", fight_st = 0, msg = "",
                 phase_frames = 0, dt = 1, seq_steps = nil, seq_name = nil, seq_pos = 0, seq_frame = 0, seq_runs = 0, last_run = 0,
                 last_flow_change = 0, frame = 0, saw_fight = false, saw_msg = false }
 local held = {}            -- key name -> true while a sequence step holds it
@@ -182,6 +199,12 @@ local function search_widget(items)
     return ok and w or nil
 end
 
+-- false when the box's ResultEvent delegate is nil (it was used by an earlier search and not set again)
+local function has_result_event(w)
+    local ok, ev = pcall(function() return w:get_field("ResultEvent") end)
+    return not ok or ev ~= nil   -- can't tell: assume it is live
+end
+
 local function invoke_search(w, text)
     return pcall(function() w:InvokeResultEvent(text) end)
 end
@@ -229,8 +252,9 @@ local function read_command()
     if not ok or type(c) ~= "table" or c.seq == nil or c.seq == state.seq then return end
     state.seq = c.seq
     state.msg = ""; state.saw_msg = false
+    state.speed = tonumber(c.speed) or 1
     if c.action == "play" and c.replay_id then
-        state.replay_id = c.replay_id; state.saw_fight = false; state.end_tried = false; set_phase("to_search", "new job")
+        state.replay_id = c.replay_id; state.saw_fight = false; state.end_tried = false; state.again = 0; state.replaying = false; set_phase("to_search", "new job")
     else
         state.replay_id = nil; set_phase("idle", "idle"); held = {}
     end
@@ -253,17 +277,42 @@ local function tick()
     end
     state.fight_st = fight_state()
     local p = state.phase
+    local want = (p == "playing" and state.fight_st ~= 0) and state.speed or 1
+    if want ~= state.applied_speed then
+        local ok, err = set_speed(want)
+        state.applied_speed = want
+        state.speed_note = ok and ("speed " .. tostring(want) .. " (now " .. tostring(get_speed()) .. ")") or ("speed failed: " .. tostring(err))
+    end
 
     if p == "idle" or p == "done" or p == "error" then held = {}; return end
     if p ~= "playing" and p ~= "ending" and state.phase_frames > cfg.timeout_frames then
         set_phase("error", "timed out in phase " .. p .. " on screen " .. top); held = {}; return end
 
+    if p == "to_search" and (state.fight_st ~= 0 or find_flow(items, END_MENU)) then
+        -- (2026-12-10) a replay is still playing or its Play Again / End Replay menu is open (an earlier job
+        -- didn't close it): close it first instead of failing every ID that follows
+        state.phase_frames = 0
+        if find_flow(items, END_MENU) and not state.seq_name and state.frame - (state.last_run or 0) > cfg.retry_frames then
+            state.last_run = state.frame; state.note = "closing a replay left open"
+            run_seq("on_end", cfg.on_end)
+        end
+        step_seq(); return
+    end
+
     if p == "to_search" then
         -- only submit into a text box we just opened: the search screen keeps the old widget
         -- in its stack after a search, and submitting into that one fails ("No such replays found")
         local w = (top == TEXT_BOX and state.seq_name == nil) and search_widget(items) or nil
-        if w and invoke_search(w, state.replay_id) then
+        local live = w and has_result_event(w)
+        if w and live and invoke_search(w, state.replay_id) then
+            state.reopen = false
             state.seq_name = nil; set_phase("searching", "search submitted")
+        elseif w and not live then
+            state.reopen = true; state.note = "ID box has no result handler: closing it to reopen"
+            drive("close stale ID box", cfg.close_box)
+        elseif top == SEARCH_FLOW and state.reopen then
+            state.note = "reopening the ID box"
+            drive("reopen ID box", cfg.reopen_box)
         elseif cfg.nav[top] then
             drive("nav " .. top, cfg.nav[top])
         elseif state.phase_frames > 600 and state.frame - state.last_flow_change > 600 then
@@ -298,6 +347,19 @@ local function tick()
             run_seq("on_end", state.end_tried and cfg.on_end_retry or cfg.on_end)
             state.end_tried = true
         end
+        -- (2026-12-10) Play Again picked by mistake (the S press was dropped): the replay restarts. Wait for it
+        -- to end, then pick End Replay again; give up after 3 restarts
+        local live = state.fight_st ~= 0 and state.fight_st ~= 7
+        if live and not menu_open and (state.end_tried or state.replaying) then
+            if not state.replaying then
+                state.replaying = true; state.again = (state.again or 0) + 1; state.end_tried = false
+                state.note = "Play Again was picked (a key was dropped): waiting for the replay to end, restart " .. state.again
+                if state.again > 3 then set_phase("error", "the replay keeps restarting (Play Again picked 3 times)") end
+            end
+            state.phase_frames = 0
+        elseif menu_open then
+            state.replaying = false
+        end
         if state.fight_st == 0 and not menu_open and state.phase_frames > 60 then
             set_phase("done", "replay closed" .. (capture_saved(state.replay_id) and "" or " (no capture json)"))
         end
@@ -307,7 +369,7 @@ local function tick()
 end
 
 local function write_status()
-    json.dump_file(DIR .. "status.json", { seq = state.seq, phase = state.phase, replay_id = state.replay_id, note = state.note, msg = state.msg,
+    json.dump_file(DIR .. "status.json", { seq = state.seq, phase = state.phase, replay_id = state.replay_id, note = state.note, msg = state.msg, speed_note = state.speed_note,
         top_flow = state.top_flow, fight_st = state.fight_st, held = held, frame = math.floor(state.frame) })
 end
 

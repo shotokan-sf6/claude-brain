@@ -15,11 +15,23 @@ Usage:
   py batch_record.py A7LWJNR6U PCJFRDBW3 TUE445BB9
   py batch_record.py --file ids.txt          (one ID per line, # comments allowed)
   py batch_record.py --probe                 (no recording: print screen changes, to calibrate)
-  py batch_record.py --no-obs ID ...         (play and capture only, no video)
+  py batch_record.py --no-obs ID ...         (play and capture only, no video: fast, about a minute a match)
+  py batch_record.py --no-obs --normal-speed ID ...    (the same at the game's normal speed)
+
+Every capture is checked before it is filed (capture_check.py). Now and then the game plays a replay into another fight than the
+real one ("drift": seen after 25 or more replays in one game session, right again in a fresh game). Such a capture goes to
+capture_rejected, its video to replays\\rejected, and its ID to ids_retry.txt next to this script; it isn't tried again before SF6
+was restarted. Two in a row or three in a run stop the batch. After restarting the game:
+  py batch_record.py --file ids_retry.txt [--no-obs]      (an ID leaves the list once it is recorded)
+
+Reading modes (T-193, 2026-12-23). With OBS the game plays at its normal speed and the capture script reads every drawn
+frame ("regular"). With --no-obs the script reads every battle frame and the game runs up to 15 of them per drawn frame
+("fast"); the capture is the same. Fast needs capture_replay.lua v3.9 or newer in the game: with an older one this script
+says so and records in the regular mode. The mode is put back to regular at the end of the run, whatever ends it.
 SF6 must be running on CFN > Replays > Search (Keyword Search or a search result), with the window able
 to receive input and the mouse pointer off the game window.
 """
-import argparse, json, os, shutil, sys, time
+import argparse, csv, json, os, shutil, subprocess, sys, threading, time
 from pathlib import Path
 
 try:
@@ -74,6 +86,265 @@ def command(action, replay_id=None):
     return _seq
 
 
+# ---- fast mode (T-193): capture_replay.lua reads its way of working from capture_mode.json
+MODE_FILE = DATA / "capture_mode.json"
+CAPTURE_STATUS = DATA / "capture_status.json"      # written by the script about once a second in this mode
+REJECTED = DATA / "capture_rejected"
+FAST = {"fast_forward": True, "max_per_draw": 15, "intro": True, "round_call": True, "short_tail": True}
+FAST_NEEDS = (3, 9)                                # the first script version whose fast captures equal the regular ones
+MODE_LEASE = 300                                   # seconds the mode lasts without being renewed (a killed run ends by itself)
+MODE_WAIT = 20                                     # seconds for the script in the game to take the mode
+STALL_TIMEOUT = int(os.getenv("STALL_TIMEOUT", "60"))   # seconds without a new battle frame while a replay plays
+
+
+class Stalled(RuntimeError):
+    """The game stopped running battle frames in the middle of a replay (e.g. frozen at a K.O.)."""
+
+
+class NoFastMode(RuntimeError):
+    """The capture script in the game can't record fast: record in the regular mode instead."""
+
+
+def write_json(path, obj):
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(obj), encoding="utf-8")
+    for n in range(20):
+        try:
+            os.replace(tmp, path); return
+        except PermissionError:                    # the game is reading it at this moment
+            if n == 19:
+                raise
+            time.sleep(0.1)
+
+
+def capture_status():
+    for _ in range(10):
+        try:
+            return json.loads(CAPTURE_STATUS.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            time.sleep(0.05)
+    return {}
+
+
+def version(s):
+    try:
+        return tuple(int(x) for x in str(s.get("version")).split("."))
+    except ValueError:
+        return (0,)
+
+
+class CaptureMode:
+    """Fast mode for as long as the `with` block runs. The mode file carries an end time that is renewed every minute, so
+    the game goes back to regular by itself if this process is killed."""
+
+    def __init__(self, options=FAST):
+        self.token = f"{os.getpid()}-{int(time.time())}"
+        self.options = dict(options, mode="battle_frame", token=self.token)
+        self.stop = threading.Event()
+
+    def renew(self):
+        write_json(MODE_FILE, dict(self.options, until=int(time.time()) + MODE_LEASE))
+
+    def _keep(self):
+        while not self.stop.wait(60):
+            try:
+                self.renew()
+            except OSError as e:
+                log(f"capture mode not renewed ({e})")
+
+    def _taken(self):
+        t0 = time.time()
+        while time.time() - t0 < MODE_WAIT:
+            s = capture_status()
+            if s.get("token") == self.token and s.get("mode") == "battle_frame":
+                return s
+            time.sleep(0.5)
+        raise NoFastMode("capture_replay.lua in the game didn't take the fast mode: it is older than v3.9, or not loaded "
+                         "(copy the new one into reframework\\autorun, then Reset scripts in the REFramework menu)")
+
+    def __enter__(self):
+        try:
+            self.renew()
+            s = self._taken()
+            if version(s) < FAST_NEEDS:
+                raise NoFastMode(f"capture_replay.lua in the game is v{s.get('version')}, fast mode needs v3.9 or newer")
+            hooks = s.get("hooks") or {}
+            if not (hooks.get("frame") and hooks.get("loop")):
+                raise NoFastMode("this version of the game doesn't have the methods fast mode hooks into")
+        except BaseException:
+            restore_regular()
+            raise
+        threading.Thread(target=self._keep, daemon=True).start()
+        log(f"capture mode: fast (every battle frame, capture_replay.lua v{s.get('version')}); --normal-speed records without it")
+        return self
+
+    def __exit__(self, *exc):
+        self.stop.set()
+        restore_regular()
+
+
+def restore_regular():
+    try:
+        write_json(MODE_FILE, {"mode": "regular"})
+        log("capture mode: regular")
+    except OSError as e:
+        log(f"WARNING capture mode not set back ({e}); it ends by itself within {MODE_LEASE // 60} minutes")
+
+
+def leftover_mode():
+    """a regular run after a killed fast run: set the mode back first, so this run is a regular one"""
+    try:
+        if MODE_FILE.exists() and json.loads(MODE_FILE.read_text(encoding="utf-8")).get("mode") != "regular":
+            restore_regular()
+            time.sleep(3)      # the script looks at the file every 2 s
+    except (OSError, ValueError):
+        restore_regular()
+
+
+class StallWatch:
+    """raises Stalled when the capture script sees no new battle frame for STALL_TIMEOUT seconds"""
+
+    def __init__(self):
+        self.last, self.t = None, time.time()
+
+    def __call__(self):
+        s = capture_status()
+        now = (s.get("source"), s.get("frames"), s.get("round"), s.get("stage_timer"))
+        if now != self.last:
+            self.last, self.t = now, time.time()
+        elif time.time() - self.t > STALL_TIMEOUT:
+            raise Stalled(f"no new battle frame for {STALL_TIMEOUT} s: the game looks frozen")
+
+
+def set_aside(src, why):
+    """move a capture that must not be used out of the way: capture_rejected\\<ID>.<why>.json"""
+    REJECTED.mkdir(exist_ok=True)
+    dst = REJECTED / f"{src.stem}.{why}.{int(time.time())}.json"
+    move_when_free(src, dst)
+    return dst
+
+
+def set_video_aside(rid, out, why):
+    """the video of a capture that must not be used: replays\\rejected\\<ID>.<why>.<time>.mp4, never deleted"""
+    folder = REPLAYS / "rejected"
+    folder.mkdir(parents=True, exist_ok=True)
+    dst = folder / f"{rid}.{why}.{int(time.time())}{Path(out).suffix or '.mp4'}"
+    move_when_free(out, dst)
+    return dst
+
+
+# ---- drift: a playback that isn't the match (capture_check.py)
+capture_check = None                               # the module, when it is there (load_check)
+RETRY_FILE = Path(__file__).with_name("ids_retry.txt")
+SESSION_FILE = BATCH / "game_session.json"         # {pid of SF6, replays played by this script, IDs that drifted}
+GAME_EXE = "StreetFighter6.exe"
+DRIFT_IN_A_ROW, DRIFT_IN_A_RUN = 2, 3
+
+
+class Drifted(RuntimeError):
+    """The game played another fight than the match. It says nothing about the replay: only a fresh game helps."""
+
+
+def load_check():
+    global capture_check
+    try:
+        import capture_check      # next to this script
+        return True
+    except ImportError:
+        capture_check = None
+        return False
+
+
+def game_pid():
+    """SF6's process ID, or None. A new number = the game was restarted."""
+    try:
+        out = subprocess.run(["tasklist", "/FI", f"IMAGENAME eq {GAME_EXE}", "/FO", "CSV", "/NH"], capture_output=True, text=True,
+                             timeout=20, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)).stdout
+        return next((int(r[1]) for r in csv.reader(out.splitlines()) if len(r) > 1 and r[0].lower() == GAME_EXE.lower()), None)
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return None
+
+
+class Session:
+    """what this script has played since SF6 was started, kept in a file across runs"""
+
+    def __init__(self):
+        self.pid = game_pid()
+        old = {}
+        try:
+            old = json.loads(SESSION_FILE.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            pass
+        if self.pid is None:             # SF6 not found, or tasklist failed: keep what the last run knew
+            self.pid = old.get("pid")
+        same = self.pid is not None and old.get("pid") == self.pid
+        self.played, self.drifted = (int(old.get("played") or 0), list(old.get("drifted") or [])) if same else (0, [])
+
+    def save(self):
+        try:
+            write_json(SESSION_FILE, dict(pid=self.pid, played=self.played, drifted=self.drifted))
+        except OSError as e:
+            log(f"game session not saved ({e})")
+
+    def count(self):
+        self.played += 1
+        self.save()
+
+    def drift(self, rid):
+        self.drifted.append(rid)
+        self.save()
+
+
+def retry_lines():
+    try:
+        return [l for l in RETRY_FILE.read_text(encoding="utf-8-sig").splitlines() if l.strip()]
+    except FileNotFoundError:
+        return []
+
+
+def write_retry(lines):
+    """all or nothing: a full disk must not cost the IDs already in the file"""
+    tmp = RETRY_FILE.with_suffix(".tmp")
+    tmp.write_text("".join(l + "\n" for l in lines), encoding="utf-8")
+    os.replace(tmp, RETRY_FILE)
+
+
+def _line_id(line):
+    return line.partition("#")[0].strip().upper()
+
+
+def retry_later(rid):
+    """add a replay to ids_retry.txt, with its time and battle type (never a result)"""
+    try:
+        lines = retry_lines()
+        if rid not in map(_line_id, lines):
+            write_retry(lines + [LINES.get(rid, rid)])
+    except (OSError, ValueError) as e:       # ValueError: the file was saved in another encoding; leave it as it is
+        log(f"{rid}: NOT added to {RETRY_FILE.name} ({e}); write it down and record it again after restarting the game")
+
+
+def retry_done(rid):
+    try:
+        lines = retry_lines()
+        left = [l for l in lines if _line_id(l) != rid]
+        if len(left) < len(lines):
+            write_retry(left)
+    except (OSError, ValueError) as e:
+        log(f"{rid}: still in {RETRY_FILE.name} ({e})")
+
+
+def captured(rid):
+    return any((REPLAYS / f"{rid}{x}").exists() for x in (".json", ".json.gz"))
+
+
+def aside(move, *args):
+    """where a file was set aside, or why it wasn't: a failed move must not hide that the capture was refused"""
+    try:
+        return str(move(*args))
+    except Exception as e:
+        return f"NOT moved, still at {args[1] if move is set_video_aside else args[0]} ({e})"
+
+
 NOT_FOUND_TEXT = "No such replays found"
 NOT_FOUND_FILE = Path(__file__).with_name("not_found.txt")
 
@@ -88,7 +359,7 @@ def load_not_found():
     return {l.split("#")[0].strip().upper() for l in NOT_FOUND_FILE.read_text(encoding="utf-8").splitlines() if l.split("#")[0].strip()}
 
 
-def wait_for(pred, timeout, what, poll=0.25, seq=None):
+def wait_for(pred, timeout, what, poll=0.25, seq=None, watch=None):
     t0, last = time.time(), None
     while time.time() - t0 < timeout:
         s = status()
@@ -103,6 +374,8 @@ def wait_for(pred, timeout, what, poll=0.25, seq=None):
             raise RuntimeError(s.get("note"))
         if pred(s):
             return s
+        if watch:
+            watch()
         if str(s.get("note", "")).startswith("waiting"):
             t0 = time.time()   # the Lua is waiting out a replay that restarted (it has its own 15 min limit)
         time.sleep(poll)
@@ -137,10 +410,11 @@ def move_when_free(src, dst, timeout=60):
 
 
 SIDE = {}   # replay ID -> (uploaded_at, battle_type, queue_pos), from the IDs file comments (never results)
+LINES = {}  # replay ID -> its line in the IDs file, for ids_retry.txt
 SOURCE = None
 
 
-def write_sidecar(rid, cap):
+def write_sidecar(rid, cap, mode=None):
     """<ID>.meta.json next to the capture (2026-12-10): which machine recorded it and when, plus the Buckler time and type,
     so captures can move between PCs and still sort into played order (tools/shotokan/intake/captures.py reads it)."""
     import datetime, hashlib, json, socket
@@ -148,29 +422,37 @@ def write_sidecar(rid, cap):
     sc = json.loads(p.read_text(encoding="utf-8")) if p.exists() else {"sidecar": 1, "replay_id": rid}
     ut, bt, pos = SIDE.get(rid, (None, None, None))
     raw = cap.read_bytes()
+    how = (json.loads(raw).get("info") or {}).get("capture") or {}      # which script made it and how (v4.0 and newer say so)
     sc.update({k: v for k, v in dict(machine=os.getenv("SHOTOKAN_MACHINE") or socket.gethostname(),
                                      recorded_at=datetime.datetime.now().isoformat(timespec="seconds"), uploaded_at=ut, battle_type=bt,
                                      source=SOURCE, queue_pos=pos, video=f"{rid}.mp4" if (REPLAYS / f"{rid}.mp4").exists() else None,
+                                     capture_version=how.get("version"), capture_mode="fast" if mode else "regular",
+                                     playback_speed=None if mode else SPEED,
                                      capture_sha256=hashlib.sha256(raw).hexdigest(), capture_bytes=len(raw)).items() if v is not None})
     p.write_text(json.dumps(sc, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
-def record_one(rid, obs):
+def record_one(rid, obs, mode=None, session=None):
     vid, cap = REPLAYS / f"{rid}.mp4", REPLAYS / f"{rid}.json"
     gz = REPLAYS / f"{rid}.json.gz"   # gzipped after a bundle export: still captured
     if (cap.exists() or gz.exists()) and (vid.exists() or not obs):   # with --no-obs a capture alone counts as done
         log(f"{rid}: already in replays, skipped"); return "skipped"
+    src = DATA / f"{rid}.json"
+    if mode and src.exists():     # an old file of this replay would look like this run's capture
+        log(f"{rid}: an earlier capture was still in {DATA.name}, set aside as {set_aside(src, 'old').name}")
     seq = command("play", rid)
     log(f"{rid}: searching")
     wait_for(lambda s: s.get("seq") == seq and s.get("phase") == "playing", START_TIMEOUT, "the replay to start", seq=seq)
+    if session:
+        session.count(); log(f"{rid}: replay {session.played} of this game session")
     if obs:
         obs.start(); log(f"{rid}: recording")
     try:
-        wait_for(lambda s: s.get("phase") in ("ending", "done"), MATCH_TIMEOUT, "the match to end", poll=1)
+        wait_for(lambda s: s.get("phase") in ("ending", "done"), MATCH_TIMEOUT, "the match to end", poll=1,
+                 watch=StallWatch() if mode else None)
     finally:
         out = obs.stop() if obs else None
     log(f"{rid}: match over")
-    src = DATA / f"{rid}.json"
     try:
         wait_for(lambda s: s.get("phase") == "done", END_TIMEOUT, "the replay to close")
     except TimeoutError:
@@ -178,12 +460,26 @@ def record_one(rid, obs):
             raise
         log(f"{rid}: WARNING the replay menu did not close, but the capture was saved; keeping it")
     REPLAYS.mkdir(parents=True, exist_ok=True)
+    if src.exists() and capture_check:
+        try:
+            problems, notes = capture_check.check(capture_check.load(src), want_battle_frames=bool(mode), want_fast=bool(mode))
+        except Exception as e:
+            problems, notes = [f"it could not be checked ({type(e).__name__}: {e})"], []
+        for n in notes:
+            log(f"{rid}: note: {n}")
+        if problems:
+            drift = capture_check.drifted(problems)
+            why = "drifted" if drift else "refused"
+            kept = aside(set_aside, src, why)
+            if out:
+                kept += f", video {aside(set_video_aside, rid, out, why)}"
+            raise (Drifted if drift else RuntimeError)(f"capture refused ({'; '.join(problems)}), kept as {kept}")
     if out and not vid.exists():
         move_when_free(out, vid); log(f"{rid}: video -> {vid}")
     if src.exists() and not cap.exists():
         move_when_free(src, cap); log(f"{rid}: capture -> {cap}")
         try:
-            write_sidecar(rid, cap)
+            write_sidecar(rid, cap, mode)
         except Exception as e:
             log(f"{rid}: sidecar not written ({e})")
     elif not cap.exists():
@@ -229,6 +525,7 @@ def main():
     ap.add_argument("--no-obs", action="store_true")
     ap.add_argument("--retries", type=int, default=1)
     ap.add_argument("--speed", type=float, default=1, help="replay playback speed (test: check the capture for skipped frames)")
+    ap.add_argument("--normal-speed", action="store_true", help="with --no-obs: record at the game's normal speed (regular mode) instead of fast")
     a = ap.parse_args()
     global SPEED; SPEED = a.speed
     if not (BATCH / "status.json").exists():
@@ -244,8 +541,9 @@ def main():
             if not rid:
                 continue
             ids.append(rid)
+            LINES[rid] = line.strip()
             if len(c) >= 16 and c[4] == "-":   # "# 2026-11-22 02:49 ranked: P1 (char) vs P2 (char)"
-                SIDE[rid] = (c[:16], c[17:].split(":")[0].strip() or None, len(ids))
+                SIDE[rid] = (c[:16], c[17:].split(":")[0].strip() or None, None if Path(a.file).name == RETRY_FILE.name else len(ids))
     ids = [i.upper() for i in ids if i]
     known_missing = load_not_found()
     skipped_nf = [i for i in ids if i in known_missing]
@@ -255,21 +553,62 @@ def main():
     if not ids:
         sys.exit("No replay IDs left to record.")
     obs = None if a.no_obs else Obs()
+    if not load_check():
+        log("NOTE capture_check.py is missing next to batch_record.py: captures aren't checked, and fast mode is off")
+    if not (a.no_obs and not a.normal_speed and a.speed == 1 and run_fast(ids, a)):
+        leftover_mode()
+        run(ids, obs, a)
+    sync_queue()
+
+
+def run_fast(ids, a):
+    """the run in the fast mode; False when the game or the files next to this script can't do it"""
+    if not capture_check:
+        log("recording at normal speed (regular mode)")
+        return False
+    try:
+        with CaptureMode():
+            run(ids, None, a, FAST)
+        return True
+    except NoFastMode as e:           # raised before the first replay only
+        log(f"NOTE recording at normal speed (regular mode): {e}")
+        return False
+
+
+def run(ids, obs, a, mode=None):
     results, timed, t0, stuck = {}, [], time.time(), 0
     total = len(ids)
-    log(f"queue: {total} replays")
+    session, drifts, row = Session(), 0, 0
+    log(f"queue: {total} replays" + (f"; {session.played} already played in this game session" if session.played else ""))
     for n, rid in enumerate(ids, 1):
         log(f"--- {n}/{total}: {rid}")
         t1 = time.time()
+        if rid in session.drifted and not captured(rid):
+            log(f"{rid}: it drifted in this game session already, not played again before SF6 is restarted")
+            results[rid] = "drifted: waits for a restart of the game"
+            continue
         for attempt in range(a.retries + 1):
             try:
-                results[rid] = record_one(rid, obs); break
+                results[rid] = record_one(rid, obs, mode, session)
+                if captured(rid):
+                    retry_done(rid)
+                break
             except NotFound:
                 log(f"{rid}: not on CFN (\"{NOT_FOUND_TEXT}\"), skipping")
                 results[rid] = "not_found"
                 with NOT_FOUND_FILE.open("a", encoding="utf-8") as f:
                     f.write(rid + "\n")
                 command("idle"); time.sleep(3)
+                break
+            except Drifted as e:         # not logged as FAILED: that would count against the replay in the capture queue
+                log(f"{rid}: DRIFTED, {e}")
+                results[rid] = f"drifted: {e}"
+                session.drift(rid); retry_later(rid)
+                command("idle"); time.sleep(3)
+                break
+            except Stalled as e:
+                log(f"{rid}: FAILED ({e})")
+                results[rid] = f"stalled: {e}"
                 break
             except Exception as e:
                 log(f"{rid}: FAILED ({e}){' - retrying' if attempt < a.retries else ''}")
@@ -281,6 +620,19 @@ def main():
         # the game is lost (title screen, communication error, a menu the script can't navigate):
         # stop instead of failing every remaining ID in 10 s each
         r = str(results.get(rid, ""))
+        if r.startswith("drifted"):
+            drifts, row = drifts + 1, row + 1
+        elif r not in ("skipped", "not_found"):
+            row = 0
+        if row >= DRIFT_IN_A_ROW or drifts >= DRIFT_IN_A_RUN:
+            log(f"STOPPED: {f'{row} replays in a row' if row >= DRIFT_IN_A_ROW else f'{drifts} replays in this run'} played another fight than the match "
+                f"({session.played} replays played in this game session). Close and restart the game, put it on CFN > Replays > Search by "
+                f"Replay ID and run the same command again ({total - n} IDs not tried; captured ones are skipped, the drifted ones are played again).")
+            break
+        if r.startswith("stalled"):
+            log(f"STOPPED: look at the game; if it is frozen, close and restart it. {total - n} IDs not tried. Record {rid} "
+                f"with --normal-speed, then run the same command again (captured ones are skipped).")
+            break
         lost = r.startswith("failed") and ("don't know how to reach" in r or "timed out" in r or "too long" in r or "45 minutes" in r)
         stuck = stuck + 1 if lost else 0
         if stuck >= 3:
@@ -289,8 +641,14 @@ def main():
                 f"({total - n} IDs not tried; captured ones are skipped).")
             break
     command("idle")
+    again = [k for k, v in results.items() if str(v).startswith(("failed: capture refused", "stalled"))]
+    if again:
+        log(f"record these again{' with --normal-speed' if mode else ''}: {' '.join(again)}")
+    later = [k for k, v in results.items() if str(v).startswith("drifted")]
+    if later:
+        log(f"drifted from the match: {' '.join(later)} (in {RETRY_FILE.name}). Restart the game, then: py batch_record.py --file {RETRY_FILE.name}"
+            f"{' --no-obs' if not obs else ''}")
     log("done: " + ", ".join(f"{k} {v}" for k, v in results.items()))
-    sync_queue()
 
 
 def sync_queue():

@@ -21,10 +21,53 @@ the results as `<ID>.mp4` + `<ID>.json` in your replays folder (`SHOTOKAN_REPLAY
 
        py batch_record.py ID1 ID2 ID3
        py batch_record.py --file ids.txt          (one ID per line, # comments allowed)
-       py batch_record.py --no-obs ID1 ID2        (play and capture only, no video)
+       py batch_record.py --no-obs ID1 ID2        (play and capture only, no video: fast, about a minute a match)
+       py batch_record.py --no-obs --normal-speed ID1    (the same at the game's normal speed)
 
-Already-recorded IDs are skipped; a failed ID is retried once, then skipped. Progress is in `batch_record.log`.
+Already-recorded IDs are skipped; a failed ID is retried once, then skipped. A replay that drifted waits for a fresh game (below). Progress is in `batch_record.log`.
 Stop at any time with Ctrl+C, or the Stop button under "Batch replays" in the REFramework menu.
+
+## Fast and regular recording
+- **With OBS: regular.** The replay plays at its normal speed and the capture script reads every drawn frame.
+- **With `--no-obs`: fast, by default.** The script reads every battle frame inside the game and the game runs up to 15 of them per
+  drawn frame during the fight, the intro and the round call. The end of a round (longer when it ends on a super) and everything
+  after a K.O. play at normal speed. In-game tests gave the same data during the fight as regular captures.
+- `--normal-speed` turns fast off for a `--no-obs` run.
+- The mode is set in `reframework\data\capture_mode.json` for the length of the run and put back to regular at the end, also after an
+  error or Ctrl+C. If the run is killed it ends by itself within 5 minutes.
+- Every fast capture is also checked for frames missing during a fight and readings that failed. One that fails goes to
+  `reframework\data\capture_rejected\`, and the last lines of the run name the IDs to record again with `--normal-speed`.
+- Fast needs `capture_replay.lua` v3.9 or newer in the game and `capture_check.py` next to `batch_record.py`. Without them the run says so and
+  records at normal speed.
+- Each `<ID>.meta.json` says how the capture was made (`capture_mode`: fast or regular; `capture_version`: the script), and the capture
+  itself does too (`info.capture`).
+
+## Drift: when the playback isn't the match
+Now and then the game plays a replay's inputs into another fight than the real one. It has been seen after 25 or more replays in one
+game session, and the same replay was right at once in a fresh game. The capture looks normal, so `capture_check.py` compares every
+capture, fast or with OBS, with the replay's own data before it is filed:
+- both super gauges at the end of each round (needs `capture_replay.lua` v4.1; captures from older scripts only get a note),
+- who has health left: after a K.O. the loser has none and the winner has some; when the time ran out the winner has more,
+- in fast captures, the round's length.
+
+A drifted capture goes to `reframework\data\capture_rejected\`, its video to `rejected\` in the replays folder (nothing is deleted), and
+the ID to `ids_retry.txt` next to the script. The batch goes on, but doesn't play that replay again before SF6 has been restarted.
+Two in a row, or three in a run, stop the batch. Then restart the game, go back to the search screen and run:
+
+    py batch_record.py --file ids_retry.txt [--no-obs]
+
+An ID leaves the list once it is recorded. The log says how many replays this game session has played, and
+`py capture_check.py <file>` checks a capture by hand. Nothing it prints gives a result away.
+
+## Updating a PC that already records
+Close or finish any run first. Copy files over the old ones and delete nothing: `.env`, `shotokan.json`, ID lists, `not_found.txt` and logs stay.
+1. Copy `batch_record.py`, `capture_check.py` and this README into your `tools\batch\` folder.
+2. Copy `capture_replay.lua` and `batch_replays.lua` into `Street Fighter 6\reframework\autorun\`. Keep a copy of the old ones outside
+   `autorun` (every `.lua` in there is loaded).
+3. In the game's REFramework menu (Insert): ScriptRunner > Reset scripts, or restart the game. Script Generated UI must show **Replay Capture v4.1**.
+
+Only the game script updated: everything records as before (regular), unchecked. Only `batch_record.py` updated: `--no-obs` runs say the game's script is
+older and record at normal speed. To go back, copy the old files back and reset the scripts.
 
 ## How it moves through the menus
 The script reads which screen is on top (`app.UIFlowManager`) and only presses keys on screens it knows.

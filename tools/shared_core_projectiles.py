@@ -1,6 +1,7 @@
 """Projectiles and other objects a player puts on screen (shog, 2026-12-13), read from the capture's `projectiles` log.
 
-The log (capture_replay.lua since v3.1) holds the game's work slots (gBattle.Work.Global_work, the first 16): each slot's
+The log (capture_replay.lua since v3.1) holds the game's work slots (gBattle.Work.Global_work; up to v3.9 only the
+first 16, so a round with more objects than that lost the later ones; every slot since v4.0, 2026-12-23): each slot's
 number / true-false fields, written only when one of them changes. Read from 3,611 objects in 274 games on 2026-12-13:
 - mMasterActId is the owner's action ID on the frame the object appears (every one of the 3,611): the move that threw it.
   pl_no is the owner (0 = p1), pl_type the owner's character ID, mActUniqueId changes with each new object in a slot.

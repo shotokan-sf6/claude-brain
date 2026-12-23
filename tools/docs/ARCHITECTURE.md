@@ -110,7 +110,7 @@ both applied by `prepare()` to a temp copy of the stage that the compile check, 
 | `tools\shotokan\manual.py` | `cli.py manual check / build / status / tag / restore` (2026-12-15): the site's `/manual`, collected from the web repo's `docs\` and this folder's docs, anonymized, leak-checked and versioned by content in `manual\` (see "The manual") |
 | `tools\spectra.py` | the behaviour spectra (2026-12-17 after the T-71 audit: 14 kept visible, 2 internal, 2 qualifiers; names and meanings in `tools\docs\GLOSSARY.md`): `raw()` / `score()` / `spectra()`, `style_labels()`, `store()` (the one writer of `spectra`, `spectra_raw`, `style_labels`), `profile_line()` (the player page's trait line; the report section `profile`); `spectra_backfill.py` (the ingest step `spectra`), `spectra_calibrate.py` (cut points and character means; `reanalyze --post --steps spectra`) (see "Spectra after the T-71 audit") |
 | `tools\*.py` | the analyzer (`shared_core_analyze.py` + `shared_core_*` helpers), the steps the pipeline calls (`shared_core_db.py`, `lethal_check.py` (lethal chances, and since T-66 the per-player light confirms `lcf_*`, each game judged against its own patch's routes since T-105), `shared_core_structure.py`, `spectra_backfill.py`, `player_baseline.py`, `capture_extras.py`, `player_archetype.py`), recounts (`mr_band_gaps.py`, `character_baselines.py`, ...), and older backfills (`*_backfill.py`, kept for rebuilding old sets) |
-| `tools\batch\` | Buckler pulls (`buckler_replays.py`; `buckler_phase_mr.py`, T-190: recent and highest MR per phase, the POST routes through `buckler_replays.post` and `buckler_ranking.Puller.call`, called by `shotokan\phasemr.py`), recording (`batch_record.py`, writes sidecars), and the 12-hour rankings pull (`buckler_ranking.py` via `rankings_hourly.ps1`: `rankings.json` to the site and the `shotokan-local` Docker volume, read by the Rankings page and the MCP tool `buckler_rankings`; not part of sf6.db or the snapshot); `publish_auto.ps1` (2026-12-15) runs `cli.py publish auto` for the scheduled task "SHOTOKAN hourly publish", with its state `publish_auto.json` and logs `publish_auto.log` / `publish_auto_last.log` / `publish_auto_failures.log` |
+| `tools\batch\` | Buckler pulls (`buckler_replays.py`; `buckler_phase_mr.py`, T-190: recent and highest MR per phase, the POST routes through `buckler_replays.post` and `buckler_ranking.Puller.call`, called by `shotokan\phasemr.py`), recording (`batch_record.py`, writes sidecars; `--no-obs` records fast and `capture_check.py` checks every capture, T-193), and the 12-hour rankings pull (`buckler_ranking.py` via `rankings_hourly.ps1`: `rankings.json` to the site and the `shotokan-local` Docker volume, read by the Rankings page and the MCP tool `buckler_rankings`; not part of sf6.db or the snapshot); `publish_auto.ps1` (2026-12-15) runs `cli.py publish auto` for the scheduled task "SHOTOKAN hourly publish", with its state `publish_auto.json` and logs `publish_auto.log` / `publish_auto_last.log` / `publish_auto_failures.log` |
 | `history\sf6.db` | the database; `history\review-export\` the review layer as files; `sf6.db.bak-<date>-<label>.gz` its backups, `sf6.db.backups.json` their content markers (T-97, Rule 8), `sf6.db.lock` the writer lock |
 | `history\code-approved.json` | the approved code fingerprint (2026-12-17, T-80 / T-83; `codegate.APPROVED`): fingerprint, time, how (`land` / `approve`), ticket, note, the files landed, a hash per code file, and the last 100 approvals; written by `code land` and `code approve`, read by `code status` and the gates; in `history\`, not `tools\`, so landing code never changes it by copy; not synced to the repos |
 | `history\code-ship.json` | `code ship`'s state (T-138 A6): the commit trailer (`code ship --set-trailer-file F`) and, per work folder, the hash of the changelog.md text shipped, when, and the commits; not synced |
@@ -618,6 +618,43 @@ followed it. shog's decisions (Q1-Q4, 2026-12-19):
 Tests: `tools\tests\test_set_main_char.py` (the helpers, the ingest, migration 0027, the MR step, the report sections,
 the 2HP flow's set mode), web `api\tests\test_char_switch.py` (player_set MR, player_character, the profile's characters,
 the per-game Vs filter, character_matchup).
+
+## Recording modes and capture checks (2026-12-23, T-193 / T-197)
+
+`batch_record.py` records in one of two modes. With OBS: *regular*, normal speed, `capture_replay.lua` reads once per drawn
+frame. With `--no-obs`: *fast* (`--normal-speed` turns it off), about a minute a match instead of 2.5 to 3. The capture format
+is the same, so nothing after the recording knows the difference.
+
+- **How fast works.** The script reads after every battle frame (`app.BattleFlow.UpdateFrameEnd`) and lets the game run up to 15
+  battle frames per drawn frame (`app.BattleRollback.UpdateLoopCondition`), in replays only. The end of each round and
+  everything from a K.O. to the next round stay at normal speed: fast-forward there changed the wait before the next round.
+- **Who switches.** `CaptureMode` in `batch_record.py` writes `reframework\data\capture_mode.json` with an end time renewed every
+  minute, waits until the script reports the run's token in `capture_status.json`, and writes `regular` at the end, whatever
+  ends the run. A killed run's mode expires within 5 minutes. A script older than v3.9, a game version without the two methods
+  or a missing `capture_check.py` is logged and the run records regular.
+- **Check before filing.** `tools\batch\capture_check.py` runs on every capture, with OBS too. It refuses fast captures with frames missing
+  in a fight or failed readings, and any capture that isn't the match (next point). Refused captures go to
+  `reframework\data\capture_rejected\` and their videos to `replays\rejected\`, both named `<ID>.drifted.*` or `<ID>.refused.*`; nothing is deleted.
+- **Drift.** The game sometimes plays a replay into another fight than the match (seen after 25+ replays in one game session, right again
+  in a fresh one). At each round's first `fight_st` 5 frame the check compares both super gauges with the replay's
+  (`info.round_results[n].sa_gauge_start`, capture_replay.lua v4.1, read when the match starts because the game writes into `RoundInfo`
+  while it plays), the health (K.O.: the loser has none and the winner some; time over: the winner has more) and, in fast captures, the
+  round's length. The gauges don't move from that frame to the next round, so a regular capture that lost it needs no tolerance. Messages name the round
+  and what differs, never a result. Without the gauges (older script) the rest is checked and a note says so.
+- **After a drift** `batch_record.py` goes on, but doesn't play that replay again before SF6 was restarted (`sf6_batch\game_session.json`: the
+  game's process ID, replays played, drifted IDs) and writes it to `tools\batch\ids_retry.txt` for a later `--file`. Two in a row or three in
+  a run stop the batch. It is logged as `DRIFTED`, not `FAILED`, so the capture queue keeps the replay wanted without counting an attempt.
+- **Tracing.** `info.capture` in every capture (since v4.0) holds the script version, mode, switches and counters. The sidecar has
+  `capture_mode` (`fast` / `regular`), `playback_speed` (regular runs) and `capture_version`, which `register` stores in sf6.db `captures.capture_version`.
+  The analyzer reads none of them.
+- **Projectile slots (T-197).** Up to v3.9 the script read the game's first 16 work slots. The game doesn't use a slot twice
+  within a round, so a round with more objects lost the later ones; v4.0 reads every slot. Slot numbers past 16 need no
+  change in the analyzer, which only uses them to tell objects apart. In captures before v4.0, a round whose slot 16 was used may lack objects.
+- **Where the scripts live.** The mods repo is the source of the game scripts; `tools\capture_replay.lua`, `tools\batch\batch_replays.lua` and claude-brain's
+  `mods\autorun\` are copies. `code sync` carries neither `batch\` nor `.lua` files: copy those by hand when they change.
+
+Tests: `tools\tests\test_capture_modes.py` (the script in a Lua interpreter against a made-up game; skips without `lupa`),
+`test_batch_record_fast.py`, `test_projectile_slots.py`.
 
 ## Queue planner: sets per player pair (2026-12-22, T-175 / T-176)
 

@@ -1,0 +1,254 @@
+-- A stand-in for REFramework + the game, enough to run capture_replay.lua. Synthetic: no real replay.
+-- FAKE.run(script_text, opts): plays a made-up match and returns what the script saved, plus counters.
+FAKE = {}
+FAKE_SLOTS = 256
+
+local function copy(t)
+    if type(t) ~= "table" then return t end
+    local o = {}
+    for k, v in pairs(t) do o[k] = copy(v) end
+    return o
+end
+
+local function obj(type_name, fields, extra)      -- an object with REFramework's reflection calls
+    local names = {}
+    for k in pairs(fields) do names[#names + 1] = k end
+    table.sort(names)
+    local td = {}
+    function td:get_full_name() return type_name end
+    function td:get_name() return type_name end
+    function td:get_fields()
+        local out = {}
+        for _, n in ipairs(names) do out[#out + 1] = { is_static = function() return false end, get_name = function() return n end } end
+        return out
+    end
+    local o = { get_type_definition = function() return td end }
+    for k, v in pairs(extra or {}) do o[k] = v end
+    return setmetatable(o, { __index = fields, __newindex = fields }), fields
+end
+
+local function arr(list)                           -- list: 1-based Lua list -> 0-based managed array
+    local a = { _size = #list, _items = {}, get_elements = function() return list end, get_size = function() return #list end, get_element = function(_, i) return list[i + 1] end }
+    for i, v in ipairs(list) do a[i - 1] = v; a._items[i - 1] = v end
+    return a
+end
+
+local function sfix(v) return { call = function() return tostring(v) end } end
+
+-- opts: rounds = {{len=, finish=}}, per_draw = natural battle frames per drawn frame (list, cycled), config = capture_mode.json,
+--   is_replay, missing_method, late_state (UpdateFrameEnd itself changes the state), read_error_at (battle frame number), rollback_at (battle frame number: go back 4 frames once), wait_segment,
+--   objects (how many objects each round throws, one slot each, never reused: by default three slots come and go), stray (slot of one more object, far ahead),
+--   pause_at (drawn frame number: 30 drawn frames without a battle frame), late_replay (battle frames until IsReplayFlow is true),
+--   drift (round number whose playback ends with another super gauge than the match), rewrites (the game writes the playback's result into RoundInfo),
+--   leave_at (drawn frame: the replay is left), renew_at (capture_mode.json is written again every n drawn frames), press (label of a button held down), now (os.time start)
+function FAKE.run(script, opts)
+    local files, hooks, on_frame, on_ui, log = {}, {}, {}, {}, { status = {}, loops = {}, end_state = nil }
+    files["sf6_moves/char_names.json"] = { ["1"] = "Alpha", ["2"] = "Beta" }
+    if opts.config then files["capture_mode.json"] = copy(opts.config) end
+    local clock, wall = 0, opts.now or 1000000
+
+    -- ---------------- the made-up match: state is a pure function of (round, fight state, stage timer)
+    local st = { round = 0, fs = 0, timer = 0, n = 0, clock = 99 }
+    local P = { {}, {} }
+    local function wave(k, a, b) return (k * a) % b end
+    local function set_players()
+        local r, t, fs = st.round, st.timer, st.fs
+        local k = r * 5000 + t + (fs <= 2 and 100000 or 0)
+        local len = opts.rounds[r + 1] and opts.rounds[r + 1].len or 0
+        for i = 1, 2 do
+            local p, f = P[i], P[i].f
+            local hit = fs == 4 and (t % (97 + 13 * i)) < 20
+            f.vital_new = math.max(0, 10000 - (fs >= 4 and (t // (97 + 13 * i)) * 100 or 0))
+            if fs >= 5 and i == 2 then f.vital_new = 0 end
+            f.damage_time = hit and 20 - (t % (97 + 13 * i)) or 0
+            f.guard_time = (fs == 4 and t % 71 < 8) and 8 - t % 71 or 0
+            f.hit_stop = hit and math.max(0, 8 - (t % (97 + 13 * i))) or 0
+            f.focus_new, f.focus_wait, f.heal_new, f.healing_wait = 60000 - wave(k, 7, 40000), t % 5, f.vital_new, 0
+            f.act_st, f.pose_st, f.BitValue = t % 9, t % 3, (t // 300) % 2 == 0 and 128 or 0
+            f.pos.x.v, f.pos.y.v = (i == 1 and -1 or 1) * (100 + t % 50) * 65536, 0
+            f.speed.x.v, f.speed.y.v = 65536 * (t % 3), 0
+            f.vector_zuri.speed.v = 0
+            f.counter_dm_flag, f.counter_fw_flag, f.counter_trg = t % 2 == 0, false, 0
+            p.team.mSuperGauge = (fs >= 4 and math.min(t, len) or t) * 3 + i + (fs >= 4 and opts.drift == r + 1 and i == 2 and 50 or 0)   -- frozen from the round's end on
+            local other = fs == 4 and (t % (97 + 13 * (3 - i))) < 20
+            p.team.mComboCount, p.team.mComboDamage = other and 1 or 0, other and 100 or 0
+            p.action, p.aframe = 500 + (k // 40) % 30, k % 40
+            p.input._InputNew.u32 = (k // 15) % 1024
+            p.stats.jumps, p.stats.parries = k // 200, k // 333
+        end
+        for n = 1, opts.objects and FAKE_SLOTS or 0 do       -- as in the game: in order, kept until the round is over
+            local w, t0 = FAKE_works[n], n == opts.stray and 400 or 190 + 25 * n
+            local live = fs >= 4 and fs <= 6 and t >= t0 and (n <= opts.objects or n == opts.stray)
+            local age = live and t - t0 or 0
+            w.mActionId, w.mActUniqueId, w.pl_no = live and 700 + n or -1, live and n or 0, n % 2
+            w.routine_0, w.attack_cnt = not live and 0 or age < 40 and 1 or age < 45 and 2 or 3, age >= 40 and 1 or 0
+            w.life = math.min(age, 45)
+            w.pos.x.v, w.pos.y.v, w.speed.x.v = 65536 * math.min(age, 40), live and 65536 or 0, live and 65536 * 5 or 0
+        end
+        for n = 1, opts.objects and 0 or 3 do
+            local w = FAKE_works[n]
+            local live = fs == 4 and (t + 100 * n) % 400 < 60
+            w.mActionId = live and 700 + n or -1
+            w.life = live and (t + 100 * n) % 400 or 0
+            w.pos.x.v, w.pos.y.v, w.speed.x.v = 65536 * (t % 400), 65536, 65536 * 5
+        end
+        st.clock = (fs >= 4) and math.max(0, 99 - math.min(t, len) // 60) or 99
+    end
+    FAKE_works = {}
+    for n = 1, FAKE_SLOTS do
+        FAKE_works[n] = obj("nBattle.cWork", { mActionId = -1, mActUniqueId = 0, pl_no = 0, routine_0 = 0, attack_cnt = 0, life = 0, pos = { x = { v = 0 }, y = { v = 0 } }, speed = { x = { v = 0 } } })
+    end
+    for i = 1, 2 do
+        local p = P[i]
+        p.team, p.stats, p.input, p.action, p.aframe = {}, nil, { _InputNew = { u32 = 0 }, InputSide = i - 1, CommandType = 0 }, 0, 0
+        p.stats = obj("nBattle.cStats", { jumps = 0, parries = 0 })
+        p.o, p.f = obj("nBattle.cPlayer", { vital_new = 10000, pos = { x = { v = 0 }, y = { v = 0 } }, speed = { x = { v = 0 }, y = { v = 0 } }, vector_zuri = { speed = { v = 0 } },
+            BitValue = 0, damage_info = obj("nBattle.cDamage", { damage = 100 * i, kind = 1 }), pDmgHitDT = { FocusTgt = -5, HitStun = 20, DmgValue = 100 } })
+        p.engine = { get_ActionID = function() return p.action end, get_ActionFrame = function() return sfix(p.aframe + 0.5) end,
+                     get_ActionFrameNum = function() return sfix(40) end, get_MarginFrame = function() return sfix(30) end }
+    end
+    set_players()
+
+    -- The match, stepped as seen in the real game (2026-12-23): a battle frame moves the timer on (and starts the fight at
+    -- timer 190); the match's flow moves on after it, once per frame the game runs by itself, and changes the rest.
+    st.fs, st.timer, st.waited = 0, 0, false
+    local undo, infos = {}, {}
+    local function battle_move()
+        undo[#undo + 1] = { st.round, st.fs, st.timer, st.waited }
+        if st.fs == 0 then st.fs = 1 end
+        st.timer = st.timer + 1
+        if st.fs == 3 and st.timer == 190 then st.fs = 4 end
+    end
+    local function flow_move()
+        local fs, t, rd = st.fs, st.timer, opts.rounds[st.round + 1]
+        if fs == 1 and st.round == 0 and t >= 5 then st.fs = 2
+        elseif fs == 2 and t >= 265 then st.fs, st.timer = 3, 0
+        elseif fs == 1 and st.round > 0 and t >= 2 then st.fs, st.timer = 3, 0
+        elseif fs == 3 and opts.wait_segment == st.round + 1 and not st.waited and t >= 121 then st.timer, st.waited = 0, true
+        elseif fs == 4 and t >= rd.len then
+            st.fs = 5
+            if opts.rewrites then            -- the game writes the playback's own result over the match's
+                infos[st.round + 1].SAGaugeStart = arr({ { mValue = P[1].team.mSuperGauge }, { mValue = P[2].team.mSuperGauge } })
+                infos[st.round + 1].WinPlayerType = 1
+            end
+        elseif fs == 5 and t >= rd.len + 160 then
+            if st.round + 1 < #opts.rounds then st.fs = 6 else st.fs = 7 end
+        elseif fs == 6 and t >= rd.len + 461 then st.round, st.fs, st.timer, st.waited = st.round + 1, 1, 0, false
+        end
+        set_players()
+    end
+    local rolled = false
+    log.battle_frames = 0
+
+    -- the replay's own data: one opcode per battle frame with inputs
+    local bytes = { 0x06 }
+    for _ = 1, 21 do bytes[#bytes + 1] = 0x03 end
+    for _, rd in ipairs(opts.rounds) do
+        bytes[#bytes + 1] = 0x01; bytes[#bytes + 1] = 0x03
+        for t = 1, rd.len do
+            local k = t % 7
+            if k == 0 then bytes[#bytes + 1] = 0x81
+            elseif k == 1 then bytes[#bytes + 1] = 0x43; bytes[#bytes + 1] = 0x03; bytes[#bytes + 1] = 0x01
+            elseif k == 2 then bytes[#bytes + 1] = 0x52; bytes[#bytes + 1] = 0x01; bytes[#bytes + 1] = 0x01
+            else bytes[#bytes + 1] = 0x00 end
+        end
+        bytes[#bytes + 1] = 0x03
+    end
+    bytes[#bytes + 1] = 0x04
+    if opts.bad_input then bytes[25] = 0xF5 end
+    local boxed = {}
+    for i, b in ipairs(bytes) do boxed[i] = { mValue = b } end
+    for r = 1, 5 do local rd = opts.rounds[r]; 
+        local g = rd and { rd.len * 3 + 1, rd.len * 3 + 2 } or { 0, 0 }
+        infos[r] = { FinishType = rd and rd.finish or 0, WinPlayerType = 0, RandomSeed = rd and 5 or 0, SAGaugeStart = arr({ { mValue = g[1] }, { mValue = g[2] } }) } end
+    local person = function(n) return { player = { fighter_id = n, short_id = 7, platform_name = "x", get_type_definition = function() return nil end }, master_rating = 1, league_point = 1 } end
+    local item = { ReplayID = "TESTREPLAY", ReplayInfo = { player1_info = person("one"), player2_info = person("two"), replay_battle_type = 1 },
+                   ReplayData = { InputData = arr(boxed), ReplayInfo = { RoundInfo = arr(infos) } } }
+    local mgr = { _ReplayList = { _items = { [0] = item }, _size = 1 }, _CurrentReplayID = 0,
+        call = function(_, name) assert(name == "get_IsReplayFlow"); return opts.is_replay ~= false and log.battle_frames >= (opts.late_replay or 0) end }
+
+    -- ---------------- REFramework
+    local statics = {
+        Round = setmetatable({}, { __index = function(_, k) if k == "RoundNo" then return st.round elseif k == "play_timer" then return st.clock end end }),
+        Game = setmetatable({}, { __index = function(_, k)
+            if k == "fight_st" then return st.fs elseif k == "stage_timer" then
+                if opts.read_error_at and log.battle_frames == opts.read_error_at then error("made-up read error") end
+                return st.timer end end }),
+        Player = { mcPlayer = { [0] = P[1].o, [1] = P[2].o }, mPlayerType = { [0] = { mValue = 1 }, [1] = { mValue = 2 } } },
+        Team = { mcTeam = { [0] = P[1].team, [1] = P[2].team } },
+        Rollback = { GetLatestEngine = function() return { ActEngines = { [0] = { _Parent = { _Engine = P[1].engine } }, [1] = { _Parent = { _Engine = P[2].engine } } } } end },
+        Input = { StorageData = { Info = { [0] = P[1].input, [1] = P[2].input } } },
+        Stats = { Info = { [0] = P[1].stats, [1] = P[2].stats } },
+        Command = { StorageData = { UserEngines = { [0] = { m_charge_infos = arr({}) }, [1] = { m_charge_infos = arr({}) } } } },
+        Work = { Global_work = arr(FAKE_works) },
+    }
+    local gB = { get_field = function(_, n) return { get_data = function() return statics[n] end } end }
+    local env = setmetatable({}, { __index = _G })
+    env.sdk = {
+        find_type_definition = function(n)
+            if n == "gBattle" then return gB end
+            if n == "app.BattleFlow" or n == "app.BattleRollback" then
+                return { get_method = function(_, m) if opts.missing_method == n then return nil end; return n .. "." .. m:gsub("%(%)", "") end }
+            end
+            return nil
+        end,
+        get_managed_singleton = function(n) return n == "app.BattleReplayDataManager" and mgr or nil end,
+        hook = function(m, pre, post) hooks[m] = { pre = pre, post = post } end,
+        to_int64 = function(v) return v end, to_ptr = function(v) return v end,
+    }
+    env.re = { on_frame = function(f) on_frame[#on_frame + 1] = f end, on_draw_ui = function(f) on_ui[#on_ui + 1] = f end }
+    env.json = { load_file = function(n) return copy(files[n]) end,
+                 dump_file = function(n, t) files[n] = copy(t); if n == "capture_status.json" then log.status[#log.status + 1] = copy(t) end; return true end }
+    env.imgui = setmetatable({ tree_node = function() return true end, checkbox = function(_, v) return false, v end, button = function(l) return opts.press == l end,
+        input_text = function(_, v) return false, v end, text = function() end, same_line = function() end, tree_pop = function() end }, {})
+    env.os = { time = function() return math.floor(wall) end, clock = function() clock = clock + 1e-6; return clock end }
+    local chunk = assert(load(script, "=capture_replay.lua", "t", env))
+    chunk()
+
+    -- ---------------- the game loop
+    local function battle_step()
+        if opts.rollback_at and log.battle_frames == opts.rollback_at and not rolled then
+            rolled = true
+            for _ = 1, 4 do local u = table.remove(undo); st.round, st.fs, st.timer, st.waited = u[1], u[2], u[3], u[4] end
+        end
+        if st.fs ~= 7 then battle_move() end
+        log.battle_frames = log.battle_frames + 1
+        local h = hooks["app.BattleFlow.UpdateFrameEnd"]
+        if not opts.late_state then set_players() end
+        if h then h.pre({}) end
+        if opts.late_state then set_players() end
+        if h then h.post(nil) end
+    end
+    local drawn, tail, left = 0, 0, false
+    log.max_in_draw, log.fast_after = 0, 0
+    local function draw() wall = wall + 1 / 60; for _, f in ipairs(on_frame) do f() end; for _, f in ipairs(on_ui) do f() end end
+    for _ = 1, 10 do draw() end
+    while tail < 400 and drawn < 200000 do
+        drawn = drawn + 1
+        if opts.renew_at and drawn % opts.renew_at == 0 then files["capture_mode.json"] = copy(opts.config) end
+        local natural = opts.per_draw and opts.per_draw[(drawn - 1) % #opts.per_draw + 1] or 1
+        if opts.pause_at and drawn >= opts.pause_at and drawn < opts.pause_at + 30 then natural = 0 end
+        local done = 0
+        if not left and (st.fs ~= 7 or tail < 60) then
+            for _ = 1, natural do               -- each frame of the game's own: the update loop, then the match's flow
+                local own = true
+                while true do                   -- "another frame?" is asked before each battle frame
+                    local ret = own and 1 or 0
+                    local h = hooks["app.BattleRollback.UpdateLoopCondition"]
+                    if h then h.pre({}); ret = h.post(ret) end
+                    if ret & 0xFF == 0 then break end
+                    own = false
+                    battle_step(); done = done + 1
+                    if opts.probe then opts.probe(st, done) end
+                end
+                flow_move()
+            end
+        end
+        if done > log.max_in_draw then log.max_in_draw = done end
+        if st.fs == 7 then tail = tail + 1; if tail > 60 then st.fs = 0; left = true end elseif st.fs == 0 and log.battle_frames > 0 then tail = tail + 1 end
+        draw()
+        if opts.leave_at and drawn == opts.leave_at then st.fs = 0; tail = 1; left = true end
+    end
+    log.drawn, log.files, log.hooked = drawn, files, next(hooks) ~= nil
+    return log
+end
