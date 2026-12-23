@@ -81,15 +81,18 @@ def check(table):
     front over that move's recovery frames in the library (how far off the learned value runs where the boxes are known)."""
     import shared_core_analyze as A
     import shared_core_whiffs as W
+    from . import framedata as FD
     lines, diffs = [], []
     for c, mv in sorted(table['fronts'].items()):
         lib = W.box_lib(c)
         lines.append(f"{c}: {len(mv)} moves" + (' (has a box library)' if lib else ''))
         if not lib: continue
         for k, (f, n) in mv.items():
-            fr = ((A.frame_data(c) or {}).get('frames') or {}).get(k)
-            if not fr: continue
-            rec0 = fr[0] + fr[1] - 1
+            fd = A.frame_data(c) or {}
+            if k not in (fd.get('frames') or {}): continue
+            su, ac = W.startup_of(fd, k), FD.fd_value(fd, k, 'active')   # measured > Capcom > wiki (T-188)
+            if su is None or not ac or ac <= 0: continue   # an active of 0 is no value
+            rec0 = su + ac - 1
             hs = sorted(max(b[1] for b in v['hurt']) for m in lib['moves'].values() if W.move_key(m.get('name')) == k
                         for f_, v in m['per_frame'].items() if int(f_) >= rec0 and v['hurt'])
             if hs: diffs.append(f - hs[len(hs) // 2])

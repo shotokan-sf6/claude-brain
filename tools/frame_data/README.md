@@ -28,8 +28,10 @@ lookup (our measured values first, then Capcom, then the wiki).
 Block advantage, startup / active / recovery, hit advantage, the "whiffs on crouchers" notes, invincibility and the guard type come from
 the SuperCombo wiki (directly, or through the FAT app's data). SHOTOKAN uses them internally but doesn't redistribute
 them: the wiki shows no content licence, and we respect the work of the people who wrote it. `move_frames.json` is the
-measured replacement (T-114); the analyzer still reads the wiki fields for its checks (switching them is later work), so
-a copy of the tools without these fields:
+measured replacement (T-114). Since T-188 the analyzer reads every frame value in the order our measured value
+(`move_frames.json`, not few samples), then Capcom's (where `capcom\` exists), then the wiki fields, so a copy with
+`move_frames.json` fills startup, active frames, block and hit advantage wherever we have measured them. Which moves get
+a whiff-punish window still comes from the `frames` keys, and a copy of the tools without these fields:
 
 - runs without errors, but the checks that need these values are thinner:
   - whiff-punish windows aren't found (they need the whiffed move's startup and active frames, `frames`);

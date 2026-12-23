@@ -19,7 +19,7 @@ Start condition of each combo (what made the route possible):
   CH         counter hit (+2 on the starter)        PC   punish counter (+4)
   DR/meaty   raw Drive Rush starter (+4 on hit) or a hit in oki (likely meaty)     jump-in  starter is a jump attack
 Route requirement: the weakest condition the route has been seen to work from (natural needs 2+ natural uses and 10%+ of
-its uses), raised by the first link's frame data (link_need: wiki hit advantage vs the next button's startup) and REQUIRES
+its uses), raised by the first link's frame data (link_need: hit advantage vs the next button's startup, measured > Capcom > wiki, T-188) and REQUIRES
 (known links, from shog). Link learning uses the counter flags (T-63, 2026-12-16): a natural or counter-hit use counts as
 such only in a game whose capture has them (shotokan/counterflags.py); in an older capture it proves at most a punish counter
 (the estimate there misses most punish counters), so link_cond() counts it as PC. standing_only: a move in the route
@@ -95,7 +95,7 @@ def standing_only(ch, route):
 
 
 def link_need(ch, route):
-    """What the route's first link needs, from wiki frame data (shog, 2026-12-01): a normal into a normal links when the
+    """What the route's first link needs, from frame data (shog, 2026-12-01; measured > Capcom > wiki since T-188): a normal into a normal links when the
     first one's hit advantage is at least the second's startup; 1-2 frames short needs a counter hit (+2), 3-4 a punish
     counter or Drive Rush (+4). Chains (lights), target combos and cancels into specials or supers are natural. Later
     links can't use the starter's counter hit, so only the first link is checked. None when the data can't tell."""
@@ -112,9 +112,15 @@ def link_need(ch, route):
     if b not in H:   # a special or super: cancel rules
         return 'natural' if re.search(r'\b(Sp|SA)\b', H[a][3]) else None
     sa, adv, kd, can = H[a]
-    if kd or adv is None or H[b][0] is None: return None
+    # T-188: the hit advantage and the startup through framedata.lookup (measured > Capcom > this wiki table); the knockdown
+    # mark, the cancel column and which buttons are ground normals stay the wiki's
+    from shotokan import framedata as FD
+    wiki = {'hit': H}
+    adv = FD.lookup(ch, a, 'hit_adv', fd=wiki)[0]
+    sb = FD.lookup(ch, b, 'startup', fd=wiki)[0]
+    if kd or adv is None or sb is None: return None
     if 'Chn' in can and b[-2:] in ('LP', 'LK'): return 'natural'
-    short = H[b][0] - adv
+    short = sb - adv
     return 'natural' if short <= 0 else 'CH' if short <= 2 else 'PC' if short <= 4 else None
 
 

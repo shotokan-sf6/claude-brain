@@ -15,6 +15,9 @@
   SF6_MOVES              move-name files (data/sf6_moves from the mods repo); read by shared_core_analyze.py.
   SHOTOKAN_PLAYER        the player in focus (your in-game name). Default: player_name in $SHOTOKAN_HOME/shotokan.json.
   SHOTOKAN_CFN_ID        their CFN ID. Default: cfn_id in shotokan.json.
+  SHOTOKAN_DRILLS        the SF6 Drill Share mod's drills folder (cli.py drill, T-178). Default: $REFRAMEWORK_DATA/sf6_training_share/drills
+                         when REFRAMEWORK_DATA is set (the game's reframework/data folder, as batch_record.py reads it), else
+                         drills_dir in shotokan.json; none set: cli.py drill needs --out.
 
 shotokan.json (written by the plugin's setup, or by hand):
   {"player_name": "<player>", "other_names": ["shog"], "cfn_id": "{{PLAYER_CFN_ID}}", "main_character": "Cammy", "control": "Classic"}
@@ -67,6 +70,10 @@ CONFIG = _config()
 PLAYER = os.environ.get('SHOTOKAN_PLAYER') or CONFIG.get('player_name') or None
 PLAYER_NAMES = [n for n in [PLAYER] + list(CONFIG.get('other_names') or []) if n]   # every name the player has used
 PLAYER_CFN = os.environ.get('SHOTOKAN_CFN_ID') or (str(CONFIG['cfn_id']) if CONFIG.get('cfn_id') else None)
+# the training drill mod's library folder (T-178, shotokan/drill.py): drill files hold real players' habits, so they stay local
+DRILLS = (os.environ.get('SHOTOKAN_DRILLS')
+          or (os.path.join(os.environ['REFRAMEWORK_DATA'], 'sf6_training_share', 'drills') if os.environ.get('REFRAMEWORK_DATA') else None)
+          or CONFIG.get('drills_dir') or None)
 
 
 def player_id(con, name=None):

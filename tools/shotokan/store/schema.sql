@@ -29,6 +29,34 @@ CREATE TABLE IF NOT EXISTS players (
 
 CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT);
 
+CREATE TABLE IF NOT EXISTS player_phase_mr (  -- Buckler's recent and highest MR per ranked phase and character (T-190, 2026-12-23; shotokan/phasemr.py)
+  cfn_id TEXT NOT NULL,                       -- the player (Rule 7: the CFN ID is the identity; a player not in sf6.db yet is kept too)
+  phase INTEGER NOT NULL,                     -- Buckler's season id (Phase 14 = 14)
+  character TEXT NOT NULL,                    -- sf6.db's character name (phasemr.CHAR_NAMES from Buckler's character_tool_name)
+  player_id INTEGER,                          -- players.player_id when the CFN ID was in sf6.db at the pull
+  buckler_char TEXT,                          -- Buckler's character_tool_name (e.g. 'gouki' for Akuma)
+  recent_mr INTEGER,                          -- leagueinfo: MR at the end of the phase (at the pull, for the current phase); NULL below Master
+  recent_lp INTEGER,                          -- leagueinfo: LP then (NULL when the character wasn't ranked that phase)
+  recent_league_rank INTEGER,                 -- leagueinfo: Buckler's league rank id (36 = Master in the answers seen)
+  recent_ranking INTEGER,                     -- leagueinfo: MR ranking then (NULL below Master)
+  master_league INTEGER,                      -- leagueinfo: master_league as Buckler sends it (NULL below Master)
+  highest_mr INTEGER,                         -- highest/master_rating_info: the highest MR in the phase; NULL below Master
+  highest_ranking INTEGER,                    -- its MR ranking
+  highest_master_league INTEGER,              -- its master_league
+  fetched_at TEXT,                            -- local time of the pull (a blind prediction reads only rows pulled before the set: phasemr.for_prediction)
+  PRIMARY KEY (cfn_id, phase, character));
+CREATE INDEX IF NOT EXISTS ix_player_phase_mr_player ON player_phase_mr(player_id);
+
+CREATE TABLE IF NOT EXISTS phase_mr_pulls (   -- every phase MR pull per player and phase, and the queue of pulls to make (T-190)
+  cfn_id TEXT NOT NULL, phase INTEGER NOT NULL,
+  status TEXT DEFAULT 'queued',               -- queued | done | failed
+  queued_at TEXT, queued_by TEXT,             -- queued_by: the set_key (ingest step phasemr), 'notable', 'all' or 'cli'
+  fetched_at TEXT,                            -- the last pull (done) or attempt (failed)
+  characters INTEGER,                         -- rows the last done pull wrote (0: no character ranked that phase)
+  tries INTEGER DEFAULT 0, error TEXT,        -- pulls made; the last failure's message
+  PRIMARY KEY (cfn_id, phase));
+CREATE INDEX IF NOT EXISTS ix_phase_mr_pulls_status ON phase_mr_pulls(status, queued_at);
+
 -- ===== record: what was played: sets and games
 
 CREATE TABLE IF NOT EXISTS captures (         -- every capture file and where it came from (2026-12-10, multi-machine intake)

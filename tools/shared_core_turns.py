@@ -7,8 +7,8 @@ oki_strings: the attacker's whole string on the defender's wake-up, press by pre
     (whiffed to time the first press) and doesn't end the string.
   - The first real press (not an approach or frame kill) is kind 'first press' (T-167, shog 2026-12-21; 'meaty' until then,
     though it marked the first press whatever its timing). Its timing against the wake-up: wake_active = its first active
-    frame - w, first active = the press's first frame + startup - 1 (as `gap`; startup and active frames from the wiki
-    `frames`, else from the measured move reference by move id, frame_data/move_frames.json: specials and air attacks);
+    frame - w, first active = the press's first frame + startup - 1 (as `gap`; startup and active frames by label through
+    framedata.lookup, measured > Capcom > wiki (T-188), else from the measured move reference by move id, frame_data/move_frames.json);
     meaty = 1 when it is active on or before w and still active on w (first active + active frames - 1 >= w; without an
     active count, active on or before w), else 0; NULL for throws (meaty is a strike's timing) and unknown startup. Only a first press active within
     OKI_WINDOW (12) frames after w is oki (shog's addition, T-167): a later first press drops the whole string from
@@ -17,14 +17,14 @@ oki_strings: the attacker's whole string on the defender's wake-up, press by pre
   - A press: the attacker enters an attack / special / super / throw state, or starts a new move while still in one (a chain
     or cancel; a move's own landing / recovery part isn't a new press).
   - The turn is over (shog, 2026-12-13, provisional until the oki sequence is defined further) when a blocked press is not
-    plus on block (wiki Block Adv <= 0, measured advantage when the wiki has no value or the press was an oki first press), or on the third light (lights chain,
+    plus on block (reference Block Adv <= 0: measured > Capcom > wiki, T-188; measured advantage when none has a value or the press was an oki first press), or on the third light (lights chain,
     so up to three keep the turn), unless the next press came before the defender left blockstun (a chain, cancel or Drive
     Rush cancel keeps the turn, 2026-12-13), or when the press didn't end up blocked (it hit, threw, whiffed, was parried, or the
     defender hit first). The press that ends the turn is tracked too, and so is what the attacker did right after it (`follow`).
   - Each press is judged against the press before it: `gap` = (this press's first active frame) - (the frame a 4-frame
     button pressed on the defender's first free frame would be active). gap <= 0 beats or trades with a 4f button: a frame
     trap (shog's rule: follow-up startup <= 4 + block advantage). Pressed before the defender left blockstun = a blockstring.
-    Startup is the wiki's (tools/frame_data/<char>.json `frames`); unknown startup leaves gap empty.
+    Startup: measured > Capcom > wiki (framedata.lookup, T-188; the wiki's `frames` alone before); unknown startup leaves gap empty.
   - follow (what came after this press, for every press): 'blockstring', 'frame trap', 'gapped', 'throw', 'shimmy' (walked
     back), 'walk forward', 'jump', 'drive rush', 'block / nothing'; 'end' when the round moved on (hit, knockdown, a teched throw).
   - result: 'blocked', 'hit' (a strike landed), 'throw' (a throw or command grab landed: the attacker's throw hit while the
@@ -42,10 +42,10 @@ Kimberly's spray cans in strings (T-136, shog 2026-12-18, K3): a can lands about
     (or the can's own row, end_reason 'hit', when it is the last).
 after_block: every time a player leaves blockstun (Structure note #4, frame-aware defense): the move just blocked, its
   block advantage (measured from the capture: frames between the attacker being free and the defender being free; the
-  wiki's value alongside), and what the defender did in the next 30 frames and how it ended.
+  reference value alongside: measured > Capcom > wiki, T-188), and what the defender did in the next 30 frames and how it ended.
   - measured adv > 0 = the attacker was free first (plus). Only measured when the move simply recovered; when the attacker
     chained, cancelled or Drive Rushed before the defender was free, `attacker_continued` = 1 and adv_sign = 'plus'. Otherwise
-    adv_sign comes from the measured value, else the wiki's.
+    adv_sign comes from the measured value, else the reference value (wiki_adv, T-188).
   - action: 'press' (with the move and frames waited), 'throw tech', 'jump', 'parry', 'drive rush', 'backdash' (2026-12-16, with
     recovery and throw_inv), 'held'.
   - result (next 45 frames): 'hit first' (the defender's hit landed), 'got hit' / 'got counter hit' / 'got punish counter',
@@ -90,34 +90,34 @@ def can_index(cans, side):
 
 
 def frames_of(fd, label):
-    """Wiki [startup, active, recovery] for a move label (normals by input; specials through the frame-data aliases), or None."""
+    """Wiki [startup, active, recovery] for a move label (normals by input; specials through the frame-data aliases), or None.
+    The wiki's row only: startup() / active_frames() read through framedata.lookup (T-188)."""
+    from shotokan import framedata as FD
     fr_ = (fd or {}).get('frames') or {}
     if not label: return None
     v = fr_.get(label)
     if v is None:
-        al = (fd or {}).get('aliases') or {}
-        m = re.match(r'(.*?) \((L|M|H|OD)\)$', label)
-        base, st = (m.group(1), m.group(2)) if m else (label, None)
-        t = al.get(label) or al.get(base)
-        if t and '?' in t:
-            t = None if not st else (re.sub(r'\?([PK])', lambda x: x.group(1) * 2, t) if st == 'OD' else t.replace('?', st))
+        t = FD.wiki_key(fd, label)
         v = fr_.get(t) if t else None
     return v if isinstance(v, (list, tuple)) and v else None
 
 
 def startup(fd, label):
-    """Wiki startup for a move label (normals by input; specials through the frame-data aliases), or None."""
+    """Startup for a move label, or None: our measured value (move_frames.json), else Capcom's, else the wiki's `frames`
+    (normals by input; specials through the frame-data aliases) or `hit` (T-188: framedata.lookup, measured > Capcom > wiki;
+    the wiki's alone before). fd: the character's frame_data file (its 'character' names the character). Throws: 5."""
     if not label: return None
     if label.startswith('Throw'): return 5
-    v = frames_of(fd, label)
-    return v[0] if v and isinstance(v[0], (int, float)) else None
+    from shotokan import framedata as FD
+    return FD.fd_value(fd, label, 'startup')
 
 
 def active_frames(fd, label):
-    """Wiki active frames for a move label, or None (throws: None; never assumed)."""
+    """Active frames for a move label (measured > Capcom > wiki, T-188), or None (throws: None; never assumed)."""
     if not label or label.startswith('Throw'): return None
-    v = frames_of(fd, label)
-    return v[1] if v and len(v) > 1 and isinstance(v[1], (int, float)) and v[1] > 0 else None
+    from shotokan import framedata as FD
+    v = FD.fd_value(fd, label, 'active')
+    return v if v is not None and v > 0 else None
 
 
 _MF = {}
@@ -152,8 +152,9 @@ def measured_frames(char, aid, path=None):
 
 
 def press_frames(fd, label, char, aid):
-    """(startup, active) for timing a press (T-167): the wiki `frames` (as `startup`, throws 5) when it has the move, else the
-    measured reference by move id (measured_frames); (None, None) when neither has a startup."""
+    """(startup, active) for timing a press (T-167): startup() / active_frames() (by label: measured > Capcom > wiki, T-188;
+    throws 5) when one has the move, else the measured reference by move id (measured_frames); (None, None) when none has a
+    startup."""
     su = startup(fd, label)
     if su is not None: return su, active_frames(fd, label)
     if label and label.startswith('Throw'): return None, None
@@ -163,7 +164,7 @@ def press_frames(fd, label, char, aid):
 def wake_timing(p, w, su, act=None, throw=False):
     """(wake_active, meaty) for an oki first press that starts on frame p, against the defender's first free frame w
     (T-167). wake_active = first active frame - w, first active = p + su - 1 (p is the press's first frame, as `gap`);
-    None without a startup. meaty = 1 when active on or before w and still active on w (act: wiki active frames; without
+    None without a startup. meaty = 1 when active on or before w and still active on w (act: active frames, measured > Capcom > wiki; without
     them, active on or before w), else 0; None for a throw (meaty is a strike's timing) or without a startup."""
     if su is None or p is None or w is None: return None, None
     wa = int(p + su - 1 - w)
@@ -504,7 +505,7 @@ def pressure_strings(fr, names, side_name, side_char, other, mname, pretty, rid,
     return out
 
 
-UNSAFE_POKE = -10   # wiki block advantage at which an uncancellable medium / heavy is too unsafe to be a poke, even spaced
+UNSAFE_POKE = -10   # block advantage (measured > Capcom > wiki, T-188) at which an uncancellable medium / heavy is too unsafe to be a poke, even spaced
 CANCEL_MIN, CANCEL_SHARE = 10, 0.05   # cancel_measure.py counts: a button is cancellable with 10+ cancels making 5%+ of its follow-ups
 
 
@@ -516,15 +517,17 @@ def cancellable(fd, b):
 
 def poke_class(fd, lab):
     """light (any light normal), cancellable (a medium or heavy that cancels) or poke (a medium or heavy that doesn't): shog, 2026-12-13.
-    other: a sweep (2HK), or an uncancellable medium / heavy at UNSAFE_POKE or worse on block (wiki), or set by hand.
+    other: a sweep (2HK), or an uncancellable medium / heavy at UNSAFE_POKE or worse on block (measured > Capcom > wiki,
+    T-188; the wiki's alone before), or set by hand.
     frame_data 'poke_class' overrides per button (e.g. Cammy 2HP other: safe enough, but it's an oki / pressure button, not a poke)."""
+    from shotokan import framedata as FD
     b = re.match(r'^[1-9][LMH][PK]', lab).group(0)
     hand = ((fd or {}).get('poke_class') or {}).get(b)   # frame_data 'poke_class', set by hand per character: wins over the rule
     if hand: return hand
     if b[1] == 'L': return 'light'
     if cancellable(fd, b): return 'cancellable'
     # a poke has to be safe on block, at least when spaced (shog, 2026-12-13): sweeps and anything at UNSAFE_POKE or worse aren't pokes
-    ba = ((fd or {}).get('block_adv') or {}).get(b)
+    ba = FD.fd_value(fd, b, 'block_adv')
     if b == '2HK' or (isinstance(ba, (int, float)) and ba <= UNSAFE_POKE): return 'other'
     return 'poke'
 

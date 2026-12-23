@@ -537,7 +537,7 @@ def per_set(db, R, label, sets, limit, workers, resume, max_errors, code=None):
     from concurrent.futures import ProcessPoolExecutor, wait, FIRST_COMPLETED
     from . import store
     from .store import lock
-    from .review.ingest import ingest
+    from .review.ingest import ingest, NEW_SET_ONLY   # NEW_SET_ONLY (T-190): steps a re-ingest of stored sets skips
     import paths
     st = _state(R.d) if resume else {}
     con = _ro(db)
@@ -610,7 +610,7 @@ def per_set(db, R, label, sets, limit, workers, resume, max_errors, code=None):
                     meta = build_meta(k, snap, res, dict(zip(j['ids'], j['caps'])))
                     report = []
                     with contextlib.redirect_stdout(io.StringIO()):   # spectra_backfill prints per set even with quiet
-                        ingest(res['out'], meta, db, skip=GLOBAL_STEPS, quiet=True, facts=res['facts'], backup=False, report=report)
+                        ingest(res['out'], meta, db, skip=GLOBAL_STEPS + tuple(NEW_SET_ONLY), quiet=True, facts=res['facts'], backup=False, report=report)
                     wcon = store.connect(db)
                     try:
                         rs = restore(wcon, k, snap, regen); wcon.commit()

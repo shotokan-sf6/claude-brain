@@ -30,6 +30,8 @@ Precious (hand-written, never dropped or rebuilt): `capture_queue`, `patches`, `
 | `players` | ingest | captures | one row per CFN ID | player_id, cfn_id, name, first_seen, last_seen |
 | `player_names` | ingest | captures | every name a player was seen with | player_id, name, first_seen, last_seen |
 | `player_flags` | flag_ranked_notables / by hand | - | notable, pro, merged players | player_id, flag, note, added |
+| `player_phase_mr` | cli.py buckler phase-mr pull (shotokan/phasemr.py) | Buckler (cli.py buckler phase-mr queue --all, then pull --queued) | Buckler's recent (end of phase) and highest MR per player, ranked phase and character, with LP, league and MR ranking (T-190, 2026-12-23) | cfn_id, phase, character, player_id, buckler_char, recent_mr, recent_lp, recent_league_rank, recent_ranking, master_league, highest_mr, highest_ranking, highest_master_league, fetched_at |
+| `phase_mr_pulls` | ingest step 'phasemr' (queues) / cli.py buckler phase-mr (pulls) | Buckler (re-pulled) | every phase MR pull per player and phase (done / failed, when, characters) and the queue of pulls still to make (T-190) | cfn_id, phase, status, queued_at, queued_by, fetched_at, characters, tries, error |
 
 ## record
 

@@ -15,8 +15,8 @@ and this module (the ingest step 'punish', from the database only) adds the best
                  - starts with a ground starter (not a jump-in, Drive Impact / Reversal / Rush, a dive kick, a throw, or a
                    follow-up like "Hooligan > ..."): NOT_STARTER; named by the analyzer, not a raw action name such as
                    ASSAULT_ROLE or BAS_STD_CRH (combo_library.RAW_NAME, T-104): is_starter;
-                 - has startup <= |adv| (startup: the wiki's for ground normals and target combos, frame_data\\<char>.json
-                   frames / hit; else measured from the captures, frame_data\\startup_measured.json: the 10th percentile of
+                 - has startup <= |adv| (startup: framedata.lookup, our measured move_frames.json > Capcom > the wiki's
+                   frame_data\\<char>.json frames / hit (T-188; the wiki's alone before); else measured from the captures, frame_data\\startup_measured.json: the 10th percentile of
                    action_frame + 1 at the first hit of combos the starter opened, 3+ combos; written by cli.py punish backfill;
                    on ground normals the measure equals the wiki's startup exactly). A starter with neither is left out
                    (T-104; audit() lists them);
@@ -126,12 +126,13 @@ def measured_startups():
 
 
 def startup(char, starter):
-    """(frames, source) for a starter: the wiki's (ground normals, target combos), else the measured one, else (None, None)."""
+    """(frames, source) for a starter: framedata.lookup's (our measured move_frames.json 'measured', Capcom's 'capcom', the
+    wiki's 'wiki': ground normals, target combos; T-188, the wiki's alone before), else the punish calibration's
+    (startup_measured.json, 'measured'), else (None, None). Internal values: only the verdicts built on them ship."""
     import shared_core_analyze as A
-    fd = A.frame_data(char)
-    for k in ('frames', 'hit'):
-        v = (fd.get(k) or {}).get(starter)
-        if v and v[0]: return int(v[0]), 'wiki'
+    from . import framedata as FD
+    v, src = FD.lookup(char, starter, 'startup', fd=A.frame_data(char))
+    if v: return int(v), src
     m = (measured_startups().get(char) or {}).get(starter)
     if m and m[1] >= STARTUP_MIN_N: return int(m[0]), 'measured'
     return None, None

@@ -3,7 +3,8 @@ in recovery, how far apart the players were, and whether the other player punish
 
 A move whiffed when the other player never went into hitstun, blockstun, a Drive Parry or guard while it was out, and it
 ran to the end of its committed frames (margin_frame), or was cut short by getting hit. Its recovery window starts after
-its last active frame (wiki startup + active, frame_data/<char>.json "frames") and lasts until margin_frame.
+its last active frame (startup + active: measured > Capcom > wiki, framedata.lookup, T-188; the moves looked at are
+the ones the wiki's frame_data/<char>.json "frames" list) and lasts until margin_frame.
 Only the whiffer's own moves count (2026-12-15, shog): while a player is being thrown (act_st HOLD, or DAMAGE inside the
 throw) the game runs the thrower's animation IDs on them, which their move table misnames (often NGS, the throw), so a held
 player read as "whiffed a throw tech (104f)" punished by the throw that was holding them. A segment whose first frame has
@@ -126,11 +127,26 @@ def reach_of(fd, b):
     return vm[0] if vm and vm[2] >= 5 else al[0] if al and al[2] >= 3 else None
 
 
+def startup_of(fd, b):
+    """A button's startup: measured > Capcom > wiki (framedata.lookup, T-188; the wiki's `frames` alone before), or None."""
+    from shotokan import framedata as FD
+    return FD.fd_value(fd, b, 'startup')
+
+
+def buttons(fd):
+    """The punisher's ground normals with a startup, [(startup, input)] fastest first: the buttons the wiki's `frames` list
+    (throws left out), each startup through startup_of (T-188)."""
+    out = []
+    for b in (fd.get('frames') or {}):
+        st = startup_of(fd, b) if b != 'LPLK' else None
+        if st is not None: out.append((st, b))
+    return sorted(out)
+
+
 def best_button(fd, dx, window, edge=False):
     """The fastest of the punisher's ground normals that reaches dx and starts within the window: (input, startup) or None.
     edge=True allows a short step forward (EDGE)."""
-    fr = fd.get('frames') or {}
-    ok = [(fr[b][0], b) for b in fr if b != 'LPLK' and reach_of(fd, b) is not None and reach_of(fd, b) + (EDGE if edge else 0) >= dx and fr[b][0] <= window]
+    ok = [(st, b) for st, b in buttons(fd) if reach_of(fd, b) is not None and reach_of(fd, b) + (EDGE if edge else 0) >= dx and st <= window]
     return (min(ok)[1], min(ok)[0]) if ok else None
 
 
@@ -153,8 +169,8 @@ def box_reaches(libp, front, b, fr, w, p, ws, last, startup, edge=0.0):
 def best_button_box(fdp, libp, front, fr, w, p, ws, win, edge=False, press0=None):
     """best_button with the box test: the fastest ground normal that starts within the window and reaches. None when no
     button reaches; 'unknown' when the box data doesn't cover this whiff."""
-    fr_ = fdp.get('frames') or {}; seen = False
-    for st, b in sorted((fr_[b][0], b) for b in fr_ if b != 'LPLK'):
+    seen = False
+    for st, b in buttons(fdp):
         if st > win: break
         ok = box_reaches(libp, front, b, fr, w, p, max(ws, press0 or ws), ws + win - 1, st, EDGE if edge else 0.0)
         if ok is None: continue
@@ -186,10 +202,11 @@ def pressed_into(fr, p, i, ws, hx, names, mname):
 
 
 def whiff_windows(fr, names, side_name, side_char, other, frame_data, mname, pretty, rid):
+    from shotokan import framedata as FD
     out = []
     for w in ('p1', 'p2'):
         p = other[w]; fdw, fdp = frame_data(side_char[w]), frame_data(side_char[p])
-        frames = fdw.get('frames') or {}
+        frames = fdw.get('frames') or {}   # the moves looked at: the wiki's list (ground normals, LPLK); values via startup_of (T-188)
         i = 0
         while i < len(fr):
             f = fr[i]
@@ -199,7 +216,9 @@ def whiff_windows(fr, names, side_name, side_char, other, frame_data, mname, pre
                 i += 1; continue
             j = i
             while j + 1 < len(fr) and continues(fr[j], fr[j + 1], w, names, mname): j += 1
-            S, Ac = frames[key][0], frames[key][1]
+            S, Ac = startup_of(fdw, key), FD.fd_value(fdw, key, 'active')   # measured > Capcom > wiki (T-188)
+            if S is None or not Ac or Ac <= 0:   # an active of 0 is no value (as shared_core_turns.active_frames)
+                i = j + 1; continue
             margin = f[w].get('margin_frame') or (j - i + 1)
             rec0 = S + Ac - 1                     # action frame where recovery starts (0-based)
             win = margin - rec0
@@ -226,10 +245,10 @@ def whiff_windows(fr, names, side_name, side_char, other, frame_data, mname, pre
             else: src = 'boxes'
             # in reach of any of the punisher's ground normals, whatever the window (for short-window whiffs, 2026-11-28)
             if src == 'boxes':
-                in_reach = any(box_reaches(libp, front, b, fr, w, p, max(ws, i + REACT), ws + max(win, 1) - 1 + (fdp['frames'][b][0] - 1), 1)
-                               for b in (fdp.get('frames') or {}) if b != 'LPLK')
+                in_reach = any(box_reaches(libp, front, b, fr, w, p, max(ws, i + REACT), ws + max(win, 1) - 1 + (st - 1), 1)
+                               for st, b in buttons(fdp))
             else:
-                in_reach = any(reach_of(fdp, b) is not None and reach_of(fdp, b) >= dx for b in (fdp.get('frames') or {}) if b != 'LPLK')
+                in_reach = any(reach_of(fdp, b) is not None and reach_of(fdp, b) >= dx for _, b in buttons(fdp))
             # T-137 W1: a landed punish proves the reach; the 15-frame rule and 'busy' still apply
             chance = win >= MIN_WINDOW and free and (best is not None or bool(hit))
             throw_kind = None

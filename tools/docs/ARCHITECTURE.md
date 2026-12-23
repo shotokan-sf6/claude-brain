@@ -18,7 +18,7 @@ Diagrams (Mermaid, render on GitHub): [architecture-diagram.md](architecture-dia
                                                                                    │
                                                                                    ▼
                                        ingest pipeline (shotokan\review\ingest.py STEPS)
-                                         set ─► MR ─► prediction link ─► patch ─► lethal ─► structure ─► reversal ─► burnout ─► timeline ─► driveimpact ─► safejump ─► rekka ─► moveframes ─► tickthrow ─► punish ─► spots ─► sweeps ─► guard ─► carry ─► economy ─► spectra ─► baseline ─► extras ─► roundstart ─► install ─► drc ─► slides ─► combos ─► archetypes ─► export
+                                         set ─► MR ─► prediction link ─► patch ─► lethal ─► structure ─► reversal ─► burnout ─► timeline ─► driveimpact ─► safejump ─► rekka ─► moveframes ─► tickthrow ─► punish ─► spots ─► sweeps ─► guard ─► carry ─► economy ─► phasemr ─► spectra ─► baseline ─► extras ─► roundstart ─► install ─► drc ─► slides ─► combos ─► archetypes ─► export
                                                                                    │
                                                                                    ▼
                                        history\sf6.db  (layers: meta · identity · record · review · facts · aggregates)
@@ -59,10 +59,11 @@ registry (`metrics.py`, copied into sf6.db `metric_defs` and the site snapshot),
 | `tools\shotokan\patches.py` | SF6 patches (T-65, 2026-12-16): the table `patches` (version, title, go-live UTC; seed `SEED` from Buckler's battle_change page, `KNOWN` go-lives), the ingest step `patch` (after `prediction`; `games.patch` / `patch_source`, `sets.patch`), migration 0016, `cli.py patches list / set / add / import / backfill / check` (the recorder sanity check; `inbox import` runs it on what it imported) (see "SF6 patches") |
 | `tools\shotokan\reversal.py` | the reversal economy (2026-12-15): the ingest step `reversal` (table `wake_ups`, counters `rev_*` and the burnout exposure), `cli.py reversal backfill / calibrate / rescore / show`; calibration in `tools\reversal_calibration.json` (see "Reversal economy") |
 | `tools\shotokan\wakeup.py` | wake-up options and their EV (2026-12-16): the defender's option per `wake_ups` row (called by the `reversal` step), backdash and air-option detection for `timings` / `after_block`, the `wev_*` counters, `cli.py wakeup backfill / show / table` (see "Wake-up options and EV") |
+| `tools\shotokan\drill.py` | training drills for the third-party SF6 Drill Share mod (T-178, 2026-12-23; v2 T-178b): `cli.py drill wakeup --player CFN [--vs CHAR]`, one player's wake-up options against one character (`wake_ups.def_option` / `def_move` / `def_frames`, read-only) as the trigger's 10 reversal entries (wake-up, on block, on hit) split by how often each option was chosen (largest remainder), each a native special (`NATIVE_SPECIALS`) or a recording slot built from the move's Classic input; dummy guard None; T-189: `cli.py drill neutral (--player CFN [--vs CHAR] | --char CHAR) [--button B] [--extras LIST] [--on LIST]`, a neutral / whiff-punish drill in plain looping playback (layout v2, T-189c: fixed slots 1-4 always on, walk forward / back, crouch block and the whiffed button from `pokes`; slots 5-8 the chosen extras, a second button, jump-in from `jump_ins`, raw Drive Rush > button from `pressure_strings`, the neutral skip `NEUTRAL_SKIPS`, Drive Impact, off unless `--on` names them), the distance to hold from slot 4's button (box libraries or measured contact reach) and the punish button from `whiff_windows`; slot names (`slots[i].name`, 32 characters) on every drill; writes the drill JSON, its notes `<drill>.txt` and the mod's `manifest.json` into `paths.DRILLS` (`SHOTOKAN_DRILLS`, `REFRAMEWORK_DATA`, shotokan.json `drills_dir`) or `--out`; drill files stay local (see "Training drills") |
 | `tools\shotokan\invuln.py` | move invincibility from frame data (2026-12-16): `cli.py invuln build FAT_JSON` writes `invuln` / `invuln_moves` into `tools\frame_data\<char>.json` from the wiki's invincibility notes; `reversal_class()` for the wake-up options; internal, never shipped (T-118) |
 | `tools\shotokan\guard.py` | guard type per move (T-173, 2026-12-22): `cli.py guard build FAT_JSON` writes the internal `guard` / `guard_note` keys into `tools\frame_data\<char>.json` from FAT `atkLvl` (low / mid / overhead / throw / none, the first hit's; a jump flag for air moves); `lookup(char, label)` / `guard_of` / `is_jump` for analyzer labels; the ingest step `guard` (`hits.starter_guard`, counters `gd_*`), `cli.py guard backfill / coverage / show`; internal, never shipped (T-118) (see "Guard type per move") |
 | `tools\shotokan\revlens.py` | the reversal lens split (T-146, 2026-12-20): `lens_for(char, label)` sorts a hit kind 'reversal' into 'Own offense beaten by an invincible reversal' (Drive Reversal; invincible, armor or counter from frame 1 by `invuln.reversal_class`, supers by level) or 'Own offense beaten by a wake-up button' (the rest); `split_rows` for old analyzer output at ingest; `relabel(con)` for stored rows (migration 0028) |
-| `tools\shotokan\framedata.py` | frame data, ours vs internal (2026-12-17, T-118): `PUBLIC` (the fields of `tools\frame_data\<char>.json` that are ours and ship), `public(fd)`, `public_text(rel, text)`, `internal_keys(fd)`; `code sync` sends `frame_data\` through it; nothing under `frame_data\capcom\` ships (T-186); `lookup(char, move, field)`: measured > Capcom > wiki, with the source (see "Frame data: ours vs internal") |
+| `tools\shotokan\framedata.py` | frame data, ours vs internal (2026-12-17, T-118): `PUBLIC` (the fields of `tools\frame_data\<char>.json` that are ours and ship), `public(fd)`, `public_text(rel, text)`, `internal_keys(fd)`; `code sync` sends `frame_data\` through it; nothing under `frame_data\capcom\` ships (T-186); `lookup(char, move, field, fd=None)`: measured > Capcom (Classic rows) > wiki, with the source; the analyzer reads every frame value through it since T-188 (`fd_value`, `wiki_key`; see "Frame data: ours vs internal" and "Capcom official frame data") |
 | `tools\shotokan\capcom.py` | Capcom's official frame data as an internal source (T-186, 2026-12-22): `build` turns a Chrome scrape of streetfighter.com (`work\t186\scrape.js`) into `tools\frame_data\capcom\<char>.json` (parsed fields + raw strings, scrape date, patch); `find` / `match_move` map Capcom moves to our labels and inputs, `match_report`, `diff` (Capcom vs measured startup / block advantage), `guard_rows` (guard.py reads Capcom first); `cli.py framedata capcom-build / capcom-match / capcom-diff / capcom-guard / lookup`; internal, never shipped (see "Capcom official frame data") |
 | `tools\shotokan\burnout.py` | burnout events (2026-12-16): the ingest step `burnout` (after `reversal`; table `burnout_events`, counters `bo_*`), `cli.py burnout backfill / show / table` (see "Burnout events") |
 | `tools\shotokan\install.py` | install tracking (2026-12-16): the ingest step `install` (after `roundstart`; table `install_activations`, the `install` flag on `pressure_strings` / `oki_strings` / `pokes` / `press_outcomes`, counters `inst_*`) for the six installs (Juri SA2 Feng Shui Engine, Guile SA2 Solid Puncher, Blanka SA2 Lightning Beast, C.Viper SA1 Limit Decoupler, Jamie SA2 The Devil's Song, Yasmine SA2 Nakatagong Lakas), `relabel()` (migration 0011), `cli.py install backfill / show / table / relabel` (see "Install tracking") |
@@ -84,6 +85,7 @@ registry (`metrics.py`, copied into sf6.db `metric_defs` and the site snapshot),
 | `tools\shotokan\driveimpact.py` | Drive Impact context and outcome (T-162, 2026-12-21): the ingest step `driveimpact` (after `timeline`; table `drive_impact_events`, counters `dix_*` / `dinf_*` / `dic_*`), `cli.py driveimpact backfill / show / table` (see "Drive Impact context and outcome") |
 | `tools\shotokan\winchance.py` | the round win chance (T-12 step 2, 2026-12-19): P(a player wins the round) from one `round_states` row at read time (no column), the weights in `tools\winchance_weights.json` (versioned), swings per event, the fit (mirrored rows, 1 / rows per round, grouped CV); `cli.py winchance fit / show / corner`; `corner_value(char, version)` prices being cornered in health (T-155); read-only on sf6.db (see "Round win chance", "Corner carry priced in health") |
 | `tools\shotokan\carry.py` | corner carry priced in damage (T-155, 2026-12-19; T-157, 2026-12-21): carry from stage positions (against the wall behind the victim at the end, side switches included; Kaplan-Meier median with wall-reaching uses censored), the corner escape by side switch (off: `ESCAPE = False` until T-166), the route comparison with carry value and the damage-over-carry check (`check`); the ingest step `carry` (set_stats / game_stats carry_flags / carry_rounds, Cammy only) and the Full review finding per flagged combo (`review_findings`); `cli.py carry check / routes / backfill` (see "Corner carry priced in health") |
+| `tools\shotokan\phasemr.py` | Buckler's recent and highest MR per ranked phase and character (T-190, 2026-12-23): `parse` / `merge` (the leagueinfo and highest/master_rating_info answers -> one row per character ranked that phase), tables `player_phase_mr` (rows) and `phase_mr_pulls` (every pull and the queue), `queue` / `queue_set` (the ingest step `phasemr`, after `economy`: queue rows only, no network call), `run` (the pull: Buckler calls with no lock, a short job every 10 players), `after_ingest` (the detached background pull `review ingest` and `queue run` start), `for_prediction` (the rows a blind prediction may read), phases from publish.json; `cli.py buckler phase-mr pull / queue / show / status`; the Buckler calls are `tools\batch\buckler_phase_mr.py` (see "Phase MR from Buckler") |
 | `tools\shotokan\economy.py` | the economy counters (T-181, 2026-12-22): the ingest step `economy` (after `carry`; set_stats / game_stats `econ_drive_spent`, `econ_od_bars`, `econ_super_spent`, `econ_drive_lost_block`, `econ_drive_gain_block` from `resources`; `econ_rounds_lost` / `econ_lost_full_super` from the game's round results via `reversal.round_losers` and `resources.super_end`; `econ_dealt_all` / `econ_dealt: <situation>` from `hits`; `set_decision_presses`, both players' decision presses), `fill_all` (migration 0035); behind the registry's press_share, drive_spent_pr, od_pr, drive_lost_block_pr, drive_gain_block_pr, super_pr, lost_round_full_super and dealt_<situation>, which the MR bands page used to compute by itself (see "Economy counters") |
 | `tools\shotokan\tickthrow.py` | the tick-throw economy (2026-12-15): the ingest step `tickthrow` (set_stats `tt_*`, from the strings, `after_block`, `hits` and `events`; no table; since 2026-12-16 also the throw share of turns, set_stats `ts_*`, see "Throw share of turns"), `cli.py tickthrow backfill / show`, and `block_adv` (the block-advantage rule the focus item `throw_after_blocked` shares) (see "Tick-throw economy") |
 | `tools\shotokan\punish.py` | punish starter chosen vs best available (2026-12-16): the ingest step `punish` (after `tickthrow`; the verdict columns of `punish_windows`, set_stats `pst_*`), `cli.py punish backfill / rescore / audit / show` (T-104: the reach rule `reach_source`, `is_starter`, the window recount; T-106: `reaches_moving`, `window_reach(moving=True)`, the `_mv` counters); the startup calibration `tools\frame_data\startup_measured.json`; T-159: `attacker_counts` / `write_attacker`, the attacker's side of the same windows (`unsafe_*`), written by the ingest's set_stats and by `recount` (see "Punish starters") |
@@ -108,7 +110,7 @@ both applied by `prepare()` to a temp copy of the stage that the compile check, 
 | `tools\shotokan\manual.py` | `cli.py manual check / build / status / tag / restore` (2026-12-15): the site's `/manual`, collected from the web repo's `docs\` and this folder's docs, anonymized, leak-checked and versioned by content in `manual\` (see "The manual") |
 | `tools\spectra.py` | the behaviour spectra (2026-12-17 after the T-71 audit: 14 kept visible, 2 internal, 2 qualifiers; names and meanings in `tools\docs\GLOSSARY.md`): `raw()` / `score()` / `spectra()`, `style_labels()`, `store()` (the one writer of `spectra`, `spectra_raw`, `style_labels`), `profile_line()` (the player page's trait line; the report section `profile`); `spectra_backfill.py` (the ingest step `spectra`), `spectra_calibrate.py` (cut points and character means; `reanalyze --post --steps spectra`) (see "Spectra after the T-71 audit") |
 | `tools\*.py` | the analyzer (`shared_core_analyze.py` + `shared_core_*` helpers), the steps the pipeline calls (`shared_core_db.py`, `lethal_check.py` (lethal chances, and since T-66 the per-player light confirms `lcf_*`, each game judged against its own patch's routes since T-105), `shared_core_structure.py`, `spectra_backfill.py`, `player_baseline.py`, `capture_extras.py`, `player_archetype.py`), recounts (`mr_band_gaps.py`, `character_baselines.py`, ...), and older backfills (`*_backfill.py`, kept for rebuilding old sets) |
-| `tools\batch\` | Buckler pulls (`buckler_replays.py`), recording (`batch_record.py`, writes sidecars), and the 12-hour rankings pull (`buckler_ranking.py` via `rankings_hourly.ps1`: `rankings.json` to the site and the `shotokan-local` Docker volume, read by the Rankings page and the MCP tool `buckler_rankings`; not part of sf6.db or the snapshot); `publish_auto.ps1` (2026-12-15) runs `cli.py publish auto` for the scheduled task "SHOTOKAN hourly publish", with its state `publish_auto.json` and logs `publish_auto.log` / `publish_auto_last.log` / `publish_auto_failures.log` |
+| `tools\batch\` | Buckler pulls (`buckler_replays.py`; `buckler_phase_mr.py`, T-190: recent and highest MR per phase, the POST routes through `buckler_replays.post` and `buckler_ranking.Puller.call`, called by `shotokan\phasemr.py`), recording (`batch_record.py`, writes sidecars), and the 12-hour rankings pull (`buckler_ranking.py` via `rankings_hourly.ps1`: `rankings.json` to the site and the `shotokan-local` Docker volume, read by the Rankings page and the MCP tool `buckler_rankings`; not part of sf6.db or the snapshot); `publish_auto.ps1` (2026-12-15) runs `cli.py publish auto` for the scheduled task "SHOTOKAN hourly publish", with its state `publish_auto.json` and logs `publish_auto.log` / `publish_auto_last.log` / `publish_auto_failures.log` |
 | `history\sf6.db` | the database; `history\review-export\` the review layer as files; `sf6.db.bak-<date>-<label>.gz` its backups, `sf6.db.backups.json` their content markers (T-97, Rule 8), `sf6.db.lock` the writer lock |
 | `history\code-approved.json` | the approved code fingerprint (2026-12-17, T-80 / T-83; `codegate.APPROVED`): fingerprint, time, how (`land` / `approve`), ticket, note, the files landed, a hash per code file, and the last 100 approvals; written by `code land` and `code approve`, read by `code status` and the gates; in `history\`, not `tools\`, so landing code never changes it by copy; not synced to the repos |
 | `history\code-ship.json` | `code ship`'s state (T-138 A6): the commit trailer (`code ship --set-trailer-file F`) and, per work folder, the hash of the changelog.md text shipped, when, and the commits; not synced |
@@ -710,15 +712,16 @@ from the captures), `startup_measured.json` (the punish calibration: measured st
   snapshot's frame data (it held the wiki's values); the next publish fills the new table.
 - **Wiki values in the copied tables** (T-179, 2026-12-22, web repo snapshot schema 1.14): sf6.db keeps the wiki's block
   advantage and startup beside our values (`punish_windows.wiki_adv`, `pokes.startup`, `oki_strings` / `pressure_strings`
-  `startup` and `wiki_adv`; `shared_core_turns.startup()` reads the wiki's frames), and `punish.py` sets `adv_used` to the
-  wiki's value where the capture gave no `adv`. The web repo's `publish\publish.py` leaves those columns out (`INTERNAL`,
+  `startup` and `wiki_adv`; since T-188 these hold the reference value, measured > Capcom > wiki, under the same names),
+  and `punish.py` sets `adv_used` to that value where the capture gave no `adv`. The web repo's `publish\publish.py` leaves those columns out (`INTERNAL`,
   with `hits.starter_guard`, T-173), sets `adv_used` / `adv_band` NULL where `adv` is NULL, strips the wiki's number from
   `check_note` (`ok (wiki -5)` -> `ok`, `wiki -40` -> `recovery not seen`), and `validate()` refuses a snapshot that still
   has any of them. The counts, verdicts and derived columns built from the wiki's values (`gap`, `kind`, `wake_active`,
   `meaty`, `starter_verdict`, set_stats) still ship, as the T-173 counts do. The tools write sf6.db as before.
 - **Values cited in prose** (reviews, reports, observations, docs: "Ryu 3HP (-18)") stay as they are (W4).
-- **Without the internal fields** (a public copy) the analyzer runs without errors but thinner: no whiff-punish windows
-  (they need `frames`), `unknown startup` instead of frame trap / gapped in oki and pressure strings, block-punish
+- **Without the internal fields** (a public copy) the analyzer runs without errors but thinner (since T-188 our measured
+  `move_frames.json`, which ships, fills startup / block advantage / active where it has a value): no whiff-punish windows
+  (the moves looked at are the `frames` keys), `unknown startup` instead of frame trap / gapped in oki and pressure strings, block-punish
   advantage from the capture only, no link or standing-only checks on combo routes, wake-up reversals unclassed by
   invincibility, pokes not demoted by block advantage, a 4-frame jab in the minus-light throw check; punish starters use
   `startup_measured.json`. `tests\test_framedata_public.py` pins the filter, the sync and these fallbacks. Measured block
@@ -761,10 +764,32 @@ wiki and FAT, and internal like them (Q1).
   other when only one fits). Supers match by level and name first (SA3 and the Critical Art share an input). Capcom's state
   versions ("[Lightning Beast]", "[Denjin Charge]", "[Drink level 4]") stay apart. `cli.py framedata capcom-match` prints
   the match rate per character.
-- **Lookup order (Q3).** `framedata.lookup(char, move, field)` -> (value, source) for startup, block_adv, hit_adv, active,
-  recovery, damage: our measured value (not few samples; carried counts), then Capcom, then the wiki. Nothing in the
-  analyzer calls it yet: its `block_adv()` / `startup()` still read the wiki, and switching them changes stored values
-  (a re-analysis), so that is its own ticket; this is the seam.
+- **Lookup order (Q3).** `framedata.lookup(char, move, field, fd=None)` -> (value, source) for startup, block_adv, hit_adv,
+  active, recovery, damage: our measured value (a number, not few samples, not varies; carried counts), then Capcom's
+  Classic rows, then the wiki (fd when given: the character file the analyzer holds; tried by the move, our measured
+  input and the character's aliases, `wiki_key`). Measured and Capcom answers are cached per run (`clear_cache()`);
+  `SHOTOKAN_FRAME_REF` moves the folder they come from (tests point it at an empty temp folder).
+- **The analyzer reads through it (T-188, approved 2026-12-23, T-186 Q2).** Every frame value the analyzer and its steps
+  used to read from the wiki tables now goes through `lookup` (or `fd_value(fd, move, field)`, which takes the character
+  from the file the analyzer already holds):
+  `shared_core_analyze.block_adv` (block-punish check, oki / pressure strings, after-block), `shared_core_turns.startup` /
+  `active_frames` (gap, frame traps, oki first-press timing, pokes' startup) and `poke_class` (UNSAFE_POKE),
+  `shared_core_whiffs` (whiff windows' startup + active, the punisher's buttons: `startup_of`, `buttons`),
+  `punish.startup` (lookup, then `startup_measured.json`), `spots.jab_startup`, `combo_efficiency.link_need` (hit
+  advantage and startup) and `whiffs.py`'s front report. Still the wiki's: which moves are looked at (the `frames` keys for
+  whiff windows and the punisher's buttons, the `hit` keys as link_need's ground normals), the knockdown mark and cancel
+  column in link_need, the stand notes, the sweeps' knockdown mark; still FAT / the wiki's notes: invincibility
+  (`invuln.py`, `reversal.py`, `wakerev.py`; Capcom has no such column and none is measured). Capcom's Modern-only rows
+  never answer (`capcom.find` searches `moves`, the Classic view) and a row's `modern` part is never read.
+  Stored names stay: `wiki_adv` (punish windows, strings, after-block) holds the reference value whatever its source, and
+  `check_note` keeps the words `ok (wiki -5)` / `wiki disagrees (wiki -2)` / `wiki -40` (`shared_core_analyze.punish_check`),
+  so the web repo's T-179 scrub and its `validate()` (any other number refused) and the API's `wiki disagrees` rule work
+  unchanged. Effect on 120 random captures (old vs new analyzer, work\t188\compare): of the wiki-listed moves, 53 of about
+  2,900 values differ (16 measured and 32 Capcom block advantages, 6 startups, 5 active counts); the bigger change is
+  coverage: specials and command normals the wiki tables lacked now have values, so 69 of 295 block-punish windows go from
+  `unverified` to checked, 28 strings from `unknown startup` to gapped, and oki strings drop 2% (2,250 -> 2,201: a first press
+  with a known startup that is active past OKI_WINDOW now leaves the oki string, T-167). The values reach sf6.db only
+  through a full re-analysis (`cli.py reanalyze --live`, then `--post`). Tests: `tests\test_framedata_lookup_t188.py`.
 - **Disagreements (Q3).** `cli.py framedata capcom-diff [--top N]` lists the moves where Capcom and our measured startup or
   block advantage differ (measured with enough samples only; a field that varies with height or spacing isn't compared),
   biggest first, and writes them all to `history\capcom-diff.txt` (internal).
@@ -1028,6 +1053,179 @@ Before T-181 the round's loser was the player who took its last hit, which a tim
 0035 fills every stored set (`economy.fill_all`, about a minute with its backup on the 2026-12-22 database); new sets get them
 from the ingest. The MCP keys `drive_bars_spent`, `od_bars`, `super_bars_spent`, `drive_lost_blocking` and `press_share_pct`
 are registry aliases now.
+
+## Phase MR from Buckler (2026-12-23, T-190)
+
+shog (2026-12-23, grill Q1 / Q2): pull each player's recent and highest MR per ranked phase and character from Buckler and keep
+it in sf6.db, for blind-prediction MR baselines (last phase against the current one), rank labels and MR band placement.
+
+**The calls.** Buckler's profile page answers two POST routes with the body `{"targetShortId": CFN, "targetSeasonId": phase,
+"locale": "en", "peak": false}` (phase = Buckler's season id; Phase 14 = 14): `.../api/profile/play/act/leagueinfo` (per
+character: LP, league, MR and MR ranking at the end of the phase, now for the current phase) and
+`.../act/highest/master_rating_info` (the highest MR in the phase, its ranking and league). `tools\batch\buckler_phase_mr.py`
+makes them with the rankings pull's cookie (`buckler_replays.load_cookie`, never printed), headers and error mapping
+(`buckler_replays.post`) and its pacing (`buckler_ranking.Puller.call`: 2.5 s + up to 1 s of jitter, 502 / 504 / connection
+errors retried after 20 s and 60 s, one 405 waits 3 minutes and doubles the delay). Two requests per player per phase, about
+13 s a player for two phases. `peak: true` on the highest route is untested (`buckler_phase_mr.py --peak`, one look).
+
+**The rows.** `phasemr.merge` keeps a character ranked that phase (recent LP 0+; Buckler sends LP -1 and league 39 for one
+that wasn't) or with an MR on either route; MR, MR ranking and master league are NULL below Master (Buckler's 0). Character
+names are sf6.db's (`phasemr.CHAR_NAMES`: Buckler's `gouki` is Akuma, `vega` M Bison, `honda` E Honda). `player_phase_mr`
+(identity layer, key cfn_id + phase + character, upserted on a re-pull; player_id when the CFN ID is in sf6.db) holds the rows;
+`phase_mr_pulls` (key cfn_id + phase) records every pull (done / failed, when, characters; 0 characters is a done pull) and is
+the queue. Reference data, not a stat: no registry metric (Rule 3 is for numbers SHOTOKAN computes; these are Buckler's), and
+not in the snapshot (publish.py copies an allowlist).
+
+**Who gets pulled.** The ingest step `phasemr` (after `economy`, optional) queues the set's players for the current and
+previous phase; `cli.py reanalyze` skips it (`ingest.NEW_SET_ONLY`), so a re-ingest of every stored set queues nobody. It writes queue rows only, so a slow or down Buckler never slows or breaks an ingest. A pair already pulled is
+queued again only when it can have changed: the current phase after 7 days (`REFRESH_DAYS`), a past phase pulled on or before
+its last day (not final), a failed pair under 3 tries. Then `cli.py review ingest` and `cli.py queue run` (after the frozen run)
+call `phasemr.after_ingest()`, which starts one detached `cli.py buckler phase-mr pull --queued --limit 40` (log
+`history\phase-mr.log`) when players are queued, no pull is running (`history\phase-mr.pid`) and a pull by hand has succeeded
+once (a done row): the coordinator runs the first live pull. `SHOTOKAN_PHASE_MR_AUTO=0` turns it off; it never raises. By
+hand: `pull CFN ... [--phase N ...]`, `pull --notable` (queue every notable, then pull the queue; about 2 hours for 500
+players), `queue CFN ... | --notable | --all`, `pull --from RAW` (store a saved `--json` file: no Buckler calls), `show CFN`,
+`status`.
+
+**Writes and errors.** The pull holds no lock while it calls Buckler; every 10 players it writes in a short job
+(`lock.short_job`: queues behind a batch until its next chunk boundary) and gives the process lock back. A fatal error (403
+cookie, 503 maintenance, a second 405, a transient error past the retries) stops the run: what was pulled is written, the rest
+stays queued. A pair that fails alone (HTTP 404, an answer without a character list) is marked failed. If sf6.db stays busy
+past the short-job wait, the results are kept for the next write; whatever is left unwritten at the end stays queued.
+
+**Phases.** `phase_of(day)` / `phase_window(n)` read the web repo's `publish.json` `phases` (hand-set, "Phase 14" with start
+and end); a phase not listed there counts as 3 months from Phase 14 = 2026-11-01 (`ANCHOR`). Default pull: the current and
+previous phase.
+
+**Blind predictions (Rule 6).** A pull made after a set was played can carry the MR that set left (the current phase's recent
+MR is the MR at the pull). A prediction reads `phasemr.for_prediction(con, cfn, played_at)`: rows pulled before the set was
+played, plus final rows (pulled after their phase's last day) of a phase that ended before it. Never read `player_phase_mr`
+directly for a prediction.
+
+## Training drills (2026-12-23, T-178; v2 T-178b; neutral drill and slot names T-189; neutral layout v2 T-189c)
+
+`py tools\cli.py drill wakeup --player CFN [--vs CHAR] [--trigger down|guard|damage] [--count N] [--out DIR] [--title T] [--dry]`
+(`shotokan\drill.py`) turns one player's wake-up habits into a drill for the third-party REFramework mod sf6_training_share
+(SF6 Drill Share), so the player can practise oki against a real opponent's mix in training mode. Read-only on sf6.db (no
+lock, no backup); nothing in the pipeline reads its output. The mod is third-party and stays out of our repos; drill files
+hold real players' habits, so they stay local (the mod's own folder, never `tools\` or a repo).
+
+**The sample (grill Q1, Q3).** The defender's wake-ups (`wake_ups` rows with `defender_id` = the player, by CFN ID first,
+Rule 7) against any attacker on `--vs` (default: shotokan.json `main_character`), excluded sets left out, on the character
+the player woke up with most often (others are named in the notes). Grouped by option (`def_option`), and by move for
+buttons and specials (`def_move` without the character prefix). At least 15 wake-ups; a group under 5% is dropped. The
+kept groups (by count: at most 10 options, of which at most 8 recordings) share the trigger's 10 reversal entries
+(`allocate`: largest remainder, every kept option at least one; T-178b). The shares are counts of stored rows written into
+a local file, not a stat shown anywhere, so they are not registry metrics (Rule 3).
+
+**How the game mixes (the player's in-game tests, 2026-12-23, T-178b).** The game picks one of the trigger's active entries
+with equal odds and ignores the slots' `weight`: three active entries gave 9 / 6 / 5 of 20; a single active entry played
+only its own slot (20 of 20, with record_type 0 or 1); ten entries repeated 7 / 2 / 1 gave 16 / 3 / 1 of 20. So repeated
+entries are the only weighting; the T-178 `--form` choice (slot weights, record_type 1) is gone.
+
+**Native specials (T-178b).** A reversal entry {Type 2, SkillIndex S, Level L} plays the character's special number S at
+strength L, frame-perfect, with no recording (decoded from the player's probe `ryu-dp-test`: OD Shoryuken = Type 2,
+SkillIndex 1, Level 3; H Shoryuken = Level 2; L = 0 and M = 1 likely). `drill.NATIVE_SPECIALS` maps (character, the
+analyzer's move name without strength) to the skill index, with a confirmed flag; only Ryu Shoryuken = 1 so far. A special
+whose label carries a strength and whose move is in the table becomes native entries; every other special falls back to a
+recording. To add one: set the dummy's wake-up reversal to the special in game (each strength if unsure), save a drill
+with the mod, read `reversal_slots.down[0]` (Type, SkillIndex, Level) and add the row. Still unknown, seen only as stale
+entries in probes: Type 0 with SkillIndex 9 and Type 5 with SkillIndex 5 and 6 (perhaps normals and supers;
+`drill.UNKNOWN_TYPES`); probe the same way before using them.
+
+**Recordings (grill Q2, Q4).** Built from the move, not replayed from the capture (captures skip unchanged frames). One
+UInt16 a frame: buttons LP 0x10, MP 0x20, HP 0x40, LK 0x80, MK 0x100, HK 0x200 (the capture layout; the mod's own button
+table is wrong), directions relative to the dummy's facing (0x1 up, 0x2 down, 0x4 back, 0x8 forward), decoded from drills
+the mod saved on 2026-12-22. Every slot holds down-back until its input starts and for 20 frames after it, timed at its
+group's median `def_frames`. Block: down-back 45 frames. Throw tech: LP+LK at the median frame (a late one is a delay
+tech). Drive Parry: MP+MK held 20 frames. Drive Impact: HP+HK. Backdash / forward dash: tap, neutral, tap. Jumps: the
+direction held 3 frames. Buttons: the numpad label (`2LP`). Specials and supers without a native entry: the frame data
+input (`invuln.lookup`: `Shoryuken (OD)` -> 623PP, OD = two buttons, `SA1 ...` by level), one frame a direction, the last
+with the button held 3 frames; a frame-0 reversal recording comes out a frame or two late, because the playback starts on
+the wake-up frame (the notes say how late). Classic inputs only: set the dummy to Classic. Not built (listed in the notes):
+charge moves (inputs starting 46 / 28), follow-ups, held / stock / air versions, Drive Reversal (timed off blockstun), air
+options, moves not in frame data, buttons that need a state or hold.
+
+**The drill file.** Schema version 1 as the mod writes it (keys sorted): `metadata` (title; description in 2-3 short
+sentences, since a longer one overflows the mod's panel: who and on which character, the sample size, the entry split in
+percent; id, created_at, author SHOTOKAN, tags), `compatibility` (the mod's character ids, `MOD_CHARS` from its
+constants.lua; Cammy 9, Ed 19 and Ryu 1 confirmed by drills loaded in game, the rest from the mod's table),
+`training_settings` (as the mod saved them, but `dummy_guard` 0 = None; the copied 3 = Auto made the dummy stand-block, so
+blocking now comes only from the block recording; T-178b), `action_record`: `slots[8]` (the recordings: `raw_inputs`,
+`frame_count`, `slot_index` 1-8, `is_active` true, `weight` 1, the game's default recording title GUID) and `reversal_slots`
+`down` / `guard` / `damage` (10 entries each: the three triggers, wake-up, on block, on hit). The trigger's list holds the
+10 entries in option order ("play recording slot N" = {Type 4, SkillIndex N-1}, or the native special); the other two lists
+are written unused (Type -1), which clears what the game had set. Count is a trigger setting, not a weight (the player,
+2026-12-23): on block the dummy acts after the Count-th blocked hit (`--count`, default 3 as the game; for a later
+pressure-gap drill, the gap's hit number), 1 for wake-up and on hit. The file is named as the mod names a save (title
+cleaned, `_`, the id's first 8) and added to the folder's `manifest.json` (the mod scans the folder and keeps the manifest
+as its fallback list). The long notes (the sample's dates, each option's chosen share, entries and timing, what was left
+out and why, the slots' inputs) are printed and written beside it as `<drill>.txt`: the mod's scan and manifest read only
+`*.json`, so the sidecar never shows up as a drill.
+
+**Slot names (T-189).** Every recorded slot of every drill carries `slots[i].name`: the mod's optional slot name
+(`slot_names.lua`: at most 32 characters, counted as UTF-8 codepoints; control characters removed; held by the mod only,
+never written to game memory, where the slot's title stays the GUID; dropped on slots without a recording). `drill.clip_name`
+writes it the same way. Wake-up drill: 'Block (wake-up)', 'Backdash', 'Throw tech @6f' (the option, its timing when not
+frame 0). Neutral drill: 'Walk fwd 21f', 'Walk back 21f', 'Crouch block 10f', '<Char> <button>' (no distance: the press
+distance goes to the notes, so the mod never shows two distances that mean different things), 'Jump-in j.HK', 'DR 5LP',
+the neutral skip's name, 'Drive Impact'.
+
+**The neutral / whiff-punish drill (T-189, the player approved grill Q1-Q8 on 2026-12-23; layout v2 T-189c, the player
+2026-12-23).**
+`py tools\cli.py drill neutral (--player CFN [--vs CHAR] | --char CHAR) [--button B] [--button2 B] [--extras LIST] [--on LIST] [--out DIR] [--title T] [--dry]`.
+Plain looping recording playback with no reversal entries (all 30 written unused): the game picks each next slot by its
+`weight`, which plain playback honours (the player's test, Q1), and the looping playback overrides the dummy's guard (Q7).
+`global_settings` and `playback_mode` as the game saved the player's plain weighted playback probe (`record_type` 1,
+`loop_type` 1). The player's character is `--vs`, else shotokan.json `main_character`. Read-only on sf6.db.
+- *The dummy (Q2).* `--player`: the character that player poked with most against `--vs` (others named in the notes), their
+  whiffed neutral pokes against `--vs`; `--char`: every player's on that character. A neutral poke is a `pokes` row with
+  result whiff and class poke or cancellable (mediums and heavies; lights left out), excluded sets left out, a plain numpad
+  ground normal; the ranking counts buttons with at least 3 whiffs (the median distance pressed from, centre to centre, in
+  the notes).
+- *Fixed slots 1-4, always on (v2):* 1 walk forward 21 frames, 2 walk back 21 frames, 3 crouch block (down-back held 10
+  frames), weight 4 each; 4 the whiffed button practised (weight 2): `--button` (a plain ground normal; one with no whiffs
+  in the sample is said in the notes), else the most whiffed. Pressed 3 frames, then neutral through the move's total
+  frames (frame data: startup + active + recovery - 1, `framedata.lookup`) plus 2, with no walk back (the walks even the
+  spacing out; holding the distance is the player's job).
+- *Slots 5-8, the extras (v2):* `--extras`, a comma list of up to 4 in slot order from `button2` (a second whiffed button,
+  weight 2: `--button2`, else the next most whiffed; a player with only one gets every player's on the character, said in
+  the notes), `jump` (a forward jump-in: up-forward 3 frames, the air button on jump frame 33, 72 frames in all, from the
+  player's Cammy reference recordings; the air button most used on forward jump-ins in `jump_ins`), `dr` (raw Drive Rush
+  into a button: Drive Parry held `lead` frames, 66 with the parry held, the button on rush frame `first`,
+  `movement_measured.json` T-106; the button most pressed right after an 'approach' Drive Rush in `pressure_strings`;
+  confirmed in game), `skip` (the neutral skip) and `di` (Drive Impact, HP+HK), weight 1 each. Default
+  `button2,jump,dr,skip`, with `di` in place of `skip` when the character has no neutral skip listed. Slots not filled stay
+  empty; an extra that can't be built (no listed skip, no button) is left empty with the reason in the notes. Extras are
+  recorded but off unless `--on` names them (`--on dr,skip`), so the player switches them on in the mod. Jump-in and Drive
+  Rush buttons are the player's own when they have 3 or more, else every player's on the character. `--level` is gone.
+- *The neutral skip (Q6).* `drill.NEUTRAL_SKIPS`: per character, the Classic motion input from frame data, the name and why
+  it is listed, every entry unconfirmed until the player checks it in game (Ken HK Dragonlash Kick, Cammy HP Quick Spin
+  Knuckle, M. Bison HK Double Knee Press, Chun-Li HK Hazanshu, Terry HK Crack Shoot, Marisa HP Gladius, Sagat HK Tiger
+  Knee Crush). Charge moves are left out (E. Honda headbutt, Blanka ball, Dee Jay Jackknife).
+- *The distance to hold (Q5), `drill.hold_distance`, from slot 4's button only (v2).* Outside the button's reach against
+  the player standing: the dummy's hitbox front from where the move started (`reach_start`, box library) plus the player's
+  standing hurtbox front (their box library), else the button's contact reach (`reach`, 90th percentile of contacts centre
+  to centre, `whiff_reach.py`). Inside the player's whiff-punish reach: the punish button's hitbox front plus the dummy's
+  hurtbox front on the frame a reaction punish lands (15 frames after the whiff started, `shared_core_whiffs.REACT`, plus
+  the punish button's startup; from the dummy's box library, else the learned whiff front `whiff_front.json`) plus the
+  whiffed move's forward travel, else the contact reach against an attacking opponent (`reach_vs_move`, `reach` under 5
+  hits). The punish button is the player's character's ground normal most used on real whiff-punish chances
+  (`whiff_windows`: punished, chance 1), the first of the top 5 whose reach clears the dummy's; if none clears, the
+  description says to hold just outside and step in. The hold is the dummy's reach plus 0.05 square rounded up to 0.1
+  square (the midpoint when that passes the punish reach); squares = units / 2. A reach that isn't measured is said ("reach
+  not measured"), never guessed. A button whose total frames end before a reaction punish lands is named in the notes
+  (punish it from spacing). In-game check (the player, 2026-12-23, Terry vs Cammy at the stated 0.9 squares): 2MP whiffs,
+  2MK is close; accurate enough as a guideline.
+- *Description:* three short sentences: who and which character (or "common pokes") with the button practised, which
+  extras are on, the distance to hold with the punish button. Every player-facing distance names its reference: "squares
+  apart (centre to centre)"; the notes say every number is origin to origin (the characters' centre lines), not the gap
+  between bodies. Example: "Vs Ryu (common pokes) as Cammy: practise whiff punishing 2MP. Extras on: jump-in. Hold about
+  0.9 squares apart (centre to centre) and whiff punish with 2MK." The rest (sample, buttons, reaches and how each was
+  measured, the slots' inputs, the neutral skip's status) goes to stdout and the `<drill>.txt` sidecar.
+- *Refused:* both or neither of `--player` / `--char`, an unknown player or character, no pokes against `--vs`, under 3
+  whiffs of any poke (unless `--button` names one), a button that isn't a plain ground normal, an unknown or repeated extra
+  or more than 4, `--on` naming an extra not in the list, `--button2` without `button2` in `--extras`.
 
 ## Tests (2026-12-17, T-89)
 

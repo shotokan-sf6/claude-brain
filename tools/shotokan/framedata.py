@@ -26,18 +26,33 @@ hurtbox fronts of whiffed moves without a box, the whiff-punish reach check, T-1
   ships(name)             -> whether frame_data\<name> ships at all
   is_character_file(name) -> a <char>.json (filtered), not one of our whole files
   internal_keys(fd)       -> the keys of a character file that must not ship (what `code check` flags in a repo copy)
-  lookup(char, move, field) -> (value, source) for startup / block_adv / hit_adv / active / recovery / damage, in the
-                             order set in T-186 Q3: our measured move_frames.json ('measured': not few samples), then
-                             Capcom ('capcom'), then the wiki ('wiki'); (None, None) when none has it. Internal: a value
-                             from 'capcom' or 'wiki' never goes into anything that ships. Nothing in the analyzer calls it
-                             yet (its block_adv() / startup() still read the wiki); it is the seam for that change.
+  lookup(char, move, field, fd=None) -> (value, source) for startup / block_adv / hit_adv / active / recovery / damage,
+                             in the order set in T-186 Q3: our measured move_frames.json ('measured': a number, not few
+                             samples, not varies), then Capcom's Classic rows ('capcom'; the Modern-only rows are never
+                             searched), then the wiki ('wiki': fd when given, the analyzer's cached character file, else
+                             the file; tried by the move, our measured input and the character's aliases); (None, None)
+                             when none has it. Internal: a value from 'capcom' or 'wiki' never goes into anything that ships.
+  fd_value(fd, move, field) -> lookup's value for a character file the analyzer already holds (its 'character' names the
+                             character; without one only fd's wiki values are read)
+  wiki_key(fd, label)       -> the wiki's key for an analyzer label: the label itself, else through the aliases ("Shoryuken
+                             (OD)" with "623?P" -> 623PP)
+
+The analyzer reads every frame value through lookup (T-188, 2026-12-23): block advantage (shared_core_analyze.block_adv:
+the block-punish check, strings, after-block), startup and active frames (shared_core_turns: gap, frame traps, oki first-press
+timing, pokes; shared_core_whiffs: whiff windows and the punisher's buttons), the poke rule's block advantage, the punish
+starters' startup (punish.startup, before startup_measured.json), the minus-light throw check's jab (spots.jab_startup), the
+first link of a combo route (combo_efficiency.link_need: hit advantage and startup) and the whiff-front report. The wiki's
+lists still decide which moves are looked at (frames: whiff windows; hit: link_need's ground normals); invincibility (FAT / the
+wiki's notes), the wiki's stand notes and the sweeps' knockdown mark stay as they were (Capcom has no such columns and none is
+measured yet). SHOTOKAN_FRAME_REF moves the measured and Capcom files' folder (tests point it at an empty temp folder, so
+an older test sees the wiki values it injects).
 
 codesync.py copies frame_data\ through public_text (`code sync`, `code changed`, `code check`); the web repo's
 publish\derive\reference.py reads only the same own fields into the snapshot. Measured block advantage and frame counts
 are T-114: until then the public copies have no block_adv / frames / hit, and the analyzer's punish and frame-trap
 checks are thinner there (it doesn't crash; tests\test_framedata_public.py).
 """
-import json, os, re
+import functools, json, os, re
 
 PUBLIC = ('character', 'aliases', 'reach', 'reach_note', 'reach_vs_move', 'cancel', 'cancel_note',
           'poke_class', 'poke_class_note', 'sweep', 'sweep_note', 'slide', 'slide_note')
@@ -106,45 +121,136 @@ def public_text(rel, text):
     return json.dumps(public(json.loads(text)), ensure_ascii=False, indent=1) + '\n'
 
 
-# ---------------------------------------------------------------- lookup order (T-186 Q3)
+# ---------------------------------------------------------------- lookup order (T-186 Q3; the analyzer's since T-188)
 
 LOOKUP_FIELDS = ('startup', 'block_adv', 'hit_adv', 'active', 'recovery', 'damage')
 SOURCES = ('measured', 'capcom', 'wiki')
+FRAME_DATA = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'frame_data')
+REF_ENV = 'SHOTOKAN_FRAME_REF'   # the folder with move_frames.json and capcom\ (tests: an empty temp folder)
 
 
-def _wiki_value(char, move, field, frame_dir=None):
-    p = os.path.join(frame_dir or os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'frame_data'),
-                     re.sub(r'[^a-z]', '', (char or '').lower()) + '.json')
-    if not os.path.exists(p): return None
-    fd = json.load(open(p, encoding='utf-8'))
+def ref_dir():
+    """Where lookup finds our measured move_frames.json and capcom\\ by default: SHOTOKAN_FRAME_REF, else tools\\frame_data."""
+    return os.environ.get(REF_ENV) or FRAME_DATA
+
+
+def _num(v):
+    return v if isinstance(v, (int, float)) and not isinstance(v, bool) else None
+
+
+def _slug(char):
+    return re.sub(r'[^a-z]', '', (char or '').lower())
+
+
+def _wiki_file(frame_dir, slug):
+    p = os.path.join(frame_dir, slug + '.json')
+    try:
+        return _wiki_load(p, os.path.getmtime(p))
+    except OSError:
+        return {}
+
+
+@functools.lru_cache(maxsize=None)
+def _wiki_load(p, mtime):   # cached per file version (a rewritten file is read again)
+    try:
+        return json.load(open(p, encoding='utf-8'))
+    except (OSError, ValueError):
+        return {}
+
+
+def wiki_key(fd, label):
+    """The wiki's key for an analyzer label: the label when the wiki lists it (normals by input), else through the
+    character's aliases ("Shoryuken": "623?P", so "Shoryuken (OD)" -> 623PP; "?" takes the label's strength). None
+    when neither gives one. (shared_core_analyze.block_adv and shared_core_turns.frames_of did this each, until T-188.)"""
+    if not label: return None
+    al = (fd or {}).get('aliases') or {}
+    m = re.match(r'(.*?) \((L|M|H|OD)\)$', label)
+    base, st = (m.group(1), m.group(2)) if m else (label, None)
+    t = al.get(label) or al.get(base)
+    if not t: return None
+    if '?' in t:
+        if not st: return None
+        t = re.sub(r'\?([PK])', lambda x: x.group(1) * 2, t) if st == 'OD' else t.replace('?', st)
+    return t
+
+
+def _wiki_field(fd, key, field):
+    """One field of the wiki's tables for a key (block_adv; frames [startup, active, recovery]; hit [startup, hit adv, ...])."""
+    if not fd or not key: return None
     if field == 'block_adv':
-        return (fd.get('block_adv') or {}).get(move)
-    fr = (fd.get('frames') or {}).get(move)
-    if field in ('startup', 'active', 'recovery') and fr:
-        return fr[('startup', 'active', 'recovery').index(field)]
-    h = (fd.get('hit') or {}).get(move)
-    if field == 'startup' and h: return h[0]
-    if field == 'hit_adv' and h: return h[1]
+        return _num((fd.get('block_adv') or {}).get(key))
+    if field in ('startup', 'active', 'recovery'):
+        fr = (fd.get('frames') or {}).get(key)
+        if isinstance(fr, (list, tuple)) and len(fr) > ('startup', 'active', 'recovery').index(field):
+            v = _num(fr[('startup', 'active', 'recovery').index(field)])
+            if v is not None: return v
+    h = (fd.get('hit') or {}).get(key)
+    if isinstance(h, (list, tuple)) and h:
+        if field == 'startup': return _num(h[0])
+        if field == 'hit_adv' and len(h) > 1: return _num(h[1])
     return None
 
 
-def lookup(char, move, field, mf=None, cc_dir=None, frame_dir=None, sources=SOURCES):
-    """(value, source) for a move (an analyzer label or our input) of a character: measured, then Capcom, then the wiki
-    (T-186 Q3). Measured counts when the field has a value and isn't few samples (a carried value counts). Internal."""
-    if field not in LOOKUP_FIELDS: raise ValueError(f'lookup: unknown field {field!r}')
+def _wiki_value(char, move, field, frame_dir=None):
+    return _wiki_field(_wiki_file(frame_dir or FRAME_DATA, _slug(char)), move, field)
+
+
+def _ours(char, move, field, mf, cc_dir, sources):
+    """(value, source, measured input) from our measured values and Capcom's Classic rows. capcom.find searches only
+    the file's `moves` (the Classic view); `modern_only` rows never answer, and a row's `modern` part is never read."""
     from . import capcom as CC
     by_inp, by_lab = CC.measured_moves(char, mf)
-    e = by_lab.get(move) or by_inp.get(move)
+    e = by_lab.get(move) or by_inp.get(move) or {}
     if 'measured' in sources:
-        f = ((e or {}).get('fields') or {}).get(field) or {}
-        if f.get('value') is not None and not f.get('few') and not f.get('varies'):
-            return f['value'], 'measured'
+        f = (e.get('fields') or {}).get(field) or {}
+        v = _num(f.get('value'))
+        if v is not None and not f.get('few') and not f.get('varies'):
+            return v, 'measured', e.get('input')
     if 'capcom' in sources:
         m = CC.find(char, move, cc_dir, mf)
-        if m and m.get(field) is not None:
-            return m[field], 'capcom'
+        v = _num((m or {}).get(field))
+        if v is not None:
+            return v, 'capcom', e.get('input')
+    return None, None, e.get('input')
+
+
+@functools.lru_cache(maxsize=None)
+def _ours_cached(slug, move, field, sources, ref):
+    """_ours with the default files (ref: ref_dir()); cached, since the analyzer asks for the same moves all through a run."""
+    from . import capcom as CC
+    return _ours(slug, move, field, CC._mf(os.path.join(ref, 'move_frames.json')), os.path.join(ref, CC.CAPCOM_DIR), sources)
+
+
+def clear_cache():
+    _wiki_load.cache_clear(); _ours_cached.cache_clear()
+    from . import capcom as CC
+    CC.clear_cache()
+
+
+def lookup(char, move, field, mf=None, cc_dir=None, frame_dir=None, sources=SOURCES, fd=None):
+    """(value, source) for a move (an analyzer label or our input) of a character: measured, then Capcom, then the wiki
+    (T-186 Q3). Measured counts when the field has a number that isn't few samples or varies (a carried value counts).
+    fd: the wiki character file to read (the analyzer passes the one it holds); else frame_dir's (tools\\frame_data).
+    mf / cc_dir: the measured table and the capcom folder (default: ref_dir()'s, cached). Internal."""
+    if field not in LOOKUP_FIELDS: raise ValueError(f'lookup: unknown field {field!r}')
+    if not move: return None, None
+    ours = tuple(s for s in ('measured', 'capcom') if s in sources)
+    inp = None
+    if ours and _slug(char):
+        if mf is None and cc_dir is None:
+            v, src, inp = _ours_cached(_slug(char), move, field, ours, ref_dir())
+        else:
+            v, src, inp = _ours(char, move, field, mf, cc_dir, ours)
+        if v is not None: return v, src
     if 'wiki' in sources:
-        for k in dict.fromkeys([move, (e or {}).get('input')]):   # the wiki is keyed by input
-            v = _wiki_value(char, k, field, frame_dir) if k else None
+        w = fd if fd is not None else _wiki_file(frame_dir or FRAME_DATA, _slug(char))
+        for k in dict.fromkeys([move, inp, wiki_key(w, move)]):   # the wiki is keyed by input
+            v = _wiki_field(w, k, field) if k else None
             if v is not None: return v, 'wiki'
     return None, None
+
+
+def fd_value(fd, move, field):
+    """lookup's value for a character file the analyzer holds (A.frame_data(char)): its 'character' names the character
+    for the measured and Capcom values; fd's own wiki values come last. Without a 'character', only fd is read."""
+    return lookup((fd or {}).get('character'), move, field, fd=fd or {})[0]

@@ -12,6 +12,17 @@ Capture intake
   wanted next N [--list NAME] [--out F]   the next N wanted IDs -> an IDs file for batch_record.py --file
   wanted sync | wanted drop LIST|ID ...   refresh statuses from replays\\ + batch_record.log | stop wanting a list or IDs
 
+Buckler phase MR (T-190; shotokan\\phasemr.py, Buckler calls by tools\\batch\\buckler_phase_mr.py with the rankings pull's cookie and pacing)
+  buckler phase-mr pull CFN ... [--phase N ...] [--dry] [--json RAW]   recent (end of phase) and highest MR per character for
+                                          the current and previous phase (or --phase), 2 requests per player per phase, into
+                                          player_phase_mr; written every 10 players in a short job, no lock while calling
+  buckler phase-mr pull --queued [--limit N] | --notable | --from RAW   the queue (the ingest step phasemr queues every new
+                                          set's players; review ingest / queue run start this in the background once a pull
+                                          by hand has succeeded; SHOTOKAN_PHASE_MR_AUTO=0 turns it off) | queue every notable,
+                                          then pull | store a saved --json file, no Buckler calls
+  buckler phase-mr queue (CFN ... | --notable | --all) [--phase N ...] | show CFN | status   queue pairs | a player's rows |
+                                          queue and table counts
+
 One set (in this order; see docs\\ARCHITECTURE.md "Review a set")
   review folder DATE KIND OPPONENT        create reviews\\<YYYY-MM>\\<date>_<kind>_<opponent> and print it
   review manifest DIR FIRST_ID            blind manifest from the first game played only
@@ -89,6 +100,24 @@ Database and outputs
                                           timings / after_block and their counters, from the captures without a re-analysis (backs up first)
   wakeup show SET_KEY [--player NAME]     one set's wake-ups from the defender's side: option, the attacker's choice, the 3 s net
   wakeup table [--player CFN|NAME] [--char C] [--min N]  defender option x attacker oki choice -> net per wake-up (all sets, or one player)
+  drill wakeup --player CFN [--vs CHAR] [--trigger down|guard|damage] [--count N] [--out DIR] [--title T] [--dry]
+                                          (T-178) one player's wake-up options against one character (default: shotokan.json
+                                          main_character) as a drill for the SF6 Drill Share mod: the trigger's 10 reversal
+                                          entries split by how often each option was chosen (largest remainder, each at least 1;
+                                          under 5% dropped, 15+ wake-ups), each a native special (known skill index) or a
+                                          recording slot built from the move's Classic input; dummy guard None; a short
+                                          description, the long notes printed and in <drill>.txt; written to the mod's drills
+                                          folder (paths.DRILLS or --out) + its manifest.json; read-only on sf6.db; drill files
+                                          stay local (shotokan/drill.py)
+  drill neutral (--player CFN [--vs CHAR] | --char CHAR) [--button B] [--button2 B] [--extras LIST] [--on LIST] [--out DIR] [--title T] [--dry]
+                                          (T-189, layout v2) a neutral / whiff-punish drill: plain looping recording playback,
+                                          8 named slots: 1-4 always on (walk forward / back 21f and crouch block 10f weight 4,
+                                          the whiffed button weight 2: --button, else the most whiffed against --vs or the
+                                          character's); 5-8 the --extras in order (button2 weight 2; jump, dr, skip, di weight 1;
+                                          default button2,jump,dr,skip, di for skip when no skip is listed), recorded but off
+                                          unless --on names them; the description names the button, the extras on and the
+                                          distance to hold in squares, centre to centre (from the box libraries / measured
+                                          reach) with the punish button; read-only on sf6.db
   burnout backfill [--set KEY] [--workers N]  burnout_events + bo_* counters from the captures without a re-analysis (backs up first)
   burnout show SET_KEY [--player NAME]    one set's burnouts: cause, both players' state, recovery, damage / chip / stuns, round result
   burnout table [--player CFN|NAME] [--char C] [--control] [--workers N]  round loss after a burnout by health lead (+ causes);
@@ -322,6 +351,11 @@ def _main(argv=None):
     if cmd == 'ticket':   # 2026-12-16: the ticket tracker (shotokan/tickets; its own tickets.db, never sf6.db)
         from shotokan.tickets import cli as TK
         sys.exit(TK.main(argv[1:]))
+    if cmd == 'buckler':   # T-190 (2026-12-23): recent and highest MR per phase and character from Buckler (shotokan/phasemr.py)
+        if sub != 'phase-mr':
+            sys.exit('buckler phase-mr pull | queue | show | status (py tools\\cli.py help)')
+        from shotokan import phasemr
+        sys.exit(phasemr.main(rest))
     import paths
     from shotokan import store
 
@@ -426,6 +460,8 @@ def _main(argv=None):
             print(m['review_docs']['prediction'][0]['verdict'], '|', m['review_docs']['prediction'][0]['actual'])
         elif sub == 'ingest':
             print(FD.ingest(rest[0]))
+            from shotokan import phasemr
+            phasemr.after_ingest()   # T-190: background Buckler pull of the players the ingest queued (never raises)
         elif sub == 'digest':
             print(FD.digest(rest[0]))
         elif sub == 'full':
@@ -745,6 +781,41 @@ def _main(argv=None):
             print(WK.table(con, where, tuple(args), a.min)); con.close()
         else:
             sys.exit('wakeup backfill [--set KEY] [--workers N] | show SET_KEY [--player NAME] | table [--player CFN|NAME] [--char C] [--min N]')
+        return
+    if cmd == 'drill':   # T-178 (2026-12-23): training drills for the SF6 Drill Share mod (shotokan/drill.py), read-only on sf6.db
+        from shotokan import store, drill as DR
+        if sub == 'neutral':   # T-189 (2026-12-23): the neutral / whiff-punish drill (plain playback)
+            ap = argparse.ArgumentParser(prog='cli.py drill neutral')
+            who = ap.add_mutually_exclusive_group(required=True); who.add_argument('--player'); who.add_argument('--char')
+            ap.add_argument('--vs'); ap.add_argument('--button'); ap.add_argument('--button2')
+            ap.add_argument('--extras', help='comma list for slots 5-8: ' + ','.join(DR.EXTRAS)); ap.add_argument('--on')
+            ap.add_argument('--out'); ap.add_argument('--title'); ap.add_argument('--dry', action='store_true')
+            a = ap.parse_args(rest)
+            con = store.connect(readonly=True)
+            try:
+                text, _ = DR.neutral(con, a.player, a.char, a.vs, a.button, a.button2, a.extras, a.on, a.out, a.title, a.dry)
+            except DR.DrillError as e:
+                sys.exit(f'refused: {e}')
+            finally:
+                con.close()
+            print(text)
+            return
+        if sub != 'wakeup':
+            sys.exit('drill wakeup --player CFN [--vs CHAR] [--trigger down|guard|damage] [--count N] [--out DIR] [--title T] [--dry]\n'
+                     'drill neutral (--player CFN [--vs CHAR] | --char CHAR) [--button B] [--button2 B] [--extras LIST] [--on LIST] [--out DIR] [--title T] [--dry]')
+        ap = argparse.ArgumentParser(prog='cli.py drill wakeup'); ap.add_argument('--player', required=True); ap.add_argument('--vs')
+        ap.add_argument('--trigger', choices=DR.TRIGGERS, default='down'); ap.add_argument('--count', type=int)
+        ap.add_argument('--out'); ap.add_argument('--title')
+        ap.add_argument('--dry', action='store_true')
+        a = ap.parse_args(rest)
+        con = store.connect(readonly=True)
+        try:
+            text, _ = DR.wakeup(con, a.player, a.vs, a.trigger, a.out, a.title, a.count, a.dry)
+        except DR.DrillError as e:
+            sys.exit(f'refused: {e}')
+        finally:
+            con.close()
+        print(text)
         return
     if cmd == 'rekka':   # T-110 (2026-12-17): rekka chains (shotokan/rekka.py, table rekka_chains)
         from shotokan import store, rekka as RK

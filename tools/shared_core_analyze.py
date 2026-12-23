@@ -61,7 +61,8 @@ _FD = {}
 
 
 def frame_data(char):
-    """tools/frame_data/<char>.json: wiki block advantage by input, plus analyzer-label aliases ({} when none)."""
+    """tools/frame_data/<char>.json: the wiki's frame values by input, our own fields and the analyzer-label aliases ({}
+    when none). Frame values are read through shotokan.framedata.lookup (measured > Capcom > this file's wiki values, T-188)."""
     c = _norm(char)
     if c not in _FD:
         p = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'frame_data', c + '.json')
@@ -71,20 +72,14 @@ def frame_data(char):
 
 
 def block_adv(char, label):
-    """Wiki block advantage for an analyzer move label, or None. Normals match the input directly (5MK, 2HP);
-    specials go through the character's aliases ("Shoryuken": "623?P", so "Shoryuken (OD)" -> 623PP)."""
-    fd = frame_data(char); adv = fd.get('block_adv', {})
+    """Block advantage for an analyzer move label, or None: our measured value (frame_data/move_frames.json), else
+    Capcom's (Classic rows), else the wiki's (T-188, 2026-12-23: framedata.lookup, the order set in T-186 Q3). The
+    wiki's normals match the input directly (5MK, 2HP); specials go through the character's aliases ("Shoryuken":
+    "623?P", so "Shoryuken (OD)" -> 623PP). Internal (T-118): the value goes only into internal columns (wiki_adv) and
+    the check_note words, which the web repo's publish scrubs; the punish verdicts built on it ship."""
     if not label: return None
-    if label in adv: return adv[label]
-    al = fd.get('aliases', {})
-    m = re.match(r'(.*?) \((L|M|H|OD)\)$', label)
-    base, st = (m.group(1), m.group(2)) if m else (label, None)
-    t = al.get(label) or al.get(base)
-    if not t: return None
-    if '?' in t:
-        if not st: return None
-        t = re.sub(r'\?([PK])', lambda x: x.group(1) * 2, t) if st == 'OD' else t.replace('?', st)
-    return adv.get(t)
+    from shotokan import framedata as FD
+    return FD.lookup(char, label, 'block_adv', fd=frame_data(char))[0]
 
 
 def mname(names, side, aid):
@@ -613,8 +608,8 @@ def block_punish_windows(fr, names, side_name, side_char, other, rid):
     # they blocked, by 5 frames or more (frames measured from the capture: blockstun end -> attacker free / new action).
     # A move restarted before the blockstun ended (5MK into 5MK, chained jabs) is a frame trap, not a window. Range is the
     # distance between the players when the defender is free: 'close' is in reach of a 4-5f button, 'mid' needs a long
-    # button, 'far' (fireballs, spaced limbs) isn't a block punish at all. frame_data/<char>.json (move label -> wiki block
-    # advantage, filled during Full reviews) confirms the measured value when it has the move.
+    # button, 'far' (fireballs, spaced limbs) isn't a block punish at all. The reference block advantage (block_adv: our
+    # measured move_frames.json, else Capcom's, else the wiki's; T-188) confirms the measured value when it has the move.
     # 2026-12-16 (punish starter chosen vs best available, shog): a punished window's advantage is measured too. The punish
     # cuts the attacker's recovery short, so the frame they would have been free is never seen; the capture's margin_frame
     # (the action frame at which the current action lets go) minus action_frame gives the frames left. A move in parts (a DP
@@ -686,11 +681,9 @@ def block_punish_windows(fr, names, side_name, side_char, other, rid):
                     if st in ('DASH', 'KDASH'): res = 'dashed'; break
                 res = res or 'held / walked'
             dist = abs((fr[k][side].get('posX') or 0) - (x.get('posX') or 0))
+            # T-188: `wiki` is the reference value (measured > Capcom > wiki, block_adv); the field keeps its name (wiki_adv)
             move = pretty(mname(names, o, aid), side_char[o]); wiki = block_adv(side_char[o], move)
-            if wiki is None: check = 'unverified'
-            elif adv is None: check = 'wiki %+d' % wiki
-            # multi-hit / late-blocked moves (DPs, OD specials) measure less minus than the wiki's first-hit value; the window is still real
-            else: check = ('ok' if abs(wiki - adv) <= 3 else 'later hit blocked' if wiki < adv else 'wiki disagrees') + ' (wiki %+d)' % wiki
+            check = punish_check(wiki, adv)
             if hit and wiki is not None and wiki > -5: continue
             if hit and adv_m is not None: adv, adv_src = adv_m, 'margin'   # after `check`, which judges the seen recovery only
             punish_windows.append(dict(game_id=rid, round=fr[k]['round'] + 1, round_timer=fr[k]['round_timer'], defender=side_name[side], attacker=side_name[o],
@@ -700,6 +693,18 @@ def block_punish_windows(fr, names, side_name, side_char, other, rid):
                                        # T-106: the defender's Drive on the first free frame (0 in burnout): a raw Drive Rush in needs a bar
                                        defender_drive=0 if fr[k][side].get('burnout') else fr[k][side].get('drive')))
     return punish_windows
+
+
+def punish_check(ref, adv):
+    """A block-punish window's check_note: the reference block advantage (block_adv: measured > Capcom > wiki, T-188) against
+    the advantage measured in the capture (None: the recovery wasn't seen). 'unverified' (no reference), 'wiki -5' (no
+    measured value), else 'ok' (within 3 frames) / 'later hit blocked' (measured less minus: multi-hit and late-blocked moves
+    such as DPs and OD specials measure less minus than the first-hit value; the window is still real) / 'wiki disagrees',
+    with ' (wiki -5)'. The words keep 'wiki' whatever the source (T-188): the web repo's publish scrub strips '(wiki N)' /
+    'wiki N' (T-179) and its validate() refuses any other number, and the API's counting rule leaves 'wiki disagrees' out."""
+    if ref is None: return 'unverified'
+    if adv is None: return 'wiki %+d' % ref
+    return ('ok' if abs(ref - adv) <= 3 else 'later hit blocked' if ref < adv else 'wiki disagrees') + ' (wiki %+d)' % ref
 
 
 LINK_SLACK = 3   # frames: a combo's first hit may be logged a frame or two from the frame the victim shows hitstun

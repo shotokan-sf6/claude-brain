@@ -316,6 +316,8 @@ def run(sets_file, first=1, last=None, source=None):
         sets_file = os.path.abspath(sets_file)
         rc = freeze.rerun(os.path.dirname(sets_file), 'shotokan.review.queue', 'run',
                           dict(sets_file=sets_file, first=first, last=last, source=source), label='queue-run')
+        from .. import phasemr
+        phasemr.after_ingest()   # T-190: the background Buckler pull of the players the run's ingests queued (never raises)
         if rc:
             sys.exit(rc)
         return None

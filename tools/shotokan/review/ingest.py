@@ -170,6 +170,12 @@ def _carry(ctx):
     return 'corner carry flags: ' + (', '.join(str(n) for n in m.values()) if m else 'no checked character')
 
 
+def _phasemr(ctx):
+    from .. import phasemr
+    players, n = phasemr.queue_set(ctx['con'], ctx['key'])   # queue rows only: the Buckler calls run after the ingest (T-190)
+    return f'phase MR: {n} player-phase pulls queued for {players} players'
+
+
 def _commit(ctx):
     from ..store import lock
     lock.assert_held(ctx['db'])   # T-150: a short hold that ran out (or was handed on) doesn't commit; the set's rows roll back
@@ -284,6 +290,7 @@ STEPS = [
     ('guard', _guard, False, "hits.starter_guard (low / mid / overhead / throw / none from frame_data `guard`, FAT atkLvl, the starter's first hit; NULL when unmatched), set_stats / game_stats gd_* (combos started by a low or a ground overhead, jump-ins left out, and their damage; T-173, 2026-12-22)"),
     ('carry', _carry, False, "set_stats / game_stats carry_flags / carry_rounds (the corner carry check: combos that took the damage route when a route from the same starter reaching the corner (side switches measured from stage positions) was worth 300+ more; checked characters only, carry.CHARS = Cammy; routes pooled over every stored combo of the character; T-157, 2026-12-21)"),
     ('economy', _economy, False, "set_stats / game_stats econ_* and set_decision_presses (Drive / OD / super bars spent, Drive lost and gained on block, rounds lost and the ones lost holding 3 super bars from the game's round results, damage dealt by situation, both players' decision presses; from resources, games, hits and set_stats; T-181, 2026-12-22)"),
+    ('phasemr', _phasemr, False, "phase_mr_pulls (the set's players queued for Buckler's recent and highest MR, current and previous phase, unless already pulled and still current; no network call: `review ingest` / `queue run` start the pull afterwards, shotokan/phasemr.py; T-190, 2026-12-23)"),
     ('commit', _commit, True, None),
     ('spectra', _spectra, False, 'spectra, spectra_raw, style_labels'),
     ('uncancelled', _uncancelled, False, 'set_stats / game_stats neutral_2mk, uncancelled_2mk (a cancellable 2MK pressed in neutral and not cancelled, from the behaviour counts; shog, 2026-12-17)'),
@@ -302,6 +309,9 @@ STEPS = [
 
 # steps that open their own connection by path and commit once at their end (module doc); no savepoint on ctx['con']
 OWN_CONNECTION = {'spectra', 'baseline', 'extras', 'combos', 'archetypes', 'export'}
+# steps for sets coming in, which a re-ingest of every stored set (cli.py reanalyze) skips: phasemr would queue every player in
+# sf6.db for a Buckler pull (T-190; approved: new opponents and notables)
+NEW_SET_ONLY = {'phasemr'}
 FAILURE_LOG = 'ingest-failures.log'   # next to the database (history\ingest-failures.log for sf6.db)
 NOT_AUTHORIZED_HINT = (' (the step tried to BEGIN / COMMIT / ROLLBACK inside its savepoint, or called store.ensure(): steps '
                        'leave the transaction to the ingest; pass commit=False)')

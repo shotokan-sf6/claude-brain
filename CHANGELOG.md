@@ -2,6 +2,12 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.5.20 (2026-12-23, T-178, T-188, T-189, T-190: training drill generators, analyzer frame-data lookup order, Buckler phase MR)
+- Bundled tools: `cli.py drill wakeup` (T-178), the wake-up drill generator for the SF6 Drill Share training mod: repeated reversal entries for the option mix, native special reversals, no dummy block, short description plus a notes sidecar.
+- T-188: bundled tools updated (the analyzer reads frame values measured > Capcom > wiki through framedata.lookup); version bump.
+- Bundled tools: `cli.py drill neutral` (T-189): a neutral / whiff-punish training drill with fixed walk / crouch block / button slots plus chosen extras (second button, jump-in, Drive Rush, neutral skip, Drive Impact), and the distance to hold in squares. Every drill's slots now have names.
+- Bundled tools: Buckler phase MR per player, phase and character (T-190): `cli.py buckler phase-mr`, tables `player_phase_mr` / `phase_mr_pulls` (migration 0036), ingest step `phasemr`.
+
 ## 0.5.19 (2026-12-23, T-179, T-180, T-181, T-186: wiki values out of the snapshot, economy counters, Capcom frame data)
 - T-181 / T-180: bundled tools updated (economy counters and ingest step, metric_defs.internal, measured frame values in report oki tables).
 - Bundled tools: Capcom frame data support (T-186; the data itself is not bundled).

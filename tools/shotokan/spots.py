@@ -89,14 +89,17 @@ KEYS = ('glp_n', 'glp_gapped', 'kr_n', 'kr_covered', 'kr_rev', 'kr_rev_hit',
 
 @functools.lru_cache(maxsize=None)
 def jab_startup(char):
-    """The character's fastest light normal (5LP / 2LP / 5LK / 2LK) startup from frame_data\\<char>.json; 4 when unknown."""
+    """The character's fastest light normal (5LP / 2LP / 5LK / 2LK) startup: measured > Capcom > the wiki's frame_data\\<char>.json
+    `frames` (framedata.lookup, T-188; the wiki's alone before); 4 when unknown."""
     from .reversal import _fd_file
+    from . import framedata as FD
     p = _fd_file(char)
     try:
-        fr = json.load(open(p, encoding='utf-8')).get('frames') or {}
+        fd = json.load(open(p, encoding='utf-8'))
     except (OSError, ValueError):
-        return 4
-    s = [v[0] for k, v in fr.items() if LIGHT.match(k) and isinstance(v, list) and v and isinstance(v[0], int)]
+        fd = {}
+    lights = dict.fromkeys(['5LP', '2LP', '5LK', '2LK'] + [k for k in (fd.get('frames') or {}) if LIGHT.match(k)])
+    s = [v for v in (FD.lookup(char, k, 'startup', fd={'frames': fd.get('frames') or {}})[0] for k in lights) if isinstance(v, int)]
     return min(s) if s else 4
 
 
