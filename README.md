@@ -1,43 +1,77 @@
 # SHOTOKAN plugin
 
-SF6 replay reviews from your own capture files. Watch a replay in SF6 with the bundled REFramework scripts, then ask Claude to review the set.
+Street Fighter 6 replay reviews from your own capture files. Play a replay in SF6 with the bundled REFramework scripts, then ask Claude to review the set.
+
+SHOTOKAN stands for **S**trategic **H**it-confirm **O**racle for **T**actics, **O**kizeme, **K**nockdowns **A**nd **N**eutral. The capture scripts save both players' state from the running game (moves, health, Drive, super, positions, inputs), so a review rests on what happened rather than on what the video seems to show.
 
 ## What it does
-- **Setup** (`shotokan-setup`): coaching folder, your name / CFN ID / main character, the Python tools, the history database and the capture scripts.
-- **Batch recording** (`batch-record-replays`): records a list of replays by ID with no one at the controls (SF6 plays each one, OBS records it, the capture and video are filed in your replays folder), with a progress bar and time left after each replay.
-- **Reviews** (`sf6-replay-analysis`, the entry point, loading three tiers: `shared-core-review` for every review, `quick-review-report` for the stats layer, `full-review-report` for the hand-written layer): runs the analyzer on capture files, writes a Full or Quick review (damage sources, Drive economy, decision presses, player reads and spectra, habits, fixes) and adds the set to your history database.
-- **Blind predictions** (`replay-review-prediction`): predicts each set before it's analysed, from pre-set facts only, and grades the prediction afterwards.
-- **Dashboards** (`sf6-review-dashboard`): an optional review dashboard per set.
-- **Reference** (`sf6-fgc-glossary`, `sf6-character-notes`, `sf6-drive-efficiency`): terms, character baselines and notes (including an A.K.I. section from a high-level vs intermediate comparison), and Drive valuation.
-- **History database extras:** mark notable / pro players (`shared_core_db.py flag`), keep a set but leave it out of stats (`shared_core_db.py exclude`, e.g. betting matches), measure fireball Drive Rush value (`full_review_fireball_drive_rush.py`), and corner time: seconds each player spends cornered per round, stored at ingest (`corner_time.py --backfill` for older sets). Combo routes for every combo, per-character route libraries (`combo_library.py`) and a lethal check run at ingest (`lethal_check.py`: lethals converted, and the route that would have killed when one is missed).
-- **Agents** (Claude Code, `agents/`): recorder, reviewer, analyst, engineer, checker and researcher subagents for a coordinator session (`shotokan:shotokan-reviewer` and so on); roles, rules, hand-offs and install in `tools/docs/agents.md`.
-- **Coaching sources**: Juzzy's sessions and tips, and Maj's Footsies Handbook (paraphrased, credited).
-- **Example personal rules** (`sf6-coach-shog`): .shog's own coaching rules and theories, as an example of rules you can keep, edit or replace.
+
+**Get replays in**
+- **Setup** (`shotokan-setup`): coaching folder, your name, CFN ID and main character, the Python tools, the history database and the capture scripts.
+- **Find replays** (`pull-buckler-replays`): a player's latest replay IDs (up to 100) from Buckler.
+- **Record them** (`batch-record-replays`): SF6 plays a list of replays with no one at the controls while the capture script saves the data and OBS records the video.
+
+**Review sets**
+- **Blind prediction** (`replay-review-prediction`): both gameplans, the winner and the score, written before any result is opened and graded afterwards.
+- **Reviews** (`sf6-replay-analysis`, the entry point), in three depths:
+  - **Quick:** the numbers, the generated reads and habits, and what to work on.
+  - **Full:** adds the hand-written part: the story of the set, key decisions, matchup checks, fixes and training.
+  - **Tournament:** a Full review from both players' sides, with the key exchanges checked on video when there is one.
+- **What gets measured:** damage and where it came from, combo routes, missed lethals, oki and safe jumps, pressure and frame traps, whiff and block punishes, anti-airs, throws, corner time, projectiles, Drive Impacts, and Drive and super spending.
+
+**Understand players**
+- **Playing style** (`shotokan-player-styles`): archetypes, set styles and spectra, always from behavior in the captures.
+- **MR bands** (`sf6-mr-band-coaching`): what separates one Master Rate band from the next, and what to practice first.
+- **Reports** (`shotokan-report`): player, character, matchup, head-to-head, progress and session reports built from your database.
+- **History database:** every reviewed set in one SQLite file, so a player can be compared with their own past, with others on the same character and with their MR band.
+
+**Practice**
+- **Training drills** (`py tools/cli.py drill wakeup` and `drill neutral`): turn an opponent's real habits into dummy recordings for the SF6 Drill Share training mod. These are new and still being tested in the game.
+
+**Reference and coaching**
+- `sf6-character-notes` (baselines and notes per character), `sf6-drive-efficiency` (what a Drive bar should buy) and `sf6-fgc-glossary` (terms).
+- `sf6-coach-juzzy-sessions`, `sf6-coach-juzzy-tips` and `sf6-footsies-handbook-maj`: Juzzy's lessons and Maj's Footsies Handbook, paraphrased and credited.
+- `sf6-coach-shog`: .shog's own coaching rules, as an example to keep, edit or replace.
+
+**Agents** (Claude Code, `agents/`)
+- A recorder, reviewer, analyst, engineer, checker and researcher that a main session can hand work to. Roles, rules and install: `tools/docs/agents.md`.
 
 ## Requirements
-- Claude desktop app with a connected folder (the coaching folder).
-- Python 3.10+ on your computer.
-- SF6 on PC with REFramework: [REFramework for SF6 (Nexus Mods)](https://www.nexusmods.com/streetfighter6/mods/73).
-- Optional: OBS for video, a Buckler login for pulling replay IDs.
+- Claude with access to a folder on your PC (the coaching folder): the Claude desktop app or Claude Code. The agents need Claude Code.
+- Python 3.10 or newer.
+- SF6 on PC with [REFramework (Nexus Mods)](https://www.nexusmods.com/streetfighter6/mods/73).
+- Optional: OBS for video, and a Buckler login for pulling replay IDs.
 
 ## Install
-- In Claude: upload a `.plugin` file built from this repo (zip the repo contents), or add this repo as a plugin marketplace (`shotokan-sf6/claude-brain`) and install `shotokan`.
-- Then say "set up SHOTOKAN".
+1. Add this repo as a plugin marketplace (`shotokan-sf6/claude-brain`) and install `shotokan`, or upload a `.plugin` file built by zipping the repo contents.
+2. Say "set up SHOTOKAN".
+3. Watch a replay in SF6 to capture it, then say "review my last set".
 
-## Bundled
-- `tools/`: the analyzer, history database, decision presses, blind manifest and other tools from github.com/shotokan-sf6/tools.
-- `mods/`: the REFramework capture and move-export scripts and move-name data from github.com/shotokan-sf6/mods.
-- How the bundled tools fit together and the rules for changing them: `tools/docs/ARCHITECTURE.md` and `tools/docs/architecture-diagram.md`; the command line is `tools/cli.py` (`py tools/cli.py help`).
-- Refresh both with `scripts/sync_bundled.sh <tools checkout> <mods checkout>`; don't edit the bundled copies here.
+New to Claude? The tools repo has a [step-by-step guide](https://github.com/shotokan-sf6/tools/blob/main/GETTING-STARTED.md).
+
+## What's bundled
+- `tools/`: the analyzer, the history database and the command line, from [shotokan-sf6/tools](https://github.com/shotokan-sf6/tools). Start with `py tools/cli.py help`.
+- `mods/`: the REFramework capture and move-export scripts and the move-name data, from [shotokan-sf6/mods](https://github.com/shotokan-sf6/mods).
+- How it fits together, and the rules for changing it: `tools/docs/ARCHITECTURE.md` and `tools/docs/architecture-diagram.md`.
+- Don't edit the bundled copies here. Refresh them with `scripts/sync_bundled.sh <tools checkout> <mods checkout>`.
 
 ## Not included
-Third-party coaching skills (Coosco, DoctaAfrikan and others). Skills that mention them skip those checks unless you install them yourself.
+- **Some coaching skills:** lessons from other coaches (such as E.X. Dojo, Coosco and DoctaAfrikan) stay private. Skills that mention them skip those checks.
+- **Official and wiki frame data:** only values measured from replays are bundled. Without the rest, some checks find less; whiff-punish windows aren't found at all. Details: `tools/frame_data/README.md`.
+- **Replays and results:** no captures, videos or database. Yours stay on your PC.
 
-## Known gaps (0.1.0)
-- Named dashboards are .shog's; other players set their own links in `shotokan.json`.
+## Good to know
+- Replays only play until the next game patch, so capture the ones you care about first.
+- Comparisons with other players and MR bands need sets in your database. A new install starts empty.
+
+## Related
+- [SHOTOKAN Web](https://shotokan.hogberg.dev): the site built from .shog's database.
+- [shotokan-sf6/meta-docs](https://github.com/shotokan-sf6/meta-docs): written findings about how SF6 is played.
+- What changed in each version: [CHANGELOG.md](CHANGELOG.md).
 
 ## Thanks
 A note from .shog, who made SHOTOKAN:
+- Wael, for his work in helping speed up replay capture. Check out his project, [SF6 Overdrive Edition](https://www.nexusmods.com/streetfighter6/mods/4523).
 - My training partners in the AZFGC (Arizona FGC).
 - The Newbie Fight Club players, for helping beta test SHOTOKAN.
 - E.X. Dojo, for data gathering, discussion and training.

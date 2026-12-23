@@ -2,6 +2,10 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.5.21 (2026-12-23, README rewritten)
+- README: describes the plugin as it is now (replay intake, the three review depths, player styles, MR bands, reports, training drills, agents), with clearer requirements and install steps, what isn't included, and links to the site and the other repos. The retired dashboard skill and the 0.1.0 known gaps are gone.
+- Thanks: Wael, for helping speed up replay capture, with a link to SF6 Overdrive Edition.
+
 ## 0.5.20 (2026-12-23, T-178, T-188, T-189, T-190: training drill generators, analyzer frame-data lookup order, Buckler phase MR)
 - Bundled tools: `cli.py drill wakeup` (T-178), the wake-up drill generator for the SF6 Drill Share training mod: repeated reversal entries for the option mix, native special reversals, no dummy block, short description plus a notes sidecar.
 - T-188: bundled tools updated (the analyzer reads frame values measured > Capcom > wiki through framedata.lookup); version bump.
