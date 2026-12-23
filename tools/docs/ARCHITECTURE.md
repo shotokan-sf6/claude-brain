@@ -43,12 +43,13 @@ registry (`metrics.py`, copied into sf6.db `metric_defs` and the site snapshot),
 | `tools\cli.py` | the one entry point: `py tools\cli.py help` (same as `py -m shotokan` from `tools\`) |
 | `tools\shotokan\store\` | `schema.sql` (every table, view, index), `layers.py` (each table's layer, writer, rebuild source), `migrations\` (numbered data fixes), `export.py` (review layer as files), `lock.py` (the sf6.db writer lock, 2026-12-15: see "Agent workflow"), `ensure()` / `check()` / `backup()` |
 | `tools\shotokan\metrics.py` | the metrics registry: every number shown anywhere, with label, group, numerator / denominator and scaling |
-| `tools\shotokan\intake\captures.py` | sidecars, bundle export / inbox import (which syncs the capture queue, 2026-12-15, and runs the patch check on what it imported, T-65), the `captures` table, played order |
+| `tools\shotokan\intake\captures.py` | sidecars, bundle export / inbox import (which syncs the capture queue, 2026-12-15, and runs the patch check on what it imported, T-65), the `captures` table, played order; `battle_log_times` (Buckler times from the battle logs and every `ids_*.txt` in `tools\batch` and its subfolders, plus an IDs file given by path, T-176) |
 | `tools\shotokan\intake\wanted.py` | the capture queue (`capture_queue`, `cli.py wanted`): which replays are still to record, from the IDs files added to it; synced from `replays\` and `batch_record.log`, by `batch_record.py` at the end of each run, by `inbox import` and by `cli.py publish` before the snapshot (2026-12-15); copied into the snapshot for the MCP tool `capture_queue` |
 | `tools\shotokan\review\folder.py` | one review folder: manifest, predict, analyze, meta.json + grade, ingest, digest, Full review |
 | `tools\shotokan\findings.py` | `cli.py findings recount` (2026-12-13): the publish findings recount (winners vs losers, spectra, higher MR, predictions, notables, notables vs their same-set opponents; since T-107, 2026-12-18, also spectra by MR band, lens damage, style labels, player archetypes and set styles; since T-161, 2026-12-20, `--by-patch`: winner vs loser per patch era and the measures that moved between eras) from the registry; replaced the work\ meta scripts (see "Findings recount") |
 | `tools\shotokan\review\ingest.py` | the ingest pipeline (`STEPS`): the only way a set gets into sf6.db; `ingest(..., facts=, backup=, report=)` (2026-12-16): capture facts read beforehand for the reversal / burnout / safejump / install steps, no 2-hour backup for a caller that took its own, and (step, message, ok) per step so a caller sees a skipped optional step; since T-85 (2026-12-17) every step runs in its own SAVEPOINT on one connection, a failed optional step is rolled back (no partial rows), logged to `history\ingest-failures.log` and the set goes on; since T-84 the `set` step writes `sets.code_version` (see Rule 4 and Rule 12) |
-| `tools\shotokan\review\queue.py` | batches: group captures into sets, Quick-review them one at a time; `queue run` runs from a frozen copy of the code in the `sets.json` folder's `code\` (T-84, `shotokan\freeze.py`) |
+| `tools\shotokan\review\queue.py` | batches: group captures into sets (`group`: per player pair, T-175), Quick-review them one at a time; `queue run` runs from a frozen copy of the code in the `sets.json` folder's `code\` (T-84, `shotokan\freeze.py`) |
+| `tools\shotokan\review\regroup.py` | `queue regroup` (T-175): re-plan an ingested run with the per-pair rule; dry run lists the sets whose grouping changes (`regroup.json`), `--apply` exports and deletes the old sets and writes `regroup\sets.json` for `queue run` |
 | `tools\shotokan\reports\` | modular reports: `TEMPLATES` (formats: player, mr-band, character, head-to-head, progress, session, matchups, free), data `sections.py` (sections and comparison groups), `coaching.py` (2026-12-12: the mr-band coaching sections `neutral`, `oki`, `hardest_matchups`, `matchup`, `matchup_buttons`, also printed as text by `cli.py report evidence`), `strings.py` (2026-12-13: section `strings`, pressure / oki string tables by comparison group), `winrate.py` (2026-12-16: section `win_vs_expected`, actual win rate against the MR-expected win rate binned by any registry metric), `drc.py` (2026-12-16: section `drc`, the 2MK~Drive Rush break-even per character, win split, per-player split and (T-47) the MR-band / notable split from the stored `drc_*` counters, from `shotokan\drc.py`), `render.py` (blocks; 2026-12-17: `flow`, a flow chart as inline SVG, no scripts), shared `style.css`; how to write each format: the `shotokan-report` skill |
 | `tools\shotokan\focus.py` | `cli.py focus` (2026-12-15): the focus tracker, the coaching fixes in `feedback\focus.json` per set against the earlier sets and a target; `review_check()` for the review step (see "Feedback loop") |
 | `tools\shotokan\okiflow.py` | `cli.py focus 2hp-flow` (2026-12-17, T-115): the Cammy oki 2HP flow and EV model, read-only: each blocked oki 2HP's setup, advantage, choice, defender response, result, EV, the model's mix and pick and whether it followed the flow; `focus.flow_check()` / `flow_text()` for Full reviews (see "Feedback loop", "2HP flow") |
@@ -183,7 +184,7 @@ both applied by `prepare()` to a temp copy of the stage that the compile check, 
    170 MB against 850 MB; restore with `cli.py db restore-backup FILE`, which backs up the current database first; since T-86 it runs under the
    writer lock, alone, and refuses while another process has sf6.db open).
    sf6.db runs in WAL mode (2026-12-14): readers aren't blocked while an ingest writes; `sf6.db-wal` / `sf6.db-shm` next to it
-   are normal (never copy sf6.db as a plain file; use `store.backup`). A set grouped wrong: `cli.py db delete-set KEY`.
+   are normal (never copy sf6.db as a plain file; use `store.backup`). A set grouped wrong: `cli.py db delete-set KEY` (a run split by the old planner: `queue regroup`, T-175).
    Every script that writes sf6.db calls `store.backup_cli(sys.argv, label)` in its `__main__` (skipped with `--dry` /
    `--dry-run` / `--no-backup`; inside a backed-up window it reuses the window's backup), and the ingest calls
    `store.backup_recent(db, 'ingest', short=True)` (no full backup, T-150). Read paths never back up or lock: `shared_core_db.py`
@@ -292,6 +293,8 @@ py tools\cli.py review full DIR full.json [--dry]                 # Full review:
 ```
 **Quick-review a batch:** `queue plan OUT --zip replays\X.zip` (or `--ids-file`, `--ids`, `--since`) then `queue run OUT\sets.json`
 (from a frozen copy of the code in `OUT\code\`, T-84; `OUT\runs.jsonl` records its version; see Rule 12).
+`queue plan` groups each player pair's games on their own, so other players' games in between don't split a set (T-175; see
+"Queue planner: sets per player pair"); with `--ids-file` it reads that file's timestamp comments wherever it is (T-176).
 A set is done only when its games are in sf6.db (never because `meta.json` exists; `meta.json` is written whole, via a temp
 file). Rerunning after a failed set picks it up again and reuses the blind prediction already stored for exactly those
 replay IDs (`review\folder.py stored_prediction`): it was stored before the analyzer ran, so it stays blind and is never
@@ -606,6 +609,64 @@ followed it. shog's decisions (Q1-Q4, 2026-12-19):
 Tests: `tools\tests\test_set_main_char.py` (the helpers, the ingest, migration 0027, the MR step, the report sections,
 the 2HP flow's set mode), web `api\tests\test_char_switch.py` (player_set MR, player_character, the profile's characters,
 the per-game Vs filter, character_matchup).
+
+## Queue planner: sets per player pair (2026-12-22, T-175 / T-176)
+
+Until T-175 `queue plan` grouped only games next to each other in the global played order. In a mixed-player list (a
+low-MR sample: the 300 newest games across many players) other players' games sit between a pair's games, so nearly every
+set became one game (sample 2: 293 sets from 298 games; by pair, 138). shog's decisions (Q1-Q7, 2026-12-22):
+
+- **Per pair (Q1).** `review\queue.py group(games, F, times, before)` walks the games in played order and keeps one open set
+  per pair: battle type and both (CFN ID, character), side-free (`pair_key`; sides can swap between games). A pair's run
+  ends when the gap to its next game is over 5 minutes (ranked, casual; battle hub too; Q8) or over 30 minutes (custom
+  room) (Q2, `gap_limit`, `GAP_DEFAULT`, `GAP_MINUTES`), or when a ranked set reaches 3 games (`RANKED_CAP`). Sets are numbered by their first
+  game, so played order is kept. Battle types are the capture's `info.battle_type`, Buckler's `replay_battle_type`
+  (`intake\captures.py BATTLE_TYPES`: 1 ranked, 2 casual, 3 battle hub, 4 custom room).
+- **Untimed games (Q3).** A game with no Buckler time (no `uploaded_at` in its sidecar or any battle log) joins its pair's
+  open set with no gap check; the ranked cap still holds, and the set carries `"untimed": true` in `sets.json` (every set
+  has the key). Gaps are measured to the open set's last timed game.
+- **Rematches (Q4, Q8).** No special case for an immediate rematch of the same two players and characters: the gap rule
+  separates rematches. Measured on 2026-12-22 (sf6.db's timed ranked sets): uploads inside a 3-game set are 1-5 minutes
+  apart (1,380 gaps, one at 5), while the same pair's next game after a decided set came 6-10 minutes later 34 times. The
+  first rule (10 minutes, Q2) merged those rematches, so shog set the ranked / casual gap to 5 minutes (Q8, 2026-12-22).
+  A rematch inside 5 minutes after a 1- or 2-game set would still join it up to the cap; `queue run` stops a ranked set
+  that is decided before its last game (`SPLIT NEEDED`), and `queue regroup` holds such a group (below).
+- **Times (T-176).** `intake\captures.py battle_log_times(extra_files=(), root=None)` reads every battle-log `*.json` and
+  every `ids_*.txt` in `tools\batch` and its subfolders (Q11; `__pycache__` skipped; a list in `tools\batch\scratch_1750\`
+  was missed, and the per-CFN battle logs there were not read), and `queue plan --ids-file F` passes
+  F, so its timestamp comments count wherever the file is. `played_order(ids, times=None)` takes the times already read.
+  `queue._info` reads a capture's info block with `raw_decode` from the `"info"` key (about 4x faster than loading the
+  whole capture), the whole capture when that fails.
+- **Regrouping what was ingested (Q5, Q7).** `py tools\cli.py queue regroup RUN_DIR` (`review\regroup.py`) re-plans a run's
+  captures (the IDs in its `sets.json` and `sets.planner.json`, plus every other game of their sf6.db sets, plus sf6.db
+  games of the same pairs played within 30 minutes of them with their sets: a split across two runs) with `group`,
+  without the "already in sf6.db" filter, and compares with sf6.db: a group is the connected old sets and new sets that
+  share games, unchanged when it is one old set with exactly the new set's games. The dry run (read-only) writes
+  `RUN_DIR\regroup.json` (old set keys and games, the new grouping, timed / untimed; no results) and prints the changed
+  groups; `--scan [RUN_DIR ...]` runs it over several runs (folder patterns allowed, as `work\queue-*`; default every `work\queue-*`). Groups with a Full / Tournament
+  (not Quick) or excluded old set, a game whose capture is missing, or a ranked old set that already has a winner but
+  would be merged or split (a rematch inside the gap: sf6.db knows that set ended, the blind planner can't) are held:
+  listed, never applied. That last check reads `sets.winner_player_id` to keep `--apply` off finished sets;
+  `regroup.json` says only that the set was decided. Held groups stay as they are (Q9); `--scan` also writes every held
+  group across the runs scanned to one file (`--held-out FILE`: run, old set keys, reason) for shog to look at. `--apply` (the
+  reviewer, after shog has seen the dry run) takes the sf6.db lock as a batch (waits for a running long job; one backup),
+  re-plans under the lock and, per changed group, writes each old set's review layer to
+  `history\review-export\deleted\regroup-<date>\` and removes its ingest export from `review-export\sets\` (restore_review
+  loads every file there, whatever sf6.db holds, and would bring the graded prediction back), deletes it with
+  `store.delete_set`, renames its review folder `<folder>_superseded` (the merged set's folder would have the same name;
+  `reanalyze.folder_index` skips superseded folders), and writes `RUN_DIR\regroup\sets.json` with only the merged sets.
+  The reviewer runs that through `queue run`: fresh blind predictions (`stored_prediction` matches exact replay IDs, so an
+  old one-game prediction is never reused).
+- **Old predictions leave accuracy.** `store.delete_set` keeps a set's `predictions` row but unlinks it (`set_key`, `grade`,
+  `graded_at` cleared); accuracy counts graded rows only (`findings`), and the site's grades come from the set's
+  `review_docs` `prediction` rows, which are deleted with the set.
+- **delete_set clears `capture_extras_done` (T-175).** That table is keyed by `replay_id`, not `set_key`, and the extras
+  step skips a game listed there, so before T-175 a set deleted and re-ingested with other games got no `press_outcomes` /
+  `fireball_rushes` rows back. `captures` and `capture_queue` (the intake record) stay.
+
+Tests: `tools\tests\test_queue_regroup_t175.py` (interleaved pairs, the 10 / 30-minute gaps, the ranked cap, untimed
+sets, subfolder and given IDs files, `plan` end to end, `delete_set` leaving no rows, the regroup dry run on a tiny
+database, a decided ranked set held, a split across two runs, and `--apply` on a copy).
 
 ## Frame data: ours vs internal (2026-12-17, T-118)
 

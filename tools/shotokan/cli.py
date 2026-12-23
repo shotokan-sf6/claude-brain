@@ -28,6 +28,12 @@ Batches
   queue plan OUT (--ids-file F | --ids A,B | --zip Z | --since DATE) [--focus CFN|NAME | --focus-char CHAR] [--before "YYYY-MM-DD HH:MM"]
   queue run SETS.json [FIRST [LAST]]      Quick-review each set in order (from a frozen copy of the code in the
                                           SETS.json folder's code\\, T-84; runs.jsonl there records its version)
+  queue regroup RUN_DIR [--apply] | --scan [RUN_DIR ...] [--held-out FILE]
+                                          (T-175) re-plan an ingested run with the per-pair rule: the dry run lists the
+                                          sets whose grouping changes (RUN_DIR\\regroup.json); --scan: the runs given
+                                          (patterns allowed; default every work\\queue-* run), --held-out FILE: every held group in one file; --apply (under the sf6.db
+                                          lock) exports + deletes the old sets and writes RUN_DIR\\regroup\\sets.json for
+                                          queue run (fresh blind predictions)
 
 Database and outputs
   db delete-set SET_KEY                   remove a set from every table (backup first; its prediction kept, unlinked)
@@ -569,9 +575,25 @@ def _main(argv=None):
                 for p in glob.glob(os.path.join(paths.REPLAYS, '*.json')) + glob.glob(os.path.join(paths.REPLAYS, '*.json.gz')):
                     if not p.endswith('.meta.json') and datetime.datetime.fromtimestamp(os.path.getmtime(p)).date().isoformat() >= a.since:
                         ids.append(os.path.basename(p).split('.')[0])
-            Q.plan(list(dict.fromkeys(ids)), a.out, focus=a.focus, before=a.before, focus_char=a.focus_char)
+            Q.plan(list(dict.fromkeys(ids)), a.out, focus=a.focus, before=a.before, focus_char=a.focus_char, ids_file=a.ids_file)   # T-176: its comments' times
         elif sub == 'run':
             Q.run(rest[0], int(rest[1]) if len(rest) > 1 else 1, int(rest[2]) if len(rest) > 2 else None)
+        elif sub == 'regroup':   # T-175 (shog 2026-12-22, Q5 / Q7): runs split by the old planner
+            from shotokan.review import regroup as RG
+            ap = argparse.ArgumentParser(prog='queue regroup'); ap.add_argument('runs', nargs='*'); ap.add_argument('--apply', action='store_true')
+            ap.add_argument('--scan', action='store_true'); ap.add_argument('--held-out'); a = ap.parse_args(rest)
+            if a.scan:
+                if a.apply:
+                    sys.exit('--apply takes one run folder, not --scan')
+                import glob as _glob   # run folders may be patterns (work\\queue-*): no shell expands them on Windows
+                runs = [x for r in a.runs for x in (sorted(d for d in _glob.glob(r) if os.path.isdir(d)) or [r])]
+                RG.scan(runs or RG.default_runs(), held_out=a.held_out)   # Q9: every held group in one file
+            elif len(a.runs) != 1:
+                sys.exit('queue regroup RUN_DIR [--apply] | queue regroup --scan [RUN_DIR ...]')
+            elif a.apply:
+                print(RG.describe(RG.apply(a.runs[0], say=lambda m: print(m, flush=True))))
+            else:
+                print(RG.describe(RG.dry_run(a.runs[0])))
         else:
             sys.exit(__doc__)
         return

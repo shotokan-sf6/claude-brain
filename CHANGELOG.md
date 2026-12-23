@@ -2,6 +2,9 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.5.18 (2026-12-22, Queue planner groups sets per player pair; queue regroup; subfolder IDs and logs (T-175, T-176))
+- Bundled tools: the queue planner per player pair, `queue regroup`, the delete_set fix and the IDs-file times (T-175 / T-176).
+
 ## 0.5.17 (2026-12-22, Guard type per move and low / overhead starter metrics (T-173))
 - Bundled tools: guard type per move and the low / ground-overhead starter metrics (T-173).
 

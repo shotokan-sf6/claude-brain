@@ -88,21 +88,30 @@ def gzip_verified(path):
     return path + '.gz'
 
 
-def battle_log_times():
-    """{replay_id: (uploaded_at, battle_type)} from every Buckler battle log the tools have pulled (tools\\batch\\*.json)
-    and every IDs file comment. Times and types only: results are never read here."""
+def battle_log_times(extra_files=(), root=None):
+    """{replay_id: (uploaded_at, battle_type)} from every Buckler battle log the tools have pulled (*.json) and every IDs
+    file comment (ids_*.txt) in tools\\batch and its subfolders (T-176, 2026-12-22: a list in tools\\batch\\scratch_1750\\
+    was missed; Q11: the per-CFN battle logs there too; __pycache__ skipped), and the IDs files in extra_files, wherever
+    they are (`queue plan --ids-file` passes the list it was given; read before the other IDs files). root: the batch
+    folder (tests). Times and types only: results are never read here."""
+    root = root or os.path.join(TOOLS, 'batch')
     out = {}
-    for f in glob.glob(os.path.join(TOOLS, 'batch', '*.json')):
+    found = lambda pat: sorted(f for f in glob.glob(os.path.join(root, '**', pat), recursive=True) if '__pycache__' not in f)
+    for f in found('*.json'):
         try:
             for r in json.load(open(f, encoding='utf-8')):
                 if isinstance(r, dict) and r.get('replay_id') and r.get('uploaded_at'):
                     out.setdefault(r['replay_id'], (r['uploaded_at'][:16].replace('T', ' '), r.get('battle_type')))
         except Exception:
             pass
-    for f in glob.glob(os.path.join(TOOLS, 'batch', 'ids_*.txt')):
-        for line in open(f, encoding='utf-8-sig'):
+    for f in [x for x in extra_files if x] + found('ids_*.txt'):
+        try:
+            lines = open(f, encoding='utf-8-sig').readlines()
+        except OSError:
+            continue
+        for line in lines:
             rid, _, c = line.partition('#')
-            rid, c = rid.strip(), c.strip()
+            rid, c = rid.strip().upper(), c.strip()
             if rid and len(c) >= 16 and c[4] == '-':
                 out.setdefault(rid, (c[:16], c[17:].split(':')[0].strip() or None))
     return out
@@ -285,11 +294,12 @@ def backfill(db=None):
     return k
 
 
-def played_order(ids):
+def played_order(ids, times=None):
     """The replay IDs sorted into played order: Buckler uploaded_at (sidecar or battle log) where every game has one,
     else recorded_at descending (the batch recorder plays newest first), else the order given (callers pass zips newest
-    entry first for the same reason)."""
-    times = battle_log_times()
+    entry first for the same reason). times: a battle_log_times() result already read (queue plan passes one that
+    includes its IDs file, T-176)."""
+    times = battle_log_times() if times is None else times
     key = {}
     for r in ids:
         sc = read_sidecar(r) or {}

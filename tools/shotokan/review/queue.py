@@ -1,6 +1,7 @@
 """Quick-review a batch of captures, one set at a time (2026-12-10; was work\\queue-*\\build_sets.py + queue_auto.py).
 
-  plan(ids, out, focus=None, before=None)   group the captures into sets (played order) -> <out>\\sets.json
+  plan(ids, out, focus=None, before=None)   group the captures into sets (played order) -> <out>\\sets.json;
+                                            per player pair, a run ends at a gap or the ranked cap (group(), T-175)
   run(sets_file, first=1, last=None)        from a frozen copy of the code in <sets.json folder>\\code (T-84);
                                             per set, in order: blind manifest (first game only) + pre-set history ->
                                             prediction stored -> analyzer -> generated note + grade -> meta.json ->
@@ -63,50 +64,126 @@ gen = lambda c: CHAR_PLAN.get(c, f"{c}: the character's main neutral tools and p
 
 
 def _info(rid):
+    """A capture's info block. Read with raw_decode from the "info" key (about 4x faster than loading the whole capture,
+    T-175: queue regroup reads thousands); the whole capture when that fails."""
     import gzip
     p = FD.capture_path(rid)
-    return json.load(gzip.open(p) if p.endswith('.gz') else open(p, encoding='utf-8'))['info']
+    raw = (gzip.open(p) if p.endswith('.gz') else open(p, 'rb')).read()
+    k = raw.find(b'"info"')
+    if k >= 0:
+        try:
+            i = raw.index(b'{', k)
+            info = json.JSONDecoder().raw_decode(raw[i:].decode('utf-8'))[0]
+            if isinstance(info, dict) and 'p1_cfn_id' in info and 'battle_type' in info:
+                return info
+        except ValueError:
+            pass
+    return json.loads(raw)['info']
 
 
-def plan(ids, out, focus=None, before=None, min_focus_games=30, focus_char=None):
-    """Group captures into sets: consecutive games (played order) with the same two players, characters and battle type;
-    ranked sets hold at most 3 games. focus: a CFN ID or name; default = every player in min_focus_games+ of the games
+# T-175 (shog 2026-12-22): sets are grouped per player pair, not by adjacency in the global played order (a mixed-player
+# list interleaves other players' games between a pair's games). Battle types are the capture's info.battle_type, which is
+# Buckler's replay_battle_type (intake.captures.BATTLE_TYPES: 1 ranked, 2 casual, 3 battle hub, 4 custom room).
+RANKED, CASUAL, BATTLE_HUB, CUSTOM = 1, 2, 3, 4
+RANKED_CAP = 3                 # a ranked FT2 set holds at most 3 games
+GAP_MINUTES = {CUSTOM: 30}     # Q2: a pair's run ends when the gap to its next game is over 30 min in a custom room ...
+GAP_DEFAULT = 5                # ... and over 5 min otherwise (ranked, casual; battle hub too; Q8, shog 2026-12-22, was 10)
+
+
+def gap_limit(bt):
+    """Minutes allowed between two games of one set for this battle type."""
+    return GAP_MINUTES.get(bt, GAP_DEFAULT)
+
+
+def _when(t):
+    try:
+        return T.datetime.strptime(str(t)[:16].replace('T', ' '), '%Y-%m-%d %H:%M')
+    except (TypeError, ValueError):
+        return None
+
+
+def pair_key(info):
+    """The pair a game belongs to: battle type and both (CFN ID, character), side-free (sides can swap between games)."""
+    return (info['battle_type'], tuple(sorted(((str(info['p1_cfn_id']), info['p1_char']), (str(info['p2_cfn_id']), info['p2_char'])))))
+
+
+def focus_players(infos, focus=None, focus_char=None, min_focus_games=30):
+    """The focus players' CFN IDs (as plan() documents) from the games' info blocks."""
+    if focus_char:
+        return {str(i[f'{s}_cfn_id']) for i in infos for s in ('p1', 'p2') if i[f'{s}_char'] == focus_char}
+    if focus:
+        return {str(i[f'{s}_cfn_id']) for i in infos for s in ('p1', 'p2') if focus in (str(i[f'{s}_cfn_id']), i[f'{s}_name'])}
+    cnt = C.Counter()
+    for i in infos:
+        cnt.update([str(i['p1_cfn_id']), str(i['p2_cfn_id'])])
+    return {c for c, n in cnt.items() if n >= min_focus_games} or ({paths.PLAYER_CFN} if paths.PLAYER_CFN in cnt else set())
+
+
+def game_time(rid, times):
+    """A game's Buckler time: the sidecar's uploaded_at, else a battle log's (times = intake.captures.battle_log_times())."""
+    return (K.read_sidecar(rid) or {}).get('uploaded_at') or times.get(rid, (None,))[0]
+
+
+def group(games, F, times, before):
+    """Group games into sets (T-175, shog 2026-12-22, Q1-Q4). games: [(replay_id, info)] in played order; F: the focus
+    CFN IDs; times: {replay_id: 'YYYY-MM-DD HH:MM' or None}. Each player pair (both CFN IDs and characters, battle type)
+    is grouped on its own, so other players' games in between don't break its set. A pair's run ends when
+      - the gap to that pair's next game is over gap_limit() minutes (5; 30 in a custom room), or
+      - a ranked set reaches RANKED_CAP (3) games.
+    A game with no time (no uploaded_at in the sidecar or a battle log) joins its pair's open set with no gap check (the
+    ranked cap still holds), and its set is marked "untimed": true. Gaps are measured to the open set's last timed game.
+    Q4 / Q8: no special case for an immediate rematch of the same two players and characters; the gap rule is what
+    separates rematches. Measured on sf6.db's timed ranked sets (2026-12-22): uploads inside a set are 1-5 minutes apart,
+    and the same pair's next game after a decided set came 6-10 minutes later, so the gap is 5 minutes (Q8; 10 merged
+    those rematches). A rematch inside 5 minutes after a 1- or 2-game set would still join it up to the cap (`queue run`
+    stops a ranked set decided before its last game: SPLIT NEEDED). Sets are numbered by their first game, so played
+    order is kept."""
+    sets, open_ = [], {}
+    for rid, i in games:
+        key, bt, t = pair_key(i), i['battle_type'], _when(times.get(rid))
+        cur = open_.get(key)
+        ok = cur is not None and (bt != RANKED or len(cur['ids']) < RANKED_CAP)
+        if ok and t is not None and cur['_last'] is not None:
+            ok = abs((t - cur['_last']).total_seconds()) <= gap_limit(bt) * 60
+        if ok:
+            cur['ids'].append(rid)
+        else:
+            s = 'p1' if str(i['p1_cfn_id']) in F else 'p2'; o = 'p2' if s == 'p1' else 'p1'
+            cur = dict(ids=[rid], focus=i[f'{s}_name'], focus_cfn=str(i[f'{s}_cfn_id']), opp=i[f'{o}_name'], opp_cfn=str(i[f'{o}_cfn_id']),
+                       fc=i[f'{s}_char'], oc=i[f'{o}_char'], bt=bt, ranked=bt == RANKED, _last=None)
+            open_[key] = cur; sets.append(cur)
+        if t is not None:
+            cur['_last'] = t
+    for s in sets:
+        tt = [times.get(x) for x in s['ids']]
+        s['times'] = [str(x)[:16].replace('T', ' ') for x in tt] if all(tt) else []
+        s['untimed'] = not s['times']
+        s['before'] = before
+        del s['_last']
+    return sets
+
+
+def plan(ids, out, focus=None, before=None, min_focus_games=30, focus_char=None, ids_file=None):
+    """Group captures into sets (group(): per player pair, in played order, a run ends at a gap of over 5 minutes (30 in a
+    custom room) or at 3 ranked games). focus: a CFN ID or name; default = every player in min_focus_games+ of the games
     (a player's batch), else the configured player. focus_char: whoever plays that character (a batch of many players;
-    in a mirror, the side listed first). Captures already in sf6.db are left out. Writes <out>\\sets.json."""
+    in a mirror, the side listed first). ids_file: the IDs file the list came from; its timestamp comments are read
+    wherever it is (T-176). Captures already in sf6.db are left out. Writes <out>\\sets.json."""
     con = sqlite3.connect(f'file:{paths.DB}?mode=ro', uri=True)
     have = {r[0] for r in con.execute('select replay_id from games')}; con.close()
-    ids = K.played_order([i for i in ids if i not in have])
-    games = [dict(id=r, i=_info(r)) for r in ids]
+    times = K.battle_log_times(extra_files=[ids_file] if ids_file else ())
+    ids = K.played_order([i for i in ids if i not in have], times=times)
+    games = [(r, _info(r)) for r in ids]
     if not games:
         print('nothing new: every capture given is already in sf6.db'); return []
-    if focus_char:
-        F = {str(g['i'][f'{s}_cfn_id']) for g in games for s in ('p1', 'p2') if g['i'][f'{s}_char'] == focus_char}
-    elif focus:
-        F = {str(g['i'][f'{s}_cfn_id']) for g in games for s in ('p1', 'p2') if focus in (str(g['i'][f'{s}_cfn_id']), g['i'][f'{s}_name'])}
-    else:
-        cnt = C.Counter(); [cnt.update([str(g['i']['p1_cfn_id']), str(g['i']['p2_cfn_id'])]) for g in games]
-        F = {c for c, n in cnt.items() if n >= min_focus_games} or ({paths.PLAYER_CFN} if paths.PLAYER_CFN in cnt else set())
+    F = focus_players([i for _, i in games], focus, focus_char, min_focus_games)
     if not F:
         raise SystemExit('no focus player: no one is in %d+ of these games and the configured player is in none; pass --focus' % min_focus_games)
-    times = K.battle_log_times()
-    sets, cur = [], None
-    for g in games:
-        i = g['i']; s = 'p1' if str(i['p1_cfn_id']) in F else 'p2'; o = 'p2' if s == 'p1' else 'p1'
-        key = (i[f'{s}_cfn_id'], i[f'{o}_cfn_id'], i[f'{s}_char'], i[f'{o}_char'], i['battle_type'])
-        cap = 3 if i['battle_type'] == 1 else 99
-        if cur and cur['key'] == key and len(cur['ids']) < cap:
-            cur['ids'].append(g['id'])
-        else:
-            cur = dict(key=key, ids=[g['id']], focus=i[f'{s}_name'], focus_cfn=str(i[f'{s}_cfn_id']), opp=i[f'{o}_name'], opp_cfn=str(i[f'{o}_cfn_id']),
-                       fc=i[f'{s}_char'], oc=i[f'{o}_char'], bt=i['battle_type'], ranked=i['battle_type'] == 1)
-            sets.append(cur)
-    for s in sets:
-        tt = [(K.read_sidecar(x) or {}).get('uploaded_at') or times.get(x, (None,))[0] for x in s['ids']]
-        s['times'] = tt if all(tt) else []
-        s['before'] = before or T.datetime.now().strftime('%Y-%m-%d %H:%M'); del s['key']
+    sets = group(games, F, {r: game_time(r, times) for r in ids}, before or T.datetime.now().strftime('%Y-%m-%d %H:%M'))
     os.makedirs(out, exist_ok=True)
     json.dump(sets, open(os.path.join(out, 'sets.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=0)
-    print(f"{len(games)} games -> {len(sets)} sets ({sum(1 for s in sets if s['times'])} timed); focus {dict(C.Counter(s['focus'] for s in sets))}")
+    print(f"{len(games)} games -> {len(sets)} sets ({sum(1 for s in sets if s['times'])} timed, {sum(1 for s in sets if s['untimed'])} untimed); "
+          f"focus {dict(C.Counter(s['focus'] for s in sets))}")
     return sets
 
 

@@ -353,11 +353,15 @@ def prune_applied(db):
 def delete_set(con, set_key, db=None):
     """Remove a set from every table that has a set_key (e.g. a set grouped wrong, to be re-ingested with other games;
     2026-12-14). Backs up first. Its blind prediction is kept but unlinked (set_key and grade cleared): predictions are
-    the review layer. Returns {table: rows removed}."""
+    the review layer. Returns {table: rows removed}.
+    T-175 (2026-12-22): also the set's games' capture_extras_done rows (keyed by replay_id, not set_key). The extras step
+    skips a game listed there, so a set re-ingested with other games (queue regroup) got no press_outcomes /
+    fireball_rushes rows back for its old games."""
     path = db or con.execute('PRAGMA database_list').fetchone()[2]
     if path and os.path.exists(path):
         backup_recent(path, 'delete-set')
     out = {}
+    rids = [r for (r,) in con.execute('SELECT replay_id FROM games WHERE set_key=?', (set_key,))]
     tabs = [t for (t,) in con.execute("SELECT name FROM sqlite_master WHERE type='table'")
             if 'set_key' in [r[1] for r in con.execute(f'PRAGMA table_info("{t}")')]]
     for t in tabs:
@@ -366,6 +370,9 @@ def delete_set(con, set_key, db=None):
         else:
             n = con.execute(f'DELETE FROM "{t}" WHERE set_key=?', (set_key,)).rowcount
         if n: out[t] = n
+    if rids and con.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='capture_extras_done'").fetchone():
+        n = con.execute(f"DELETE FROM capture_extras_done WHERE replay_id IN ({','.join('?' * len(rids))})", rids).rowcount
+        if n: out['capture_extras_done'] = n
     con.commit()
     return out
 
