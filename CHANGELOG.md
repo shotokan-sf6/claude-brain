@@ -2,6 +2,9 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.5.25 (2026-12-24, README thanks)
+- README: one more thank-you, for technical support and resources.
+
 ## 0.5.24 (2026-12-24, README thanks)
 - README: thanks to Satorha, Schmiddy, DoYouWannaTaste, Cheez and Exous for their feedback and help testing SHOTOKAN.
 

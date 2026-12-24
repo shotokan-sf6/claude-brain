@@ -71,7 +71,7 @@ New to Claude? The tools repo has a [step-by-step guide](https://github.com/shot
 
 ## Thanks
 A note from .shog, who made SHOTOKAN:
-- Wael, for his work in helping speed up replay capture. Check out his project, [SF6 Overdrive Edition](https://www.nexusmods.com/streetfighter6/mods/4523).
+- Wael, for his technical support and resources, and his work in helping speed up replay capture. Check out his project, [SF6 Overdrive Edition](https://www.nexusmods.com/streetfighter6/mods/4523).
 - My training partners in the AZFGC (Arizona FGC).
 - The Newbie Fight Club players, for helping beta test SHOTOKAN.
 - Satorha, Schmiddy, DoYouWannaTaste, Cheez and Exous, for their feedback and help testing SHOTOKAN.
