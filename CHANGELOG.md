@@ -2,6 +2,9 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.5.24 (2026-12-24, README thanks)
+- README: thanks to Satorha, Schmiddy, DoYouWannaTaste, Cheez and Exous for their feedback and help testing SHOTOKAN.
+
 ## 0.5.23 (2026-12-24, Hands-off batches, faster round endings, Ed's Flicker, players who changed name, lengths end with the round)
 - T-192: bundled tools updated (special strengths from the move id map's strength families, not only from the capture's own OD); version bump.
 - T-192 (second part): bundled tools updated (one strength gate for Classic and Modern, no strength on one-version specials and button-picked follow-ups); version bump.
