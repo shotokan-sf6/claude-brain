@@ -103,6 +103,9 @@ SPREAD = 2           # T-128: a special whose clean, same-stun samples spread ov
 SPACING_R2 = 0.4     # T-128: ... and only when advantage rises with the distance at least this cleanly (least squares r2)
 ACTIVE_COVER = 3     # T-128: active frames need this many samples on every later active frame ...
 ACTIVE_LATE = 10     # ... and this many on later frames in all, else 'few samples'
+NO_HIT_STARTS = 50   # T-192: an id Capcom doesn't list that started this often ...
+NO_HIT_SHARE = 0.05  # ... and touched the opponent on fewer of its starts than this has no hitbox of its own
+ATTACK_SHARE = 0.8   # T-192: an id that touched the opponent on this share of its starts or more attacks, whatever its table row
 CARRY_N = 3          # F4: agreeing samples a new patch needs before its own value replaces the carried one
 PUBLISH_AGREE = 0.85  # P4: a field with a cross-check exports when this share of compared moves agrees
 REFERENCE_PATCH = '20261013'   # the patch the local wiki / FAT copies describe (pulled 2026-11 / FAT file 2026-10-22): the check compares it
@@ -375,6 +378,9 @@ def facts_from_capture(path, loaded=None):
                         letgo_open = total is None and p[2] is not None and p[3] is not None and ((af(j - 1) or 0) < p[2] - 1 or p[2] >= p[3])
                         free_ok = not MOVEMENT.match(nj) and a.get('act_st_name') not in HIT_ST | DOWN_ST
                         rel_ = _related(pj, nj, A, ch)
+                        if a.get('use_start'):   # label_capture saw the same move done again (T-214): not a part, whatever its name
+                            end_reason, next_name = 'next', nj
+                            break
                         if free_ok and ((not pressed and (A.is_move(nj, ch) or rel_) and (letgo_open or rel_))
                                         or A._same_move(pj, nj)                      # a landing / recovery part, buttons mashed or not
                                         or (pressed and letgo_open and rel_ and not pj.startswith(('ATK_', 'NG')))):   # a special's or super's own next part
@@ -1844,6 +1850,130 @@ def chains(per):
     return out
 
 
+CONTACT_FREE = ('start', 'vote', 'vote_m', 'motion', 'od', 'chain')   # obs kinds that need no contact
+
+
+def own_obs(obs):
+    """A no-hitbox move's obs without the contacts credited to it (its follow-ups' and what else touched the opponent
+    meanwhile): the starts and votes, and the whiff totals (T-192)."""
+    out = {k: v for k, v in obs.items() if k in CONTACT_FREE}
+    for k in ('total', 'run'):
+        w = C.Counter({key: n for key, n in (obs.get(k) or {}).items() if _parse(key)[0] == 'whiff'})
+        if w: out[k] = w
+    return out
+
+
+def pooled(per):
+    """{(char, move id): {'obs': the id's obs over every patch, 'st' / 'od': its strength and OD from all its votes}}: what
+    an id is doesn't change with the patch, and a patch with a few starts can't say (T-192)."""
+    from . import actionids as AID
+    out = {}
+    for (_, ch, mv), a in per.items():
+        o = out.setdefault((ch, mv), {})
+        for kind in ('start', 'contact', 'spawn', 'vote', 'od'):
+            if a['obs'].get(kind): o.setdefault(kind, C.Counter()).update(a['obs'][kind])
+    for k, o in out.items():
+        n = sum((o.get('od') or {}).values()) or sum((o.get('start') or {}).values())
+        d = AID.decide(o.get('vote') or {}, n, (o.get('od') or {}).get('1', 0))
+        out[k] = dict(obs=o, st=d['strength'], od=d['od'])
+    return out
+
+
+def no_hitbox(ch, name, label, inp, kind, pool, cc_dir=None):
+    """Whether a move has no hitbox of its own (T-192, 2026-12-23): a stance, run, dash, install or feint, whose contacts in
+    move_obs are its follow-ups' (Sprint's 21f is the slide it runs into; Jus Cool's 25f is Funky Slicer) or a stray
+    projectile's, so it gets no startup, advantage or damage. Capcom's table decides where it lists the move
+    (capcom.no_attack; the version by the id's votes on every patch), unless the id itself connects on ATTACK_SHARE+ of its
+    starts (Marisa's Scutum counter-throw shares Scutum's input); elsewhere the captures do: NO_HIT_STARTS+ starts with a
+    contact on under NO_HIT_SHARE of them (Blanka's hops, Vanishing Sun). A move that spawns its own projectile on half its
+    starts (its startup is the projectile's: measure), a throw and a Drive move never are, nor an air normal by its contacts
+    (thrown out in jumps)."""
+    from . import capcom as CC
+    if kind in ('throw', 'drive') or not name: return False
+    st, od, ob = pool.get('st'), pool.get('od'), pool.get('obs') or {}
+    starts, touched, spawned = (sum((ob.get(k) or {}).values()) for k in ('start', 'contact', 'spawn'))
+    if not starts or touched >= ATTACK_SHARE * starts or spawned >= 0.5 * starts: return False
+    lab = label
+    if kind == 'special' and lab and st and not od:   # the version all its votes give
+        lab = f'{base_label(lab)} ({st})'
+        m = BUTTON_END.match(inp or '')
+        if m and m.group('st'): inp = with_strength(inp[:m.start('st')] + inp[m.end('st'):], st)
+    if kind != 'normal':
+        got = CC.no_attack(ch, lab, inp, cc_dir)
+        if got is not None: return got
+    if starts < NO_HIT_STARTS or name.startswith('ATK_8') or spawned >= NO_HIT_SHARE * starts: return False
+    return touched < NO_HIT_SHARE * starts
+
+
+FOLLOW = re.compile(r' > |follow-up')
+
+
+class _Map:
+    """The id map being built, in the form map_strength_names / map_one_version read it (actionids' load())."""
+    def __init__(self, patches): self._m = {'patches': patches}
+    def load(self): return self._m
+
+
+def analyzer_labels(chars, ids):
+    """T-192 (2026-12-23): the labels the analyzer writes. label_capture names a special without a strength when it is one
+    version whatever the button (Jus Cool, Quick Dash Shoryuken) or a follow-up its own button picks (Lynx Song > Leopard
+    Snap), so a measured entry that kept the id's strength in its label was never found by it. Same rule, same code
+    (shared_core_analyze.strength_rule / takes_strength) over the map being built; every name the map holds stands for the
+    move list. A follow-up inside a special that comes in strengths (Demon Raid > Demon Guillotine, Freeflow Kicks 2) keeps
+    its strength: label_capture carries the starter's. Only the label changes: the input, the strength field and the
+    variants stay. Returns the number changed."""
+    import shared_core_analyze as A
+    m, n = _Map(ids), 0
+    for ch, by in chars.items():
+        entries = [e for p in ids.values() for e in (p.get(ch) or {}).values() if e.get('name')]
+        strengths = A.name_strengths({e['name'] for e in entries})
+        shown = lambda v, od=False: A.list_name(v, strengths, od, ch)
+        in_strengths = A.strength_rule(ch, strengths, {shown(e['name'], e.get('od')) for e in entries}, m)
+        fams = {A.special_base(e['name']) for e in entries if A.special_split(e['name'])[0] and in_strengths(e['name'], A.special_base(e['name']))}
+        for mvs in by.values():
+            for mv in mvs:
+                got = LABEL_STRENGTH.search(mv.get('label') or '')
+                if not got or mv.get('kind') != 'special' or not mv.get('name'): continue
+                b = A.special_base(mv['name'])
+                carried = b in fams and FOLLOW.search(f"{mv['label']} {mv.get('input') or ''}")
+                if not b or (carried or in_strengths(mv['name'], b)) and A.takes_strength(mv['name'], got.group(1), ch): continue
+                own = A.pretty(shown(mv['name']), ch)   # a name that always reads its strength keeps it (Luke's Flash Knuckle (L))
+                new = own if LABEL_STRENGTH.search(own) else base_label(mv['label'])
+                if new != mv['label']: mv['label'] = new; n += 1
+    return n
+
+
+def ed_5hp(chars):
+    """T-196: Ed's 5HP is measured under SPA_SP5_START, the start every 5HP plays, and read 'SP5 (H)', a special. It is the
+    normal 5HP: the values are the tap's (10f, -2 on block; most presses are taps). The full hold shares the id, so it has no
+    measured row of its own and 5[HP] reads Capcom's; SPA_SP5_TURNEND is its last part, not a move, and goes. Returns the
+    number of rows changed."""
+    n = 0
+    for mvs in (chars.get('Ed') or {}).values():
+        keep = []
+        for mv in mvs:
+            if (mv.get('name') or '').startswith('SPA_SP5_') and not (mv['name'] == 'SPA_SP5_START' and mv.get('label') == '5HP'):
+                n += 1
+                if mv['name'] != 'SPA_SP5_START': continue
+                mv.update(label='5HP', input='5HP', input_how='ours', kind='normal', strength=None)
+            keep.append(mv)
+        mvs[:] = keep
+    return n
+
+
+def ed_flicker(chars):
+    """T-214: Ed's Psycho Flicker pull (raw name SP_01_PsychoAnchor*, ids 929-932 after a charged Flicker, 956-958 after OD) is
+    a part of the Flicker, not a move: its rows go. Named 'Psycho Anchor' with a motion read from stray inputs, it took Psycho
+    Spark's values (236P, -5 on block). The start is shared by the quick and the charged Flicker and most starts are quick,
+    so its row stays the quick one's; the charged ones read Capcom's 236[LK] / 236[MK] / 236[HK] rows (capcom.find).
+    Returns the number of rows changed."""
+    n = 0
+    for mvs in (chars.get('Ed') or {}).values():
+        keep = [mv for mv in mvs if not (mv.get('name') or '').startswith('SP_01_PsychoAnchor')]
+        n += len(mvs) - len(keep); mvs[:] = keep
+    return n
+
+
 def build(con=None, patches=None, folder=FRAME_DATA, write_files=True, write_table=True, fat=None, quiet=False):
     """Roll move_obs up per (patch, character, root id): move_frames rows, the export and the id map. Returns the export."""
     import shared_core_analyze as A
@@ -1852,6 +1982,7 @@ def build(con=None, patches=None, folder=FRAME_DATA, write_files=True, write_tab
     chain_of = chains(per)
     ids = id_map(per, chain_of)
     order = sorted({p for p, _, _ in per})
+    pool = pooled(per)
     part_ids = {(p, ch): {pid for r in roots.values() for pid in r} for (p, ch), roots in chain_of.items()}
     # rows per patch, with carry-forward
     chars = {}
@@ -1889,16 +2020,18 @@ def build(con=None, patches=None, folder=FRAME_DATA, write_files=True, write_tab
                 label = common_name(fd, inp, knd, label)   # T-132: the name the site shows on hover (6HK: its common name)
             elif inp and label and re.search(r'\[[LMH]?(PP|KK|P|K)\]', inp) and '(hold)' not in label:
                 label = f'{base_label(label)} (hold)' + label[len(base_label(label)):]   # T-132: 236[HP] Hooligan Combination (hold)
-            fields = measure(ob, ch, raw_dmg.get(ch), air=bool(name and name.startswith('ATK_8')) or bool(ob.get('air')),
+            bare = no_hitbox(ch, name, label, inp, knd, pool[(ch, mv)], os.path.join(folder, 'capcom'))
+            fields = measure(own_obs(ob) if bare else ob, ch, raw_dmg.get(ch), air=bool(name and name.startswith('ATK_8')) or bool(ob.get('air')),
                              special=knd in ('special', 'super'), kind=knd, aerial=bool(inp and str(inp).startswith('j.')))
             for fk in ('reach', 'reach_vs_move'):
-                r = ref_get(fd.get(fk), inp) if inp else None
+                r = ref_get(fd.get(fk), inp) if inp and not bare else None
                 if r and isinstance(r, list) and len(r) >= 3:
                     fields[fk] = _field(r[0], r[2], r[2], kind='dist', hi=r[1], note='p90 / max contact distance (units; 2 units = 1 square), all patches (whiff_reach.py)')
             modern = (ob.get('start') or {}).get('modern', 0)
             here[(ch, mv)] = dict(id=mv, name=name, label=label, input=inp, input_how=how, kind=knd, strength=st, od=od,
                                   _cmp=before, _votes=e.get('votes') or {},
-                                  id_status=e.get('status'), **({'status_carried': carried_from} if carried_from else {}), starts=starts, modern_share=round(modern / starts, 3) if starts else 0,
+                                  id_status=e.get('status'), **({'status_carried': carried_from} if carried_from else {}),
+                                  **({'no_hitbox': True} if bare else {}), starts=starts, modern_share=round(modern / starts, 3) if starts else 0,
                                   parts=sorted((chain_of.get((p, ch), {}).get(mv) or {}), key=lambda q: -chain_of[(p, ch)][mv][q])[:8],
                                   fields=fields, patch=patch)
         # carry-forward (F4) and the patch-notes marks (Q9)
@@ -1952,6 +2085,9 @@ def build(con=None, patches=None, folder=FRAME_DATA, write_files=True, write_tab
                     mv['_cmp_variant'] = seen[mv['_cmp']]
                 elif mv.get('_cmp'):
                     seen.setdefault(mv['_cmp'], mv['id'])
+    analyzer_labels(chars, ids)   # T-192: last, so the inputs, variants and order above stay as they were
+    ed_5hp(chars)
+    ed_flicker(chars)   # T-214: the pull is no move of its own
     export = dict(version=VERSION, built=dt.date.today().isoformat(), patches=order,
                   source='SHOTOKAN: measured from replay captures (T-114). Keyed by the game action id; values per patch.',
                   thresholds=dict(min_n=MIN_N, min_agree=MIN_AGREE, min_n_dist=MIN_N_DIST, carry_n=CARRY_N, publish_agree=PUBLISH_AGREE),
@@ -1989,6 +2125,30 @@ def build(con=None, patches=None, folder=FRAME_DATA, write_files=True, write_tab
     export['_check'] = rep
     export['_formula'] = formula
     return export
+
+
+def relabel(con, folder=FRAME_DATA, dry=False):
+    """T-192: the analyzer's labels and the no-hitbox rule on the move_frames.json already built, without measuring again:
+    the values, their patches and the id map (action_ids.json) stay as they are, only labels change (analyzer_labels) and
+    the moves without a hitbox (no_hitbox, over move_obs) lose the fields their follow-ups gave them. Reads sf6.db only; its
+    move_frames table follows at the next build. Returns (labels changed, [(char, patch, move) now without a hitbox])."""
+    path = os.path.join(folder, EXPORT)
+    ex, ids = load_export(folder), json.load(open(os.path.join(folder, ID_MAP), encoding='utf-8'))
+    per = _load_obs(con)
+    pool, bare = pooled(per), []
+    for ch, by in ex['characters'].items():
+        for patch, mvs in by.items():
+            for mv in mvs:
+                p = pool.get((ch, mv['id']))
+                if mv.get('no_hitbox') or not p: continue
+                if not no_hitbox(ch, mv['name'], mv['label'], mv['input'], mv['kind'], p, os.path.join(folder, 'capcom')): continue
+                a = per.get((patch, ch, mv['id'])) or next((per[k] for k in sorted(per, reverse=True) if k[1:] == (ch, mv['id'])), None)
+                mv['no_hitbox'] = True
+                mv['fields'] = public_fields(measure(own_obs(a['obs']), ch, special=mv['kind'] in ('special', 'super'), kind=mv['kind']) if a else {})
+                bare.append((ch, patch, mv))
+    n = analyzer_labels(ex['characters'], ids['patches']) + ed_5hp(ex['characters']) + ed_flicker(ex['characters'])
+    if not dry: _write_json(path, ex)
+    return n, bare
 
 
 def _write_json(path, obj):

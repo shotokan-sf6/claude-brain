@@ -24,7 +24,7 @@ def game_rows(job):
     if r.get('projectiles') is None: return k, rid, None, None, 'no projectile log'
     side_of = {v: s for s, v in r['side_name'].items()}; pid = {'p1': p1, 'p2': p2}
     rows = [PJ.db_row(k, x, lambda n: pid[side_of[n]]) for x in r['projectiles']]
-    m = {pid[s]: PJ.metrics(r['projectiles'], r['side_name'][s]) for s in ('p1', 'p2')}
+    m = {pid[s]: PJ.metrics(r['projectiles'], r['side_name'][s], r['projectile_short_rounds']) for s in ('p1', 'p2')}
     return k, rid, rows, m, None
 
 

@@ -203,6 +203,7 @@ def pressed_into(fr, p, i, ws, hx, names, mname):
 
 def whiff_windows(fr, names, side_name, side_char, other, frame_data, mname, pretty, rid):
     from shotokan import framedata as FD
+    import shared_core_analyze as A
     out = []
     for w in ('p1', 'p2'):
         p = other[w]; fdw, fdp = frame_data(side_char[w]), frame_data(side_char[p])
@@ -214,11 +215,18 @@ def whiff_windows(fr, names, side_name, side_char, other, frame_data, mname, pre
             aid = f[w].get('action_id'); raw = mname(names, w, aid); key = move_key(raw, pretty(raw, side_char[w]) if raw.startswith('ATK_') else None)
             if key not in frames or (i and continues(fr[i - 1], f, w, names, mname)) or f[w].get('act_st_name') in THROWN:
                 i += 1; continue
+            # T-196, Ed's 5HP: the tap's first part (tap_start) is startup, not a whiff of its own (cut off there, it never came
+            # out), and a hold has no fixed timing (HOLD_VARIES: it can still be charging), so neither makes a row
+            if f[w].get('tap_start') or (raw.startswith('ATK_') and (side_char[w], pretty(raw, side_char[w])) in A.HOLD_VARIES):
+                i += 1; continue
+            began = i                             # the frame of the press
+            while began and fr[began - 1][w].get('tap_start') and fr[began - 1]['round'] == f['round']: began -= 1
             j = i
             while j + 1 < len(fr) and continues(fr[j], fr[j + 1], w, names, mname): j += 1
             S, Ac = startup_of(fdw, key), FD.fd_value(fdw, key, 'active')   # measured > Capcom > wiki (T-188)
             if S is None or not Ac or Ac <= 0:   # an active of 0 is no value (as shared_core_turns.active_frames)
                 i = j + 1; continue
+            if began < i: S -= A.ED_TAP_FRAMES    # T-196: this action starts 6 frames into the move, so its own startup is that much less
             margin = f[w].get('margin_frame') or (j - i + 1)
             rec0 = S + Ac - 1                     # action frame where recovery starts (0-based)
             win = margin - rec0
@@ -240,12 +248,12 @@ def whiff_windows(fr, names, side_name, side_char, other, frame_data, mname, pre
             # the whiffer's front: their box library, else the learned front of this move (T-137 W2); the punisher needs a library
             front = front_fn(libw, learned_front(side_char[w], key)) if libp else None
             src = 'contact'
-            best = best_button_box(fdp, libp, front, fr, w, p, ws, win, press0=i + REACT) if front else 'unknown'
+            best = best_button_box(fdp, libp, front, fr, w, p, ws, win, press0=began + REACT) if front else 'unknown'
             if best == 'unknown': best = best_button(fdp, dx, win)
             else: src = 'boxes'
             # in reach of any of the punisher's ground normals, whatever the window (for short-window whiffs, 2026-11-28)
             if src == 'boxes':
-                in_reach = any(box_reaches(libp, front, b, fr, w, p, max(ws, i + REACT), ws + max(win, 1) - 1 + (st - 1), 1)
+                in_reach = any(box_reaches(libp, front, b, fr, w, p, max(ws, began + REACT), ws + max(win, 1) - 1 + (st - 1), 1)
                                for st, b in buttons(fdp))
             else:
                 in_reach = any(reach_of(fdp, b) is not None and reach_of(fdp, b) >= dx for _, b in buttons(fdp))
@@ -265,8 +273,8 @@ def whiff_windows(fr, names, side_name, side_char, other, frame_data, mname, pre
             if not chance:   # also for punished whiffs: a punish outside a chance came from spacing or a step in
                 why = ('short window' if win < MIN_WINDOW else 'busy' if not free else
                        'no reach data' if src == 'contact' and not fdp.get('reach') else
-                       'edge of reach' if (best_button_box(fdp, libp, front, fr, w, p, ws, win, edge=True, press0=i + REACT) if src == 'boxes' else best_button(fdp, dx, win, edge=True)) not in (None, 'unknown') else 'out of reach')
-                if why == 'edge of reach': best = best_button_box(fdp, libp, front, fr, w, p, ws, win, edge=True, press0=i + REACT) if src == 'boxes' else best_button(fdp, dx, win, edge=True)
+                       'edge of reach' if (best_button_box(fdp, libp, front, fr, w, p, ws, win, edge=True, press0=began + REACT) if src == 'boxes' else best_button(fdp, dx, win, edge=True)) not in (None, 'unknown') else 'out of reach')
+                if why == 'edge of reach': best = best_button_box(fdp, libp, front, fr, w, p, ws, win, edge=True, press0=began + REACT) if src == 'boxes' else best_button(fdp, dx, win, edge=True)
             out.append(dict(game_id=rid, round=f['round'] + 1, round_timer=f['round_timer'], whiffer=side_name[w], punisher=side_name[p],
                             move=key, window=win, distance=round(dx, 2), punisher_state=pst, result=res, why=why,
                             punish=pretty(hit, side_char[p]) if hit else None, pressed=pretty(tried, side_char[p]) if (tried and not hit) else None,

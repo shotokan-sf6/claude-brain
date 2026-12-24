@@ -24,8 +24,9 @@ game-state timeline will share), when the player recovered, what happened during
   state       own_* / opp_* at the burnout frame: health, max health, white (recoverable) health, Drive (the opponent's;
               the player's own is 0), super, distance to the wall behind, cornered; distance; health_lead (percentage points
               of each player's own maximum, own - opp; gamestate.health_lead); opp_burnout.
-  recovery    recovery_frame: the capture frame the flag clears in the same round (NULL when the round ended first);
-              duration: frames burnt out (to recovery, or to the round's last burnt-out frame); ended: recovered / ko / time.
+  recovery    recovery_frame: the capture frame the flag clears in the same round (NULL when the round ended first; a
+              flag that clears in the frames after the round's end is no recovery, T-195);
+              duration: frames burnt out (to recovery, or to the round's last fight frame); ended: recovered / ko / time.
   during      frames after the burnout frame until recovery: dmg_taken / dmg_dealt (life drops, recoverable damage
               included), chip (life lost while blocking, not hit), chip_ko (the player's life reached 0 on a chip frame),
               di_stuns (the opponent's Drive Impacts started during the burnout that stunned the player: the capture's stun
@@ -167,8 +168,9 @@ def facts_from_capture(path, loaded=None):
             rnd = fr[k]['round']
             e = k
             while e < len(fr) and fr[e][s].get('burnout') and fr[e]['round'] == rnd: e += 1
-            recovered = e < len(fr) and fr[e]['round'] == rnd
-            last = e - 1
+            stop = G.fight_stop(fr, k, e)      # the length ends with the round's last fight frame (T-195); damage is read to e
+            recovered = stop < len(fr) and fr[stop]['round'] == rnd and not G.fight_over(fr[stop])
+            last = stop - 1
             n = e
             # ---- the drop that emptied the gauge (the flag starts on that frame; look back a little when it didn't)
             j = next((j for j in range(k, max(0, k - 30), -1) if (fr[j - 1][s].get('drive') or 0) > (fr[j][s].get('drive') or 0)), k)

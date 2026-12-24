@@ -71,13 +71,19 @@ def frame_data(char):
     return _FD[c]
 
 
+# Held moves whose timing depends on how long the button was held, so no single table value fits a press (T-196): Ed's 5[HP]
+# hits 39 to 69 frames after the press and is -2 (Lv1) or +4 (Lv2) on block. The analyzer times and judges them without a
+# table value (startup and block advantage None; the measured advantage stays); framedata.lookup still lists Capcom's.
+HOLD_VARIES = {('Ed', '5[HP]')}
+
+
 def block_adv(char, label):
     """Block advantage for an analyzer move label, or None: our measured value (frame_data/move_frames.json), else
     Capcom's (Classic rows), else the wiki's (T-188, 2026-12-23: framedata.lookup, the order set in T-186 Q3). The
     wiki's normals match the input directly (5MK, 2HP); specials go through the character's aliases ("Shoryuken":
     "623?P", so "Shoryuken (OD)" -> 623PP). Internal (T-118): the value goes only into internal columns (wiki_adv) and
     the check_note words, which the web repo's publish scrubs; the punish verdicts built on it ship."""
-    if not label: return None
+    if not label or (char, label) in HOLD_VARIES: return None
     from shotokan import framedata as FD
     return FD.lookup(char, label, 'block_adv', fd=frame_data(char))[0]
 
@@ -286,6 +292,7 @@ for _c, _rows in {
 for _c, _rows in {
     'Dhalsim': [('ATK_82K', 'j.2K (drill)'), ('ATK_82P', 'j.2P (drill)')],
     'Mai': [('ATK_4HK_TC', '4HK target combo')],
+    'Ed': [('ATK_5HP_MAX', '5[HP]')],   # named by label_ed_5hp (T-196)
     'Marisa': [('ATK_5HP_MAX', '5[HP] (charged)'), ('ATK_4HP_MAX', '4[HP] (charged)'), ('ATK_6HK_MAX', '6[HK] (charged)'), ('ATK_5HK_MAX', '5[HK] (charged)'),
                ('ATK_3HP_MAX', '3[HP] (charged)'), ('ATK_2HK_MAX', '2[HK] (charged)')],
 }.items():
@@ -406,7 +413,8 @@ for _c, _rows in {
                 ('Burning_Air', 'Burn Kick'), ('Burning_Kick', 'Burn Kick'), ('Burning', 'Burn Kick')],
     'Chun-Li': [('HAZANNSHU', 'Hazanshu'), ('HYAKUREN', 'Hundred Lightning Kicks'), ('HYAKURETSU', 'Hundred Lightning Kicks'), ('TENNSHOU', 'Tensho Kicks'), ('KIKOUKEN', 'Kikoken'), ('SPIN', 'Spinning Bird Kick')],
     'Ed': [('SP4', 'Psycho Uppercut'), ('PsychoSpark', 'Psycho Spark'), ('PsychoShoot', 'Psycho Shoot'), ('PsychoCombination', 'Psycho Blitz'),
-           ('PsychoFlicker', 'Psycho Flicker'), ('KILLSTEP_P', 'Kill Rush > Kill Switch'), ('KILLSTEP_B', 'Kill Rush (backward)'), ('KILLSTEP', 'Kill Rush'), ('SP_01_PsychoFlicker', 'Psycho Flicker'), ('SP_01_PsychoAnchor', 'Psycho Anchor')],
+           ('PsychoFlicker', 'Psycho Flicker'), ('KILLSTEP_P', 'Kill Rush > Kill Switch'), ('KILLSTEP_B', 'Kill Rush (backward)'), ('KILLSTEP', 'Kill Rush'), ('SP_01_PsychoFlicker_MAX', 'Psycho Flicker (charged)'), ('SP_01_PsychoFlicker', 'Psycho Flicker'),
+           ('SP_01_PsychoAnchor', 'Psycho Flicker')],
     'Kimberly': [('Hayagake_IZUNA', 'Sprint > Bushin Izuna Otoshi'), ('Hayagake_Jump_Kick', 'Sprint > jump kick'), ('Hayagake_Jump', 'Sprint > jump'),
                  ('Hayagake_LP', 'Sprint > LP'), ('Hayagake_LK', 'Sprint > LK'), ('Hayagake_MK', 'Sprint > MK'), ('Hayagake_HK', 'Sprint > HK'),
                  ('BushinSenpu', 'Bushin Senpukyaku'), ('ChargeChop', 'Vagabond Edge'),
@@ -578,10 +586,10 @@ def attacker_free(fr, a, k_hit, raw, limit=400):
         if fr[j]['round'] != fr[k_hit]['round']: return None
         x, px = fr[j][a], fr[j - 1][a]
         if x.get('act_st_name') in MOVE_STATES or x.get('act_st_name') == 'DEF': return j   # guarding (a proximity guard) is free
-        if x.get('action_id') == px.get('action_id'): continue
+        if x.get('action_id') == px.get('action_id') and not x.get('use_start'): continue
         n = raw(j)
-        if (not n.startswith(FREE_ACTIONS) or move_family(n) == ender or n.upper().endswith(('_LAND', '_END'))
-                or _same_move(cur, n)):
+        if not x.get('use_start') and (not n.startswith(FREE_ACTIONS) or move_family(n) == ender or n.upper().endswith(('_LAND', '_END'))
+                                       or _same_move(cur, n)):   # use_start (label_capture): a new use, whatever its name (T-214)
             cur = n; continue   # the move's own recovery / landing part, or a state that isn't a choice
         af, mf, ef = px.get('action_frame'), px.get('margin_frame'), px.get('end_frame')
         # no separate let-go point (margin_frame == end_frame: a stance, a loop, a part running into the next) -> free, as before
@@ -622,7 +630,9 @@ def block_punish_windows(fr, names, side_name, side_char, other, rid):
     # stood when free) to the attacker, None while the attacker is airborne; up to the hit for a punished window (the punish
     # moves the attacker after that), capped at REACH_FRAMES. hit_frame: the capture frame ('i') of the punish's first hit,
     # for linking the window to its combo (the hits row whose first hit is that frame).
-    punish_windows = []
+    import shared_core_turns   # ref_block
+    from shotokan.gamestate import fight_over
+    punish_windows = []; patch = shared_core_turns.replay_patch(rid)
     FREE_ST = MOVE_STATES | JUMP_STATES | {'PARRY', 'DEF'}
     for side in ('p1', 'p2'):
         o = other[side]; s0 = None
@@ -638,7 +648,8 @@ def block_punish_windows(fr, names, side_name, side_char, other, rid):
                 return bool(n0) and (n0 == n1 or _same_move(n0, n1))
             # a move whose action id changes under the same name mid-blockstun is still the same move (Manon SA1 Arabesque,
             # SAA_01 1200 -> 1201; 2026-12-16, set 65MXMJBX7: its window was skipped and the 3,071 punish of it never counted)
-            if any((fr[j][o].get('action_id') != fr[j - 1][o].get('action_id') and not _part(fr[j - 1][o].get('action_id'), fr[j][o].get('action_id')))
+            if any(fr[j][o].get('use_start')   # the same move done again (T-214: two Flickers in a row share a name)
+                   or (fr[j][o].get('action_id') != fr[j - 1][o].get('action_id') and not _part(fr[j - 1][o].get('action_id'), fr[j][o].get('action_id')))
                    or (fr[j][o].get('action_id') == fr[j - 1][o].get('action_id') and (fr[j][o].get('action_frame') or 0) < (fr[j - 1][o].get('action_frame') or 0))
                    for j in range(s0 + 1, k + 1)):
                 continue   # cancelled or restarted during the blockstun
@@ -647,11 +658,12 @@ def block_punish_windows(fr, names, side_name, side_char, other, rid):
                 y = fr[j][o]; st = y.get('act_st_name')
                 if st == 'DAMAGE' or (y.get('hitstun') or 0) > 0: e = j; hit = True; break
                 if (fr[j][side].get('blockstun') or 0) > 0: break   # blocked something again (a projectile, a second hit)
+                if j > k and y.get('use_start'): e = j; break   # a second one: the first is over (T-214)
                 if st not in FREE_ST and y.get('action_id') != cur and _part(cur, y.get('action_id')):
                     cur = y.get('action_id'); continue   # the move's own landing / recovery part (SPA_SYORYU_START -> SPA_SYORYU_END, 2026-12-10)
                 if st in FREE_ST or y.get('action_id') != cur or (j > k and (y.get('action_frame') or 0) < (fr[j - 1][o].get('action_frame') or 0)):
                     e = j; break
-            if e is None: continue
+            if e is None or (not hit and fight_over(fr[e])): continue   # the round was over before the attacker was free: no window (T-195)
             # frames the attacker's animation stood still (same action, same action_frame) don't count: a Drive Rush out of a
             # Drive Parry froze M. Bison's 5MK recovery for 10 frames, so a -3 (wiki, on block) read -13 (88CEMEJLD G1 R1 @93, 2026-12-16)
             frozen = sum(1 for j in range(k, e) if fr[j][o].get('action_id') == fr[j - 1][o].get('action_id')
@@ -667,6 +679,7 @@ def block_punish_windows(fr, names, side_name, side_char, other, rid):
                     if mf < ef: adv_m = -((j - k) + (mf - af)); break
             rd = []
             for j in range(k, min(len(fr), k + REACH_FRAMES, e + 1 if hit else k + REACH_FRAMES)):
+                if not hit and fight_over(fr[j]): break
                 y = fr[j][o]
                 rd.append(None if (y.get('posY') or 0) > 0.3 else round(abs((fr[k][side].get('posX') or 0) - (y.get('posX') or 0)), 2))
             res, act = ('punished', None) if hit else (None, None)
@@ -682,7 +695,9 @@ def block_punish_windows(fr, names, side_name, side_char, other, rid):
                 res = res or 'held / walked'
             dist = abs((fr[k][side].get('posX') or 0) - (x.get('posX') or 0))
             # T-188: `wiki` is the reference value (measured > Capcom > wiki, block_adv); the field keeps its name (wiki_adv)
-            move = pretty(mname(names, o, aid), side_char[o]); wiki = block_adv(side_char[o], move)
+            # or the move id's own measured value when the label has none and this window doesn't contradict it (T-192, ref_block)
+            move = pretty(mname(names, o, aid), side_char[o])
+            wiki = shared_core_turns.ref_block(block_adv, side_char[o], move, aid, patch, adv_m if hit else adv, turn=False)
             check = punish_check(wiki, adv)
             if hit and wiki is not None and wiki > -5: continue
             if hit and adv_m is not None: adv, adv_src = adv_m, 'margin'   # after `check`, which judges the seen recovery only
@@ -832,6 +847,226 @@ def _actionids():
         return None
 
 
+def map_strength_names(char, aid=None):
+    """The special names that come in strengths for char, from the move id map (T-192, 2026-12-23; shotokan/actionids.py,
+    tools\\frame_data\\action_ids.json, every patch in it): a raw name without its _L / _M / _H (strip_strength) counts when
+    its ids are pinned (status pure) to two or more different strengths by the Classic input vote. Separate ids per strength
+    are the game's own sign that the move has strengths, whatever its animation name says (Elena's Spinning Scythe plays
+    SPA_00_SPIN_SYTHE at every strength, ids 0920-0922 L / M / H). A follow-up, stance move or command grab that plays one id
+    whatever the button (status shared), or whose ids all vote one strength, never counts. Empty without the map."""
+    aid = _actionids() if aid is None else aid
+    if not aid or not char: return frozenset()
+    seen = C.defaultdict(set)
+    for p in (aid.load().get('patches') or {}).values():
+        for e in ((p or {}).get(char) or {}).values():
+            n = e.get('name') or ''
+            if e.get('status') == 'pure' and e.get('strength') in ('L', 'M', 'H') and special_split(n)[0] and not od_name(n, char):
+                seen[strip_strength(n)].add(e['strength'])
+    return frozenset(k for k, v in seen.items() if len(v) >= 2)
+
+
+PHASE = re.compile(r'_(LOOP|LAND|END|HIT)(_|$)', re.I)   # a later part of a special (Blanka's SPA_ROLLING_F_Loop_CR)
+
+
+def map_one_version(char, aid=None):
+    """(names, families) the move id map knows as one version whatever the button for char (T-192, second part, 2026-12-23),
+    which label_capture's capture-derived fallback therefore never labels. An id the Classic votes split over several
+    strengths (status shared, on any patch) is one version: any two punches play A.K.I.'s Sinister Slide
+    0990, and every punch plays Blanka's Electric Thunder 0926. families: the special_base tokens with such an id and no
+    name in map_strength_names (the whole special, its follow-ups and phases with it). names: such a name inside a family
+    that does come in strengths (Ken's Quick Dash Shoryuken SPA_SYORYU_START_FUNJIN), its later phases excepted (PHASE). A
+    shared id under a name that has pinned ones too (Chun-Li's Spinning Bird Kick 0944) isn't listed: that special comes in
+    strengths. Checked family by family against the frame data: none lists L / M / H of its own but Elena's Lynx Whirl (its
+    0956 starts vote LP and MK, so the press can't say) and Jamie's Freeflow Kicks, which the starter decides (carried).
+    Empty without the map."""
+    aid = _actionids() if aid is None else aid
+    if not aid or not char: return frozenset(), frozenset()
+    in_str = map_strength_names(char, aid)
+    str_fams = {special_base(k) for k in in_str}
+    names, fams = set(), set()
+    for p in (aid.load().get('patches') or {}).values():
+        for e in ((p or {}).get(char) or {}).values():
+            n = e.get('name') or ''
+            if e.get('status') != 'shared' or not special_split(n)[0] or od_name(n, char) or strip_strength(n) in in_str: continue
+            if special_base(n) not in str_fams: fams.add(special_base(n))
+            elif not PHASE.search(n): names.add(strip_strength(n))
+    return frozenset(names), frozenset(fams)
+
+
+# Follow-ups whose own button picks them (T-192, second part, 2026-12-23): they never take the starter's strength. The button
+# is in the name (Kimberly's SPA_Hayagake_LP, Elena's SPA_03_MP_2 / SPA_03_LP2 / SPA_03_HP2: the numbered ones were missed
+# before), or the name has to be listed: Yasmine's Mukha ng Langit > Ulan / Kulog / follow-up (SPA_236K_ATK_P / _ATK / _ATK2).
+# Later phases of a start (Cannon Spike's rise and landing) and follow-ups the starter's strength decides (Jamie's Freeflow,
+# Marisa's Dimachaerus) carry it as before.
+BUTTON_FOLLOWUP = re.compile(r'_[LMH][PK]\d*(_|$)')
+BUTTON_FOLLOWUPS = {'Yasmine': ('SPA_236K_ATK',)}
+
+
+def button_followup(n, char=None):
+    """True when the raw special name n is a follow-up picked by its own button (BUTTON_FOLLOWUP, BUTTON_FOLLOWUPS)."""
+    return bool(BUTTON_FOLLOWUP.search(n or '')) or any((n or '').startswith(p) for p in BUTTON_FOLLOWUPS.get(char, ()))
+
+
+def strength_split(n):
+    """('SPA_CANNONSPIKE', 'H', '') for a special's raw name with an _L / _M / _H in it, else None."""
+    pre, core = special_split(n)
+    m = re.match(r'(.+?)_(L|M|H)(_.*)?$', core) if pre else None
+    return (pre + m.group(1), m.group(2), m.group(3) or '') if m else None
+
+
+def name_strengths(names):
+    """{name before the strength ('SPA_CANNONSPIKE', 'SPA3', 'ATK_SPA_236P_01'): {'L', 'M', 'H'} seen} over raw names."""
+    out = C.defaultdict(set)
+    for v in names:
+        m = strength_split(v)
+        if m: out[m[0]].add(m[1])
+    return out
+
+
+def list_name(n, strengths, od=False, char=None):
+    """The raw name as the labelling's first passes leave it: an OD special gets _OD, and an _L / _M / _H the move list has
+    alone (name_strengths) goes."""
+    if od and special_split(n)[0] and not od_name(n, char): return strip_strength(n) + '_OD'
+    m = strength_split(n)
+    return m[0] + m[2] if m and len(strengths[m[0]]) == 1 and not SHARED_EX.search(n) else n
+
+
+def strength_rule(char, strengths, names, aid=None):
+    """in_strengths(raw name, special_base): whether the special comes in strengths for char (T-192; the one place it is
+    written: label_capture and the measured frame values' labels, shotokan/moveframes.py, both read it). strengths:
+    name_strengths of the move list; names: the move list's names as the labelling has them (OD ones marked). aid: the
+    actionids module (or anything with its load()); None: no map, the names decide."""
+    has_str = {special_base(k) for k in strengths if special_base(k)}
+    has_str |= {special_base(v) for v in names if special_base(v) and re.search(r'_(L|M|H|EX|OD)(_|$)', special_split(v)[1])}
+    str_names = map_strength_names(char, aid) if aid else frozenset()
+    one_names, one_fams = map_one_version(char, aid) if aid else (frozenset(), frozenset())
+    # a name the move list itself gives in 2+ strengths comes in strengths whatever the votes (Ingrid's SPA_214P_M /
+    # _H_Stock1; Cammy's SPA_CANNONSTRIKE, the airborne part of SPA_CANNONSTRIKE_L_START / _M_START / _H_START)
+    listed = {k for k, v in strengths.items() if len(v) > 1}
+    listed |= {strip_strength(v) for v in names if strength_split(v) and strength_split(v)[0] in listed}
+
+    def in_strengths(n, b):
+        k = strip_strength(n)
+        return k in str_names or (b in has_str and (k in listed or (k not in one_names and b not in one_fams)))
+    return in_strengths
+
+
+def with_strength_name(n, st):
+    """The raw special name with the strength st in it ('SPA_CANNONSPIKE_H_START', 'L' -> 'SPA_CANNONSPIKE_L_START')."""
+    m = re.match(r'(.*?)((?:_(?:START|Start|Loop|LOOP|LAND|Land|END|End|CR|AIR|Air))*)$', strip_strength(n))
+    return f'{m.group(1)}_{st}{m.group(2)}'
+
+
+def takes_strength(n, st, char=None):
+    """Whether the raw special name n can be shown with the strength st: not a follow-up its own button picks, an OD or
+    enhanced name, nor one whose label already says its version ('Sun Flare (H, 1 stock)')."""
+    return (not button_followup(n, char) and not od_name(n, char) and not enhanced_name(n, char)
+            and pretty(with_strength_name(n, st), char).endswith(f'({st})')   # a known special label
+            and not re.search(r'\([^)]*[,/][^)]*\)|\(OD\)', pretty(n, char)))
+
+
+ED_TAP_FRAMES = 6   # a tapped Ed 5HP leaves SPA_SP5_START after 6 frames; one cut off by then can't be told from a hold
+
+
+def label_ed_5hp(d, fr, s, nm):
+    """Ed's 5HP on side s, in place (T-196, 2026-12-23). Every 5HP starts in SPA_SP5_START: a tap goes into ATK_5HP after 6
+    frames (later when the button is let go late), a hold stays in SP5 and hits 39 frames after the press at the
+    earliest, 69 on a full hold (its action_frame reads 68 or more either way: the counter jumps to 60 on release, so it is not
+    time from the press). Before, the
+    press read 'SP5' and a tapped 5HP was never counted as one (sf6.db: 1,313 neutral SP5 presses, no 5HP).
+    An SP5 run that goes into ATK_5HP, or is over within ED_TAP_FRAMES, reads 5HP; any other reads 5[HP].
+    The tap's start keeps an id of its own (900000 + id, the later-part convention: readers take id % 100000): with ATK_5HP's id, action_frame starting over would read as a
+    second press (shared_core_turns). raw_action_id keeps the game's id."""
+    held = {int(k) for k, v in nm.items() if v.startswith('SPA_SP5_')}
+    tap = {int(k) for k, v in nm.items() if v == 'ATK_5HP'}
+    if not held or not tap: return
+    for aid in held: nm['%04d' % aid] = 'ATK_5HP_MAX'
+    remap, k = {}, 0
+    while k < len(fr):
+        a = fr[k].get(s) or {}
+        if a.get('action_id') not in held: k += 1; continue
+        j = k + 1
+        while (j < len(fr) and (fr[j].get(s) or {}).get('action_id') in held and fr[j].get('round') == fr[k].get('round')
+               and not (fr[j][s]['action_id'] == a['action_id'] and fr[j][s].get('action_frame') == 0 and fr[j - 1][s].get('action_frame'))):
+            j += 1   # SP5's own parts (605-613); the first part starting over is a new press
+        after = (fr[j].get(s) or {}).get('action_id') if j < len(fr) else None
+        if after in tap or j - k <= ED_TAP_FRAMES:
+            for f in fr[k:j]:
+                aid = f[s]['action_id']; new = 900000 + aid
+                nm.setdefault('%04d' % new, 'ATK_5HP')
+                f[s]['action_id'] = new; remap[f['i']] = (aid, new)
+                f[s]['tap_start'] = True   # the whiff windows time the move from here (shared_core_whiffs)
+        k = j
+    for h in d.get('hits') or []:   # the hit list keeps the game's ids
+        for role in ('attacker', 'victim'):
+            r = remap.get(h.get('frame')) if h.get(role) == s else None
+            if r and h.get(role + '_action_id') == r[0]: h[role + '_action_id'] = r[1]
+
+
+# Ed's Psycho Flicker, by the game's move ids (T-214, 2026-12-24; 406 Ed captures, 3,464 Flickers). Each strength has its
+# own ids: the start (every version plays it), the charge loop, the quick shot's parts and one shot per charge level. A charged
+# or OD Flicker that touches the opponent goes on into the pull (raw name PsychoAnchor): 929-933 after a charged one, 956-958
+# after OD, never after a quick shot (2,269 of them).
+FLICKER_START = {934: 'L', 942: 'M', 950: 'H', 959: 'OD'}
+FLICKER_PULL = {i: None for i in range(929, 934)} | {i: 'OD' for i in (956, 957, 958)}   # hit, hit in the air (x2), blocked (Lv2, Lv3); OD the same
+FLICKER_IDS = {i: st for a, b, st in ((934, 941, 'L'), (942, 949, 'M'), (950, 955, 'H'), (959, 959, 'OD')) for i in range(a, b + 1)} | FLICKER_PULL
+FLICKER_CHARGED = {940, 941, 948, 949, 954, 955}   # the shot of a held button: level 2, level 3 (941, 949, 955 have no name in the move list)
+FLICKER_KARA = 3   # frames: one kick's start cut off this soon by the OD start is the OD input's first kick
+FLICKER_ID = {(False, 'L'): 7100000, (False, 'M'): 7200000, (False, 'H'): 7300000, (False, 'OD'): 900000,
+              (True, 'L'): 7400000, (True, 'M'): 7500000, (True, 'H'): 7600000, (True, None): 7700000}   # + the game's id
+THROWN_ID = 8000000   # + the game's id: a frame that isn't the player's own move
+
+
+def label_ed_flicker(fr, hits, s, nm):
+    """Ed's Psycho Flickers on side s, in place, after the OD and strength passes (T-214). One use is one name from its start to its
+    end, taken from its move ids: 'Psycho Flicker (L)' quick, '(charged) (L)' when the shot is a charged one (or a charged
+    pull follows), whether it touches the opponent or not, '(OD)' from the OD start or pull whatever Drive was left (an OD
+    Flicker on under 2 bars read plain). The pull keeps the use's name with _END, a later part (_same_move): never a move.
+    A hold that ends without a shot (cancelled into Kill Rush, or hit first) stays the plain strength. The first frame of
+    a use gets use_start, which every reader that asks "is this still the same move" checks: two in a row are two moves. While
+    Ed is held (HOLD) by a throw or command grab the game plays the grab's own actions on Ed under these ids: no move name.
+    Before, the pull read as a move of its own ('Psycho Anchor', with Psycho Spark's -5 on block), a charged Flicker as the
+    quick one, and a start whose button the input didn't show as a Flicker without a strength."""
+    known = {i for i in FLICKER_IDS if re.search(r'Psycho(Flicker|Anchor)', nm.get('%04d' % i, '')) or (i in (933, 941, 949, 955) and re.fullmatch(r'_?\d*', nm.get('%04d' % i, '')))}
+    if not any(i in known for i in FLICKER_START): return
+    raw = lambda k: (fr[k].get(s) or {}).get('raw_action_id')
+    held = lambda k: (fr[k].get(s) or {}).get('act_st_name') == 'HOLD'
+    remap, k = {}, 0
+
+    def rename(j, new, name):
+        nm['%04d' % new] = name
+        remap[fr[j]['i']] = (raw(j), new); fr[j][s]['action_id'] = new
+
+    while k < len(fr):
+        if raw(k) not in known: k += 1; continue
+        new = lambda k: raw(k) in FLICKER_START and (not k or raw(k) != raw(k - 1) or (fr[k][s].get('action_frame') or 0) < (fr[k - 1][s].get('action_frame') or 0))
+        if held(k) or (raw(k) not in FLICKER_START and k and fr[k].get('round') == fr[k - 1].get('round')):
+            # a grab's action, to its end: the state can change to DAMAGE before the id does. Every run without a start is one
+            # (32 of 32 on the 406 captures); only at the capture's or a round's first frame can a real one be under way
+            r = fr[k].get('round')
+            while k < len(fr) and raw(k) in known and fr[k].get('round') == r and (held(k) or not new(k) or raw(k) == raw(k - 1)):
+                rename(k, THROWN_ID + raw(k), '_%04d' % raw(k)); k += 1
+            continue
+        k0 = k; k += 1
+        while (k < len(fr) and raw(k) in known and not held(k) and fr[k].get('round') == fr[k0].get('round')):
+            if new(k):
+                if not (raw(k) == 959 and k - k0 <= FLICKER_KARA and raw(k - 1) in FLICKER_START): break   # the next Flicker
+            k += 1
+        ids = {raw(j) for j in range(k0, k)}
+        st = 'OD' if any(FLICKER_IDS[i] == 'OD' for i in ids) else next((FLICKER_IDS[i] for i in sorted(ids) if FLICKER_IDS[i]), None)
+        charged = st != 'OD' and bool(ids & FLICKER_CHARGED or any(i in FLICKER_PULL for i in ids))
+        name = 'SP_01_PsychoFlicker' + ('_MAX' if charged else '') + (f'_{st}' if st else '')
+        for j in range(k0, k):
+            rename(j, FLICKER_ID[charged, st] + raw(j), name + ('_END' if raw(j) in FLICKER_PULL else ''))
+        fr[k0][s]['use_start'] = True
+    for h in hits:   # the hit list keeps the game's ids; a shot can land on the frame after Ed's action moved on
+        for role in ('attacker', 'victim'):
+            rid = h.get(role + '_raw_action_id')
+            if h.get(role) != s or rid not in known or h.get('frame') is None: continue
+            r = next((remap[i] for i in range(h['frame'], h['frame'] - 6, -1) if i in remap and remap[i][0] == rid), None)
+            if r: h[role + '_action_id'] = r[1]
+
+
 def label_capture(d):
     """The analyzer's naming pass over one loaded capture (2026-12-15: split out of analyze() so every reader of a capture
     names moves the same way). Picks each side's move list (SF6_MOVES), marks OD specials from their Drive drain and takes
@@ -913,14 +1148,8 @@ def label_capture(d):
         nm = names.get(s) or {}
         ch = side_char.get(s)
         if kimberly_stocks.is_kimberly(ch): kimberly_stocks.rename(nm)   # double cans and the refill by id (T-136)
-        strengths = C.defaultdict(set)   # prefix + core before the strength ('SPA_CANNONSPIKE', 'SPA3', 'ATK_SPA_236P_01') -> strengths
-        def str_split(v):
-            pre, core = special_split(v)
-            m = re.match(r'(.+?)_(L|M|H)(_.*)?$', core) if pre else None
-            return (pre + m.group(1), m.group(2), m.group(3) or '') if m else None
-        for v in nm.values():
-            m = str_split(v)
-            if m: strengths[m[0]].add(m[1])
+        if ch == 'Ed': label_ed_5hp(d, fr, s, nm)   # his 5HP starts in SPA_SP5_START, tapped or held (T-196)
+        strengths = name_strengths(nm.values())   # from the names before step 2
         starts = C.defaultdict(lambda: [0, 0])
         for k in range(1, len(fr)):
             a, b = fr[k].get(s), fr[k - 1].get(s)
@@ -932,11 +1161,9 @@ def label_capture(d):
         for aid, (od, no) in starts.items():
             key = '%04d' % aid
             if od and od >= no and not od_name(nm[key], ch):
-                nm[key] = strip_strength(nm[key]) + '_OD'
+                nm[key] = list_name(nm[key], strengths, True, ch)
         for key, v in list(nm.items()):
-            m = str_split(v)
-            if m and len(strengths[m[0]]) == 1 and not SHARED_EX.search(v):
-                nm[key] = m[0] + m[2]
+            nm[key] = list_name(v, strengths)
         # An OD special's later phases (e.g. Cannon Spike's rise and landing) are separate actions that reuse the
         # plain animation names; give them the OD label too, by remapping their ids for the rest of this capture.
         base = lambda n: special_base(n, letters=True)
@@ -958,8 +1185,16 @@ def label_capture(d):
         # plays SPA_CANNONSPIKE_H; Spiral Arrow's name matched the button about half the time). The capture's per-frame input
         # bitmask does: 0x10 LP, 0x20 MP, 0x40 HP, 0x80 LK, 0x100 MK, 0x200 HK (checked on thousands of normals, Classic controls).
         # The strength is the last new button press in the 10 frames before the special starts (so a normal cancelled into the
-        # special doesn't count). Only for specials that come in strengths (the move list has an L/M/H or OD version of them);
-        # OD-remapped actions keep their OD label; the strength carries through the special's later phases.
+        # special doesn't count). Only for specials that come in strengths; OD-remapped actions keep their OD label; the
+        # strength carries through the special's later phases. Which specials come in strengths (T-192, 2026-12-23;
+        # strength_rule's in_strengths, both control types): those the move id map shows with separate ids pinned to 2+ strengths
+        # (map_strength_names: per character and special, the same in every capture), and, for specials the map doesn't
+        # decide, the capture's own sign (has_str: the move list names an L / M / H version, or this capture played the
+        # special's OD version). A special the map knows as one version whatever the button never takes that fallback
+        # (map_one_version: A.K.I.'s Sinister Slide, Blanka's Electric Thunder, Kimberly's Sprint). A follow-up its own button
+        # picks never takes the starter's strength (button_followup). Before T-192 only has_str counted,
+        # so a special whose animation name carries no strength (Elena SPA_00_SPIN_SYTHE / SPA_01_RHINO_HORN, Luke Sand
+        # Blast, Ryu Tatsumaki) got a strength only in the captures where its OD version was also played.
         # T-117 (folded into T-114 Q3, shog 2026-12-17): on Modern controls the input disagreed with the id on about half of
         # special starts (Modern's special button sets the M bit whatever the strength). Classic sides read the input as
         # before (unchanged: on 300 sampled captures the map disagreed with the Classic input on 2.3% of special starts,
@@ -974,22 +1209,18 @@ def label_capture(d):
         rp = _AID.patch_of_replay(info.get('replay_id')) if _AID else None
         BIT = ((0x10, 'L'), (0x20, 'M'), (0x40, 'H'), (0x80, 'L'), (0x100, 'M'), (0x200, 'H'))
         sbase = special_base
-        has_str = {special_base(k) for k in strengths if special_base(k)}   # from the names before step 2
-        has_str |= {sbase(v) for v in nm.values() if sbase(v) and re.search(r'_(L|M|H|EX|OD)(_|$)', special_split(v)[1])}
-        def with_strength(n, st):
-            core = strip_strength(n)
-            m = re.match(r'(.*?)((?:_(?:START|Start|Loop|LOOP|LAND|Land|END|End|CR|AIR|Air))*)$', core)
-            return f'{m.group(1)}_{st}{m.group(2)}'
+        in_strengths = strength_rule(ch, strengths, list(nm.values()), _AID)
         chain, prev_id, prev_base = None, None, None
         for k, f in enumerate(fr):
             a = f.get(s)
             if not a or a.get('action_id') is None: continue
             aid = a['action_id']; n_ = nm.get('%04d' % aid, ''); b_ = sbase(n_)
             if aid != prev_id:
-                st_map = _AID.strength(ch, aid, rp) if (modern and _AID and b_ and b_ != prev_base and aid < 900000 and b_ in has_str) else None
+                st_map = _AID.strength(ch, aid, rp) if (modern and _AID and b_ and b_ != prev_base and aid < 900000 and in_strengths(n_, b_)) else None
                 if st_map:
                     chain = (b_, st_map)
-                elif b_ and b_ != prev_base and aid < 900000 and b_ in has_str and a.get('input') is not None and not modern:
+                elif (b_ and b_ != prev_base and aid < 900000 and in_strengths(n_, b_)
+                      and a.get('input') is not None and not modern):
                     st = None
                     for j in range(k, max(0, k - 10), -1):
                         x, y = fr[j].get(s), fr[j - 1].get(s)
@@ -1003,12 +1234,9 @@ def label_capture(d):
                 elif not (chain and b_ == chain[0]) or aid >= 900000:
                     chain = None
                 prev_base = b_
-            if (chain and b_ == chain[0] and aid < 900000 and not re.search(r'_[LMH][PK](_|$)', n_) and not od_name(n_, ch)
-                    and not enhanced_name(n_, ch)
-                    and pretty(with_strength(n_, chain[1]), side_char.get(s)).endswith(f'({chain[1]})')   # a known special label
-                    and not re.search(r'\([^)]*[,/][^)]*\)|\(OD\)', pretty(n_, side_char.get(s)))):          # keep labels like 'Sun Flare (H, 1 stock)'
+            if chain and b_ == chain[0] and aid < 900000 and takes_strength(n_, chain[1], ch):
                 new_id = 7000000 + {'L': 100000, 'M': 200000, 'H': 300000}[chain[1]] + aid
-                nm.setdefault('%04d' % new_id, with_strength(n_, chain[1]))
+                nm.setdefault('%04d' % new_id, with_strength_name(n_, chain[1]))
                 a['action_id'] = new_id; remap[(s, f['i'])] = (aid, new_id)
             prev_id = aid
         for h in d.get('hits', []):   # the hit list keeps the game's action ids; point them at the strength-labelled ones
@@ -1016,6 +1244,8 @@ def label_capture(d):
                 r = remap.get((s, h.get('frame'))) if h.get(role) == s else None
                 if r and h.get(role + '_action_id') == r[0]: h[role + '_action_id'] = r[1]
         names[s] = nm
+    for s in ('p1', 'p2'):
+        if side_char.get(s) == 'Ed' and names.get(s): label_ed_flicker(fr, d.get('hits') or [], s, names[s])   # by move id, over both passes (T-214)
     mark_super_jumps(fr, names)
     return side_char, names
 
@@ -1253,7 +1483,7 @@ def press_outcome(fr, k, side, o, by_att, side_name):
 
 
 def analyze(path, game_no, focus):
-    from shotokan import revlens   # T-146: the reversal lens split
+    from shotokan import revlens, gamestate   # T-146: the reversal lens split; gamestate.fight_stop: where a round's lengths end (T-195)
     d = load_capture(path)
     side_char, names = label_capture(d)
     info, fr = d['info'], d['frames']
@@ -1425,6 +1655,7 @@ def analyze(path, game_no, focus):
                 # (a special or super changing action id mid-move, e.g. its landing phase, is the same move)
                 def _new(j):
                     cur, prv = V_[j].get('act_st_name'), V_[j - 1].get('act_st_name')
+                    if cur in ATTACK_STATES and V_[j].get('use_start'): return True   # the same special again (T-214)
                     if cur not in ATTACK_STATES or V_[j].get('action_id') == V_[j - 1].get('action_id'): return False
                     return prv not in ATTACK_STATES or prv != cur or cur == 'ATCK'
                 new_press_after_block = any(_new(j) for j in range(last_bs + 1, k_now + 1))
@@ -1532,24 +1763,24 @@ def analyze(path, game_no, focus):
     # ---- events
     events = []
 
-    def lethal_burnout(side, n):
-        return lethal_burnout_at(fr, side, n)   # module level since 2026-12-16 (shared with shotokan/burnout.py)
+    def burnout_event(side, sn, n):
+        """The burnout whose flag is set from frame index sn to n (excluded; len(fr): still set when the capture ends). Its length
+        ends with the round's last fight frame, not in the frames after the K.O. or the wait for the next round (T-195)."""
+        lethal = lethal_burnout_at(fr, side, sn)   # module level since 2026-12-16 (shared with shotokan/burnout.py)
+        start, stop = fr[sn], gamestate.fight_stop(fr, sn, n)
+        last = stop == len(fr) or (gamestate.fight_over(fr[stop]) and not any(f.get('fight_st') == 4 for f in fr[stop:]))   # no fight after it
+        note = f"{(fr[min(stop, len(fr) - 1)]['i'] - start['i']) / 60:.1f}s" + (', to the end of the game' if last else '')
+        return dict(game_id=rid, round=start['round'] + 1, round_timer=start['round_timer'], frame=start['i'],
+                    player=side_name[side], type='lethal burnout' if lethal else 'burnout',
+                    note=note + (' (spent for a combo that killed; not counted as a burnout)' if lethal else ''))
     for side in ('p1', 'p2'):
         start = None
         for n, f in enumerate(fr):
             b = bool(f[side]['burnout'])
-            if b and start is None: start, sn = f, n
+            if b and start is None: start = n
             if not b and start is not None:
-                lethal = lethal_burnout(side, sn)
-                events.append(dict(game_id=rid, round=start['round'] + 1, round_timer=start['round_timer'], frame=start['i'],
-                                   player=side_name[side], type='lethal burnout' if lethal else 'burnout',
-                                   note=f"{(f['i'] - start['i']) / 60:.1f}s" + (' (spent for a combo that killed; not counted as a burnout)' if lethal else '')))
-                start = None
-        if start is not None:   # still burnt out when the capture ends (the game's last round ended during the burnout)
-            lethal = lethal_burnout(side, sn)
-            events.append(dict(game_id=rid, round=start['round'] + 1, round_timer=start['round_timer'], frame=start['i'],
-                               player=side_name[side], type='lethal burnout' if lethal else 'burnout',
-                               note=f"{(fr[-1]['i'] - start['i']) / 60:.1f}s, to the end of the game" + (' (spent for a combo that killed; not counted as a burnout)' if lethal else '')))
+                events.append(burnout_event(side, start, n)); start = None
+        if start is not None: events.append(burnout_event(side, start, len(fr)))   # still burnt out when the capture ends
     for typ, lst in (('perfect parry', perfect_events), ('throw tech', tech_events), ('drive reversal', dr_events)):
         for p, fi, rnd in lst:
             ff = frame(fi) or {}
@@ -1604,13 +1835,13 @@ def analyze(path, game_no, focus):
         cnt, prev, plab = C.Counter(), None, None
         for f in fr:
             a = f[side]['action_id']
-            if a != prev:
+            if a != prev or f[side].get('use_start'):
                 lab = pretty(mname(names, side, a), side_char[side])
                 core = re.sub(r' \((L|M|H|OD)\)$', '', lab).split(' > ')[0]
                 # count a move once per use: its later phases (another action id, same move) don't count again.
                 # Not while being thrown or hit (2026-12-15): a held player runs the thrower's animation IDs, which their
                 # move table misnames (a held player read as a "Throw attempt", NGS)
-                if (f[side]['action_frame'] or 0) <= 1 and core != plab and f[side].get('act_st_name') not in ('HOLD', 'DAMAGE'):
+                if (f[side]['action_frame'] or 0) <= 1 and (core != plab or f[side].get('use_start')) and f[side].get('act_st_name') not in ('HOLD', 'DAMAGE'):
                     n = mname(names, side, a)
                     # DRIVE_RUSH: Chun-Li's and C. Viper's Drive Rush (no ATK_ prefix; not counted before 2026-12-16)
                     if n.startswith(('ATK_', 'SPA_', 'SA', 'CAA', 'NGS', 'DPA', 'DRIVE_RUSH')) or 'JUMP_F_START' in n or 'JUMP_B_START' in n or 'JUMP_N' in n or any(n.startswith(k) for k, _ in CHAR_SPECIALS.get(side_char[side], [])):
@@ -1771,6 +2002,8 @@ def analyze(path, game_no, focus):
         # the move's own recovery part and not a cancel (attacker_free, shared with shotokan/safejump.py; 2026-12-16)
         ka = None if r['hit_kind'] == 'armor' else attacker_free(fr, a, kl, lambda j: mname(names, a, fr[j][a].get('action_id')))
         r['kd_adv'] = (kv - ka) if (kv is not None and ka is not None) else None
+        # a player who was only free after the round's end: how long that took is up to the frames the recording kept (T-195)
+        if r['kd_adv'] is not None and gamestate.fight_over(fr[max(ka, kv)]): r['kd_adv'] = None
         # the victim never got free before the attacker hit again (a split combo / juggle reset): no advantage to measure
         nxt = [k_of(c2['first']['frame']) for c2 in combos if c2['attacker'] == a and k_of(c2['first']['frame']) > kl]
         if nxt and kv is not None and min(nxt) <= kv: r['kd_adv'] = None
@@ -1890,7 +2123,7 @@ def analyze(path, game_no, focus):
                     if j > k1 and n_.startswith(('ATK_CTA_RUSH', 'DRIVE_RUSH')): nxt = 'raw drive rush'; break
                     if j > k1 and fr[j][o].get('act_st_name') == 'DAMAGE': nxt = 'punished them'; break
                 parries.append(dict(game_id=rid, round=fr[k0]['round'] + 1, round_timer=fr[k0]['round_timer'], player=side_name[side],
-                                    frames=k1 - k0, drive_before=round(d0 / 10000, 2), cost=round(cost / 10000, 2), hits_parried=sum(1 for u in ups if u > REGEN),
+                                    frames=gamestate.fight_stop(fr, k0, k1) - k0, drive_before=round(d0 / 10000, 2), cost=round(cost / 10000, 2), hits_parried=sum(1 for u in ups if u > REGEN),
                                     regained=round(regain / 10000, 2), net=round((regain - cost) / 10000, 2), perfect=perfect, next=nxt))
             k += 1
 
@@ -1972,7 +2205,7 @@ def analyze(path, game_no, focus):
                                   move=mv, ctx=ctx, dist=round(dist, 2), opp=opp_doing, outcome=out_, damage=dmg))
     import corner_time   # time each player spends cornered, per round (corner.json)
     corner = [dict(r, game_id=rid, set_id='Set 1') for r in corner_time.corner_rows(fr, side_name)]
-    return dict(decisions=decisions, info=info, rows=rows, events=events, winners=winners, timings=timings, usage=usage, side_name=side_name, side_char=side_char, resources=resources, parries=parries, presses=presses, punish_windows=punish_windows, whiffs=whiffs, jump_ins=jumpins, neutral_skips=skips, corner=corner, dolls=dolls, oki_strings=oki_strings, wake_ups=wake_ups, pressure_strings=pressure_strings, pokes=pokes, after_block=after_block, projectiles=projs)
+    return dict(decisions=decisions, info=info, rows=rows, events=events, winners=winners, timings=timings, usage=usage, side_name=side_name, side_char=side_char, resources=resources, parries=parries, presses=presses, punish_windows=punish_windows, whiffs=whiffs, jump_ins=jumpins, neutral_skips=skips, corner=corner, dolls=dolls, oki_strings=oki_strings, wake_ups=wake_ups, pressure_strings=pressure_strings, pokes=pokes, after_block=after_block, projectiles=projs, projectile_short_rounds=shared_core_projectiles.short_rounds(d))
 
 
 def main():
@@ -1989,6 +2222,7 @@ def main():
         games.append(dict(game_id=A['info']['replay_id'], set_id='Set 1', game_no=g, winner=winner,
                           round_score=f"{rs[focus]}-{rs[opp]}", round_winners=', '.join(A['winners']),
                           set_score_after=f"{score[focus]}-{score[opp]}", projectile_log=A.get('projectiles') is not None,
+                          projectile_short_rounds=A.get('projectile_short_rounds') or 0,   # T-197: rounds that ran out of slots
                           counter_flags=any(r.get('first_hit_type') == 'capture' for r in A['rows'])))   # T-61: capture v3.6+ victim counter flags (shotokan/counterflags.py)
         hits += A['rows']; events += A['events']; timings += A['timings']; resources += [dict(r, set_id='Set 1') for r in A['resources']]; parries += [dict(x, set_id='Set 1') for x in A['parries']]; presses += [dict(x, set_id='Set 1') for x in A['presses']]; pwin += [dict(x, set_id='Set 1') for x in A['punish_windows']]; whf += A['whiffs']; jin += A['jump_ins']; skp += A['neutral_skips']; corner += A['corner']; dol += A.get('dolls', []); oks += A.get('oki_strings', []); wku += A.get('wake_ups', []); abl += A.get('after_block', []); prs += A.get('pressure_strings', []); pks += A.get('pokes', []); prj += A.get('projectiles') or []
         report.append((A, g))

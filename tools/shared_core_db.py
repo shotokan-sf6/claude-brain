@@ -58,8 +58,29 @@ def connect(db):
     return STORE.connect(db)
 
 
-def player(con, name, cfn_id=None, seen=None):
-    """Find or create a player: by CFN ID when known, else by current name. Records name changes."""
+NAME_DAYS = 30   # past_player: how far outside a name's first / last sighting (player_names) a set's date may be
+
+
+def past_player(con, name, seen, taken=()):
+    """(player_id, current name) of the one player with a CFN ID who was seen under `name` around the date `seen` (within
+    NAME_DAYS days of its first / last sighting in player_names); None when nobody was, or more than one (T-215)."""
+    rows = con.execute('SELECT p.player_id, p.name FROM player_names n JOIN players p USING (player_id) WHERE n.name = ? AND p.cfn_id IS NOT NULL '
+                       'AND julianday(?) BETWEEN julianday(n.first_seen) - ? AND julianday(n.last_seen) + ?',
+                       (name, seen, NAME_DAYS, NAME_DAYS)).fetchall()
+    rows = [r for r in rows if r[0] not in taken]
+    if len(rows) > 1:
+        print(f'WARNING ingest: {name} has no CFN ID in the capture and {len(rows)} players had that name around {seen} '
+              f"(players {', '.join(str(r[0]) for r in rows)}): stored as a player without a CFN ID", file=sys.stderr)
+    return rows[0] if len(rows) == 1 else None
+
+
+def player(con, name, cfn_id=None, seen=None, keep=None, taken=()):
+    """Find or create a player; records name changes. With a CFN ID, the ID decides (a player stored by name only gets it; a
+    namesake with another ID is someone else). Without one (old captures), in this order (T-215, 2026-12-24):
+      keep     the player ID the stored game has on this side (a re-ingest): players rename, so the name can't tell
+      name     the player whose current name it is
+      past     the one player with a CFN ID who had that name around the date (past_player), else a new player.
+    taken: the player IDs of the set's other side, never matched."""
     cur = con.cursor()
     row = None
     if cfn_id:
@@ -67,8 +88,14 @@ def player(con, name, cfn_id=None, seen=None):
         if not row:  # a player first stored by name only, now seen with an ID
             row = cur.execute('SELECT player_id, name FROM players WHERE name = ? AND cfn_id IS NULL', (name,)).fetchone()
             if row: cur.execute('UPDATE players SET cfn_id = ? WHERE player_id = ?', (cfn_id, row[0]))
-    if not row:
-        row = cur.execute('SELECT player_id, name FROM players WHERE name = ? ORDER BY cfn_id IS NULL LIMIT 1', (name,)).fetchone()
+    else:
+        if keep is not None and keep not in taken:
+            row = cur.execute('SELECT player_id, name FROM players WHERE player_id = ?', (keep,)).fetchone()
+        if not row:
+            row = next((r for r in cur.execute('SELECT player_id, name FROM players WHERE name = ? ORDER BY cfn_id IS NULL', (name,)).fetchall()
+                        if r[0] not in taken), None)
+        if not row:
+            row = past_player(con, name, seen, taken)
     if not row:
         cur.execute('INSERT INTO players (cfn_id, name, first_seen, last_seen) VALUES (?, ?, ?, ?)', (cfn_id, name, seen, seen))
         pid = cur.lastrowid
@@ -89,6 +116,45 @@ def player(con, name, cfn_id=None, seen=None):
         cur.execute('UPDATE player_names SET last_seen = MAX(COALESCE(last_seen, ?), ?), first_seen = MIN(COALESCE(first_seen, ?), ?) WHERE player_id = ? AND name = ?',
                     (seen, seen, seen, seen, pid, name))
     return pid
+
+
+def stored_sides(con, replay_ids):
+    """{(replay_id, 'p1' | 'p2'): player_id} from the stored games rows; read before a re-ingest deletes the set. A replay's
+    sides never change, so the side says which stored player a name in the capture is."""
+    out = {}
+    for rid in replay_ids:
+        r = con.execute('SELECT p1_player_id, p2_player_id FROM games WHERE replay_id = ?', (rid,)).fetchone()
+        for s, pid in zip(('p1', 'p2'), r or ()):
+            if pid is not None: out[(rid, s)] = pid
+    return out
+
+
+def set_player_ids(con, games, infos, stored, seen):
+    """{name in the capture: player_id} for a set (T-215): each name resolved once over the whole set, so an ID that only one
+    game's capture has, or a stored player ID that only some games have (a game added to the set), counts for all of them.
+    The side with a CFN ID goes first: the other one can't be the same player."""
+    cfn, kept = {}, {}
+    for g in games:
+        i = infos[g['game_id']]
+        for s in ('p1', 'p2'):
+            n = i[s + '_name']
+            cfn[n] = cfn.get(n) or i.get(s + '_cfn_id')
+            kept.setdefault(n, C.Counter()).update([stored[(g['game_id'], s)]] if (g['game_id'], s) in stored else [])
+    out = {}
+    for n in sorted(cfn, key=lambda n: not cfn[n]):   # stable: otherwise in the order seen
+        keep = kept[n].most_common(1)[0][0] if kept[n] else None
+        out[n] = player(con, n, cfn[n], seen, keep, set(out.values()))
+    return {n: out[n] for n in cfn}
+
+
+def clear_moved(con, set_key, replay_ids, pids):
+    """A re-ingest gave these games another player (T-215): drop what the set's delete doesn't reach, so nothing stays under the
+    old ID. The rows by player go; the games count as not done for the extras step, which then writes press_outcomes and
+    fireball_rushes again (it skips a game it did at this version)."""
+    q = ','.join('?' * len(pids))
+    for t in ('spectra', 'spectra_raw', 'style_labels', 'corner_time'):
+        con.execute(f'DELETE FROM {t} WHERE set_key = ? AND player_id NOT IN ({q})', [set_key, *pids])
+    con.executemany('DELETE FROM capture_extras_done WHERE replay_id = ?', [(r,) for r in replay_ids])
 
 
 def defense_metrics(whf, jin, name):
@@ -332,13 +398,13 @@ def ingest_set(con, outdir, meta, commit=True):
     cur = con.cursor()
     prev_reviewed, prev_excluded = cur.execute('SELECT reviewed_at, excluded FROM sets WHERE set_key = ?', (k,)).fetchone() or (None, None)
     prev_version = dict(cur.execute('SELECT replay_id, battle_version FROM games WHERE set_key = ? AND battle_version IS NOT NULL', (k,)).fetchall())
+    stored = stored_sides(con, [g['game_id'] for g in games])   # before the delete: the games rows go with the set
     cur.execute('DELETE FROM sets WHERE set_key = ?', (k,))
     seen = meta.get('played_date')
-    names = {}
-    for g in games:
-        i = infos[g['game_id']]
-        for s in ('p1', 'p2'):
-            names[i[s + '_name']] = player(con, i[s + '_name'], i.get(s + '_cfn_id'), seen)
+    names = set_player_ids(con, games, infos, stored, seen)
+    moved = [g['game_id'] for g in games if any(stored.get((g['game_id'], s), names[infos[g['game_id']][s + '_name']]) != names[infos[g['game_id']][s + '_name']]
+                                                for s in ('p1', 'p2'))]
+    if moved: clear_moved(con, k, moved, set(names.values()))
     focus = focus_name(con, meta['focus'], infos[games[0]['game_id']], names); opp = next(n for n in names if n != focus)
     i0 = infos[games[0]['game_id']]
     fs = 'p1' if i0['p1_name'] == focus else 'p2'; os_ = 'p2' if fs == 'p1' else 'p1'
@@ -470,7 +536,8 @@ def ingest_set(con, outdir, meta, commit=True):
     for pid, m in set_stats(hits, events, timings, games, names, presses, pwin, whf, jin).items():
         m.update(shared_core_doll.doll_metrics(dol, next((n for n, i in names.items() if i == pid), None)))
         m.update(shared_core_turns.metrics(oks, abl, next((n for n, i in names.items() if i == pid), None), prs, pks, wku))
-        if prj_games: m.update(PJ.metrics([x for x in prj if x['game_id'] in prj_games], next((n for n, i in names.items() if i == pid), None)))
+        if prj_games: m.update(PJ.metrics([x for x in prj if x['game_id'] in prj_games], next((n for n, i in names.items() if i == pid), None),
+                                          sum(g.get('projectile_short_rounds') or 0 for g in games if g['game_id'] in prj_games)))
         cur.executemany('INSERT INTO set_stats VALUES (?,?,?,?)', [(k, pid, a, b) for a, b in m.items()])
     cur.execute('DELETE FROM game_stats WHERE set_key=?', (k,))
     for g in games:   # per game too, so a player's stats can be split by character (and a mid-set character switch is split correctly)
@@ -479,7 +546,7 @@ def ingest_set(con, outdir, meta, commit=True):
             m = set_stats(only(hits), only(events), only(timings), [g], {name: pid}, only(presses) if presses else None, only(pwin), only(whf) if whf is not None else None, only(jin) if jin is not None else None)[pid]
             m.update(shared_core_doll.doll_metrics(only(dol), name))
             m.update(shared_core_turns.metrics(only(oks), only(abl), name, only(prs), only(pks), only(wku) if wku is not None else None))
-            if gid in prj_games: m.update(PJ.metrics(only(prj), name))
+            if gid in prj_games: m.update(PJ.metrics(only(prj), name, g.get('projectile_short_rounds') or 0))
             cur.executemany('INSERT OR REPLACE INTO game_stats VALUES (?,?,?,?,?,?)', [(k, gid, pid, charof.get((gid, name)), a, b) for a, b in m.items()])
     if os.path.exists(f'{outdir}/corner.json'):
         corner_time.write_stats(con, k, crn, names, per_game={g['game_id']: [r for r in crn if r['game_id'] == g['game_id']] for g in games})

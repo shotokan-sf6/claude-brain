@@ -14,6 +14,9 @@ Drive, burnout, super, wall distance and cornered instead of redefining them.
         super (0-30,000), super_bars, x (posX),
         wall (distance to the wall behind the player: the side away from the opponent), cornered (corner_time.cornered:
         within 1.5 units of the wall with the opponent on the inner side), dizzy (0 / 1).
+  fight_over(frame)               the round is already decided on this frame (fight_st 5 / 6): the K.O. hit lands on the first such
+                                  frame, so hits, damage and K.O.s are read there, but a length or an advantage isn't (T-195).
+  fight_stop(frames, k, end)      where a length counted over frames[k:end] stops: the first decided frame, else end.
   health_lead(st, side)           the side's health lead in percentage points of each player's own maximum
                                   (hp_pct[side] - hp_pct[other]); white health counts as lost until it comes back.
 
@@ -31,7 +34,19 @@ if TOOLS not in sys.path:
 from corner_time import STAGE_EDGE, CORNER_ZONE, cornered   # one corner definition: |posX| 7.65 wall, 1.5-unit zone, opponent inside
 
 LIVE = 4               # fight_st during live play
+OVER = (5, 6)          # fight_st once the round is decided (the K.O. or time-over, then the wait for the next round)
 OTHER = {'p1': 'p2', 'p2': 'p1'}
+
+
+def fight_over(f):
+    """True when the round is already decided on frame f. False for a capture without fight_st: it reads as before (T-195)."""
+    return f.get('fight_st') in OVER
+
+
+def fight_stop(frames, k, end):
+    """The first decided frame index in frames[k:end], else end: where a length counted from k stops. A recording keeps a
+    different number of frames after a round's end each time, so a length that ran on through them did too (T-195)."""
+    return next((j for j in range(k, min(end, len(frames))) if fight_over(frames[j])), end)
 
 
 def back_wall(me, opp):

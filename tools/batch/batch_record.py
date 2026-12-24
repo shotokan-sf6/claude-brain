@@ -28,7 +28,11 @@ Reading modes (T-193, 2026-12-23). With OBS the game plays at its normal speed a
 frame ("regular"). With --no-obs the script reads every battle frame and the game runs up to 15 of them per drawn frame
 ("fast"); the capture is the same. Fast needs capture_replay.lua v3.9 or newer in the game: with an older one this script
 says so and records in the regular mode. The mode is put back to regular at the end of the run, whatever ends it.
-SF6 must be running on CFN > Replays > Search (Keyword Search or a search result), with the window able
+Hands-off (T-201): --hands-off switches the recording scripts on, starts SF6, waits for the search screen, records, closes SF6 and
+switches the scripts off again (hands_off.py; what is switched off is this PC's "after_batch" in shotokan.json). --mods
+status|on|off does the switching by hand, --restore clears up after a crash.
+
+Without --hands-off, SF6 must be running on CFN > Replays > Search (Keyword Search or a search result), with the window able
 to receive input and the mouse pointer off the game window.
 """
 import argparse, csv, json, os, shutil, subprocess, sys, threading, time
@@ -63,6 +67,12 @@ def log(msg):
         f.write(line + "\n")
 
 
+def log_file(msg):
+    """for the log file only: names inside the game and the like"""
+    with LOG.open("a", encoding="utf-8") as f:
+        f.write(time.strftime("%H:%M:%S ") + msg + "\n")
+
+
 def status():
     for _ in range(20):
         try:
@@ -70,6 +80,37 @@ def status():
         except (OSError, ValueError):
             time.sleep(0.05)
     return {}
+
+
+STATUS_WAIT = int(os.getenv("STATUS_WAIT", "15"))   # seconds; batch_replays.lua writes its status about six times a second
+
+
+def check_scripts():
+    """A run with SF6 started by hand: are the scripts on, and do they answer? Ends the program with what to do; switches nothing."""
+    hint = "Switch them on yourself: close SF6, run `py batch_record.py --mods on`, start SF6 again and go to CFN > Replays > Keyword Search, cursor on 'Search by player name'"
+    try:
+        from hands_off import HandsOff
+        off = [n for n, s in HandsOff(DATA).states().items() if s == "off"]
+    except (ImportError, OSError):
+        off = []
+    if off:
+        sys.exit(f"The recording scripts are switched off ({', '.join(off)}), so nothing can be recorded. {hint}")
+    p = BATCH / "status.json"
+    try:
+        first = p.stat().st_mtime
+    except OSError:
+        sys.exit(f"No status from batch_replays.lua in {BATCH}. Is SF6 running with the script loaded, and REFRAMEWORK_DATA right?")
+    t0 = time.time()
+    while time.time() - t0 < STATUS_WAIT:
+        try:
+            m = p.stat().st_mtime
+            if m != first or time.time() - m < 5:
+                return
+        except OSError:                           # being written
+            pass
+        time.sleep(0.25)
+    sys.exit(f"batch_replays.lua in SF6 doesn't answer: its last status is from {time.strftime('%Y-%m-%d %H:%M', time.localtime(first))}. "
+             "Start SF6 (or look whether it is frozen); `py batch_record.py --mods status` shows whether the scripts are on")
 
 
 _seq = int(time.time())
@@ -90,8 +131,10 @@ def command(action, replay_id=None):
 MODE_FILE = DATA / "capture_mode.json"
 CAPTURE_STATUS = DATA / "capture_status.json"      # written by the script about once a second in this mode
 REJECTED = DATA / "capture_rejected"
-FAST = {"fast_forward": True, "max_per_draw": 15, "intro": True, "round_call": True, "short_tail": True}
+FAST = {"fast_forward": True, "max_per_draw": 15, "intro": True, "round_call": True, "short_tail": True,
+        "wait_pace": 3, "ko_tail": True}         # round endings (T-207): the pause after a round at 3 battle frames per drawn frame, part of the K.O. fast
 FAST_NEEDS = (3, 9)                                # the first script version whose fast captures equal the regular ones
+ROUND_END_NEEDS = (4, 2)                           # the first one that can play round endings fast (T-207)
 MODE_LEASE = 300                                   # seconds the mode lasts without being renewed (a killed run ends by itself)
 MODE_WAIT = 20                                     # seconds for the script in the game to take the mode
 STALL_TIMEOUT = int(os.getenv("STALL_TIMEOUT", "60"))   # seconds without a new battle frame while a replay plays
@@ -176,6 +219,12 @@ class CaptureMode:
             raise
         threading.Thread(target=self._keep, daemon=True).start()
         log(f"capture mode: fast (every battle frame, capture_replay.lua v{s.get('version')}); --normal-speed records without it")
+        asked = [k for k in ("wait_pace", "ko_tail") if self.options.get(k)]
+        if asked and version(s) < ROUND_END_NEEDS:
+            log("NOTE faster round endings need capture_replay.lua v4.2 or newer: they play at normal speed (nothing is lost, only time)")
+        elif asked:
+            log(f"round endings: the wait after a round at {self.options.get('wait_pace') or 1:g} battle frames per drawn frame"
+                + (", part of the round's end fast" if self.options.get("ko_tail") else ""))
         return self
 
     def __exit__(self, *exc):
@@ -359,8 +408,13 @@ def load_not_found():
     return {l.split("#")[0].strip().upper() for l in NOT_FOUND_FILE.read_text(encoding="utf-8").splitlines() if l.split("#")[0].strip()}
 
 
+HANDS = None                                       # the hands-off run (hands_off.HandsOff) while there is one
+LEFT = []                                          # IDs the run couldn't record (not: "not on CFN")
+GONE = "SF6 isn't running any more"
+
+
 def wait_for(pred, timeout, what, poll=0.25, seq=None, watch=None):
-    t0, last = time.time(), None
+    t0, last, looked = time.time(), None, time.time()
     while time.time() - t0 < timeout:
         s = status()
         key = (s.get("phase"), s.get("top_flow"), s.get("note"), s.get("msg"))
@@ -376,6 +430,10 @@ def wait_for(pred, timeout, what, poll=0.25, seq=None, watch=None):
             return s
         if watch:
             watch()
+        if HANDS and time.time() - looked > 10:
+            looked = time.time()
+            if not HANDS.alive():
+                raise RuntimeError(GONE)
         if str(s.get("note", "")).startswith("waiting"):
             t0 = time.time()   # the Lua is waiting out a replay that restarted (it has its own 15 min limit)
         time.sleep(poll)
@@ -526,10 +584,26 @@ def main():
     ap.add_argument("--retries", type=int, default=1)
     ap.add_argument("--speed", type=float, default=1, help="replay playback speed (test: check the capture for skipped frames)")
     ap.add_argument("--normal-speed", action="store_true", help="with --no-obs: record at the game's normal speed (regular mode) instead of fast")
+    ap.add_argument("--wait-pace", type=float, metavar="N", help="with --no-obs: the pause after a round at N battle frames per drawn frame, 1 to 15 (default 3)")
+    ap.add_argument("--normal-round-ends", action="store_true", help="with --no-obs: the K.O. and the pause after a round at normal speed; the fight stays fast")
+    ap.add_argument("--hands-off", action="store_true", help="switch the recording scripts on, start SF6, record, close SF6, switch them off")
+    ap.add_argument("--new-build-ok", action="store_true", help="with --hands-off: run although SF6 was updated since the last hands-off batch")
+    ap.add_argument("--mods", choices=("status", "on", "off"), help="look at or switch the recording scripts by hand (SF6 closed)")
+    ap.add_argument("--restore", action="store_true", help="after a crash of a hands-off run: put the scripts back as they were before it")
     a = ap.parse_args()
     global SPEED; SPEED = a.speed
-    if not (BATCH / "status.json").exists():
-        sys.exit(f"No status from batch_replays.lua in {BATCH}. Is SF6 running with the script loaded, and REFRAMEWORK_DATA right?")
+    if a.wait_pace is not None and not 1 <= a.wait_pace <= 15:
+        ap.error("--wait-pace takes a number from 1 to 15")
+    if a.wait_pace is not None and a.normal_round_ends:
+        ap.error("--wait-pace and --normal-round-ends exclude each other")
+    if (a.wait_pace is not None or a.normal_round_ends) and (not a.no_obs or a.normal_speed or a.speed != 1):
+        ap.error("--wait-pace and --normal-round-ends only work in fast mode: with --no-obs, without --normal-speed and --speed")
+    if a.mods or a.restore:
+        return switch_mods(a)
+    if a.hands_off and a.probe:
+        sys.exit("--probe needs SF6 started by hand")
+    if not a.hands_off:
+        check_scripts()
     if a.probe:
         command("idle"); return probe()
     ids = list(a.ids)
@@ -555,10 +629,76 @@ def main():
     obs = None if a.no_obs else Obs()
     if not load_check():
         log("NOTE capture_check.py is missing next to batch_record.py: captures aren't checked, and fast mode is off")
+    code = hands_off_run(ids, obs, a) if a.hands_off else record_all(ids, obs, a)
+    sync_queue()
+    if code:
+        sys.exit(code)
+
+
+def record_all(ids, obs, a):
     if not (a.no_obs and not a.normal_speed and a.speed == 1 and run_fast(ids, a)):
         leftover_mode()
         run(ids, obs, a)
-    sync_queue()
+
+
+def load_hands_off():
+    try:
+        from hands_off import HandsOff, Refused
+        return HandsOff, Refused
+    except ImportError:
+        sys.exit("hands_off.py is missing next to batch_record.py: copy it from the same version")
+
+
+AGAIN = "Look at SF6 if it is still open, then run the same command again: it starts a fresh game"
+
+
+def hands_off_run(ids, obs, a):
+    """the same run with SF6 started and closed around it. Returns the exit code: 0 only when everything was recorded and cleaned up."""
+    global HANDS
+    HandsOff, Refused = load_hands_off()
+    todo = [i for i in ids if not captured(i)]
+    if not todo and not obs:
+        log("hands-off: every replay is recorded already, SF6 isn't started"); return 0
+    if obs:
+        log("NOTE hands-off with OBS: look at the first video, OBS has to find the new game window by itself")
+    h = HandsOff(DATA, log, detail=log_file)
+    LEFT.clear()
+    try:
+        with h.session(a.new_build_ok) as build:
+            HANDS = h
+            try:
+                record_all(ids, obs, a)
+            finally:
+                HANDS = None
+                if any(captured(i) for i in todo):
+                    try:
+                        h.note_build(build)       # the scripts work in this version of the game
+                    except OSError as e:
+                        log(f"the game's version wasn't noted ({type(e).__name__}): the next hands-off run asks for --new-build-ok again")
+    except Refused as e:
+        log(f"hands-off STOPPED: {e}"); return 1
+    except (OSError, subprocess.SubprocessError) as e:
+        log(f"hands-off STOPPED: {type(e).__name__}: {e}"); return 1
+    except KeyboardInterrupt:
+        log("hands-off STOPPED with Ctrl+C"); return 130
+    if LEFT:
+        log(f"hands-off: {len(LEFT)} replays weren't recorded: {' '.join(LEFT)}")
+    if h.trouble:
+        log("hands-off: look at the WARNING lines above")
+    return 1 if LEFT or h.trouble else 0
+
+
+def switch_mods(a):
+    HandsOff, Refused = load_hands_off()
+    h = HandsOff(DATA, print)
+    try:
+        h.restore() if a.restore else h.report() if a.mods == "status" else h.by_hand(a.mods)
+    except Refused as e:
+        sys.exit(f"{e}\n{h.situation()}")
+    except (OSError, subprocess.SubprocessError) as e:
+        sys.exit(f"not finished ({type(e).__name__}: {e})\n{h.situation()}")
+    except KeyboardInterrupt:
+        print(f"stopped with Ctrl+C\n{h.situation()}"); sys.exit(130)
 
 
 def run_fast(ids, a):
@@ -567,8 +707,11 @@ def run_fast(ids, a):
         log("recording at normal speed (regular mode)")
         return False
     try:
-        with CaptureMode():
-            run(ids, None, a, FAST)
+        mode = dict(FAST)
+        if a.wait_pace is not None: mode["wait_pace"] = a.wait_pace
+        if a.normal_round_ends: mode.update(wait_pace=1, ko_tail=False)
+        with CaptureMode(mode):
+            run(ids, None, a, mode)
         return True
     except NoFastMode as e:           # raised before the first replay only
         log(f"NOTE recording at normal speed (regular mode): {e}")
@@ -611,8 +754,11 @@ def run(ids, obs, a, mode=None):
                 results[rid] = f"stalled: {e}"
                 break
             except Exception as e:
-                log(f"{rid}: FAILED ({e}){' - retrying' if attempt < a.retries else ''}")
-                results[rid] = f"failed: {e}"
+                gone = HANDS and not HANDS.alive()
+                log(f"{rid}: FAILED ({e}){' - retrying' if attempt < a.retries and not gone else ''}")
+                results[rid] = f"failed: {GONE if gone else e}"
+                if gone:
+                    break
                 command("idle"); time.sleep(3)
         if results.get(rid) != "skipped":
             timed.append(time.time() - t1)
@@ -624,30 +770,35 @@ def run(ids, obs, a, mode=None):
             drifts, row = drifts + 1, row + 1
         elif r not in ("skipped", "not_found"):
             row = 0
+        if GONE in r:
+            log(f"STOPPED: SF6 ended by itself (crashed, or closed by hand). {total - n} IDs not tried. {AGAIN}")
+            break
         if row >= DRIFT_IN_A_ROW or drifts >= DRIFT_IN_A_RUN:
             log(f"STOPPED: {f'{row} replays in a row' if row >= DRIFT_IN_A_ROW else f'{drifts} replays in this run'} played another fight than the match "
-                f"({session.played} replays played in this game session). Close and restart the game, put it on CFN > Replays > Search by "
-                f"Replay ID and run the same command again ({total - n} IDs not tried; captured ones are skipped, the drifted ones are played again).")
+                f"({session.played} replays played in this game session). {total - n} IDs not tried. " + (AGAIN if HANDS else
+                "Close and restart the game, put it on CFN > Replays > Keyword Search, cursor on 'Search by player name', and run the same command again")
+                + " (captured ones are skipped, the drifted ones are played again).")
             break
         if r.startswith("stalled"):
-            log(f"STOPPED: look at the game; if it is frozen, close and restart it. {total - n} IDs not tried. Record {rid} "
+            log(f"STOPPED: {'the game looks frozen' if HANDS else 'look at the game; if it is frozen, close and restart it'}. {total - n} IDs not tried. Record {rid} "
                 f"with --normal-speed, then run the same command again (captured ones are skipped).")
             break
         lost = r.startswith("failed") and ("don't know how to reach" in r or "timed out" in r or "too long" in r or "45 minutes" in r)
         stuck = stuck + 1 if lost else 0
         if stuck >= 3:
             log(f"STOPPED: 3 IDs in a row could not reach Search by Replay ID (last screen in the error above). "
-                f"Put the game on CFN > Replays > Search by Replay ID and run the same command again "
+                f"{AGAIN if HANDS else 'Put the game on CFN > Replays > Keyword Search, cursor on Search by player name, and run the same command again'} "
                 f"({total - n} IDs not tried; captured ones are skipped).")
             break
     command("idle")
+    LEFT[:] = [i for i in ids if not captured(i) and results.get(i) != "not_found"]
     again = [k for k, v in results.items() if str(v).startswith(("failed: capture refused", "stalled"))]
     if again:
         log(f"record these again{' with --normal-speed' if mode else ''}: {' '.join(again)}")
     later = [k for k, v in results.items() if str(v).startswith("drifted")]
     if later:
-        log(f"drifted from the match: {' '.join(later)} (in {RETRY_FILE.name}). Restart the game, then: py batch_record.py --file {RETRY_FILE.name}"
-            f"{' --no-obs' if not obs else ''}")
+        log(f"drifted from the match: {' '.join(later)} (in {RETRY_FILE.name}). {'Then' if HANDS else 'Restart the game, then'}: py batch_record.py --file {RETRY_FILE.name}"
+            f"{' --no-obs' if not obs else ''}{' --hands-off (it starts a fresh game)' if HANDS else ''}")
     log("done: " + ", ".join(f"{k} {v}" for k, v in results.items()))
 
 

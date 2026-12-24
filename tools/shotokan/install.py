@@ -171,6 +171,10 @@ def facts_from_capture(path, loaded=None):
                 while e < len(fr) and fr[e]['round'] == rnd and buff(s, e) > 0 and (nxt is None or e < nxt): e += 1
                 end_kind = ('refreshed' if nxt is not None and e == nxt and fr[e]['round'] == rnd else
                             'timer' if e < len(fr) and fr[e]['round'] == rnd else 'round end')
+            stop = e                                # where its length ends: with the round's last fight frame (T-195); hits and damage are read to e
+            if kr is not None:
+                stop = G.fight_stop(fr, kr, e)
+                if stop < len(fr) and G.fight_over(fr[stop]): end_kind = 'round end'
             # ---- context at the activation frame
             prev = range(max(0, ka - LOOK), ka)
             ost = fr[ka][o].get('act_st_name'); pst = fr[ka - 1][o].get('act_st_name') if ka else None
@@ -219,9 +223,9 @@ def facts_from_capture(path, loaded=None):
             out['activations'].append(dict(
                 side=s, round=rnd + 1, round_timer=fr[ka].get('round_timer'), frame=fi(ka), install=name, variant=variant,
                 context=ctx, act_result=act if k0 is not None else None,
-                start_frame=fi(kr), end_frame=(fi(e) if e is not None and e < len(fr) else (fi(len(fr) - 1) + 1 if kr is not None else None)),
-                end_timer=fr[e - 1].get('round_timer') if kr is not None else None,
-                install_frames=(e - kr) if kr is not None else 0,
+                start_frame=fi(kr), end_frame=(fi(stop) if stop is not None and stop < len(fr) else (fi(len(fr) - 1) + 1 if kr is not None else None)),
+                end_timer=fr[stop - 1].get('round_timer') if kr is not None else None,
+                install_frames=(stop - kr) if kr is not None else 0,
                 ended=end_kind if kr is not None else 'no install', buff_start=buff(s, kr) if kr is not None else None,
                 health_lead=G.health_lead(gs, s), own_drive=me['drive_bars'], opp_drive=op['drive_bars'],
                 own_super=me['super_bars'], opp_super=op['super_bars'], distance=gs['dist'],
@@ -233,6 +237,7 @@ def facts_from_capture(path, loaded=None):
         prev_raw = None
         for k, f in enumerate(fr):
             key = ((f.get('round') or 0) + 1, f.get('round_timer'))
+            if G.fight_over(f) and key in sec: continue   # the timer stands still after the round: those frames aren't that second's (T-195)
             v = sec.setdefault(key, [0, 0, []])
             on = buff(s, k) > 0
             v[0] += 1; v[1] += on

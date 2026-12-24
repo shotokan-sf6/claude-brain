@@ -191,11 +191,55 @@ def test_extra_speed_changes_nothing_in_the_fight(name):
 
 
 def test_normal_speed_from_the_ko_to_the_next_round():
-    """fast-forward there made the game wait 372 battle frames instead of 301 (in game 2026-12-23): the switch is gone"""
+    """unless wait_pace / ko_tail say otherwise. The first switch for it (after_ko, 2026-12-23) is gone"""
     seen = []
     play(config=dict(FAST, intro=True, round_call=True, short_tail=True, after_ko=True),
          probe=lambda st, done: seen.append(st["fs"]) if done > 1 else None)
     assert {2, 3, 4} == set(seen)
+
+
+THREE = [{"len": 900, "finish": 1}, {"len": 800, "finish": 1}, {"len": 850, "finish": 1}]
+
+
+def waits(cap):
+    n = {}
+    for f in cap["frames"]:
+        if f["fight_st"] == 6: n[f["round"]] = n.get(f["round"], 0) + 1
+    return n
+
+
+@pytest.mark.parametrize("pace", [2, 2.5, 3])
+def test_the_wait_after_a_round_at_an_even_pace(pace):
+    """T-207: fewer drawn frames, the same capture (its last frame can come one or two later, at the next drawn frame)"""
+    slow, fast = play(rounds=THREE, config=FAST), play(rounds=THREE, config=dict(FAST, wait_pace=pace))
+    a, b = waits(slow["cap"]), waits(fast["cap"])
+    assert set(a) == set(b) == {0, 1} and all(0 <= b[r] - a[r] <= pace for r in a)
+    rest = lambda r: [{k: v for k, v in x.items() if k != "i"} for x in r["cap"]["frames"] if x["fight_st"] != 6]
+    assert rest(fast) == rest(slow)
+    saved = slow["drawn"] - fast["drawn"]
+    assert abs(saved - 2 * 301 * (1 - 1 / pace)) < 12
+    assert fast["cap"]["info"]["capture"]["wait_pace"] == pace and "fast_stopped" not in fast["cap"]["info"]["capture"]
+
+
+def test_a_wait_that_also_needs_real_time():
+    """what the game seems to do (372 frames at 15 per drawn frame): an even 2 keeps the length, 15 makes it longer"""
+    at = lambda pace: waits(play(rounds=THREE, wait_draws=115, config=dict(FAST, wait_pace=pace))["cap"])
+    assert all(abs(n - 301) <= 2 for n in at(2).values()) and all(n > 1000 for n in at(15).values())
+
+
+@pytest.mark.parametrize("finish, sped", [(1, {4, 5, 6}), (6, {4}), (7, {4}), (0, {4})])
+def test_round_ends_never_fast_after_a_super_or_in_the_last_round(finish, sped):
+    seen, last = set(), set()
+    def look(st, done):
+        if done > 1: (last if st["round"] == 1 else seen).add(st["fs"])
+    r = play(rounds=[{"len": 1500, "finish": finish}, {"len": 1500, "finish": 1}], config=dict(FAST, wait_pace=3, ko_tail=True), probe=look)
+    assert seen == sped and last == {4} and r["max_in_draw"] <= 15
+
+
+def test_ko_tail_only_where_every_round_has_frames():
+    seen = []
+    play(rounds=THREE, config=dict(FAST, ko_tail=True), probe=lambda st, done: seen.append((st["fs"], st["timer"] - THREE[st["round"]]["len"])) if done > 1 and st["fs"] != 4 else None)
+    assert {fs for fs, _ in seen} == {5} and min(t for _, t in seen) > 30 and max(t for _, t in seen) <= 110
 
 
 def test_short_tail_keeps_the_long_one_for_supers():

@@ -33,6 +33,10 @@ Stop at any time with Ctrl+C, or the Stop button under "Batch replays" in the RE
   drawn frame during the fight, the intro and the round call. The end of a round (longer when it ends on a super) and everything
   after a K.O. play at normal speed. In-game tests gave the same data during the fight as regular captures.
 - `--normal-speed` turns fast off for a `--no-obs` run.
+- **Round endings are fast too (script v4.2):** the pause after a round plays at 3 battle frames per drawn frame and 80 frames of the K.O.
+  at up to 15, about 4 seconds saved a round. Not after the last round or a round won by a super. The game makes the pause longer that way
+  (372 to 432 battle frames instead of 301); nothing in the analysis reads it, and the fight and the K.O. are the same. `--normal-round-ends`
+  turns this off, `--wait-pace N` sets another pace (1 to 15). With an older script round endings play at normal speed and the run says so.
 - The mode is set in `reframework\data\capture_mode.json` for the length of the run and put back to regular at the end, also after an
   error or Ctrl+C. If the run is killed it ends by itself within 5 minutes.
 - Every fast capture is also checked for frames missing during a fight and readings that failed. One that fails goes to
@@ -59,9 +63,47 @@ Two in a row, or three in a run, stop the batch. Then restart the game, go back 
 An ID leaves the list once it is recorded. The log says how many replays this game session has played, and
 `py capture_check.py <file>` checks a capture by hand. Nothing it prints gives a result away.
 
+## Hands-off: start and close SF6 around a batch
+    py batch_record.py --file ids.txt --no-obs --hands-off
+
+This switches the recording scripts on, starts SF6 through Steam, waits for the search screen, records, closes SF6 and switches the
+scripts off again, also after an error or Ctrl+C. Close SF6 before you start it.
+
+**For now, someone still has to go through the menus:** once SF6 is up, go to CFN > Replays > Keyword Search, with the cursor on "Search by player name",
+and leave it there (not on "Search by Replay ID": the script moves up to that row itself). The recording starts by itself. You have 7 minutes (`HANDS_OFF_START_TIMEOUT`, in seconds).
+
+What is switched off afterwards is a setting of each PC: `"after_batch"` in `shotokan.json` in your coaching folder.
+
+| `"after_batch"` | What is switched off | Good for |
+|---|---|---|
+| `"scripts"`, or not set | only `capture_replay.lua` and `batch_replays.lua` (they move to `reframework\autorun-shotokan-off\`) | a PC where you play and use other scripts |
+| `"reframework"` | all of REFramework (`dinput8.dll` is renamed) | a PC that only records |
+
+It stops, with the reason, when SF6 is already running, Steam has an update for the game waiting, a window comes up that it doesn't
+know, or it isn't clear which file is the right one. It presses no key on the way. The first time, and after every SF6 update, it wants
+`--new-build-ok`: check first that the recording scripts still work.
+
+By hand, with SF6 closed:
+
+    py batch_record.py --mods status      what is on and off, and what else is in the folders
+    py batch_record.py --mods off         switch off what the setting says
+    py batch_record.py --mods on          switch on everything recording needs
+    py batch_record.py --restore          after a crash or power cut: put back what was there before the run
+
+**When SF6 stays open.** The run only closes the SF6 it started itself, and only on the main menu, CFN or a search screen. During a replay,
+after a window it doesn't know, or when SF6 was restarted by someone else, it leaves the game open and the scripts as they are, and says
+so. Look at the game, close it yourself, then run `--restore`. The same after a crash or a killed run: until `--restore` has run, the next
+hands-off run refuses.
+
+The last line always says how things are and what to do next. The exit code is 0 only when every replay was recorded and SF6 was closed.
+
+A normal run (without `--hands-off`) stops at once when the scripts are switched off or don't answer, and names the command. It never
+switches them on by itself.
+
 ## Updating a PC that already records
 Close or finish any run first. Copy files over the old ones and delete nothing: `.env`, `shotokan.json`, ID lists, `not_found.txt` and logs stay.
-1. Copy `batch_record.py`, `capture_check.py` and this README into your `tools\batch\` folder.
+If the scripts are switched off (`py batch_record.py --mods status`), run `--mods on` first: a new copy next to a switched-off one makes the next run refuse.
+1. Copy `batch_record.py`, `capture_check.py`, `hands_off.py` and this README into your `tools\batch\` folder.
 2. Copy `capture_replay.lua` and `batch_replays.lua` into `Street Fighter 6\reframework\autorun\`. Keep a copy of the old ones outside
    `autorun` (every `.lua` in there is loaded).
 3. In the game's REFramework menu (Insert): ScriptRunner > Reset scripts, or restart the game. Script Generated UI must show **Replay Capture v4.1**.

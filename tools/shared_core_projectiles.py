@@ -43,6 +43,7 @@ JUMP = {'JUMP', 'JUMP_NORM', 'SJUMP', 'SJUMP_NORM', 'WJUMP', 'WSJUMP', 'TJUMP', 
 COMBO = {'DAMAGE', 'HOLD'}
 OKI = {'DOWN', 'GETUP', 'NOKI', 'SLEEP', 'UKEMI'}
 FIREBALL_JUMPS = ('jump forward', 'jump neutral')
+OLD_TOP_SLOT = 16   # the last work slot capture_replay.lua read up to v3.9
 _SPEEDS = None
 
 
@@ -179,7 +180,7 @@ def _act(fr, k, side, opp, names, mname):
 
 def _started(fr, k, side):
     p, q = fr[k][side], fr[k - 1][side]
-    return p.get('action_id') != q.get('action_id') or p.get('act_st_name') != q.get('act_st_name')
+    return p.get('action_id') != q.get('action_id') or p.get('act_st_name') != q.get('act_st_name') or bool(p.get('use_start'))   # T-214
 
 
 def _response(fr, o, s, ks, kend, names, mname, own_starts):
@@ -202,9 +203,9 @@ def _owner_next(fr, s, o, k0, lim, names, mname, same_move, own_starts):
     for j in range(k0 + 1, lim + 1):
         p = fr[j][s]; st = p.get('act_st_name')
         if st in COMBO: return 'got hit'
-        aid = p.get('action_id')
-        if aid == cur: continue
-        if same_move and same_move(mname(names, s, cur), mname(names, s, aid)): cur = aid; continue
+        aid = p.get('action_id'); again = p.get('use_start')   # the same move done again (T-214)
+        if aid == cur and not again: continue
+        if not again and same_move and same_move(mname(names, s, cur), mname(names, s, aid)): cur = aid; continue
         a = _act(fr, j, s, o, names, mname)
         if a == 'special' and any(j <= i <= j + 40 for i in own_starts): a = 'projectile'
         if a: return a
@@ -232,6 +233,7 @@ def projectiles(fr, names, side_name, side_char, other, mname, pretty, rid, proj
     """One row per object (see the module docstring), or None when the capture has no projectile log (the option was off,
     or the capture predates it): then nothing is known, not zero."""
     if not proj: return None
+    from shotokan.gamestate import fight_over, fight_stop
     sp = load_speeds() if speeds is None else speeds
     idx = {f.get('i'): k for k, f in enumerate(fr)}
     inst = instances(proj, idx, pos)
@@ -263,7 +265,7 @@ def projectiles(fr, names, side_name, side_char, other, mname, pretty, rid, proj
             frames = kc - k0
             if outcome != 'clashed': contact_d = abs((fr[kc][o].get('posX') or 0) - x_s0)
         else:
-            frames = ke - k0
+            frames = fight_stop(fr, k0, ke) - k0   # the round's end stops the count (T-195)
             if flight:   # airborne when the estimated flight reached the defender
                 cross = next((k for k in range(k0, ke + 1) if flight['offset'] + flight['speed'] * (k - k0) >= abs((fr[k][o].get('posX') or 0) - x_s0)), None)
                 air = cross is not None and (fr[cross][o].get('act_st_name') in JUMP or (fr[cross][o].get('posY') or 0) > 0.05)
@@ -280,6 +282,7 @@ def projectiles(fr, names, side_name, side_char, other, mname, pretty, rid, proj
         if flight and kr is not None:
             t = max(0, kr - k0)
             gap = round(abs((fr[kr][o].get('posX') or 0) - x_s0) - (flight['offset'] + flight['speed'] * t), 3)
+        late = kr is not None and fight_over(fr[kr])   # an action that only came after the round's end has no reaction time (T-195)
         nxt = _owner_next(fr, s, o, k0, min(kc if kc is not None else ke, k0 + 60, kr_end), names, mname, same_move, [j for j in starts.get(s, []) if j > k0])
         first, reward = _exchange(fr, k0, min(kr_end, k0 + WINDOW), s, o)
         ms = measured_speed(x)
@@ -288,24 +291,35 @@ def projectiles(fr, names, side_name, side_char, other, mname, pretty, rid, proj
                          move=label, action_id=x['master'], kind=kind, situation=situation, spawn_distance=round(dist, 3), frames=frames,
                          outcome=outcome, contact_code=x['code'] if kc is not None else None,
                          contact_distance=round(contact_d, 3) if contact_d is not None else None,
-                         defender_action=resp, react_frames=(kr - k0) if kr is not None else None, react_gap=gap, owner_next=nxt,
+                         defender_action=resp, react_frames=(kr - k0) if kr is not None and not late else None, react_gap=None if late else gap, owner_next=nxt,
                          first_hit=first, reward=reward, speed=round(speed, 4) if speed is not None else None,
                          flight='measured' if ms is not None else ('estimated' if flight else None),
                          perfect_parry=perfect_parry(outcome, x['code']) if kc is not None else None))
     return rows
 
 
+def short_rounds(d):
+    """Rounds of this capture that ran out of projectile slots (T-197): their fireball counts are "at least". Up to
+    capture_replay v3.9 only slots 1-16 were read, and the game uses each once a round, so a round that used slot 16 may have
+    lost objects. None in a capture from v4.0 on (every slot is read; info.capture.top_slot)."""
+    if 'top_slot' in ((d.get('info') or {}).get('capture') or {}): return 0
+    at = {f.get('i'): f.get('round') for f in d.get('frames') or []}
+    return len({at.get(q['frame']) for q in d.get('projectiles') or [] if q.get('slot') == OLD_TOP_SLOT
+                and (q.get('fields') or {}).get('mActionId') not in (None, -1)} - {None})
+
+
 def _fireballs(rows):
     return [r for r in rows if r['kind'] == 'fireball' and r['situation'] == 'neutral']
 
 
-def metrics(rows, name):
+def metrics(rows, name, short=0):
     """set_stats / game_stats totals for one player: their fireballs (moving, not supers, thrown while the opponent was free)
-    and the ones they faced. Pass only rows from games that had a projectile log."""
+    and the ones they faced. Pass only rows from games that had a projectile log. short: those games' short_rounds()."""
     fb = _fireballs(rows)
     mine = [r for r in fb if r['owner'] == name]
     faced = [r for r in fb if r['opponent'] == name]
-    return {'fireballs': len(mine),
+    return {'fireball_rounds_short': short,
+            'fireballs': len(mine),
             'fireball_hits': sum(r['outcome'] == 'hit' for r in mine),
             'fireball_blocked': sum(r['outcome'] == 'blocked' for r in mine),
             'fireball_parried': sum(r['outcome'] == 'parried' for r in mine),

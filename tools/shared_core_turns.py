@@ -8,7 +8,7 @@ oki_strings: the attacker's whole string on the defender's wake-up, press by pre
   - The first real press (not an approach or frame kill) is kind 'first press' (T-167, shog 2026-12-21; 'meaty' until then,
     though it marked the first press whatever its timing). Its timing against the wake-up: wake_active = its first active
     frame - w, first active = the press's first frame + startup - 1 (as `gap`; startup and active frames by label through
-    framedata.lookup, measured > Capcom > wiki (T-188), else from the measured move reference by move id, frame_data/move_frames.json);
+    framedata.lookup, measured > Capcom > wiki (T-188), else the measured value of the press's own move id, press_frames);
     meaty = 1 when it is active on or before w and still active on w (first active + active frames - 1 >= w; without an
     active count, active on or before w), else 0; NULL for throws (meaty is a strike's timing) and unknown startup. Only a first press active within
     OKI_WINDOW (12) frames after w is oki (shog's addition, T-167): a later first press drops the whole string from
@@ -24,7 +24,8 @@ oki_strings: the attacker's whole string on the defender's wake-up, press by pre
   - Each press is judged against the press before it: `gap` = (this press's first active frame) - (the frame a 4-frame
     button pressed on the defender's first free frame would be active). gap <= 0 beats or trades with a 4f button: a frame
     trap (shog's rule: follow-up startup <= 4 + block advantage). Pressed before the defender left blockstun = a blockstring.
-    Startup: measured > Capcom > wiki (framedata.lookup, T-188; the wiki's `frames` alone before); unknown startup leaves gap empty.
+    Startup: by label, measured > Capcom > wiki (framedata.lookup, T-188), else the press's own move id's (press_frames;
+    every startup and reference block advantage here since T-192); unknown startup leaves gap empty.
   - follow (what came after this press, for every press): 'blockstring', 'frame trap', 'gapped', 'throw', 'shimmy' (walked
     back), 'walk forward', 'jump', 'drive rush', 'block / nothing'; 'end' when the round moved on (hit, knockdown, a teched throw).
   - result: 'blocked', 'hit' (a strike landed), 'throw' (a throw or command grab landed: the attacker's throw hit while the
@@ -102,11 +103,18 @@ def frames_of(fd, label):
     return v if isinstance(v, (list, tuple)) and v else None
 
 
+def hold_varies(char, label):
+    """True for a held move with no fixed timing (shared_core_analyze.HOLD_VARIES, T-196)."""
+    import shared_core_analyze as A
+    return (char, label) in A.HOLD_VARIES
+
+
 def startup(fd, label):
     """Startup for a move label, or None: our measured value (move_frames.json), else Capcom's, else the wiki's `frames`
     (normals by input; specials through the frame-data aliases) or `hit` (T-188: framedata.lookup, measured > Capcom > wiki;
-    the wiki's alone before). fd: the character's frame_data file (its 'character' names the character). Throws: 5."""
-    if not label: return None
+    the wiki's alone before). fd: the character's frame_data file (its 'character' names the character). Throws: 5.
+    None for a held move whose startup depends on the hold (T-196: Ed's 5[HP])."""
+    if not label or hold_varies((fd or {}).get('character'), label): return None
     if label.startswith('Throw'): return 5
     from shotokan import framedata as FD
     return FD.fd_value(fd, label, 'startup')
@@ -123,42 +131,166 @@ def active_frames(fd, label):
 _MF = {}
 
 
-def measured_frames(char, aid, path=None):
-    """(startup, active) of the character's move id from our measured move property reference (frame_data/move_frames.json,
-    T-114 / T-128, built from the captures by cli.py frames build): the newest patch where the startup isn't marked few;
-    (None, None) without one. T-167 uses it for an oki first press the wiki `frames` don't cover (specials, air attacks)."""
+def _by_id(path=None):
+    """{(char, id): {patch: fields}} of our measured move property reference (frame_data/move_frames.json, or
+    SHOTOKAN_FRAME_REF's), read once per path; without the moves that have no hitbox (no_hitbox, T-192)."""
     import json, os
-    path = path or os.path.join(os.path.dirname(os.path.abspath(__file__)), 'frame_data', 'move_frames.json')
+    from shotokan import framedata as FD
+    path = path or os.path.join(FD.ref_dir(), 'move_frames.json')
     if path not in _MF:
-        by = {}
+        by, bare = {}, set()
         try:
             d = json.load(open(path, encoding='utf-8'))
         except (OSError, ValueError):
             d = {}
         for ch, pts in (d.get('characters') or {}).items():
-            for pt in sorted(pts):   # oldest first: a newer patch overwrites
-                for m in pts[pt]:
-                    f = m.get('fields') or {}; su = f.get('startup') or {}
-                    if isinstance(su.get('value'), int) and not su.get('few'):
-                        ac = (f.get('active') or {}).get('value')
-                        by[(ch, m.get('id'))] = (su['value'], ac if isinstance(ac, int) and ac > 0 else None)
-        _MF[path] = by
+            for pt, moves in pts.items():
+                for m in moves:
+                    by.setdefault((ch, m.get('id')), {})[pt] = m.get('fields') or {}
+                    if m.get('no_hitbox'): bare.add((ch, m.get('id')))
+        _MF[path] = {k: v for k, v in by.items() if k not in bare}
+    return _MF[path]
+
+
+def _game_id(aid):
+    """The game's move id of a frame's action id, or None: label_capture's OD-chain (900000 + id) and strength (7x00000 + id)
+    ids give it back (as moveframes)."""
     try:
         aid = int(aid)
     except (TypeError, ValueError):
-        return None, None
-    if aid >= 900000: aid %= 100000   # label_capture's OD-chain (900000 + id) and strength (7x00000 + id) ids: the game's id (as moveframes)
-    return _MF[path].get((char, aid), (None, None))
+        return None
+    return aid % 100000 if aid >= 900000 else aid
 
 
-def press_frames(fd, label, char, aid):
+MIN_CONTACTS = 3   # blocked or landed contacts on a patch before none of them on the startup's frame says anything
+
+
+def _own(x):
+    """What the patch measured itself of a field: a value carried from an older patch keeps this one's samples in `new`."""
+    return (x.get('new') or {}) if x.get('carried') else x
+
+
+def unsupported(fields):
+    """Whether a patch's own contacts speak against the startup it holds for a move id (T-192). The table takes the earliest
+    contact seen twice as the startup, so two stray contacts are enough (Ingrid's 964: 2 of 149 at frame 4, 130 at 43). Its
+    normal advantages count only contacts on that very frame: an advantage without any (n 0, or a spacing range without its
+    `first`) while MIN_CONTACTS or more were blocked or landed says the move doesn't connect there. False when no advantage
+    was measured on the patch, and for an air move (its range is by height, not by frame)."""
+    late = False
+    for k, stop in (('block_adv', 'hitstop_block'), ('hit_adv', 'hitstop_hit')):
+        raw = fields.get(k) or {}; x = _own(raw)
+        if (raw.get('varies') or x.get('varies')) == 'height': return False
+        if not x: continue
+        if x.get('first') is not None if x.get('varies') == 'spacing' else x.get('n'): return False
+        late = late or (_own(fields.get(stop) or {}).get('n') or 0) >= MIN_CONTACTS
+    return late
+
+
+def _measured(char, aid, field, patch=None, path=None):
+    """(value, fields it came from) of a move id's measured field on `patch` (None: the newest in the table), or (None, {}).
+    Firm values only (not few, not varies). A patch can give an id another move or timing (Yasmine's 955: 13 frames of
+    startup, then 21), so another patch's value stands in only when nothing measured on this one says otherwise: neither the
+    field itself (few samples count here) nor the id's startup differs. A startup its own patch's contacts speak against
+    (unsupported) is no measurement, unless another patch measured the same one by itself."""
+    rows = _by_id(path).get((char, _game_id(aid)))
+    if not rows: return None, {}
+    order = sorted(rows)
+    here = max((p for p in order if patch and p <= str(patch)), default=order[0] if patch else order[-1])
+    def get(p, f, bad=()): return {} if f == 'startup' and p in bad else rows.get(p, {}).get(f) or {}
+    seen = lambda p, f, bad=(): _own(get(p, f, bad)).get('value')   # measured on p itself
+    bad = {p for p in order if unsupported(rows[p]) and not any(q != p and seen(q, 'startup') == seen(p, 'startup') for q in order)}
+    firm = lambda x: isinstance(x.get('value'), int) and not x.get('few') and not x.get('varies')
+    x = get(here, field, bad)
+    if firm(x) and not x.get('carried'): return x['value'], rows[here]
+    # the value build carried here from an older patch, then the older patches' own (nearest first), then the newer ones'
+    others = [(x['carried'], x, rows[here])] if x.get('carried') and not (field == 'startup' and x['carried'] in bad) else []
+    others += [(p, get(p, field, bad), rows[p]) for p in [p for p in order if p < here][::-1] + [p for p in order if p > here] if not get(p, field, bad).get('carried')]
+    p, x, src = next((o for o in others if firm(o[1])), (None, None, None))
+    if x is None: return None, {}
+    pairs = ((seen(here, field, bad), x['value']), (seen(here, 'startup', bad), seen(p, 'startup', bad)))
+    return (x['value'], src) if all(a is None or b is None or a == b for a, b in pairs) else (None, {})
+
+
+def measured_frames(char, aid, path=None, patch=None):
+    """(startup, active) of the character's move id from our measured move property reference (frame_data/move_frames.json,
+    T-114 / T-128, built from the captures by cli.py frames build) on the replay's patch (_measured); (None, None) without one."""
+    su, f = _measured(char, aid, 'startup', patch, path)
+    ac = (f.get('active') or {}).get('value')
+    return su, ac if su is not None and isinstance(ac, int) and ac > 0 else None
+
+
+def measured_block(char, aid, path=None, patch=None):
+    """Block advantage of the character's move id from the same reference (_measured), or None."""
+    return _measured(char, aid, 'block_adv', patch, path)[0]
+
+
+def replay_patch(rid):
+    """The patch a replay was played on: its sidecar's date (actionids.patch_of_replay), else the capture file's date (captures
+    from before 2026-12-09 have no sidecar, about half of them all; a replay is recorded before the next patch, which breaks
+    it), or None without a file."""
+    from shotokan import actionids
+    out = actionids.patch_of_replay(rid)
+    if out is None and rid:
+        import datetime as dt, os, paths
+        p = paths.find_capture(rid)
+        if p: out = actionids.patch_when(dt.datetime.fromtimestamp(os.path.getmtime(p), dt.timezone.utc))
+    return out
+
+
+def _on(patch):
+    return {'patch': patch} if patch else {}
+
+
+def press_frames(fd, label, char, aid, patch=None, early=None):
     """(startup, active) for timing a press (T-167): startup() / active_frames() (by label: measured > Capcom > wiki, T-188;
-    throws 5) when one has the move, else the measured reference by move id (measured_frames); (None, None) when none has a
-    startup."""
+    throws 5) when one has the move, else the measured reference by the press's own move id (measured_frames): a label can
+    cover versions with different values, so it answers nothing (T-192: Dee Jay's Double Rolling Sobat), but the id names
+    one; so it does when the label's answer left this id's version out (framedata.by_started). patch: the replay's.
+    early: early(startup) says whether this press connected before that startup (connected_early); the id's value then
+    can't be this press's and isn't used. (None, None) when none has a startup, and for a held move whose startup depends
+    on the hold."""
+    if hold_varies(char, label): return None, None   # not the measured reference either: the id's row is the tap's
+    from shotokan import framedata as FD
     su = startup(fd, label)
-    if su is not None: return su, active_frames(fd, label)
-    if label and label.startswith('Throw'): return None, None
-    return measured_frames(char, aid)
+    if label and label.startswith('Throw'): return su, None
+    own = measured_frames(char, aid, **_on(patch)) if su is None or FD.by_started(char, label, 'startup') else (None, None)
+    if own[0] is not None and early and early(own[0]): return None, None
+    return own if su is None or own[0] is not None else (su, active_frames(fd, label))
+
+
+def connected_early(fr, side, o, k, su):
+    """True when the press started at frame index k connected (a new block or hit on o) before its first active frame with
+    startup su (k + su - 1), while the attacker was still in the same move id: that startup isn't this press's (T-192).
+    A move's own contact stops the attacker too (hitstop, 4,255 of 4,265 normals); with the defender alone stopped, an
+    earlier projectile landed (Sun Shot under Ingrid's Vanishing Sun), which says nothing about this press."""
+    aid = fr[k][side].get('action_id')
+    for j in range(k + 1, min(len(fr), k + su - 1)):
+        if fr[j]['round'] != fr[k]['round'] or fr[j][side].get('action_id') != aid: return False
+        if any((fr[j][o].get(s) or 0) > (fr[j - 1][o].get(s) or 0) for s in ('blockstun', 'hitstun')) and fr[j][side].get('hitstop') != 0: return True
+    return False
+
+
+PUNISHABLE = -5   # block advantage from which a blocked move counts as a punish window (shared_core_analyze.block_punish_windows)
+
+
+def contradicts(ref, seen, turn=True):
+    """Whether the block advantage the capture shows (seen) contradicts a move id's usual one (ref), T-192. One rule for
+    strings, after-block and block-punish windows: they fall on different sides of a line the analyzer decides on, i.e. the
+    id says safe and the capture shows -5 or worse, or (turn: who has the turn; not asked of a punish window) one says plus
+    and the other doesn't. The capture is what happened: the id's value is then left out, as if there were none."""
+    if ref is None or seen is None: return False
+    return ref > PUNISHABLE >= seen or (turn and (ref > 0) != (seen > 0))
+
+
+def ref_block(block_adv, char, label, aid, patch=None, seen=None, turn=True):
+    """The reference block advantage of a blocked move: block_adv(char, label) (measured > Capcom > wiki, T-188), else, like
+    press_frames, the measured value of its own move id on the replay's patch, unless the advantage this capture shows (seen)
+    contradicts it (contradicts); None for a held move whose advantage depends on the hold."""
+    from shotokan import framedata as FD
+    v = block_adv(char, label)
+    if hold_varies(char, label): return v
+    own = measured_block(char, aid, **_on(patch)) if v is None or FD.by_started(char, label, 'block_adv') else None
+    return v if own is None else None if contradicts(own, seen, turn) else own
 
 
 def wake_timing(p, w, su, act=None, throw=False):
@@ -192,7 +324,7 @@ def _presses(fr, side, k0, k1, names, mname, same_move):
             continue
         if pst not in ACT: out.append(k); continue
         ai, bi = a.get('action_id'), b.get('action_id')
-        if ai != bi and not _part_of(names, side, mname, same_move, bi, ai, st): out.append(k)
+        if ai != bi and (a.get('use_start') or not _part_of(names, side, mname, same_move, bi, ai, st)): out.append(k)   # use_start: the label pass saw a new use (T-214)
         elif ai == bi and (a.get('action_frame') or 0) < (b.get('action_frame') or 0): out.append(k)   # the same button again
     return out
 
@@ -252,10 +384,18 @@ def _att_free(fr, side, s0, start_k, names, mname, same_move):
         if aid != cur and ('RUSH' in n or 'CTA_DASH' in n): return j, 'rush'
         if aid != cur and n.startswith(SUPER_JUMP) and st == 'SJUMP': return j, 'press'   # a super jump cancel continues the string (2026-12-16)
         if st in FREE: return j, 'free'
-        if aid != cur:
-            if st in ACT and _part_of(names, side, mname, same_move, cur, aid, st): cur = aid; continue
+        again = j > s0 and y.get('use_start')   # the label pass saw a new use, whatever its id and name (T-214)
+        if aid != cur or again:
+            if st in ACT and not again and _part_of(names, side, mname, same_move, cur, aid, st): cur = aid; continue
             return j, 'press'
     return None, None
+
+
+def _over(fr, *ks):
+    """True when the round was decided before the last of these frame indexes: the player who got free then did so because the
+    round ended, so the difference is no block advantage (T-195, gamestate.fight_over)."""
+    from shotokan.gamestate import fight_over
+    return fight_over(fr[max(ks)])
 
 
 def _sign(meas, wiki, continued):
@@ -284,6 +424,11 @@ def _follow(fr, side, o, k_free, k_next, names, mname, label_of):
     return 'block / nothing'
 
 
+def _timing(fr, side, o, k, fd, label, char, patch):
+    """press_frames for the press at frame index k, its own contact checked (connected_early)."""
+    return press_frames(fd, label, char, fr[k][side].get('action_id'), patch, lambda su: connected_early(fr, side, o, k, su))
+
+
 def _walk(fr, side, o, ps, w, sid, first_kind, rid, side_name, side_char, fd, label_of, hits, block_adv, names, mname, same_move,
           cans=None, k_from=None):
     """One attacker string from the presses ps (wake-up oki or pressure): one row per press, ends on a blocked press that
@@ -297,11 +442,15 @@ def _walk(fr, side, o, ps, w, sid, first_kind, rid, side_name, side_char, fd, la
     can_row = {}    # throw frame -> its row, for cans thrown in this string
     pending = sorted((kc, e['k']) for e in can_by.values() for kc in e['kcs'] if kc >= (k_from if k_from is not None else (ps[0] if ps else 0)))
 
+    patch = replay_patch(rid)
+    timing = lambda k, lab: _timing(fr, side, o, k, fd, lab, side_char[side], patch)   # (startup, active), T-192
+    adv_of = lambda k, lab, seen=None: ref_block(block_adv, side_char[side], lab, fr[k][side].get('action_id'), patch, seen)
+
     def can_rec(k, kc, kind):
         e = can_by[k]; res = CAN_RESULT[e['outcome']]
         r_ = next((x for x in hits.get(fr[kc]['i'], []) if x['attacker'] == side_name[side]), None) if kc is not None and res == 'hit' else None
         return dict(game_id=rid, round=fr[k]['round'] + 1, round_timer=fr[w]['round_timer'], attacker=side_name[side], defender=side_name[o],
-                    string_no=sid, idx=0, move=label_of(k), startup=startup(fd, label_of(k)), wiki_adv=None, measured_adv=None, kind=kind,
+                    string_no=sid, idx=0, move=label_of(k), startup=timing(k, label_of(k))[0], wiki_adv=None, measured_adv=None, kind=kind,
                     gap=None, result=res, hit_kind=r_['hit_kind'] if r_ else None, damage=(r_['damage'] or 0) if r_ else 0,
                     ends_turn=0, end_reason=None, follow='next press')
 
@@ -329,7 +478,7 @@ def _walk(fr, side, o, ps, w, sid, first_kind, rid, side_name, side_char, fd, la
         if landed(p): return out, used
         lab = label_of(p); idx += 1
         if lab.startswith(SUPER_JUMP): lab = 'SJC'   # only cancels are presses (_presses)
-        su = startup(fd, lab); wiki = block_adv(side_char[side], lab)
+        su, act = timing(p, lab); wiki = adv_of(p, lab)
         # judge against the press before
         gap, kind = None, None
         rush_bonus = 0
@@ -350,8 +499,7 @@ def _walk(fr, side, o, ps, w, sid, first_kind, rid, side_name, side_char, fd, la
                    defender=side_name[o], string_no=sid, idx=idx, move=lab, startup=su, wiki_adv=wiki, measured_adv=None,
                    kind=kind or first_kind, gap=gap, result=res[0], hit_kind=None, damage=0, ends_turn=1, end_reason=None, follow=None)
         if first_kind == FIRST_PRESS:   # T-167: timing against the wake-up, on the first press only
-            rec['wake_active'], rec['meaty'] = (wake_timing(p, w, *press_frames(fd, lab, side_char[side], fr[p][side].get('action_id')),
-                                                            lab.startswith('Throw')) if rec['kind'] == FIRST_PRESS else (None, None))
+            rec['wake_active'], rec['meaty'] = (wake_timing(p, w, su, act, lab.startswith('Throw')) if rec['kind'] == FIRST_PRESS else (None, None))
         ck = next((k for k in (p, p + 1, p - 1) if k in can_by), None)   # a spray can thrown in the string (T-136)
         if ck is not None and res[0] != 'got hit':
             c_ = can_rec(ck, (can_by[ck]['kcs'] or [None])[0], kind or first_kind); c_.update(idx=idx, gap=gap)
@@ -380,7 +528,9 @@ def _walk(fr, side, o, ps, w, sid, first_kind, rid, side_name, side_char, fd, la
             out.append(rec); used.append(p); return out, used
         s0 = res[1]; kf = _block_end(fr, o, s0)
         af, how = _att_free(fr, side, s0, p, names, mname, same_move)
-        if kf is not None and af is not None and (how == 'free' or af >= kf): rec['measured_adv'] = kf - af
+        if kf is not None and af is not None and (how == 'free' or af >= kf) and not _over(fr, kf, af): rec['measured_adv'] = kf - af
+        if wiki is not None and rec['measured_adv'] is not None and adv_of(p, lab, rec['measured_adv'] - rush_bonus) is None:
+            wiki = rec['wiki_adv'] = None   # the move id's value, and the capture contradicts it (contradicts)
         # an oki first press can hit on a later active frame (a meaty), so it can be more plus than the wiki's value: there the
         # measured advantage wins (2026-12-13)
         if rec['kind'] == FIRST_PRESS and rec['measured_adv'] is not None: plus = rec['measured_adv'] > 0
@@ -396,7 +546,7 @@ def _walk(fr, side, o, ps, w, sid, first_kind, rid, side_name, side_char, fd, la
         # this button's block advantage (2026-12-13: 21,215 pressure and 7,154 oki strings had been cut there as 'not plus')
         rec['follow'] = (_follow(fr, side, o, kf, nxt if in_reach else None, names, mname, label_of) if kf is not None else None)
         if rec['follow'] is None and in_reach:
-            nl = label_of(nxt); ns = startup(fd, nl)
+            nl = label_of(nxt); ns = timing(nxt, nl)[0]
             if nxt < kf: rec['follow'] = 'blockstring'
             elif nl.startswith('Throw'): rec['follow'] = 'throw'
             elif ns is not None: g = (nxt + ns - 1) - (kf + 3); rec['follow'] = 'frame trap' if g <= 0 else 'gapped'
@@ -539,7 +689,7 @@ def pokes(fr, names, side_name, side_char, other, mname, pretty, rid, rows, fd_o
     """Pokes (shog, 2026-12-13): ground normals pressed in neutral, while the defender is free and the press isn't part of an
     oki or pressure string (a blocked button in medium reach is a pressure opener, not a poke). One row per poke: result,
     distance (capture units), the net damage in the next 2 s (reward: dealt minus taken), and what the attacker did next."""
-    hits = _hits_by_frame(rows)
+    hits = _hits_by_frame(rows); patch = replay_patch(rid)
     out = []; taken = {} if taken is None else taken
     for o in ('p1', 'p2'):
         side = other[o]; fd = fd_of(side_char[side])
@@ -577,7 +727,7 @@ def pokes(fr, names, side_name, side_char, other, mname, pretty, rid, rows, fd_o
                         follow = {'shimmy': 'walk back'}.get(follow, follow)
             dx = abs((fr[p][side].get('posX') or 0) - (fr[p][o].get('posX') or 0))
             out.append(dict(game_id=rid, round=fr[p]['round'] + 1, round_timer=fr[p]['round_timer'], attacker=side_name[side], defender=side_name[o],
-                            move=lab, startup=startup(fd, lab), distance=round(dx, 2), result=kind, reward=reward, follow=follow, next_move=nmove,
+                            move=lab, startup=_timing(fr, side, o, p, fd, lab, side_char[side], patch)[0], distance=round(dx, 2), result=kind, reward=reward, follow=follow, next_move=nmove,
                             cls=poke_class(fd, lab)))
     return out
 
@@ -630,13 +780,13 @@ def after_block_exits(fr, names, side_char, other, mname, pretty):
 
 
 def after_block(fr, names, side_name, side_char, other, mname, pretty, rid, rows, same_move, block_adv):
-    hits = _hits_by_frame(rows)
+    hits = _hits_by_frame(rows); patch = replay_patch(rid)
     out = []
     for o, side, k, s0, move in _exits(fr, names, side_char, other, mname, pretty):
         af, how = _att_free(fr, side, s0, s0, names, mname, same_move)
-        adv = (k - af) if af is not None and (how == 'free' or af >= k) else None   # a press on the first free frame times the recovery too
+        adv = (k - af) if af is not None and (how == 'free' or af >= k) and not _over(fr, k, af) else None   # a press on the first free frame times the recovery too
         cont = how in ('press', 'rush') and af < k
-        wiki = block_adv(side_char[side], move)
+        wiki = ref_block(block_adv, side_char[side], move, fr[s0][side].get('action_id'), patch, adv)
         act, mv, wait, rec, ti = _defender_action(fr, o, k, names, side_char, mname, pretty)
         res = 'nothing'
         for j in range(k, min(len(fr), k + 45)):

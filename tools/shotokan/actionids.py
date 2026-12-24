@@ -9,7 +9,8 @@ id, though, so the id is the key. This map says, per patch and character, what e
   od         True when 50%+ of the id's starts drained 2 Drive bars (the analyzer's OD rule)
   button     P / K / PK (the vote's button), for the input notation of a special
   status     pure (3+ single-button Classic votes, 80%+ on one strength), shared (3+ votes, split: one id for several
-             strengths, e.g. Blanka's Electric Thunder; the input decides on Classic sides), od, unknown (under 3 votes)
+             strengths, e.g. Blanka's Electric Thunder: a special known only by such ids is one version and gets no
+             strength, T-192; beside pinned ids the input decides on Classic sides), od, unknown (under 3 votes)
   votes, n, share, starts, od_share   the counts behind it (Modern-control starts are counted apart and never vote:
              Modern's special button sets the M bit whatever the strength, T-117)
   root       the chain root for a later part of a multi-part move (moveframes.py chain table), else None
@@ -27,6 +28,7 @@ patch that does, then the nearest newer one (ids are stable across patches: 0 of
   strength(char, raw_id, patch)   'L' / 'M' / 'H' when the map pins the id, else None
   entry(char, raw_id, patch)      the id's entry (with 'patch' and 'carried' when taken from another patch), or None
   patch_of_replay(replay_id)      the patch a capture was played on, from its sidecar (None when unknown)
+  patch_when(when)                the patch live at a time
   vote_tag(frames, side, k)       the Classic input vote at a start: 'LK', 'MP', 'PP' / 'KK' (two buttons of a kind), 'multi', 'none'
   decide(votes, starts, od_starts)  -> (strength, od, button, status, n, share, od_share): the map's rule in one place
 """
@@ -106,6 +108,14 @@ def strength(char, raw_id, patch=None, path=None):
     return None
 
 
+def patch_when(when):
+    """The patch live at `when` (an aware datetime), by the patches' go-lives (patches.SEED / KNOWN; no database)."""
+    import datetime as dt
+    from . import patches as P
+    lives = sorted((P.parse(P.KNOWN[v][0] if v in P.KNOWN else P.default_live(v), dt.timezone.utc), v) for v, _ in P.SEED)
+    return P.patch_at(lives, when)
+
+
 def patch_of_replay(replay_id):
     """The patch live when the replay was played: its sidecar's uploaded_at (Buckler), else recorded_at, against the
     patches' go-lives (patches.SEED / KNOWN; no database). None when there is no sidecar or time."""
@@ -122,9 +132,7 @@ def patch_of_replay(replay_id):
             s = json.load(open(sc, encoding='utf-8'))
             when = P.parse(s.get('uploaded_at')) or P.parse(s.get('recorded_at'))
             if when:
-                import datetime as dt
-                lives = sorted((P.parse(P.KNOWN[v][0] if v in P.KNOWN else P.default_live(v), dt.timezone.utc), v) for v, _ in P.SEED)
-                out = P.patch_at(lives, when)
+                out = patch_when(when)
     except Exception:
         out = None
     _PATCH_CACHE[replay_id] = out

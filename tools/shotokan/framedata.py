@@ -125,6 +125,9 @@ def public_text(rel, text):
 
 LOOKUP_FIELDS = ('startup', 'block_adv', 'hit_adv', 'active', 'recovery', 'damage')
 SOURCES = ('measured', 'capcom', 'wiki')
+NO_ANSWER = 'versions differ'   # _ours' source for a label whose versions differ in our values and in Capcom's (T-192)
+STARTED = 'measured, started ids'   # and for one answered without its ids not started in the newest patch (by_started)
+NO_HITBOX = 'no hitbox'   # _ours' source for a stance, run or feint (moveframes.no_hitbox, T-192): no source is asked further
 FRAME_DATA = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'frame_data')
 REF_ENV = 'SHOTOKAN_FRAME_REF'   # the folder with move_frames.json and capcom\ (tests: an empty temp folder)
 
@@ -196,22 +199,41 @@ def _wiki_value(char, move, field, frame_dir=None):
 
 
 def _ours(char, move, field, mf, cc_dir, sources):
-    """(value, source, measured input) from our measured values and Capcom's Classic rows. capcom.find searches only
-    the file's `moves` (the Classic view); `modern_only` rows never answer, and a row's `modern` part is never read."""
+    """(value, source, measured inputs) from our measured values and Capcom's Classic rows. capcom.find searches only
+    the file's `moves` (the Classic view); `modern_only` rows never answer, and a row's `modern` part is never read.
+    One label can name several of the game's moves (T-192: the analyzer writes 'Lynx Song > Mallet Smash' for the plain and
+    the boosted one, 'Double Rolling Sobat' for the MK and the HK one). When their measured values differ, none of them
+    answers. Counted: every value that could answer alone, a carried one too; not one marked few or varies, nor a
+    no_hitbox move (it has no value). Then Capcom's rows for the versions the label covers (capcom.version_rows) answer
+    when they agree on the field; else the measured value the ids started in the newest patch agree on (STARTED: Rashid's
+    9HK, one of whose ids wasn't); else, when Capcom's rows differ, nobody (NO_ANSWER)."""
     from . import capcom as CC
     by_inp, by_lab = CC.measured_moves(char, mf)
     e = by_lab.get(move) or by_inp.get(move) or {}
-    if 'measured' in sources:
+    if (by_lab.get(move) or {}).get('no_hitbox'): return None, NO_HITBOX, ()
+    def usable(e):
         f = (e.get('fields') or {}).get(field) or {}
-        v = _num(f.get('value'))
-        if v is not None and not f.get('few') and not f.get('varies'):
-            return v, 'measured', e.get('input')
+        return None if f.get('few') or f.get('varies') else _num(f.get('value'))
+
+    same = CC.label_entries(char, move, mf) if move in by_lab else []
+    contested = len({usable(x) for x in same} - {None}) > 1
+    if 'measured' in sources and not contested:
+        v = usable(e)
+        if v is not None: return v, 'measured', (e.get('input'),)
+    if contested:
+        rows = CC.version_rows(char, move, same, cc_dir, mf) if 'capcom' in sources else []
+        got = {_num(m.get(field)) for m in rows} - {None}
+        if len(got) == 1: return got.pop(), 'capcom', ()
+        live = {usable(x) for x in same if x.get('starts')} - {None}
+        if 'measured' in sources and len(live) == 1: return live.pop(), STARTED, ()
+        if got: return None, NO_ANSWER, ()
+        return None, None, tuple(dict.fromkeys(x.get('input') for x in same))
     if 'capcom' in sources:
         m = CC.find(char, move, cc_dir, mf)
         v = _num((m or {}).get(field))
         if v is not None:
-            return v, 'capcom', e.get('input')
-    return None, None, e.get('input')
+            return v, 'capcom', (e.get('input'),)
+    return None, None, (e.get('input'),)
 
 
 @functools.lru_cache(maxsize=None)
@@ -231,23 +253,41 @@ def lookup(char, move, field, mf=None, cc_dir=None, frame_dir=None, sources=SOUR
     """(value, source) for a move (an analyzer label or our input) of a character: measured, then Capcom, then the wiki
     (T-186 Q3). Measured counts when the field has a number that isn't few samples or varies (a carried value counts).
     fd: the wiki character file to read (the analyzer passes the one it holds); else frame_dir's (tools\\frame_data).
-    mf / cc_dir: the measured table and the capcom folder (default: ref_dir()'s, cached). Internal."""
+    A label whose ids hold different measured values is answered by Capcom, then the ids started in the newest patch when
+    they agree, then the wiki, and by nobody when the versions differ in Capcom's table too (T-192, _ours). A move our table marks no_hitbox (T-192) gives none: another row on its input would
+    answer (JP's Departure: Shadow took Departure's). mf / cc_dir: the measured table and the capcom folder (default: ref_dir()'s, cached). Internal."""
     if field not in LOOKUP_FIELDS: raise ValueError(f'lookup: unknown field {field!r}')
     if not move: return None, None
     ours = tuple(s for s in ('measured', 'capcom') if s in sources)
-    inp = None
+    inps = ()
     if ours and _slug(char):
         if mf is None and cc_dir is None:
-            v, src, inp = _ours_cached(_slug(char), move, field, ours, ref_dir())
+            v, src, inps = _ours_cached(_slug(char), move, field, ours, ref_dir())
         else:
-            v, src, inp = _ours(char, move, field, mf, cc_dir, ours)
-        if v is not None: return v, src
+            v, src, inps = _ours(char, move, field, mf, cc_dir, ours)
+        if v is not None: return v, 'measured' if src == STARTED else src
+        if src in (NO_HITBOX, NO_ANSWER): return None, None
     if 'wiki' in sources:
         w = fd if fd is not None else _wiki_file(frame_dir or FRAME_DATA, _slug(char))
-        for k in dict.fromkeys([move, inp, wiki_key(w, move)]):   # the wiki is keyed by input
-            v = _wiki_field(w, k, field) if k else None
-            if v is not None: return v, 'wiki'
+        for keys in ((move,), inps, (wiki_key(w, move),)):   # the wiki is keyed by input
+            got = {_wiki_field(w, k, field) for k in keys if k} - {None}
+            if len(got) > 1: return None, None   # the label's versions differ here too
+            if got: return got.pop(), 'wiki'
     return None, None
+
+
+def by_started(char, move, field):
+    """Whether lookup's measured answer leaves out ids of the label that weren't started in the newest patch and hold another
+    value (T-192: Alex's Prowler throw, 5 against 21). A reader that knows the press's own move id asks that id first then."""
+    return bool(move and _slug(char)) and _ours_cached(_slug(char), move, field, ('measured', 'capcom'), ref_dir())[1] == STARTED
+
+
+def no_hitbox(char, move, mf=None):
+    """Whether our measured table knows the label as a move without a hitbox of its own (T-192: a stance, run or feint;
+    moveframes.no_hitbox): every entry with the label says so. For a reader with a startup source of its own."""
+    from . import capcom as CC
+    hits = [e for e in CC.measured_list(char, mf if mf is not None else CC._mf(os.path.join(ref_dir(), 'move_frames.json'))) if e.get('label') == move]
+    return bool(hits) and all(e.get('no_hitbox') for e in hits)
 
 
 def fd_value(fd, move, field):

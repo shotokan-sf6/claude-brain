@@ -270,6 +270,7 @@ def facts_from_capture(path, loaded=None):
         while j > 0 and same_round(j - 1, k) and live(j - 1):
             c1, w1, r1 = cls_at(s, j - 1), action_word(s, j - 1), raw(s, j - 1)
             if c0 == 'move':
+                if fr[j][s].get('use_start'): break   # the same move done again starts here (T-214)
                 if c1 != 'move' or not (r1 == r0 or A.move_family(r1) == A.move_family(r0) or A._same_move(r1, r0)): break
             elif c0 in ('drive_impact', 'drive_rush', 'jump', 'wakeup'):
                 if c1 != c0: break

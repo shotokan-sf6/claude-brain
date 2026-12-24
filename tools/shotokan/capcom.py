@@ -419,6 +419,14 @@ def measured_moves(char, mf=None):
     return by_inp, by_lab
 
 
+def label_entries(char, label, mf=None):
+    """Every measured move of a character's newest patch the label names (one label can cover several ids), most starts first."""
+    chars = ((mf if mf is not None else _mf()) or {}).get('characters') or {}
+    pats = next((chars[k] for k in chars if _slug(k) == _slug(char)), None)
+    if not pats: return []
+    return sorted((e for e in pats[sorted(pats)[-1]] if e.get('label') == label), key=lambda e: -(e.get('starts') or 0))
+
+
 def measured_list(char, mf=None):
     """Our measured moves of the kinds Capcom lists, one per (label, input) (the id with the most starts)."""
     mf = mf if mf is not None else _mf()
@@ -526,7 +534,65 @@ def find(char, label, cc_dir=None, mf=None):
     i, _ = match_move(char, e, cc_dir)
     if i is None and e.get('input') != label:
         i, _ = match_move(char, {'input': label, 'label': label}, cc_dir)
+    if i is None and _label_key(label)[0].endswith('charged'):   # a held version by the character's own alias (T-214: Ed's 236[LK])
+        from . import framedata as FD
+        i = ix[1].get(FD.wiki_key(FD._wiki_file(FD.FRAME_DATA, _slug(char)), label))
     return ix[0]['moves'][i] if i is not None else None
+
+
+def no_attack(char, label, inp=None, cc_dir=None):
+    """Whether Capcom lists the move as one without a hitbox (T-192, 2026-12-23: a stance, dash or install, A.K.I.'s
+    Sinister Slide, Kimberly's Sprint): True (its row has no startup, active frames, advantage or damage), False (its row
+    is an attack) or None (no row of its own, or no capcom\\ folder). label / inp: the move's, with its strength. By name
+    first (a follow-up only that way: Sprint > LK is not Sprint), then by input; the common moves (dashes) never answer."""
+    ix = _index(char, cc_dir)
+    if not ix or not label: return None
+    rows, by_inp, by_loose, by_name = ix
+    bare = lambda i: all(rows['moves'][i].get(k) is None for k in ('startup', 'active', 'block_adv', 'hit_adv')) and not rows['moves'][i].get('damage')
+    own = lambda ids: [i for i in ids if rows['moves'][i].get('section') != 'Common Moves']
+
+    n, st, od, lvl = _label_key(label.split(' > ')[-1] if ' > ' in label else label)
+    hits = own(by_name.get((n, st, od, lvl)) or [])
+    if not hits and st: hits = own(by_name.get((n, None, False, lvl)) or [])
+    if not hits and not st and not od:   # strength-less: every version of the name has to agree
+        hits = own([i for (nn, s, o, l), v in by_name.items() if nn == n and not o and l == lvl for i in v])
+    got = {bare(i) for i in hits}
+    if len(got) == 1: return got.pop()
+    if ' > ' in label or not inp or ' > ' in inp or '~' in inp: return None
+    i = next((by_inp[k] for k in (inp, _strip_strength(inp)) if k in by_inp), None)
+    if i is None and len(by_loose.get(loose(inp)) or []) == 1: i = by_loose[loose(inp)][0]
+    return bare(i) if i is not None and own([i]) else None
+
+
+def version_rows(char, label, entries, cc_dir=None, mf=None):
+    """Capcom's rows that can answer for a label whose measured moves (entries: label_entries) hold different values (T-192).
+    With its strength the label names one version: find's row. Without one it covers several: the row each measured move
+    matches, or, when none fits alone, every plain row of the label's name (Ken's Kasai Thrust Kick has three). Left out: a
+    move read as a variant of another move's input (its starter's), the starter's own row for a follow-up (Sprint's for
+    Sprint > HK), and a row named like another of our labels (Yasmine's Alon (L) shares 236LP with Daloy ng Tubig)."""
+    ix = _index(char, cc_dir)
+    if not ix: return []
+    rows, by_name = ix[0]['moves'], ix[3]
+    bases = lambda lab: {_label_key(lab)[0], _norm_name(re.sub(r'\s*\((L|M|H|OD)\)\s*$', '', lab.split(' > ')[-1]))}
+    mine = bases(label)
+    others = {_label_key(lab)[0] for lab in measured_moves(char, mf)[1]} - mine
+
+    def own(row):
+        if ' > ' in label and ' > ' not in (row.get('input') or '') and _norm_name(row['name']) not in mine: return False
+        return _norm_name(row['name']) not in others
+
+    if re.search(r'\((L|M|H|OD)\)\s*$', label):
+        row = find(char, label, cc_dir, mf)
+        if row is None or own(row): return [row] if row else []
+        return [rows[i] for i in by_name.get(_label_key(label)) or []]
+    chosen = {e.get('id') for e in entries}
+    out = set()
+    for e in entries:
+        if e.get('no_hitbox') or e.get('variant_of') is not None and e['variant_of'] not in chosen: continue
+        i, _ = match_move(char, e, cc_dir)
+        if i is not None and not own(rows[i]): continue
+        out.update([i] if i is not None else by_name.get(_label_key(label)) or [])
+    return [rows[i] for i in sorted(out)]
 
 
 def match_report(mf=None, cc_dir=None):

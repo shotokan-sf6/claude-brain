@@ -228,6 +228,39 @@ def test_no_obs_is_fast(mods, script, runs):
     assert "after_ko" not in r["file"] and mode_file(mods[2]) == {"mode": "regular"}
 
 
+def test_round_endings_are_fast_unless_switched_off(mods, script, runs):
+    """T-207"""
+    script(version="4.2")
+    a = runs("--no-obs", "TESTREPLAY")[-1]["file"]
+    assert (a["wait_pace"], a["ko_tail"], a["short_tail"]) == (3, True, True)
+    assert runs("--no-obs", "--wait-pace", "2.5", "TESTREPLAY")[-1]["file"]["wait_pace"] == 2.5
+    b = runs("--no-obs", "--normal-round-ends", "TESTREPLAY")[-1]["file"]
+    assert (b["wait_pace"], b["ko_tail"], b["short_tail"]) == (1, False, True) and mods[0].FAST["wait_pace"] == 3
+
+
+def test_an_older_script_plays_round_endings_at_normal_speed_and_says_so(mods, script, runs):
+    script(version="4.1")
+    assert runs("--no-obs", "TESTREPLAY")[-1]["fast"]
+    assert "need capture_replay.lua v4.2" in mods[0].LOG.read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("args", [["--wait-pace", "2"], ["--no-obs", "--normal-speed", "--wait-pace", "2"], ["--no-obs", "--wait-pace", "20"],
+                                  ["--no-obs", "--speed", "2", "--normal-round-ends"], ["--no-obs", "--wait-pace", "2", "--normal-round-ends"], ["--no-obs", "--wait-pace", "0"]])
+def test_round_ending_options_outside_fast_mode_are_refused(mods, script, runs, args):
+    with pytest.raises(SystemExit) as e: runs(*args, "TESTREPLAY")
+    assert e.value.code == 2 and not runs.seen
+
+
+@pytest.mark.parametrize("pace, wait, noted", [(None, 301, False), (None, 303, True), (None, 372, True), (2, 303, False), (2, 372, False), (15, 373, False), (2, 394, False), (3, 432, False), (3, 500, True), (2, 280, True)])
+def test_the_wait_after_a_round_may_be_longer_when_it_was_played_fast(mods, pace, wait, noted):
+    d = capture(); at = next(n for n, f in enumerate(d["frames"]) if f["round"] == 1)
+    d["frames"][at:at] = [dict(d["frames"][at - 1], fight_st=6, stage_timer=760 + n) for n in range(wait)]
+    for n, f in enumerate(d["frames"], 1): f["i"] = n
+    if pace: d["info"]["capture"]["wait_pace"] = pace
+    problems, notes = mods[1].check(d)
+    assert not problems and any("wait after the round" in n for n in notes) == noted
+
+
 @pytest.mark.parametrize("args", [[], ["--no-obs", "--normal-speed"], ["--no-obs", "--speed", "2"], ["--normal-speed"]])
 def test_obs_normal_speed_and_playback_speed_are_regular(mods, script, runs, args):
     script()

@@ -134,6 +134,7 @@ def startup(char, starter):
     v, src = FD.lookup(char, starter, 'startup', fd=A.frame_data(char))
     if v: return int(v), src
     m = (measured_startups().get(char) or {}).get(starter)
+    if m and FD.no_hitbox(char, starter): return None, None   # T-192: a stance's first hit is its follow-up's (Sinister Slide, 3f)
     if m and m[1] >= STARTUP_MIN_N: return int(m[0]), 'measured'
     return None, None
 

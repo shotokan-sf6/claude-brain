@@ -58,7 +58,8 @@ def dolls(fr, names, side_name, other, mname, rid, proj):
     """One row per doll: game_id, round, round_timer, owner, opponent, placed_on (knockdown / opponent hit / neutral),
     trigger (Electric Thunder / super / none), end (hit / gone / open), opp_wake (what the opponent did first once free),
     owner_next (Blanka's first button or special after the doll move), result (hit / blocked / got hit / nothing),
-    damage (opponent health lost while the doll was out, +30 f), damage_taken (Blanka's), frames (doll lifetime)."""
+    damage (opponent health lost while the doll was out, +30 f), damage_taken (Blanka's), frames (doll lifetime, to the round's last fight frame at most; T-195)."""
+    from shotokan.gamestate import fight_stop
     idx = {f.get('i'): k for k, f in enumerate(fr)}
     rows = []
     for side, I in _instances(proj):
@@ -103,7 +104,7 @@ def dolls(fr, names, side_name, other, mname, rid, proj):
         trig = 'Electric Thunder' if any(a in THUNDER for a in acts) else 'super' if any(a in SUPER for a in acts) else 'other' if any(a in OTHER for a in acts) else 'none'
         rows.append(dict(game_id=rid, round=(rnd or 0) + 1, round_timer=fr[k0].get('round_timer'), owner=side_name[side], opponent=side_name[opp],
                          placed_on=placed, trigger=trig, end='hit' if any(a in HIT_END for a in acts) else ('gone' if any(a in GONE for a in acts) else 'open'),
-                         opp_wake=wake or 'waited', owner_next=nxt, result=res, damage=max(0, dmg), damage_taken=max(0, taken), frames=k1 - k0, strength=DOLL_MASTERS.get(I[0][2].get('mMasterActId')),
+                         opp_wake=wake or 'waited', owner_next=nxt, result=res, damage=max(0, dmg), damage_taken=max(0, taken), frames=fight_stop(fr, k0, k1) - k0, strength=DOLL_MASTERS.get(I[0][2].get('mMasterActId')),
                          actions=' '.join(str(a) for a in dict.fromkeys(acts))))
     return rows
 

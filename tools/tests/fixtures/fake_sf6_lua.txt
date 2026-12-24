@@ -40,6 +40,7 @@ local function sfix(v) return { call = function() return tostring(v) end } end
 --   objects (how many objects each round throws, one slot each, never reused: by default three slots come and go), stray (slot of one more object, far ahead),
 --   pause_at (drawn frame number: 30 drawn frames without a battle frame), late_replay (battle frames until IsReplayFlow is true),
 --   drift (round number whose playback ends with another super gauge than the match), rewrites (the game writes the playback's result into RoundInfo),
+--   wait_draws (the wait after a round also lasts at least this many of the game's own frames, i.e. real time),
 --   leave_at (drawn frame: the replay is left), renew_at (capture_mode.json is written again every n drawn frames), press (label of a button held down), now (os.time start)
 function FAKE.run(script, opts)
     local files, hooks, on_frame, on_ui, log = {}, {}, {}, {}, { status = {}, loops = {}, end_state = nil }
@@ -121,6 +122,7 @@ function FAKE.run(script, opts)
     end
     local function flow_move()
         local fs, t, rd = st.fs, st.timer, opts.rounds[st.round + 1]
+        st.six = fs == 6 and (st.six or 0) + 1 or 0
         if fs == 1 and st.round == 0 and t >= 5 then st.fs = 2
         elseif fs == 2 and t >= 265 then st.fs, st.timer = 3, 0
         elseif fs == 1 and st.round > 0 and t >= 2 then st.fs, st.timer = 3, 0
@@ -133,7 +135,7 @@ function FAKE.run(script, opts)
             end
         elseif fs == 5 and t >= rd.len + 160 then
             if st.round + 1 < #opts.rounds then st.fs = 6 else st.fs = 7 end
-        elseif fs == 6 and t >= rd.len + 461 then st.round, st.fs, st.timer, st.waited = st.round + 1, 1, 0, false
+        elseif fs == 6 and t >= rd.len + 461 and st.six >= (opts.wait_draws or 0) then st.round, st.fs, st.timer, st.waited = st.round + 1, 1, 0, false
         end
         set_players()
     end

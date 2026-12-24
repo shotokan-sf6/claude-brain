@@ -2,6 +2,20 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.5.23 (2026-12-24, Hands-off batches, faster round endings, Ed's Flicker, players who changed name, lengths end with the round)
+- T-192: bundled tools updated (special strengths from the move id map's strength families, not only from the capture's own OD); version bump.
+- T-192 (second part): bundled tools updated (one strength gate for Classic and Modern, no strength on one-version specials and button-picked follow-ups); version bump.
+- T-192 (third part): bundled tools updated (measured frame values follow the analyzer's labels; no frame values for moves without a hitbox); version bump.
+- T-192 (fourth part): bundled tools updated (a press's own move id answers when its label can't); version bump.
+- T-195: bundled tools updated (lengths such as a burnout's end with the round); version bump.
+- T-196: bundled tools updated (Ed's 5HP and 5[HP] labels); version bump.
+- T-197: bundled tools updated (`captures replace`, `fireball_rounds_short`); shared-core-review names the new command; version bump.
+- T-201: bundled `batch_record.py --hands-off` and `hands_off.py`; batch-record-replays skill and shotokan-setup know the new setting; version bump.
+- T-207: capture_replay.lua v4.2 and the bundled batch scripts with faster round endings (on by default without OBS); version bump.
+- T-214: bundled tools updated (Ed's Psycho Flicker labels: OD, charged and quick; "Psycho Anchor" is gone); version bump.
+- T-215: bundled `shared_core_db.py` and `reanalyze.py`: a re-ingest keeps a renamed player's sets together; version bump.
+- T-220: the same in the bundled tools.
+
 ## 0.5.22 (2026-12-23, T-193, T-197, T-199, T-200: fast recording, captures checked against the match, "update SHOTOKAN", missing analyzer file)
 - T-193 / T-197: bundled capture_replay.lua v4.1 (fast reading mode, every projectile slot, the match's super gauges), batch_record.py (`--no-obs` is fast by default, `--normal-speed`; replays that drift from the match are set aside and listed for a retry), capture_check.py. The bundled batch_replays.lua was from 2026-11-24 and is now the mods repo's current one (dead replay-ID box fix, Play Again recovery); version bump.
 - shotokan-setup: "update SHOTOKAN" (what to copy from the plugin into the coaching folder and the game, what never to touch, the database step, going back); batch-record-replays skill: fast and normal speed, drift; its control characters in `tools\batch\not_found.txt` fixed.

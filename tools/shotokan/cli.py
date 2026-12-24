@@ -5,6 +5,10 @@
 Capture intake
   inbox import <zip|folder>               captures (+ sidecars) from another PC -> replays\\ + captures table
   bundle export --out DIR [--since DATE] [--ids A,B] [--videos]     on the capture PC: zip captures + sidecars
+  captures replace <zip|folder> [--apply]  replays recorded again: checked against the old capture, old files kept;
+                                          dry run without --apply; prints the sets to analyze again (T-197).
+                                          --apply is refused while a long job holds or waits for sf6.db.
+                                          --without-sidecar takes captures that came without their .meta.json
   captures backfill                       captures-table rows for captures recorded before sidecars
   captures order ID [ID ...]              played order (Buckler time, else recording time)
   wanted add IDS_FILE [--priority N]      queue an IDs file for capture (the capture queue: replays still to record)
@@ -135,6 +139,8 @@ Database and outputs
                                           and the state formula's check to history\\frames-formula.txt (T-128); T-132: inputs in one
                                           notation (236[HK] held, 236P > 2K follow-up, 4MP~4HK target combo), missing ones filled from
                                           the cache's move names, the frame data tab's order, normals named for the hover
+  frames relabel [--dry]                  the labels the analyzer writes and the no-hitbox rule on the move_frames.json already built
+                                          (T-192): no new values, the id map as it is, sf6.db only read; seconds
   frames check [--fat FAT_JSON]           the check report alone, from the current move_frames.json (internal, never published)
   frames formula [--fat FAT_JSON]         the state formula's internal check from move_obs, read-only (T-128): moves whose measured
                                           counter-hit / punish-counter / Drive Rush value breaks the formula or whose counter hit
@@ -327,6 +333,19 @@ def _ids(v):
     return [x.strip().upper() for x in (v or '').replace(' ', ',').split(',') if x.strip()]
 
 
+PUBLISH_USAGE = """usage: py tools\\cli.py publish [options]            build and check a snapshot, upload nothing (dry run)
+       py tools\\cli.py publish --upload PATH --target HOST:DIR   upload a snapshot that was already built
+       py tools\\cli.py publish --target HOST:DIR    build, check and upload in one go
+         --force          go on although the code in tools\\ isn't landed or approved
+         other options go to the web repo's publish\\publish.py (--source, --config, --no-compress)
+       py tools\\cli.py publish auto [--check] [--force] [--combos]   the hourly run: publishes only when the data changed
+         --check          say what changed, do nothing
+         --force          publish although nothing changed
+         --combos         rebuild the combo sheets first
+       py tools\\cli.py publish prune [--dry]        delete old local builds (newest 3 and one a day for 7 days stay)
+         --dry            list them, delete nothing"""
+
+
 def main(argv=None):
     from shotokan.store import lock as DBL
     from shotokan.codegate import CodeNotApproved
@@ -431,6 +450,12 @@ def _main(argv=None):
             ap = argparse.ArgumentParser(prog='bundle export'); ap.add_argument('--out', required=True); ap.add_argument('--since')
             ap.add_argument('--ids'); ap.add_argument('--videos', action='store_true'); a = ap.parse_args(rest)
             K.bundle_export(a.out, ids=_ids(a.ids) or None, since=a.since, videos=a.videos)
+        elif cmd == 'captures' and sub == 'replace':
+            from shotokan.intake import replace as RP
+            ap = argparse.ArgumentParser(prog='cli.py captures replace'); ap.add_argument('source'); ap.add_argument('--apply', action='store_true')
+            ap.add_argument('--without-sidecar', action='store_true'); a = ap.parse_args(rest)
+            r = RP.replace(a.source, apply=a.apply, without_sidecar=a.without_sidecar)
+            if r['refused']: sys.exit(1)
         elif cmd == 'captures' and sub == 'backfill':
             print(f'{K.backfill()} captures registered')
         elif cmd == 'captures' and sub == 'order':
@@ -857,6 +882,20 @@ def _main(argv=None):
             print(f"move_frames: {len(ex['characters'])} characters, {n} moves over patches {', '.join(ex['patches'])}; "
                   f"withheld fields: {', '.join(k for k, v in ex['gate'].items() if v == 'withheld') or 'none'}; check report: {report_path}; "
                   f"formula check: {formula_path}")
+        elif sub == 'relabel':
+            ap = argparse.ArgumentParser(prog='cli.py frames relabel'); ap.add_argument('--dry', action='store_true'); a = ap.parse_args(rest)
+            if not MF.load_export(): sys.exit('no move_frames.json yet: run cli.py frames build')
+            if not a.dry:   # the table as it was, beside it: .bak files never reach the repos, a try tree or a freeze
+                import shutil, time
+                src = os.path.join(MF.FRAME_DATA, MF.EXPORT)
+                bak = f"{src}.bak-{time.strftime('%Y%m%d-%H%M%S')}-relabel"
+                shutil.copy2(src, bak)
+            con = store.connect(readonly=True); n, bare = MF.relabel(con, dry=a.dry); con.close()
+            for ch, patch, mv in bare: print(f"  no hitbox: {ch} {patch} {mv['id']} {mv['label']} {mv['input'] or ''}")
+            if not a.dry:
+                if n or bare: print('kept the old table:', bak)
+                else: os.remove(bak)   # nothing changed
+            print(f"{'would change' if a.dry else 'changed'} {n} labels; {len(bare)} rows (move and patch) without a hitbox lose their contact values")
         elif sub == 'formula':
             ap = argparse.ArgumentParser(prog='cli.py frames formula'); ap.add_argument('--fat'); a = ap.parse_args(rest)
             con = store.connect(readonly=True)
@@ -1462,6 +1501,11 @@ def _main(argv=None):
             sys.exit(str(e))
         return
     if cmd == 'publish':
+        if any(x in ('-h', '--help') for x in [sub] + rest) or sub == 'help':   # before anything runs (2026-12-24)
+            print(PUBLISH_USAGE); return
+        known = {'auto': {'--check', '--force', '--combos'}, 'prune': {'--dry'}}.get(sub)
+        if known is not None and set(rest) - known:   # a mistyped --check or --dry must not start the real thing
+            sys.exit(f"publish {sub} doesn't know {' '.join(sorted(set(rest) - known))}; nothing was done\n\n{PUBLISH_USAGE}")
         from shotokan import publishing as P   # 2026-12-15: the pre-build steps, the hourly run and build retention live there
         if sub == 'auto':   # hourly data-only publish (tools\batch\publish_auto.ps1 via Task Scheduler)
             sys.exit(P.auto(force='--force' in rest, combos='--combos' in rest, check='--check' in rest))

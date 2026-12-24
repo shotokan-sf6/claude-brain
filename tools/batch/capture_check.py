@@ -37,7 +37,8 @@ def keys(frames):
 
 
 DRIFT = "doesn't end like the match"      # in every problem that says the playback was another fight
-TIME_OVER, NO_LOSER = 3, 4                 # finish_type: time over; 4 has never been seen in our captures, so its health isn't checked
+LONGEST_WAIT = 460           # battle frames the pause after a round may take when it was played fast: 301 normally, 372 to 432 seen (T-207, 2026-12-24)
+TIME_OVER, NO_LOSER = 3, 4                 # finish_type: time over; double K.O. (4 of 9,393 captures; no winner, so its health isn't checked)
 
 
 def drifted(problems):
@@ -116,7 +117,9 @@ def check(d, want_battle_frames=True, want_fast=False):
             n = {}
             for f in frames:
                 if f.get("fight_st") == st: n[f["round"]] = n.get(f["round"], 0) + 1
-            odd = [f"{c} in R{r + 1}" for r, c in sorted(n.items()) if abs(c - want) > 1]
+            pace = cap.get("wait_pace") or 1        # v4.2: the game makes a wait played faster longer; nothing reads it (T-207)
+            fine = lambda c: abs(c - want) <= 1 or (st == 6 and pace > 1 and want < c <= LONGEST_WAIT)
+            odd = [f"{c} in R{r + 1}" for r, c in sorted(n.items()) if not fine(c)]
             if odd:
                 notes.append(f"{name}: {', '.join(odd)} battle frames instead of {want}")
     played = sorted({f["round"] for f in frames})
@@ -164,6 +167,12 @@ if __name__ == "__main__":
                   f"reading {1000 * (cap.get('hook_seconds') or 0) / n:.2f} ms per battle frame, simulated again {cap.get('resimulated')}")
         elif cap.get("frames"):
             print(f"  reading {1000 * (cap.get('read_seconds') or 0) / cap['frames']:.2f} ms per frame")
+        if (cap.get("wait_pace") or 1) > 1 or cap.get("ko_tail"):
+            n = {(f["round"], f["fight_st"]): 0 for f in d["frames"] if f.get("fight_st") in (5, 6)}
+            for f in d["frames"]:
+                if (f["round"], f.get("fight_st")) in n: n[f["round"], f["fight_st"]] += 1
+            print(f"  round endings: wait at {cap.get('wait_pace') or 1:g} per drawn frame{', part of the end fast' if cap.get('ko_tail') else ''}; battle frames "
+                  + ", ".join(f"R{r + 1} {'end' if s == 5 else 'wait'} {c}" for (r, s), c in sorted(n.items())))
         if cap.get("top_slot"): print(f"  highest projectile slot used: {cap['top_slot']}")
         for x in problems: print("  PROBLEM", x)
         for x in notes: print("  note", x)

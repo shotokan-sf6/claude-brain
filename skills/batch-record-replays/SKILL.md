@@ -34,6 +34,17 @@ IDs that already have both files are skipped (with `--no-obs`, the capture alone
 Now and then the game plays a replay into another fight than the real one, mostly after 25 or more replays in one game session; a fresh game plays it right. The script compares both super gauges, the health and (fast) the length at each round's end with the replay's own data (gauges: `capture_replay.lua` v4.1). A drifted replay is logged as `DRIFTED`, written to `tools\batch\ids_retry.txt` and not played again before SF6 was restarted; the replay itself is fine and stays wanted. Two in a row or three in a run stop the batch.
 - `<ID>.meta.json` says how a capture was made: `capture_mode` (fast or regular) and `capture_version` (the script's version).
 
+## Hands-off: SF6 started and closed by the run (2026-12-23)
+`py batch_record.py --file <list> --no-obs --hands-off` switches the recording scripts on, starts SF6, records, closes SF6 and switches the scripts off. Someone still has to go to CFN > Replays > Keyword Search, with the cursor on "Search by player name", once SF6 is up (not on "Search by Replay ID": the script moves there itself); the recording then starts by itself.
+- Use it only when the player asks for hands-off, and only with SF6 closed. Don't use `--new-build-ok` without asking: the run wants it the first time and after an SF6 update.
+- What is switched off is this PC's `"after_batch"` in `shotokan.json` (`"scripts"`, the default, or `"reframework"`). Don't change it without asking.
+- `hands-off STOPPED: ...` says why; tell the player. `an earlier run didn't finish cleanly`: ask them to close SF6, then `py batch_record.py --restore`.
+- `SF6 is left open`: the run closes SF6 only when that is certainly safe. Tell the player why (the line says it), let them look at the game and close it, then `--restore`.
+- **Don't stop a hands-off run with TaskStop:** it ends the process without the clean-up, so SF6 stays open and the scripts stay on. If it happened: ask the player to close SF6, then run `py batch_record.py --restore` and `--mods status`.
+- The exit code is 0 only when every replay was recorded and SF6 was closed. After a drift, `--file ids_retry.txt --no-obs --hands-off` starts a fresh game by itself.
+- A normal run that says `The recording scripts are switched off` (usual after a hands-off run): tell the player, and with their OK and SF6 closed run `py batch_record.py --mods on`. SF6 has to be started again after it.
+- `--mods status` shows what is on and off; `--mods on` / `--mods off` switch by hand (SF6 closed).
+
 ## Rules
 - The script takes over the game (it presses keys in SF6). Run it only when the player asks to record.
 - The OBS WebSocket password is in `tools\batch\.env`. Never open, read, print or copy `.env`. If OBS fails to connect, tell the player to check OBS is open, the WebSocket server is enabled (Tools > WebSocket Server Settings, port 4455), and the password in `.env` matches (Show Connect Info). Or offer `--no-obs` (capture only, no video, fast).

@@ -22,6 +22,7 @@ Easy to confuse: `jump_ins_*` are jumps the player **faced** (anti-air numbers);
 | `rounds` | Rounds played | base | rounds | - | Rounds in the set, from games.round_winners. The denominator for every per-round count. |
 | `games` | Games played | base | games | - |  |
 | `cf_rounds` | Rounds with counter flags | base | cf_rounds | - | Rounds in games whose capture carries the game's counter flags (capture_replay v3.6, 2026-12-04, on): the per-round base of Counter hits, Punish counters and Burnouts from being hit: punish counter (T-61, 2026-12-16). |
+| `fireball_rounds_short` | Rounds that ran out of projectile slots | base | fireball_rounds_short | - | Rounds that used the last work slot the capture script read before v4.0 (slot 16): projectiles after it are missing, so these rounds' fireball counts are 'at least'; they stay in every metric (T-197, 2026-12-23). |
 | `cf_games` | Games with counter flags | base | cf_games | - | Games whose capture carries the game's counter flags (game_stats: 1 or 0 per game; shotokan/counterflags.py, T-61, 2026-12-16). |
 | `press_rounds` | Rounds with presses counted | base | press_rounds | - | Rounds the press counter covered (normally = rounds). |
 | `after_block_n` | Times out of blockstun | base | after_block_n | - | Each time the player left blockstun after a blocked string (timings, event "after block"). |
@@ -725,7 +726,7 @@ Easy to confuse: `jump_ins_*` are jumps the player **faced** (anti-air numbers);
 | `neutral_cancellable_whiff_pct` | Cancellable normals in neutral that whiffed (%) | rate | neutral_cancellable_whiffs / neutral_cancellables | - |  |
 | `neutral_cancellable_reward_per` | Net damage per cancellable normal in neutral (2 s) | ratio | neutral_cancellable_reward / neutral_cancellables | higher |  |
 | `poke_reward_per` | Net damage per poke (2 s) | ratio | poke_reward / pokes | higher |  |
-| `fireballs` | Fireballs thrown | count per round | fireballs | - | Travelling projectiles (not supers) thrown while the opponent was free, from the projectile log. |
+| `fireballs` | Fireballs thrown | count per round | fireballs | - | Travelling projectiles (not supers) thrown while the opponent was free, from the projectile log. At least: rounds in captures from capture_replay older than v4.0 that ran out of projectile slots lack the later ones (fireball_rounds_short; T-197). |
 | `fireball_hit_pct` | Fireballs that hit (%) | rate | fireball_hits / fireballs | higher |  |
 | `fireball_blocked_pct` | Fireballs blocked (%) | rate | fireball_blocked / fireballs | - |  |
 | `fireball_parried_pct` | Fireballs parried (%) | rate | fireball_parried / fireballs | lower |  |
@@ -733,7 +734,7 @@ Easy to confuse: `jump_ins_*` are jumps the player **faced** (anti-air numbers);
 | `fireball_jumped_pct` | Fireballs the opponent jumped at (%) | rate | fireball_jumped / fireballs | lower | The opponent's first response was a forward or neutral jump (from the throwing move's start until the fireball touched something). |
 | `fireball_got_hit_pct` | Fireballs answered with a hit (%) | rate | fireball_got_hit / fireballs | lower | The opponent hit the thrower first (outside blockstun) within 2 s of the fireball appearing. |
 | `fireball_reward_per` | Net damage per fireball (2 s) | ratio | fireball_reward / fireballs | higher | Damage dealt minus taken in the 2 s after the fireball appeared, chip included. |
-| `fireballs_faced` | Fireballs faced | count per round | fireballs_faced | - | The opponent's travelling projectiles (not supers) thrown while the player was free. |
+| `fireballs_faced` | Fireballs faced | count per round | fireballs_faced | - | The opponent's travelling projectiles (not supers) thrown while the player was free. At least: rounds in captures from capture_replay older than v4.0 that ran out of projectile slots lack the later ones (fireball_rounds_short; T-197). |
 | `fireball_faced_hit_pct` | Fireballs faced that hit (%) | rate | fireballs_faced_hit / fireballs_faced | lower |  |
 | `fireball_faced_jump_pct` | Fireballs faced: jumped at (%) | rate | fireballs_faced_jumped / fireballs_faced | - |  |
 | `fireball_faced_punish_pct` | Fireballs faced: hit the thrower first (%) | rate | fireballs_faced_punished / fireballs_faced | higher | The player hit the thrower first (outside blockstun) within 2 s of the fireball appearing. |

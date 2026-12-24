@@ -75,7 +75,8 @@ def write_sidecar(rid, folder=None, **fields):
 
 
 def gzip_verified(path):
-    """<file>.json -> <file>.json.gz, checked to decompress to the same bytes, then the .json is removed."""
+    """<file>.json -> <file>.json.gz, checked to decompress to the same bytes, then the .json is removed. The .gz keeps the
+    .json's date: without a sidecar it is all that says when, and so on which patch, a replay was recorded (T-192)."""
     if path.endswith('.gz'):
         return path
     raw = open(path, 'rb').read()
@@ -84,6 +85,7 @@ def gzip_verified(path):
     if gzip.open(path + '.gz', 'rb').read() != raw:
         os.remove(path + '.gz')
         raise RuntimeError(f'gzip check failed: {path}')
+    st = os.stat(path); os.utime(path + '.gz', (st.st_atime, st.st_mtime))
     os.remove(path)
     return path + '.gz'
 

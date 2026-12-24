@@ -157,6 +157,8 @@ ALL = [
     B('rounds', 'Rounds played', 'Rounds in the set, from games.round_winners. The denominator for every per-round count.'),
     B('games', 'Games played'),
     B('cf_rounds', 'Rounds with counter flags', "Rounds in games whose capture carries the game's counter flags (capture_replay v3.6, 2026-12-04, on): the per-round base of Counter hits, Punish counters and Burnouts from being hit: punish counter (T-61, 2026-12-16)."),
+    B('fireball_rounds_short', 'Rounds that ran out of projectile slots', "Rounds that used the last work slot the capture script read before v4.0 (slot 16): "
+      "projectiles after it are missing, so these rounds' fireball counts are 'at least'; they stay in every metric (T-197, 2026-12-23)."),
     B('cf_games', 'Games with counter flags', "Games whose capture carries the game's counter flags (game_stats: 1 or 0 per game; shotokan/counterflags.py, T-61, 2026-12-16)."),
     B('press_rounds', 'Rounds with presses counted', 'Rounds the press counter covered (normally = rounds).'),
     B('after_block_n', 'Times out of blockstun', 'Each time the player left blockstun after a blocked string (timings, event "after block").'),
@@ -404,7 +406,8 @@ ALL = [
     Metric('neutral_cancellable_reward_per', 'Net damage per cancellable normal in neutral (2 s)', 'Neutral', 'ratio', num='neutral_cancellable_reward', den='neutral_cancellables', better='higher', since='2026-12-13'),
     Metric('poke_reward_per', 'Net damage per poke (2 s)', 'Neutral', 'ratio', num='poke_reward', den='pokes', better='higher', since='2026-12-13'),
     # fireballs (2026-12-13, shared_core_projectiles.py): projectiles that travel (kind 'fireball', not supers) thrown while the opponent was free
-    C('fireballs', 'Fireballs thrown', 'Neutral', None, 'Travelling projectiles (not supers) thrown while the opponent was free, from the projectile log.', since='2026-12-13'),
+    C('fireballs', 'Fireballs thrown', 'Neutral', None, 'Travelling projectiles (not supers) thrown while the opponent was free, from the projectile log.'
+      ' At least: rounds in captures from capture_replay older than v4.0 that ran out of projectile slots lack the later ones (fireball_rounds_short; T-197).', since='2026-12-13'),
     R('fireball_hit_pct', 'fireball_hits', 'fireballs', 'Fireballs that hit (%)', 'Neutral', 'higher', since='2026-12-13'),
     R('fireball_blocked_pct', 'fireball_blocked', 'fireballs', 'Fireballs blocked (%)', 'Neutral', None, since='2026-12-13'),
     R('fireball_parried_pct', 'fireball_parried', 'fireballs', 'Fireballs parried (%)', 'Neutral', 'lower', since='2026-12-13'),
@@ -416,7 +419,8 @@ ALL = [
       meaning='The opponent hit the thrower first (outside blockstun) within 2 s of the fireball appearing.'),
     Metric('fireball_reward_per', 'Net damage per fireball (2 s)', 'Neutral', 'ratio', num='fireball_reward', den='fireballs', better='higher', since='2026-12-13',
            meaning='Damage dealt minus taken in the 2 s after the fireball appeared, chip included.'),
-    C('fireballs_faced', 'Fireballs faced', 'Neutral', None, "The opponent's travelling projectiles (not supers) thrown while the player was free.", since='2026-12-13'),
+    C('fireballs_faced', 'Fireballs faced', 'Neutral', None, "The opponent's travelling projectiles (not supers) thrown while the player was free."
+      ' At least: rounds in captures from capture_replay older than v4.0 that ran out of projectile slots lack the later ones (fireball_rounds_short; T-197).', since='2026-12-13'),
     R('fireball_faced_hit_pct', 'fireballs_faced_hit', 'fireballs_faced', 'Fireballs faced that hit (%)', 'Neutral', 'lower', since='2026-12-13'),
     R('fireball_faced_jump_pct', 'fireballs_faced_jumped', 'fireballs_faced', 'Fireballs faced: jumped at (%)', 'Neutral', None, since='2026-12-13'),
     R('fireball_faced_punish_pct', 'fireballs_faced_punished', 'fireballs_faced', 'Fireballs faced: hit the thrower first (%)', 'Neutral', 'higher', since='2026-12-13',

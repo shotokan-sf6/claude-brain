@@ -2,7 +2,9 @@
  "character": "Ed",
  "source": "SHOTOKAN: measured from replay captures (reach, reach_vs_move, cancel) and marked by hand (poke_class, sweep, slide). Wiki and FAT values (block advantage, startup / active / recovery, hit advantage, stand notes, invincibility) are not shipped: see README.md in this folder.",
  "note": "aliases: analyzer label -> input; \"?\" takes the strength from the label (L/M/H), OD doubles the button. Distances are capture units (2 units = 1 training-room square).",
- "aliases": {},
+ "aliases": {
+  "Psycho Flicker (charged)": "236[?K]"
+ },
  "reach": {
   "2HK": [
    1.67,
