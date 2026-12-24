@@ -46,7 +46,7 @@ CLOSE_FROM = READY + (
     "app.UICFNReplayInfoOnline.FlowParam")
 LOADING = ("", "none", "app.UIWidget.BaseParam", "app.commentator.UICommentatorSubTitle.Param", "app.worldtour.DemoSubtitles.UIFlowDemoSubtibles.Param")
 PLAIN = (("Title", "the title screen"), ("SearchChildSearchId", "the replay search"), ("ReplaySearchResult", "the search result"), ("ReplayInfo", "a replay's page"),
-         ("MessageBox", "a message box"), ("ModeSelectEventMessage", "a news window"), ("MailBox", "the mail box"), ("ModeSelect", "the mode selection"),
+         ("MessageBox", "a message box"), ("ModeSelectEventMessage", "a news window"), ("MailBox", "the mail box"), ("ModeSelectHit", "the main menu"), ("ModeSelect", "the mode selection"),
          ("FGMainMenuList", "the main menu"), ("Ticker", "the main menu"), ("StartMenu", "the start menu"), ("CFNReplay", "CFN > Replays"), ("CFN", "CFN"))
 # update required / files missing / files corrupt / update running, paused, started / uninstalling, and every download step. Not here: 4 installed,
 # 64 running and the like (Steam's content_log.txt has "Fully Installed,App Running" and "...,Terminating" for every normal SF6 session)
@@ -146,8 +146,11 @@ def write_durable(path, obj):
 
 
 class HandsOff:
-    def __init__(self, data, log=print, system=None, setting_from=None, detail=None):
-        """log(text): for the person; detail(text): for the log file only"""
+    def __init__(self, data, log=print, system=None, setting_from=None, detail=None, extra=(), ready=READY, before_start=None):
+        """log(text): for the person; detail(text): for the log file only. An optional add-on (T-207) gives the last three: its scripts,
+        switched together with ours; the screens a batch can begin on; what to do right before SF6 is started. What that returns is called every
+        second until the batch can begin: the add-on goes no further when this program has died"""
+        self.scripts, self.ready, self.before_start = SCRIPTS + tuple(extra), tuple(ready), before_start
         self.data, self.sys, self.setting_from = Path(data), system or Windows(), setting_from
         self._log, self._detail = log, detail or (lambda text: None)
         self.game = self.data.parent.parent                            # ...\Street Fighter 6\reframework\data
@@ -203,7 +206,7 @@ class HandsOff:
         return {(True, False): "on", (False, True): "off", (True, True): "both", (False, False): "missing"}[on, off]
 
     def states(self):
-        return {n: self.state(n) for n in (DLL.name,) + SCRIPTS}
+        return {n: self.state(n) for n in (DLL.name,) + self.scripts}
 
     # ---- checks
     def check_game_folder(self):
@@ -308,10 +311,10 @@ class HandsOff:
         os.remove(self.marker); self.mark = None
 
     def switch_on(self):
-        self.switch({n: "on" for n in (DLL.name,) + SCRIPTS}, "switching on")
+        self.switch({n: "on" for n in (DLL.name,) + self.scripts}, "switching on")
 
     def switch_off(self, value):
-        self.switch({n: "off" for n in SETTINGS[value]}, "switching off")
+        self.switch({n: "off" for n in (self.scripts if value == "scripts" else SETTINGS[value])}, "switching off")
 
     # ---- by hand
     def by_hand(self, to):
@@ -327,7 +330,7 @@ class HandsOff:
             self.log(f"{n}: {s}")
         for d in (AUTORUN, Path("reframework/plugins")):
             p = self.game / d
-            other = sorted(x.name for x in p.iterdir() if x.suffix in (".lua", ".dll") and x.name not in SCRIPTS) if p.is_dir() else []
+            other = sorted(x.name for x in p.iterdir() if x.suffix in (".lua", ".dll") and x.name not in self.scripts) if p.is_dir() else []
             self.log(f"also in {d.name}: {', '.join(other) or 'nothing'}")
         try:
             value, where = setting(self.setting_from); self.log(f"switched off after a hands-off batch: {value} ({where})")
@@ -342,6 +345,7 @@ class HandsOff:
         self.check_game_folder(); self.check_closed("its files can't be moved while it runs")
         try:
             self.mark = json.loads(self.marker.read_text(encoding="utf-8")); files = self.mark["files"]
+            self.scripts += tuple(f["name"] for f in files if f["name"] not in (DLL.name,) + self.scripts and re.fullmatch(r"[\w-]+\.lua", f["name"]))
             known = all(f["name"] in self.states() and f["was"] in ("on", "off") for f in files)
         except (OSError, ValueError, KeyError, TypeError):
             known = False
@@ -406,13 +410,16 @@ class HandsOff:
         write_durable(self.batch / COMMAND, dict(seq=0, action="idle", replay_id=None, speed=1))
 
     def start_game(self, build):
-        """start SF6 through Steam and wait for the search screen. No key is pressed here."""
-        self.check_closed("it was started in the meantime")
+        """start SF6 through Steam and wait for the screen the batch begins on (the replay search). No key is pressed here."""
+        self.check_closed("it was started in the meantime"); goal = plain(self.ready[0])
         self._idle(); self._step("starting SF6")
+        waiting = self.before_start() if self.before_start else None
         since = self.since = self.sys.clock(); self.sys.start(); self.log("starting SF6 through Steam")
         last, t, gone = None, since, None
         while self.sys.clock() - since < START_TIMEOUT:
             self.sys.sleep(1); self._find()
+            if waiting:
+                waiting()
             if self.build() != build:
                 raise Refused("SF6 was updated while it started; nothing was recorded")
             if not self.mark["game"]:
@@ -434,12 +441,12 @@ class HandsOff:
             if now is None:
                 continue
             name, waited = now[0], self.sys.clock() - t
-            if name in READY:
-                self.log(f"on the replay search after {int(self.sys.clock() - since)} s"); return
+            if name in self.ready:
+                self.log(f"on {goal} after {int(self.sys.clock() - since)} s"); return
             if name not in ON_THE_WAY and waited > (LOADING_AFTER if name.split("_Create")[0] in LOADING else UNKNOWN_AFTER):
                 self.leave_open = f"it shows {plain(name)}{f' ({now[1]})' if now[1] else ''}"
                 raise Refused(f"SF6 shows {plain(name)}{f' ({now[1]})' if now[1] else ''} and doesn't go on. No key was pressed")
-        raise Refused(f"no replay search {START_TIMEOUT} s after the start (last seen: {plain(last[0]) if last else 'nothing, the scripts in SF6 did not answer'})")
+        raise Refused(f"no {goal[4:]} {START_TIMEOUT} s after the start (last seen: {plain(last[0]) if last else 'nothing, the scripts in SF6 did not answer'})")
 
     def _closable(self):
         """None when SF6 stands on a screen it may be closed from, else why not"""

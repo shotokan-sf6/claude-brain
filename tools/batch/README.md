@@ -63,14 +63,21 @@ Two in a row, or three in a run, stop the batch. Then restart the game, go back 
 An ID leaves the list once it is recorded. The log says how many replays this game session has played, and
 `py capture_check.py <file>` checks a capture by hand. Nothing it prints gives a result away.
 
+## Another way to start a replay
+`--start search` is the default: each replay is found with the search in CFN. `--start menu` starts them from the main menu, but only with an optional
+add-on that isn't part of this package (`local-addons\menu-start\` in your coaching folder). Without it `--start menu` says so and stops; everything else works the same.
+
 ## Hands-off: start and close SF6 around a batch
     py batch_record.py --file ids.txt --no-obs --hands-off
 
 This switches the recording scripts on, starts SF6 through Steam, waits for the search screen, records, closes SF6 and switches the
 scripts off again, also after an error or Ctrl+C. Close SF6 before you start it.
 
-**For now, someone still has to go through the menus:** once SF6 is up, go to CFN > Replays > Keyword Search, with the cursor on "Search by player name",
+**With the search (the default), someone still has to go through the menus:** once SF6 is up, go to CFN > Replays > Keyword Search, with the cursor on "Search by player name",
 and leave it there (not on "Search by Replay ID": the script moves up to that row itself). The recording starts by itself. You have 7 minutes (`HANDS_OFF_START_TIMEOUT`, in seconds).
+
+**With `--start menu`** (the optional add-on) nobody has to: it goes on to the main menu by itself. After a drift SF6 is started once more, by itself, for
+the replays that drifted or weren't tried. The add-on's scripts in SF6 are switched on and off together with ours, also with `--mods`.
 
 What is switched off afterwards is a setting of each PC: `"after_batch"` in `shotokan.json` in your coaching folder.
 

@@ -14,7 +14,7 @@ each repo's commit, so a run that stops halfway ships only the rest next time; f
 ticket already appears in that repo's CHANGELOG.md counts as shipped, so the first run doesn't repeat what was committed by
 hand). Bullets are anonymized like the code copies (codesync.anon) and get "(T-NN)" when they don't name their ticket.
 Then the checks, all of which must pass before anything is written:
-  - code copies clean and in step (codesync.check, codesync.changed: run `code sync` first)
+  - code copies clean and in step (codesync.CHECKS, codesync.changed: run `code sync` first)
   - skills in step, agents in step (skills.check, agents.check)
   - the leak scan (skills.leaks) over the new entries, the commit title and trailer, and every changed file in the three
     repos (git status); a changed file that isn't text (TEXT_EXT) refuses, since `git add -A` would commit it unread
@@ -195,7 +195,7 @@ def leak_scan(repos, texts):
 def default_checks():
     """[(name, fn() -> [problems])]: the copies, skills and agents checks."""
     from . import codesync as CS, skills as SK, agents as AG
-    return [('code copies: private strings', CS.check), ('code copies behind tools\\ (run code sync)', CS.changed),
+    return [*CS.CHECKS, ('code copies behind tools\\ (run code sync)', CS.changed),
             ('skills in step', lambda: SK.check(verbose=False)), ('agents in step', lambda: AG.check(verbose=False))]
 
 

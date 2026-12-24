@@ -10,6 +10,10 @@ Frame data (T-118, shog 2026-12-17): frame_data\\ goes out through shotokan\\fra
 own fields only (measured reach and cancel, hand marks, aliases); the wiki's and FAT's values (block_adv, frames, hit,
 stand, invuln, invuln_moves) stay in the local copy the analyzer reads. Boxes, projectile speeds, the measured startup and
 README.md ship whole. `code check` also flags a repo frame_data file that still holds an internal field.
+
+Local only (T-207, 2026-12-24): a file with LOCAL_MARK in its first lines is a private add-on. `code sync` never writes it, and
+`code check` looks for it in every file of every repo folder (repos\\*, Docker\\*), .lua included.
+Copied by hand: `code sync` carries neither tools\\batch\\ nor the game scripts (.lua), so `code check` compares those copies with ours.
 """
 import json, os, re
 import paths
@@ -22,6 +26,8 @@ REPOS = [os.path.join(HOME, 'repos', 'tools', 'tools'), os.path.join(HOME, 'repo
 EXT = ('.py', '.md', '.sql', '.json', '.txt', '.ini')   # .ini: tests\pytest.ini (T-89)
 SKIP_DIRS = ('__pycache__', 'batch', 'frame_data')   # batch: own README / env; frame_data: its own walk, filtered (T-118)
 FRAME_DATA = 'frame_data'
+LOCAL_MARK = 'SHOTOKAN-' + 'LOCAL-ONLY'             # in two parts, so this file doesn't carry it
+SKIP_REPO_DIRS = ('.git', 'node_modules', '__pycache__', '.venv')
 
 
 def anon(s):
@@ -64,7 +70,7 @@ def render(rel):
     if _is_frame_data(rel):
         text = FD.public_text(os.path.relpath(rel, FRAME_DATA), text)   # the path inside frame_data\ (capcom\ never ships, T-186)
         if text is None: return None
-    return anon(text)
+    return None if LOCAL_MARK in text[:1000] else anon(text)
 
 
 def changed():
@@ -77,9 +83,10 @@ def changed():
         new = rel.startswith(('shotokan' + os.sep, 'docs' + os.sep, 'tests' + os.sep, FRAME_DATA + os.sep)) \
             or rel.startswith(('shared_core_', 'quick_review_', 'full_review_'))
         if not os.path.exists(dst):
-            if new: out.append(rel)
+            if new and render(rel) is not None: out.append(rel)
             continue
         a = render(rel)
+        if a is None: continue                        # a private add-on's file (LOCAL_MARK): check() lists the copy
         b = open(dst, encoding='utf-8').read().replace('\r\n', '\n')
         if a != b: out.append(rel)
     return sorted(out)
@@ -90,7 +97,7 @@ def sync(files=None):
     for rel in list(files):
         out = render(rel)
         if out is None:
-            print(f'not synced: {rel} (frame_data ships .json and .md only, nothing under capcom\\)'); files = [f for f in files if f != rel]; continue
+            print(f'not synced: {rel} (frame_data ships .json and .md only, nothing under capcom\\; a private add-on never ships)'); files = [f for f in files if f != rel]; continue
         for repo in REPOS:
             dst = os.path.join(repo, rel); os.makedirs(os.path.dirname(dst), exist_ok=True)
             open(dst, 'w', encoding='utf-8', newline='\n').write(out)
@@ -98,8 +105,8 @@ def sync(files=None):
     return files
 
 
-def check():
-    """Private strings left in the repo copies' tools/ (the same leak list as skills check)."""
+def private_strings():
+    """Files of the repo copies' tools/ with a private string (the same leak list as skills check)."""
     rx, bad = leaks(), []
     for repo in REPOS:
         for root, dirs, files in os.walk(repo):
@@ -110,11 +117,74 @@ def check():
                 try: t = open(p, encoding='utf-8').read()
                 except (OSError, UnicodeDecodeError): continue
                 if rx.search(t): bad.append(p)
-    wiki = frame_data_leaks()
-    print('code copies clean' if not bad else 'private strings in:\n  ' + '\n  '.join(bad))
-    if wiki:
-        print('wiki / FAT frame data in the repo copies (code sync strips it, T-118):\n  ' + '\n  '.join(wiki))
-    return bad + wiki
+    return bad
+
+
+CHECKS = (                                            # heading, what finds the problems; `code ship` lists them the same way
+    ('private strings in the code copies', lambda: private_strings()),
+    ('wiki / FAT frame data in the repo copies (code sync strips it, T-118)', lambda: frame_data_leaks()),
+    ('files of a private add-on in a repo folder (delete them there, they never ship, T-207)', lambda: local_only()),
+    ('copied by hand and different from ours (look which one is newer, then copy that one, T-207)', lambda: hand_copies()[0]))
+
+
+def check():
+    """Everything CHECKS finds, printed by heading; notes don't count."""
+    out = []
+    for name, find in CHECKS:
+        bad = find(); out += bad
+        if bad: print(f'{name}:\n  ' + '\n  '.join(bad))
+    if not out: print('code copies clean')
+    notes = hand_copies()[1]
+    if notes: print('notes on the copies made by hand:\n  ' + '\n  '.join(notes))
+    return out
+
+
+def clones(home=None):
+    """Every checkout beside the workspace: repos\\* and Docker\\*."""
+    out = []
+    for d in ('repos', 'Docker'):
+        d = os.path.join(home or HOME, d)
+        out += [os.path.join(d, n) for n in sorted(os.listdir(d)) if os.path.isdir(os.path.join(d, n))] if os.path.isdir(d) else []
+    return out
+
+
+def local_only(roots=None):
+    """Files of any kind in the repo folders whose first lines carry LOCAL_MARK."""
+    out, mark = [], LOCAL_MARK.encode()
+    for repo in clones() if roots is None else roots:
+        for root, dirs, files in os.walk(repo):
+            dirs[:] = [d for d in dirs if d not in SKIP_REPO_DIRS]
+            for f in files:
+                p = os.path.join(root, f)
+                try:
+                    with open(p, 'rb') as h: head = h.read(1000)
+                except OSError: continue
+                if mark in head: out.append(p)
+    return out
+
+
+def hand_copies(repos=None, src=None):
+    """(different, notes): the copies `code sync` doesn't carry, compared with ours without line endings, as they are or anonymized.
+    The scripts in <repo>\\batch\\ or <repo>\\tools\\batch\\ and in <repo>\\autorun\\ or <repo>\\mods\\autorun\\. Only notes: a README (the plugin's says
+    less) and a batch script the repo doesn't have."""
+    src, different, notes = src or SRC, [], []
+    read = lambda p: open(p, encoding='utf-8').read().replace('\r\n', '\n')
+    for repo in clones() if repos is None else repos:
+        for sub, live, ext in (('batch', ('batch',), ('.py', '.md')), ('tools/batch', ('batch',), ('.py', '.md')),
+                               ('autorun', ('', 'batch'), ('.lua',)), ('mods/autorun', ('', 'batch'), ('.lua',))):
+            d = os.path.join(repo, *sub.split('/'))
+            if not os.path.isdir(d): continue
+            there = sorted(f for f in os.listdir(d) if f.endswith(ext))
+            for f in there:
+                ours = next((p for p in (os.path.join(src, x, f) for x in live) if os.path.isfile(p)), None)
+                if ours is None: continue
+                a, b = read(ours), read(os.path.join(d, f))
+                if b in (a, anon(a)): continue
+                if f.endswith('.md'): notes.append(f'{os.path.join(d, f)}: different, may be on purpose')
+                else: different.append(os.path.join(d, f))
+            if 'batch' in sub and any(f.endswith('.py') for f in there):
+                notes += [f'{d}: has no {f}' for f in sorted(os.listdir(os.path.join(src, 'batch'))) if f.endswith('.py') and f not in there]
+    return different, notes
 
 
 def frame_data_leaks(repos=None):

@@ -2,6 +2,10 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.5.26 (2026-12-24, Replays from the main menu with an optional add-on, check of hand-made copies)
+- T-207: `batch_record.py --start search|menu`. The search stays the default; `menu` needs an optional local add-on that isn't part of the plugin, and says so when it isn't there. `hands_off.py` switches an add-on's scripts together with ours.
+- `buckler_replays.py` brought up to date (the POST route for phase MR, T-190). (T-207)
+
 ## 0.5.25 (2026-12-24, README thanks)
 - README: one more thank-you, for technical support and resources.
 

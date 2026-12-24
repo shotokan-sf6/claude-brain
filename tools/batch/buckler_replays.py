@@ -87,6 +87,29 @@ def get(url, cookie, want_json=True):
         raise BucklerError(f"HTTP {e.code} for {url}")
 
 
+def post(url, cookie, body, referer=None):
+    """POST a JSON body to one of Buckler's own API routes (the profile page's phase dropdown: /6/buckler/api/profile/play/act/...,
+    T-190) and return the JSON answer. Same cookie, User-Agent and error mapping as get(); Origin and Referer as the site sends
+    them. A 404 here is a plain HTTP error (the API has no buildId to go stale)."""
+    req = urllib.request.Request(url, data=json.dumps(body).encode("utf-8"), method="POST",
+                                 headers={"Cookie": cookie, "User-Agent": UA, "Accept-Encoding": "gzip", "Accept": "application/json",
+                                          "Content-Type": "application/json", "Origin": BASE, "Referer": referer or f"{BASE}/6/buckler/"})
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:
+            raw = r.read()
+            if r.headers.get("Content-Encoding") == "gzip":
+                raw = gzip.decompress(raw)
+            return json.loads(raw.decode("utf-8"))
+    except urllib.error.HTTPError as e:
+        if e.code == 403:
+            raise BucklerError("403: not logged in or the cookie expired; copy a fresh Cookie header from your browser")
+        if e.code == 405 and e.headers.get("x-amzn-waf-action"):
+            raise BucklerError("405: rate limited by Buckler's firewall; wait a few minutes and try again")
+        if e.code == 503:
+            raise BucklerError("503: Buckler is under maintenance")
+        raise BucklerError(f"HTTP {e.code} for {url}")
+
+
 def build_id(cookie):
     html = get(f"{BASE}/6/buckler", cookie, want_json=False)
     m = re.search(r'<script id="__NEXT_DATA__"[^>]*>(.*?)</script>', html, re.S)

@@ -17,6 +17,7 @@ Usage:
   py batch_record.py --probe                 (no recording: print screen changes, to calibrate)
   py batch_record.py --no-obs ID ...         (play and capture only, no video: fast, about a minute a match)
   py batch_record.py --no-obs --normal-speed ID ...    (the same at the game's normal speed)
+  py batch_record.py --start menu ...        (start each replay from the main menu; only with the optional local add-on, see below)
 
 Every capture is checked before it is filed (capture_check.py). Now and then the game plays a replay into another fight than the
 real one ("drift": seen after 25 or more replays in one game session, right again in a fresh game). Such a capture goes to
@@ -32,7 +33,10 @@ Hands-off (T-201): --hands-off switches the recording scripts on, starts SF6, wa
 switches the scripts off again (hands_off.py; what is switched off is this PC's "after_batch" in shotokan.json). --mods
 status|on|off does the switching by hand, --restore clears up after a crash.
 
-Without --hands-off, SF6 must be running on CFN > Replays > Search (Keyword Search or a search result), with the window able
+--start search (the default) finds every replay in CFN > Replays > Search. --start menu needs an optional add-on that isn't part of
+this package: a menu_start.py in local-addons/menu-start of the coaching folder. Without it everything else works the same.
+
+Without --hands-off and --start menu, SF6 must be running on CFN > Replays > Search (Keyword Search or a search result), with the window able
 to receive input and the mouse pointer off the game window.
 """
 import argparse, csv, json, os, shutil, subprocess, sys, threading, time
@@ -87,10 +91,11 @@ STATUS_WAIT = int(os.getenv("STATUS_WAIT", "15"))   # seconds; batch_replays.lua
 
 def check_scripts():
     """A run with SF6 started by hand: are the scripts on, and do they answer? Ends the program with what to do; switches nothing."""
-    hint = "Switch them on yourself: close SF6, run `py batch_record.py --mods on`, start SF6 again and go to CFN > Replays > Keyword Search, cursor on 'Search by player name'"
+    where = "stay on the main menu" if ROUTE else "go to CFN > Replays > Keyword Search, cursor on 'Search by player name'"
+    hint = f"Switch them on yourself: close SF6, run `py batch_record.py --mods on`, start SF6 again and {where}"
     try:
         from hands_off import HandsOff
-        off = [n for n, s in HandsOff(DATA).states().items() if s == "off"]
+        off = [n for n, s in HandsOff(DATA, extra=addon_scripts()).states().items() if s == "off"]
     except (ImportError, OSError):
         off = []
     if off:
@@ -386,12 +391,60 @@ def captured(rid):
     return any((REPLAYS / f"{rid}{x}").exists() for x in (".json", ".json.gz"))
 
 
+def complete(rid, obs):
+    """nothing left to record: the capture is there, and with OBS the video too"""
+    return captured(rid) and (not obs or (REPLAYS / f"{rid}.mp4").exists())
+
+
 def aside(move, *args):
     """where a file was set aside, or why it wasn't: a failed move must not hide that the capture was refused"""
     try:
         return str(move(*args))
     except Exception as e:
         return f"NOT moved, still at {args[1] if move is set_video_aside else args[0]} ({e})"
+
+
+# ---- the optional add-on (T-207): another way to start a replay. This file only looks for it.
+ADDON = Path("local-addons/menu-start")
+ROUTE = None                                       # the add-on's Route during a --start menu run; None: the search in CFN
+
+
+class NotReady(RuntimeError):
+    """The add-on couldn't get this replay ready. It says nothing about the replay; it isn't asked for again in this run."""
+
+
+class NotStarted(RuntimeError):
+    """The add-on had the replay, but the game didn't start it. That says nothing about the replay either."""
+
+
+def addon_folder():
+    """the add-on's folder in the coaching folder (SHOTOKAN_HOME, or a folder above this script), or None"""
+    dirs = ([Path(_home)] if _home else []) + list(Path(__file__).resolve().parents)[:4]
+    return next((d / ADDON for d in dirs if (d / ADDON / "menu_start.py").is_file()), None)
+
+
+def addon_scripts():
+    """the add-on's scripts that are in the game (all of them when this run needs them), so that they are switched on and off with ours"""
+    folder = addon_folder()
+    names = sorted(p.name for p in folder.glob("*.lua")) if folder else []
+    game = DATA.parent                             # ...\Street Fighter 6\reframework
+    return tuple(n for n in names if ROUTE or any((game / d / n).exists() for d in ("autorun", "autorun-shotokan-off")))
+
+
+def load_route():
+    folder = addon_folder()
+    if not folder:
+        sys.exit(f"--start menu needs the optional add-on ({ADDON / 'menu_start.py'} in the coaching folder), and it isn't there. Without --start menu the replays are found with the search.")
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("menu_start", folder / "menu_start.py")
+    m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+    return m.Route(sys.modules[__name__])
+
+
+def idle():
+    command("idle")
+    if ROUTE:
+        ROUTE.idle()
 
 
 NOT_FOUND_TEXT = "No such replays found"
@@ -410,13 +463,14 @@ def load_not_found():
 
 HANDS = None                                       # the hands-off run (hands_off.HandsOff) while there is one
 LEFT = []                                          # IDs the run couldn't record (not: "not on CFN")
+DRIFTS, UNTRIED, HANDS_TROUBLE = [], [], []        # IDs that drifted / weren't tried after a stop; what the clean-up couldn't do
 GONE = "SF6 isn't running any more"
 
 
 def wait_for(pred, timeout, what, poll=0.25, seq=None, watch=None):
     t0, last, looked = time.time(), None, time.time()
     while time.time() - t0 < timeout:
-        s = status()
+        s = ROUTE.status() if ROUTE else status()
         key = (s.get("phase"), s.get("top_flow"), s.get("note"), s.get("msg"))
         if key != last:
             extra = f" dialog={s.get('msg')}" if s.get("msg") else ""
@@ -492,21 +546,28 @@ def write_sidecar(rid, cap, mode=None):
 
 def record_one(rid, obs, mode=None, session=None):
     vid, cap = REPLAYS / f"{rid}.mp4", REPLAYS / f"{rid}.json"
-    gz = REPLAYS / f"{rid}.json.gz"   # gzipped after a bundle export: still captured
-    if (cap.exists() or gz.exists()) and (vid.exists() or not obs):   # with --no-obs a capture alone counts as done
+    if complete(rid, obs):            # with --no-obs a capture alone counts as done
         log(f"{rid}: already in replays, skipped"); return "skipped"
     src = DATA / f"{rid}.json"
-    if mode and src.exists():     # an old file of this replay would look like this run's capture
+    if (mode or ROUTE) and src.exists():     # an old file of this replay would look like this run's capture
         log(f"{rid}: an earlier capture was still in {DATA.name}, set aside as {set_aside(src, 'old').name}")
-    seq = command("play", rid)
-    log(f"{rid}: searching")
-    wait_for(lambda s: s.get("seq") == seq and s.get("phase") == "playing", START_TIMEOUT, "the replay to start", seq=seq)
+    seq = ROUTE.start(rid) if ROUTE else command("play", rid)
+    log(f"{rid}: {'starting from the main menu' if ROUTE else 'searching'}")
+    try:
+        wait_for(lambda s: s.get("seq") == seq and s.get("phase") == "playing", START_TIMEOUT, "the replay to start", seq=seq)
+    except (RuntimeError, TimeoutError) as e:
+        if ROUTE and str(e) != GONE:
+            raise NotStarted(str(e)) from None
+        raise
+    finally:
+        if ROUTE:
+            ROUTE.started()
     if session:
         session.count(); log(f"{rid}: replay {session.played} of this game session")
     if obs:
         obs.start(); log(f"{rid}: recording")
     try:
-        wait_for(lambda s: s.get("phase") in ("ending", "done"), MATCH_TIMEOUT, "the match to end", poll=1,
+        wait_for(lambda s: s.get("phase") in ("ending", "done"), MATCH_TIMEOUT, "the match to end", poll=1, seq=seq if ROUTE else None,
                  watch=StallWatch() if mode else None)
     finally:
         out = obs.stop() if obs else None
@@ -518,15 +579,17 @@ def record_one(rid, obs, mode=None, session=None):
             raise
         log(f"{rid}: WARNING the replay menu did not close, but the capture was saved; keeping it")
     REPLAYS.mkdir(parents=True, exist_ok=True)
-    if src.exists() and capture_check:
+    if src.exists() and (capture_check or ROUTE):
+        problems, notes = ROUTE.finish(rid, src) if ROUTE else [], []      # the add-on fills in who played, before the check
         try:
-            problems, notes = capture_check.check(capture_check.load(src), want_battle_frames=bool(mode), want_fast=bool(mode))
+            if not problems and capture_check:
+                problems, notes = capture_check.check(capture_check.load(src), want_battle_frames=bool(mode), want_fast=bool(mode))
         except Exception as e:
             problems, notes = [f"it could not be checked ({type(e).__name__}: {e})"], []
         for n in notes:
             log(f"{rid}: note: {n}")
         if problems:
-            drift = capture_check.drifted(problems)
+            drift = bool(capture_check and capture_check.drifted(problems))
             why = "drifted" if drift else "refused"
             kept = aside(set_aside, src, why)
             if out:
@@ -586,6 +649,7 @@ def main():
     ap.add_argument("--normal-speed", action="store_true", help="with --no-obs: record at the game's normal speed (regular mode) instead of fast")
     ap.add_argument("--wait-pace", type=float, metavar="N", help="with --no-obs: the pause after a round at N battle frames per drawn frame, 1 to 15 (default 3)")
     ap.add_argument("--normal-round-ends", action="store_true", help="with --no-obs: the K.O. and the pause after a round at normal speed; the fight stays fast")
+    ap.add_argument("--start", choices=("search", "menu"), default="search", help="how a replay is started: search in CFN (the default), or from the main menu (needs the optional local add-on)")
     ap.add_argument("--hands-off", action="store_true", help="switch the recording scripts on, start SF6, record, close SF6, switch them off")
     ap.add_argument("--new-build-ok", action="store_true", help="with --hands-off: run although SF6 was updated since the last hands-off batch")
     ap.add_argument("--mods", choices=("status", "on", "off"), help="look at or switch the recording scripts by hand (SF6 closed)")
@@ -598,12 +662,19 @@ def main():
         ap.error("--wait-pace and --normal-round-ends exclude each other")
     if (a.wait_pace is not None or a.normal_round_ends) and (not a.no_obs or a.normal_speed or a.speed != 1):
         ap.error("--wait-pace and --normal-round-ends only work in fast mode: with --no-obs, without --normal-speed and --speed")
+    if a.start == "menu" and a.speed != 1:
+        ap.error("--start menu doesn't work with --speed")
     if a.mods or a.restore:
         return switch_mods(a)
     if a.hands_off and a.probe:
         sys.exit("--probe needs SF6 started by hand")
+    global ROUTE
+    ROUTE = load_route() if a.start == "menu" and not a.probe else None
     if not a.hands_off:
         check_scripts()
+        why = ROUTE.check() if ROUTE else None
+        if why:
+            sys.exit(why)
     if a.probe:
         command("idle"); return probe()
     ids = list(a.ids)
@@ -629,7 +700,13 @@ def main():
     obs = None if a.no_obs else Obs()
     if not load_check():
         log("NOTE capture_check.py is missing next to batch_record.py: captures aren't checked, and fast mode is off")
-    code = hands_off_run(ids, obs, a) if a.hands_off else record_all(ids, obs, a)
+    if ROUTE and obs:
+        log("NOTE --start menu with OBS: look at the first video, the players' names may be missing on the fight screen")
+    try:
+        code = hands_off_run(ids, obs, a) if a.hands_off else record_all(ids, obs, a)
+    finally:
+        if ROUTE:
+            ROUTE.close()
     sync_queue()
     if code:
         sys.exit(code)
@@ -653,15 +730,31 @@ AGAIN = "Look at SF6 if it is still open, then run the same command again: it st
 
 
 def hands_off_run(ids, obs, a):
-    """the same run with SF6 started and closed around it. Returns the exit code: 0 only when everything was recorded and cleaned up."""
+    """the same run with SF6 started and closed around it. Returns the exit code: 0 only when everything was recorded and cleaned up.
+    With --start menu nobody has to walk to a screen, so after a drift SF6 is started once more for what that left over."""
+    DRIFTS.clear()
+    code = hands_off_once(ids, obs, a)
+    if code != 1 or not ROUTE or not DRIFTS or HANDS_TROUBLE:
+        return code
+    rest = [i for i in LEFT if i in DRIFTS or i in UNTRIED]
+    failed = [i for i in LEFT if i not in rest]
+    log(f"hands-off: {len(rest)} replays wait for a fresh game after a drift: starting SF6 once more")
+    code = hands_off_once(rest, obs, a)
+    if failed:
+        log(f"hands-off: not recorded in the first round: {' '.join(failed)}")
+    return code or (1 if failed else 0)
+
+
+def hands_off_once(ids, obs, a):
     global HANDS
+    HANDS_TROUBLE.clear()
     HandsOff, Refused = load_hands_off()
     todo = [i for i in ids if not captured(i)]
     if not todo and not obs:
         log("hands-off: every replay is recorded already, SF6 isn't started"); return 0
     if obs:
         log("NOTE hands-off with OBS: look at the first video, OBS has to find the new game window by itself")
-    h = HandsOff(DATA, log, detail=log_file)
+    h = HandsOff(DATA, log, detail=log_file, extra=addon_scripts(), **(dict(ready=ROUTE.ready, before_start=ROUTE.before_start) if ROUTE else {}))
     LEFT.clear()
     try:
         with h.session(a.new_build_ok) as build:
@@ -684,13 +777,14 @@ def hands_off_run(ids, obs, a):
     if LEFT:
         log(f"hands-off: {len(LEFT)} replays weren't recorded: {' '.join(LEFT)}")
     if h.trouble:
+        HANDS_TROUBLE[:] = h.trouble
         log("hands-off: look at the WARNING lines above")
     return 1 if LEFT or h.trouble else 0
 
 
 def switch_mods(a):
     HandsOff, Refused = load_hands_off()
-    h = HandsOff(DATA, print)
+    h = HandsOff(DATA, print, extra=addon_scripts())
     try:
         h.restore() if a.restore else h.report() if a.mods == "status" else h.by_hand(a.mods)
     except Refused as e:
@@ -723,6 +817,8 @@ def run(ids, obs, a, mode=None):
     total = len(ids)
     session, drifts, row = Session(), 0, 0
     log(f"queue: {total} replays" + (f"; {session.played} already played in this game session" if session.played else ""))
+    if ROUTE:
+        ROUTE.prepare([i for i in ids if not complete(i, obs) and (captured(i) or i not in session.drifted)])
     for n, rid in enumerate(ids, 1):
         log(f"--- {n}/{total}: {rid}")
         t1 = time.time()
@@ -741,13 +837,27 @@ def run(ids, obs, a, mode=None):
                 results[rid] = "not_found"
                 with NOT_FOUND_FILE.open("a", encoding="utf-8") as f:
                     f.write(rid + "\n")
-                command("idle"); time.sleep(3)
+                idle(); time.sleep(3)
                 break
+            except NotReady as e:        # not logged as FAILED either: the request went wrong, not the replay
+                log(f"{rid}: NOT PLAYED, {e}")
+                results[rid] = f"not ready: {e}"
+                retry_later(rid)
+                break
+            except NotStarted as e:      # the same: e.g. after a patch the game has no such field any more
+                gone = HANDS and not HANDS.alive()
+                log(f"{rid}: NOT PLAYED, {e}{' - retrying' if attempt < a.retries and not gone else ''}")
+                results[rid] = f"failed: {GONE}" if gone else f"not started: {e}"
+                if gone:
+                    break
+                idle(); time.sleep(3)
+                if attempt == a.retries:
+                    retry_later(rid)
             except Drifted as e:         # not logged as FAILED: that would count against the replay in the capture queue
                 log(f"{rid}: DRIFTED, {e}")
                 results[rid] = f"drifted: {e}"
                 session.drift(rid); retry_later(rid)
-                command("idle"); time.sleep(3)
+                idle(); time.sleep(3)
                 break
             except Stalled as e:
                 log(f"{rid}: FAILED ({e})")
@@ -759,7 +869,7 @@ def run(ids, obs, a, mode=None):
                 results[rid] = f"failed: {GONE if gone else e}"
                 if gone:
                     break
-                command("idle"); time.sleep(3)
+                idle(); time.sleep(3)
         if results.get(rid) != "skipped":
             timed.append(time.time() - t1)
         progress(results, total, t0, timed)
@@ -776,7 +886,7 @@ def run(ids, obs, a, mode=None):
         if row >= DRIFT_IN_A_ROW or drifts >= DRIFT_IN_A_RUN:
             log(f"STOPPED: {f'{row} replays in a row' if row >= DRIFT_IN_A_ROW else f'{drifts} replays in this run'} played another fight than the match "
                 f"({session.played} replays played in this game session). {total - n} IDs not tried. " + (AGAIN if HANDS else
-                "Close and restart the game, put it on CFN > Replays > Keyword Search, cursor on 'Search by player name', and run the same command again")
+                "Close and restart the game, " + ("leave it on the main menu" if ROUTE else "put it on CFN > Replays > Keyword Search, cursor on 'Search by player name'") + ", and run the same command again")
                 + " (captured ones are skipped, the drifted ones are played again).")
             break
         if r.startswith("stalled"):
@@ -784,14 +894,16 @@ def run(ids, obs, a, mode=None):
                 f"with --normal-speed, then run the same command again (captured ones are skipped).")
             break
         lost = r.startswith("failed") and ("don't know how to reach" in r or "timed out" in r or "too long" in r or "45 minutes" in r)
-        stuck = stuck + 1 if lost else 0
+        stuck = stuck + 1 if lost or r.startswith("not started") else stuck if r.startswith("not ready") else 0
         if stuck >= 3:
-            log(f"STOPPED: 3 IDs in a row could not reach Search by Replay ID (last screen in the error above). "
-                f"{AGAIN if HANDS else 'Put the game on CFN > Replays > Keyword Search, cursor on Search by player name, and run the same command again'} "
+            log(f"STOPPED: 3 IDs in a row could not {'be started from the main menu' if ROUTE else 'reach Search by Replay ID'} (last screen in the error above). "
+                f"{AGAIN if HANDS else 'Put the game on the main menu and run the same command again' if ROUTE else 'Put the game on CFN > Replays > Keyword Search, cursor on Search by player name, and run the same command again'} "
                 f"({total - n} IDs not tried; captured ones are skipped).")
             break
-    command("idle")
+    idle()
     LEFT[:] = [i for i in ids if not captured(i) and results.get(i) != "not_found"]
+    DRIFTS[:] = [i for i in LEFT if str(results.get(i, "")).startswith("drifted")]
+    UNTRIED[:] = [i for i in LEFT if i not in results]
     again = [k for k, v in results.items() if str(v).startswith(("failed: capture refused", "stalled"))]
     if again:
         log(f"record these again{' with --normal-speed' if mode else ''}: {' '.join(again)}")
