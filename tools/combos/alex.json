@@ -1,6 +1,6 @@
 {
  "character": "Alex",
- "built_from": "sf6.db combo_routes (3585 combos, routes seen 2+ times)",
+ "built_from": "sf6.db combo_routes (3674 combos, routes seen 2+ times)",
  "notes": "Groups every combo that character landed by route and starter type (clean hit / counter hit / punish counter), and writes\ntools/combos/<char>.json: for each route its starter, the Drive and super it needs (from its steps: DRC 3 bars, DR 1 bar, each\nOD move 2 bars; SA1/SA2/SA3 and CA 1/2/3/3 super bars), where it was landed (corner when the victim started within 2.5 of the\nwall), how often, best and median damage per starter type, how often it killed, and the farthest players' distance at the\nfirst hit it was landed from (max_dist; the lethal check only offers a route inside that range), and the oki it leaves when it\ndoesn't kill (oki: the median frame advantage when both players are free again, hits.kd_adv, its range, how many combos it's\nmeasured on, and the most common way the victim got up: hard knockdown, back recovery, normal recovery or none; 2026-11-30).\nMai: route steps tagged \"(Homura)\" are powered-up specials; `stocks` is how many flame stocks the route uses (2026-12-01).\nKimberly (T-136, 2026-12-18): `stocks` is how many spray cans the route throws (a 'Spray can' step 1, 'Double Spray Cans' 2,\nkimberly_stocks.cans_in; a can that opened the combo counts, since combo_routes.stocks_before is read before its throw).\nA route seen fewer than MIN times is left out.\nThe 'hand' section of an existing file (hand-added routes, e.g. from the wiki) is kept as is.\nSuper levels (2026-12-08): every label style the analyzer uses counts: SA1-3, Critical Art / CA (3), \"Super Lv1\" / \"Super LV3\",\n\"Super 01\" / \"Super 2\", \"Misogi (level 2 super)\" (super_level). Before this, those unnamed styles counted as 0 bars.\nComposed super routes (2026-12-08, the 'composed' section): super-ending routes rarely repeat exactly (each one seen once), so\nnone reached MIN and the lethal check never offered a super. For each route in 'seen' without a super, ending in move X,\na \"route > S\" is added for each super S that the character has gone into from X at least TRANS_MIN times in any combo. Its\ndamage is the route's median plus the super's added damage: the median of (combo damage - the median damage of the same\ncombo without the super) over that character's combos ending X > S, grouped by the steps before the super (1-2, 3-4, 5+;\nfalls back to all lengths). Needs ADD_MIN such pairs. Composed routes carry seen 0, `composed_from` and `super_add`; the\nlethal check marks them 'likely'.\nCounter flags (2026-12-16, T-63): `flagged` per route is {starter type: uses} counted only in games whose capture has the\ncounter flags (shotokan/counterflags.py); lethal_check.drc_needs learns button > DRC > button links from it, since an older\ncapture's \"clean hit\" may have been a punish counter. `damage` keeps every game.\nStarters and max_dist (2026-12-17, T-104): a route's starter is the most common starter among its uses that the analyzer\nnamed; a raw action name (RAW_NAME: ASSAULT_ROLE, BAS_STD_CRH, 5220_DRD_ML_ST, 623K_START_OD, _237 ...) never is, and a route\nwhose every use has one is left out (the full move vocabulary is T-90). max_dist is the farthest first-hit distance among the\nuses that starter opened: a use labelled with another starter doesn't set it (Mai 2MP > Ryuuenbu (H) > Hissatsu Shinobi\nBachi (L) read 2.42 units from one use whose first hit was an OD Kachousen landing during a forward dash, starter\nBAS_FORWARD_START, the route read from the 2MP after it; the starter's other 47 uses reach 1.05).\nPatches (T-105, shog 2026-12-18, grill P2 / P4): every use carries its game's patch (games.patch, shotokan/patches.py).\n`patches` per route is {version: uses} (untagged games count only in the pooled fields); a route used on two or more\npatches also gets `by_patch` {version: {seen, killed, best, damage, flagged, max_dist}}, the same fields from that patch's\nuses only (one patch: the pooled fields are that patch's). The file's `patch_order` lists the versions oldest first (the\npatches table's go-lives). Readers ask for a patch's view (lethal_check.library(char, patch), route_view): a route counts\nfrom the newest patch at or before it that saw it (its basis); one whose basis is older is kept, marked stale (\"not seen\nsince the patch\": might have changed), and a route seen only on later patches is left out, so an old set is judged\nagainst its own patch's routes. No data threshold: the first use on a new patch makes a route current again. Composed\nroutes take their base route's `patches` / `by_patch` (the super's added damage is pooled over patches); hand routes have\nno `patches` and count on every patch, never stale.",
  "patch_order": [
   "20230724",
@@ -29,7 +29,7 @@
  ],
  "seen": [
   {
-   "route": "2HP > Prowler > Palm Jab > Prowler > Heavy Lariat > 5LK > Air Knee Smash (OD)",
+   "route": "2HP > Palm Jab (Prowler~LP) > Heavy Lariat (Prowler~HP) > 5LK > Air Knee Smash (OD)",
    "starter": "2HP",
    "position": "midscreen",
    "drive": 2,
@@ -108,7 +108,7 @@
    }
   },
   {
-   "route": "2HP > Prowler > Palm Jab > Prowler > Heavy Lariat > 5LK > Air Knee Smash (H)",
+   "route": "2HP > Palm Jab (Prowler~LP) > Heavy Lariat (Prowler~HP) > 5LK > Air Knee Smash (H)",
    "starter": "2HP",
    "position": "corner",
    "drive": 0,
@@ -187,7 +187,7 @@
    }
   },
   {
-   "route": "2HP > Prowler > Palm Jab > Prowler > Heavy Lariat > 5LK > Air Knee Smash (OD)",
+   "route": "2HP > Palm Jab (Prowler~LP) > Heavy Lariat (Prowler~HP) > 5LK > Air Knee Smash (OD)",
    "starter": "2HP",
    "position": "corner",
    "drive": 2,
@@ -217,14 +217,14 @@
    }
   },
   {
-   "route": "2HP > Prowler > Slashing Elbow > j.MP > j.2HP (Flying Cross Chop)",
+   "route": "2HP > Slashing Elbow (Prowler~6~P) > j.MP > j.2HP (Flying Cross Chop)",
    "starter": "2HP",
    "position": "midscreen",
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 2,
-   "killed": 0,
+   "seen": 3,
+   "killed": 1,
    "damage": {
     "counter hit": {
      "n": 1,
@@ -232,14 +232,14 @@
      "median": 3080
     },
     "punish counter": {
-     "n": 1,
-     "best": 1540,
-     "median": 1540
+     "n": 2,
+     "best": 2670,
+     "median": 2105
     }
    },
    "best": 3080,
    "flagged": {
-    "punish counter": 1
+    "punish counter": 2
    },
    "max_dist": 0.87,
    "oki": {
@@ -250,11 +250,51 @@
     "knockdown": "back recovery"
    },
    "patches": {
-    "20261013": 2
+    "20261013": 2,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 2,
+     "killed": 0,
+     "best": 3080,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 3080,
+       "median": 3080
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 1540,
+       "median": 1540
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 0.87
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 1,
+     "best": 2670,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 2670,
+       "median": 2670
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 0.75
+    }
    }
   },
   {
-   "route": "2HP > Prowler > Palm Jab > Prowler > Heavy Lariat > 5LK > Flash Chop (OD)",
+   "route": "2HP > Palm Jab (Prowler~LP) > Heavy Lariat (Prowler~HP) > 5LK > Flash Chop (OD)",
    "starter": "2HP",
    "position": "corner",
    "drive": 2,
@@ -331,36 +371,36 @@
    }
   },
   {
-   "route": "2HP > Prowler > Palm Jab > Prowler > Heavy Lariat > 5LK > Air Knee Smash (H)",
+   "route": "2HP > Palm Jab (Prowler~LP) > Heavy Lariat (Prowler~HP) > 5LK > Air Knee Smash (H)",
    "starter": "2HP",
    "position": "midscreen",
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 12,
+   "seen": 14,
    "killed": 0,
    "damage": {
     "clean hit": {
-     "n": 12,
+     "n": 14,
      "best": 3010,
      "median": 3010
     }
    },
    "best": 3010,
    "flagged": {
-    "clean hit": 2
+    "clean hit": 4
    },
    "max_dist": 0.96,
    "oki": {
     "adv": 39,
     "min": 29,
     "max": 39,
-    "n": 12,
+    "n": 14,
     "knockdown": "back recovery"
    },
    "patches": {
     "20261013": 11,
-    "20261217": 1
+    "20261217": 3
    },
    "by_patch": {
     "20261013": {
@@ -380,25 +420,25 @@
      "max_dist": 0.93
     },
     "20261217": {
-     "seen": 1,
+     "seen": 3,
      "killed": 0,
      "best": 3010,
      "damage": {
       "clean hit": {
-       "n": 1,
+       "n": 3,
        "best": 3010,
        "median": 3010
       }
      },
      "flagged": {
-      "clean hit": 1
+      "clean hit": 3
      },
      "max_dist": 0.96
     }
    }
   },
   {
-   "route": "2HP > Flash Axe (M) > Prowler > Slashing Elbow > Air Knee Smash (M)",
+   "route": "2HP > Flash Axe (M) > Slashing Elbow (Prowler~6~P) > Air Knee Smash (M)",
    "starter": "2HP",
    "position": "corner",
    "drive": 0,
@@ -428,7 +468,7 @@
    }
   },
   {
-   "route": "2HP > Prowler > Slashing Elbow",
+   "route": "2HP > Slashing Elbow (Prowler~6~P)",
    "starter": "2HP",
    "position": "midscreen",
    "drive": 0,
@@ -470,7 +510,7 @@
    }
   },
   {
-   "route": "2HP > Prowler > Palm Jab > Prowler > Sweep Combination",
+   "route": "2HP > Palm Jab (Prowler~LP) > Sweep Combination (Prowler~HK)",
    "starter": "2HP",
    "position": "midscreen",
    "drive": 0,
@@ -552,10 +592,10 @@
    }
   },
   {
-   "route": "2HP > Flash Chop (OD)",
+   "route": "2HP > Flash Chop",
    "starter": "2HP",
    "position": "corner",
-   "drive": 2,
+   "drive": 0,
    "super": 0,
    "stocks": 0,
    "seen": 2,
@@ -584,7 +624,7 @@
    }
   },
   {
-   "route": "2HP > Prowler > Shoulder Launcher",
+   "route": "2HP > Shoulder Launcher (Prowler~MP)",
    "starter": "2HP",
    "position": "corner",
    "drive": 0,
@@ -657,7 +697,7 @@
    }
   },
   {
-   "route": "2HP > Prowler > Palm Jab",
+   "route": "2HP > Palm Jab (Prowler~LP)",
    "starter": "2HP",
    "position": "corner",
    "drive": 0,
@@ -727,7 +767,7 @@
    }
   },
   {
-   "route": "2HP > Prowler > Palm Jab",
+   "route": "2HP > Palm Jab (Prowler~LP)",
    "starter": "2HP",
    "position": "midscreen",
    "drive": 0,
@@ -800,7 +840,7 @@
    }
   },
   {
-   "route": "2LK > 2LP > Flash Chop (OD) > SA2 Sledgecross Hammer > DR > 2HP > Flash Axe (M) > Prowler > Slashing Elbow > Air Knee Smash (M)",
+   "route": "2LK > 2LP > Flash Chop (OD) > SA2 Sledgecross Hammer > DR > 2HP > Flash Axe (M) > Slashing Elbow (Prowler~6~P) > Air Knee Smash (M)",
    "starter": "2LK",
    "position": "midscreen",
    "drive": 3,
@@ -1175,7 +1215,7 @@
    }
   },
   {
-   "route": "2LK > 2LK_HK",
+   "route": "2LK > Twisted Drop (2LK~HK)",
    "starter": "2LK",
    "position": "midscreen",
    "drive": 0,
@@ -1248,11 +1288,11 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 12,
+   "seen": 13,
    "killed": 0,
    "damage": {
     "clean hit": {
-     "n": 10,
+     "n": 11,
      "best": 1000,
      "median": 1000
     },
@@ -1264,7 +1304,7 @@
    },
    "best": 1040,
    "flagged": {
-    "clean hit": 1,
+    "clean hit": 2,
     "counter hit": 1
    },
    "max_dist": 1.2,
@@ -1272,15 +1312,56 @@
     "adv": 3,
     "min": 3,
     "max": 3,
-    "n": 11,
+    "n": 12,
     "knockdown": "none"
    },
    "patches": {
-    "20261013": 12
+    "20261013": 12,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 12,
+     "killed": 0,
+     "best": 1040,
+     "damage": {
+      "clean hit": {
+       "n": 10,
+       "best": 1000,
+       "median": 1000
+      },
+      "counter hit": {
+       "n": 2,
+       "best": 1040,
+       "median": 1040
+      }
+     },
+     "flagged": {
+      "clean hit": 1,
+      "counter hit": 1
+     },
+     "max_dist": 1.2
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 1000,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 1000,
+       "median": 1000
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 1.07
+    }
    }
   },
   {
-   "route": "2LK > 2LK_HK",
+   "route": "2LK > Twisted Drop (2LK~HK)",
    "starter": "2LK",
    "position": "corner",
    "drive": 0,
@@ -2005,13 +2086,13 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 25,
+   "seen": 26,
    "killed": 0,
    "damage": {
     "clean hit": {
-     "n": 8,
+     "n": 9,
      "best": 1328,
-     "median": 1165
+     "median": 1100
     },
     "counter hit": {
      "n": 13,
@@ -2032,7 +2113,7 @@
    "best": 1328,
    "flagged": {
     "counter hit": 8,
-    "clean hit": 7,
+    "clean hit": 8,
     "reversal": 1,
     "punish counter": 1
    },
@@ -2041,12 +2122,12 @@
     "adv": 3,
     "min": 3,
     "max": 26,
-    "n": 25,
+    "n": 26,
     "knockdown": "none"
    },
    "patches": {
     "20261013": 16,
-    "20261217": 9
+    "20261217": 10
    },
    "by_patch": {
     "20261013": {
@@ -2083,14 +2164,14 @@
      "max_dist": 1.62
     },
     "20261217": {
-     "seen": 9,
+     "seen": 10,
      "killed": 0,
      "best": 1230,
      "damage": {
       "clean hit": {
-       "n": 5,
+       "n": 6,
        "best": 1230,
-       "median": 1100
+       "median": 1020
       },
       "counter hit": {
        "n": 3,
@@ -2105,7 +2186,7 @@
      },
      "flagged": {
       "counter hit": 3,
-      "clean hit": 5,
+      "clean hit": 6,
       "punish counter": 1
      },
      "max_dist": 1.61
@@ -2113,7 +2194,7 @@
    }
   },
   {
-   "route": "2LP > 5MP",
+   "route": "2LP > 5MP > Palm Strikes (5MP~HP)",
    "starter": "2LP",
    "position": "midscreen",
    "drive": 0,
@@ -2151,7 +2232,7 @@
    }
   },
   {
-   "route": "2LP > 5MP",
+   "route": "2LP > 5MP > Palm Strikes (5MP~HP)",
    "starter": "2LP",
    "position": "corner",
    "drive": 0,
@@ -2224,13 +2305,13 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 3,
+   "seen": 4,
    "killed": 1,
    "damage": {
     "counter hit": {
-     "n": 1,
+     "n": 2,
      "best": 1290,
-     "median": 1290
+     "median": 1225
     },
     "punish counter": {
      "n": 1,
@@ -2245,7 +2326,7 @@
    },
    "best": 1290,
    "flagged": {
-    "counter hit": 1,
+    "counter hit": 2,
     "reversal": 1
    },
    "max_dist": 0.97,
@@ -2253,12 +2334,12 @@
     "adv": 3,
     "min": 3,
     "max": 3,
-    "n": 2,
+    "n": 3,
     "knockdown": "none"
    },
    "patches": {
     "20261013": 2,
-    "20261217": 1
+    "20261217": 2
    },
    "by_patch": {
     "20261013": {
@@ -2283,10 +2364,15 @@
      "max_dist": 0.8
     },
     "20261217": {
-     "seen": 1,
+     "seen": 2,
      "killed": 1,
      "best": 1241,
      "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 1160,
+       "median": 1160
+      },
       "reversal": {
        "n": 1,
        "best": 1241,
@@ -2294,7 +2380,8 @@
       }
      },
      "flagged": {
-      "reversal": 1
+      "reversal": 1,
+      "counter hit": 1
      },
      "max_dist": 0.97
     }
@@ -2384,8 +2471,8 @@
       }
      },
      "flagged": {
-      "punish counter": 2,
-      "clean hit": 1
+      "clean hit": 1,
+      "punish counter": 2
      },
      "max_dist": 1.38
     }
@@ -2574,7 +2661,7 @@
    }
   },
   {
-   "route": "2MK > 5MP",
+   "route": "2MK > 5MP > Palm Strikes (5MP~HP)",
    "starter": "2MK",
    "position": "midscreen",
    "drive": 0,
@@ -2709,10 +2796,80 @@
    }
   },
   {
-   "route": "2MP > DRC > 2HP > Flash Chop (OD) > SP2_NGA_OD",
+   "route": "2MP > SA2 Sledgecross Hammer",
    "starter": "2MP",
    "position": "midscreen",
-   "drive": 5,
+   "drive": 0,
+   "super": 2,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 1,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 2135,
+     "median": 2135
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 3720,
+     "median": 3720
+    }
+   },
+   "best": 3720,
+   "flagged": {
+    "punish counter": 1
+   },
+   "max_dist": 1.44,
+   "oki": {
+    "adv": 19,
+    "min": 19,
+    "max": 19,
+    "n": 1,
+    "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 1,
+     "killed": 1,
+     "best": 2135,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 2135,
+       "median": 2135
+      }
+     },
+     "flagged": {},
+     "max_dist": 1.44
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 3720,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 3720,
+       "median": 3720
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.42
+    }
+   }
+  },
+  {
+   "route": "2MP > DRC > 2HP > Flash Chop > Power Drop",
+   "starter": "2MP",
+   "position": "midscreen",
+   "drive": 3,
    "super": 0,
    "stocks": 0,
    "seen": 2,
@@ -2747,10 +2904,10 @@
    }
   },
   {
-   "route": "2MP > DRC > 2HP > Flash Chop (OD) > SP2_NGA_OD",
+   "route": "2MP > DRC > 2HP > Flash Chop > Power Drop",
    "starter": "2MP",
    "position": "corner",
-   "drive": 5,
+   "drive": 3,
    "super": 0,
    "stocks": 0,
    "seen": 2,
@@ -2785,10 +2942,10 @@
    }
   },
   {
-   "route": "2MP > DRC > 2HP > Flash Chop (OD) > 4MK_HAIMEN_NGA",
+   "route": "2MP > DRC > 2HP > Flash Chop > 4MK (back turned)",
    "starter": "2MP",
    "position": "midscreen",
-   "drive": 5,
+   "drive": 3,
    "super": 0,
    "stocks": 0,
    "seen": 6,
@@ -2867,7 +3024,7 @@
    }
   },
   {
-   "route": "2MP > DRC > 4MK > 2HP > Prowler > Palm Jab > Prowler > Heavy Lariat > 5LK > Air Knee Smash (H)",
+   "route": "2MP > DRC > 4MK > 2HP > Palm Jab (Prowler~LP) > Heavy Lariat (Prowler~HP) > 5LK > Air Knee Smash (H)",
    "starter": "2MP",
    "position": "corner",
    "drive": 3,
@@ -2940,7 +3097,45 @@
    }
   },
   {
-   "route": "2MP > DRC (burnout) > 4MK > 2HP > Prowler > Palm Jab > Prowler > Heavy Lariat > 5LK > Air Knee Smash (H)",
+   "route": "2MP > DRC > 4MK > 2HP > Palm Jab (Prowler~LP) > Heavy Lariat (Prowler~HP) > 5LK > Air Knee Smash (H)",
+   "starter": "2MP",
+   "position": "midscreen",
+   "drive": 3,
+   "super": 0,
+   "stocks": 0,
+   "seen": 3,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 3097,
+     "median": 3097
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 3097,
+     "median": 3097
+    }
+   },
+   "best": 3097,
+   "flagged": {
+    "counter hit": 2,
+    "punish counter": 1
+   },
+   "max_dist": 1.18,
+   "oki": {
+    "adv": 39,
+    "min": 29,
+    "max": 39,
+    "n": 3,
+    "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261217": 3
+   }
+  },
+  {
+   "route": "2MP > DRC (burnout) > 4MK > 2HP > Palm Jab (Prowler~LP) > Heavy Lariat (Prowler~HP) > 5LK > Air Knee Smash (H)",
    "starter": "2MP",
    "position": "corner",
    "drive": 3,
@@ -2975,7 +3170,7 @@
    }
   },
   {
-   "route": "2MP > DRC > 4MK > 2HP > Prowler > Palm Jab > Prowler > Sweep Combination",
+   "route": "2MP > DRC > 4MK > 2HP > Palm Jab (Prowler~LP) > Sweep Combination (Prowler~HK)",
    "starter": "2MP",
    "position": "midscreen",
    "drive": 3,
@@ -3018,7 +3213,7 @@
    }
   },
   {
-   "route": "2MP > DRC > 4MK > 5MP > DRC (burnout) > 2HP > Flash Chop (OD)",
+   "route": "2MP > DRC > 4MK > 5MP > DRC (burnout) > 2HP > Flash Chop",
    "starter": "2MP",
    "position": "corner",
    "drive": 6,
@@ -3047,7 +3242,7 @@
    }
   },
   {
-   "route": "2MP > DRC > 4MK > 2HP > Prowler > Palm Jab > Prowler > Sweep Combination",
+   "route": "2MP > DRC > 4MK > 2HP > Palm Jab (Prowler~LP) > Sweep Combination (Prowler~HK)",
    "starter": "2MP",
    "position": "corner",
    "drive": 3,
@@ -3121,10 +3316,10 @@
    }
   },
   {
-   "route": "2MP > DRC > 2HP > Flash Chop (OD)",
+   "route": "2MP > DRC > 2HP > Flash Chop",
    "starter": "2MP",
    "position": "midscreen",
-   "drive": 5,
+   "drive": 3,
    "super": 0,
    "stocks": 0,
    "seen": 2,
@@ -3329,7 +3524,7 @@
    }
   },
   {
-   "route": "2MP > DRC > 4MK > 5MP",
+   "route": "2MP > DRC > 4MK > 5MP > Palm Strikes (5MP~HP)",
    "starter": "2MP",
    "position": "corner",
    "drive": 3,
@@ -3407,7 +3602,7 @@
    }
   },
   {
-   "route": "2MP > DRC > 4MK > 5MP",
+   "route": "2MP > DRC > 4MK > 5MP > Palm Strikes (5MP~HP)",
    "starter": "2MP",
    "position": "midscreen",
    "drive": 3,
@@ -3503,13 +3698,13 @@
    }
   },
   {
-   "route": "2MP > DRC > 5MP",
+   "route": "2MP > DRC > 5MP > Palm Strikes (5MP~HP)",
    "starter": "2MP",
    "position": "midscreen",
    "drive": 3,
    "super": 0,
    "stocks": 0,
-   "seen": 9,
+   "seen": 8,
    "killed": 0,
    "damage": {
     "clean hit": {
@@ -3521,30 +3716,24 @@
      "n": 6,
      "best": 2046,
      "median": 2046
-    },
-    "punish counter": {
-     "n": 1,
-     "best": 1230,
-     "median": 1230
     }
    },
    "best": 2046,
    "flagged": {
     "clean hit": 2,
-    "counter hit": 3,
-    "punish counter": 1
+    "counter hit": 3
    },
-   "max_dist": 1.89,
+   "max_dist": 1.71,
    "oki": {
     "adv": 24,
-    "min": 8,
+    "min": 24,
     "max": 24,
-    "n": 9,
+    "n": 8,
     "knockdown": "hard knockdown"
    },
    "patches": {
     "20261013": 3,
-    "20261217": 6
+    "20261217": 5
    },
    "by_patch": {
     "20261013": {
@@ -3562,7 +3751,7 @@
      "max_dist": 1.71
     },
     "20261217": {
-     "seen": 6,
+     "seen": 5,
      "killed": 0,
      "best": 2046,
      "damage": {
@@ -3575,34 +3764,28 @@
        "n": 3,
        "best": 2046,
        "median": 2046
-      },
-      "punish counter": {
-       "n": 1,
-       "best": 1230,
-       "median": 1230
       }
      },
      "flagged": {
       "clean hit": 2,
-      "counter hit": 3,
-      "punish counter": 1
+      "counter hit": 3
      },
-     "max_dist": 1.89
+     "max_dist": 1.51
     }
    }
   },
   {
-   "route": "2MP > DRC > 5MP",
+   "route": "2MP > DRC > 5MP > Palm Strikes (5MP~HP)",
    "starter": "2MP",
    "position": "corner",
    "drive": 3,
    "super": 0,
    "stocks": 0,
-   "seen": 4,
+   "seen": 3,
    "killed": 0,
    "damage": {
     "counter hit": {
-     "n": 3,
+     "n": 2,
      "best": 2046,
      "median": 2046
     },
@@ -3614,20 +3797,19 @@
    },
    "best": 2046,
    "flagged": {
-    "counter hit": 1,
     "punish counter": 1
    },
    "max_dist": 1.73,
    "oki": {
     "adv": 24,
-    "min": 8,
+    "min": 24,
     "max": 24,
-    "n": 4,
+    "n": 3,
     "knockdown": "hard knockdown"
    },
    "patches": {
     "20261013": 2,
-    "20261217": 2
+    "20261217": 1
    },
    "by_patch": {
     "20261013": {
@@ -3645,15 +3827,10 @@
      "max_dist": 1.73
     },
     "20261217": {
-     "seen": 2,
+     "seen": 1,
      "killed": 0,
      "best": 2046,
      "damage": {
-      "counter hit": {
-       "n": 1,
-       "best": 1230,
-       "median": 1230
-      },
       "punish counter": {
        "n": 1,
        "best": 2046,
@@ -3661,7 +3838,6 @@
       }
      },
      "flagged": {
-      "counter hit": 1,
       "punish counter": 1
      },
      "max_dist": 1.54
@@ -3734,7 +3910,7 @@
    }
   },
   {
-   "route": "2MP > DRC > 4MK > 2HP > Prowler > Palm Jab",
+   "route": "2MP > DRC > 4MK > 2HP > Palm Jab (Prowler~LP)",
    "starter": "2MP",
    "position": "corner",
    "drive": 3,
@@ -3868,7 +4044,7 @@
    }
   },
   {
-   "route": "4MK > 2HP > Prowler > Palm Jab > Prowler > Heavy Lariat > 5LK > Air Knee Smash (H)",
+   "route": "4MK > 2HP > Palm Jab (Prowler~LP) > Heavy Lariat (Prowler~HP) > 5LK > Air Knee Smash (H)",
    "starter": "4MK",
    "position": "midscreen",
    "drive": 0,
@@ -3938,7 +4114,7 @@
    }
   },
   {
-   "route": "4MK > 2HP > Prowler > Palm Jab > Prowler > Heavy Lariat > 5LK > Air Knee Smash (OD)",
+   "route": "4MK > 2HP > Palm Jab (Prowler~LP) > Heavy Lariat (Prowler~HP) > 5LK > Air Knee Smash (OD)",
    "starter": "4MK",
    "position": "midscreen",
    "drive": 2,
@@ -3970,7 +4146,7 @@
    }
   },
   {
-   "route": "4MK > 2HP > Prowler > Palm Jab > Prowler > Sweep Combination",
+   "route": "4MK > 2HP > Palm Jab (Prowler~LP) > Sweep Combination (Prowler~HK)",
    "starter": "4MK",
    "position": "midscreen",
    "drive": 0,
@@ -4047,7 +4223,7 @@
    }
   },
   {
-   "route": "4MK > 2HP > Prowler > Palm Jab > Prowler > Heavy Lariat",
+   "route": "4MK > 2HP > Palm Jab (Prowler~LP) > Heavy Lariat (Prowler~HP)",
    "starter": "4MK",
    "position": "corner",
    "drive": 0,
@@ -4110,73 +4286,6 @@
       "clean hit": 1
      },
      "max_dist": 0.8
-    }
-   }
-  },
-  {
-   "route": "4MK > 5MP",
-   "starter": "4MK",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 2,
-   "killed": 1,
-   "damage": {
-    "counter hit": {
-     "n": 2,
-     "best": 1920,
-     "median": 1532
-    }
-   },
-   "best": 1920,
-   "flagged": {
-    "counter hit": 2
-   },
-   "max_dist": 1.08,
-   "oki": {
-    "adv": 24,
-    "min": 24,
-    "max": 24,
-    "n": 1,
-    "knockdown": "back recovery"
-   },
-   "patches": {
-    "20261013": 1,
-    "20261217": 1
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 1,
-     "killed": 0,
-     "best": 1920,
-     "damage": {
-      "counter hit": {
-       "n": 1,
-       "best": 1920,
-       "median": 1920
-      }
-     },
-     "flagged": {
-      "counter hit": 1
-     },
-     "max_dist": 0.75
-    },
-    "20261217": {
-     "seen": 1,
-     "killed": 1,
-     "best": 1145,
-     "damage": {
-      "counter hit": {
-       "n": 1,
-       "best": 1145,
-       "median": 1145
-      }
-     },
-     "flagged": {
-      "counter hit": 1
-     },
-     "max_dist": 1.08
     }
    }
   },
@@ -4383,10 +4492,10 @@
    }
   },
   {
-   "route": "5HP > 5MP > DRC > 2HP > Flash Chop (OD) > SP2_NGA_OD",
+   "route": "5HP > 5MP > DRC > 2HP > Flash Chop > Power Drop",
    "starter": "5HP",
    "position": "corner",
-   "drive": 5,
+   "drive": 3,
    "super": 0,
    "stocks": 0,
    "seen": 3,
@@ -4460,7 +4569,7 @@
    }
   },
   {
-   "route": "5HP > 2HP > Prowler > Palm Jab > Prowler > Heavy Lariat > 5LK > Air Knee Smash (H)",
+   "route": "5HP > 2HP > Palm Jab (Prowler~LP) > Heavy Lariat (Prowler~HP) > 5LK > Air Knee Smash (H)",
    "starter": "5HP",
    "position": "midscreen",
    "drive": 0,
@@ -4630,7 +4739,7 @@
    }
   },
   {
-   "route": "5HP > 2MP > DRC > 4MK > 5MP",
+   "route": "5HP > 2MP > DRC > 4MK > 5MP > Palm Strikes (5MP~HP)",
    "starter": "5HP",
    "position": "midscreen",
    "drive": 3,
@@ -5188,7 +5297,7 @@
    }
   },
   {
-   "route": "5LK > DRC > 5LP > 5MP",
+   "route": "5LK > DRC > 5LP > 5MP > Palm Strikes (5MP~HP)",
    "starter": "5LK",
    "position": "midscreen",
    "drive": 3,
@@ -5267,7 +5376,7 @@
    }
   },
   {
-   "route": "5LK > DRC > 5LP > 5MP",
+   "route": "5LK > DRC > 5LP > 5MP > Palm Strikes (5MP~HP)",
    "starter": "5LK",
    "position": "corner",
    "drive": 3,
@@ -5337,10 +5446,10 @@
    }
   },
   {
-   "route": "5LP > 5MP > DRC (burnout) > 2HP > Flash Chop (OD) > 5LP > Flash Axe (L) > SA3 The Final Prison",
+   "route": "5LP > 5MP > DRC (burnout) > 2HP > Flash Chop > 5LP > Flash Axe (L) > SA3 The Final Prison",
    "starter": "5LP",
    "position": "midscreen",
-   "drive": 5,
+   "drive": 3,
    "super": 3,
    "stocks": 0,
    "seen": 2,
@@ -5368,10 +5477,10 @@
    }
   },
   {
-   "route": "5LP > 5MP > DRC > 2HP > Flash Chop (OD) > SP2_NGA_OD",
+   "route": "5LP > 5MP > DRC > 2HP > Flash Chop > Power Drop",
    "starter": "5LP",
    "position": "midscreen",
-   "drive": 5,
+   "drive": 3,
    "super": 0,
    "stocks": 0,
    "seen": 2,
@@ -5435,10 +5544,10 @@
    }
   },
   {
-   "route": "5LP > 5MP > DRC > 2HP > Flash Chop (OD) > 5LP > Air Knee Smash (H)",
+   "route": "5LP > 5MP > DRC > 2HP > Flash Chop > 5LP > Air Knee Smash (H)",
    "starter": "5LP",
    "position": "midscreen",
-   "drive": 5,
+   "drive": 3,
    "super": 0,
    "stocks": 0,
    "seen": 3,
@@ -5542,10 +5651,10 @@
    }
   },
   {
-   "route": "5LP > 5MP > DRC > 2HP > Flash Chop (OD)",
+   "route": "5LP > 5MP > DRC > 2HP > Flash Chop",
    "starter": "5LP",
    "position": "midscreen",
-   "drive": 5,
+   "drive": 3,
    "super": 0,
    "stocks": 0,
    "seen": 2,
@@ -5821,27 +5930,27 @@
    }
   },
   {
-   "route": "5LP > 5MP",
+   "route": "5LP > 5MP > Palm Strikes (5MP~HP)",
    "starter": "5LP",
    "position": "corner",
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 26,
-   "killed": 1,
+   "seen": 25,
+   "killed": 0,
    "damage": {
     "clean hit": {
-     "n": 2,
+     "n": 1,
      "best": 1260,
-     "median": 1020
+     "median": 1260
     },
     "counter hit": {
-     "n": 10,
+     "n": 9,
      "best": 1320,
      "median": 1320
     },
     "punish counter": {
-     "n": 13,
+     "n": 14,
      "best": 1708,
      "median": 1320
     },
@@ -5853,7 +5962,7 @@
    },
    "best": 1708,
    "flagged": {
-    "punish counter": 7,
+    "punish counter": 8,
     "counter hit": 3,
     "reversal": 1,
     "clean hit": 1
@@ -5867,22 +5976,17 @@
     "knockdown": "back recovery"
    },
    "patches": {
-    "20261013": 23,
-    "20261217": 3
+    "20261013": 21,
+    "20261217": 4
    },
    "by_patch": {
     "20261013": {
-     "seen": 23,
-     "killed": 1,
+     "seen": 21,
+     "killed": 0,
      "best": 1708,
      "damage": {
-      "clean hit": {
-       "n": 1,
-       "best": 780,
-       "median": 780
-      },
       "counter hit": {
-       "n": 10,
+       "n": 9,
        "best": 1320,
        "median": 1320
       },
@@ -5905,7 +6009,7 @@
      "max_dist": 1.49
     },
     "20261217": {
-     "seen": 3,
+     "seen": 4,
      "killed": 0,
      "best": 1320,
      "damage": {
@@ -5915,13 +6019,13 @@
        "median": 1260
       },
       "punish counter": {
-       "n": 2,
+       "n": 3,
        "best": 1320,
        "median": 1320
       }
      },
      "flagged": {
-      "punish counter": 2,
+      "punish counter": 3,
       "clean hit": 1
      },
      "max_dist": 1.41
@@ -5959,7 +6063,7 @@
    }
   },
   {
-   "route": "5LP > DRC > 5LP > 2HP > Prowler > Palm Jab > Prowler > Sweep Combination",
+   "route": "5LP > DRC > 5LP > 2HP > Palm Jab (Prowler~LP) > Sweep Combination (Prowler~HK)",
    "starter": "5LP",
    "position": "midscreen",
    "drive": 3,
@@ -6084,7 +6188,7 @@
    "drive": 2,
    "super": 0,
    "stocks": 0,
-   "seen": 2,
+   "seen": 3,
    "killed": 0,
    "damage": {
     "clean hit": {
@@ -6096,23 +6200,29 @@
      "n": 1,
      "best": 1590,
      "median": 1590
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 1510,
+     "median": 1510
     }
    },
    "best": 1590,
    "flagged": {
-    "clean hit": 1
+    "clean hit": 1,
+    "punish counter": 1
    },
    "max_dist": 0.8,
    "oki": {
-    "adv": 37,
+    "adv": 39,
     "min": 37,
-    "max": 37,
-    "n": 1,
+    "max": 41,
+    "n": 2,
     "knockdown": "hard knockdown"
    },
    "patches": {
     "20261013": 1,
-    "20261217": 1
+    "20261217": 2
    },
    "by_patch": {
     "20261013": {
@@ -6130,7 +6240,7 @@
      "max_dist": 0.75
     },
     "20261217": {
-     "seen": 1,
+     "seen": 2,
      "killed": 0,
      "best": 1530,
      "damage": {
@@ -6138,10 +6248,16 @@
        "n": 1,
        "best": 1530,
        "median": 1530
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 1510,
+       "median": 1510
       }
      },
      "flagged": {
-      "clean hit": 1
+      "clean hit": 1,
+      "punish counter": 1
      },
      "max_dist": 0.8
     }
@@ -6154,7 +6270,7 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 12,
+   "seen": 13,
    "killed": 0,
    "damage": {
     "clean hit": {
@@ -6168,9 +6284,9 @@
      "median": 1160
     },
     "punish counter": {
-     "n": 2,
+     "n": 3,
      "best": 1290,
-     "median": 1225
+     "median": 1290
     },
     "reversal": {
      "n": 2,
@@ -6182,7 +6298,7 @@
    "flagged": {
     "clean hit": 2,
     "reversal": 1,
-    "punish counter": 1,
+    "punish counter": 2,
     "counter hit": 1
    },
    "max_dist": 1.36,
@@ -6190,12 +6306,12 @@
     "adv": 3,
     "min": 3,
     "max": 26,
-    "n": 11,
+    "n": 12,
     "knockdown": "none"
    },
    "patches": {
     "20261013": 10,
-    "20261217": 2
+    "20261217": 3
    },
    "by_patch": {
     "20261013": {
@@ -6231,9 +6347,9 @@
      "max_dist": 1.36
     },
     "20261217": {
-     "seen": 2,
+     "seen": 3,
      "killed": 0,
-     "best": 1160,
+     "best": 1290,
      "damage": {
       "counter hit": {
        "n": 1,
@@ -6241,13 +6357,13 @@
        "median": 1160
       },
       "punish counter": {
-       "n": 1,
-       "best": 1160,
-       "median": 1160
+       "n": 2,
+       "best": 1290,
+       "median": 1225
       }
      },
      "flagged": {
-      "punish counter": 1,
+      "punish counter": 2,
       "counter hit": 1
      },
      "max_dist": 1.35
@@ -6255,7 +6371,7 @@
    }
   },
   {
-   "route": "5LP > 2HP > Prowler > Palm Jab > Prowler > Sweep Combination",
+   "route": "5LP > 2HP > Palm Jab (Prowler~LP) > Sweep Combination (Prowler~HK)",
    "starter": "5LP",
    "position": "midscreen",
    "drive": 0,
@@ -6471,13 +6587,102 @@
    }
   },
   {
-   "route": "5LP > 5MP",
+   "route": "5LP > Flash Axe (L)",
+   "starter": "5LP",
+   "position": "corner",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 11,
+   "killed": 1,
+   "damage": {
+    "clean hit": {
+     "n": 4,
+     "best": 1240,
+     "median": 1020
+    },
+    "counter hit": {
+     "n": 4,
+     "best": 1160,
+     "median": 1080
+    },
+    "punish counter": {
+     "n": 3,
+     "best": 1360,
+     "median": 1290
+    }
+   },
+   "best": 1360,
+   "flagged": {
+    "clean hit": 2,
+    "punish counter": 3
+   },
+   "max_dist": 1.54,
+   "oki": {
+    "adv": 3,
+    "min": 3,
+    "max": 49,
+    "n": 9,
+    "knockdown": "none"
+   },
+   "patches": {
+    "20261013": 9,
+    "20261217": 2
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 9,
+     "killed": 1,
+     "best": 1290,
+     "damage": {
+      "clean hit": {
+       "n": 4,
+       "best": 1240,
+       "median": 1020
+      },
+      "counter hit": {
+       "n": 4,
+       "best": 1160,
+       "median": 1080
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 1290,
+       "median": 1290
+      }
+     },
+     "flagged": {
+      "clean hit": 2,
+      "punish counter": 1
+     },
+     "max_dist": 1.44
+    },
+    "20261217": {
+     "seen": 2,
+     "killed": 0,
+     "best": 1360,
+     "damage": {
+      "punish counter": {
+       "n": 2,
+       "best": 1360,
+       "median": 1180
+      }
+     },
+     "flagged": {
+      "punish counter": 2
+     },
+     "max_dist": 1.54
+    }
+   }
+  },
+  {
+   "route": "5LP > 5MP > Palm Strikes (5MP~HP)",
    "starter": "5LP",
    "position": "midscreen",
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 27,
+   "seen": 26,
    "killed": 0,
    "damage": {
     "clean hit": {
@@ -6486,7 +6691,7 @@
      "median": 660
     },
     "counter hit": {
-     "n": 13,
+     "n": 12,
      "best": 1320,
      "median": 1320
     },
@@ -6503,7 +6708,7 @@
    },
    "best": 1320,
    "flagged": {
-    "counter hit": 7,
+    "counter hit": 6,
     "punish counter": 9,
     "reversal": 2
    },
@@ -6516,12 +6721,12 @@
     "knockdown": "back recovery"
    },
    "patches": {
-    "20261013": 22,
+    "20261013": 21,
     "20261217": 5
    },
    "by_patch": {
     "20261013": {
-     "seen": 22,
+     "seen": 21,
      "killed": 0,
      "best": 1320,
      "damage": {
@@ -6531,7 +6736,7 @@
        "median": 660
       },
       "counter hit": {
-       "n": 11,
+       "n": 10,
        "best": 1320,
        "median": 1320
       },
@@ -6547,7 +6752,7 @@
       }
      },
      "flagged": {
-      "counter hit": 5,
+      "counter hit": 4,
       "punish counter": 6,
       "reversal": 2
      },
@@ -6584,7 +6789,7 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 15,
+   "seen": 16,
    "killed": 0,
    "damage": {
     "clean hit": {
@@ -6593,9 +6798,9 @@
      "median": 940
     },
     "counter hit": {
-     "n": 6,
+     "n": 7,
      "best": 1300,
-     "median": 1080
+     "median": 1160
     },
     "punish counter": {
      "n": 2,
@@ -6607,19 +6812,19 @@
    "flagged": {
     "clean hit": 7,
     "punish counter": 2,
-    "counter hit": 3
+    "counter hit": 4
    },
    "max_dist": 1.6,
    "oki": {
     "adv": 3,
     "min": 3,
     "max": 28,
-    "n": 14,
+    "n": 15,
     "knockdown": "none"
    },
    "patches": {
     "20261013": 11,
-    "20261217": 4
+    "20261217": 5
    },
    "by_patch": {
     "20261013": {
@@ -6651,7 +6856,7 @@
      "max_dist": 1.6
     },
     "20261217": {
-     "seen": 4,
+     "seen": 5,
      "killed": 0,
      "best": 1290,
      "damage": {
@@ -6661,105 +6866,16 @@
        "median": 1020
       },
       "counter hit": {
-       "n": 2,
+       "n": 3,
        "best": 1290,
-       "median": 1145
+       "median": 1160
       }
      },
      "flagged": {
       "clean hit": 2,
-      "counter hit": 2
+      "counter hit": 3
      },
      "max_dist": 1.5
-    }
-   }
-  },
-  {
-   "route": "5LP > Flash Axe (L)",
-   "starter": "5LP",
-   "position": "corner",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 10,
-   "killed": 1,
-   "damage": {
-    "clean hit": {
-     "n": 4,
-     "best": 1240,
-     "median": 1020
-    },
-    "counter hit": {
-     "n": 4,
-     "best": 1160,
-     "median": 1080
-    },
-    "punish counter": {
-     "n": 2,
-     "best": 1290,
-     "median": 1145
-    }
-   },
-   "best": 1290,
-   "flagged": {
-    "clean hit": 2,
-    "punish counter": 2
-   },
-   "max_dist": 1.54,
-   "oki": {
-    "adv": 3,
-    "min": 3,
-    "max": 49,
-    "n": 8,
-    "knockdown": "none"
-   },
-   "patches": {
-    "20261013": 9,
-    "20261217": 1
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 9,
-     "killed": 1,
-     "best": 1290,
-     "damage": {
-      "clean hit": {
-       "n": 4,
-       "best": 1240,
-       "median": 1020
-      },
-      "counter hit": {
-       "n": 4,
-       "best": 1160,
-       "median": 1080
-      },
-      "punish counter": {
-       "n": 1,
-       "best": 1290,
-       "median": 1290
-      }
-     },
-     "flagged": {
-      "clean hit": 2,
-      "punish counter": 1
-     },
-     "max_dist": 1.44
-    },
-    "20261217": {
-     "seen": 1,
-     "killed": 0,
-     "best": 1000,
-     "damage": {
-      "punish counter": {
-       "n": 1,
-       "best": 1000,
-       "median": 1000
-      }
-     },
-     "flagged": {
-      "punish counter": 1
-     },
-     "max_dist": 1.54
     }
    }
   },
@@ -6982,6 +7098,41 @@
    }
   },
   {
+   "route": "5LP > 5MP",
+   "starter": "5LP",
+   "position": "corner",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 1,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 780,
+     "median": 780
+    },
+    "counter hit": {
+     "n": 1,
+     "best": 611,
+     "median": 611
+    }
+   },
+   "best": 780,
+   "flagged": {},
+   "max_dist": 1.21,
+   "oki": {
+    "adv": 13,
+    "min": 13,
+    "max": 13,
+    "n": 1,
+    "knockdown": "none"
+   },
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
    "route": "5MK > 5MP",
    "starter": "5MK",
    "position": "corner",
@@ -7049,10 +7200,10 @@
    }
   },
   {
-   "route": "5MP > DRC (burnout) > 2HP > Flash Chop (OD) > 5LP > Flash Axe (L) > Critical Art (The Final Prison)",
+   "route": "5MP > DRC (burnout) > 2HP > Flash Chop > 5LP > Flash Axe (L) > Critical Art (The Final Prison)",
    "starter": "5MP",
    "position": "corner",
-   "drive": 5,
+   "drive": 3,
    "super": 3,
    "stocks": 0,
    "seen": 2,
@@ -7086,10 +7237,10 @@
    }
   },
   {
-   "route": "5MP > DRC > 2HP > Flash Chop (OD) > SP2_NGA_OD",
+   "route": "5MP > DRC > 2HP > Flash Chop > Power Drop",
    "starter": "5MP",
    "position": "corner",
-   "drive": 5,
+   "drive": 3,
    "super": 0,
    "stocks": 0,
    "seen": 5,
@@ -7129,10 +7280,10 @@
    }
   },
   {
-   "route": "5MP > DRC > 2HP > Flash Chop (OD) > SP2_NGA_OD",
+   "route": "5MP > DRC > 2HP > Flash Chop > Power Drop",
    "starter": "5MP",
    "position": "midscreen",
-   "drive": 5,
+   "drive": 3,
    "super": 0,
    "stocks": 0,
    "seen": 3,
@@ -7167,10 +7318,10 @@
    }
   },
   {
-   "route": "5MP > DRC > 2HP > Flash Chop (OD) > 4MK_HAIMEN_NGA",
+   "route": "5MP > DRC > 2HP > Flash Chop > 4MK (back turned)",
    "starter": "5MP",
    "position": "corner",
-   "drive": 5,
+   "drive": 3,
    "super": 0,
    "stocks": 0,
    "seen": 4,
@@ -7249,10 +7400,10 @@
    }
   },
   {
-   "route": "5MP > DRC > 2HP > Flash Chop (OD) > 4MK_HAIMEN_NGA",
+   "route": "5MP > DRC > 2HP > Flash Chop > 4MK (back turned)",
    "starter": "5MP",
    "position": "midscreen",
-   "drive": 5,
+   "drive": 3,
    "super": 0,
    "stocks": 0,
    "seen": 7,
@@ -7340,10 +7491,10 @@
    }
   },
   {
-   "route": "5MP > DRC > 2HP > Flash Chop (OD) > 5LP > Air Knee Smash (H)",
+   "route": "5MP > DRC > 2HP > Flash Chop > 5LP > Air Knee Smash (H)",
    "starter": "5MP",
    "position": "midscreen",
-   "drive": 5,
+   "drive": 3,
    "super": 0,
    "stocks": 0,
    "seen": 7,
@@ -7382,7 +7533,7 @@
    }
   },
   {
-   "route": "5MP > DRC > 4MK > 2HP > Prowler > Palm Jab > Prowler > Heavy Lariat > 5LK > Air Knee Smash (H)",
+   "route": "5MP > DRC > 4MK > 2HP > Palm Jab (Prowler~LP) > Heavy Lariat (Prowler~HP) > 5LK > Air Knee Smash (H)",
    "starter": "5MP",
    "position": "midscreen",
    "drive": 3,
@@ -7461,7 +7612,7 @@
    }
   },
   {
-   "route": "5MP > DRC > 4MK > 2HP > Prowler > Palm Jab > Prowler > Sweep Combination",
+   "route": "5MP > DRC > 4MK > 2HP > Palm Jab (Prowler~LP) > Sweep Combination (Prowler~HK)",
    "starter": "5MP",
    "position": "midscreen",
    "drive": 3,
@@ -7476,14 +7627,14 @@
      "median": 2389
     },
     "counter hit": {
-     "n": 9,
+     "n": 10,
      "best": 2509,
      "median": 2509
     },
     "punish counter": {
-     "n": 3,
+     "n": 2,
      "best": 2509,
-     "median": 2257
+     "median": 2383
     }
    },
    "best": 2509,
@@ -7515,14 +7666,14 @@
        "median": 2389
       },
       "counter hit": {
-       "n": 8,
+       "n": 9,
        "best": 2509,
        "median": 2509
       },
       "punish counter": {
-       "n": 3,
+       "n": 2,
        "best": 2509,
-       "median": 2257
+       "median": 2383
       }
      },
      "flagged": {
@@ -7550,7 +7701,7 @@
    }
   },
   {
-   "route": "5MP > DRC > 4MK > 2HP > Prowler > Palm Jab > Prowler > Sweep Combination",
+   "route": "5MP > DRC > 4MK > 2HP > Palm Jab (Prowler~LP) > Sweep Combination (Prowler~HK)",
    "starter": "5MP",
    "position": "corner",
    "drive": 3,
@@ -7635,7 +7786,7 @@
    }
   },
   {
-   "route": "5MP > DRC > 4MK > 5MP",
+   "route": "5MP > DRC > 4MK > 5MP > Palm Strikes (5MP~HP)",
    "starter": "5MP",
    "position": "midscreen",
    "drive": 3,
@@ -7669,6 +7820,212 @@
    },
    "patches": {
     "20261013": 4
+   }
+  },
+  {
+   "route": "5MP > Palm Strikes (5MP~HP)",
+   "starter": "5MP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 33,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 13,
+     "best": 1440,
+     "median": 1440
+    },
+    "counter hit": {
+     "n": 12,
+     "best": 1920,
+     "median": 1560
+    },
+    "punish counter": {
+     "n": 8,
+     "best": 1920,
+     "median": 1560
+    }
+   },
+   "best": 1920,
+   "flagged": {
+    "clean hit": 10,
+    "counter hit": 7,
+    "punish counter": 6
+   },
+   "max_dist": 1.72,
+   "oki": {
+    "adv": 24,
+    "min": 19,
+    "max": 47,
+    "n": 32,
+    "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 23,
+    "20261217": 10
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 23,
+     "killed": 0,
+     "best": 1920,
+     "damage": {
+      "clean hit": {
+       "n": 8,
+       "best": 1440,
+       "median": 1440
+      },
+      "counter hit": {
+       "n": 9,
+       "best": 1920,
+       "median": 1560
+      },
+      "punish counter": {
+       "n": 6,
+       "best": 1920,
+       "median": 1560
+      }
+     },
+     "flagged": {
+      "clean hit": 5,
+      "counter hit": 4,
+      "punish counter": 4
+     },
+     "max_dist": 1.72
+    },
+    "20261217": {
+     "seen": 10,
+     "killed": 0,
+     "best": 1920,
+     "damage": {
+      "clean hit": {
+       "n": 5,
+       "best": 1440,
+       "median": 1440
+      },
+      "counter hit": {
+       "n": 3,
+       "best": 1920,
+       "median": 1560
+      },
+      "punish counter": {
+       "n": 2,
+       "best": 1560,
+       "median": 1170
+      }
+     },
+     "flagged": {
+      "punish counter": 2,
+      "counter hit": 3,
+      "clean hit": 5
+     },
+     "max_dist": 1.45
+    }
+   }
+  },
+  {
+   "route": "5MP > Palm Strikes (5MP~HP)",
+   "starter": "5MP",
+   "position": "corner",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 13,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 4,
+     "best": 1800,
+     "median": 1440
+    },
+    "counter hit": {
+     "n": 5,
+     "best": 1560,
+     "median": 1560
+    },
+    "punish counter": {
+     "n": 4,
+     "best": 1560,
+     "median": 960
+    }
+   },
+   "best": 1800,
+   "flagged": {
+    "punish counter": 4,
+    "counter hit": 4,
+    "clean hit": 4
+   },
+   "max_dist": 1.45,
+   "oki": {
+    "adv": 24,
+    "min": 4,
+    "max": 24,
+    "n": 13,
+    "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 8,
+    "20261217": 5
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 8,
+     "killed": 0,
+     "best": 1800,
+     "damage": {
+      "clean hit": {
+       "n": 3,
+       "best": 1800,
+       "median": 1440
+      },
+      "counter hit": {
+       "n": 2,
+       "best": 1560,
+       "median": 1560
+      },
+      "punish counter": {
+       "n": 3,
+       "best": 960,
+       "median": 960
+      }
+     },
+     "flagged": {
+      "punish counter": 3,
+      "counter hit": 1,
+      "clean hit": 3
+     },
+     "max_dist": 1.45
+    },
+    "20261217": {
+     "seen": 5,
+     "killed": 0,
+     "best": 1560,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 1440,
+       "median": 1440
+      },
+      "counter hit": {
+       "n": 3,
+       "best": 1560,
+       "median": 1560
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 1560,
+       "median": 1560
+      }
+     },
+     "flagged": {
+      "clean hit": 1,
+      "counter hit": 3,
+      "punish counter": 1
+     },
+     "max_dist": 1.43
+    }
    }
   },
   {
@@ -8475,7 +8832,7 @@
    }
   },
   {
-   "route": "5[HK] (hold) > Prowler > Shoulder Launcher > j.MP > j.2HP (Flying Cross Chop)",
+   "route": "5[HK] (hold) > Shoulder Launcher (Prowler~MP) > j.MP > j.2HP (Flying Cross Chop)",
    "starter": "5[HK] (hold)",
    "position": "corner",
    "drive": 0,
@@ -8507,7 +8864,7 @@
    }
   },
   {
-   "route": "5[HK] (hold) > Prowler > Shoulder Launcher > j.MP > j.2HP (Flying Cross Chop)",
+   "route": "5[HK] (hold) > Shoulder Launcher (Prowler~MP) > j.MP > j.2HP (Flying Cross Chop)",
    "starter": "5[HK] (hold)",
    "position": "midscreen",
    "drive": 0,
@@ -8574,7 +8931,7 @@
    }
   },
   {
-   "route": "5[HP] (hold) > Flash Chop (OD) > SP2_OD_NGA_4 > SA2 Omega Wing Buster",
+   "route": "5[HP] (hold) > Flash Chop > Power Drop (OD) > SA2 Omega Wing Buster",
    "starter": "5[HP] (hold)",
    "position": "corner",
    "drive": 2,
@@ -8611,7 +8968,7 @@
    }
   },
   {
-   "route": "5[HP] (hold) > Flash Chop (OD) > SP2_OD_NGA_4",
+   "route": "5[HP] (hold) > Flash Chop > Power Drop (OD)",
    "starter": "5[HP] (hold)",
    "position": "corner",
    "drive": 2,
@@ -8641,7 +8998,7 @@
    }
   },
   {
-   "route": "5[HP] (hold) > Flash Chop (OD) > SP2_OD_NGA_4 > SP2_OD_NGA_6",
+   "route": "5[HP] (hold) > Flash Chop > Power Drop (OD) > Hyper Bomb (Power Drop~6)",
    "starter": "5[HP] (hold)",
    "position": "corner",
    "drive": 2,
@@ -8711,7 +9068,7 @@
    }
   },
   {
-   "route": "5[HP] (hold) > Flash Chop (OD) > SP2_OD_NGA_4 > SP2_OD_NGA_6",
+   "route": "5[HP] (hold) > Flash Chop > Power Drop (OD) > Hyper Bomb (Power Drop~6)",
    "starter": "5[HP] (hold)",
    "position": "midscreen",
    "drive": 2,
@@ -8802,10 +9159,10 @@
    }
   },
   {
-   "route": "5[HP] (hold) > Flash Chop (OD) > SP2_NGA_OD",
+   "route": "5[HP] (hold) > Flash Chop > Power Drop",
    "starter": "5[HP] (hold)",
    "position": "midscreen",
-   "drive": 2,
+   "drive": 0,
    "super": 0,
    "stocks": 0,
    "seen": 3,
@@ -8884,10 +9241,10 @@
    }
   },
   {
-   "route": "5[HP] (hold) > Flash Chop (OD) > 4MK_HAIMEN_NGA",
+   "route": "5[HP] (hold) > Flash Chop > 4MK (back turned)",
    "starter": "5[HP] (hold)",
    "position": "midscreen",
-   "drive": 2,
+   "drive": 0,
    "super": 0,
    "stocks": 0,
    "seen": 9,
@@ -8961,15 +9318,20 @@
    }
   },
   {
-   "route": "5[HP] (hold) > Flash Chop (OD) > 4MK_HAIMEN_NGA",
+   "route": "5[HP] (hold) > Flash Chop > 4MK (back turned)",
    "starter": "5[HP] (hold)",
    "position": "corner",
-   "drive": 2,
+   "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 3,
-   "killed": 0,
+   "seen": 4,
+   "killed": 1,
    "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 1661,
+     "median": 1661
+    },
     "punish counter": {
      "n": 3,
      "best": 3340,
@@ -8989,15 +9351,20 @@
     "knockdown": "hard knockdown"
    },
    "patches": {
-    "20261013": 1,
+    "20261013": 2,
     "20261217": 2
    },
    "by_patch": {
     "20261013": {
-     "seen": 1,
-     "killed": 0,
+     "seen": 2,
+     "killed": 1,
      "best": 3340,
      "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 1661,
+       "median": 1661
+      },
       "punish counter": {
        "n": 1,
        "best": 3340,
@@ -9028,7 +9395,7 @@
    }
   },
   {
-   "route": "5[HP] (hold) > Prowler > Palm Jab > Prowler > Heavy Lariat > 5MP > Flash Chop (OD)",
+   "route": "5[HP] (hold) > Palm Jab (Prowler~LP) > Heavy Lariat (Prowler~HP) > 5MP > Flash Chop (OD)",
    "starter": "5[HP] (hold)",
    "position": "corner",
    "drive": 2,
@@ -9060,10 +9427,10 @@
    }
   },
   {
-   "route": "5[HP] (hold) > Flash Chop (OD)",
+   "route": "5[HP] (hold) > Flash Chop",
    "starter": "5[HP] (hold)",
    "position": "midscreen",
-   "drive": 2,
+   "drive": 0,
    "super": 0,
    "stocks": 0,
    "seen": 4,
@@ -9076,11 +9443,11 @@
     },
     "punish counter": {
      "n": 1,
-     "best": 2240,
-     "median": 2240
+     "best": 2080,
+     "median": 2080
     }
    },
-   "best": 2240,
+   "best": 2080,
    "flagged": {
     "punish counter": 1
    },
@@ -9088,7 +9455,7 @@
    "oki": {
     "adv": 5,
     "min": 5,
-    "max": 51,
+    "max": 5,
     "n": 3,
     "knockdown": "none"
    },
@@ -9114,19 +9481,51 @@
     "20261217": {
      "seen": 1,
      "killed": 0,
-     "best": 2240,
+     "best": 2080,
      "damage": {
       "punish counter": {
        "n": 1,
-       "best": 2240,
-       "median": 2240
+       "best": 2080,
+       "median": 2080
       }
      },
      "flagged": {
       "punish counter": 1
      },
-     "max_dist": 0.8
+     "max_dist": 0.75
     }
+   }
+  },
+  {
+   "route": "5[HP] (hold) > Flash Chop",
+   "starter": "5[HP] (hold)",
+   "position": "corner",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 1,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 2080,
+     "median": 1655
+    }
+   },
+   "best": 2080,
+   "flagged": {
+    "counter hit": 2
+   },
+   "max_dist": 1.01,
+   "oki": {
+    "adv": 5,
+    "min": 5,
+    "max": 5,
+    "n": 1,
+    "knockdown": "none"
+   },
+   "patches": {
+    "20261217": 2
    }
   },
   {
@@ -9136,23 +9535,17 @@
    "drive": 2,
    "super": 0,
    "stocks": 0,
-   "seen": 4,
-   "killed": 3,
+   "seen": 3,
+   "killed": 2,
    "damage": {
     "clean hit": {
      "n": 3,
      "best": 2040,
      "median": 1450
-    },
-    "counter hit": {
-     "n": 1,
-     "best": 1230,
-     "median": 1230
     }
    },
    "best": 2040,
    "flagged": {
-    "counter hit": 1,
     "clean hit": 3
    },
    "max_dist": 1.02,
@@ -9164,14 +9557,14 @@
     "knockdown": "hard knockdown"
    },
    "patches": {
-    "20261217": 4
+    "20261217": 3
    }
   },
   {
-   "route": "6MP > 5MP > DRC > 2HP > Flash Chop (OD) > 4MK_HAIMEN_NGA",
+   "route": "6MP > 5MP > DRC > 2HP > Flash Chop > 4MK (back turned)",
    "starter": "6MP",
    "position": "midscreen",
-   "drive": 5,
+   "drive": 3,
    "super": 0,
    "stocks": 0,
    "seen": 2,
@@ -9235,10 +9628,10 @@
    }
   },
   {
-   "route": "6MP > 5MP > DRC > 2HP > Flash Chop (OD) > 5LP > Air Knee Smash (H)",
+   "route": "6MP > 5MP > DRC > 2HP > Flash Chop > 5LP > Air Knee Smash (H)",
    "starter": "6MP",
    "position": "midscreen",
-   "drive": 5,
+   "drive": 3,
    "super": 0,
    "stocks": 0,
    "seen": 5,
@@ -9435,7 +9828,577 @@
    }
   },
   {
-   "route": "Drive Impact > 2HP > Prowler > Palm Jab > Prowler > Heavy Lariat > 5LK > Flash Chop (OD) > SA2 Sledgecross Hammer",
+   "route": "Air Stampede (Prowler~MK) > DR > 2HP > Flash Axe (M) > Slashing Elbow (Prowler~6~P) > Air Knee Smash (M)",
+   "starter": "Air Stampede (Prowler~MK)",
+   "position": "midscreen",
+   "drive": 1,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 3552,
+     "median": 3552
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 4052,
+     "median": 4052
+    }
+   },
+   "best": 4052,
+   "flagged": {
+    "punish counter": 1
+   },
+   "max_dist": 0.59,
+   "oki": {
+    "adv": 29,
+    "min": 29,
+    "max": 29,
+    "n": 2,
+    "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 1,
+     "killed": 0,
+     "best": 3552,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 3552,
+       "median": 3552
+      }
+     },
+     "flagged": {},
+     "max_dist": 0.59
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 4052,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 4052,
+       "median": 4052
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 0.47
+    }
+   }
+  },
+  {
+   "route": "Air Stampede (Prowler~MK) > DR > 2HP > Flash Axe (M) > Slashing Elbow (Prowler~6~P) > SA1 Raging Spear",
+   "starter": "Air Stampede (Prowler~MK)",
+   "position": "midscreen",
+   "drive": 1,
+   "super": 1,
+   "stocks": 0,
+   "seen": 5,
+   "killed": 1,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 3264,
+     "median": 3264
+    },
+    "punish counter": {
+     "n": 4,
+     "best": 3804,
+     "median": 3804
+    }
+   },
+   "best": 3804,
+   "flagged": {
+    "punish counter": 4
+   },
+   "max_dist": 0.57,
+   "oki": {
+    "adv": 34,
+    "min": 31,
+    "max": 34,
+    "n": 3,
+    "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 3,
+    "20261217": 2
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 3,
+     "killed": 1,
+     "best": 3804,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 3264,
+       "median": 3264
+      },
+      "punish counter": {
+       "n": 2,
+       "best": 3804,
+       "median": 3804
+      }
+     },
+     "flagged": {
+      "punish counter": 2
+     },
+     "max_dist": 0.57
+    },
+    "20261217": {
+     "seen": 2,
+     "killed": 0,
+     "best": 3804,
+     "damage": {
+      "punish counter": {
+       "n": 2,
+       "best": 3804,
+       "median": 3804
+      }
+     },
+     "flagged": {
+      "punish counter": 2
+     },
+     "max_dist": 0.47
+    }
+   }
+  },
+  {
+   "route": "Air Stampede (Prowler~MK) > DR > 2HP > Slashing Elbow (Prowler~6~P) > Air Knee Smash (M)",
+   "starter": "Air Stampede (Prowler~MK)",
+   "position": "midscreen",
+   "drive": 1,
+   "super": 0,
+   "stocks": 0,
+   "seen": 10,
+   "killed": 1,
+   "damage": {
+    "clean hit": {
+     "n": 4,
+     "best": 3168,
+     "median": 3168
+    },
+    "punish counter": {
+     "n": 6,
+     "best": 3448,
+     "median": 3168
+    }
+   },
+   "best": 3448,
+   "flagged": {
+    "punish counter": 6
+   },
+   "max_dist": 1.26,
+   "oki": {
+    "adv": 39,
+    "min": 29,
+    "max": 39,
+    "n": 9,
+    "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 5,
+    "20261217": 5
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 5,
+     "killed": 0,
+     "best": 3168,
+     "damage": {
+      "clean hit": {
+       "n": 4,
+       "best": 3168,
+       "median": 3168
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 3168,
+       "median": 3168
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.26
+    },
+    "20261217": {
+     "seen": 5,
+     "killed": 1,
+     "best": 3448,
+     "damage": {
+      "punish counter": {
+       "n": 5,
+       "best": 3448,
+       "median": 3168
+      }
+     },
+     "flagged": {
+      "punish counter": 5
+     },
+     "max_dist": 0.91
+    }
+   }
+  },
+  {
+   "route": "Air Stampede (Prowler~MK) > DR > 2HP > Slashing Elbow (Prowler~6~P) > Air Knee Smash (M)",
+   "starter": "Air Stampede (Prowler~MK)",
+   "position": "corner",
+   "drive": 1,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 2,
+     "best": 3168,
+     "median": 3168
+    }
+   },
+   "best": 3168,
+   "flagged": {},
+   "max_dist": 1.01,
+   "oki": {
+    "adv": 34,
+    "min": 29,
+    "max": 39,
+    "n": 2,
+    "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
+   "route": "Air Stampede (Prowler~MK) > DR > 2HP > Flash Axe (M) > Slashing Elbow (Prowler~6~P)",
+   "starter": "Air Stampede (Prowler~MK)",
+   "position": "midscreen",
+   "drive": 1,
+   "super": 0,
+   "stocks": 0,
+   "seen": 7,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 2,
+     "best": 2964,
+     "median": 2964
+    },
+    "punish counter": {
+     "n": 5,
+     "best": 2964,
+     "median": 2964
+    }
+   },
+   "best": 2964,
+   "flagged": {
+    "punish counter": 5
+   },
+   "max_dist": 0.91,
+   "oki": {
+    "adv": 63,
+    "min": 51,
+    "max": 63,
+    "n": 7,
+    "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 4,
+    "20261217": 3
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 4,
+     "killed": 0,
+     "best": 2964,
+     "damage": {
+      "clean hit": {
+       "n": 2,
+       "best": 2964,
+       "median": 2964
+      },
+      "punish counter": {
+       "n": 2,
+       "best": 2964,
+       "median": 2964
+      }
+     },
+     "flagged": {
+      "punish counter": 2
+     },
+     "max_dist": 0.91
+    },
+    "20261217": {
+     "seen": 3,
+     "killed": 0,
+     "best": 2964,
+     "damage": {
+      "punish counter": {
+       "n": 3,
+       "best": 2964,
+       "median": 2964
+      }
+     },
+     "flagged": {
+      "punish counter": 3
+     },
+     "max_dist": 0.52
+    }
+   }
+  },
+  {
+   "route": "Air Stampede (Prowler~MK) > Air Knee Smash (H)",
+   "starter": "Air Stampede (Prowler~MK)",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 3,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 2,
+     "best": 2844,
+     "median": 2562
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 2520,
+     "median": 2520
+    }
+   },
+   "best": 2844,
+   "flagged": {
+    "punish counter": 1
+   },
+   "max_dist": 1.06,
+   "oki": {
+    "adv": 39,
+    "min": 39,
+    "max": 62,
+    "n": 3,
+    "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 2,
+     "killed": 0,
+     "best": 2844,
+     "damage": {
+      "clean hit": {
+       "n": 2,
+       "best": 2844,
+       "median": 2562
+      }
+     },
+     "flagged": {},
+     "max_dist": 0.67
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 2520,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 2520,
+       "median": 2520
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.06
+    }
+   }
+  },
+  {
+   "route": "Air Stampede (Prowler~MK) > Air Knee Smash (H)",
+   "starter": "Air Stampede (Prowler~MK)",
+   "position": "corner",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "punish counter": {
+     "n": 2,
+     "best": 2520,
+     "median": 2520
+    }
+   },
+   "best": 2520,
+   "flagged": {
+    "punish counter": 2
+   },
+   "max_dist": 0.47,
+   "oki": {
+    "adv": 39,
+    "min": 39,
+    "max": 39,
+    "n": 2,
+    "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 1,
+     "killed": 0,
+     "best": 2520,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 2520,
+       "median": 2520
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 0.47
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 2520,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 2520,
+       "median": 2520
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 0.47
+    }
+   }
+  },
+  {
+   "route": "Air Stampede (Prowler~MK) > DR > 2HP > Slashing Elbow (Prowler~6~P)",
+   "starter": "Air Stampede (Prowler~MK)",
+   "position": "midscreen",
+   "drive": 1,
+   "super": 0,
+   "stocks": 0,
+   "seen": 3,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 2454,
+     "median": 2454
+    },
+    "punish counter": {
+     "n": 2,
+     "best": 2454,
+     "median": 2454
+    }
+   },
+   "best": 2454,
+   "flagged": {
+    "punish counter": 2
+   },
+   "max_dist": 0.52,
+   "oki": {
+    "adv": 51,
+    "min": 51,
+    "max": 51,
+    "n": 3,
+    "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 1,
+    "20261217": 2
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 1,
+     "killed": 0,
+     "best": 2454,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 2454,
+       "median": 2454
+      }
+     },
+     "flagged": {},
+     "max_dist": 0.47
+    },
+    "20261217": {
+     "seen": 2,
+     "killed": 0,
+     "best": 2454,
+     "damage": {
+      "punish counter": {
+       "n": 2,
+       "best": 2454,
+       "median": 2454
+      }
+     },
+     "flagged": {
+      "punish counter": 2
+     },
+     "max_dist": 0.52
+    }
+   }
+  },
+  {
+   "route": "Air Stampede (Prowler~MK) > DR > 2HP > Flash Axe (M)",
+   "starter": "Air Stampede (Prowler~MK)",
+   "position": "midscreen",
+   "drive": 1,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "punish counter": {
+     "n": 2,
+     "best": 2454,
+     "median": 2454
+    }
+   },
+   "best": 2454,
+   "flagged": {
+    "punish counter": 2
+   },
+   "max_dist": 1.16,
+   "oki": {
+    "adv": 59,
+    "min": 55,
+    "max": 63,
+    "n": 2,
+    "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261217": 2
+   }
+  },
+  {
+   "route": "Drive Impact > 2HP > Palm Jab (Prowler~LP) > Heavy Lariat (Prowler~HP) > 5LK > Flash Chop (OD) > SA2 Sledgecross Hammer",
    "starter": "Drive Impact",
    "position": "midscreen",
    "drive": 2,
@@ -9599,7 +10562,7 @@
    }
   },
   {
-   "route": "Drive Impact > 2HP > Prowler > Palm Jab > Prowler > Heavy Lariat > 5LK > Air Knee Smash (H)",
+   "route": "Drive Impact > 2HP > Palm Jab (Prowler~LP) > Heavy Lariat (Prowler~HP) > 5LK > Air Knee Smash (H)",
    "starter": "Drive Impact",
    "position": "corner",
    "drive": 0,
@@ -9696,7 +10659,7 @@
    }
   },
   {
-   "route": "Drive Impact > 2HP > Prowler > Slashing Elbow > Air Knee Smash (M)",
+   "route": "Drive Impact > 2HP > Slashing Elbow (Prowler~6~P) > Air Knee Smash (M)",
    "starter": "Drive Impact",
    "position": "corner",
    "drive": 0,
@@ -9761,7 +10724,7 @@
    }
   },
   {
-   "route": "Drive Impact > 2HP > Prowler > Slashing Elbow > Air Knee Smash (M)",
+   "route": "Drive Impact > 2HP > Slashing Elbow (Prowler~6~P) > Air Knee Smash (M)",
    "starter": "Drive Impact",
    "position": "midscreen",
    "drive": 0,
@@ -9793,7 +10756,7 @@
    }
   },
   {
-   "route": "Drive Impact > Prowler > Palm Jab > Prowler > Shoulder Launcher > j.MP > j.2HP (Flying Cross Chop)",
+   "route": "Drive Impact > Palm Jab (Prowler~LP) > Shoulder Launcher (Prowler~MP) > j.MP > j.2HP (Flying Cross Chop)",
    "starter": "Drive Impact",
    "position": "midscreen",
    "drive": 0,
@@ -10056,10 +11019,10 @@
    }
   },
   {
-   "route": "Flash Chop (OD) > 2HP > Prowler > Palm Jab > Prowler > Heavy Lariat > 5LK > Air Knee Smash (OD)",
-   "starter": "Flash Chop (OD)",
+   "route": "Flash Chop > 2HP > Palm Jab (Prowler~LP) > Heavy Lariat (Prowler~HP) > 5LK > Air Knee Smash (OD)",
+   "starter": "Flash Chop",
    "position": "midscreen",
-   "drive": 4,
+   "drive": 2,
    "super": 0,
    "stocks": 0,
    "seen": 2,
@@ -10088,10 +11051,10 @@
    }
   },
   {
-   "route": "Flash Chop (OD) > 2HP > Prowler > Palm Jab > Prowler > Heavy Lariat",
-   "starter": "Flash Chop (OD)",
+   "route": "Flash Chop > 2HP > Palm Jab (Prowler~LP) > Heavy Lariat (Prowler~HP)",
+   "starter": "Flash Chop",
    "position": "corner",
-   "drive": 2,
+   "drive": 0,
    "super": 0,
    "stocks": 0,
    "seen": 2,
@@ -10120,24 +11083,30 @@
    }
   },
   {
-   "route": "Flash Chop (OD) > 4MK_HAIMEN_NGA",
-   "starter": "Flash Chop (OD)",
+   "route": "Flash Chop > 4MK (back turned)",
+   "starter": "Flash Chop",
    "position": "midscreen",
-   "drive": 2,
+   "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 4,
-   "killed": 0,
+   "seen": 5,
+   "killed": 1,
    "damage": {
     "clean hit": {
      "n": 4,
      "best": 2820,
      "median": 2820
+    },
+    "counter hit": {
+     "n": 1,
+     "best": 1604,
+     "median": 1604
     }
    },
    "best": 2820,
    "flagged": {
-    "clean hit": 4
+    "clean hit": 4,
+    "counter hit": 1
    },
    "max_dist": 0.8,
    "oki": {
@@ -10149,7 +11118,7 @@
    },
    "patches": {
     "20261013": 3,
-    "20261217": 1
+    "20261217": 2
    },
    "by_patch": {
     "20261013": {
@@ -10169,28 +11138,34 @@
      "max_dist": 0.8
     },
     "20261217": {
-     "seen": 1,
-     "killed": 0,
+     "seen": 2,
+     "killed": 1,
      "best": 2820,
      "damage": {
       "clean hit": {
        "n": 1,
        "best": 2820,
        "median": 2820
+      },
+      "counter hit": {
+       "n": 1,
+       "best": 1604,
+       "median": 1604
       }
      },
      "flagged": {
-      "clean hit": 1
+      "clean hit": 1,
+      "counter hit": 1
      },
      "max_dist": 0.75
     }
    }
   },
   {
-   "route": "Flash Chop (OD) > 4MK_HAIMEN_NGA",
-   "starter": "Flash Chop (OD)",
+   "route": "Flash Chop > 4MK (back turned)",
+   "starter": "Flash Chop",
    "position": "corner",
-   "drive": 2,
+   "drive": 0,
    "super": 0,
    "stocks": 0,
    "seen": 2,
@@ -10219,8 +11194,8 @@
    }
   },
   {
-   "route": "Flash Chop (OD) > SP2_OD_NGA_4 > SP2_OD_NGA_6",
-   "starter": "Flash Chop (OD)",
+   "route": "Flash Chop > Power Drop (OD) > Hyper Bomb (Power Drop~6)",
+   "starter": "Flash Chop",
    "position": "corner",
    "drive": 2,
    "super": 0,
@@ -10245,778 +11220,8 @@
    }
   },
   {
-   "route": "Prowler > Air Stampede > DR > 2HP > Flash Axe (M) > Prowler > Slashing Elbow > Air Knee Smash (M)",
-   "starter": "Prowler > Air Stampede",
-   "position": "midscreen",
-   "drive": 1,
-   "super": 0,
-   "stocks": 0,
-   "seen": 2,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 1,
-     "best": 3552,
-     "median": 3552
-    },
-    "punish counter": {
-     "n": 1,
-     "best": 4052,
-     "median": 4052
-    }
-   },
-   "best": 4052,
-   "flagged": {
-    "punish counter": 1
-   },
-   "max_dist": 0.59,
-   "oki": {
-    "adv": 29,
-    "min": 29,
-    "max": 29,
-    "n": 2,
-    "knockdown": "back recovery"
-   },
-   "patches": {
-    "20261013": 1,
-    "20261217": 1
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 1,
-     "killed": 0,
-     "best": 3552,
-     "damage": {
-      "clean hit": {
-       "n": 1,
-       "best": 3552,
-       "median": 3552
-      }
-     },
-     "flagged": {},
-     "max_dist": 0.59
-    },
-    "20261217": {
-     "seen": 1,
-     "killed": 0,
-     "best": 4052,
-     "damage": {
-      "punish counter": {
-       "n": 1,
-       "best": 4052,
-       "median": 4052
-      }
-     },
-     "flagged": {
-      "punish counter": 1
-     },
-     "max_dist": 0.47
-    }
-   }
-  },
-  {
-   "route": "Prowler > Air Stampede > DR > 2HP > Flash Axe (M) > Prowler > Slashing Elbow > SA1 Raging Spear",
-   "starter": "Prowler > Air Stampede",
-   "position": "midscreen",
-   "drive": 1,
-   "super": 1,
-   "stocks": 0,
-   "seen": 5,
-   "killed": 1,
-   "damage": {
-    "clean hit": {
-     "n": 1,
-     "best": 3264,
-     "median": 3264
-    },
-    "punish counter": {
-     "n": 4,
-     "best": 3804,
-     "median": 3804
-    }
-   },
-   "best": 3804,
-   "flagged": {
-    "punish counter": 4
-   },
-   "max_dist": 0.57,
-   "oki": {
-    "adv": 34,
-    "min": 31,
-    "max": 34,
-    "n": 3,
-    "knockdown": "hard knockdown"
-   },
-   "patches": {
-    "20261013": 3,
-    "20261217": 2
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 3,
-     "killed": 1,
-     "best": 3804,
-     "damage": {
-      "clean hit": {
-       "n": 1,
-       "best": 3264,
-       "median": 3264
-      },
-      "punish counter": {
-       "n": 2,
-       "best": 3804,
-       "median": 3804
-      }
-     },
-     "flagged": {
-      "punish counter": 2
-     },
-     "max_dist": 0.57
-    },
-    "20261217": {
-     "seen": 2,
-     "killed": 0,
-     "best": 3804,
-     "damage": {
-      "punish counter": {
-       "n": 2,
-       "best": 3804,
-       "median": 3804
-      }
-     },
-     "flagged": {
-      "punish counter": 2
-     },
-     "max_dist": 0.47
-    }
-   }
-  },
-  {
-   "route": "Prowler > Air Stampede > DR > 2HP > Prowler > Slashing Elbow > Air Knee Smash (M)",
-   "starter": "Prowler > Air Stampede",
-   "position": "midscreen",
-   "drive": 1,
-   "super": 0,
-   "stocks": 0,
-   "seen": 10,
-   "killed": 1,
-   "damage": {
-    "clean hit": {
-     "n": 4,
-     "best": 3168,
-     "median": 3168
-    },
-    "punish counter": {
-     "n": 6,
-     "best": 3448,
-     "median": 3168
-    }
-   },
-   "best": 3448,
-   "flagged": {
-    "punish counter": 6
-   },
-   "max_dist": 1.26,
-   "oki": {
-    "adv": 39,
-    "min": 29,
-    "max": 39,
-    "n": 9,
-    "knockdown": "back recovery"
-   },
-   "patches": {
-    "20261013": 5,
-    "20261217": 5
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 5,
-     "killed": 0,
-     "best": 3168,
-     "damage": {
-      "clean hit": {
-       "n": 4,
-       "best": 3168,
-       "median": 3168
-      },
-      "punish counter": {
-       "n": 1,
-       "best": 3168,
-       "median": 3168
-      }
-     },
-     "flagged": {
-      "punish counter": 1
-     },
-     "max_dist": 1.26
-    },
-    "20261217": {
-     "seen": 5,
-     "killed": 1,
-     "best": 3448,
-     "damage": {
-      "punish counter": {
-       "n": 5,
-       "best": 3448,
-       "median": 3168
-      }
-     },
-     "flagged": {
-      "punish counter": 5
-     },
-     "max_dist": 0.91
-    }
-   }
-  },
-  {
-   "route": "Prowler > Air Stampede > DR > 2HP > Prowler > Slashing Elbow > Air Knee Smash (M)",
-   "starter": "Prowler > Air Stampede",
-   "position": "corner",
-   "drive": 1,
-   "super": 0,
-   "stocks": 0,
-   "seen": 2,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 2,
-     "best": 3168,
-     "median": 3168
-    }
-   },
-   "best": 3168,
-   "flagged": {},
-   "max_dist": 1.01,
-   "oki": {
-    "adv": 34,
-    "min": 29,
-    "max": 39,
-    "n": 2,
-    "knockdown": "back recovery"
-   },
-   "patches": {
-    "20261013": 2
-   }
-  },
-  {
-   "route": "Prowler > Air Stampede > DR > 2HP > Flash Axe (M) > Prowler > Slashing Elbow",
-   "starter": "Prowler > Air Stampede",
-   "position": "midscreen",
-   "drive": 1,
-   "super": 0,
-   "stocks": 0,
-   "seen": 7,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 2,
-     "best": 2964,
-     "median": 2964
-    },
-    "punish counter": {
-     "n": 5,
-     "best": 2964,
-     "median": 2964
-    }
-   },
-   "best": 2964,
-   "flagged": {
-    "punish counter": 5
-   },
-   "max_dist": 0.91,
-   "oki": {
-    "adv": 63,
-    "min": 51,
-    "max": 63,
-    "n": 7,
-    "knockdown": "back recovery"
-   },
-   "patches": {
-    "20261013": 4,
-    "20261217": 3
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 4,
-     "killed": 0,
-     "best": 2964,
-     "damage": {
-      "clean hit": {
-       "n": 2,
-       "best": 2964,
-       "median": 2964
-      },
-      "punish counter": {
-       "n": 2,
-       "best": 2964,
-       "median": 2964
-      }
-     },
-     "flagged": {
-      "punish counter": 2
-     },
-     "max_dist": 0.91
-    },
-    "20261217": {
-     "seen": 3,
-     "killed": 0,
-     "best": 2964,
-     "damage": {
-      "punish counter": {
-       "n": 3,
-       "best": 2964,
-       "median": 2964
-      }
-     },
-     "flagged": {
-      "punish counter": 3
-     },
-     "max_dist": 0.52
-    }
-   }
-  },
-  {
-   "route": "Prowler > Air Stampede > Air Knee Smash (H)",
-   "starter": "Prowler > Air Stampede",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 3,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 2,
-     "best": 2844,
-     "median": 2562
-    },
-    "punish counter": {
-     "n": 1,
-     "best": 2520,
-     "median": 2520
-    }
-   },
-   "best": 2844,
-   "flagged": {
-    "punish counter": 1
-   },
-   "max_dist": 1.06,
-   "oki": {
-    "adv": 39,
-    "min": 39,
-    "max": 62,
-    "n": 3,
-    "knockdown": "hard knockdown"
-   },
-   "patches": {
-    "20261013": 2,
-    "20261217": 1
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 2,
-     "killed": 0,
-     "best": 2844,
-     "damage": {
-      "clean hit": {
-       "n": 2,
-       "best": 2844,
-       "median": 2562
-      }
-     },
-     "flagged": {},
-     "max_dist": 0.67
-    },
-    "20261217": {
-     "seen": 1,
-     "killed": 0,
-     "best": 2520,
-     "damage": {
-      "punish counter": {
-       "n": 1,
-       "best": 2520,
-       "median": 2520
-      }
-     },
-     "flagged": {
-      "punish counter": 1
-     },
-     "max_dist": 1.06
-    }
-   }
-  },
-  {
-   "route": "Prowler > Air Stampede > Air Knee Smash (H)",
-   "starter": "Prowler > Air Stampede",
-   "position": "corner",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 2,
-   "killed": 0,
-   "damage": {
-    "punish counter": {
-     "n": 2,
-     "best": 2520,
-     "median": 2520
-    }
-   },
-   "best": 2520,
-   "flagged": {
-    "punish counter": 2
-   },
-   "max_dist": 0.47,
-   "oki": {
-    "adv": 39,
-    "min": 39,
-    "max": 39,
-    "n": 2,
-    "knockdown": "back recovery"
-   },
-   "patches": {
-    "20261013": 1,
-    "20261217": 1
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 1,
-     "killed": 0,
-     "best": 2520,
-     "damage": {
-      "punish counter": {
-       "n": 1,
-       "best": 2520,
-       "median": 2520
-      }
-     },
-     "flagged": {
-      "punish counter": 1
-     },
-     "max_dist": 0.47
-    },
-    "20261217": {
-     "seen": 1,
-     "killed": 0,
-     "best": 2520,
-     "damage": {
-      "punish counter": {
-       "n": 1,
-       "best": 2520,
-       "median": 2520
-      }
-     },
-     "flagged": {
-      "punish counter": 1
-     },
-     "max_dist": 0.47
-    }
-   }
-  },
-  {
-   "route": "Prowler > Air Stampede > DR > 2HP > Prowler > Slashing Elbow",
-   "starter": "Prowler > Air Stampede",
-   "position": "midscreen",
-   "drive": 1,
-   "super": 0,
-   "stocks": 0,
-   "seen": 3,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 1,
-     "best": 2454,
-     "median": 2454
-    },
-    "punish counter": {
-     "n": 2,
-     "best": 2454,
-     "median": 2454
-    }
-   },
-   "best": 2454,
-   "flagged": {
-    "punish counter": 2
-   },
-   "max_dist": 0.52,
-   "oki": {
-    "adv": 51,
-    "min": 51,
-    "max": 51,
-    "n": 3,
-    "knockdown": "back recovery"
-   },
-   "patches": {
-    "20261013": 1,
-    "20261217": 2
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 1,
-     "killed": 0,
-     "best": 2454,
-     "damage": {
-      "clean hit": {
-       "n": 1,
-       "best": 2454,
-       "median": 2454
-      }
-     },
-     "flagged": {},
-     "max_dist": 0.47
-    },
-    "20261217": {
-     "seen": 2,
-     "killed": 0,
-     "best": 2454,
-     "damage": {
-      "punish counter": {
-       "n": 2,
-       "best": 2454,
-       "median": 2454
-      }
-     },
-     "flagged": {
-      "punish counter": 2
-     },
-     "max_dist": 0.52
-    }
-   }
-  },
-  {
-   "route": "Prowler > Air Stampede > DR > 2HP > Flash Axe (M)",
-   "starter": "Prowler > Air Stampede",
-   "position": "midscreen",
-   "drive": 1,
-   "super": 0,
-   "stocks": 0,
-   "seen": 2,
-   "killed": 0,
-   "damage": {
-    "punish counter": {
-     "n": 2,
-     "best": 2454,
-     "median": 2454
-    }
-   },
-   "best": 2454,
-   "flagged": {
-    "punish counter": 2
-   },
-   "max_dist": 1.16,
-   "oki": {
-    "adv": 59,
-    "min": 55,
-    "max": 63,
-    "n": 2,
-    "knockdown": "back recovery"
-   },
-   "patches": {
-    "20261217": 2
-   }
-  },
-  {
-   "route": "Prowler > Air Stampede",
-   "starter": "Prowler > Air Stampede",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 56,
-   "killed": 3,
-   "damage": {
-    "clean hit": {
-     "n": 39,
-     "best": 1464,
-     "median": 1100
-    },
-    "counter hit": {
-     "n": 14,
-     "best": 1538,
-     "median": 1320
-    },
-    "punish counter": {
-     "n": 3,
-     "best": 1320,
-     "median": 1320
-    }
-   },
-   "best": 1538,
-   "flagged": {
-    "counter hit": 14,
-    "clean hit": 22,
-    "punish counter": 3
-   },
-   "max_dist": 1.17,
-   "oki": {
-    "adv": 28,
-    "min": -32,
-    "max": 72,
-    "n": 50,
-    "knockdown": "hard knockdown"
-   },
-   "patches": {
-    "20261013": 36,
-    "20261217": 20
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 36,
-     "killed": 3,
-     "best": 1538,
-     "damage": {
-      "clean hit": {
-       "n": 28,
-       "best": 1464,
-       "median": 1100
-      },
-      "counter hit": {
-       "n": 6,
-       "best": 1538,
-       "median": 1320
-      },
-      "punish counter": {
-       "n": 2,
-       "best": 1320,
-       "median": 1320
-      }
-     },
-     "flagged": {
-      "counter hit": 6,
-      "clean hit": 11,
-      "punish counter": 2
-     },
-     "max_dist": 1.17
-    },
-    "20261217": {
-     "seen": 20,
-     "killed": 0,
-     "best": 1340,
-     "damage": {
-      "clean hit": {
-       "n": 11,
-       "best": 1100,
-       "median": 1100
-      },
-      "counter hit": {
-       "n": 8,
-       "best": 1340,
-       "median": 1320
-      },
-      "punish counter": {
-       "n": 1,
-       "best": 1320,
-       "median": 1320
-      }
-     },
-     "flagged": {
-      "counter hit": 8,
-      "punish counter": 1,
-      "clean hit": 11
-     },
-     "max_dist": 1.02
-    }
-   }
-  },
-  {
-   "route": "Prowler > Air Stampede",
-   "starter": "Prowler > Air Stampede",
-   "position": "corner",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 19,
-   "killed": 4,
-   "damage": {
-    "clean hit": {
-     "n": 13,
-     "best": 1320,
-     "median": 1100
-    },
-    "counter hit": {
-     "n": 5,
-     "best": 1320,
-     "median": 1320
-    },
-    "punish counter": {
-     "n": 1,
-     "best": 1320,
-     "median": 1320
-    }
-   },
-   "best": 1320,
-   "flagged": {
-    "clean hit": 4,
-    "counter hit": 5,
-    "punish counter": 1
-   },
-   "max_dist": 0.9,
-   "oki": {
-    "adv": 28,
-    "min": -17,
-    "max": 62,
-    "n": 15,
-    "knockdown": "hard knockdown"
-   },
-   "patches": {
-    "20261013": 14,
-    "20261217": 5
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 14,
-     "killed": 3,
-     "best": 1320,
-     "damage": {
-      "clean hit": {
-       "n": 11,
-       "best": 1320,
-       "median": 1100
-      },
-      "counter hit": {
-       "n": 3,
-       "best": 1320,
-       "median": 1320
-      }
-     },
-     "flagged": {
-      "clean hit": 2,
-      "counter hit": 3
-     },
-     "max_dist": 0.9
-    },
-    "20261217": {
-     "seen": 5,
-     "killed": 1,
-     "best": 1320,
-     "damage": {
-      "clean hit": {
-       "n": 2,
-       "best": 1100,
-       "median": 1100
-      },
-      "counter hit": {
-       "n": 2,
-       "best": 1320,
-       "median": 810
-      },
-      "punish counter": {
-       "n": 1,
-       "best": 1320,
-       "median": 1320
-      }
-     },
-     "flagged": {
-      "counter hit": 2,
-      "clean hit": 2,
-      "punish counter": 1
-     },
-     "max_dist": 0.84
-    }
-   }
-  },
-  {
-   "route": "Prowler > Heavy Lariat > 2HP > Prowler > Palm Jab > Prowler > Heavy Lariat > 5LK > Air Knee Smash (OD)",
-   "starter": "Prowler > Heavy Lariat",
+   "route": "Heavy Lariat (Prowler~HP) > 2HP > Palm Jab (Prowler~LP) > Heavy Lariat (Prowler~HP) > 5LK > Air Knee Smash (OD)",
+   "starter": "Heavy Lariat (Prowler~HP)",
    "position": "midscreen",
    "drive": 2,
    "super": 0,
@@ -11082,8 +11287,8 @@
    }
   },
   {
-   "route": "Prowler > Heavy Lariat > 5LP > Air Knee Smash (H)",
-   "starter": "Prowler > Heavy Lariat",
+   "route": "Heavy Lariat (Prowler~HP) > 5LP > Air Knee Smash (H)",
+   "starter": "Heavy Lariat (Prowler~HP)",
    "position": "corner",
    "drive": 0,
    "super": 0,
@@ -11114,8 +11319,8 @@
    }
   },
   {
-   "route": "Prowler > Heavy Lariat > Air Knee Smash (M)",
-   "starter": "Prowler > Heavy Lariat",
+   "route": "Heavy Lariat (Prowler~HP) > Air Knee Smash (M)",
+   "starter": "Heavy Lariat (Prowler~HP)",
    "position": "midscreen",
    "drive": 0,
    "super": 0,
@@ -11184,42 +11389,10 @@
    }
   },
   {
-   "route": "Prowler > Heavy Lariat",
-   "starter": "Prowler > Heavy Lariat",
-   "position": "corner",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 2,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 2,
-     "best": 1000,
-     "median": 1000
-    }
-   },
-   "best": 1000,
-   "flagged": {
-    "clean hit": 1
-   },
-   "max_dist": 1.2,
-   "oki": {
-    "adv": 50,
-    "min": 46,
-    "max": 54,
-    "n": 2,
-    "knockdown": "hard knockdown"
-   },
-   "patches": {
-    "20261013": 2
-   }
-  },
-  {
-   "route": "Prowler > Heavy Lariat (hold) > SP2_OD_NGA_4 > SA2 Omega Wing Buster",
-   "starter": "Prowler > Heavy Lariat (hold)",
+   "route": "Heavy Lariat (hold) (Prowler~[HP]) > Power Drop (OD) > SA2 Omega Wing Buster",
+   "starter": "Heavy Lariat (hold) (Prowler~[HP])",
    "position": "midscreen",
-   "drive": 0,
+   "drive": 2,
    "super": 2,
    "stocks": 0,
    "seen": 2,
@@ -11248,8 +11421,8 @@
    }
   },
   {
-   "route": "Prowler > Heavy Lariat (hold) > 2HP > Prowler > Palm Jab > Prowler > Heavy Lariat > 5LK > Air Knee Smash (OD)",
-   "starter": "Prowler > Heavy Lariat (hold)",
+   "route": "Heavy Lariat (hold) (Prowler~[HP]) > 2HP > Palm Jab (Prowler~LP) > Heavy Lariat (Prowler~HP) > 5LK > Air Knee Smash (OD)",
+   "starter": "Heavy Lariat (hold) (Prowler~[HP])",
    "position": "midscreen",
    "drive": 2,
    "super": 0,
@@ -11325,10 +11498,10 @@
    }
   },
   {
-   "route": "Prowler > Heavy Lariat (hold) > SP2_OD_NGA_4 > SP2_OD_NGA_6",
-   "starter": "Prowler > Heavy Lariat (hold)",
+   "route": "Heavy Lariat (hold) (Prowler~[HP]) > Power Drop (OD) > Hyper Bomb (Power Drop~6)",
+   "starter": "Heavy Lariat (hold) (Prowler~[HP])",
    "position": "midscreen",
-   "drive": 0,
+   "drive": 2,
    "super": 0,
    "stocks": 0,
    "seen": 2,
@@ -11357,8 +11530,8 @@
    }
   },
   {
-   "route": "Prowler > Heavy Lariat (hold) > 2HP > Prowler > Palm Jab > Prowler > Heavy Lariat > 5LK > Air Knee Smash (OD)",
-   "starter": "Prowler > Heavy Lariat (hold)",
+   "route": "Heavy Lariat (hold) (Prowler~[HP]) > 2HP > Palm Jab (Prowler~LP) > Heavy Lariat (Prowler~HP) > 5LK > Air Knee Smash (OD)",
+   "starter": "Heavy Lariat (hold) (Prowler~[HP])",
    "position": "corner",
    "drive": 2,
    "super": 0,
@@ -11424,10 +11597,10 @@
    }
   },
   {
-   "route": "Prowler > Heavy Lariat (hold) > 5MP > DRC > 2HP > Flash Chop (OD) > 5LP > Air Knee Smash (H)",
-   "starter": "Prowler > Heavy Lariat (hold)",
+   "route": "Heavy Lariat (hold) (Prowler~[HP]) > 5MP > DRC > 2HP > Flash Chop > 5LP > Air Knee Smash (H)",
+   "starter": "Heavy Lariat (hold) (Prowler~[HP])",
    "position": "midscreen",
-   "drive": 5,
+   "drive": 3,
    "super": 0,
    "stocks": 0,
    "seen": 2,
@@ -11454,10 +11627,10 @@
    }
   },
   {
-   "route": "Prowler > Heavy Lariat (hold) > SP2_OD_NGA_4",
-   "starter": "Prowler > Heavy Lariat (hold)",
+   "route": "Heavy Lariat (hold) (Prowler~[HP]) > Power Drop (OD)",
+   "starter": "Heavy Lariat (hold) (Prowler~[HP])",
    "position": "corner",
-   "drive": 0,
+   "drive": 2,
    "super": 0,
    "stocks": 0,
    "seen": 3,
@@ -11492,8 +11665,8 @@
    }
   },
   {
-   "route": "Prowler > Heavy Lariat (hold) > 5MP > DRC > 4MK > 2HP > Prowler > Palm Jab > Prowler > Sweep Combination",
-   "starter": "Prowler > Heavy Lariat (hold)",
+   "route": "Heavy Lariat (hold) (Prowler~[HP]) > 5MP > DRC > 4MK > 2HP > Palm Jab (Prowler~LP) > Sweep Combination (Prowler~HK)",
+   "starter": "Heavy Lariat (hold) (Prowler~[HP])",
    "position": "midscreen",
    "drive": 3,
    "super": 0,
@@ -11574,8 +11747,8 @@
    }
   },
   {
-   "route": "Prowler > Heavy Lariat (hold) > SP2_NGA",
-   "starter": "Prowler > Heavy Lariat (hold)",
+   "route": "Heavy Lariat (hold) (Prowler~[HP]) > Power Drop",
+   "starter": "Heavy Lariat (hold) (Prowler~[HP])",
    "position": "corner",
    "drive": 0,
    "super": 0,
@@ -11612,8 +11785,8 @@
    }
   },
   {
-   "route": "Prowler > Heavy Lariat (hold) > 2HP > Prowler > Palm Jab > Prowler > Sweep Combination",
-   "starter": "Prowler > Heavy Lariat (hold)",
+   "route": "Heavy Lariat (hold) (Prowler~[HP]) > 2HP > Palm Jab (Prowler~LP) > Sweep Combination (Prowler~HK)",
+   "starter": "Heavy Lariat (hold) (Prowler~[HP])",
    "position": "midscreen",
    "drive": 0,
    "super": 0,
@@ -11682,8 +11855,8 @@
    }
   },
   {
-   "route": "Prowler > Heavy Lariat (hold) > 2HP > Prowler > Palm Jab > Prowler > Heavy Lariat",
-   "starter": "Prowler > Heavy Lariat (hold)",
+   "route": "Heavy Lariat (hold) (Prowler~[HP]) > 2HP > Palm Jab (Prowler~LP) > Heavy Lariat (Prowler~HP)",
+   "starter": "Heavy Lariat (hold) (Prowler~[HP])",
    "position": "midscreen",
    "drive": 0,
    "super": 0,
@@ -11749,8 +11922,8 @@
    }
   },
   {
-   "route": "Prowler > Heavy Lariat (hold) > 5LP > Air Knee Smash (H)",
-   "starter": "Prowler > Heavy Lariat (hold)",
+   "route": "Heavy Lariat (hold) (Prowler~[HP]) > 5LP > Air Knee Smash (H)",
+   "starter": "Heavy Lariat (hold) (Prowler~[HP])",
    "position": "midscreen",
    "drive": 0,
    "super": 0,
@@ -11779,8 +11952,8 @@
    }
   },
   {
-   "route": "Prowler > Heavy Lariat (hold) > Air Knee Smash (H)",
-   "starter": "Prowler > Heavy Lariat (hold)",
+   "route": "Heavy Lariat (hold) (Prowler~[HP]) > Air Knee Smash (H)",
+   "starter": "Heavy Lariat (hold) (Prowler~[HP])",
    "position": "midscreen",
    "drive": 0,
    "super": 0,
@@ -11809,8 +11982,8 @@
    }
   },
   {
-   "route": "Prowler > Heavy Lariat (hold) > Air Knee Smash (M)",
-   "starter": "Prowler > Heavy Lariat (hold)",
+   "route": "Heavy Lariat (hold) (Prowler~[HP]) > Air Knee Smash (M)",
+   "starter": "Heavy Lariat (hold) (Prowler~[HP])",
    "position": "midscreen",
    "drive": 0,
    "super": 0,
@@ -11846,8 +12019,8 @@
    }
   },
   {
-   "route": "Prowler > Heavy Lariat (hold) > 5MP",
-   "starter": "Prowler > Heavy Lariat (hold)",
+   "route": "Heavy Lariat (hold) (Prowler~[HP]) > 5MP > Palm Strikes (5MP~HP)",
+   "starter": "Heavy Lariat (hold) (Prowler~[HP])",
    "position": "midscreen",
    "drive": 0,
    "super": 0,
@@ -11889,45 +12062,8 @@
    }
   },
   {
-   "route": "Prowler > Heavy Lariat (hold) > 5MP",
-   "starter": "Prowler > Heavy Lariat (hold)",
-   "position": "corner",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 3,
-   "killed": 1,
-   "damage": {
-    "clean hit": {
-     "n": 1,
-     "best": 1851,
-     "median": 1851
-    },
-    "punish counter": {
-     "n": 2,
-     "best": 2400,
-     "median": 2160
-    }
-   },
-   "best": 2400,
-   "flagged": {
-    "punish counter": 2
-   },
-   "max_dist": 1.33,
-   "oki": {
-    "adv": 24,
-    "min": 24,
-    "max": 24,
-    "n": 1,
-    "knockdown": "hard knockdown"
-   },
-   "patches": {
-    "20261013": 3
-   }
-  },
-  {
-   "route": "Prowler > Heavy Lariat (hold) > 2LP > Flash Axe (L)",
-   "starter": "Prowler > Heavy Lariat (hold)",
+   "route": "Heavy Lariat (hold) (Prowler~[HP]) > 2LP > Flash Axe (L)",
+   "starter": "Heavy Lariat (hold) (Prowler~[HP])",
    "position": "midscreen",
    "drive": 0,
    "super": 0,
@@ -11964,8 +12100,8 @@
    }
   },
   {
-   "route": "Prowler > Heavy Lariat (hold) > Air Knee Smash (M)",
-   "starter": "Prowler > Heavy Lariat (hold)",
+   "route": "Heavy Lariat (hold) (Prowler~[HP]) > Air Knee Smash (M)",
+   "starter": "Heavy Lariat (hold) (Prowler~[HP])",
    "position": "corner",
    "drive": 0,
    "super": 0,
@@ -12031,184 +12167,39 @@
    }
   },
   {
-   "route": "Prowler > Heavy Lariat (hold)",
-   "starter": "Prowler > Heavy Lariat (hold)",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 21,
-   "killed": 3,
-   "damage": {
-    "clean hit": {
-     "n": 15,
-     "best": 1440,
-     "median": 1200
-    },
-    "counter hit": {
-     "n": 4,
-     "best": 1440,
-     "median": 1440
-    },
-    "punish counter": {
-     "n": 2,
-     "best": 1590,
-     "median": 1515
-    }
-   },
-   "best": 1590,
-   "flagged": {
-    "counter hit": 4,
-    "clean hit": 9,
-    "punish counter": 2
-   },
-   "max_dist": 2.05,
-   "oki": {
-    "adv": 10,
-    "min": -26,
-    "max": 58,
-    "n": 15,
-    "knockdown": "none"
-   },
-   "patches": {
-    "20261013": 15,
-    "20261217": 6
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 15,
-     "killed": 2,
-     "best": 1590,
-     "damage": {
-      "clean hit": {
-       "n": 10,
-       "best": 1440,
-       "median": 1200
-      },
-      "counter hit": {
-       "n": 3,
-       "best": 1440,
-       "median": 1440
-      },
-      "punish counter": {
-       "n": 2,
-       "best": 1590,
-       "median": 1515
-      }
-     },
-     "flagged": {
-      "counter hit": 3,
-      "clean hit": 4,
-      "punish counter": 2
-     },
-     "max_dist": 2.03
-    },
-    "20261217": {
-     "seen": 6,
-     "killed": 1,
-     "best": 1440,
-     "damage": {
-      "clean hit": {
-       "n": 5,
-       "best": 1200,
-       "median": 1200
-      },
-      "counter hit": {
-       "n": 1,
-       "best": 1440,
-       "median": 1440
-      }
-     },
-     "flagged": {
-      "clean hit": 5,
-      "counter hit": 1
-     },
-     "max_dist": 2.05
-    }
-   }
-  },
-  {
-   "route": "Prowler > Heavy Lariat (hold)",
-   "starter": "Prowler > Heavy Lariat (hold)",
+   "route": "Heavy Lariat (hold) (Prowler~[HP]) > 5MP",
+   "starter": "Heavy Lariat (hold) (Prowler~[HP])",
    "position": "corner",
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 9,
-   "killed": 0,
+   "seen": 2,
+   "killed": 1,
    "damage": {
     "clean hit": {
-     "n": 8,
-     "best": 1440,
-     "median": 1200
+     "n": 1,
+     "best": 1851,
+     "median": 1851
     },
     "punish counter": {
      "n": 1,
-     "best": 1440,
-     "median": 1440
+     "best": 1920,
+     "median": 1920
     }
    },
-   "best": 1440,
+   "best": 1920,
    "flagged": {
-    "clean hit": 4,
     "punish counter": 1
    },
-   "max_dist": 1.19,
-   "oki": {
-    "adv": 44,
-    "min": 6,
-    "max": 49,
-    "n": 9,
-    "knockdown": "none"
-   },
+   "max_dist": 1.33,
+   "oki": null,
    "patches": {
-    "20261013": 7,
-    "20261217": 2
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 7,
-     "killed": 0,
-     "best": 1440,
-     "damage": {
-      "clean hit": {
-       "n": 7,
-       "best": 1440,
-       "median": 1200
-      }
-     },
-     "flagged": {
-      "clean hit": 3
-     },
-     "max_dist": 1.19
-    },
-    "20261217": {
-     "seen": 2,
-     "killed": 0,
-     "best": 1440,
-     "damage": {
-      "clean hit": {
-       "n": 1,
-       "best": 1200,
-       "median": 1200
-      },
-      "punish counter": {
-       "n": 1,
-       "best": 1440,
-       "median": 1440
-      }
-     },
-     "flagged": {
-      "clean hit": 1,
-      "punish counter": 1
-     },
-     "max_dist": 1.03
-    }
+    "20261013": 2
    }
   },
   {
-   "route": "Prowler > Palm Jab > Prowler > Heavy Lariat > 5LK > Air Knee Smash (OD)",
-   "starter": "Prowler > Palm Jab",
+   "route": "Palm Jab (Prowler~LP) > Heavy Lariat (Prowler~HP) > 5LK > Air Knee Smash (OD)",
+   "starter": "Palm Jab (Prowler~LP)",
    "position": "midscreen",
    "drive": 2,
    "super": 0,
@@ -12239,8 +12230,8 @@
    }
   },
   {
-   "route": "Prowler > Palm Jab > Prowler > Heavy Lariat > 5LP > Air Knee Smash (H)",
-   "starter": "Prowler > Palm Jab",
+   "route": "Palm Jab (Prowler~LP) > Heavy Lariat (Prowler~HP) > 5LP > Air Knee Smash (H)",
+   "starter": "Palm Jab (Prowler~LP)",
    "position": "midscreen",
    "drive": 0,
    "super": 0,
@@ -12328,8 +12319,8 @@
    }
   },
   {
-   "route": "Prowler > Palm Jab > Prowler > Heavy Lariat > 5LP > Air Knee Smash (H)",
-   "starter": "Prowler > Palm Jab",
+   "route": "Palm Jab (Prowler~LP) > Heavy Lariat (Prowler~HP) > 5LP > Air Knee Smash (H)",
+   "starter": "Palm Jab (Prowler~LP)",
    "position": "corner",
    "drive": 0,
    "super": 0,
@@ -12365,8 +12356,8 @@
    }
   },
   {
-   "route": "Prowler > Palm Jab > Prowler > Heavy Lariat > 5LK > Air Knee Smash (H)",
-   "starter": "Prowler > Palm Jab",
+   "route": "Palm Jab (Prowler~LP) > Heavy Lariat (Prowler~HP) > 5LK > Air Knee Smash (H)",
+   "starter": "Palm Jab (Prowler~LP)",
    "position": "midscreen",
    "drive": 0,
    "super": 0,
@@ -12438,8 +12429,8 @@
    }
   },
   {
-   "route": "Prowler > Palm Jab > Prowler > Sweep Combination",
-   "starter": "Prowler > Palm Jab",
+   "route": "Palm Jab (Prowler~LP) > Sweep Combination (Prowler~HK)",
+   "starter": "Palm Jab (Prowler~LP)",
    "position": "midscreen",
    "drive": 0,
    "super": 0,
@@ -12529,382 +12520,8 @@
    }
   },
   {
-   "route": "Prowler > Palm Jab",
-   "starter": "Prowler > Palm Jab",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 35,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 21,
-     "best": 1092,
-     "median": 360
-    },
-    "counter hit": {
-     "n": 11,
-     "best": 360,
-     "median": 360
-    },
-    "punish counter": {
-     "n": 3,
-     "best": 600,
-     "median": 360
-    }
-   },
-   "best": 1092,
-   "flagged": {
-    "clean hit": 6,
-    "counter hit": 11,
-    "punish counter": 3
-   },
-   "max_dist": 2.11,
-   "oki": {
-    "adv": 13,
-    "min": -46,
-    "max": 44,
-    "n": 30,
-    "knockdown": "none"
-   },
-   "patches": {
-    "20261013": 21,
-    "20261217": 14
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 21,
-     "killed": 0,
-     "best": 1092,
-     "damage": {
-      "clean hit": {
-       "n": 16,
-       "best": 1092,
-       "median": 360
-      },
-      "counter hit": {
-       "n": 5,
-       "best": 360,
-       "median": 360
-      }
-     },
-     "flagged": {
-      "clean hit": 1,
-      "counter hit": 5
-     },
-     "max_dist": 1.89
-    },
-    "20261217": {
-     "seen": 14,
-     "killed": 0,
-     "best": 600,
-     "damage": {
-      "clean hit": {
-       "n": 5,
-       "best": 540,
-       "median": 300
-      },
-      "counter hit": {
-       "n": 6,
-       "best": 360,
-       "median": 360
-      },
-      "punish counter": {
-       "n": 3,
-       "best": 600,
-       "median": 360
-      }
-     },
-     "flagged": {
-      "clean hit": 5,
-      "punish counter": 3,
-      "counter hit": 6
-     },
-     "max_dist": 2.11
-    }
-   }
-  },
-  {
-   "route": "Prowler > Palm Jab",
-   "starter": "Prowler > Palm Jab",
-   "position": "corner",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 12,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 7,
-     "best": 540,
-     "median": 300
-    },
-    "counter hit": {
-     "n": 5,
-     "best": 360,
-     "median": 360
-    }
-   },
-   "best": 540,
-   "flagged": {
-    "counter hit": 5,
-    "clean hit": 3
-   },
-   "max_dist": 1.72,
-   "oki": {
-    "adv": 11,
-    "min": 5,
-    "max": 23,
-    "n": 11,
-    "knockdown": "none"
-   },
-   "patches": {
-    "20261013": 10,
-    "20261217": 2
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 10,
-     "killed": 0,
-     "best": 540,
-     "damage": {
-      "clean hit": {
-       "n": 6,
-       "best": 540,
-       "median": 330
-      },
-      "counter hit": {
-       "n": 4,
-       "best": 360,
-       "median": 360
-      }
-     },
-     "flagged": {
-      "counter hit": 4,
-      "clean hit": 2
-     },
-     "max_dist": 1.72
-    },
-    "20261217": {
-     "seen": 2,
-     "killed": 0,
-     "best": 360,
-     "damage": {
-      "clean hit": {
-       "n": 1,
-       "best": 300,
-       "median": 300
-      },
-      "counter hit": {
-       "n": 1,
-       "best": 360,
-       "median": 360
-      }
-     },
-     "flagged": {
-      "counter hit": 1,
-      "clean hit": 1
-     },
-     "max_dist": 1.46
-    }
-   }
-  },
-  {
-   "route": "Prowler > Shoulder Launcher",
-   "starter": "Prowler > Shoulder Launcher",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 25,
-   "killed": 4,
-   "damage": {
-    "clean hit": {
-     "n": 8,
-     "best": 2680,
-     "median": 2615
-    },
-    "counter hit": {
-     "n": 12,
-     "best": 2680,
-     "median": 2680
-    },
-    "punish counter": {
-     "n": 5,
-     "best": 3124,
-     "median": 2680
-    }
-   },
-   "best": 3124,
-   "flagged": {
-    "punish counter": 5,
-    "counter hit": 12,
-    "clean hit": 1
-   },
-   "max_dist": 1.38,
-   "oki": {
-    "adv": 22,
-    "min": 22,
-    "max": 51,
-    "n": 20,
-    "knockdown": "hard knockdown"
-   },
-   "patches": {
-    "20261013": 16,
-    "20261217": 9
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 16,
-     "killed": 2,
-     "best": 3124,
-     "damage": {
-      "clean hit": {
-       "n": 8,
-       "best": 2680,
-       "median": 2615
-      },
-      "counter hit": {
-       "n": 5,
-       "best": 2680,
-       "median": 2680
-      },
-      "punish counter": {
-       "n": 3,
-       "best": 3124,
-       "median": 2680
-      }
-     },
-     "flagged": {
-      "punish counter": 3,
-      "counter hit": 5,
-      "clean hit": 1
-     },
-     "max_dist": 1.38
-    },
-    "20261217": {
-     "seen": 9,
-     "killed": 2,
-     "best": 2680,
-     "damage": {
-      "counter hit": {
-       "n": 7,
-       "best": 2680,
-       "median": 2680
-      },
-      "punish counter": {
-       "n": 2,
-       "best": 2680,
-       "median": 2680
-      }
-     },
-     "flagged": {
-      "punish counter": 2,
-      "counter hit": 7
-     },
-     "max_dist": 0.98
-    }
-   }
-  },
-  {
-   "route": "Prowler > Shoulder Launcher",
-   "starter": "Prowler > Shoulder Launcher",
-   "position": "corner",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 16,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 5,
-     "best": 2680,
-     "median": 2680
-    },
-    "counter hit": {
-     "n": 6,
-     "best": 2680,
-     "median": 2680
-    },
-    "punish counter": {
-     "n": 5,
-     "best": 2680,
-     "median": 2680
-    }
-   },
-   "best": 2680,
-   "flagged": {
-    "counter hit": 6,
-    "punish counter": 5
-   },
-   "max_dist": 0.98,
-   "oki": {
-    "adv": 22,
-    "min": 22,
-    "max": 55,
-    "n": 15,
-    "knockdown": "hard knockdown"
-   },
-   "patches": {
-    "20261013": 13,
-    "20261217": 3
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 13,
-     "killed": 0,
-     "best": 2680,
-     "damage": {
-      "clean hit": {
-       "n": 5,
-       "best": 2680,
-       "median": 2680
-      },
-      "counter hit": {
-       "n": 4,
-       "best": 2680,
-       "median": 2680
-      },
-      "punish counter": {
-       "n": 4,
-       "best": 2680,
-       "median": 2680
-      }
-     },
-     "flagged": {
-      "counter hit": 4,
-      "punish counter": 4
-     },
-     "max_dist": 0.98
-    },
-    "20261217": {
-     "seen": 3,
-     "killed": 0,
-     "best": 2680,
-     "damage": {
-      "counter hit": {
-       "n": 2,
-       "best": 2680,
-       "median": 2680
-      },
-      "punish counter": {
-       "n": 1,
-       "best": 2680,
-       "median": 2680
-      }
-     },
-     "flagged": {
-      "counter hit": 2,
-      "punish counter": 1
-     },
-     "max_dist": 0.98
-    }
-   }
-  },
-  {
-   "route": "Prowler > Shoulder Launcher > Air Knee Smash (M)",
-   "starter": "Prowler > Shoulder Launcher",
+   "route": "Shoulder Launcher (Prowler~MP) > Air Knee Smash (M)",
+   "starter": "Shoulder Launcher (Prowler~MP)",
    "position": "corner",
    "drive": 0,
    "super": 0,
@@ -12970,8 +12587,8 @@
    }
   },
   {
-   "route": "Prowler > Shoulder Launcher > j.MP > j.2HP (Flying Cross Chop)",
-   "starter": "Prowler > Shoulder Launcher",
+   "route": "Shoulder Launcher (Prowler~MP) > j.MP > j.2HP (Flying Cross Chop)",
+   "starter": "Shoulder Launcher (Prowler~MP)",
    "position": "midscreen",
    "drive": 0,
    "super": 0,
@@ -13035,8 +12652,8 @@
    }
   },
   {
-   "route": "Prowler > Shoulder Launcher > Air Knee Smash (L)",
-   "starter": "Prowler > Shoulder Launcher",
+   "route": "Shoulder Launcher (Prowler~MP) > Air Knee Smash (L)",
+   "starter": "Shoulder Launcher (Prowler~MP)",
    "position": "corner",
    "drive": 0,
    "super": 0,
@@ -13067,8 +12684,8 @@
    }
   },
   {
-   "route": "Prowler > Shoulder Launcher > Air Knee Smash (L)",
-   "starter": "Prowler > Shoulder Launcher",
+   "route": "Shoulder Launcher (Prowler~MP) > Air Knee Smash (L)",
+   "starter": "Shoulder Launcher (Prowler~MP)",
    "position": "midscreen",
    "drive": 0,
    "super": 0,
@@ -13097,8 +12714,8 @@
    }
   },
   {
-   "route": "Prowler > Slashing Elbow > Air Knee Smash (M)",
-   "starter": "Prowler > Slashing Elbow",
+   "route": "Slashing Elbow (Prowler~6~P) > Air Knee Smash (M)",
+   "starter": "Slashing Elbow (Prowler~6~P)",
    "position": "midscreen",
    "drive": 0,
    "super": 0,
@@ -13194,8 +12811,8 @@
    }
   },
   {
-   "route": "Prowler > Slashing Elbow > Air Knee Smash (M)",
-   "starter": "Prowler > Slashing Elbow",
+   "route": "Slashing Elbow (Prowler~6~P) > Air Knee Smash (M)",
+   "starter": "Slashing Elbow (Prowler~6~P)",
    "position": "corner",
    "drive": 0,
    "super": 0,
@@ -13271,8 +12888,8 @@
    }
   },
   {
-   "route": "Prowler > Slashing Elbow > Air Knee Smash (OD)",
-   "starter": "Prowler > Slashing Elbow",
+   "route": "Slashing Elbow (Prowler~6~P) > Air Knee Smash (OD)",
+   "starter": "Slashing Elbow (Prowler~6~P)",
    "position": "midscreen",
    "drive": 2,
    "super": 0,
@@ -13353,8 +12970,8 @@
    }
   },
   {
-   "route": "Prowler > Slashing Elbow > DR > 5LP > Air Knee Smash (H)",
-   "starter": "Prowler > Slashing Elbow",
+   "route": "Slashing Elbow (Prowler~6~P) > DR > 5LP > Air Knee Smash (H)",
+   "starter": "Slashing Elbow (Prowler~6~P)",
    "position": "midscreen",
    "drive": 1,
    "super": 0,
@@ -13383,8 +13000,8 @@
    }
   },
   {
-   "route": "Prowler > Slashing Elbow > DR > 5LP > Flash Axe (M)",
-   "starter": "Prowler > Slashing Elbow",
+   "route": "Slashing Elbow (Prowler~6~P) > DR > 5LP > Flash Axe (M)",
+   "starter": "Slashing Elbow (Prowler~6~P)",
    "position": "midscreen",
    "drive": 1,
    "super": 0,
@@ -13417,273 +13034,6 @@
    },
    "patches": {
     "20261013": 3
-   }
-  },
-  {
-   "route": "Prowler > Slashing Elbow",
-   "starter": "Prowler > Slashing Elbow",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 52,
-   "killed": 7,
-   "damage": {
-    "clean hit": {
-     "n": 45,
-     "best": 1378,
-     "median": 1000
-    },
-    "counter hit": {
-     "n": 6,
-     "best": 1200,
-     "median": 1200
-    },
-    "punish counter": {
-     "n": 1,
-     "best": 840,
-     "median": 840
-    }
-   },
-   "best": 1378,
-   "flagged": {
-    "clean hit": 17,
-    "punish counter": 1,
-    "counter hit": 6
-   },
-   "max_dist": 1.54,
-   "oki": {
-    "adv": 28,
-    "min": 3,
-    "max": 72,
-    "n": 42,
-    "knockdown": "none"
-   },
-   "patches": {
-    "20261013": 38,
-    "20261217": 14
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 38,
-     "killed": 5,
-     "best": 1378,
-     "damage": {
-      "clean hit": {
-       "n": 36,
-       "best": 1378,
-       "median": 1000
-      },
-      "counter hit": {
-       "n": 1,
-       "best": 1150,
-       "median": 1150
-      },
-      "punish counter": {
-       "n": 1,
-       "best": 840,
-       "median": 840
-      }
-     },
-     "flagged": {
-      "clean hit": 8,
-      "punish counter": 1,
-      "counter hit": 1
-     },
-     "max_dist": 1.47
-    },
-    "20261217": {
-     "seen": 14,
-     "killed": 2,
-     "best": 1200,
-     "damage": {
-      "clean hit": {
-       "n": 9,
-       "best": 1144,
-       "median": 1000
-      },
-      "counter hit": {
-       "n": 5,
-       "best": 1200,
-       "median": 1200
-      }
-     },
-     "flagged": {
-      "counter hit": 5,
-      "clean hit": 9
-     },
-     "max_dist": 1.54
-    }
-   }
-  },
-  {
-   "route": "Prowler > Slashing Elbow",
-   "starter": "Prowler > Slashing Elbow",
-   "position": "corner",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 8,
-   "killed": 3,
-   "damage": {
-    "clean hit": {
-     "n": 7,
-     "best": 1000,
-     "median": 1000
-    },
-    "counter hit": {
-     "n": 1,
-     "best": 1007,
-     "median": 1007
-    }
-   },
-   "best": 1007,
-   "flagged": {
-    "clean hit": 3,
-    "counter hit": 1
-   },
-   "max_dist": 1.34,
-   "oki": {
-    "adv": 5,
-    "min": 3,
-    "max": 72,
-    "n": 5,
-    "knockdown": "none"
-   },
-   "patches": {
-    "20261013": 6,
-    "20261217": 2
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 6,
-     "killed": 3,
-     "best": 1007,
-     "damage": {
-      "clean hit": {
-       "n": 5,
-       "best": 1000,
-       "median": 1000
-      },
-      "counter hit": {
-       "n": 1,
-       "best": 1007,
-       "median": 1007
-      }
-     },
-     "flagged": {
-      "clean hit": 1,
-      "counter hit": 1
-     },
-     "max_dist": 1.34
-    },
-    "20261217": {
-     "seen": 2,
-     "killed": 0,
-     "best": 1000,
-     "damage": {
-      "clean hit": {
-       "n": 2,
-       "best": 1000,
-       "median": 1000
-      }
-     },
-     "flagged": {
-      "clean hit": 2
-     },
-     "max_dist": 1.26
-    }
-   }
-  },
-  {
-   "route": "Prowler > Sweep Combination",
-   "starter": "Prowler > Sweep Combination",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 6,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 3,
-     "best": 2420,
-     "median": 1200
-    },
-    "counter hit": {
-     "n": 1,
-     "best": 2420,
-     "median": 2420
-    },
-    "punish counter": {
-     "n": 2,
-     "best": 2420,
-     "median": 2420
-    }
-   },
-   "best": 2420,
-   "flagged": {
-    "punish counter": 2,
-    "counter hit": 1,
-    "clean hit": 2
-   },
-   "max_dist": 1.4,
-   "oki": {
-    "adv": 26,
-    "min": 18,
-    "max": 28,
-    "n": 6,
-    "knockdown": "hard knockdown"
-   },
-   "patches": {
-    "20261013": 5,
-    "20261217": 1
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 5,
-     "killed": 0,
-     "best": 2420,
-     "damage": {
-      "clean hit": {
-       "n": 3,
-       "best": 2420,
-       "median": 1200
-      },
-      "counter hit": {
-       "n": 1,
-       "best": 2420,
-       "median": 2420
-      },
-      "punish counter": {
-       "n": 1,
-       "best": 2420,
-       "median": 2420
-      }
-     },
-     "flagged": {
-      "punish counter": 1,
-      "counter hit": 1,
-      "clean hit": 2
-     },
-     "max_dist": 1.4
-    },
-    "20261217": {
-     "seen": 1,
-     "killed": 0,
-     "best": 2420,
-     "damage": {
-      "punish counter": {
-       "n": 1,
-       "best": 2420,
-       "median": 2420
-      }
-     },
-     "flagged": {
-      "punish counter": 1
-     },
-     "max_dist": 1.4
-    }
    }
   },
   {
@@ -13828,7 +13178,7 @@
    }
   },
   {
-   "route": "j.HK > 2HP > Prowler > Palm Jab > Prowler > Heavy Lariat > 5LK > Air Knee Smash (H)",
+   "route": "j.HK > 2HP > Palm Jab (Prowler~LP) > Heavy Lariat (Prowler~HP) > 5LK > Air Knee Smash (H)",
    "starter": "j.HK",
    "position": "midscreen",
    "drive": 0,
@@ -13895,7 +13245,7 @@
    }
   },
   {
-   "route": "j.HK > 2HP > Prowler > Palm Jab > Prowler > Heavy Lariat > 5LK",
+   "route": "j.HK > 2HP > Palm Jab (Prowler~LP) > Heavy Lariat (Prowler~HP) > 5LK",
    "starter": "j.HK",
    "position": "midscreen",
    "drive": 0,
@@ -13927,7 +13277,7 @@
    }
   },
   {
-   "route": "j.HK > 2HP > Prowler > Palm Jab > Prowler > Sweep Combination",
+   "route": "j.HK > 2HP > Palm Jab (Prowler~LP) > Sweep Combination (Prowler~HK)",
    "starter": "j.HK",
    "position": "midscreen",
    "drive": 0,
@@ -14004,7 +13354,7 @@
    }
   },
   {
-   "route": "j.HK > 2MP > DRC > 4MK > 5MP",
+   "route": "j.HK > 2MP > DRC > 4MK > 5MP > Palm Strikes (5MP~HP)",
    "starter": "j.HK",
    "position": "midscreen",
    "drive": 3,
@@ -14023,9 +13373,9 @@
    "flagged": {},
    "max_dist": 1.56,
    "oki": {
-    "adv": 24,
-    "min": 24,
-    "max": 25,
+    "adv": 12,
+    "min": 0,
+    "max": 24,
     "n": 2,
     "knockdown": "hard knockdown"
    },
@@ -14040,11 +13390,11 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 5,
+   "seen": 6,
    "killed": 0,
    "damage": {
     "clean hit": {
-     "n": 1,
+     "n": 2,
      "best": 2200,
      "median": 2200
     },
@@ -14062,7 +13412,7 @@
    "best": 2360,
    "flagged": {
     "counter hit": 3,
-    "clean hit": 1,
+    "clean hit": 2,
     "punish counter": 1
    },
    "max_dist": 1.61,
@@ -14070,12 +13420,12 @@
     "adv": 46,
     "min": 28,
     "max": 46,
-    "n": 5,
+    "n": 6,
     "knockdown": "back recovery"
    },
    "patches": {
     "20261013": 1,
-    "20261217": 4
+    "20261217": 5
    },
    "by_patch": {
     "20261013": {
@@ -14095,12 +13445,12 @@
      "max_dist": 1.18
     },
     "20261217": {
-     "seen": 4,
+     "seen": 5,
      "killed": 0,
      "best": 2360,
      "damage": {
       "clean hit": {
-       "n": 1,
+       "n": 2,
        "best": 2200,
        "median": 2200
       },
@@ -14116,7 +13466,7 @@
       }
      },
      "flagged": {
-      "clean hit": 1,
+      "clean hit": 2,
       "punish counter": 1,
       "counter hit": 2
      },
@@ -14125,7 +13475,7 @@
    }
   },
   {
-   "route": "j.HP > 2HP > Prowler > Palm Jab > Prowler > Heavy Lariat > 5LK > Air Knee Smash (H)",
+   "route": "j.HP > 2HP > Palm Jab (Prowler~LP) > Heavy Lariat (Prowler~HP) > 5LK > Air Knee Smash (H)",
    "starter": "j.HP",
    "position": "midscreen",
    "drive": 0,
@@ -14204,7 +13554,7 @@
    }
   },
   {
-   "route": "j.HP > 2HP > Prowler > Palm Jab > Prowler > Heavy Lariat > 5LK > Flash Chop (OD)",
+   "route": "j.HP > 2HP > Palm Jab (Prowler~LP) > Heavy Lariat (Prowler~HP) > 5LK > Flash Chop (OD)",
    "starter": "j.HP",
    "position": "midscreen",
    "drive": 2,
@@ -14269,7 +13619,7 @@
    }
   },
   {
-   "route": "j.HP > 2HP > Prowler > Palm Jab > Prowler > Heavy Lariat",
+   "route": "j.HP > 2HP > Palm Jab (Prowler~LP) > Heavy Lariat (Prowler~HP)",
    "starter": "j.HP",
    "position": "corner",
    "drive": 0,
@@ -14301,7 +13651,7 @@
    }
   },
   {
-   "route": "j.HP > 2HP > Prowler > Palm Jab > Prowler > Heavy Lariat > 5LK > Air Knee Smash (H)",
+   "route": "j.HP > 2HP > Palm Jab (Prowler~LP) > Heavy Lariat (Prowler~HP) > 5LK > Air Knee Smash (H)",
    "starter": "j.HP",
    "position": "corner",
    "drive": 0,
@@ -14333,7 +13683,7 @@
    }
   },
   {
-   "route": "j.HP > 2HP > Prowler > Palm Jab > Prowler > Heavy Lariat > 5MP > Flash Axe (M)",
+   "route": "j.HP > 2HP > Palm Jab (Prowler~LP) > Heavy Lariat (Prowler~HP) > 5MP > Flash Axe (M)",
    "starter": "j.HP",
    "position": "corner",
    "drive": 0,
@@ -14354,14 +13704,46 @@
    },
    "max_dist": 0.75,
    "oki": {
-    "adv": 47,
-    "min": 47,
-    "max": 47,
+    "adv": 22,
+    "min": 22,
+    "max": 22,
     "n": 1,
     "knockdown": "hard knockdown"
    },
    "patches": {
     "20261013": 2
+   }
+  },
+  {
+   "route": "j.LK > 2HP > Palm Jab (Prowler~LP) > Heavy Lariat (Prowler~HP) > 5LK > Air Knee Smash (OD)",
+   "starter": "j.LK",
+   "position": "midscreen",
+   "drive": 2,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "punish counter": {
+     "n": 2,
+     "best": 3130,
+     "median": 3130
+    }
+   },
+   "best": 3130,
+   "flagged": {
+    "punish counter": 2
+   },
+   "max_dist": 0.67,
+   "oki": {
+    "adv": 27,
+    "min": 27,
+    "max": 27,
+    "n": 2,
+    "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261217": 2
    }
   },
   {
@@ -14616,6 +13998,44 @@
    }
   },
   {
+   "route": "j.LK > 5LP > Flash Axe (L)",
+   "starter": "j.LK",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 1700,
+     "median": 1700
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 1590,
+     "median": 1590
+    }
+   },
+   "best": 1700,
+   "flagged": {
+    "punish counter": 1,
+    "clean hit": 1
+   },
+   "max_dist": 0.39,
+   "oki": {
+    "adv": 15,
+    "min": 3,
+    "max": 28,
+    "n": 2,
+    "knockdown": "none"
+   },
+   "patches": {
+    "20261217": 2
+   }
+  },
+  {
    "route": "j.LK > 5LP > 2LP > Flash Axe (L)",
    "starter": "j.LK",
    "position": "midscreen",
@@ -14643,6 +14063,38 @@
    },
    "patches": {
     "20261013": 2
+   }
+  },
+  {
+   "route": "j.LK > 2LP > Flash Axe (L)",
+   "starter": "j.LK",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 3,
+   "killed": 0,
+   "damage": {
+    "punish counter": {
+     "n": 3,
+     "best": 1300,
+     "median": 1300
+    }
+   },
+   "best": 1300,
+   "flagged": {
+    "punish counter": 3
+   },
+   "max_dist": 0.52,
+   "oki": {
+    "adv": 3,
+    "min": 3,
+    "max": 3,
+    "n": 3,
+    "knockdown": "none"
+   },
+   "patches": {
+    "20261217": 3
    }
   },
   {
@@ -14784,7 +14236,7 @@
    }
   },
   {
-   "route": "j.MK > 2HP > Prowler > Palm Jab",
+   "route": "j.MK > 2HP > Palm Jab (Prowler~LP)",
    "starter": "j.MK",
    "position": "midscreen",
    "drive": 0,
@@ -14882,82 +14334,7 @@
  ],
  "composed": [
   {
-   "route": "2HP > Prowler > Palm Jab > Prowler > Heavy Lariat > 5LK > Flash Chop (OD) > SA3 The Final Prison",
-   "starter": "2HP",
-   "position": "corner",
-   "drive": 2,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 3,
-     "best": 4268,
-     "median": 4268
-    },
-    "counter hit": {
-     "n": 2,
-     "best": 4428,
-     "median": 4428
-    }
-   },
-   "flagged": {
-    "clean hit": 3
-   },
-   "best": 4428,
-   "max_dist": 1.0,
-   "oki": null,
-   "composed_from": "2HP > Prowler > Palm Jab > Prowler > Heavy Lariat > 5LK > Flash Chop (OD)",
-   "super_add": 1378,
-   "super_add_n": 2,
-   "transition_seen": 6,
-   "patches": {
-    "20261013": 4,
-    "20261217": 1
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 0,
-     "killed": 0,
-     "best": 4428,
-     "damage": {
-      "clean hit": {
-       "n": 2,
-       "best": 4268,
-       "median": 4123
-      },
-      "counter hit": {
-       "n": 2,
-       "best": 4428,
-       "median": 4428
-      }
-     },
-     "flagged": {
-      "clean hit": 2
-     },
-     "max_dist": 0.89
-    },
-    "20261217": {
-     "seen": 0,
-     "killed": 0,
-     "best": 4268,
-     "damage": {
-      "clean hit": {
-       "n": 1,
-       "best": 4268,
-       "median": 4268
-      }
-     },
-     "flagged": {
-      "clean hit": 1
-     },
-     "max_dist": 1.0
-    }
-   }
-  },
-  {
-   "route": "2HP > Prowler > Palm Jab > Prowler > Heavy Lariat > 5LK > Flash Chop (OD) > SA2 Sledgecross Hammer",
+   "route": "2HP > Palm Jab (Prowler~LP) > Heavy Lariat (Prowler~HP) > 5LK > Flash Chop (OD) > SA2 Sledgecross Hammer",
    "starter": "2HP",
    "position": "corner",
    "drive": 2,
@@ -14983,7 +14360,7 @@
    "best": 3600,
    "max_dist": 1.0,
    "oki": null,
-   "composed_from": "2HP > Prowler > Palm Jab > Prowler > Heavy Lariat > 5LK > Flash Chop (OD)",
+   "composed_from": "2HP > Palm Jab (Prowler~LP) > Heavy Lariat (Prowler~HP) > 5LK > Flash Chop (OD)",
    "super_add": 550,
    "super_add_n": 2,
    "transition_seen": 16,
@@ -15032,37 +14409,7 @@
    }
   },
   {
-   "route": "2HP > Flash Chop (OD) > SA3 The Final Prison",
-   "starter": "2HP",
-   "position": "corner",
-   "drive": 2,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 2,
-     "best": 3278,
-     "median": 3278
-    }
-   },
-   "flagged": {
-    "clean hit": 2
-   },
-   "best": 3278,
-   "max_dist": 0.7,
-   "oki": null,
-   "composed_from": "2HP > Flash Chop (OD)",
-   "super_add": 1378,
-   "super_add_n": 2,
-   "transition_seen": 6,
-   "patches": {
-    "20261217": 2
-   }
-  },
-  {
-   "route": "2HP > Prowler > Slashing Elbow > SA1 Raging Spear",
+   "route": "2HP > Slashing Elbow (Prowler~6~P) > SA1 Raging Spear",
    "starter": "2HP",
    "position": "midscreen",
    "drive": 0,
@@ -15093,42 +14440,12 @@
    "best": 3276,
    "max_dist": 0.79,
    "oki": null,
-   "composed_from": "2HP > Prowler > Slashing Elbow",
+   "composed_from": "2HP > Slashing Elbow (Prowler~6~P)",
    "super_add": 840,
    "super_add_n": 5,
    "transition_seen": 8,
    "patches": {
     "20261013": 5
-   }
-  },
-  {
-   "route": "2HP > Flash Chop (OD) > SA2 Sledgecross Hammer",
-   "starter": "2HP",
-   "position": "corner",
-   "drive": 2,
-   "super": 2,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 2,
-     "best": 2748,
-     "median": 2748
-    }
-   },
-   "flagged": {
-    "clean hit": 2
-   },
-   "best": 2748,
-   "max_dist": 0.7,
-   "oki": null,
-   "composed_from": "2HP > Flash Chop (OD)",
-   "super_add": 848,
-   "super_add_n": 4,
-   "transition_seen": 16,
-   "patches": {
-    "20261217": 2
    }
   },
   {
@@ -15239,7 +14556,7 @@
    "composed_from": "2LK > 2LP > Flash Axe (L)",
    "super_add": 2000,
    "super_add_n": 4,
-   "transition_seen": 25,
+   "transition_seen": 26,
    "patches": {
     "20261013": 6,
     "20261217": 1
@@ -15296,7 +14613,7 @@
    "killed": 0,
    "damage": {
     "clean hit": {
-     "n": 10,
+     "n": 11,
      "best": 3000,
      "median": 3000
     },
@@ -15307,7 +14624,7 @@
     }
    },
    "flagged": {
-    "clean hit": 1,
+    "clean hit": 2,
     "counter hit": 1
    },
    "best": 3040,
@@ -15316,101 +14633,49 @@
    "composed_from": "2LK > 2LP > Flash Axe (L)",
    "super_add": 2000,
    "super_add_n": 4,
-   "transition_seen": 25,
+   "transition_seen": 26,
    "patches": {
-    "20261013": 12
-   }
-  },
-  {
-   "route": "2LK > 2LP > Flash Chop (OD) > SA3 The Final Prison",
-   "starter": "2LK",
-   "position": "midscreen",
-   "drive": 2,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 2,
-     "best": 2728,
-     "median": 2370
-    }
-   },
-   "flagged": {},
-   "best": 2728,
-   "max_dist": 1.19,
-   "oki": null,
-   "composed_from": "2LK > 2LP > Flash Chop (OD)",
-   "super_add": 1378,
-   "super_add_n": 2,
-   "transition_seen": 6,
-   "patches": {
-    "20261013": 2
-   }
-  },
-  {
-   "route": "2LK > 5LK > Flash Chop (OD) > SA3 The Final Prison",
-   "starter": "2LK",
-   "position": "midscreen",
-   "drive": 2,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 3,
-     "best": 2728,
-     "median": 2728
-    }
-   },
-   "flagged": {
-    "clean hit": 3
-   },
-   "best": 2728,
-   "max_dist": 1.62,
-   "oki": null,
-   "composed_from": "2LK > 5LK > Flash Chop (OD)",
-   "super_add": 1378,
-   "super_add_n": 2,
-   "transition_seen": 6,
-   "patches": {
-    "20261013": 1,
-    "20261217": 2
+    "20261013": 12,
+    "20261217": 1
    },
    "by_patch": {
     "20261013": {
      "seen": 0,
      "killed": 0,
-     "best": 2728,
+     "best": 3040,
+     "damage": {
+      "clean hit": {
+       "n": 10,
+       "best": 3000,
+       "median": 3000
+      },
+      "counter hit": {
+       "n": 2,
+       "best": 3040,
+       "median": 3040
+      }
+     },
+     "flagged": {
+      "clean hit": 1,
+      "counter hit": 1
+     },
+     "max_dist": 1.2
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3000,
      "damage": {
       "clean hit": {
        "n": 1,
-       "best": 2728,
-       "median": 2728
+       "best": 3000,
+       "median": 3000
       }
      },
      "flagged": {
       "clean hit": 1
      },
-     "max_dist": 1.36
-    },
-    "20261217": {
-     "seen": 0,
-     "killed": 0,
-     "best": 2728,
-     "damage": {
-      "clean hit": {
-       "n": 2,
-       "best": 2728,
-       "median": 2728
-      }
-     },
-     "flagged": {
-      "clean hit": 2
-     },
-     "max_dist": 1.62
+     "max_dist": 1.07
     }
    }
   },
@@ -15808,9 +15073,9 @@
    "killed": 0,
    "damage": {
     "clean hit": {
-     "n": 8,
+     "n": 9,
      "best": 3501,
-     "median": 3338
+     "median": 3273
     },
     "counter hit": {
      "n": 13,
@@ -15830,7 +15095,7 @@
    },
    "flagged": {
     "counter hit": 8,
-    "clean hit": 7,
+    "clean hit": 8,
     "reversal": 1,
     "punish counter": 1
    },
@@ -15843,7 +15108,7 @@
    "transition_seen": 10,
    "patches": {
     "20261013": 16,
-    "20261217": 9
+    "20261217": 10
    },
    "by_patch": {
     "20261013": {
@@ -15885,9 +15150,9 @@
      "best": 3403,
      "damage": {
       "clean hit": {
-       "n": 5,
+       "n": 6,
        "best": 3403,
-       "median": 3273
+       "median": 3193
       },
       "counter hit": {
        "n": 3,
@@ -15902,7 +15167,7 @@
      },
      "flagged": {
       "counter hit": 3,
-      "clean hit": 5,
+      "clean hit": 6,
       "punish counter": 1
      },
      "max_dist": 1.61
@@ -15920,9 +15185,9 @@
    "killed": 0,
    "damage": {
     "counter hit": {
-     "n": 1,
+     "n": 2,
      "best": 3463,
-     "median": 3463
+     "median": 3398
     },
     "punish counter": {
      "n": 1,
@@ -15936,7 +15201,7 @@
     }
    },
    "flagged": {
-    "counter hit": 1,
+    "counter hit": 2,
     "reversal": 1
    },
    "best": 3463,
@@ -15948,7 +15213,7 @@
    "transition_seen": 10,
    "patches": {
     "20261013": 2,
-    "20261217": 1
+    "20261217": 2
    },
    "by_patch": {
     "20261013": {
@@ -15977,6 +15242,11 @@
      "killed": 0,
      "best": 3414,
      "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 3333,
+       "median": 3333
+      },
       "reversal": {
        "n": 1,
        "best": 3414,
@@ -15984,7 +15254,8 @@
       }
      },
      "flagged": {
-      "reversal": 1
+      "reversal": 1,
+      "counter hit": 1
      },
      "max_dist": 0.97
     }
@@ -16072,8 +15343,8 @@
       }
      },
      "flagged": {
-      "punish counter": 2,
-      "clean hit": 1
+      "clean hit": 1,
+      "punish counter": 2
      },
      "max_dist": 1.38
     }
@@ -16118,9 +15389,9 @@
    "killed": 0,
    "damage": {
     "counter hit": {
-     "n": 1,
+     "n": 2,
      "best": 3290,
-     "median": 3290
+     "median": 3225
     },
     "punish counter": {
      "n": 1,
@@ -16134,7 +15405,7 @@
     }
    },
    "flagged": {
-    "counter hit": 1,
+    "counter hit": 2,
     "reversal": 1
    },
    "best": 3290,
@@ -16143,10 +15414,10 @@
    "composed_from": "2LP > 5LP > Flash Axe (L)",
    "super_add": 2000,
    "super_add_n": 4,
-   "transition_seen": 25,
+   "transition_seen": 26,
    "patches": {
     "20261013": 2,
-    "20261217": 1
+    "20261217": 2
    },
    "by_patch": {
     "20261013": {
@@ -16175,6 +15446,11 @@
      "killed": 0,
      "best": 3241,
      "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 3160,
+       "median": 3160
+      },
       "reversal": {
        "n": 1,
        "best": 3241,
@@ -16182,7 +15458,8 @@
       }
      },
      "flagged": {
-      "reversal": 1
+      "reversal": 1,
+      "counter hit": 1
      },
      "max_dist": 0.97
     }
@@ -16199,9 +15476,9 @@
    "killed": 0,
    "damage": {
     "clean hit": {
-     "n": 8,
+     "n": 9,
      "best": 3248,
-     "median": 3085
+     "median": 3020
     },
     "counter hit": {
      "n": 13,
@@ -16221,7 +15498,7 @@
    },
    "flagged": {
     "counter hit": 8,
-    "clean hit": 7,
+    "clean hit": 8,
     "reversal": 1,
     "punish counter": 1
    },
@@ -16231,10 +15508,10 @@
    "composed_from": "2LP > Flash Axe (L)",
    "super_add": 1920,
    "super_add_n": 8,
-   "transition_seen": 25,
+   "transition_seen": 26,
    "patches": {
     "20261013": 16,
-    "20261217": 9
+    "20261217": 10
    },
    "by_patch": {
     "20261013": {
@@ -16276,9 +15553,9 @@
      "best": 3150,
      "damage": {
       "clean hit": {
-       "n": 5,
+       "n": 6,
        "best": 3150,
-       "median": 3020
+       "median": 2940
       },
       "counter hit": {
        "n": 3,
@@ -16293,7 +15570,7 @@
      },
      "flagged": {
       "counter hit": 3,
-      "clean hit": 5,
+      "clean hit": 6,
       "punish counter": 1
      },
      "max_dist": 1.61
@@ -16323,78 +15600,37 @@
    "composed_from": "2LP > 5LK > Flash Axe (L)",
    "super_add": 2000,
    "super_add_n": 4,
-   "transition_seen": 25,
+   "transition_seen": 26,
    "patches": {
     "20261013": 2
    }
   },
   {
-   "route": "2LP > Flash Chop (OD) > SA3 The Final Prison",
-   "starter": "2LP",
-   "position": "midscreen",
-   "drive": 2,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 1,
-     "best": 2718,
-     "median": 2718
-    },
-    "punish counter": {
-     "n": 1,
-     "best": 2968,
-     "median": 2968
-    }
-   },
-   "flagged": {
-    "clean hit": 1,
-    "punish counter": 1
-   },
-   "best": 2968,
-   "max_dist": 1.58,
-   "oki": null,
-   "composed_from": "2LP > Flash Chop (OD)",
-   "super_add": 1378,
-   "super_add_n": 2,
-   "transition_seen": 6,
-   "patches": {
-    "20261217": 2
-   }
-  },
-  {
-   "route": "2LP > Flash Chop (OD) > SA3 The Final Prison",
+   "route": "2LP > 2MP > SA2 Sledgecross Hammer",
    "starter": "2LP",
    "position": "corner",
-   "drive": 2,
-   "super": 3,
+   "drive": 0,
+   "super": 2,
    "stocks": 0,
    "seen": 0,
    "killed": 0,
    "damage": {
-    "counter hit": {
-     "n": 1,
-     "best": 2888,
-     "median": 2888
-    },
     "punish counter": {
-     "n": 1,
-     "best": 2888,
-     "median": 2888
+     "n": 2,
+     "best": 3107,
+     "median": 3107
     }
    },
    "flagged": {
-    "punish counter": 1
+    "punish counter": 2
    },
-   "best": 2888,
-   "max_dist": 1.03,
+   "best": 3107,
+   "max_dist": 1.37,
    "oki": null,
-   "composed_from": "2LP > Flash Chop (OD)",
-   "super_add": 1378,
+   "composed_from": "2LP > 2MP",
+   "super_add": 2267,
    "super_add_n": 2,
-   "transition_seen": 6,
+   "transition_seen": 2,
    "patches": {
     "20261013": 1,
     "20261217": 1
@@ -16403,32 +15639,34 @@
     "20261013": {
      "seen": 0,
      "killed": 0,
-     "best": 2888,
-     "damage": {
-      "counter hit": {
-       "n": 1,
-       "best": 2888,
-       "median": 2888
-      }
-     },
-     "flagged": {},
-     "max_dist": 1.03
-    },
-    "20261217": {
-     "seen": 0,
-     "killed": 0,
-     "best": 2888,
+     "best": 3107,
      "damage": {
       "punish counter": {
        "n": 1,
-       "best": 2888,
-       "median": 2888
+       "best": 3107,
+       "median": 3107
       }
      },
      "flagged": {
       "punish counter": 1
      },
-     "max_dist": 0.95
+     "max_dist": 1.22
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3107,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 3107,
+       "median": 3107
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.37
     }
    }
   },
@@ -16822,7 +16060,7 @@
    "composed_from": "2MK > 5LK > Flash Axe (L)",
    "super_add": 2000,
    "super_add_n": 4,
-   "transition_seen": 25,
+   "transition_seen": 26,
    "patches": {
     "20261013": 4
    }
@@ -16855,7 +16093,7 @@
    "composed_from": "2MK > 5LK > Flash Axe (L)",
    "super_add": 2000,
    "super_add_n": 4,
-   "transition_seen": 25,
+   "transition_seen": 26,
    "patches": {
     "20261013": 2
    }
@@ -16891,7 +16129,7 @@
    "composed_from": "2MK > 2LP > Flash Axe (L)",
    "super_add": 2000,
    "super_add_n": 4,
-   "transition_seen": 25,
+   "transition_seen": 26,
    "patches": {
     "20261217": 2
    }
@@ -17258,39 +16496,6 @@
    }
   },
   {
-   "route": "2MP > DRC > 4MK > 5MP > DRC (burnout) > 2HP > Flash Chop (OD) > SA3 The Final Prison",
-   "starter": "2MP",
-   "position": "corner",
-   "drive": 6,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 1,
-     "best": 3852,
-     "median": 3852
-    },
-    "counter hit": {
-     "n": 1,
-     "best": 3640,
-     "median": 3640
-    }
-   },
-   "flagged": {},
-   "best": 3852,
-   "max_dist": 1.62,
-   "oki": null,
-   "composed_from": "2MP > DRC > 4MK > 5MP > DRC (burnout) > 2HP > Flash Chop (OD)",
-   "super_add": 1378,
-   "super_add_n": 2,
-   "transition_seen": 6,
-   "patches": {
-    "20261013": 2
-   }
-  },
-  {
    "route": "2MP > Flash Axe (M) > SA3 The Final Prison",
    "starter": "2MP",
    "position": "corner",
@@ -17385,211 +16590,6 @@
    }
   },
   {
-   "route": "2MP > DRC > 2HP > Flash Chop (OD) > SA3 The Final Prison",
-   "starter": "2MP",
-   "position": "midscreen",
-   "drive": 5,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 1,
-     "best": 3526,
-     "median": 3526
-    },
-    "punish counter": {
-     "n": 1,
-     "best": 3526,
-     "median": 3526
-    }
-   },
-   "flagged": {
-    "punish counter": 1,
-    "counter hit": 1
-   },
-   "best": 3526,
-   "max_dist": 1.77,
-   "oki": null,
-   "composed_from": "2MP > DRC > 2HP > Flash Chop (OD)",
-   "super_add": 1378,
-   "super_add_n": 2,
-   "transition_seen": 6,
-   "patches": {
-    "20261013": 1,
-    "20261217": 1
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 0,
-     "killed": 0,
-     "best": 3526,
-     "damage": {
-      "punish counter": {
-       "n": 1,
-       "best": 3526,
-       "median": 3526
-      }
-     },
-     "flagged": {
-      "punish counter": 1
-     },
-     "max_dist": 1.77
-    },
-    "20261217": {
-     "seen": 0,
-     "killed": 0,
-     "best": 3526,
-     "damage": {
-      "counter hit": {
-       "n": 1,
-       "best": 3526,
-       "median": 3526
-      }
-     },
-     "flagged": {
-      "counter hit": 1
-     },
-     "max_dist": 1.38
-    }
-   }
-  },
-  {
-   "route": "2MP > Flash Chop (OD) > SA3 The Final Prison",
-   "starter": "2MP",
-   "position": "corner",
-   "drive": 2,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 2,
-     "best": 3398,
-     "median": 3039
-    }
-   },
-   "flagged": {
-    "counter hit": 1
-   },
-   "best": 3398,
-   "max_dist": 1.03,
-   "oki": null,
-   "composed_from": "2MP > Flash Chop (OD)",
-   "super_add": 1378,
-   "super_add_n": 2,
-   "transition_seen": 6,
-   "patches": {
-    "20261013": 1,
-    "20261217": 1
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 0,
-     "killed": 0,
-     "best": 2680,
-     "damage": {
-      "counter hit": {
-       "n": 1,
-       "best": 2680,
-       "median": 2680
-      }
-     },
-     "flagged": {},
-     "max_dist": 1.03
-    },
-    "20261217": {
-     "seen": 0,
-     "killed": 0,
-     "best": 3398,
-     "damage": {
-      "counter hit": {
-       "n": 1,
-       "best": 3398,
-       "median": 3398
-      }
-     },
-     "flagged": {
-      "counter hit": 1
-     },
-     "max_dist": 0.76
-    }
-   }
-  },
-  {
-   "route": "2MP > DRC > 2HP > Flash Chop (OD) > SA2 Sledgecross Hammer",
-   "starter": "2MP",
-   "position": "midscreen",
-   "drive": 5,
-   "super": 2,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 1,
-     "best": 3360,
-     "median": 3360
-    },
-    "punish counter": {
-     "n": 1,
-     "best": 3360,
-     "median": 3360
-    }
-   },
-   "flagged": {
-    "punish counter": 1,
-    "counter hit": 1
-   },
-   "best": 3360,
-   "max_dist": 1.77,
-   "oki": null,
-   "composed_from": "2MP > DRC > 2HP > Flash Chop (OD)",
-   "super_add": 1212,
-   "super_add_n": 2,
-   "transition_seen": 16,
-   "patches": {
-    "20261013": 1,
-    "20261217": 1
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 0,
-     "killed": 0,
-     "best": 3360,
-     "damage": {
-      "punish counter": {
-       "n": 1,
-       "best": 3360,
-       "median": 3360
-      }
-     },
-     "flagged": {
-      "punish counter": 1
-     },
-     "max_dist": 1.77
-    },
-    "20261217": {
-     "seen": 0,
-     "killed": 0,
-     "best": 3360,
-     "damage": {
-      "counter hit": {
-       "n": 1,
-       "best": 3360,
-       "median": 3360
-      }
-     },
-     "flagged": {
-      "counter hit": 1
-     },
-     "max_dist": 1.38
-    }
-   }
-  },
-  {
    "route": "2MP > DRC > 4MK > 2MP > Flash Axe (M) > SA3 The Final Prison",
    "starter": "2MP",
    "position": "midscreen",
@@ -17622,39 +16622,6 @@
    "transition_seen": 14,
    "patches": {
     "20261013": 3
-   }
-  },
-  {
-   "route": "2MP > DRC > 4MK > 5MP > DRC (burnout) > 2HP > Flash Chop (OD) > SA2 Sledgecross Hammer",
-   "starter": "2MP",
-   "position": "corner",
-   "drive": 6,
-   "super": 2,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 1,
-     "best": 3024,
-     "median": 3024
-    },
-    "counter hit": {
-     "n": 1,
-     "best": 2812,
-     "median": 2812
-    }
-   },
-   "flagged": {},
-   "best": 3024,
-   "max_dist": 1.62,
-   "oki": null,
-   "composed_from": "2MP > DRC > 4MK > 5MP > DRC (burnout) > 2HP > Flash Chop (OD)",
-   "super_add": 550,
-   "super_add_n": 2,
-   "transition_seen": 16,
-   "patches": {
-    "20261013": 2
    }
   },
   {
@@ -17840,7 +16807,7 @@
    "composed_from": "4MK > 2LP > Flash Axe (L)",
    "super_add": 2000,
    "super_add_n": 4,
-   "transition_seen": 25,
+   "transition_seen": 26,
    "patches": {
     "20261013": 1,
     "20261217": 1
@@ -18074,69 +17041,6 @@
    "transition_seen": 14,
    "patches": {
     "20261013": 2
-   }
-  },
-  {
-   "route": "5HP > 2LP > Flash Chop (OD) > SA3 The Final Prison",
-   "starter": "5HP",
-   "position": "midscreen",
-   "drive": 2,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 2,
-     "best": 3768,
-     "median": 3768
-    }
-   },
-   "flagged": {
-    "counter hit": 1
-   },
-   "best": 3768,
-   "max_dist": 0.88,
-   "oki": null,
-   "composed_from": "5HP > 2LP > Flash Chop (OD)",
-   "super_add": 1378,
-   "super_add_n": 2,
-   "transition_seen": 6,
-   "patches": {
-    "20261013": 1,
-    "20261217": 1
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 0,
-     "killed": 0,
-     "best": 3768,
-     "damage": {
-      "counter hit": {
-       "n": 1,
-       "best": 3768,
-       "median": 3768
-      }
-     },
-     "flagged": {},
-     "max_dist": 0.88
-    },
-    "20261217": {
-     "seen": 0,
-     "killed": 0,
-     "best": 3768,
-     "damage": {
-      "counter hit": {
-       "n": 1,
-       "best": 3768,
-       "median": 3768
-      }
-     },
-     "flagged": {
-      "counter hit": 1
-     },
-     "max_dist": 0.8
-    }
    }
   },
   {
@@ -18402,7 +17306,7 @@
    "composed_from": "5LK > Flash Axe (L)",
    "super_add": 1920,
    "super_add_n": 8,
-   "transition_seen": 25,
+   "transition_seen": 26,
    "patches": {
     "20261013": 15,
     "20261217": 2
@@ -18446,130 +17350,6 @@
      },
      "max_dist": 1.53
     }
-   }
-  },
-  {
-   "route": "5LK > Flash Chop (OD) > SA3 The Final Prison",
-   "starter": "5LK",
-   "position": "midscreen",
-   "drive": 2,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 1,
-     "best": 2718,
-     "median": 2718
-    },
-    "counter hit": {
-     "n": 5,
-     "best": 2778,
-     "median": 2778
-    },
-    "punish counter": {
-     "n": 1,
-     "best": 2778,
-     "median": 2778
-    }
-   },
-   "flagged": {
-    "punish counter": 1,
-    "counter hit": 3,
-    "clean hit": 1
-   },
-   "best": 2778,
-   "max_dist": 1.78,
-   "oki": null,
-   "composed_from": "5LK > Flash Chop (OD)",
-   "super_add": 1378,
-   "super_add_n": 2,
-   "transition_seen": 6,
-   "patches": {
-    "20261013": 3,
-    "20261217": 4
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 0,
-     "killed": 0,
-     "best": 2778,
-     "damage": {
-      "counter hit": {
-       "n": 2,
-       "best": 2778,
-       "median": 2778
-      },
-      "punish counter": {
-       "n": 1,
-       "best": 2778,
-       "median": 2778
-      }
-     },
-     "flagged": {
-      "punish counter": 1
-     },
-     "max_dist": 1.78
-    },
-    "20261217": {
-     "seen": 0,
-     "killed": 0,
-     "best": 2778,
-     "damage": {
-      "clean hit": {
-       "n": 1,
-       "best": 2718,
-       "median": 2718
-      },
-      "counter hit": {
-       "n": 3,
-       "best": 2778,
-       "median": 2778
-      }
-     },
-     "flagged": {
-      "counter hit": 3,
-      "clean hit": 1
-     },
-     "max_dist": 1.48
-    }
-   }
-  },
-  {
-   "route": "5LK > Flash Chop (OD) > SA3 The Final Prison",
-   "starter": "5LK",
-   "position": "corner",
-   "drive": 2,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 2,
-     "best": 2718,
-     "median": 2718
-    },
-    "counter hit": {
-     "n": 1,
-     "best": 2778,
-     "median": 2778
-    }
-   },
-   "flagged": {
-    "clean hit": 2,
-    "counter hit": 1
-   },
-   "best": 2778,
-   "max_dist": 1.58,
-   "oki": null,
-   "composed_from": "5LK > Flash Chop (OD)",
-   "super_add": 1378,
-   "super_add_n": 2,
-   "transition_seen": 6,
-   "patches": {
-    "20261217": 3
    }
   },
   {
@@ -18746,9 +17526,9 @@
      "median": 3333
     },
     "punish counter": {
-     "n": 2,
+     "n": 3,
      "best": 3463,
-     "median": 3398
+     "median": 3463
     },
     "reversal": {
      "n": 2,
@@ -18759,7 +17539,7 @@
    "flagged": {
     "clean hit": 2,
     "reversal": 1,
-    "punish counter": 1,
+    "punish counter": 2,
     "counter hit": 1
    },
    "best": 3743,
@@ -18771,7 +17551,7 @@
    "transition_seen": 10,
    "patches": {
     "20261013": 10,
-    "20261217": 2
+    "20261217": 3
    },
    "by_patch": {
     "20261013": {
@@ -18809,7 +17589,7 @@
     "20261217": {
      "seen": 0,
      "killed": 0,
-     "best": 3333,
+     "best": 3463,
      "damage": {
       "counter hit": {
        "n": 1,
@@ -18817,13 +17597,13 @@
        "median": 3333
       },
       "punish counter": {
-       "n": 1,
-       "best": 3333,
-       "median": 3333
+       "n": 2,
+       "best": 3463,
+       "median": 3398
       }
      },
      "flagged": {
-      "punish counter": 1,
+      "punish counter": 2,
       "counter hit": 1
      },
      "max_dist": 1.35
@@ -18968,9 +17748,9 @@
      "median": 3160
     },
     "punish counter": {
-     "n": 2,
+     "n": 3,
      "best": 3290,
-     "median": 3225
+     "median": 3290
     },
     "reversal": {
      "n": 2,
@@ -18981,7 +17761,7 @@
    "flagged": {
     "clean hit": 2,
     "reversal": 1,
-    "punish counter": 1,
+    "punish counter": 2,
     "counter hit": 1
    },
    "best": 3570,
@@ -18990,10 +17770,10 @@
    "composed_from": "5LP > 2LP > Flash Axe (L)",
    "super_add": 2000,
    "super_add_n": 4,
-   "transition_seen": 25,
+   "transition_seen": 26,
    "patches": {
     "20261013": 10,
-    "20261217": 2
+    "20261217": 3
    },
    "by_patch": {
     "20261013": {
@@ -19031,7 +17811,7 @@
     "20261217": {
      "seen": 0,
      "killed": 0,
-     "best": 3160,
+     "best": 3290,
      "damage": {
       "counter hit": {
        "n": 1,
@@ -19039,16 +17819,103 @@
        "median": 3160
       },
       "punish counter": {
-       "n": 1,
-       "best": 3160,
-       "median": 3160
+       "n": 2,
+       "best": 3290,
+       "median": 3225
       }
      },
      "flagged": {
-      "punish counter": 1,
+      "punish counter": 2,
       "counter hit": 1
      },
      "max_dist": 1.35
+    }
+   }
+  },
+  {
+   "route": "5LP > Flash Axe (L) > Critical Art (The Final Prison)",
+   "starter": "5LP",
+   "position": "corner",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 4,
+     "best": 3413,
+     "median": 3193
+    },
+    "counter hit": {
+     "n": 4,
+     "best": 3333,
+     "median": 3253
+    },
+    "punish counter": {
+     "n": 3,
+     "best": 3533,
+     "median": 3463
+    }
+   },
+   "flagged": {
+    "clean hit": 2,
+    "punish counter": 3
+   },
+   "best": 3533,
+   "max_dist": 1.54,
+   "oki": null,
+   "composed_from": "5LP > Flash Axe (L)",
+   "super_add": 2173,
+   "super_add_n": 2,
+   "transition_seen": 10,
+   "patches": {
+    "20261013": 9,
+    "20261217": 2
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3463,
+     "damage": {
+      "clean hit": {
+       "n": 4,
+       "best": 3413,
+       "median": 3193
+      },
+      "counter hit": {
+       "n": 4,
+       "best": 3333,
+       "median": 3253
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 3463,
+       "median": 3463
+      }
+     },
+     "flagged": {
+      "clean hit": 2,
+      "punish counter": 1
+     },
+     "max_dist": 1.44
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3533,
+     "damage": {
+      "punish counter": {
+       "n": 2,
+       "best": 3533,
+       "median": 3353
+      }
+     },
+     "flagged": {
+      "punish counter": 2
+     },
+     "max_dist": 1.54
     }
    }
   },
@@ -19068,9 +17935,9 @@
      "median": 3113
     },
     "counter hit": {
-     "n": 6,
+     "n": 7,
      "best": 3473,
-     "median": 3253
+     "median": 3333
     },
     "punish counter": {
      "n": 2,
@@ -19081,7 +17948,7 @@
    "flagged": {
     "clean hit": 7,
     "punish counter": 2,
-    "counter hit": 3
+    "counter hit": 4
    },
    "best": 3473,
    "max_dist": 1.6,
@@ -19092,7 +17959,7 @@
    "transition_seen": 10,
    "patches": {
     "20261013": 11,
-    "20261217": 4
+    "20261217": 5
    },
    "by_patch": {
     "20261013": {
@@ -19134,103 +18001,16 @@
        "median": 3193
       },
       "counter hit": {
-       "n": 2,
+       "n": 3,
        "best": 3463,
-       "median": 3318
+       "median": 3333
       }
      },
      "flagged": {
       "clean hit": 2,
-      "counter hit": 2
+      "counter hit": 3
      },
      "max_dist": 1.5
-    }
-   }
-  },
-  {
-   "route": "5LP > Flash Axe (L) > Critical Art (The Final Prison)",
-   "starter": "5LP",
-   "position": "corner",
-   "drive": 0,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 4,
-     "best": 3413,
-     "median": 3193
-    },
-    "counter hit": {
-     "n": 4,
-     "best": 3333,
-     "median": 3253
-    },
-    "punish counter": {
-     "n": 2,
-     "best": 3463,
-     "median": 3318
-    }
-   },
-   "flagged": {
-    "clean hit": 2,
-    "punish counter": 2
-   },
-   "best": 3463,
-   "max_dist": 1.54,
-   "oki": null,
-   "composed_from": "5LP > Flash Axe (L)",
-   "super_add": 2173,
-   "super_add_n": 2,
-   "transition_seen": 10,
-   "patches": {
-    "20261013": 9,
-    "20261217": 1
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 0,
-     "killed": 0,
-     "best": 3463,
-     "damage": {
-      "clean hit": {
-       "n": 4,
-       "best": 3413,
-       "median": 3193
-      },
-      "counter hit": {
-       "n": 4,
-       "best": 3333,
-       "median": 3253
-      },
-      "punish counter": {
-       "n": 1,
-       "best": 3463,
-       "median": 3463
-      }
-     },
-     "flagged": {
-      "clean hit": 2,
-      "punish counter": 1
-     },
-     "max_dist": 1.44
-    },
-    "20261217": {
-     "seen": 0,
-     "killed": 0,
-     "best": 3173,
-     "damage": {
-      "punish counter": {
-       "n": 1,
-       "best": 3173,
-       "median": 3173
-      }
-     },
-     "flagged": {
-      "punish counter": 1
-     },
-     "max_dist": 1.54
     }
    }
   },
@@ -19396,45 +18176,96 @@
    "composed_from": "5LP > 2LP > Flash Axe (L)",
    "super_add": 2000,
    "super_add_n": 4,
-   "transition_seen": 25,
+   "transition_seen": 26,
    "patches": {
     "20261013": 8
    }
   },
   {
-   "route": "5LP > 5MP > DRC > 2HP > Flash Chop (OD) > SA3 The Final Prison",
+   "route": "5LP > Flash Axe (L) > SA3 The Final Prison",
    "starter": "5LP",
-   "position": "midscreen",
-   "drive": 5,
+   "position": "corner",
+   "drive": 0,
    "super": 3,
    "stocks": 0,
    "seen": 0,
    "killed": 0,
    "damage": {
-    "counter hit": {
-     "n": 1,
-     "best": 3251,
-     "median": 3251
+    "clean hit": {
+     "n": 4,
+     "best": 3160,
+     "median": 2940
     },
-    "reversal": {
-     "n": 1,
-     "best": 3251,
-     "median": 3251
+    "counter hit": {
+     "n": 4,
+     "best": 3080,
+     "median": 3000
+    },
+    "punish counter": {
+     "n": 3,
+     "best": 3280,
+     "median": 3210
     }
    },
    "flagged": {
-    "counter hit": 1,
-    "reversal": 1
+    "clean hit": 2,
+    "punish counter": 3
    },
-   "best": 3251,
-   "max_dist": 1.32,
+   "best": 3280,
+   "max_dist": 1.54,
    "oki": null,
-   "composed_from": "5LP > 5MP > DRC > 2HP > Flash Chop (OD)",
-   "super_add": 1378,
-   "super_add_n": 2,
-   "transition_seen": 6,
+   "composed_from": "5LP > Flash Axe (L)",
+   "super_add": 1920,
+   "super_add_n": 8,
+   "transition_seen": 26,
    "patches": {
-    "20261013": 2
+    "20261013": 9,
+    "20261217": 2
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3210,
+     "damage": {
+      "clean hit": {
+       "n": 4,
+       "best": 3160,
+       "median": 2940
+      },
+      "counter hit": {
+       "n": 4,
+       "best": 3080,
+       "median": 3000
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 3210,
+       "median": 3210
+      }
+     },
+     "flagged": {
+      "clean hit": 2,
+      "punish counter": 1
+     },
+     "max_dist": 1.44
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3280,
+     "damage": {
+      "punish counter": {
+       "n": 2,
+       "best": 3280,
+       "median": 3100
+      }
+     },
+     "flagged": {
+      "punish counter": 2
+     },
+     "max_dist": 1.54
+    }
    }
   },
   {
@@ -19453,9 +18284,9 @@
      "median": 2860
     },
     "counter hit": {
-     "n": 6,
+     "n": 7,
      "best": 3220,
-     "median": 3000
+     "median": 3080
     },
     "punish counter": {
      "n": 2,
@@ -19466,7 +18297,7 @@
    "flagged": {
     "clean hit": 7,
     "punish counter": 2,
-    "counter hit": 3
+    "counter hit": 4
    },
    "best": 3220,
    "max_dist": 1.6,
@@ -19474,10 +18305,10 @@
    "composed_from": "5LP > Flash Axe (L)",
    "super_add": 1920,
    "super_add_n": 8,
-   "transition_seen": 25,
+   "transition_seen": 26,
    "patches": {
     "20261013": 11,
-    "20261217": 4
+    "20261217": 5
    },
    "by_patch": {
     "20261013": {
@@ -19519,103 +18350,16 @@
        "median": 2940
       },
       "counter hit": {
-       "n": 2,
+       "n": 3,
        "best": 3210,
-       "median": 3065
+       "median": 3080
       }
      },
      "flagged": {
       "clean hit": 2,
-      "counter hit": 2
+      "counter hit": 3
      },
      "max_dist": 1.5
-    }
-   }
-  },
-  {
-   "route": "5LP > Flash Axe (L) > SA3 The Final Prison",
-   "starter": "5LP",
-   "position": "corner",
-   "drive": 0,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 4,
-     "best": 3160,
-     "median": 2940
-    },
-    "counter hit": {
-     "n": 4,
-     "best": 3080,
-     "median": 3000
-    },
-    "punish counter": {
-     "n": 2,
-     "best": 3210,
-     "median": 3065
-    }
-   },
-   "flagged": {
-    "clean hit": 2,
-    "punish counter": 2
-   },
-   "best": 3210,
-   "max_dist": 1.54,
-   "oki": null,
-   "composed_from": "5LP > Flash Axe (L)",
-   "super_add": 1920,
-   "super_add_n": 8,
-   "transition_seen": 25,
-   "patches": {
-    "20261013": 9,
-    "20261217": 1
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 0,
-     "killed": 0,
-     "best": 3210,
-     "damage": {
-      "clean hit": {
-       "n": 4,
-       "best": 3160,
-       "median": 2940
-      },
-      "counter hit": {
-       "n": 4,
-       "best": 3080,
-       "median": 3000
-      },
-      "punish counter": {
-       "n": 1,
-       "best": 3210,
-       "median": 3210
-      }
-     },
-     "flagged": {
-      "clean hit": 2,
-      "punish counter": 1
-     },
-     "max_dist": 1.44
-    },
-    "20261217": {
-     "seen": 0,
-     "killed": 0,
-     "best": 2920,
-     "damage": {
-      "punish counter": {
-       "n": 1,
-       "best": 2920,
-       "median": 2920
-      }
-     },
-     "flagged": {
-      "punish counter": 1
-     },
-     "max_dist": 1.54
     }
    }
   },
@@ -19654,7 +18398,7 @@
    "composed_from": "5LP > 5LK > Flash Axe (L)",
    "super_add": 2000,
    "super_add_n": 4,
-   "transition_seen": 25,
+   "transition_seen": 26,
    "patches": {
     "20261013": 7
    }
@@ -19689,217 +18433,9 @@
    "composed_from": "5LP > 5LK > Flash Axe (L)",
    "super_add": 2000,
    "super_add_n": 4,
-   "transition_seen": 25,
+   "transition_seen": 26,
    "patches": {
     "20261013": 6
-   }
-  },
-  {
-   "route": "5LP > Flash Chop (OD) > SA3 The Final Prison",
-   "starter": "5LP",
-   "position": "midscreen",
-   "drive": 2,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 1,
-     "best": 2908,
-     "median": 2908
-    },
-    "counter hit": {
-     "n": 1,
-     "best": 2968,
-     "median": 2968
-    }
-   },
-   "flagged": {
-    "clean hit": 1
-   },
-   "best": 2968,
-   "max_dist": 0.8,
-   "oki": null,
-   "composed_from": "5LP > Flash Chop (OD)",
-   "super_add": 1378,
-   "super_add_n": 2,
-   "transition_seen": 6,
-   "patches": {
-    "20261013": 1,
-    "20261217": 1
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 0,
-     "killed": 0,
-     "best": 2968,
-     "damage": {
-      "counter hit": {
-       "n": 1,
-       "best": 2968,
-       "median": 2968
-      }
-     },
-     "flagged": {},
-     "max_dist": 0.75
-    },
-    "20261217": {
-     "seen": 0,
-     "killed": 0,
-     "best": 2908,
-     "damage": {
-      "clean hit": {
-       "n": 1,
-       "best": 2908,
-       "median": 2908
-      }
-     },
-     "flagged": {
-      "clean hit": 1
-     },
-     "max_dist": 0.8
-    }
-   }
-  },
-  {
-   "route": "5LP > 2LP > Flash Chop (OD) > SA3 The Final Prison",
-   "starter": "5LP",
-   "position": "midscreen",
-   "drive": 2,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 1,
-     "best": 2828,
-     "median": 2828
-    },
-    "counter hit": {
-     "n": 3,
-     "best": 2888,
-     "median": 2888
-    }
-   },
-   "flagged": {
-    "counter hit": 3,
-    "clean hit": 1
-   },
-   "best": 2888,
-   "max_dist": 1.26,
-   "oki": null,
-   "composed_from": "5LP > 2LP > Flash Chop (OD)",
-   "super_add": 1378,
-   "super_add_n": 2,
-   "transition_seen": 6,
-   "patches": {
-    "20261013": 3,
-    "20261217": 1
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 0,
-     "killed": 0,
-     "best": 2888,
-     "damage": {
-      "counter hit": {
-       "n": 3,
-       "best": 2888,
-       "median": 2888
-      }
-     },
-     "flagged": {
-      "counter hit": 3
-     },
-     "max_dist": 1.26
-    },
-    "20261217": {
-     "seen": 0,
-     "killed": 0,
-     "best": 2828,
-     "damage": {
-      "clean hit": {
-       "n": 1,
-       "best": 2828,
-       "median": 2828
-      }
-     },
-     "flagged": {
-      "clean hit": 1
-     },
-     "max_dist": 1.26
-    }
-   }
-  },
-  {
-   "route": "5LP > 2LK > 2LP > Flash Chop (OD) > SA3 The Final Prison",
-   "starter": "5LP",
-   "position": "corner",
-   "drive": 2,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 1,
-     "best": 2758,
-     "median": 2758
-    },
-    "counter hit": {
-     "n": 1,
-     "best": 2888,
-     "median": 2888
-    }
-   },
-   "flagged": {},
-   "best": 2888,
-   "max_dist": 0.75,
-   "oki": null,
-   "composed_from": "5LP > 2LK > 2LP > Flash Chop (OD)",
-   "super_add": 1378,
-   "super_add_n": 2,
-   "transition_seen": 6,
-   "patches": {
-    "20261013": 2
-   }
-  },
-  {
-   "route": "5LP > 2LP > Flash Chop (OD) > SA3 The Final Prison",
-   "starter": "5LP",
-   "position": "corner",
-   "drive": 2,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 1,
-     "best": 2683,
-     "median": 2683
-    },
-    "reversal": {
-     "n": 1,
-     "best": 2888,
-     "median": 2888
-    }
-   },
-   "flagged": {
-    "clean hit": 1,
-    "reversal": 1
-   },
-   "best": 2888,
-   "max_dist": 1.09,
-   "oki": null,
-   "composed_from": "5LP > 2LP > Flash Chop (OD)",
-   "super_add": 1378,
-   "super_add_n": 2,
-   "transition_seen": 6,
-   "patches": {
-    "20261217": 2
    }
   },
   {
@@ -20061,10 +18597,16 @@
      "n": 1,
      "best": 2438,
      "median": 2438
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 2358,
+     "median": 2358
     }
    },
    "flagged": {
-    "clean hit": 1
+    "clean hit": 1,
+    "punish counter": 1
    },
    "best": 2438,
    "max_dist": 0.8,
@@ -20075,7 +18617,7 @@
    "transition_seen": 16,
    "patches": {
     "20261013": 1,
-    "20261217": 1
+    "20261217": 2
    },
    "by_patch": {
     "20261013": {
@@ -20101,49 +18643,19 @@
        "n": 1,
        "best": 2378,
        "median": 2378
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 2358,
+       "median": 2358
       }
      },
      "flagged": {
-      "clean hit": 1
+      "clean hit": 1,
+      "punish counter": 1
      },
      "max_dist": 0.8
     }
-   }
-  },
-  {
-   "route": "5LP > 5MP > DRC > 2HP > Flash Chop (OD) > SA2 Sledgecross Hammer",
-   "starter": "5LP",
-   "position": "midscreen",
-   "drive": 5,
-   "super": 2,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 1,
-     "best": 2423,
-     "median": 2423
-    },
-    "reversal": {
-     "n": 1,
-     "best": 2423,
-     "median": 2423
-    }
-   },
-   "flagged": {
-    "counter hit": 1,
-    "reversal": 1
-   },
-   "best": 2423,
-   "max_dist": 1.32,
-   "oki": null,
-   "composed_from": "5LP > 5MP > DRC > 2HP > Flash Chop (OD)",
-   "super_add": 550,
-   "super_add_n": 2,
-   "transition_seen": 16,
-   "patches": {
-    "20261013": 2
    }
   },
   {
@@ -20234,7 +18746,7 @@
    "composed_from": "5MP > 2LP > Flash Axe (L)",
    "super_add": 2000,
    "super_add_n": 4,
-   "transition_seen": 25,
+   "transition_seen": 26,
    "patches": {
     "20261013": 1,
     "20261217": 1
@@ -20423,209 +18935,7 @@
    }
   },
   {
-   "route": "5[HP] (hold) > Prowler > Palm Jab > Prowler > Heavy Lariat > 5MP > Flash Chop (OD) > SA3 The Final Prison",
-   "starter": "5[HP] (hold)",
-   "position": "corner",
-   "drive": 2,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 2,
-     "best": 3808,
-     "median": 3808
-    }
-   },
-   "flagged": {
-    "clean hit": 2
-   },
-   "best": 3808,
-   "max_dist": 0.8,
-   "oki": null,
-   "composed_from": "5[HP] (hold) > Prowler > Palm Jab > Prowler > Heavy Lariat > 5MP > Flash Chop (OD)",
-   "super_add": 1378,
-   "super_add_n": 2,
-   "transition_seen": 6,
-   "patches": {
-    "20261217": 2
-   }
-  },
-  {
-   "route": "5[HP] (hold) > Flash Chop (OD) > SA3 The Final Prison",
-   "starter": "5[HP] (hold)",
-   "position": "midscreen",
-   "drive": 2,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 3,
-     "best": 3458,
-     "median": 3258
-    },
-    "punish counter": {
-     "n": 1,
-     "best": 3618,
-     "median": 3618
-    }
-   },
-   "flagged": {
-    "punish counter": 1
-   },
-   "best": 3618,
-   "max_dist": 1.35,
-   "oki": null,
-   "composed_from": "5[HP] (hold) > Flash Chop (OD)",
-   "super_add": 1378,
-   "super_add_n": 2,
-   "transition_seen": 6,
-   "patches": {
-    "20261013": 3,
-    "20261217": 1
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 0,
-     "killed": 0,
-     "best": 3458,
-     "damage": {
-      "clean hit": {
-       "n": 3,
-       "best": 3458,
-       "median": 3258
-      }
-     },
-     "flagged": {},
-     "max_dist": 1.35
-    },
-    "20261217": {
-     "seen": 0,
-     "killed": 0,
-     "best": 3618,
-     "damage": {
-      "punish counter": {
-       "n": 1,
-       "best": 3618,
-       "median": 3618
-      }
-     },
-     "flagged": {
-      "punish counter": 1
-     },
-     "max_dist": 0.8
-    }
-   }
-  },
-  {
-   "route": "5[HP] (hold) > Flash Chop (OD) > SA3 The Final Prison",
-   "starter": "5[HP] (hold)",
-   "position": "corner",
-   "drive": 2,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 3,
-     "best": 3418,
-     "median": 2828
-    },
-    "counter hit": {
-     "n": 1,
-     "best": 2608,
-     "median": 2608
-    }
-   },
-   "flagged": {
-    "counter hit": 1,
-    "clean hit": 3
-   },
-   "best": 3418,
-   "max_dist": 1.02,
-   "oki": null,
-   "composed_from": "5[HP] (hold) > Flash Chop (OD)",
-   "super_add": 1378,
-   "super_add_n": 2,
-   "transition_seen": 6,
-   "patches": {
-    "20261217": 4
-   }
-  },
-  {
-   "route": "5[HP] (hold) > Flash Chop (OD) > SA2 Sledgecross Hammer",
-   "starter": "5[HP] (hold)",
-   "position": "midscreen",
-   "drive": 2,
-   "super": 2,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 3,
-     "best": 2928,
-     "median": 2728
-    },
-    "punish counter": {
-     "n": 1,
-     "best": 3088,
-     "median": 3088
-    }
-   },
-   "flagged": {
-    "punish counter": 1
-   },
-   "best": 3088,
-   "max_dist": 1.35,
-   "oki": null,
-   "composed_from": "5[HP] (hold) > Flash Chop (OD)",
-   "super_add": 848,
-   "super_add_n": 4,
-   "transition_seen": 16,
-   "patches": {
-    "20261013": 3,
-    "20261217": 1
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 0,
-     "killed": 0,
-     "best": 2928,
-     "damage": {
-      "clean hit": {
-       "n": 3,
-       "best": 2928,
-       "median": 2728
-      }
-     },
-     "flagged": {},
-     "max_dist": 1.35
-    },
-    "20261217": {
-     "seen": 0,
-     "killed": 0,
-     "best": 3088,
-     "damage": {
-      "punish counter": {
-       "n": 1,
-       "best": 3088,
-       "median": 3088
-      }
-     },
-     "flagged": {
-      "punish counter": 1
-     },
-     "max_dist": 0.8
-    }
-   }
-  },
-  {
-   "route": "5[HP] (hold) > Prowler > Palm Jab > Prowler > Heavy Lariat > 5MP > Flash Chop (OD) > SA2 Sledgecross Hammer",
+   "route": "5[HP] (hold) > Palm Jab (Prowler~LP) > Heavy Lariat (Prowler~HP) > 5MP > Flash Chop (OD) > SA2 Sledgecross Hammer",
    "starter": "5[HP] (hold)",
    "position": "corner",
    "drive": 2,
@@ -20646,7 +18956,7 @@
    "best": 2980,
    "max_dist": 0.8,
    "oki": null,
-   "composed_from": "5[HP] (hold) > Prowler > Palm Jab > Prowler > Heavy Lariat > 5MP > Flash Chop (OD)",
+   "composed_from": "5[HP] (hold) > Palm Jab (Prowler~LP) > Heavy Lariat (Prowler~HP) > 5MP > Flash Chop (OD)",
    "super_add": 550,
    "super_add_n": 2,
    "transition_seen": 16,
@@ -20668,15 +18978,9 @@
      "n": 3,
      "best": 2888,
      "median": 2298
-    },
-    "counter hit": {
-     "n": 1,
-     "best": 2078,
-     "median": 2078
     }
    },
    "flagged": {
-    "counter hit": 1,
     "clean hit": 3
    },
    "best": 2888,
@@ -20687,7 +18991,135 @@
    "super_add_n": 4,
    "transition_seen": 16,
    "patches": {
-    "20261217": 4
+    "20261217": 3
+   }
+  },
+  {
+   "route": "Air Stampede (Prowler~MK) > DR > 2HP > Flash Axe (M) > Critical Art (The Final Prison)",
+   "starter": "Air Stampede (Prowler~MK)",
+   "position": "midscreen",
+   "drive": 1,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "punish counter": {
+     "n": 2,
+     "best": 4809,
+     "median": 4809
+    }
+   },
+   "flagged": {
+    "punish counter": 2
+   },
+   "best": 4809,
+   "max_dist": 1.16,
+   "oki": null,
+   "composed_from": "Air Stampede (Prowler~MK) > DR > 2HP > Flash Axe (M)",
+   "super_add": 2355,
+   "super_add_n": 2,
+   "transition_seen": 3,
+   "patches": {
+    "20261217": 2
+   }
+  },
+  {
+   "route": "Air Stampede (Prowler~MK) > DR > 2HP > Flash Axe (M) > SA3 The Final Prison",
+   "starter": "Air Stampede (Prowler~MK)",
+   "position": "midscreen",
+   "drive": 1,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "punish counter": {
+     "n": 2,
+     "best": 4579,
+     "median": 4579
+    }
+   },
+   "flagged": {
+    "punish counter": 2
+   },
+   "best": 4579,
+   "max_dist": 1.16,
+   "oki": null,
+   "composed_from": "Air Stampede (Prowler~MK) > DR > 2HP > Flash Axe (M)",
+   "super_add": 2125,
+   "super_add_n": 4,
+   "transition_seen": 14,
+   "patches": {
+    "20261217": 2
+   }
+  },
+  {
+   "route": "Air Stampede (Prowler~MK) > DR > 2HP > Slashing Elbow (Prowler~6~P) > SA1 Raging Spear",
+   "starter": "Air Stampede (Prowler~MK)",
+   "position": "midscreen",
+   "drive": 1,
+   "super": 1,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 3294,
+     "median": 3294
+    },
+    "punish counter": {
+     "n": 2,
+     "best": 3294,
+     "median": 3294
+    }
+   },
+   "flagged": {
+    "punish counter": 2
+   },
+   "best": 3294,
+   "max_dist": 0.52,
+   "oki": null,
+   "composed_from": "Air Stampede (Prowler~MK) > DR > 2HP > Slashing Elbow (Prowler~6~P)",
+   "super_add": 840,
+   "super_add_n": 5,
+   "transition_seen": 8,
+   "patches": {
+    "20261013": 1,
+    "20261217": 2
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3294,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 3294,
+       "median": 3294
+      }
+     },
+     "flagged": {},
+     "max_dist": 0.47
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3294,
+     "damage": {
+      "punish counter": {
+       "n": 2,
+       "best": 3294,
+       "median": 3294
+      }
+     },
+     "flagged": {
+      "punish counter": 2
+     },
+     "max_dist": 0.52
+    }
    }
   },
   {
@@ -20817,136 +19249,44 @@
    }
   },
   {
-   "route": "Prowler > Air Stampede > DR > 2HP > Flash Axe (M) > Critical Art (The Final Prison)",
-   "starter": "Prowler > Air Stampede",
-   "position": "midscreen",
-   "drive": 1,
-   "super": 3,
+   "route": "Heavy Lariat (hold) (Prowler~[HP]) > Power Drop (OD) > SA2 Omega Wing Buster",
+   "starter": "Heavy Lariat (hold) (Prowler~[HP])",
+   "position": "corner",
+   "drive": 2,
+   "super": 2,
    "stocks": 0,
    "seen": 0,
    "killed": 0,
    "damage": {
-    "punish counter": {
-     "n": 2,
-     "best": 4704,
-     "median": 4704
-    }
-   },
-   "flagged": {
-    "punish counter": 2
-   },
-   "best": 4704,
-   "max_dist": 1.16,
-   "oki": null,
-   "composed_from": "Prowler > Air Stampede > DR > 2HP > Flash Axe (M)",
-   "super_add": 2250,
-   "super_add_n": 3,
-   "transition_seen": 3,
-   "patches": {
-    "20261217": 2
-   }
-  },
-  {
-   "route": "Prowler > Air Stampede > DR > 2HP > Flash Axe (M) > SA3 The Final Prison",
-   "starter": "Prowler > Air Stampede",
-   "position": "midscreen",
-   "drive": 1,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "punish counter": {
-     "n": 2,
-     "best": 3331,
-     "median": 3331
-    }
-   },
-   "flagged": {
-    "punish counter": 2
-   },
-   "best": 3331,
-   "max_dist": 1.16,
-   "oki": null,
-   "composed_from": "Prowler > Air Stampede > DR > 2HP > Flash Axe (M)",
-   "super_add": 877,
-   "super_add_n": 3,
-   "transition_seen": 14,
-   "patches": {
-    "20261217": 2
-   }
-  },
-  {
-   "route": "Prowler > Air Stampede > DR > 2HP > Prowler > Slashing Elbow > SA1 Raging Spear",
-   "starter": "Prowler > Air Stampede",
-   "position": "midscreen",
-   "drive": 1,
-   "super": 1,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
+    "counter hit": {
      "n": 1,
-     "best": 3294,
-     "median": 3294
+     "best": 4556,
+     "median": 4556
     },
     "punish counter": {
      "n": 2,
-     "best": 3294,
-     "median": 3294
+     "best": 4556,
+     "median": 4556
     }
    },
    "flagged": {
-    "punish counter": 2
+    "punish counter": 2,
+    "counter hit": 1
    },
-   "best": 3294,
-   "max_dist": 0.52,
+   "best": 4556,
+   "max_dist": 1.3,
    "oki": null,
-   "composed_from": "Prowler > Air Stampede > DR > 2HP > Prowler > Slashing Elbow",
-   "super_add": 840,
-   "super_add_n": 5,
-   "transition_seen": 8,
+   "composed_from": "Heavy Lariat (hold) (Prowler~[HP]) > Power Drop (OD)",
+   "super_add": 1166,
+   "super_add_n": 2,
+   "transition_seen": 9,
    "patches": {
-    "20261013": 1,
-    "20261217": 2
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 0,
-     "killed": 0,
-     "best": 3294,
-     "damage": {
-      "clean hit": {
-       "n": 1,
-       "best": 3294,
-       "median": 3294
-      }
-     },
-     "flagged": {},
-     "max_dist": 0.47
-    },
-    "20261217": {
-     "seen": 0,
-     "killed": 0,
-     "best": 3294,
-     "damage": {
-      "punish counter": {
-       "n": 2,
-       "best": 3294,
-       "median": 3294
-      }
-     },
-     "flagged": {
-      "punish counter": 2
-     },
-     "max_dist": 0.52
-    }
+    "20261217": 3
    }
   },
   {
-   "route": "Prowler > Heavy Lariat (hold) > 2LP > Flash Axe (L) > Critical Art (The Final Prison)",
-   "starter": "Prowler > Heavy Lariat (hold)",
+   "route": "Heavy Lariat (hold) (Prowler~[HP]) > 2LP > Flash Axe (L) > Critical Art (The Final Prison)",
+   "starter": "Heavy Lariat (hold) (Prowler~[HP])",
    "position": "midscreen",
    "drive": 0,
    "super": 3,
@@ -20972,7 +19312,7 @@
    "best": 4543,
    "max_dist": 0.75,
    "oki": null,
-   "composed_from": "Prowler > Heavy Lariat (hold) > 2LP > Flash Axe (L)",
+   "composed_from": "Heavy Lariat (hold) (Prowler~[HP]) > 2LP > Flash Axe (L)",
    "super_add": 2173,
    "super_add_n": 2,
    "transition_seen": 10,
@@ -20981,44 +19321,8 @@
    }
   },
   {
-   "route": "Prowler > Heavy Lariat (hold) > SP2_OD_NGA_4 > SA2 Omega Wing Buster",
-   "starter": "Prowler > Heavy Lariat (hold)",
-   "position": "corner",
-   "drive": 0,
-   "super": 2,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 1,
-     "best": 4458,
-     "median": 4458
-    },
-    "punish counter": {
-     "n": 2,
-     "best": 4458,
-     "median": 4458
-    }
-   },
-   "flagged": {
-    "punish counter": 2,
-    "counter hit": 1
-   },
-   "best": 4458,
-   "max_dist": 1.3,
-   "oki": null,
-   "composed_from": "Prowler > Heavy Lariat (hold) > SP2_OD_NGA_4",
-   "super_add": 1068,
-   "super_add_n": 4,
-   "transition_seen": 8,
-   "patches": {
-    "20261217": 3
-   }
-  },
-  {
-   "route": "Prowler > Heavy Lariat (hold) > 2LP > Flash Axe (L) > SA3 The Final Prison",
-   "starter": "Prowler > Heavy Lariat (hold)",
+   "route": "Heavy Lariat (hold) (Prowler~[HP]) > 2LP > Flash Axe (L) > SA3 The Final Prison",
+   "starter": "Heavy Lariat (hold) (Prowler~[HP])",
    "position": "midscreen",
    "drive": 0,
    "super": 3,
@@ -21044,17 +19348,17 @@
    "best": 4370,
    "max_dist": 0.75,
    "oki": null,
-   "composed_from": "Prowler > Heavy Lariat (hold) > 2LP > Flash Axe (L)",
+   "composed_from": "Heavy Lariat (hold) (Prowler~[HP]) > 2LP > Flash Axe (L)",
    "super_add": 2000,
    "super_add_n": 4,
-   "transition_seen": 25,
+   "transition_seen": 26,
    "patches": {
     "20261217": 2
    }
   },
   {
-   "route": "Prowler > Slashing Elbow > DR > 5LP > Flash Axe (M) > Critical Art (The Final Prison)",
-   "starter": "Prowler > Slashing Elbow",
+   "route": "Slashing Elbow (Prowler~6~P) > DR > 5LP > Flash Axe (M) > Critical Art (The Final Prison)",
+   "starter": "Slashing Elbow (Prowler~6~P)",
    "position": "midscreen",
    "drive": 1,
    "super": 3,
@@ -21064,32 +19368,32 @@
    "damage": {
     "clean hit": {
      "n": 2,
-     "best": 4244,
-     "median": 4244
+     "best": 4349,
+     "median": 4349
     },
     "punish counter": {
      "n": 1,
-     "best": 4244,
-     "median": 4244
+     "best": 4349,
+     "median": 4349
     }
    },
    "flagged": {
     "punish counter": 1
    },
-   "best": 4244,
+   "best": 4349,
    "max_dist": 0.98,
    "oki": null,
-   "composed_from": "Prowler > Slashing Elbow > DR > 5LP > Flash Axe (M)",
-   "super_add": 2250,
-   "super_add_n": 3,
+   "composed_from": "Slashing Elbow (Prowler~6~P) > DR > 5LP > Flash Axe (M)",
+   "super_add": 2355,
+   "super_add_n": 2,
    "transition_seen": 3,
    "patches": {
     "20261013": 3
    }
   },
   {
-   "route": "Prowler > Slashing Elbow > DR > 5LP > Flash Axe (M) > SA3 The Final Prison",
-   "starter": "Prowler > Slashing Elbow",
+   "route": "Slashing Elbow (Prowler~6~P) > DR > 5LP > Flash Axe (M) > SA3 The Final Prison",
+   "starter": "Slashing Elbow (Prowler~6~P)",
    "position": "midscreen",
    "drive": 1,
    "super": 3,
@@ -21099,199 +19403,27 @@
    "damage": {
     "clean hit": {
      "n": 2,
-     "best": 2871,
-     "median": 2871
+     "best": 4119,
+     "median": 4119
     },
     "punish counter": {
      "n": 1,
-     "best": 2871,
-     "median": 2871
+     "best": 4119,
+     "median": 4119
     }
    },
    "flagged": {
     "punish counter": 1
    },
-   "best": 2871,
+   "best": 4119,
    "max_dist": 0.98,
    "oki": null,
-   "composed_from": "Prowler > Slashing Elbow > DR > 5LP > Flash Axe (M)",
-   "super_add": 877,
-   "super_add_n": 3,
+   "composed_from": "Slashing Elbow (Prowler~6~P) > DR > 5LP > Flash Axe (M)",
+   "super_add": 2125,
+   "super_add_n": 4,
    "transition_seen": 14,
    "patches": {
     "20261013": 3
-   }
-  },
-  {
-   "route": "Prowler > Slashing Elbow > SA1 Raging Spear",
-   "starter": "Prowler > Slashing Elbow",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 1,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 45,
-     "best": 2218,
-     "median": 1840
-    },
-    "counter hit": {
-     "n": 6,
-     "best": 2040,
-     "median": 2040
-    },
-    "punish counter": {
-     "n": 1,
-     "best": 1680,
-     "median": 1680
-    }
-   },
-   "flagged": {
-    "clean hit": 17,
-    "punish counter": 1,
-    "counter hit": 6
-   },
-   "best": 2218,
-   "max_dist": 1.54,
-   "oki": null,
-   "composed_from": "Prowler > Slashing Elbow",
-   "super_add": 840,
-   "super_add_n": 5,
-   "transition_seen": 8,
-   "patches": {
-    "20261013": 38,
-    "20261217": 14
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 0,
-     "killed": 0,
-     "best": 2218,
-     "damage": {
-      "clean hit": {
-       "n": 36,
-       "best": 2218,
-       "median": 1840
-      },
-      "counter hit": {
-       "n": 1,
-       "best": 1990,
-       "median": 1990
-      },
-      "punish counter": {
-       "n": 1,
-       "best": 1680,
-       "median": 1680
-      }
-     },
-     "flagged": {
-      "clean hit": 8,
-      "punish counter": 1,
-      "counter hit": 1
-     },
-     "max_dist": 1.47
-    },
-    "20261217": {
-     "seen": 0,
-     "killed": 0,
-     "best": 2040,
-     "damage": {
-      "clean hit": {
-       "n": 9,
-       "best": 1984,
-       "median": 1840
-      },
-      "counter hit": {
-       "n": 5,
-       "best": 2040,
-       "median": 2040
-      }
-     },
-     "flagged": {
-      "counter hit": 5,
-      "clean hit": 9
-     },
-     "max_dist": 1.54
-    }
-   }
-  },
-  {
-   "route": "Prowler > Slashing Elbow > SA1 Raging Spear",
-   "starter": "Prowler > Slashing Elbow",
-   "position": "corner",
-   "drive": 0,
-   "super": 1,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 7,
-     "best": 1840,
-     "median": 1840
-    },
-    "counter hit": {
-     "n": 1,
-     "best": 1847,
-     "median": 1847
-    }
-   },
-   "flagged": {
-    "clean hit": 3,
-    "counter hit": 1
-   },
-   "best": 1847,
-   "max_dist": 1.34,
-   "oki": null,
-   "composed_from": "Prowler > Slashing Elbow",
-   "super_add": 840,
-   "super_add_n": 5,
-   "transition_seen": 8,
-   "patches": {
-    "20261013": 6,
-    "20261217": 2
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 0,
-     "killed": 0,
-     "best": 1847,
-     "damage": {
-      "clean hit": {
-       "n": 5,
-       "best": 1840,
-       "median": 1840
-      },
-      "counter hit": {
-       "n": 1,
-       "best": 1847,
-       "median": 1847
-      }
-     },
-     "flagged": {
-      "clean hit": 1,
-      "counter hit": 1
-     },
-     "max_dist": 1.34
-    },
-    "20261217": {
-     "seen": 0,
-     "killed": 0,
-     "best": 1840,
-     "damage": {
-      "clean hit": {
-       "n": 2,
-       "best": 1840,
-       "median": 1840
-      }
-     },
-     "flagged": {
-      "clean hit": 2
-     },
-     "max_dist": 1.26
-    }
    }
   },
   {
@@ -21305,7 +19437,7 @@
    "killed": 0,
    "damage": {
     "clean hit": {
-     "n": 1,
+     "n": 2,
      "best": 4555,
      "median": 4555
     },
@@ -21322,7 +19454,7 @@
    },
    "flagged": {
     "counter hit": 3,
-    "clean hit": 1,
+    "clean hit": 2,
     "punish counter": 1
    },
    "best": 4715,
@@ -21334,7 +19466,7 @@
    "transition_seen": 3,
    "patches": {
     "20261013": 1,
-    "20261217": 4
+    "20261217": 5
    },
    "by_patch": {
     "20261013": {
@@ -21359,7 +19491,7 @@
      "best": 4715,
      "damage": {
       "clean hit": {
-       "n": 1,
+       "n": 2,
        "best": 4555,
        "median": 4555
       },
@@ -21375,7 +19507,7 @@
       }
      },
      "flagged": {
-      "clean hit": 1,
+      "clean hit": 2,
       "punish counter": 1,
       "counter hit": 2
      },
@@ -21384,70 +19516,7 @@
    }
   },
   {
-   "route": "j.HP > 2HP > Prowler > Palm Jab > Prowler > Heavy Lariat > 5LK > Flash Chop (OD) > SA3 The Final Prison",
-   "starter": "j.HP",
-   "position": "midscreen",
-   "drive": 2,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "punish counter": {
-     "n": 2,
-     "best": 4908,
-     "median": 4908
-    }
-   },
-   "flagged": {
-    "punish counter": 1
-   },
-   "best": 4908,
-   "max_dist": 0.85,
-   "oki": null,
-   "composed_from": "j.HP > 2HP > Prowler > Palm Jab > Prowler > Heavy Lariat > 5LK > Flash Chop (OD)",
-   "super_add": 1378,
-   "super_add_n": 2,
-   "transition_seen": 6,
-   "patches": {
-    "20261013": 1,
-    "20261217": 1
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 0,
-     "killed": 0,
-     "best": 4908,
-     "damage": {
-      "punish counter": {
-       "n": 1,
-       "best": 4908,
-       "median": 4908
-      }
-     },
-     "flagged": {},
-     "max_dist": 0.85
-    },
-    "20261217": {
-     "seen": 0,
-     "killed": 0,
-     "best": 4908,
-     "damage": {
-      "punish counter": {
-       "n": 1,
-       "best": 4908,
-       "median": 4908
-      }
-     },
-     "flagged": {
-      "punish counter": 1
-     },
-     "max_dist": 0.44
-    }
-   }
-  },
-  {
-   "route": "j.HP > 2HP > Prowler > Palm Jab > Prowler > Heavy Lariat > 5MP > Flash Axe (M) > Critical Art (The Final Prison)",
+   "route": "j.HP > 2HP > Palm Jab (Prowler~LP) > Heavy Lariat (Prowler~HP) > 5MP > Flash Axe (M) > Critical Art (The Final Prison)",
    "starter": "j.HP",
    "position": "corner",
    "drive": 0,
@@ -21468,7 +19537,7 @@
    "best": 4670,
    "max_dist": 0.75,
    "oki": null,
-   "composed_from": "j.HP > 2HP > Prowler > Palm Jab > Prowler > Heavy Lariat > 5MP > Flash Axe (M)",
+   "composed_from": "j.HP > 2HP > Palm Jab (Prowler~LP) > Heavy Lariat (Prowler~HP) > 5MP > Flash Axe (M)",
    "super_add": 2250,
    "super_add_n": 3,
    "transition_seen": 3,
@@ -21477,7 +19546,7 @@
    }
   },
   {
-   "route": "j.HP > 2HP > Prowler > Palm Jab > Prowler > Heavy Lariat > 5LK > Flash Chop (OD) > SA2 Sledgecross Hammer",
+   "route": "j.HP > 2HP > Palm Jab (Prowler~LP) > Heavy Lariat (Prowler~HP) > 5LK > Flash Chop (OD) > SA2 Sledgecross Hammer",
    "starter": "j.HP",
    "position": "midscreen",
    "drive": 2,
@@ -21498,7 +19567,7 @@
    "best": 4080,
    "max_dist": 0.85,
    "oki": null,
-   "composed_from": "j.HP > 2HP > Prowler > Palm Jab > Prowler > Heavy Lariat > 5LK > Flash Chop (OD)",
+   "composed_from": "j.HP > 2HP > Palm Jab (Prowler~LP) > Heavy Lariat (Prowler~HP) > 5LK > Flash Chop (OD)",
    "super_add": 550,
    "super_add_n": 2,
    "transition_seen": 16,
@@ -21540,7 +19609,7 @@
    }
   },
   {
-   "route": "j.HP > 2HP > Prowler > Palm Jab > Prowler > Heavy Lariat > 5MP > Flash Axe (M) > SA3 The Final Prison",
+   "route": "j.HP > 2HP > Palm Jab (Prowler~LP) > Heavy Lariat (Prowler~HP) > 5MP > Flash Axe (M) > SA3 The Final Prison",
    "starter": "j.HP",
    "position": "corner",
    "drive": 0,
@@ -21561,12 +19630,84 @@
    "best": 3297,
    "max_dist": 0.75,
    "oki": null,
-   "composed_from": "j.HP > 2HP > Prowler > Palm Jab > Prowler > Heavy Lariat > 5MP > Flash Axe (M)",
+   "composed_from": "j.HP > 2HP > Palm Jab (Prowler~LP) > Heavy Lariat (Prowler~HP) > 5MP > Flash Axe (M)",
    "super_add": 877,
    "super_add_n": 3,
    "transition_seen": 14,
    "patches": {
     "20261013": 2
+   }
+  },
+  {
+   "route": "j.LK > 5LP > Flash Axe (L) > Critical Art (The Final Prison)",
+   "starter": "j.LK",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 3873,
+     "median": 3873
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 3763,
+     "median": 3763
+    }
+   },
+   "flagged": {
+    "punish counter": 1,
+    "clean hit": 1
+   },
+   "best": 3873,
+   "max_dist": 0.39,
+   "oki": null,
+   "composed_from": "j.LK > 5LP > Flash Axe (L)",
+   "super_add": 2173,
+   "super_add_n": 2,
+   "transition_seen": 10,
+   "patches": {
+    "20261217": 2
+   }
+  },
+  {
+   "route": "j.LK > 5LP > Flash Axe (L) > SA3 The Final Prison",
+   "starter": "j.LK",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 3700,
+     "median": 3700
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 3590,
+     "median": 3590
+    }
+   },
+   "flagged": {
+    "punish counter": 1,
+    "clean hit": 1
+   },
+   "best": 3700,
+   "max_dist": 0.39,
+   "oki": null,
+   "composed_from": "j.LK > 5LP > Flash Axe (L)",
+   "super_add": 2000,
+   "super_add_n": 4,
+   "transition_seen": 26,
+   "patches": {
+    "20261217": 2
    }
   },
   {
@@ -21598,6 +19739,36 @@
    }
   },
   {
+   "route": "j.LK > 2LP > Flash Axe (L) > Critical Art (The Final Prison)",
+   "starter": "j.LK",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "punish counter": {
+     "n": 3,
+     "best": 3473,
+     "median": 3473
+    }
+   },
+   "flagged": {
+    "punish counter": 3
+   },
+   "best": 3473,
+   "max_dist": 0.52,
+   "oki": null,
+   "composed_from": "j.LK > 2LP > Flash Axe (L)",
+   "super_add": 2173,
+   "super_add_n": 2,
+   "transition_seen": 10,
+   "patches": {
+    "20261217": 3
+   }
+  },
+  {
    "route": "j.LK > 5LP > 2LP > Flash Axe (L) > SA3 The Final Prison",
    "starter": "j.LK",
    "position": "midscreen",
@@ -21620,43 +19791,37 @@
    "composed_from": "j.LK > 5LP > 2LP > Flash Axe (L)",
    "super_add": 2000,
    "super_add_n": 4,
-   "transition_seen": 25,
+   "transition_seen": 26,
    "patches": {
     "20261013": 2
    }
   },
   {
-   "route": "j.LK > 5LP > Flash Chop (OD) > SA3 The Final Prison",
+   "route": "j.LK > 2LP > Flash Axe (L) > SA3 The Final Prison",
    "starter": "j.LK",
    "position": "midscreen",
-   "drive": 2,
+   "drive": 0,
    "super": 3,
    "stocks": 0,
    "seen": 0,
    "killed": 0,
    "damage": {
-    "clean hit": {
-     "n": 1,
-     "best": 3208,
-     "median": 3208
-    },
     "punish counter": {
-     "n": 2,
-     "best": 3268,
-     "median": 3008
+     "n": 3,
+     "best": 3300,
+     "median": 3300
     }
    },
    "flagged": {
-    "clean hit": 1,
-    "punish counter": 2
+    "punish counter": 3
    },
-   "best": 3268,
-   "max_dist": 0.24,
+   "best": 3300,
+   "max_dist": 0.52,
    "oki": null,
-   "composed_from": "j.LK > 5LP > Flash Chop (OD)",
-   "super_add": 1378,
-   "super_add_n": 2,
-   "transition_seen": 6,
+   "composed_from": "j.LK > 2LP > Flash Axe (L)",
+   "super_add": 2000,
+   "super_add_n": 4,
+   "transition_seen": 26,
    "patches": {
     "20261217": 3
    }

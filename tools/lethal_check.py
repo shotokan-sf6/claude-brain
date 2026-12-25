@@ -74,8 +74,8 @@ CA_HP = 2500   # Critical Art: the attacker at 25% of 10,000 life or less
 # Tables: shotokan/store/schema.sql (2026-12-10). STORE.ensure(con) creates them.
 _lib = {}   # (char, patch) -> routes (T-105: one view per patch)
 _raw = {}   # char -> (routes, patch_order) as stored
-LONE_OK = re.compile(r'^(j\.)?[25]?L[PK]$|^2MK$')   # a lone light or 2MK: can't be confirmed, never a missed lethal
-LIGHT = re.compile(r'^(j\.)?[25]?L[PK]$')
+LONE_OK = re.compile(r'^(j\.)?[25]?L[PK]( \(1\+ drink\))?$|^2MK$')   # a lone light or 2MK: can't be confirmed, never a missed lethal
+LIGHT = re.compile(r'^(j\.)?[25]?L[PK]( \(1\+ drink\))?$')
 LONE_LIGHT_PC = True    # T-53 (shog, 2026-12-16): a lone punish-counter light can be a missed lethal (captures with counter flags)
 LONE_LIGHT_CH = False   # a lone counter-hit light too? Off: see CH_CONFIRM_MIN and counter_hit_light_confirms()
 CH_CONFIRM_MIN = 0.60   # notables must turn this share of counter-hit lights with a route into a combo for the rule to apply
@@ -260,7 +260,7 @@ def _combo_route_exists(char, starter, pos, drive, sup, dist, stocks, att_hp, co
     return anyr, chr_
 
 
-GROUND_LIGHTS = ('5LP', '2LP', '5LK', '2LK')
+GROUND_LIGHTS = ('5LP', '2LP', '5LK', '2LK', '5LP (1+ drink)')   # the last: Jamie's 5LP with drinks (T-219)
 KIND_COND = {'clean hit': 'natural', 'counter hit': 'CH', 'punish counter': 'PC'}
 # Light confirms per player (T-66, 2026-12-16): set_stats / game_stats counters written with the lethal check, read by the
 # registry's ch_light_confirm_pct, pc_light_confirm_pct, clean_light_confirm_pct and ch_route_pct

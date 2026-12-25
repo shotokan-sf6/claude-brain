@@ -9,9 +9,9 @@ Definitions (from the captures, every reviewed game in sf6.db):
   projectile isn't named yet (JP), aren't measured.
 - FDR: a Drive Rush (Drive Parry > Drive Rush) started within --window frames (default 30) of the fireball's recovery.
   Fireball state when the rush starts: 'hit' (the opponent was hit by it), 'blocked' (blockstun), 'neutral' (neither).
-- follow-up: the first attack, throw or special started after the rush (within 45 frames): throw / low strike (2LK,
-  2MK, 2HK and labels with 'low') / other strike (mid, overhead or unclear: overheads aren't told apart from mids) /
-  none.
+- follow-up: the first attack, throw or special started after the rush (within 45 frames): throw / command grab
+  (a special that grabs) / low strike (the guard data says low: guard.guard_of) / other strike (mid, overhead or unknown) /
+  none. Stances, runs and feints have no hitbox: what comes out of them counts. Move names are the analyzer's (label_capture).
 - outcome, over the exchange (from the rush start until 30 frames after both players are out of hit / block stun,
   capped at 300 frames): damage dealt and taken (HP lost, including the fireball's own damage if it lands after the
   rush starts), who was hit first ('opened up' / 'checked' / 'neither').
@@ -28,17 +28,17 @@ import argparse, collections as C, json, os, re, sqlite3, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import shared_core_analyze as A
+from shotokan import guard as G   # how a move must be blocked: low, mid, overhead, throw (T-173)
 
 # label prefixes (after A.pretty) that are ground fireballs, per character; raw-name fallbacks for unnamed codes
 FIREBALLS = {
     'Ryu': ('Hadoken',), 'Ken': ('Hadoken',), 'Akuma': ('Gou Hadoken',), 'Luke': ('Sand Blast',),
-    'Chun-Li': ('Kikoken', 'KIKOUKEN'), 'Guile': ('Sonic Boom', 'SONICBOOM'), 'AKI': ('Nightshade Pulse',),
+    'Chun-Li': ('Kikoken', 'KIKOUKEN'), 'Guile': ('Sonic Boom', 'Sonic Cross', 'SONICBOOM'), 'AKI': ('Nightshade Pulse',),
     'Mai': ('Kachousen',), 'Ingrid': ('Sun Shot',), 'Sagat': ('High Tiger Shot', 'Low Tiger Shot', 'Tiger Shot'),
     'Dhalsim': ('Yoga Fire', 'YOGAFIRE'), 'Dee Jay': ('Air Slasher',), 'Terry': ('Power Wave',),
-    'Rashid': ('Whirlwind Shot',), 'Juri': ('Fuha (stock release)',),
+    'Rashid': ('Whirlwind Shot',), 'Juri': ('Saihasho',),   # Fuhajin (214K) stores a stock with a kick: no projectile
 }
 NOT_FB = ('follow-up', 'Zanku')
-LOW = re.compile(r'^2[LMH]K\b|low', re.I)
 RUSH = ('ATK_CTA_RUSH', 'ATK_CTA_DASH', 'DRIVE_RUSH')   # DRIVE_RUSH: Chun-Li and C. Viper (2026-12-16)
 STUN = ('DAMAGE', 'DEF', 'DOWN', 'HOLD', 'PASSIVE')
 
@@ -66,16 +66,25 @@ def exchange(fr, k, me, op):
     return dealt, taken, first or 'neither', end
 
 
+def attack_kind(raw, lab, char):
+    """'throw' (the character's normal throw), 'command grab' (a special that grabs: no throw attempt, no strike either), 'low strike',
+    'other strike', or None (a block / hit reaction, a rush, a parry, a move without a hitbox). By the guard data, not the words in the
+    label (T-219: 'Body Blow' and 'Low Smash Combination' read as lows; Enfold and Mexican Typhoon as strikes)."""
+    if raw.startswith(RUSH) or raw.startswith(('DPA', 'BAS_', 'GRD', 'DMG', 'DEF')) or re.match(r'^\d{4}_', raw): return None
+    if lab.startswith('Throw') or lab.startswith(('Back Throw', 'Forward Throw')) or raw.startswith(('NGS', 'NGA')): return 'throw'
+    if not (raw.startswith(('ATK_', 'SPA_', 'SAA', 'SA')) or re.match(r'^\d', raw)): return None
+    g = G.guard_of(char, lab)
+    if g == 'throw' or 'command grab' in lab.lower(): return 'command grab'
+    if g == 'none': return None   # a stance, run or feint: what comes out of it is the follow-up
+    return 'low strike' if g == 'low' else 'other strike'
+
+
 def follow_up(fr, r, me, char, names):
     for q in range(r + 1, min(len(fr), r + 45)):
         raw = A.mname(names, me, fr[q][me]['action_id'])
-        if raw.startswith(RUSH) or raw.startswith(('DPA', 'BAS_', 'GRD', 'DMG', 'DEF')): continue
         lab = A.pretty(raw, char)
-        if raw.startswith(('NGS', 'NGA')) or lab.startswith('Throw') or 'command grab' in lab.lower() or 'throw' in lab.lower():
-            return 'throw', lab
-        if re.match(r'^\d{4}_', raw): continue   # block / hit reactions
-        if raw.startswith(('ATK_', 'SPA_', 'SAA', 'SA')) or re.match(r'^\d', raw):
-            return ('low strike' if LOW.search(lab) else 'other strike'), lab
+        kind = attack_kind(raw, lab, char)
+        if kind: return kind, lab
     return 'none', ''
 
 
@@ -94,15 +103,6 @@ def contact(fr, r, me, op, names, span=60):
     return 'no contact', '-', None
 
 
-def classify(raw, lab):
-    if raw.startswith(('NGS', 'NGA')) or lab.startswith('Throw') or 'command grab' in lab.lower() or 'throw' in lab.lower():
-        return 'throw'
-    if re.match(r'^\d{4}_', raw) or raw.startswith(RUSH) or raw.startswith(('DPA', 'BAS_', 'GRD', 'DMG', 'DEF')): return None
-    if raw.startswith(('ATK_', 'SPA_', 'SAA', 'SA')) or re.match(r'^\d', raw):
-        return 'low strike' if LOW.search(lab) else 'other strike'
-    return None
-
-
 def mixup(fr, q0, me, op, names, char):
     """The decision after the first blocked button: the attacker's next new attack or throw (within 40 frames of the
     defender leaving blockstun), its result and the defender's stance. Waiting (no new action) counts as 'wait'."""
@@ -114,7 +114,7 @@ def mixup(fr, q0, me, op, names, char):
         if free is not None and q > free + 40: break
         raw = A.mname(names, me, fr[q][me]['action_id'])
         if raw != cur:
-            cur = raw; kind = classify(raw, A.pretty(raw, char))
+            cur = raw; kind = attack_kind(raw, A.pretty(raw, char), char)
             if kind:
                 res, guard, _ = contact(fr, q - 1, me, op, names, 40)
                 return kind, A.pretty(raw, char), res, guard
@@ -123,7 +123,8 @@ def mixup(fr, q0, me, op, names, char):
 
 
 def scan_game(cap, sides):
-    fr, mn, inf = cap['frames'], cap['move_names'], cap['info']
+    _, mn = A.label_capture(cap)   # the analyzer's names (T-219: read raw, Juri's fireballs had no name this script knew)
+    fr, inf = cap['frames'], cap['info']
     rr = inf.get('round_results') or []
     rows, rounds = [], C.defaultdict(lambda: dict(fdr=0, net=0, raw=0, raw_net=0, won=None))
     for me, op in (('p1', 'p2'), ('p2', 'p1')):
@@ -192,7 +193,7 @@ def summarize(rows):
                 drive_bars_per=round(bars / n, 2), net_per_bar=round(s('net') / bars) if bars else None,
                 contact=dict(C.Counter(r['contact'] for r in rows).most_common()),
                 first_button_vs_guard={f'{fu} vs {g}': dict(n=len(sel), landed=round(sum(r['contact'] in ('hit', 'thrown') for r in sel) / len(sel), 2), net_per=round(sum(r['net'] for r in sel) / len(sel)))
-                       for fu in ('low strike', 'other strike', 'throw') for g in ('stand', 'crouch')
+                       for fu in ('low strike', 'other strike', 'throw', 'command grab') for g in ('stand', 'crouch')
                        for sel in [[r for r in rows if r['follow'] == fu and r['guard'] == g]] if sel},
                 after_block=dict(n=sum(r['contact'] == 'blocked' for r in rows), **{m: dict(
                     n=len(sel), share=round(len(sel) / max(1, sum(r['contact'] == 'blocked' for r in rows)), 2),
@@ -201,7 +202,7 @@ def summarize(rows):
                     net_per=round(sum(r['net'] for r in sel) / len(sel)),
                     vs_stand=round(sum(r['mix_result'] in ('hit', 'thrown') for r in sel if r['mix_guard'] == 'stand') / max(1, sum(r['mix_guard'] == 'stand' for r in sel)), 2),
                     vs_crouch=round(sum(r['mix_result'] in ('hit', 'thrown') for r in sel if r['mix_guard'] == 'crouch') / max(1, sum(r['mix_guard'] == 'crouch' for r in sel)), 2))
-                    for m in ('throw', 'low strike', 'other strike', 'wait', 'checked')
+                    for m in ('throw', 'command grab', 'low strike', 'other strike', 'wait', 'checked')
                     for sel in [[r for r in rows if r['contact'] == 'blocked' and r['mix'] == m]] if sel}),
                 follow={k: dict(n=v, net_per=round(sum(r['net'] for r in rows if r['follow'] == k) / v),
                                 opened_up=round(sum(r['first'] == 'opened up' for r in rows if r['follow'] == k) / v, 2))

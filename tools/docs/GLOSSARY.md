@@ -139,6 +139,19 @@ Recovery and total frames written on contact, with the whiff value in brackets w
 **Varies with height / varies with spacing**:
 Marks on an advantage that has no one value. Height: an air normal, shown as the range its hits gave with the typical value. Spacing: a special whose advantage depends on the distance it connected from (Cammy Spiral Arrow), shown as the typical (median) value with the best case.
 
+**Follow-up name**:
+A move that only exists out of another one is written with its starter and the key in brackets: Shadow Slide (Sprint~MK), Reverse Edge (Hooligan~2K). It is one move in a route or a count, not two. A target combo is written the same way with all its buttons: Bitter Strikes (5LP~LK) (T-219).
+
+**Held version**:
+A move charged by holding the button, a move of its own beside the tapped one: 4[HP] (charged), 5[HP] (hold), Gladius (charged). The game starts both the same way; a use counts as held only when it went on into the held part (T-219).
+
+**Drink mark**:
+On Jamie's moves: "(1+ drink)" on the 5LP Jamie has after a drink, a different move from the plain 5LP (-3 instead of +4 on block), and "(requires 1+ drink)" on a target combo that needs drinks. Shown for the reader; the move's input and frame data are those of the name without it.
+
+**Throw landed**:
+A throw that connected: a normal throw or a command grab, Marisa's Enfold (Scutum~LPLK) included. A command grab can't be teched, so it is never a throw attempt or a throw tech; Scutum's other endings are hits.
+_Avoid_: reading "throws landed" as normal throws only
+
 **Input notation**:
 How a move's input is written everywhere (shog, T-132): numpad direction, then strength and button (5MP, 2HK, j.HP, 236LK); the OD version doubles the button (236KK, 214PP); a charge puts the held direction in brackets ([4]6P, [2]8K); a held button is in brackets (236[HK]: Cammy's held heavy Spiral Arrow); a move with strength versions shows the strength on every one (236LP, not 236P beside 236MP / 236HP; only a move without strengths is written without one); a follow-up comes after its starter with `>` (236P > 2K: Hooligan Combination into Reverse Edge); a target combo joins its parts with `~`, each part with its direction (4MP~4HK, 5HP~5HK). A move with no known input shows its name, marked "input unknown".
 _Avoid_: `~` for a follow-up, `>` for a target combo, 236HK (hold), 4MP~HK (the direction left off)

@@ -153,7 +153,7 @@ def tech_attempts_struck(con, pid, keys, window=1):
 
 TURN_KEPT_FOLLOW = ('throw', 'shimmy', 'drive rush')        # oki_strings.follow values that keep the turn without a press
 TURN_NO_ACTION = (None, 'end', 'block / nothing')          # no follow-up action (the round moved on, or the attacker just stood)
-LIGHT_BUTTON = r'^[25]?L[PK]$'                              # as shared_core_turns.LIGHT: lights chain, up to three keep the turn
+LIGHT_BUTTON = r'^[25]?L[PK]( \(1\+ drink\))?$'                         # as shared_core_turns.LIGHT: lights chain, up to three keep the turn
 
 
 def oki_followup_kept(con, pid, keys, move='2HP'):

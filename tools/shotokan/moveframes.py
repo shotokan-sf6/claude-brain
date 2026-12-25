@@ -338,7 +338,7 @@ def facts_from_capture(path, loaded=None):
                     or af(k) is None or af(k) > 1):
                 k += 1; continue
             # ---- one instance from root k0
-            k0, root, rnd = k, rid(k, s), fr[k]['round']
+            k0, root, rnd = k, a0.get('held') or rid(k, s), fr[k]['round']   # held: a charged use is measured under its own id, not the tap's (T-219)
             prev = name(k0 - 1) if fr[k0 - 1]['round'] == rnd else ''
             dr = bool(DRIVE_RUSH.search(prev or ''))
             parts = []          # [part id, f0, margin, end, k_start]
@@ -433,6 +433,7 @@ def facts_from_capture(path, loaded=None):
                 lo = min(((fr[q].get(s) or {}).get('drive') or 0) for q in range(k0, min(N, k0 + 12)))
                 obs(root, 'od', int(pv is not None and pv - lo >= 15000))
             for q in parts[1:]:
+                if q[0] == root: continue
                 obs(root, 'chain', q[0], len([r for r in parts[:parts.index(q) + 1]]) - 1)
             kinds = [c['kind'] for c in contacts]
             outcome = 'whiff' if not contacts else ('hit' if 'hit' in kinds else 'grab' if 'grab' in kinds else kinds[0])
@@ -1384,6 +1385,8 @@ def from_cache(char, label, name, kind, strength, od, fd):
     if not cat or not label:
         return None, None
     st = 'OD' if od else strength
+    from . import movelabels as MV
+    label = MV.ref_label(label)   # T-219: a follow-up as 'Parent > Name'
     base = base_label(label)
     held = 'HOLD' in (name or '').upper() or '(hold)' in label.lower()
     uniq = lambda cs: cs[0]['input'] if cs and len({c['input'] for c in cs}) == 1 else None
@@ -1597,13 +1600,25 @@ def _assign_input(char, name, label, strength, od, button, motion, parts_names=(
       motion   the motion and button voted from the captures (a super only with a super motion, and without a strength);
                after assign_input / fill_strengths also a cache input with the captures' strength written in
     (None, None) when nothing gives one: the site shows the label, flagged 'input unknown'."""
+    from . import movelabels as MV
     fd = fd or {}
-    lab = label or ''
+    lab = MV.plain(label or '')   # T-219: without the drink mark ('5LP (1+ drink)' keeps it: it isn't the plain 5LP's row)
     if NORMAL_INPUT.fullmatch(lab):
         return lab, 'ours'
+    neutral = re.fullmatch(r'(j\.[LMH][PK]) \(neutral\)', lab)
+    if neutral:
+        return '8' + neutral.group(1)[2:], 'ours'   # its own row beside the diagonal jump's j.HK
+    if kind == 'special' and MV.input_of(lab):   # 'Tracer Combination (214P~6PP) (M)', 'Focus Force (214K) (OD)'
+        inp = MV.input_of(lab).replace('~', ' > ')
+        head = re.match(r'(\d+)([PK])(?= > |$)', inp)
+        if head and strength in ('L', 'M', 'H') and lab.endswith(f'({strength})'):
+            inp = f'{head.group(1)}{strength}{head.group(2)}' + inp[head.end():]
+        return inp, 'ours'
     m = re.search(r'\(([1-9j][^()]*~[^()]*)\)', lab) or re.match(r'^((?:j\.)?[1-9]?[LMH][PK](?:\s*[~>]\s*[1-9]?[LMH]?[PK])+)\s+target combo', lab, re.I)
     if m:
         return tc_notation(re.sub(r'\s*[~>]\s*', '~', m.group(1))), 'ours'
+    if kind == 'normal' and MV.input_of(lab) and '(1+ drink)' not in lab:   # 'Elbow Drop (j.2MP)'
+        return MV.input_of(lab), 'ours'
     if name and name.startswith('NG'):
         names = [name] + list(parts_names)
         if any(n.startswith('NGA_4') for n in names): return '4LPLK', 'ours'
@@ -1612,7 +1627,7 @@ def _assign_input(char, name, label, strength, od, button, motion, parts_names=(
     if name and name.startswith('ATK_CTA_4'): return '6HPHK', 'ours'
     if name and re.fullmatch(r'ATK_CTA(_\w+)?', name) and not DRIVE_RUSH.search(name): return 'HPHK', 'ours'
     aliases = fd.get('aliases') or {}
-    al = aliases.get(base_label(lab)) or aliases.get(lab)
+    al = aliases.get(base_label(lab)) or aliases.get(lab) or aliases.get(MV.alias_label(lab))
     if al:
         al = al.replace('~', ' > ') if kind in (None, 'special') else al
         first, sep, rest = al.partition(' > ')
@@ -1631,7 +1646,11 @@ def _assign_input(char, name, label, strength, od, button, motion, parts_names=(
         elif SUPER_MOTION.match(motion):
             vote = f'{motion}{btn}'
     got, how = from_cache(char, lab, name, kind, strength, od, fd) if kind in ('special', 'super', None) else (None, None)
-    if got and (not vote or kind == 'super' or ' > ' in base_label(lab) or how == 'cache' and _cache_beats_vote(got, vote, fd)):
+    fol = MV.split_follow(lab)
+    if fol and kind == 'special' and ' > ' not in (got or '') and re.search(r'[PK]|^[1-9]+$', fol[2]):   # T-219: the parent's input and the
+        par = (aliases.get(fol[1]) or '').replace('?', '') or from_cache(char, fol[1], None, 'special', None, False, fd)[0]   # key in the label
+        if par: return f"{par} > {fol[2].replace('~', ' > ')}", 'ours'
+    if got and (not vote or kind == 'super' or ' > ' in base_label(MV.ref_label(lab)) or how == 'cache' and _cache_beats_vote(got, vote, fd)):
         return got, how
     if vote:
         return vote, 'motion'
@@ -1681,13 +1700,37 @@ def notation(char, name, label, strength, od, button, motion, parts_names=(), al
 def common_name(fd, inp, kind, label):
     """The name the site shows on hover for a normal or target combo (T-132): the cache's move name for its input
     (frame_data move_names, from FAT, internal; jump normals are 8LP there), else our label without the input in brackets."""
+    from . import movelabels as MV
     names = (fd or {}).get('move_names') or {}
-    if inp:
+    jump = re.fullmatch(r'(?:j\.|(8))([LMH][PK])', inp or '')
+    n8 = names.get('8' + jump.group(2)) if jump else None
+    if n8:   # T-219: the cache often has one row for both jumps ('8HK': 'Neutral Jump HK'); each jump shows its own name
+        plain8 = re.sub(r'^Neutral ', '', n8)
+        return f'Neutral {plain8}' if jump.group(1) else names.get('7 or 9' + jump.group(2)) or plain8
+    if inp and not MV.drink_mark(label):   # T-219: a move that needs drinks says so in our words, not the cache's 'Drink 1'
         keys = ref_keys(inp) + ([('8' + inp[2:])] if inp.startswith('j.') else [])
+        if inp.startswith('j.'): keys.insert(1, '9' + inp[2:])   # T-219: the diagonal jump's own name before the neutral one's
         for k in keys:
             if names.get(k):
                 return names[k]
-    return re.sub(r'\s*\([^()]*~[^()]*\)', '', label or '').strip() or label
+    return label if label == '5LP (1+ drink)' else re.sub(r'\s*\([^()]*~[^()]*\)', '', label or '').strip() or label
+
+
+def own_names(chars):
+    """Two moves of a patch never show one name (T-219): where common_name's name stands for several inputs (every step of a target combo,
+    Jamie's j.2MK and 5LK~MK~HK, both 'Full Moon Kick'), each gets its input behind it, as the analyzer writes it; a name with a
+    mark (Jamie's drinks) takes the analyzer's whole label."""
+    from . import movelabels as MV
+    for by in chars.values():
+        for mvs in by.values():
+            same = C.defaultdict(list)
+            for mv in mvs:
+                if mv['kind'] == 'normal' and mv.get('label') and mv.get('input'): same[mv['label']].append(mv)
+            for lab, group in same.items():
+                if len({mv['input'] for mv in group}) < 2: continue
+                for mv in group:
+                    if '(' in lab: mv['label'] = mv.get('_full') or lab   # 'Bitter Strikes (5LP~LK) (requires 1+ drink)'
+                    else: mv['label'] = f"{lab} ({MV.input_of(mv.get('_full')) or mv['input']})"
 
 
 def super_level(label):
@@ -1788,8 +1831,15 @@ def _load_obs(con, patches=None):
     q = ('SELECT s.patch, o.char, o.move_id, o.name, o.obs FROM move_obs o JOIN sets s ON s.set_key = o.set_key '
          "WHERE s.patch IS NOT NULL AND s.patch != 'mixed'")
     out = {}
-    for patch, ch, mv, name, ob in con.execute(q):
+    from . import movelabels as MV
+    rows = list(con.execute(q))
+    # T-219: names by id, for sets analyzed before it too. An id a patch moved carries another move's name in those sets
+    # (movelabels.MOVED): it takes the name its move had before the patch.
+    before = {(ch, mv): name for patch, ch, mv, name, _ in rows if ch in MV.MOVED and name and patch < MV.MOVED[ch][0]}
+    for patch, ch, mv, name, ob in rows:
         if patches and patch not in patches: continue
+        if ch in MV.MOVED and patch >= MV.MOVED[ch][0]: name = before.get((ch, MV.move_id(ch, mv, patch, '0')), None if mv in MV.ADDED[ch] else name)
+        name = MV.name_of(ch, mv, name, patch)
         a = out.setdefault((patch, ch, mv), {'name': C.Counter(), 'obs': {}})
         if name: a['name'][name] += 1
         for kind, cnt in _dec(ob).items():
@@ -1850,6 +1900,7 @@ def chains(per):
     return out
 
 
+NEWEST = '99999999'   # a patch after every known one: the ids as they are now (movelabels.move_id)
 CONTACT_FREE = ('start', 'vote', 'vote_m', 'motion', 'od', 'chain')   # obs kinds that need no contact
 
 
@@ -1867,9 +1918,10 @@ def pooled(per):
     """{(char, move id): {'obs': the id's obs over every patch, 'st' / 'od': its strength and OD from all its votes}}: what
     an id is doesn't change with the patch, and a patch with a few starts can't say (T-192)."""
     from . import actionids as AID
+    from . import movelabels as MV
     out = {}
-    for (_, ch, mv), a in per.items():
-        o = out.setdefault((ch, mv), {})
+    for (patch, ch, mv), a in per.items():
+        o = out.setdefault((ch, MV.move_id(ch, mv, patch, NEWEST)), {})   # one move, whatever number the patch gave it (T-219)
         for kind in ('start', 'contact', 'spawn', 'vote', 'od'):
             if a['obs'].get(kind): o.setdefault(kind, C.Counter()).update(a['obs'][kind])
     for k, o in out.items():
@@ -1905,7 +1957,7 @@ def no_hitbox(ch, name, label, inp, kind, pool, cc_dir=None):
     return touched < NO_HIT_SHARE * starts
 
 
-FOLLOW = re.compile(r' > |follow-up')
+FOLLOW = re.compile(r' > |follow-up|~')
 
 
 class _Map:
@@ -1986,8 +2038,12 @@ def build(con=None, patches=None, folder=FRAME_DATA, write_files=True, write_tab
     part_ids = {(p, ch): {pid for r in roots.values() for pid in r} for (p, ch), roots in chain_of.items()}
     # rows per patch, with carry-forward
     chars = {}
-    prev = {}   # (char, id) -> the last patch's move dict
+    prev, before_ = {}, None   # (char, id) -> the last patch's move dict
+    from . import movelabels as MV
     for patch in order:
+        if before_:   # T-219: under the numbers this patch gives the moves; one without a number here is dropped
+            prev = {(ch, i): dict(v, id=i) for (ch, o), v in prev.items() for i in [MV.move_id(ch, o, before_, patch)] if i is not None}
+        before_ = patch
         changed, _ = _patch_moves(patch, folder)
         raw_dmg = C.defaultdict(dict)
         for (p, ch, mv), a in per.items():
@@ -2005,6 +2061,8 @@ def build(con=None, patches=None, folder=FRAME_DATA, write_files=True, write_tab
             name = a['name'].most_common(1)[0][0] if a['name'] else None
             e = (ids.get(patch, {}).get(ch) or {}).get('%04d' % mv) or {}
             e, carried_from = carry_status(e, prev.get((ch, mv)))   # T-140: an under-sampled id keeps last patch's OD / strength
+            ver = MV.id_version(ch, mv, patch)   # T-219: a version movelabels.IDS names isn't up to the votes
+            if ver: e = dict(e, strength=None if ver == 'OD' else ver, od=ver == 'OD', status='od' if ver == 'OD' else 'pure')
             st = e.get('strength'); od = bool(e.get('od'))
             label = _label(name, ch, A)
             if label:
@@ -2016,11 +2074,12 @@ def build(con=None, patches=None, folder=FRAME_DATA, write_files=True, write_tab
             knd = kind_of(name, A, ch)
             inp, how = assign_input(ch, name, label, st, od, e.get('button'), mot, pnames, fd, knd)   # T-132
             before = notation_t114(ch, name, label, st, od, e.get('button'), mot, pnames, fd.get('aliases'))
+            full = label
             if knd == 'normal' and inp:
                 label = common_name(fd, inp, knd, label)   # T-132: the name the site shows on hover (6HK: its common name)
             elif inp and label and re.search(r'\[[LMH]?(PP|KK|P|K)\]', inp) and '(hold)' not in label:
                 label = f'{base_label(label)} (hold)' + label[len(base_label(label)):]   # T-132: 236[HP] Hooligan Combination (hold)
-            bare = no_hitbox(ch, name, label, inp, knd, pool[(ch, mv)], os.path.join(folder, 'capcom'))
+            bare = no_hitbox(ch, name, label, inp, knd, pool[(ch, MV.move_id(ch, mv, patch, NEWEST))], os.path.join(folder, 'capcom'))
             fields = measure(own_obs(ob) if bare else ob, ch, raw_dmg.get(ch), air=bool(name and name.startswith('ATK_8')) or bool(ob.get('air')),
                              special=knd in ('special', 'super'), kind=knd, aerial=bool(inp and str(inp).startswith('j.')))
             for fk in ('reach', 'reach_vs_move'):
@@ -2029,7 +2088,7 @@ def build(con=None, patches=None, folder=FRAME_DATA, write_files=True, write_tab
                     fields[fk] = _field(r[0], r[2], r[2], kind='dist', hi=r[1], note='p90 / max contact distance (units; 2 units = 1 square), all patches (whiff_reach.py)')
             modern = (ob.get('start') or {}).get('modern', 0)
             here[(ch, mv)] = dict(id=mv, name=name, label=label, input=inp, input_how=how, kind=knd, strength=st, od=od,
-                                  _cmp=before, _votes=e.get('votes') or {},
+                                  _cmp=before, _votes=e.get('votes') or {}, _full=full,
                                   id_status=e.get('status'), **({'status_carried': carried_from} if carried_from else {}),
                                   **({'no_hitbox': True} if bare else {}), starts=starts, modern_share=round(modern / starts, 3) if starts else 0,
                                   parts=sorted((chain_of.get((p, ch), {}).get(mv) or {}), key=lambda q: -chain_of[(p, ch)][mv][q])[:8],
@@ -2088,6 +2147,9 @@ def build(con=None, patches=None, folder=FRAME_DATA, write_files=True, write_tab
     analyzer_labels(chars, ids)   # T-192: last, so the inputs, variants and order above stay as they were
     ed_5hp(chars)
     ed_flicker(chars)   # T-214: the pull is no move of its own
+    for by in chars.values():   # T-219: nor is a later part (movelabels ..._PART)
+        for mvs in by.values(): mvs[:] = [mv for mv in mvs if not MV.is_part(mv.get('name'))]
+    own_names(chars)
     export = dict(version=VERSION, built=dt.date.today().isoformat(), patches=order,
                   source='SHOTOKAN: measured from replay captures (T-114). Keyed by the game action id; values per patch.',
                   thresholds=dict(min_n=MIN_N, min_agree=MIN_AGREE, min_n_dist=MIN_N_DIST, carry_n=CARRY_N, publish_agree=PUBLISH_AGREE),
@@ -2112,7 +2174,7 @@ def build(con=None, patches=None, folder=FRAME_DATA, write_files=True, write_tab
                     mv['fields'].pop(fk, None)
                 public_fields(mv['fields'])
                 mv['withheld'] = [fk for fk in mv['withheld'] if fk not in INTERNAL_FIELDS]   # T-130: not even the names
-                mv.pop('_cmp', None); mv.pop('_cmp_variant', None); mv.pop('_votes', None)   # T-132: build-internal
+                mv.pop('_cmp', None); mv.pop('_cmp_variant', None); mv.pop('_votes', None); mv.pop('_full', None)   # T-132: build-internal
     export['gate'] = {fk: g for fk, g in export['gate'].items() if fk not in INTERNAL_FIELDS}
     if write_files:
         os.makedirs(folder, exist_ok=True)
@@ -2134,12 +2196,13 @@ def relabel(con, folder=FRAME_DATA, dry=False):
     move_frames table follows at the next build. Returns (labels changed, [(char, patch, move) now without a hitbox])."""
     path = os.path.join(folder, EXPORT)
     ex, ids = load_export(folder), json.load(open(os.path.join(folder, ID_MAP), encoding='utf-8'))
+    from . import movelabels as MV
     per = _load_obs(con)
     pool, bare = pooled(per), []
     for ch, by in ex['characters'].items():
         for patch, mvs in by.items():
             for mv in mvs:
-                p = pool.get((ch, mv['id']))
+                p = pool.get((ch, MV.move_id(ch, mv['id'], patch, NEWEST)))
                 if mv.get('no_hitbox') or not p: continue
                 if not no_hitbox(ch, mv['name'], mv['label'], mv['input'], mv['kind'], p, os.path.join(folder, 'capcom')): continue
                 a = per.get((patch, ch, mv['id'])) or next((per[k] for k in sorted(per, reverse=True) if k[1:] == (ch, mv['id'])), None)

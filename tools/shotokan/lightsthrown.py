@@ -19,7 +19,7 @@ Registry (INTERNAL): lights_thrown (Defense, per round). The Quick reads habit (
 """
 import collections as C
 
-LIGHTS = ('5LP', '2LP', '5LK', '2LK')
+LIGHTS = ('5LP', '2LP', '5LK', '2LK', '5LP (1+ drink)')   # the last: Jamie's 5LP with drinks (T-219)
 CTXS = ('wake-up', 'after blocking')
 OPP_OUT = ('parrying', 'rushing/dashing')   # press_outcomes.opp on the press frame
 DR_SECONDS = 1                              # an opponent's Drive Rush / Drive Parry this many seconds before the press, or in its second

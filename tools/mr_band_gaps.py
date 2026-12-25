@@ -12,6 +12,7 @@ group and kept out of high). Excluded sets are left out. Rates are pooled (sum o
 import sqlite3, re, sys, os, argparse, collections as C, statistics as S
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from shotokan import metrics as M
+from shotokan import movelabels as MV
 
 # The stats in the band table, by metrics-registry key (shotokan/metrics.py; 2026-12-10). Labels, scaling (per round,
 # pooled rates) and the stored counters they read all come from the registry, so these numbers match the site.
@@ -30,8 +31,10 @@ def cls(m):
     if m in ('Drive Parry', 'Drive Rush', 'Drive Impact', 'Drive Reversal'): return m
     if m.startswith('Throw'): return 'throw'
     if re.match(r'SA\d', m): return 'super'
-    mm = re.match(r'^(j\.)?([1-9]{1,2})?(LP|LK|MP|MK|HP|HK)', m)
-    if mm and (len(m) <= 8 or 'target' in m.lower() or 'TC' in m):
+    m = MV.plain(m)   # T-219: '5LP (1+ drink)' and 'j.HK (neutral)' are their button; a target combo carries its name ('Hun Dun (5LP~LP)')
+    tc = re.search(r'\(((?:j\.)?[1-9]?[LMH][PK]~[^()]*)\)', m)
+    mm = re.match(r'^(j\.)?([1-9]{1,2})?\[?(LP|LK|MP|MK|HP|HK)', tc.group(1) if tc else MV.bare(re.sub(r' \(.*', '', m)) or m)
+    if mm and (tc or len(re.sub(r' \(.*', '', m)) <= 8 or 'target' in m.lower() or 'TC' in m):
         return 'jump attack' if mm.group(1) else {'L': 'light', 'M': 'medium', 'H': 'heavy'}[mm.group(3)[0]]
     return 'OD special' if '(OD)' in m else 'special'
 

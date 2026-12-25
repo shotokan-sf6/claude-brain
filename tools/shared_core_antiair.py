@@ -41,6 +41,7 @@ CTX_WINDOW = REACT: a jump started that soon after the release was decided befor
 after it (in 2,500 sampled games the jumps right after a release stand above the steady rate up to about 10 frames).
 """
 import re
+from shotokan import movelabels as MV
 # Neutral skips (shog, 2026-12-01): specials that cover the distance in one move and skip footsies, so they aren't
 # anti-air chances (a jump that turns into an air teleport isn't a jump-in). shared_core_analyze.py gives hits they set up
 # the lens 'Neutral skip' and lists every use in report.md. Matched against the analyzer's move labels; edit to add moves.
@@ -49,7 +50,7 @@ NEUTRAL_SKIP = re.compile(r'^(Yoga Teleport|YOGATELEPORT|Dragonlash Kick|SA1 Dra
 
 
 def is_neutral_skip(label):
-    return bool(label and NEUTRAL_SKIP.match(label))
+    return bool(label and NEUTRAL_SKIP.match(MV.ref_label(label)))   # a follow-up counts with its starter: 'Silent Step (Hooligan~P)' (T-219)
 
 
 REACT = 12          # frames: about the time to see a jump start (Structure note #2: 12-15 visual)
@@ -77,8 +78,9 @@ ARC = 'arc special'
 ARC_SPECIALS = {
     'ehonda': r'Sumo Smash',                                  # shog, 2026-12-16 (T-56)
     'mbison': r'Shadow Rise|Devil Reverse|Head Press',        # shog: Devil Reverse (Shadow Rise is its start)
-    'cviper': r'Burn Kick|ATK_Aerial_J',                      # ATK_Aerial_J: likely her aerial Burn Kick from a neutral jump (shog, 2026-12-16)
-    'blanka': r'Rainbow Rolling',                             # shog 2026-12-16: Rainbow yes; Vertical (DP-like) and Aerial Rolling (block and punish) no
+    'cviper': r'Burn Kick',                                   # ATK_Aerial_J was here (T-56) until T-219 read it as her neutral-jump HK
+    'blanka': r'Rainbow Rolling|Aerial Rolling Attack',       # one move under its old and new label (T-219)
+                                          # shog 2026-12-16: Rainbow yes; Vertical (DP-like) and Aerial Rolling (block and punish) no
     'deejay': r'Jackknife Maximum',
     'chunli': r'Hundred Lightning Kicks',                     # air HLK (label has no "Aerial"); shog 2026-12-16: Spinning Bird Kick no
     'zangief': r'Borscht Dynamite',                           # jumping command grab
@@ -93,7 +95,7 @@ ARC_SPECIALS = {
     'juri': r'Shiku-sen',                                     # dive kicks: shog 2026-12-16
     'jamie': r'Luminous Dive Kick',
     'lily': r'Condor Dive',
-    'mai': r'8PP',                                            # Musasabi no Mai (air dive; capture label 8PP, frame data 214P air): shog 2026-12-16, rare outside combos
+    'mai': r'8PP|Musasabi no Mai',                                            # Musasabi no Mai (air dive; capture label 8PP, frame data 214P air): shog 2026-12-16, rare outside combos
     'cammy': r'Cannon Strike',                                # shog 2026-12-16: the dive kick counts
 }
 _ARC_RE = {k: re.compile(rf'^(?:{v})', re.I) for k, v in ARC_SPECIALS.items()}   # the label starts with the name

@@ -42,10 +42,10 @@ CONFIDENCE = ((0.7, 'High'), (0.5, 'Medium'))   # T-101: bootstrap share -> conf
 # ground fireballs by move-label prefix (from full_review_fireball_drive_rush.py, plus JP's Torbalan / Departure and Ed's Psycho Spark)
 FIREBALLS = {
     'Ryu': ('Hadoken',), 'Ken': ('Hadoken',), 'Akuma': ('Gou Hadoken',), 'Luke': ('Sand Blast',),
-    'Chun-Li': ('Kikoken', 'KIKOUKEN'), 'Guile': ('Sonic Boom', 'SONICBOOM'), 'AKI': ('Nightshade Pulse',),
+    'Chun-Li': ('Kikoken', 'KIKOUKEN'), 'Guile': ('Sonic Boom', 'Sonic Cross', 'SONICBOOM'), 'AKI': ('Nightshade Pulse',),
     'Mai': ('Kachousen',), 'Ingrid': ('Sun Shot',), 'Sagat': ('High Tiger Shot', 'Low Tiger Shot', 'Tiger Shot'),
     'Dhalsim': ('Yoga Fire', 'YOGAFIRE'), 'Dee Jay': ('Air Slasher',), 'Terry': ('Power Wave',),
-    'Rashid': ('Whirlwind Shot',), 'Juri': ('Fuha (stock release)',), 'JP': ('Torbalan', 'Departure'), 'Ed': ('Psycho Spark',),
+    'Rashid': ('Whirlwind Shot',), 'Juri': ('Saihasho',), 'JP': ('Torbalan', 'Departure'), 'Ed': ('Psycho Spark',),
 }
 ABSOLUTE = {'fireballs'}   # features not measured against the character's or the band's average
 GRAPPLER_CHARS = {'Zangief', 'Manon', 'Lily', 'Alex', 'E Honda'}   # command grab in the kit

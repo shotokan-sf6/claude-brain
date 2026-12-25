@@ -246,5 +246,5 @@ def report(res):
     r = res['reads']
     out.append(f"reads: {r.get('changed', 0)} changed, {r.get('added', 0)} added, {r.get('removed', 0)} removed, {r.get('same', 0)} unchanged")
     for k, e in res['failed'].items():
-        out.append(f'failed {k}: {e}')
+        out.append(f'WARNING failed {k}: {e}')   # T-223: code finish lists WARNING lines again at its end
     return out

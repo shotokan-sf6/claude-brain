@@ -169,7 +169,8 @@ def wiki_key(fd, label):
     al = (fd or {}).get('aliases') or {}
     m = re.match(r'(.*?) \((L|M|H|OD)\)$', label)
     base, st = (m.group(1), m.group(2)) if m else (label, None)
-    t = al.get(label) or al.get(base)
+    from . import movelabels as MV
+    t = al.get(label) or al.get(base) or al.get(MV.alias_label(label))   # T-219: keyed by 'Name (Parent~K)', without the drink mark
     if not t: return None
     if '?' in t:
         if not st: return None
@@ -209,7 +210,7 @@ def _ours(char, move, field, mf, cc_dir, sources):
     9HK, one of whose ids wasn't); else, when Capcom's rows differ, nobody (NO_ANSWER)."""
     from . import capcom as CC
     by_inp, by_lab = CC.measured_moves(char, mf)
-    e = by_lab.get(move) or by_inp.get(move) or {}
+    e = CC.measured_entry(char, move, mf) or {}
     if (by_lab.get(move) or {}).get('no_hitbox'): return None, NO_HITBOX, ()
     def usable(e):
         f = (e.get('fields') or {}).get(field) or {}
@@ -273,6 +274,8 @@ def lookup(char, move, field, mf=None, cc_dir=None, frame_dir=None, sources=SOUR
             got = {_wiki_field(w, k, field) for k in keys if k} - {None}
             if len(got) > 1: return None, None   # the label's versions differ here too
             if got: return got.pop(), 'wiki'
+    if move.endswith(' (neutral)'):   # one j. row for both jumps in most tables: the neutral jump's button falls back to it (T-219)
+        return lookup(char, move[:-len(' (neutral)')], field, mf, cc_dir, frame_dir, sources, fd)
     return None, None
 
 

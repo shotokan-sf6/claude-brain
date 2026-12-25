@@ -144,7 +144,8 @@ def is_starter(st):
     name (T-104, shog 2026-12-17: Rashid ASSAULT_ROLE / _237 / _330, Yasmine BAS_STD_CRH / 5220_DRD_ML_ST / 623K_START_OD,
     combo_library.RAW_NAME; the full move vocabulary is T-90)."""
     from combo_library import RAW_NAME
-    return bool(st) and not NOT_STARTER.search(st) and not RAW_NAME.search(st)
+    from .movelabels import is_follow_up   # T-219: a follow-up's label is 'Shadow Slide (Sprint~MK)' now
+    return bool(st) and not NOT_STARTER.search(st) and not RAW_NAME.search(st) and not is_follow_up(st)
 
 
 def reach_source(char, starter):

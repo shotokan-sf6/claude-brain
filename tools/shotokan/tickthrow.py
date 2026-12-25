@@ -52,7 +52,7 @@ the whole set, so nothing goes into game_stats.
 """
 import bisect, collections as C, re
 
-LIGHT = re.compile(r'^[25]?L[PK]$')   # as shared_core_turns.LIGHT
+LIGHT = re.compile(r'^[25]?L[PK]( \(1\+ drink\))?$')   # as shared_core_turns.LIGHT
 TICK_MAX_ADV = 1                      # a throw at +1 or worse loses to a jab (sf6-coach-shog, shog 2026-12-15)
 MISMEASURE = -10                      # a measured block advantage below this is a mismeasure (as focus.oki_after_combo)
 TRAP_KINDS = ('frame trap', 'gapped')

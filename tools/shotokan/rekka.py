@@ -99,6 +99,7 @@ def _jamie():
 # Yasmine's Daloy ng Tubig (T-125 K3). The move list (the same in all 260 Yasmine sides checked, 2026-12-17):
 # ATK_SPA_236P_01_<s> stage 1, ATK_SPA_236P_02 stage 2 (Alon), ATK_SPA_236P_03_<s> stage 3 (Alon 2); the OD id is named
 # like L (the drain makes it OD, T-112) and its Alon goes into SPA_236P_HIT_02_OD / _DMG_02_OD (still stage 2, no Alon 2).
+# These are the ids from before patch 20261217; ids_on gives a later patch's (T-221).
 # Ids per set: {strength: (stage-1 id, stage-2 id, [stage-3 ids])}; OD: (stage-1, stage-2, [stage-2 hit animation ids]).
 _YAS_SETS = (
     ({'L': (928, 929, [930]), 'M': (932, 933, [934]), 'H': (936, 937, [938])}, (940, 941, [942, 943]), False),
@@ -179,6 +180,23 @@ def _gid(a):
     return None if a is None else (a % 100000 if a >= 900000 else a)
 
 
+def ids_on(char, patch=None):
+    """{the game's id on `patch`: the id REKKAS has} of a rekka's stages (T-221). REKKAS holds the ids from before patch 20261217,
+    which put new ids into Yasmine's list; movelabels.MOVED says where each went (the one table of moved ids). The patch also
+    split some stage 1s in two: a new id between a stage 1 and its stage 2, or an ADDED one right before a stage 1 (945 > 946), is
+    another part of that stage 1."""
+    from . import movelabels as MV
+    stages = REKKAS[char]['stages']
+    out = {MV.move_id(char, i, '0', patch): i for i in stages}
+    out.pop(None, None)
+    if all(n == i for n, i in out.items()): return out
+    for n, i in list(out.items()):
+        if stages[i][0] != 1: continue
+        if n + 1 not in out and n + 2 in out: out[n + 1] = i
+        if n - 1 not in out and n - 1 in MV.ADDED.get(char, {}): out[n - 1] = i
+    return out
+
+
 def walk_split(fr, o, F, names, mname):
     """A hold split by the defender's walk in the WALK_WINDOW frames from F (ended by blockstun or DAMAGE / HOLD): any
     BAS_FORWARD* frame = 'walked forward', else any BAS_BACKWARD* = 'walked back', else 'waited'."""
@@ -211,11 +229,14 @@ def facts_from_capture(path, loaded=None):
     st_ = lambda k, s: fr[k][s].get('act_st_name')
     raw = lambda k, s: (mn.get(s) or {}).get('%04d' % fr[k][s]['action_id'], '') if fr[k][s].get('action_id') is not None else ''
     out = []
+    from . import actionids
+    patch = actionids.patch_of_replay((d.get('info') or {}).get('replay_id'))
     for s in ('p1', 'p2'):
         R = REKKAS.get(char.get(s))
         if not R: continue
         o, ids = OTHER[s], R['stages']
-        gid = lambda k: _gid(fr[k][s].get('action_id'))
+        own = ids_on(char[s], patch)
+        gid = lambda k: own.get(_gid(fr[k][s].get('action_id')))   # the stage's id in REKKAS, None outside the rekka
 
         def first_hit(k0, k1, by):
             """Frame index of the first hit by side `by` in [k0, k1), else None."""

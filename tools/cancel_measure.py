@@ -10,13 +10,17 @@ CANCEL_SHARE of its follow-ups (measured, so a button rarely cancelled in combos
 """
 import collections, json, os, re, sqlite3, sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from shotokan import movelabels as MV   # noqa: E402
+
 N = re.compile(r'^[1-9][LMH][PK]$')
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 
 def is_cancel(nxt):
     if nxt == 'DRC' or nxt.startswith('DRC '): return True
-    return not (N.match(nxt) or nxt.startswith(('DR', 'Throw', 'Drive', 'j.', '(', 'Target combo')) or '~' in nxt)
+    # a target combo's next step carries its inputs ('Hun Dun (5LP~LP)'); a special's follow-up its parent ('Reverse Edge (Hooligan~MK)', T-219)
+    return not (N.match(nxt) or nxt.startswith(('DR', 'Throw', 'Drive', 'j.', '(', 'Target combo')) or '~' in nxt and not MV.is_follow_up(nxt))
 
 
 def measure(db):

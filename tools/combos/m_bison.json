@@ -1,6 +1,6 @@
 {
  "character": "M Bison",
- "built_from": "sf6.db combo_routes (5507 combos, routes seen 2+ times)",
+ "built_from": "sf6.db combo_routes (5553 combos, routes seen 2+ times)",
  "notes": "Groups every combo that character landed by route and starter type (clean hit / counter hit / punish counter), and writes\ntools/combos/<char>.json: for each route its starter, the Drive and super it needs (from its steps: DRC 3 bars, DR 1 bar, each\nOD move 2 bars; SA1/SA2/SA3 and CA 1/2/3/3 super bars), where it was landed (corner when the victim started within 2.5 of the\nwall), how often, best and median damage per starter type, how often it killed, and the farthest players' distance at the\nfirst hit it was landed from (max_dist; the lethal check only offers a route inside that range), and the oki it leaves when it\ndoesn't kill (oki: the median frame advantage when both players are free again, hits.kd_adv, its range, how many combos it's\nmeasured on, and the most common way the victim got up: hard knockdown, back recovery, normal recovery or none; 2026-11-30).\nMai: route steps tagged \"(Homura)\" are powered-up specials; `stocks` is how many flame stocks the route uses (2026-12-01).\nKimberly (T-136, 2026-12-18): `stocks` is how many spray cans the route throws (a 'Spray can' step 1, 'Double Spray Cans' 2,\nkimberly_stocks.cans_in; a can that opened the combo counts, since combo_routes.stocks_before is read before its throw).\nA route seen fewer than MIN times is left out.\nThe 'hand' section of an existing file (hand-added routes, e.g. from the wiki) is kept as is.\nSuper levels (2026-12-08): every label style the analyzer uses counts: SA1-3, Critical Art / CA (3), \"Super Lv1\" / \"Super LV3\",\n\"Super 01\" / \"Super 2\", \"Misogi (level 2 super)\" (super_level). Before this, those unnamed styles counted as 0 bars.\nComposed super routes (2026-12-08, the 'composed' section): super-ending routes rarely repeat exactly (each one seen once), so\nnone reached MIN and the lethal check never offered a super. For each route in 'seen' without a super, ending in move X,\na \"route > S\" is added for each super S that the character has gone into from X at least TRANS_MIN times in any combo. Its\ndamage is the route's median plus the super's added damage: the median of (combo damage - the median damage of the same\ncombo without the super) over that character's combos ending X > S, grouped by the steps before the super (1-2, 3-4, 5+;\nfalls back to all lengths). Needs ADD_MIN such pairs. Composed routes carry seen 0, `composed_from` and `super_add`; the\nlethal check marks them 'likely'.\nCounter flags (2026-12-16, T-63): `flagged` per route is {starter type: uses} counted only in games whose capture has the\ncounter flags (shotokan/counterflags.py); lethal_check.drc_needs learns button > DRC > button links from it, since an older\ncapture's \"clean hit\" may have been a punish counter. `damage` keeps every game.\nStarters and max_dist (2026-12-17, T-104): a route's starter is the most common starter among its uses that the analyzer\nnamed; a raw action name (RAW_NAME: ASSAULT_ROLE, BAS_STD_CRH, 5220_DRD_ML_ST, 623K_START_OD, _237 ...) never is, and a route\nwhose every use has one is left out (the full move vocabulary is T-90). max_dist is the farthest first-hit distance among the\nuses that starter opened: a use labelled with another starter doesn't set it (Mai 2MP > Ryuuenbu (H) > Hissatsu Shinobi\nBachi (L) read 2.42 units from one use whose first hit was an OD Kachousen landing during a forward dash, starter\nBAS_FORWARD_START, the route read from the 2MP after it; the starter's other 47 uses reach 1.05).\nPatches (T-105, shog 2026-12-18, grill P2 / P4): every use carries its game's patch (games.patch, shotokan/patches.py).\n`patches` per route is {version: uses} (untagged games count only in the pooled fields); a route used on two or more\npatches also gets `by_patch` {version: {seen, killed, best, damage, flagged, max_dist}}, the same fields from that patch's\nuses only (one patch: the pooled fields are that patch's). The file's `patch_order` lists the versions oldest first (the\npatches table's go-lives). Readers ask for a patch's view (lethal_check.library(char, patch), route_view): a route counts\nfrom the newest patch at or before it that saw it (its basis); one whose basis is older is kept, marked stale (\"not seen\nsince the patch\": might have changed), and a route seen only on later patches is left out, so an old set is judged\nagainst its own patch's routes. No data threshold: the first use on a new patch makes a route current again. Composed\nroutes take their base route's `patches` / `by_patch` (the super's added damage is pooled over patches); hand routes have\nno `patches` and count on every patch, never stale.",
  "patch_order": [
   "20230724",
@@ -66,26 +66,26 @@
    }
   },
   {
-   "route": "2HP > j.MP",
+   "route": "2HP > j.MP > Hell Attack (j.MP~MP)",
    "starter": "2HP",
    "position": "corner",
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 3,
-   "killed": 1,
+   "seen": 2,
+   "killed": 0,
    "damage": {
     "punish counter": {
-     "n": 3,
+     "n": 2,
      "best": 2340,
      "median": 2340
     }
    },
    "best": 2340,
    "flagged": {
-    "punish counter": 3
+    "punish counter": 2
    },
-   "max_dist": 0.91,
+   "max_dist": 0.85,
    "oki": {
     "adv": 47,
     "min": 43,
@@ -94,7 +94,7 @@
     "knockdown": "hard knockdown"
    },
    "patches": {
-    "20261217": 3
+    "20261217": 2
    }
   },
   {
@@ -136,7 +136,7 @@
    }
   },
   {
-   "route": "2HP > j.MP > Backfist Combo (H)",
+   "route": "2HP > j.MP > Hell Attack (j.MP~MP) > Backfist Combo (H)",
    "starter": "2HP",
    "position": "corner",
    "drive": 0,
@@ -168,10 +168,10 @@
    }
   },
   {
-   "route": "2LK > 5MP > 2MP > Scissor Kicks (OD) > Scissor Kicks (M/H) (OD) > Head Press > Somersault Skull Diver > Backfist Combo (L)",
+   "route": "2LK > 5MP > 2MP > Scissor Kicks (OD) > Scissor Kicks (M/H) > Head Press > Somersault Skull Diver > Backfist Combo (L)",
    "starter": "2LK",
    "position": "midscreen",
-   "drive": 4,
+   "drive": 2,
    "super": 0,
    "stocks": 0,
    "seen": 2,
@@ -264,85 +264,6 @@
    },
    "patches": {
     "20261013": 2
-   }
-  },
-  {
-   "route": "2LK > 5LP > Backfist Combo (OD)",
-   "starter": "2LK",
-   "position": "midscreen",
-   "drive": 2,
-   "super": 0,
-   "stocks": 0,
-   "seen": 3,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 1,
-     "best": 1280,
-     "median": 1280
-    },
-    "counter hit": {
-     "n": 2,
-     "best": 2140,
-     "median": 1730
-    }
-   },
-   "best": 2140,
-   "flagged": {
-    "counter hit": 2,
-    "clean hit": 1
-   },
-   "max_dist": 1.02,
-   "oki": {
-    "adv": 34,
-    "min": 31,
-    "max": 34,
-    "n": 3,
-    "knockdown": "back recovery"
-   },
-   "patches": {
-    "20261013": 2,
-    "20261217": 1
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 2,
-     "killed": 0,
-     "best": 1320,
-     "damage": {
-      "clean hit": {
-       "n": 1,
-       "best": 1280,
-       "median": 1280
-      },
-      "counter hit": {
-       "n": 1,
-       "best": 1320,
-       "median": 1320
-      }
-     },
-     "flagged": {
-      "counter hit": 1,
-      "clean hit": 1
-     },
-     "max_dist": 1.02
-    },
-    "20261217": {
-     "seen": 1,
-     "killed": 0,
-     "best": 2140,
-     "damage": {
-      "counter hit": {
-       "n": 1,
-       "best": 2140,
-       "median": 2140
-      }
-     },
-     "flagged": {
-      "counter hit": 1
-     },
-     "max_dist": 0.7
-    }
    }
   },
   {
@@ -825,6 +746,44 @@
      },
      "max_dist": 1.25
     }
+   }
+  },
+  {
+   "route": "2LK > 5LP > Backfist Combo (OD)",
+   "starter": "2LK",
+   "position": "midscreen",
+   "drive": 2,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 1280,
+     "median": 1280
+    },
+    "counter hit": {
+     "n": 1,
+     "best": 1320,
+     "median": 1320
+    }
+   },
+   "best": 1320,
+   "flagged": {
+    "counter hit": 1,
+    "clean hit": 1
+   },
+   "max_dist": 1.02,
+   "oki": {
+    "adv": 34,
+    "min": 34,
+    "max": 34,
+    "n": 2,
+    "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -2205,29 +2164,35 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 4,
+   "seen": 5,
    "killed": 0,
    "damage": {
     "counter hit": {
      "n": 4,
      "best": 1820,
      "median": 1820
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 1820,
+     "median": 1820
     }
    },
    "best": 1820,
    "flagged": {
-    "counter hit": 3
+    "counter hit": 3,
+    "punish counter": 1
    },
    "max_dist": 1.23,
    "oki": {
     "adv": 25,
     "min": 24,
     "max": 25,
-    "n": 4,
+    "n": 5,
     "knockdown": "hard knockdown"
    },
    "patches": {
-    "20261013": 4
+    "20261013": 5
    }
   },
   {
@@ -2237,7 +2202,7 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 14,
+   "seen": 15,
    "killed": 0,
    "damage": {
     "clean hit": {
@@ -2246,7 +2211,7 @@
      "median": 1380
     },
     "counter hit": {
-     "n": 8,
+     "n": 9,
      "best": 1790,
      "median": 1530
     },
@@ -2267,11 +2232,11 @@
     "adv": 24,
     "min": 24,
     "max": 47,
-    "n": 12,
+    "n": 13,
     "knockdown": "back recovery"
    },
    "patches": {
-    "20261013": 14
+    "20261013": 15
    }
   },
   {
@@ -3276,13 +3241,51 @@
    }
   },
   {
+   "route": "2LP > 2MP > Scissor Kicks (L)",
+   "starter": "2LP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 3,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 1400,
+     "median": 1400
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 1400,
+     "median": 1400
+    }
+   },
+   "best": 1400,
+   "flagged": {
+    "counter hit": 2,
+    "punish counter": 1
+   },
+   "max_dist": 1.05,
+   "oki": {
+    "adv": 2,
+    "min": 2,
+    "max": 2,
+    "n": 3,
+    "knockdown": "none"
+   },
+   "patches": {
+    "20261217": 3
+   }
+  },
+  {
    "route": "2LP > Scissor Kicks (L)",
    "starter": "2LP",
    "position": "corner",
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 13,
+   "seen": 14,
    "killed": 0,
    "damage": {
     "clean hit": {
@@ -3296,7 +3299,7 @@
      "median": 1160
     },
     "punish counter": {
-     "n": 1,
+     "n": 2,
      "best": 1000,
      "median": 1000
     },
@@ -3309,7 +3312,7 @@
    "best": 1290,
    "flagged": {
     "counter hit": 9,
-    "punish counter": 1,
+    "punish counter": 2,
     "clean hit": 1,
     "reversal": 1
    },
@@ -3318,12 +3321,12 @@
     "adv": 2,
     "min": 2,
     "max": 2,
-    "n": 13,
+    "n": 14,
     "knockdown": "none"
    },
    "patches": {
     "20261013": 5,
-    "20261217": 8
+    "20261217": 9
    },
    "by_patch": {
     "20261013": {
@@ -3355,7 +3358,7 @@
      "max_dist": 1.39
     },
     "20261217": {
-     "seen": 8,
+     "seen": 9,
      "killed": 0,
      "best": 1160,
      "damage": {
@@ -3363,6 +3366,11 @@
        "n": 7,
        "best": 1160,
        "median": 1160
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 1000,
+       "median": 1000
       },
       "reversal": {
        "n": 1,
@@ -3372,7 +3380,8 @@
      },
      "flagged": {
       "counter hit": 7,
-      "reversal": 1
+      "reversal": 1,
+      "punish counter": 1
      },
      "max_dist": 1.62
     }
@@ -4141,6 +4150,73 @@
    }
   },
   {
+   "route": "2MK > DRC > 5MP > 2HP > Psycho Crusher Attack (H)",
+   "starter": "2MK",
+   "position": "midscreen",
+   "drive": 3,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 1,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 2355,
+     "median": 2082
+    }
+   },
+   "best": 2355,
+   "flagged": {
+    "counter hit": 2
+   },
+   "max_dist": 1.27,
+   "oki": {
+    "adv": 14,
+    "min": 14,
+    "max": 14,
+    "n": 1,
+    "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 1,
+     "killed": 1,
+     "best": 1809,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 1809,
+       "median": 1809
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 1.27
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 2355,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 2355,
+       "median": 2355
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 0.7
+    }
+   }
+  },
+  {
    "route": "2MK > Backfist Combo (M) > 2HK",
    "starter": "2MK",
    "position": "corner",
@@ -4223,11 +4299,11 @@
    "drive": 3,
    "super": 0,
    "stocks": 0,
-   "seen": 78,
+   "seen": 80,
    "killed": 1,
    "damage": {
     "clean hit": {
-     "n": 37,
+     "n": 39,
      "best": 2340,
      "median": 1898
     },
@@ -4250,7 +4326,7 @@
    "best": 2340,
    "flagged": {
     "counter hit": 21,
-    "clean hit": 32,
+    "clean hit": 34,
     "punish counter": 14,
     "reversal": 1
    },
@@ -4259,21 +4335,21 @@
     "adv": 41,
     "min": -14,
     "max": 54,
-    "n": 74,
+    "n": 76,
     "knockdown": "back recovery"
    },
    "patches": {
-    "20261013": 62,
-    "20261217": 16
+    "20261013": 63,
+    "20261217": 17
    },
    "by_patch": {
     "20261013": {
-     "seen": 62,
+     "seen": 63,
      "killed": 0,
      "best": 2340,
      "damage": {
       "clean hit": {
-       "n": 31,
+       "n": 32,
        "best": 2340,
        "median": 1898
       },
@@ -4295,19 +4371,19 @@
      },
      "flagged": {
       "counter hit": 13,
-      "clean hit": 26,
+      "clean hit": 27,
       "punish counter": 12,
       "reversal": 1
      },
      "max_dist": 1.77
     },
     "20261217": {
-     "seen": 16,
+     "seen": 17,
      "killed": 1,
      "best": 1998,
      "damage": {
       "clean hit": {
-       "n": 6,
+       "n": 7,
        "best": 1898,
        "median": 1898
       },
@@ -4323,8 +4399,8 @@
       }
      },
      "flagged": {
+      "clean hit": 7,
       "counter hit": 8,
-      "clean hit": 6,
       "punish counter": 2
      },
      "max_dist": 1.66
@@ -4704,73 +4780,6 @@
    }
   },
   {
-   "route": "2MK > DRC > 5MP > 2HP > Backfist Combo (L)",
-   "starter": "2MK",
-   "position": "midscreen",
-   "drive": 3,
-   "super": 0,
-   "stocks": 0,
-   "seen": 2,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 2,
-     "best": 1898,
-     "median": 1898
-    }
-   },
-   "best": 1898,
-   "flagged": {
-    "clean hit": 2
-   },
-   "max_dist": 1.42,
-   "oki": {
-    "adv": 36,
-    "min": 31,
-    "max": 41,
-    "n": 2,
-    "knockdown": "hard knockdown"
-   },
-   "patches": {
-    "20261013": 1,
-    "20261217": 1
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 1,
-     "killed": 0,
-     "best": 1898,
-     "damage": {
-      "clean hit": {
-       "n": 1,
-       "best": 1898,
-       "median": 1898
-      }
-     },
-     "flagged": {
-      "clean hit": 1
-     },
-     "max_dist": 1.34
-    },
-    "20261217": {
-     "seen": 1,
-     "killed": 0,
-     "best": 1898,
-     "damage": {
-      "clean hit": {
-       "n": 1,
-       "best": 1898,
-       "median": 1898
-      }
-     },
-     "flagged": {
-      "clean hit": 1
-     },
-     "max_dist": 1.42
-    }
-   }
-  },
-  {
    "route": "2MK > Psycho Crusher Attack (L)",
    "starter": "2MK",
    "position": "midscreen",
@@ -5098,11 +5107,11 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 12,
+   "seen": 14,
    "killed": 0,
    "damage": {
     "clean hit": {
-     "n": 10,
+     "n": 11,
      "best": 1140,
      "median": 1140
     },
@@ -5110,24 +5119,30 @@
      "n": 2,
      "best": 1240,
      "median": 1240
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 620,
+     "median": 620
     }
    },
    "best": 1240,
    "flagged": {
-    "clean hit": 9,
-    "counter hit": 1
+    "clean hit": 10,
+    "counter hit": 1,
+    "punish counter": 1
    },
-   "max_dist": 1.52,
+   "max_dist": 1.58,
    "oki": {
     "adv": 2,
     "min": 2,
     "max": 25,
-    "n": 11,
+    "n": 13,
     "knockdown": "none"
    },
    "patches": {
     "20261013": 6,
-    "20261217": 6
+    "20261217": 8
    },
    "by_patch": {
     "20261013": {
@@ -5152,12 +5167,12 @@
      "max_dist": 1.41
     },
     "20261217": {
-     "seen": 6,
+     "seen": 8,
      "killed": 0,
      "best": 1240,
      "damage": {
       "clean hit": {
-       "n": 5,
+       "n": 6,
        "best": 1140,
        "median": 1140
       },
@@ -5165,13 +5180,19 @@
        "n": 1,
        "best": 1240,
        "median": 1240
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 620,
+       "median": 620
       }
      },
      "flagged": {
-      "clean hit": 5,
-      "counter hit": 1
+      "clean hit": 6,
+      "counter hit": 1,
+      "punish counter": 1
      },
-     "max_dist": 1.52
+     "max_dist": 1.58
     }
    }
   },
@@ -5182,7 +5203,7 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 12,
+   "seen": 13,
    "killed": 0,
    "damage": {
     "clean hit": {
@@ -5191,7 +5212,7 @@
      "median": 1140
     },
     "counter hit": {
-     "n": 6,
+     "n": 7,
      "best": 1240,
      "median": 1240
     },
@@ -5203,7 +5224,7 @@
    },
    "best": 1240,
    "flagged": {
-    "counter hit": 5,
+    "counter hit": 6,
     "punish counter": 2,
     "clean hit": 2
    },
@@ -5212,12 +5233,12 @@
     "adv": 2,
     "min": 2,
     "max": 2,
-    "n": 12,
+    "n": 13,
     "knockdown": "none"
    },
    "patches": {
     "20261013": 6,
-    "20261217": 6
+    "20261217": 7
    },
    "by_patch": {
     "20261013": {
@@ -5248,7 +5269,7 @@
      "max_dist": 1.51
     },
     "20261217": {
-     "seen": 6,
+     "seen": 7,
      "killed": 0,
      "best": 1240,
      "damage": {
@@ -5258,7 +5279,7 @@
        "median": 1140
       },
       "counter hit": {
-       "n": 3,
+       "n": 4,
        "best": 1240,
        "median": 1240
       },
@@ -5269,7 +5290,7 @@
       }
      },
      "flagged": {
-      "counter hit": 3,
+      "counter hit": 4,
       "punish counter": 1,
       "clean hit": 2
      },
@@ -5351,6 +5372,38 @@
    }
   },
   {
+   "route": "2MP > DRC > 5MP > 2HP > DRC (burnout) > 5HK > 4HK > Psycho Crusher Attack (H) > SA3 Unlimited Psycho Crusher",
+   "starter": "2MP",
+   "position": "corner",
+   "drive": 6,
+   "super": 3,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 2,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 5500,
+     "median": 5500
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 5310,
+     "median": 5310
+    }
+   },
+   "best": 5500,
+   "flagged": {
+    "counter hit": 1,
+    "punish counter": 1
+   },
+   "max_dist": 1.51,
+   "oki": null,
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
    "route": "2MP > DRC > 5HK > 4HK > DRC (burnout) > 5HK > 4HK > Psycho Crusher Attack (H) > SA3 Unlimited Psycho Crusher",
    "starter": "2MP",
    "position": "corner",
@@ -5383,10 +5436,10 @@
    }
   },
   {
-   "route": "2MP > Psycho Crusher Attack (OD) > Head Press > 5HP > SA1 Knee Press Nightmare",
+   "route": "2MP > Psycho Crusher Attack (OD) > Head Press (OD) > 5HP > SA1 Knee Press Nightmare",
    "starter": "2MP",
    "position": "corner",
-   "drive": 2,
+   "drive": 4,
    "super": 1,
    "stocks": 0,
    "seen": 2,
@@ -5450,10 +5503,10 @@
    }
   },
   {
-   "route": "2MP > Psycho Crusher Attack (OD) > Head Press > 6HP > Psycho Crusher Attack (L)",
+   "route": "2MP > Psycho Crusher Attack (OD) > Head Press (OD) > 6HP > Psycho Crusher Attack (L)",
    "starter": "2MP",
    "position": "corner",
-   "drive": 2,
+   "drive": 4,
    "super": 0,
    "stocks": 0,
    "seen": 2,
@@ -5628,7 +5681,106 @@
    }
   },
   {
-   "route": "2MP > DRC > 5HK > 4HK > DRC (burnout) > 5HK > 4HK > Psycho Crusher Attack",
+   "route": "2MP > Scissor Kicks (L) > j.MP > Hell Attack (j.MP~MP) > 6HP > Backfist Combo (L)",
+   "starter": "2MP",
+   "position": "corner",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 3510,
+     "median": 3510
+    }
+   },
+   "best": 3510,
+   "flagged": {
+    "counter hit": 2
+   },
+   "max_dist": 1.72,
+   "oki": {
+    "adv": 22,
+    "min": 22,
+    "max": 22,
+    "n": 2,
+    "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 1,
+     "killed": 0,
+     "best": 3510,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 3510,
+       "median": 3510
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 1.6
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 3510,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 3510,
+       "median": 3510
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 1.72
+    }
+   }
+  },
+  {
+   "route": "2MP > DRC > 5HK > 4HK > DRC (burnout) > 5HK > 4HK > Psycho Crusher Attack (H)",
+   "starter": "2MP",
+   "position": "midscreen",
+   "drive": 6,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 2,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 3480,
+     "median": 3480
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 2970,
+     "median": 2970
+    }
+   },
+   "best": 3480,
+   "flagged": {
+    "punish counter": 1,
+    "counter hit": 1
+   },
+   "max_dist": 1.6,
+   "oki": null,
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
+   "route": "2MP > DRC > 5HK > 4HK > DRC (burnout) > 5HK > 4HK > Psycho Crusher Attack (H)",
    "starter": "2MP",
    "position": "corner",
    "drive": 6,
@@ -5686,86 +5838,7 @@
    }
   },
   {
-   "route": "2MP > Psycho Crusher Attack (OD)",
-   "starter": "2MP",
-   "position": "corner",
-   "drive": 2,
-   "super": 0,
-   "stocks": 0,
-   "seen": 6,
-   "killed": 4,
-   "damage": {
-    "clean hit": {
-     "n": 1,
-     "best": 1600,
-     "median": 1600
-    },
-    "punish counter": {
-     "n": 5,
-     "best": 3120,
-     "median": 2320
-    }
-   },
-   "best": 3120,
-   "flagged": {
-    "punish counter": 5,
-    "clean hit": 1
-   },
-   "max_dist": 1.63,
-   "oki": {
-    "adv": 70,
-    "min": 59,
-    "max": 82,
-    "n": 2,
-    "knockdown": "hard knockdown"
-   },
-   "patches": {
-    "20261013": 2,
-    "20261217": 4
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 2,
-     "killed": 2,
-     "best": 3120,
-     "damage": {
-      "punish counter": {
-       "n": 2,
-       "best": 3120,
-       "median": 2115
-      }
-     },
-     "flagged": {
-      "punish counter": 2
-     },
-     "max_dist": 1.35
-    },
-    "20261217": {
-     "seen": 4,
-     "killed": 2,
-     "best": 2320,
-     "damage": {
-      "clean hit": {
-       "n": 1,
-       "best": 1600,
-       "median": 1600
-      },
-      "punish counter": {
-       "n": 3,
-       "best": 2320,
-       "median": 2320
-      }
-     },
-     "flagged": {
-      "punish counter": 3,
-      "clean hit": 1
-     },
-     "max_dist": 1.63
-    }
-   }
-  },
-  {
-   "route": "2MP > j.MP > 6HP > Backfist Combo (L)",
+   "route": "2MP > j.MP > Hell Attack (j.MP~MP) > 6HP > Backfist Combo (L)",
    "starter": "2MP",
    "position": "corner",
    "drive": 0,
@@ -6165,7 +6238,7 @@
    "drive": 3,
    "super": 0,
    "stocks": 0,
-   "seen": 31,
+   "seen": 32,
    "killed": 0,
    "damage": {
     "clean hit": {
@@ -6174,7 +6247,7 @@
      "median": 2253
     },
     "counter hit": {
-     "n": 17,
+     "n": 18,
      "best": 2373,
      "median": 2373
     },
@@ -6191,7 +6264,7 @@
    },
    "best": 2718,
    "flagged": {
-    "counter hit": 14,
+    "counter hit": 15,
     "punish counter": 6,
     "clean hit": 5,
     "reversal": 1
@@ -6201,12 +6274,12 @@
     "adv": 41,
     "min": 31,
     "max": 41,
-    "n": 29,
+    "n": 30,
     "knockdown": "back recovery"
    },
    "patches": {
     "20261013": 15,
-    "20261217": 16
+    "20261217": 17
    },
    "by_patch": {
     "20261013": {
@@ -6238,7 +6311,7 @@
      "max_dist": 1.68
     },
     "20261217": {
-     "seen": 16,
+     "seen": 17,
      "killed": 0,
      "best": 2718,
      "damage": {
@@ -6248,7 +6321,7 @@
        "median": 2253
       },
       "counter hit": {
-       "n": 7,
+       "n": 8,
        "best": 2373,
        "median": 2373
       },
@@ -6265,7 +6338,7 @@
      },
      "flagged": {
       "clean hit": 3,
-      "counter hit": 7,
+      "counter hit": 8,
       "punish counter": 5,
       "reversal": 1
      },
@@ -7061,7 +7134,7 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 7,
+   "seen": 8,
    "killed": 1,
    "damage": {
     "clean hit": {
@@ -7070,7 +7143,7 @@
      "median": 1800
     },
     "counter hit": {
-     "n": 2,
+     "n": 3,
      "best": 2420,
      "median": 2420
     },
@@ -7084,19 +7157,19 @@
    "flagged": {
     "punish counter": 2,
     "clean hit": 2,
-    "counter hit": 2
+    "counter hit": 3
    },
    "max_dist": 1.7,
    "oki": {
-    "adv": 32,
+    "adv": 41,
     "min": 24,
     "max": 41,
-    "n": 6,
+    "n": 7,
     "knockdown": "hard knockdown"
    },
    "patches": {
     "20261013": 5,
-    "20261217": 2
+    "20261217": 3
    },
    "by_patch": {
     "20261013": {
@@ -7128,14 +7201,19 @@
      "max_dist": 1.62
     },
     "20261217": {
-     "seen": 2,
+     "seen": 3,
      "killed": 0,
-     "best": 2300,
+     "best": 2420,
      "damage": {
       "clean hit": {
        "n": 1,
        "best": 2300,
        "median": 2300
+      },
+      "counter hit": {
+       "n": 1,
+       "best": 2420,
+       "median": 2420
       },
       "punish counter": {
        "n": 1,
@@ -7145,7 +7223,8 @@
      },
      "flagged": {
       "clean hit": 1,
-      "punish counter": 1
+      "punish counter": 1,
+      "counter hit": 1
      },
      "max_dist": 1.7
     }
@@ -7158,7 +7237,7 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 5,
+   "seen": 4,
    "killed": 0,
    "damage": {
     "clean hit": {
@@ -7167,9 +7246,9 @@
      "median": 2300
     },
     "counter hit": {
-     "n": 2,
+     "n": 1,
      "best": 2420,
-     "median": 2270
+     "median": 2420
     },
     "punish counter": {
      "n": 2,
@@ -7192,12 +7271,12 @@
     "knockdown": "back recovery"
    },
    "patches": {
-    "20261013": 3,
+    "20261013": 2,
     "20261217": 2
    },
    "by_patch": {
     "20261013": {
-     "seen": 3,
+     "seen": 2,
      "killed": 0,
      "best": 2300,
      "damage": {
@@ -7205,11 +7284,6 @@
        "n": 1,
        "best": 2300,
        "median": 2300
-      },
-      "counter hit": {
-       "n": 1,
-       "best": 2120,
-       "median": 2120
       },
       "punish counter": {
        "n": 1,
@@ -7406,6 +7480,85 @@
    }
   },
   {
+   "route": "2MP > Psycho Crusher Attack (OD)",
+   "starter": "2MP",
+   "position": "corner",
+   "drive": 2,
+   "super": 0,
+   "stocks": 0,
+   "seen": 5,
+   "killed": 3,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 1600,
+     "median": 1600
+    },
+    "punish counter": {
+     "n": 4,
+     "best": 2320,
+     "median": 1970
+    }
+   },
+   "best": 2320,
+   "flagged": {
+    "punish counter": 4,
+    "clean hit": 1
+   },
+   "max_dist": 1.63,
+   "oki": {
+    "adv": 70,
+    "min": 59,
+    "max": 82,
+    "n": 2,
+    "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 1,
+    "20261217": 4
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 1,
+     "killed": 1,
+     "best": 1111,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 1111,
+       "median": 1111
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.35
+    },
+    "20261217": {
+     "seen": 4,
+     "killed": 2,
+     "best": 2320,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 1600,
+       "median": 1600
+      },
+      "punish counter": {
+       "n": 3,
+       "best": 2320,
+       "median": 2320
+      }
+     },
+     "flagged": {
+      "punish counter": 3,
+      "clean hit": 1
+     },
+     "max_dist": 1.63
+    }
+   }
+  },
+  {
    "route": "2MP > DRC > 2MP > 5MP > Backfist Combo (H)",
    "starter": "2MP",
    "position": "midscreen",
@@ -7564,7 +7717,7 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 5,
+   "seen": 7,
    "killed": 0,
    "damage": {
     "counter hit": {
@@ -7573,14 +7726,14 @@
      "median": 1960
     },
     "punish counter": {
-     "n": 1,
+     "n": 3,
      "best": 1870,
-     "median": 1870
+     "median": 980
     }
    },
    "best": 2120,
    "flagged": {
-    "punish counter": 1,
+    "punish counter": 3,
     "counter hit": 3
    },
    "max_dist": 1.72,
@@ -7588,12 +7741,12 @@
     "adv": 20,
     "min": 20,
     "max": 44,
-    "n": 5,
+    "n": 7,
     "knockdown": "back recovery"
    },
    "patches": {
     "20261013": 3,
-    "20261217": 2
+    "20261217": 4
    },
    "by_patch": {
     "20261013": {
@@ -7619,7 +7772,7 @@
      "max_dist": 1.72
     },
     "20261217": {
-     "seen": 2,
+     "seen": 4,
      "killed": 0,
      "best": 1960,
      "damage": {
@@ -7627,13 +7780,56 @@
        "n": 2,
        "best": 1960,
        "median": 1960
+      },
+      "punish counter": {
+       "n": 2,
+       "best": 980,
+       "median": 980
       }
      },
      "flagged": {
-      "counter hit": 2
+      "counter hit": 2,
+      "punish counter": 2
      },
      "max_dist": 0.92
     }
+   }
+  },
+  {
+   "route": "2MP > Psycho Crusher Attack (M)",
+   "starter": "2MP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 2120,
+     "median": 2120
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 2120,
+     "median": 2120
+    }
+   },
+   "best": 2120,
+   "flagged": {
+    "punish counter": 1
+   },
+   "max_dist": 1.81,
+   "oki": {
+    "adv": 25,
+    "min": 25,
+    "max": 25,
+    "n": 1,
+    "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -7878,16 +8074,16 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 14,
+   "seen": 16,
    "killed": 0,
    "damage": {
     "clean hit": {
-     "n": 2,
+     "n": 3,
      "best": 1400,
      "median": 1400
     },
     "counter hit": {
-     "n": 9,
+     "n": 10,
      "best": 1960,
      "median": 1520
     },
@@ -7899,21 +8095,21 @@
    },
    "best": 1960,
    "flagged": {
-    "counter hit": 8,
+    "counter hit": 9,
     "punish counter": 3,
-    "clean hit": 2
+    "clean hit": 3
    },
    "max_dist": 1.75,
    "oki": {
     "adv": 2,
     "min": -16,
     "max": 25,
-    "n": 14,
+    "n": 16,
     "knockdown": "none"
    },
    "patches": {
     "20261013": 7,
-    "20261217": 7
+    "20261217": 9
    },
    "by_patch": {
     "20261013": {
@@ -7939,17 +8135,17 @@
      "max_dist": 1.72
     },
     "20261217": {
-     "seen": 7,
+     "seen": 9,
      "killed": 0,
      "best": 1960,
      "damage": {
       "clean hit": {
-       "n": 2,
+       "n": 3,
        "best": 1400,
        "median": 1400
       },
       "counter hit": {
-       "n": 4,
+       "n": 5,
        "best": 1960,
        "median": 1520
       },
@@ -7960,9 +8156,9 @@
       }
      },
      "flagged": {
+      "counter hit": 5,
       "punish counter": 1,
-      "counter hit": 4,
-      "clean hit": 2
+      "clean hit": 3
      },
      "max_dist": 1.75
     }
@@ -7975,8 +8171,8 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 28,
-   "killed": 2,
+   "seen": 31,
+   "killed": 3,
    "damage": {
     "clean hit": {
      "n": 2,
@@ -7984,33 +8180,33 @@
      "median": 1400
     },
     "counter hit": {
-     "n": 20,
+     "n": 22,
      "best": 1960,
      "median": 1520
     },
     "punish counter": {
-     "n": 6,
-     "best": 1920,
+     "n": 7,
+     "best": 1960,
      "median": 1520
     }
    },
    "best": 1960,
    "flagged": {
-    "counter hit": 18,
+    "counter hit": 20,
     "clean hit": 2,
-    "punish counter": 5
+    "punish counter": 6
    },
-   "max_dist": 1.77,
+   "max_dist": 1.81,
    "oki": {
     "adv": 2,
-    "min": 2,
+    "min": -14,
     "max": 2,
-    "n": 21,
+    "n": 23,
     "knockdown": "none"
    },
    "patches": {
     "20261013": 12,
-    "20261217": 16
+    "20261217": 19
    },
    "by_patch": {
     "20261013": {
@@ -8042,9 +8238,9 @@
      "max_dist": 1.71
     },
     "20261217": {
-     "seen": 16,
-     "killed": 2,
-     "best": 1920,
+     "seen": 19,
+     "killed": 3,
+     "best": 1960,
      "damage": {
       "clean hit": {
        "n": 1,
@@ -8052,22 +8248,22 @@
        "median": 1400
       },
       "counter hit": {
-       "n": 11,
+       "n": 13,
        "best": 1520,
        "median": 1520
       },
       "punish counter": {
-       "n": 4,
-       "best": 1920,
+       "n": 5,
+       "best": 1960,
        "median": 1520
       }
      },
      "flagged": {
-      "counter hit": 11,
-      "punish counter": 4,
+      "counter hit": 13,
+      "punish counter": 5,
       "clean hit": 1
      },
-     "max_dist": 1.77
+     "max_dist": 1.81
     }
    }
   },
@@ -8158,76 +8354,6 @@
      },
      "max_dist": 1.35
     }
-   }
-  },
-  {
-   "route": "2MP > Scissor Kicks",
-   "starter": "2MP",
-   "position": "corner",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 2,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 1,
-     "best": 1400,
-     "median": 1400
-    },
-    "counter hit": {
-     "n": 1,
-     "best": 1520,
-     "median": 1520
-    }
-   },
-   "best": 1520,
-   "flagged": {
-    "counter hit": 1,
-    "clean hit": 1
-   },
-   "max_dist": 1.4,
-   "oki": {
-    "adv": 2,
-    "min": 2,
-    "max": 2,
-    "n": 2,
-    "knockdown": "none"
-   },
-   "patches": {
-    "20261217": 2
-   }
-  },
-  {
-   "route": "2MP > Scissor Kicks",
-   "starter": "2MP",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 2,
-   "killed": 1,
-   "damage": {
-    "counter hit": {
-     "n": 2,
-     "best": 1520,
-     "median": 1380
-    }
-   },
-   "best": 1520,
-   "flagged": {
-    "counter hit": 2
-   },
-   "max_dist": 1.81,
-   "oki": {
-    "adv": 2,
-    "min": 2,
-    "max": 2,
-    "n": 1,
-    "knockdown": "none"
-   },
-   "patches": {
-    "20261217": 2
    }
   },
   {
@@ -8504,10 +8630,10 @@
    }
   },
   {
-   "route": "4HK > 5MP > 2MP > Scissor Kicks (OD) > Scissor Kicks (M/H) (OD) > Head Press > Somersault Skull Diver > Backfist Combo (L)",
+   "route": "4HK > 5MP > 2MP > Scissor Kicks (OD) > Scissor Kicks (M/H) > Head Press > Somersault Skull Diver > Backfist Combo (L)",
    "starter": "4HK",
    "position": "corner",
-   "drive": 4,
+   "drive": 2,
    "super": 0,
    "stocks": 0,
    "seen": 2,
@@ -9364,7 +9490,7 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 3,
+   "seen": 4,
    "killed": 0,
    "damage": {
     "clean hit": {
@@ -9373,7 +9499,7 @@
      "median": 2060
     },
     "counter hit": {
-     "n": 1,
+     "n": 2,
      "best": 2340,
      "median": 2340
     }
@@ -9381,18 +9507,18 @@
    "best": 2340,
    "flagged": {
     "clean hit": 2,
-    "counter hit": 1
+    "counter hit": 2
    },
    "max_dist": 1.04,
    "oki": {
     "adv": 24,
     "min": 24,
     "max": 24,
-    "n": 3,
+    "n": 4,
     "knockdown": "hard knockdown"
    },
    "patches": {
-    "20261217": 3
+    "20261217": 4
    }
   },
   {
@@ -10244,7 +10370,7 @@
    }
   },
   {
-   "route": "5HK > 5MP > 5MP > P target combo > Backfist Combo (L)",
+   "route": "5HK > 5MP > Shadow Hammer (5MP~6HP) > Backfist Combo (L)",
    "starter": "5HK",
    "position": "corner",
    "drive": 0,
@@ -11457,43 +11583,6 @@
    },
    "patches": {
     "20261013": 4
-   }
-  },
-  {
-   "route": "5LP > Backfist Combo (OD)",
-   "starter": "5LP",
-   "position": "midscreen",
-   "drive": 2,
-   "super": 0,
-   "stocks": 0,
-   "seen": 2,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 1,
-     "best": 2370,
-     "median": 2370
-    },
-    "counter hit": {
-     "n": 1,
-     "best": 1530,
-     "median": 1530
-    }
-   },
-   "best": 2370,
-   "flagged": {
-    "clean hit": 1
-   },
-   "max_dist": 1.6,
-   "oki": {
-    "adv": 27,
-    "min": 24,
-    "max": 31,
-    "n": 2,
-    "knockdown": "back recovery"
-   },
-   "patches": {
-    "20261013": 2
    }
   },
   {
@@ -12994,10 +13083,10 @@
    }
   },
   {
-   "route": "5MP > 2MP > Scissor Kicks (M/H) > Head Press > Psycho Crusher Attack (M) > SA3 Unlimited Psycho Crusher",
+   "route": "5MP > 2MP > Scissor Kicks (M/H) > Head Press (OD) > Psycho Crusher Attack (M) > SA3 Unlimited Psycho Crusher",
    "starter": "5MP",
    "position": "corner",
-   "drive": 0,
+   "drive": 2,
    "super": 3,
    "stocks": 0,
    "seen": 2,
@@ -13233,10 +13322,10 @@
    }
   },
   {
-   "route": "5MP > 2MP > Scissor Kicks (OD) > Scissor Kicks (M/H) (OD) > Head Press > Somersault Skull Diver > Backfist Combo (L)",
+   "route": "5MP > 2MP > Scissor Kicks (OD) > Scissor Kicks (M/H) > Head Press > Somersault Skull Diver > Backfist Combo (L)",
    "starter": "5MP",
    "position": "corner",
-   "drive": 4,
+   "drive": 2,
    "super": 0,
    "stocks": 0,
    "seen": 3,
@@ -13271,10 +13360,10 @@
    }
   },
   {
-   "route": "5MP > 2MP > Scissor Kicks (OD) > Scissor Kicks (M/H) (OD) > Head Press > Somersault Skull Diver > Backfist Combo (L)",
+   "route": "5MP > 2MP > Scissor Kicks (OD) > Scissor Kicks (M/H) > Head Press > Somersault Skull Diver > Backfist Combo (L)",
    "starter": "5MP",
    "position": "midscreen",
-   "drive": 4,
+   "drive": 2,
    "super": 0,
    "stocks": 0,
    "seen": 2,
@@ -13576,12 +13665,12 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 4,
+   "seen": 5,
    "killed": 0,
    "damage": {
     "clean hit": {
-     "n": 2,
-     "best": 2320,
+     "n": 3,
+     "best": 2660,
      "median": 2320
     },
     "counter hit": {
@@ -13599,19 +13688,19 @@
    "flagged": {
     "counter hit": 1,
     "punish counter": 1,
-    "clean hit": 2
+    "clean hit": 3
    },
    "max_dist": 0.94,
    "oki": {
     "adv": 24,
     "min": 24,
     "max": 25,
-    "n": 4,
+    "n": 5,
     "knockdown": "back recovery"
    },
    "patches": {
     "20261013": 2,
-    "20261217": 2
+    "20261217": 3
    },
    "by_patch": {
     "20261013": {
@@ -13637,18 +13726,18 @@
      "max_dist": 0.91
     },
     "20261217": {
-     "seen": 2,
+     "seen": 3,
      "killed": 0,
-     "best": 2320,
+     "best": 2660,
      "damage": {
       "clean hit": {
-       "n": 2,
-       "best": 2320,
+       "n": 3,
+       "best": 2660,
        "median": 2320
       }
      },
      "flagged": {
-      "clean hit": 2
+      "clean hit": 3
      },
      "max_dist": 0.94
     }
@@ -14035,7 +14124,7 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 3,
+   "seen": 5,
    "killed": 0,
    "damage": {
     "clean hit": {
@@ -14044,31 +14133,31 @@
      "median": 2040
     },
     "counter hit": {
-     "n": 1,
+     "n": 3,
      "best": 2360,
-     "median": 2360
+     "median": 1960
     }
    },
    "best": 2360,
    "flagged": {
     "clean hit": 2,
-    "counter hit": 1
+    "counter hit": 3
    },
    "max_dist": 0.99,
    "oki": {
     "adv": 2,
     "min": 2,
     "max": 25,
-    "n": 3,
+    "n": 4,
     "knockdown": "none"
    },
    "patches": {
-    "20261013": 2,
-    "20261217": 1
+    "20261013": 3,
+    "20261217": 2
    },
    "by_patch": {
     "20261013": {
-     "seen": 2,
+     "seen": 3,
      "killed": 0,
      "best": 2240,
      "damage": {
@@ -14076,28 +14165,34 @@
        "n": 2,
        "best": 2240,
        "median": 2040
+      },
+      "counter hit": {
+       "n": 1,
+       "best": 1960,
+       "median": 1960
       }
      },
      "flagged": {
-      "clean hit": 2
+      "clean hit": 2,
+      "counter hit": 1
      },
      "max_dist": 0.99
     },
     "20261217": {
-     "seen": 1,
+     "seen": 2,
      "killed": 0,
      "best": 2360,
      "damage": {
       "counter hit": {
-       "n": 1,
+       "n": 2,
        "best": 2360,
-       "median": 2360
+       "median": 2160
       }
      },
      "flagged": {
-      "counter hit": 1
+      "counter hit": 2
      },
-     "max_dist": 0.7
+     "max_dist": 0.95
     }
    }
   },
@@ -14577,7 +14672,7 @@
    }
   },
   {
-   "route": "5MP > 5MP > P target combo",
+   "route": "5MP > Shadow Hammer (5MP~6HP)",
    "starter": "5MP",
    "position": "midscreen",
    "drive": 0,
@@ -14890,7 +14985,7 @@
    }
   },
   {
-   "route": "5MP > 5MP > P target combo > Backfist Combo (L)",
+   "route": "5MP > Shadow Hammer (5MP~6HP) > Backfist Combo (L)",
    "starter": "5MP",
    "position": "corner",
    "drive": 0,
@@ -14957,7 +15052,7 @@
    }
   },
   {
-   "route": "5MP > 5MP > P target combo",
+   "route": "5MP > Shadow Hammer (5MP~6HP)",
    "starter": "5MP",
    "position": "corner",
    "drive": 0,
@@ -15036,7 +15131,7 @@
    }
   },
   {
-   "route": "5MP > 5MP > K target combo",
+   "route": "5MP > Shadow Spear (5MP~2HK)",
    "starter": "5MP",
    "position": "midscreen",
    "drive": 0,
@@ -15138,7 +15233,7 @@
    }
   },
   {
-   "route": "5MP > 5MP > K target combo",
+   "route": "5MP > Shadow Spear (5MP~2HK)",
    "starter": "5MP",
    "position": "corner",
    "drive": 0,
@@ -15310,350 +15405,6 @@
       "counter hit": 1
      },
      "max_dist": 1.2
-    }
-   }
-  },
-  {
-   "route": "5MP > K target combo > 5LK > Backfist Combo (L)",
-   "starter": "5MP > K target combo",
-   "position": "corner",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 2,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 2,
-     "best": 1700,
-     "median": 1700
-    }
-   },
-   "best": 1700,
-   "flagged": {
-    "counter hit": 2
-   },
-   "max_dist": 0.7,
-   "oki": {
-    "adv": 21,
-    "min": 21,
-    "max": 21,
-    "n": 2,
-    "knockdown": "hard knockdown"
-   },
-   "patches": {
-    "20261013": 2
-   }
-  },
-  {
-   "route": "5MP > K target combo > 5LK > Backfist Combo (L)",
-   "starter": "5MP > K target combo",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 2,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 2,
-     "best": 1700,
-     "median": 1700
-    }
-   },
-   "best": 1700,
-   "flagged": {
-    "counter hit": 2
-   },
-   "max_dist": 0.78,
-   "oki": {
-    "adv": 21,
-    "min": 21,
-    "max": 21,
-    "n": 2,
-    "knockdown": "hard knockdown"
-   },
-   "patches": {
-    "20261217": 2
-   }
-  },
-  {
-   "route": "5MP > K target combo",
-   "starter": "5MP > K target combo",
-   "position": "corner",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 12,
-   "killed": 2,
-   "damage": {
-    "clean hit": {
-     "n": 12,
-     "best": 1200,
-     "median": 700
-    }
-   },
-   "best": 1200,
-   "flagged": {
-    "clean hit": 11
-   },
-   "max_dist": 1.12,
-   "oki": {
-    "adv": 3,
-    "min": 3,
-    "max": 30,
-    "n": 10,
-    "knockdown": "none"
-   },
-   "patches": {
-    "20261013": 9,
-    "20261217": 3
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 9,
-     "killed": 1,
-     "best": 1200,
-     "damage": {
-      "clean hit": {
-       "n": 9,
-       "best": 1200,
-       "median": 700
-      }
-     },
-     "flagged": {
-      "clean hit": 8
-     },
-     "max_dist": 1.12
-    },
-    "20261217": {
-     "seen": 3,
-     "killed": 1,
-     "best": 1060,
-     "damage": {
-      "clean hit": {
-       "n": 3,
-       "best": 1060,
-       "median": 700
-      }
-     },
-     "flagged": {
-      "clean hit": 3
-     },
-     "max_dist": 1.06
-    }
-   }
-  },
-  {
-   "route": "5MP > K target combo",
-   "starter": "5MP > K target combo",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 11,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 11,
-     "best": 700,
-     "median": 700
-    }
-   },
-   "best": 700,
-   "flagged": {
-    "clean hit": 9
-   },
-   "max_dist": 1.02,
-   "oki": {
-    "adv": 3,
-    "min": 3,
-    "max": 3,
-    "n": 11,
-    "knockdown": "none"
-   },
-   "patches": {
-    "20261013": 10,
-    "20261217": 1
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 10,
-     "killed": 0,
-     "best": 700,
-     "damage": {
-      "clean hit": {
-       "n": 10,
-       "best": 700,
-       "median": 700
-      }
-     },
-     "flagged": {
-      "clean hit": 8
-     },
-     "max_dist": 1.02
-    },
-    "20261217": {
-     "seen": 1,
-     "killed": 0,
-     "best": 700,
-     "damage": {
-      "clean hit": {
-       "n": 1,
-       "best": 700,
-       "median": 700
-      }
-     },
-     "flagged": {
-      "clean hit": 1
-     },
-     "max_dist": 0.7
-    }
-   }
-  },
-  {
-   "route": "5MP > P target combo",
-   "starter": "5MP > P target combo",
-   "position": "corner",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 31,
-   "killed": 1,
-   "damage": {
-    "clean hit": {
-     "n": 30,
-     "best": 1300,
-     "median": 800
-    },
-    "counter hit": {
-     "n": 1,
-     "best": 960,
-     "median": 960
-    }
-   },
-   "best": 1300,
-   "flagged": {
-    "clean hit": 24,
-    "counter hit": 1
-   },
-   "max_dist": 1.5,
-   "oki": {
-    "adv": 3,
-    "min": -15,
-    "max": 28,
-    "n": 30,
-    "knockdown": "none"
-   },
-   "patches": {
-    "20261013": 17,
-    "20261217": 14
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 17,
-     "killed": 1,
-     "best": 1300,
-     "damage": {
-      "clean hit": {
-       "n": 16,
-       "best": 1300,
-       "median": 800
-      },
-      "counter hit": {
-       "n": 1,
-       "best": 960,
-       "median": 960
-      }
-     },
-     "flagged": {
-      "clean hit": 10,
-      "counter hit": 1
-     },
-     "max_dist": 1.38
-    },
-    "20261217": {
-     "seen": 14,
-     "killed": 0,
-     "best": 800,
-     "damage": {
-      "clean hit": {
-       "n": 14,
-       "best": 800,
-       "median": 800
-      }
-     },
-     "flagged": {
-      "clean hit": 14
-     },
-     "max_dist": 1.5
-    }
-   }
-  },
-  {
-   "route": "5MP > P target combo",
-   "starter": "5MP > P target combo",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 24,
-   "killed": 1,
-   "damage": {
-    "clean hit": {
-     "n": 24,
-     "best": 1292,
-     "median": 800
-    }
-   },
-   "best": 1292,
-   "flagged": {
-    "clean hit": 16
-   },
-   "max_dist": 1.28,
-   "oki": {
-    "adv": 3,
-    "min": 3,
-    "max": 3,
-    "n": 23,
-    "knockdown": "none"
-   },
-   "patches": {
-    "20261013": 16,
-    "20261217": 8
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 16,
-     "killed": 1,
-     "best": 1292,
-     "damage": {
-      "clean hit": {
-       "n": 16,
-       "best": 1292,
-       "median": 800
-      }
-     },
-     "flagged": {
-      "clean hit": 8
-     },
-     "max_dist": 1.28
-    },
-    "20261217": {
-     "seen": 8,
-     "killed": 0,
-     "best": 800,
-     "damage": {
-      "clean hit": {
-       "n": 8,
-       "best": 800,
-       "median": 800
-      }
-     },
-     "flagged": {
-      "clean hit": 8
-     },
-     "max_dist": 1.19
     }
    }
   },
@@ -15916,7 +15667,7 @@
    }
   },
   {
-   "route": "Drive Impact > j.MP > Backfist Combo (H)",
+   "route": "Drive Impact > j.MP > Hell Attack (j.MP~MP) > Backfist Combo (H)",
    "starter": "Drive Impact",
    "position": "corner",
    "drive": 0,
@@ -15945,85 +15696,6 @@
    },
    "patches": {
     "20261013": 2
-   }
-  },
-  {
-   "route": "Psycho Crusher Attack (OD) > SA3 Unlimited Psycho Crusher",
-   "starter": "Psycho Crusher Attack (OD)",
-   "position": "corner",
-   "drive": 2,
-   "super": 3,
-   "stocks": 0,
-   "seen": 3,
-   "killed": 2,
-   "damage": {
-    "clean hit": {
-     "n": 2,
-     "best": 4720,
-     "median": 3263
-    },
-    "punish counter": {
-     "n": 1,
-     "best": 2542,
-     "median": 2542
-    }
-   },
-   "best": 4720,
-   "flagged": {
-    "clean hit": 2,
-    "punish counter": 1
-   },
-   "max_dist": 1.3,
-   "oki": {
-    "adv": 15,
-    "min": 15,
-    "max": 15,
-    "n": 1,
-    "knockdown": "hard knockdown"
-   },
-   "patches": {
-    "20261013": 2,
-    "20261217": 1
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 2,
-     "killed": 2,
-     "best": 2542,
-     "damage": {
-      "clean hit": {
-       "n": 1,
-       "best": 1807,
-       "median": 1807
-      },
-      "punish counter": {
-       "n": 1,
-       "best": 2542,
-       "median": 2542
-      }
-     },
-     "flagged": {
-      "clean hit": 1,
-      "punish counter": 1
-     },
-     "max_dist": 1.3
-    },
-    "20261217": {
-     "seen": 1,
-     "killed": 0,
-     "best": 4720,
-     "damage": {
-      "clean hit": {
-       "n": 1,
-       "best": 4720,
-       "median": 4720
-      }
-     },
-     "flagged": {
-      "clean hit": 1
-     },
-     "max_dist": 0.7
-    }
    }
   },
   {
@@ -16130,6 +15802,38 @@
    }
   },
   {
+   "route": "Psycho Crusher Attack (OD) > SA3 Unlimited Psycho Crusher",
+   "starter": "Psycho Crusher Attack (OD)",
+   "position": "corner",
+   "drive": 2,
+   "super": 3,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 2,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 1807,
+     "median": 1807
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 2542,
+     "median": 2542
+    }
+   },
+   "best": 2542,
+   "flagged": {
+    "clean hit": 1,
+    "punish counter": 1
+   },
+   "max_dist": 1.3,
+   "oki": null,
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
    "route": "Psycho Crusher Attack (OD) > Backfist Combo (H)",
    "starter": "Psycho Crusher Attack (OD)",
    "position": "midscreen",
@@ -16206,7 +15910,7 @@
    "drive": 2,
    "super": 0,
    "stocks": 0,
-   "seen": 23,
+   "seen": 24,
    "killed": 0,
    "damage": {
     "clean hit": {
@@ -16215,26 +15919,26 @@
      "median": 2220
     },
     "punish counter": {
-     "n": 20,
+     "n": 21,
      "best": 2220,
      "median": 2220
     }
    },
    "best": 2640,
    "flagged": {
-    "punish counter": 20
+    "punish counter": 21
    },
    "max_dist": 2.0,
    "oki": {
     "adv": 31,
     "min": 31,
     "max": 41,
-    "n": 23,
+    "n": 24,
     "knockdown": "back recovery"
    },
    "patches": {
     "20261013": 13,
-    "20261217": 10
+    "20261217": 11
    },
    "by_patch": {
     "20261013": {
@@ -16259,25 +15963,25 @@
      "max_dist": 2.0
     },
     "20261217": {
-     "seen": 10,
+     "seen": 11,
      "killed": 0,
      "best": 2220,
      "damage": {
       "punish counter": {
-       "n": 10,
+       "n": 11,
        "best": 2220,
        "median": 2220
       }
      },
      "flagged": {
-      "punish counter": 10
+      "punish counter": 11
      },
      "max_dist": 1.9
     }
    }
   },
   {
-   "route": "Scissor Kicks (L) > j.MP > Backfist Combo (H)",
+   "route": "Scissor Kicks (L) > j.MP > Hell Attack (j.MP~MP) > Backfist Combo (H)",
    "starter": "Scissor Kicks (L)",
    "position": "midscreen",
    "drive": 0,
@@ -17330,26 +17034,64 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 2,
+   "seen": 3,
    "killed": 0,
    "damage": {
     "counter hit": {
      "n": 2,
      "best": 1590,
      "median": 1590
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 1590,
+     "median": 1590
     }
    },
    "best": 1590,
    "flagged": {
-    "counter hit": 2
+    "counter hit": 2,
+    "punish counter": 1
    },
    "max_dist": 1.2,
    "oki": {
     "adv": 21,
     "min": 21,
     "max": 21,
-    "n": 2,
+    "n": 3,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261217": 3
+   }
+  },
+  {
+   "route": "Scissor Kicks (L) > 2LP",
+   "starter": "Scissor Kicks (L)",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 1350,
+     "median": 1260
+    }
+   },
+   "best": 1350,
+   "flagged": {
+    "counter hit": 2
+   },
+   "max_dist": 1.43,
+   "oki": {
+    "adv": -2,
+    "min": -28,
+    "max": 23,
+    "n": 2,
+    "knockdown": "none"
    },
    "patches": {
     "20261217": 2
@@ -17628,6 +17370,70 @@
      },
      "max_dist": 1.02
     }
+   }
+  },
+  {
+   "route": "Shadow Spear (5MP~2HK) > 5LK > Backfist Combo (L)",
+   "starter": "Shadow Spear (5MP~2HK)",
+   "position": "corner",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 1700,
+     "median": 1700
+    }
+   },
+   "best": 1700,
+   "flagged": {
+    "counter hit": 2
+   },
+   "max_dist": 0.7,
+   "oki": {
+    "adv": 21,
+    "min": 21,
+    "max": 21,
+    "n": 2,
+    "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
+   "route": "Shadow Spear (5MP~2HK) > 5LK > Backfist Combo (L)",
+   "starter": "Shadow Spear (5MP~2HK)",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 1700,
+     "median": 1700
+    }
+   },
+   "best": 1700,
+   "flagged": {
+    "counter hit": 2
+   },
+   "max_dist": 0.78,
+   "oki": {
+    "adv": 21,
+    "min": 21,
+    "max": 21,
+    "n": 2,
+    "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261217": 2
    }
   },
   {
@@ -18706,79 +18512,6 @@
   {
    "route": "j.MK > 5MP > 2MP > Backfist Combo (M)",
    "starter": "j.MK",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 2,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 1,
-     "best": 2240,
-     "median": 2240
-    },
-    "punish counter": {
-     "n": 1,
-     "best": 2240,
-     "median": 2240
-    }
-   },
-   "best": 2240,
-   "flagged": {
-    "punish counter": 1,
-    "counter hit": 1
-   },
-   "max_dist": 0.41,
-   "oki": {
-    "adv": 20,
-    "min": 20,
-    "max": 20,
-    "n": 2,
-    "knockdown": "back recovery"
-   },
-   "patches": {
-    "20261013": 1,
-    "20261217": 1
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 1,
-     "killed": 0,
-     "best": 2240,
-     "damage": {
-      "punish counter": {
-       "n": 1,
-       "best": 2240,
-       "median": 2240
-      }
-     },
-     "flagged": {
-      "punish counter": 1
-     },
-     "max_dist": 0.41
-    },
-    "20261217": {
-     "seen": 1,
-     "killed": 0,
-     "best": 2240,
-     "damage": {
-      "counter hit": {
-       "n": 1,
-       "best": 2240,
-       "median": 2240
-      }
-     },
-     "flagged": {
-      "counter hit": 1
-     },
-     "max_dist": 0.16
-    }
-   }
-  },
-  {
-   "route": "j.MK > 5MP > 2MP > Backfist Combo (M)",
-   "starter": "j.MK",
    "position": "corner",
    "drive": 0,
    "super": 0,
@@ -18846,6 +18579,79 @@
       "counter hit": 2
      },
      "max_dist": 0.04
+    }
+   }
+  },
+  {
+   "route": "j.MK > 5MP > 2MP > Backfist Combo (M)",
+   "starter": "j.MK",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 2240,
+     "median": 2240
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 2240,
+     "median": 2240
+    }
+   },
+   "best": 2240,
+   "flagged": {
+    "punish counter": 1,
+    "counter hit": 1
+   },
+   "max_dist": 0.41,
+   "oki": {
+    "adv": 20,
+    "min": 20,
+    "max": 20,
+    "n": 2,
+    "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 1,
+     "killed": 0,
+     "best": 2240,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 2240,
+       "median": 2240
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 0.41
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 2240,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 2240,
+       "median": 2240
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 0.16
     }
    }
   },
@@ -18926,7 +18732,7 @@
    }
   },
   {
-   "route": "j.MP > 5HP > Critical Art (Unlimited Psycho Crusher)",
+   "route": "j.MP > Hell Attack (j.MP~MP) > 5HP > Critical Art (Unlimited Psycho Crusher)",
    "starter": "j.MP",
    "position": "corner",
    "drive": 0,
@@ -18963,7 +18769,7 @@
    }
   },
   {
-   "route": "j.MP > 5HP > SA3 Unlimited Psycho Crusher",
+   "route": "j.MP > Hell Attack (j.MP~MP) > 5HP > SA3 Unlimited Psycho Crusher",
    "starter": "j.MP",
    "position": "midscreen",
    "drive": 0,
@@ -19036,7 +18842,7 @@
    }
   },
   {
-   "route": "j.MP > 6HP > Backfist Combo (L)",
+   "route": "j.MP > Hell Attack (j.MP~MP) > 6HP > Backfist Combo (L)",
    "starter": "j.MP",
    "position": "corner",
    "drive": 0,
@@ -19127,7 +18933,7 @@
    }
   },
   {
-   "route": "j.MP > Psycho Crusher Attack (M)",
+   "route": "j.MP > Hell Attack (j.MP~MP) > Psycho Crusher Attack (M)",
    "starter": "j.MP",
    "position": "midscreen",
    "drive": 0,
@@ -19159,7 +18965,7 @@
    }
   },
   {
-   "route": "j.MP > Backfist Combo (H)",
+   "route": "j.MP > Hell Attack (j.MP~MP) > Backfist Combo (H)",
    "starter": "j.MP",
    "position": "midscreen",
    "drive": 0,
@@ -19262,7 +19068,7 @@
    }
   },
   {
-   "route": "j.MP > 5HP",
+   "route": "j.MP > Hell Attack (j.MP~MP) > 5HP",
    "starter": "j.MP",
    "position": "midscreen",
    "drive": 0,
@@ -19353,7 +19159,7 @@
    }
   },
   {
-   "route": "j.MP > Backfist Combo (M)",
+   "route": "j.MP > Hell Attack (j.MP~MP) > Backfist Combo (M)",
    "starter": "j.MP",
    "position": "midscreen",
    "drive": 0,
@@ -19416,6 +19222,199 @@
       "counter hit": 1
      },
      "max_dist": 1.07
+    }
+   }
+  },
+  {
+   "route": "j.MP > Hell Attack (j.MP~MP)",
+   "starter": "j.MP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 7,
+   "killed": 1,
+   "damage": {
+    "clean hit": {
+     "n": 2,
+     "best": 1400,
+     "median": 1400
+    },
+    "counter hit": {
+     "n": 3,
+     "best": 1540,
+     "median": 1540
+    },
+    "punish counter": {
+     "n": 2,
+     "best": 1860,
+     "median": 1720
+    }
+   },
+   "best": 1860,
+   "flagged": {
+    "clean hit": 2,
+    "counter hit": 3,
+    "punish counter": 2
+   },
+   "max_dist": 1.65,
+   "oki": {
+    "adv": 57,
+    "min": 54,
+    "max": 65,
+    "n": 6,
+    "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2,
+    "20261217": 5
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 2,
+     "killed": 0,
+     "best": 1540,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 1400,
+       "median": 1400
+      },
+      "counter hit": {
+       "n": 1,
+       "best": 1540,
+       "median": 1540
+      }
+     },
+     "flagged": {
+      "clean hit": 1,
+      "counter hit": 1
+     },
+     "max_dist": 0.84
+    },
+    "20261217": {
+     "seen": 5,
+     "killed": 1,
+     "best": 1860,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 1400,
+       "median": 1400
+      },
+      "counter hit": {
+       "n": 2,
+       "best": 1540,
+       "median": 1540
+      },
+      "punish counter": {
+       "n": 2,
+       "best": 1860,
+       "median": 1720
+      }
+     },
+     "flagged": {
+      "punish counter": 2,
+      "clean hit": 1,
+      "counter hit": 2
+     },
+     "max_dist": 1.65
+    }
+   }
+  },
+  {
+   "route": "j.MP > Hell Attack (j.MP~MP)",
+   "starter": "j.MP",
+   "position": "corner",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 7,
+   "killed": 2,
+   "damage": {
+    "clean hit": {
+     "n": 2,
+     "best": 1400,
+     "median": 1400
+    },
+    "counter hit": {
+     "n": 4,
+     "best": 1540,
+     "median": 1540
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 1310,
+     "median": 1310
+    }
+   },
+   "best": 1540,
+   "flagged": {
+    "counter hit": 4,
+    "punish counter": 1,
+    "clean hit": 1
+   },
+   "max_dist": 1.42,
+   "oki": {
+    "adv": 55,
+    "min": 48,
+    "max": 59,
+    "n": 5,
+    "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 4,
+    "20261217": 3
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 4,
+     "killed": 2,
+     "best": 1540,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 1400,
+       "median": 1400
+      },
+      "counter hit": {
+       "n": 2,
+       "best": 1540,
+       "median": 1490
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 1310,
+       "median": 1310
+      }
+     },
+     "flagged": {
+      "counter hit": 2,
+      "punish counter": 1
+     },
+     "max_dist": 0.54
+    },
+    "20261217": {
+     "seen": 3,
+     "killed": 0,
+     "best": 1540,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 1400,
+       "median": 1400
+      },
+      "counter hit": {
+       "n": 2,
+       "best": 1540,
+       "median": 1540
+      }
+     },
+     "flagged": {
+      "clean hit": 1,
+      "counter hit": 2
+     },
+     "max_dist": 1.42
     }
    }
   }
@@ -19493,7 +19492,7 @@
    }
   },
   {
-   "route": "2HP > j.MP > Backfist Combo (H) > SA3 Unlimited Psycho Crusher",
+   "route": "2HP > j.MP > Hell Attack (j.MP~MP) > Backfist Combo (H) > SA3 Unlimited Psycho Crusher",
    "starter": "2HP",
    "position": "corner",
    "drive": 0,
@@ -19514,7 +19513,7 @@
    "best": 3480,
    "max_dist": 0.85,
    "oki": null,
-   "composed_from": "2HP > j.MP > Backfist Combo (H)",
+   "composed_from": "2HP > j.MP > Hell Attack (j.MP~MP) > Backfist Combo (H)",
    "super_add": 1995,
    "super_add_n": 2,
    "transition_seen": 8,
@@ -19559,7 +19558,7 @@
    }
   },
   {
-   "route": "2HP > j.MP > Backfist Combo (H) > Critical Art (Unlimited Psycho Crusher)",
+   "route": "2HP > j.MP > Hell Attack (j.MP~MP) > Backfist Combo (H) > Critical Art (Unlimited Psycho Crusher)",
    "starter": "2HP",
    "position": "corner",
    "drive": 0,
@@ -19580,7 +19579,7 @@
    "best": 1786,
    "max_dist": 0.85,
    "oki": null,
-   "composed_from": "2HP > j.MP > Backfist Combo (H)",
+   "composed_from": "2HP > j.MP > Hell Attack (j.MP~MP) > Backfist Combo (H)",
    "super_add": 301,
    "super_add_n": 2,
    "transition_seen": 3,
@@ -19589,10 +19588,10 @@
    }
   },
   {
-   "route": "2LK > 5MP > 2MP > Scissor Kicks (OD) > Scissor Kicks (M/H) (OD) > Head Press > Somersault Skull Diver > Backfist Combo (L) > SA3 Unlimited Psycho Crusher",
+   "route": "2LK > 5MP > 2MP > Scissor Kicks (OD) > Scissor Kicks (M/H) > Head Press > Somersault Skull Diver > Backfist Combo (L) > SA3 Unlimited Psycho Crusher",
    "starter": "2LK",
    "position": "midscreen",
-   "drive": 4,
+   "drive": 2,
    "super": 3,
    "stocks": 0,
    "seen": 0,
@@ -19610,7 +19609,7 @@
    "best": 4380,
    "max_dist": 0.7,
    "oki": null,
-   "composed_from": "2LK > 5MP > 2MP > Scissor Kicks (OD) > Scissor Kicks (M/H) (OD) > Head Press > Somersault Skull Diver > Backfist Combo (L)",
+   "composed_from": "2LK > 5MP > 2MP > Scissor Kicks (OD) > Scissor Kicks (M/H) > Head Press > Somersault Skull Diver > Backfist Combo (L)",
    "super_add": 1860,
    "super_add_n": 3,
    "transition_seen": 7,
@@ -19648,83 +19647,6 @@
      },
      "flagged": {
       "clean hit": 1
-     },
-     "max_dist": 0.7
-    }
-   }
-  },
-  {
-   "route": "2LK > 5LP > Backfist Combo (OD) > SA3 Unlimited Psycho Crusher",
-   "starter": "2LK",
-   "position": "midscreen",
-   "drive": 2,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 1,
-     "best": 3460,
-     "median": 3460
-    },
-    "counter hit": {
-     "n": 2,
-     "best": 4320,
-     "median": 3910
-    }
-   },
-   "flagged": {
-    "counter hit": 2,
-    "clean hit": 1
-   },
-   "best": 4320,
-   "max_dist": 1.02,
-   "oki": null,
-   "composed_from": "2LK > 5LP > Backfist Combo (OD)",
-   "super_add": 2180,
-   "super_add_n": 2,
-   "transition_seen": 11,
-   "patches": {
-    "20261013": 2,
-    "20261217": 1
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 0,
-     "killed": 0,
-     "best": 3500,
-     "damage": {
-      "clean hit": {
-       "n": 1,
-       "best": 3460,
-       "median": 3460
-      },
-      "counter hit": {
-       "n": 1,
-       "best": 3500,
-       "median": 3500
-      }
-     },
-     "flagged": {
-      "counter hit": 1,
-      "clean hit": 1
-     },
-     "max_dist": 1.02
-    },
-    "20261217": {
-     "seen": 0,
-     "killed": 0,
-     "best": 4320,
-     "damage": {
-      "counter hit": {
-       "n": 1,
-       "best": 4320,
-       "median": 4320
-      }
-     },
-     "flagged": {
-      "counter hit": 1
      },
      "max_dist": 0.7
     }
@@ -19951,6 +19873,42 @@
    }
   },
   {
+   "route": "2LK > 5LP > Backfist Combo (OD) > SA3 Unlimited Psycho Crusher",
+   "starter": "2LK",
+   "position": "midscreen",
+   "drive": 2,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 3460,
+     "median": 3460
+    },
+    "counter hit": {
+     "n": 1,
+     "best": 3500,
+     "median": 3500
+    }
+   },
+   "flagged": {
+    "counter hit": 1,
+    "clean hit": 1
+   },
+   "best": 3500,
+   "max_dist": 1.02,
+   "oki": null,
+   "composed_from": "2LK > 5LP > Backfist Combo (OD)",
+   "super_add": 2180,
+   "super_add_n": 2,
+   "transition_seen": 11,
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
    "route": "2LK > 5MP > 2MP > Scissor Kicks (OD) > Backfist Combo (H) > SA3 Unlimited Psycho Crusher",
    "starter": "2LK",
    "position": "midscreen",
@@ -20125,83 +20083,6 @@
       "counter hit": 1
      },
      "max_dist": 1.05
-    }
-   }
-  },
-  {
-   "route": "2LK > 5LP > Backfist Combo (OD) > SA2 Psycho Punisher",
-   "starter": "2LK",
-   "position": "midscreen",
-   "drive": 2,
-   "super": 2,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 1,
-     "best": 2198,
-     "median": 2198
-    },
-    "counter hit": {
-     "n": 2,
-     "best": 3058,
-     "median": 2648
-    }
-   },
-   "flagged": {
-    "counter hit": 2,
-    "clean hit": 1
-   },
-   "best": 3058,
-   "max_dist": 1.02,
-   "oki": null,
-   "composed_from": "2LK > 5LP > Backfist Combo (OD)",
-   "super_add": 918,
-   "super_add_n": 3,
-   "transition_seen": 23,
-   "patches": {
-    "20261013": 2,
-    "20261217": 1
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 0,
-     "killed": 0,
-     "best": 2238,
-     "damage": {
-      "clean hit": {
-       "n": 1,
-       "best": 2198,
-       "median": 2198
-      },
-      "counter hit": {
-       "n": 1,
-       "best": 2238,
-       "median": 2238
-      }
-     },
-     "flagged": {
-      "counter hit": 1,
-      "clean hit": 1
-     },
-     "max_dist": 1.02
-    },
-    "20261217": {
-     "seen": 0,
-     "killed": 0,
-     "best": 3058,
-     "damage": {
-      "counter hit": {
-       "n": 1,
-       "best": 3058,
-       "median": 3058
-      }
-     },
-     "flagged": {
-      "counter hit": 1
-     },
-     "max_dist": 0.7
     }
    }
   },
@@ -20850,6 +20731,42 @@
      },
      "max_dist": 0.8
     }
+   }
+  },
+  {
+   "route": "2LK > 5LP > Backfist Combo (OD) > SA2 Psycho Punisher",
+   "starter": "2LK",
+   "position": "midscreen",
+   "drive": 2,
+   "super": 2,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 2198,
+     "median": 2198
+    },
+    "counter hit": {
+     "n": 1,
+     "best": 2238,
+     "median": 2238
+    }
+   },
+   "flagged": {
+    "counter hit": 1,
+    "clean hit": 1
+   },
+   "best": 2238,
+   "max_dist": 1.02,
+   "oki": null,
+   "composed_from": "2LK > 5LP > Backfist Combo (OD)",
+   "super_add": 918,
+   "super_add_n": 3,
+   "transition_seen": 23,
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -22286,7 +22203,7 @@
      "median": 2980
     },
     "counter hit": {
-     "n": 8,
+     "n": 9,
      "best": 3390,
      "median": 3130
     },
@@ -22309,7 +22226,7 @@
    "super_add_n": 2,
    "transition_seen": 16,
    "patches": {
-    "20261013": 14
+    "20261013": 15
    }
   },
   {
@@ -23369,6 +23286,42 @@
    }
   },
   {
+   "route": "2LP > 2MP > Scissor Kicks (L) > SA3 Unlimited Psycho Crusher",
+   "starter": "2LP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 2547,
+     "median": 2547
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 2547,
+     "median": 2547
+    }
+   },
+   "flagged": {
+    "counter hit": 2,
+    "punish counter": 1
+   },
+   "best": 2547,
+   "max_dist": 1.05,
+   "oki": null,
+   "composed_from": "2LP > 2MP > Scissor Kicks (L)",
+   "super_add": 1147,
+   "super_add_n": 2,
+   "transition_seen": 3,
+   "patches": {
+    "20261217": 3
+   }
+  },
+  {
    "route": "2LP > 2MK > Backfist Combo (OD) > SA2 Psycho Punisher",
    "starter": "2LP",
    "position": "corner",
@@ -23490,7 +23443,7 @@
      "median": 2307
     },
     "punish counter": {
-     "n": 1,
+     "n": 2,
      "best": 2147,
      "median": 2147
     },
@@ -23502,7 +23455,7 @@
    },
    "flagged": {
     "counter hit": 9,
-    "punish counter": 1,
+    "punish counter": 2,
     "clean hit": 1,
     "reversal": 1
    },
@@ -23515,7 +23468,7 @@
    "transition_seen": 3,
    "patches": {
     "20261013": 5,
-    "20261217": 8
+    "20261217": 9
    },
    "by_patch": {
     "20261013": {
@@ -23556,6 +23509,11 @@
        "best": 2307,
        "median": 2307
       },
+      "punish counter": {
+       "n": 1,
+       "best": 2147,
+       "median": 2147
+      },
       "reversal": {
        "n": 1,
        "best": 2307,
@@ -23564,7 +23522,8 @@
      },
      "flagged": {
       "counter hit": 7,
-      "reversal": 1
+      "reversal": 1,
+      "punish counter": 1
      },
      "max_dist": 1.62
     }
@@ -24174,6 +24133,42 @@
    }
   },
   {
+   "route": "2MK > DRC > 5MP > 2HP > DRC (burnout) > 5HK > 4HK > Psycho Crusher Attack (H) > SA1 Knee Press Nightmare",
+   "starter": "2MK",
+   "position": "midscreen",
+   "drive": 6,
+   "super": 1,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 3,
+     "best": 4528,
+     "median": 4300
+    },
+    "counter hit": {
+     "n": 1,
+     "best": 4410,
+     "median": 4410
+    }
+   },
+   "flagged": {
+    "clean hit": 3,
+    "counter hit": 1
+   },
+   "best": 4528,
+   "max_dist": 1.44,
+   "oki": null,
+   "composed_from": "2MK > DRC > 5MP > 2HP > DRC (burnout) > 5HK > 4HK > Psycho Crusher Attack (H)",
+   "super_add": 1750,
+   "super_add_n": 2,
+   "transition_seen": 2,
+   "patches": {
+    "20261013": 4
+   }
+  },
+  {
    "route": "2MK > DRC > 5MP > 2HP > DRC (burnout) > 5HK > 4HK > Psycho Crusher Attack (H) > SA3 Unlimited Psycho Crusher",
    "starter": "2MK",
    "position": "midscreen",
@@ -24185,26 +24180,26 @@
    "damage": {
     "clean hit": {
      "n": 3,
-     "best": 4613,
-     "median": 4385
+     "best": 4488,
+     "median": 4260
     },
     "counter hit": {
      "n": 1,
-     "best": 4495,
-     "median": 4495
+     "best": 4370,
+     "median": 4370
     }
    },
    "flagged": {
     "clean hit": 3,
     "counter hit": 1
    },
-   "best": 4613,
+   "best": 4488,
    "max_dist": 1.44,
    "oki": null,
    "composed_from": "2MK > DRC > 5MP > 2HP > DRC (burnout) > 5HK > 4HK > Psycho Crusher Attack (H)",
-   "super_add": 1835,
-   "super_add_n": 11,
-   "transition_seen": 27,
+   "super_add": 1710,
+   "super_add_n": 15,
+   "transition_seen": 37,
    "patches": {
     "20261013": 4
    }
@@ -24459,6 +24454,136 @@
    }
   },
   {
+   "route": "2MK > DRC > 5MP > 2HP > Psycho Crusher Attack (H) > SA1 Knee Press Nightmare",
+   "starter": "2MK",
+   "position": "midscreen",
+   "drive": 3,
+   "super": 1,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 4105,
+     "median": 3832
+    }
+   },
+   "flagged": {
+    "counter hit": 2
+   },
+   "best": 4105,
+   "max_dist": 1.27,
+   "oki": null,
+   "composed_from": "2MK > DRC > 5MP > 2HP > Psycho Crusher Attack (H)",
+   "super_add": 1750,
+   "super_add_n": 2,
+   "transition_seen": 2,
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3559,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 3559,
+       "median": 3559
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 1.27
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4105,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 4105,
+       "median": 4105
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 0.7
+    }
+   }
+  },
+  {
+   "route": "2MK > DRC > 5MP > 2HP > Psycho Crusher Attack (H) > SA3 Unlimited Psycho Crusher",
+   "starter": "2MK",
+   "position": "midscreen",
+   "drive": 3,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 4065,
+     "median": 3792
+    }
+   },
+   "flagged": {
+    "counter hit": 2
+   },
+   "best": 4065,
+   "max_dist": 1.27,
+   "oki": null,
+   "composed_from": "2MK > DRC > 5MP > 2HP > Psycho Crusher Attack (H)",
+   "super_add": 1710,
+   "super_add_n": 15,
+   "transition_seen": 37,
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3519,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 3519,
+       "median": 3519
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 1.27
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4065,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 4065,
+       "median": 4065
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 0.7
+    }
+   }
+  },
+  {
    "route": "2MK > DRC > 5MP > 2MP > Backfist Combo (M) > Critical Art (Unlimited Psycho Crusher)",
    "starter": "2MK",
    "position": "corner",
@@ -24678,71 +24803,6 @@
    }
   },
   {
-   "route": "2MK > DRC > 5MP > 2HP > Backfist Combo (L) > SA3 Unlimited Psycho Crusher",
-   "starter": "2MK",
-   "position": "midscreen",
-   "drive": 3,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 2,
-     "best": 3758,
-     "median": 3758
-    }
-   },
-   "flagged": {
-    "clean hit": 2
-   },
-   "best": 3758,
-   "max_dist": 1.42,
-   "oki": null,
-   "composed_from": "2MK > DRC > 5MP > 2HP > Backfist Combo (L)",
-   "super_add": 1860,
-   "super_add_n": 3,
-   "transition_seen": 7,
-   "patches": {
-    "20261013": 1,
-    "20261217": 1
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 0,
-     "killed": 0,
-     "best": 3758,
-     "damage": {
-      "clean hit": {
-       "n": 1,
-       "best": 3758,
-       "median": 3758
-      }
-     },
-     "flagged": {
-      "clean hit": 1
-     },
-     "max_dist": 1.34
-    },
-    "20261217": {
-     "seen": 0,
-     "killed": 0,
-     "best": 3758,
-     "damage": {
-      "clean hit": {
-       "n": 1,
-       "best": 3758,
-       "median": 3758
-      }
-     },
-     "flagged": {
-      "clean hit": 1
-     },
-     "max_dist": 1.42
-    }
-   }
-  },
-  {
    "route": "2MK > DRC > 5MP > 2MP > Backfist Combo (M) > SA3 Unlimited Psycho Crusher",
    "starter": "2MK",
    "position": "midscreen",
@@ -24830,7 +24890,7 @@
    "killed": 0,
    "damage": {
     "clean hit": {
-     "n": 37,
+     "n": 39,
      "best": 3666,
      "median": 3224
     },
@@ -24852,7 +24912,7 @@
    },
    "flagged": {
     "counter hit": 21,
-    "clean hit": 32,
+    "clean hit": 34,
     "punish counter": 14,
     "reversal": 1
    },
@@ -24864,8 +24924,8 @@
    "super_add_n": 3,
    "transition_seen": 8,
    "patches": {
-    "20261013": 62,
-    "20261217": 16
+    "20261013": 63,
+    "20261217": 17
    },
    "by_patch": {
     "20261013": {
@@ -24874,7 +24934,7 @@
      "best": 3666,
      "damage": {
       "clean hit": {
-       "n": 31,
+       "n": 32,
        "best": 3666,
        "median": 3224
       },
@@ -24896,7 +24956,7 @@
      },
      "flagged": {
       "counter hit": 13,
-      "clean hit": 26,
+      "clean hit": 27,
       "punish counter": 12,
       "reversal": 1
      },
@@ -24908,7 +24968,7 @@
      "best": 3324,
      "damage": {
       "clean hit": {
-       "n": 6,
+       "n": 7,
        "best": 3224,
        "median": 3224
       },
@@ -24924,8 +24984,8 @@
       }
      },
      "flagged": {
+      "clean hit": 7,
       "counter hit": 8,
-      "clean hit": 6,
       "punish counter": 2
      },
      "max_dist": 1.66
@@ -25158,7 +25218,7 @@
    "killed": 0,
    "damage": {
     "clean hit": {
-     "n": 37,
+     "n": 39,
      "best": 2641,
      "median": 2199
     },
@@ -25180,7 +25240,7 @@
    },
    "flagged": {
     "counter hit": 21,
-    "clean hit": 32,
+    "clean hit": 34,
     "punish counter": 14,
     "reversal": 1
    },
@@ -25192,8 +25252,8 @@
    "super_add_n": 2,
    "transition_seen": 3,
    "patches": {
-    "20261013": 62,
-    "20261217": 16
+    "20261013": 63,
+    "20261217": 17
    },
    "by_patch": {
     "20261013": {
@@ -25202,7 +25262,7 @@
      "best": 2641,
      "damage": {
       "clean hit": {
-       "n": 31,
+       "n": 32,
        "best": 2641,
        "median": 2199
       },
@@ -25224,7 +25284,7 @@
      },
      "flagged": {
       "counter hit": 13,
-      "clean hit": 26,
+      "clean hit": 27,
       "punish counter": 12,
       "reversal": 1
      },
@@ -25236,7 +25296,7 @@
      "best": 2299,
      "damage": {
       "clean hit": {
-       "n": 6,
+       "n": 7,
        "best": 2199,
        "median": 2199
       },
@@ -25252,8 +25312,8 @@
       }
      },
      "flagged": {
+      "clean hit": 7,
       "counter hit": 8,
-      "clean hit": 6,
       "punish counter": 2
      },
      "max_dist": 1.66
@@ -25336,7 +25396,7 @@
    "killed": 0,
    "damage": {
     "clean hit": {
-     "n": 10,
+     "n": 11,
      "best": 2287,
      "median": 2287
     },
@@ -25344,14 +25404,20 @@
      "n": 2,
      "best": 2387,
      "median": 2387
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 1767,
+     "median": 1767
     }
    },
    "flagged": {
-    "clean hit": 9,
-    "counter hit": 1
+    "clean hit": 10,
+    "counter hit": 1,
+    "punish counter": 1
    },
    "best": 2387,
-   "max_dist": 1.52,
+   "max_dist": 1.58,
    "oki": null,
    "composed_from": "2MK > Scissor Kicks (L)",
    "super_add": 1147,
@@ -25359,7 +25425,7 @@
    "transition_seen": 3,
    "patches": {
     "20261013": 6,
-    "20261217": 6
+    "20261217": 8
    },
    "by_patch": {
     "20261013": {
@@ -25389,7 +25455,7 @@
      "best": 2387,
      "damage": {
       "clean hit": {
-       "n": 5,
+       "n": 6,
        "best": 2287,
        "median": 2287
       },
@@ -25397,13 +25463,19 @@
        "n": 1,
        "best": 2387,
        "median": 2387
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 1767,
+       "median": 1767
       }
      },
      "flagged": {
-      "clean hit": 5,
-      "counter hit": 1
+      "clean hit": 6,
+      "counter hit": 1,
+      "punish counter": 1
      },
-     "max_dist": 1.52
+     "max_dist": 1.58
     }
    }
   },
@@ -25423,7 +25495,7 @@
      "median": 2287
     },
     "counter hit": {
-     "n": 6,
+     "n": 7,
      "best": 2387,
      "median": 2387
     },
@@ -25434,7 +25506,7 @@
     }
    },
    "flagged": {
-    "counter hit": 5,
+    "counter hit": 6,
     "punish counter": 2,
     "clean hit": 2
    },
@@ -25447,7 +25519,7 @@
    "transition_seen": 3,
    "patches": {
     "20261013": 6,
-    "20261217": 6
+    "20261217": 7
    },
    "by_patch": {
     "20261013": {
@@ -25488,7 +25560,7 @@
        "median": 2287
       },
       "counter hit": {
-       "n": 3,
+       "n": 4,
        "best": 2387,
        "median": 2387
       },
@@ -25499,7 +25571,7 @@
       }
      },
      "flagged": {
-      "counter hit": 3,
+      "counter hit": 4,
       "punish counter": 1,
       "clean hit": 2
      },
@@ -25740,10 +25812,10 @@
    }
   },
   {
-   "route": "2MP > Psycho Crusher Attack (OD) > Head Press > 6HP > Psycho Crusher Attack (L) > SA3 Unlimited Psycho Crusher",
+   "route": "2MP > Psycho Crusher Attack (OD) > Head Press (OD) > 6HP > Psycho Crusher Attack (L) > SA3 Unlimited Psycho Crusher",
    "starter": "2MP",
    "position": "corner",
-   "drive": 2,
+   "drive": 4,
    "super": 3,
    "stocks": 0,
    "seen": 0,
@@ -25761,7 +25833,7 @@
    "best": 5453,
    "max_dist": 1.23,
    "oki": null,
-   "composed_from": "2MP > Psycho Crusher Attack (OD) > Head Press > 6HP > Psycho Crusher Attack (L)",
+   "composed_from": "2MP > Psycho Crusher Attack (OD) > Head Press (OD) > 6HP > Psycho Crusher Attack (L)",
    "super_add": 1253,
    "super_add_n": 2,
    "transition_seen": 16,
@@ -25801,6 +25873,71 @@
       "punish counter": 1
      },
      "max_dist": 1.14
+    }
+   }
+  },
+  {
+   "route": "2MP > Scissor Kicks (L) > j.MP > Hell Attack (j.MP~MP) > 6HP > Backfist Combo (L) > SA3 Unlimited Psycho Crusher",
+   "starter": "2MP",
+   "position": "corner",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 5370,
+     "median": 5370
+    }
+   },
+   "flagged": {
+    "counter hit": 2
+   },
+   "best": 5370,
+   "max_dist": 1.72,
+   "oki": null,
+   "composed_from": "2MP > Scissor Kicks (L) > j.MP > Hell Attack (j.MP~MP) > 6HP > Backfist Combo (L)",
+   "super_add": 1860,
+   "super_add_n": 3,
+   "transition_seen": 7,
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 5370,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 5370,
+       "median": 5370
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 1.6
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 5370,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 5370,
+       "median": 5370
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 1.72
     }
    }
   },
@@ -25894,6 +26031,108 @@
    }
   },
   {
+   "route": "2MP > DRC > 5HK > 4HK > DRC (burnout) > 5HK > 4HK > Psycho Crusher Attack (H) > SA1 Knee Press Nightmare",
+   "starter": "2MP",
+   "position": "midscreen",
+   "drive": 6,
+   "super": 1,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 5230,
+     "median": 5230
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 4720,
+     "median": 4720
+    }
+   },
+   "flagged": {
+    "punish counter": 1,
+    "counter hit": 1
+   },
+   "best": 5230,
+   "max_dist": 1.6,
+   "oki": null,
+   "composed_from": "2MP > DRC > 5HK > 4HK > DRC (burnout) > 5HK > 4HK > Psycho Crusher Attack (H)",
+   "super_add": 1750,
+   "super_add_n": 2,
+   "transition_seen": 2,
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
+   "route": "2MP > DRC > 5HK > 4HK > DRC (burnout) > 5HK > 4HK > Psycho Crusher Attack (H) > SA3 Unlimited Psycho Crusher",
+   "starter": "2MP",
+   "position": "midscreen",
+   "drive": 6,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 5190,
+     "median": 5190
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 4680,
+     "median": 4680
+    }
+   },
+   "flagged": {
+    "punish counter": 1,
+    "counter hit": 1
+   },
+   "best": 5190,
+   "max_dist": 1.6,
+   "oki": null,
+   "composed_from": "2MP > DRC > 5HK > 4HK > DRC (burnout) > 5HK > 4HK > Psycho Crusher Attack (H)",
+   "super_add": 1710,
+   "super_add_n": 15,
+   "transition_seen": 37,
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
+   "route": "2MP > DRC > 5HK > 4HK > DRC (burnout) > 5HK > 4HK > Psycho Crusher Attack (H) > SA1 Knee Press Nightmare",
+   "starter": "2MP",
+   "position": "corner",
+   "drive": 6,
+   "super": 1,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "punish counter": {
+     "n": 2,
+     "best": 5030,
+     "median": 4983
+    }
+   },
+   "flagged": {
+    "punish counter": 2
+   },
+   "best": 5030,
+   "max_dist": 1.53,
+   "oki": null,
+   "composed_from": "2MP > DRC > 5HK > 4HK > DRC (burnout) > 5HK > 4HK > Psycho Crusher Attack (H)",
+   "super_add": 1750,
+   "super_add_n": 2,
+   "transition_seen": 2,
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
    "route": "2MP > DRC > 5HK > 5MP > 2MP > Psycho Crusher Attack (M) > SA3 Unlimited Psycho Crusher",
    "starter": "2MP",
    "position": "midscreen",
@@ -25924,10 +26163,10 @@
    }
   },
   {
-   "route": "2MP > DRC > 5MP > 2HP > DRC (burnout) > 5HK > 4HK > Psycho Crusher Attack (H) > SA3 Unlimited Psycho Crusher",
+   "route": "2MP > j.MP > Hell Attack (j.MP~MP) > 6HP > Backfist Combo (L) > SA3 Unlimited Psycho Crusher",
    "starter": "2MP",
-   "position": "midscreen",
-   "drive": 6,
+   "position": "corner",
+   "drive": 0,
    "super": 3,
    "stocks": 0,
    "seen": 0,
@@ -25935,28 +26174,63 @@
    "damage": {
     "counter hit": {
      "n": 1,
-     "best": 4958,
-     "median": 4958
+     "best": 4960,
+     "median": 4960
     },
     "punish counter": {
      "n": 1,
-     "best": 4750,
-     "median": 4750
+     "best": 4700,
+     "median": 4700
     }
    },
    "flagged": {
-    "punish counter": 1,
-    "counter hit": 1
+    "counter hit": 1,
+    "punish counter": 1
    },
-   "best": 4958,
-   "max_dist": 1.83,
+   "best": 4960,
+   "max_dist": 1.48,
    "oki": null,
-   "composed_from": "2MP > DRC > 5MP > 2HP > DRC (burnout) > 5HK > 4HK > Psycho Crusher Attack (H)",
-   "super_add": 1835,
-   "super_add_n": 11,
-   "transition_seen": 27,
+   "composed_from": "2MP > j.MP > Hell Attack (j.MP~MP) > 6HP > Backfist Combo (L)",
+   "super_add": 1860,
+   "super_add_n": 3,
+   "transition_seen": 7,
    "patches": {
-    "20261217": 2
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4960,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 4960,
+       "median": 4960
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 0.99
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4700,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 4700,
+       "median": 4700
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.48
+    }
    }
   },
   {
@@ -26061,74 +26335,39 @@
    }
   },
   {
-   "route": "2MP > j.MP > 6HP > Backfist Combo (L) > SA3 Unlimited Psycho Crusher",
+   "route": "2MP > DRC > 5MP > 2HP > DRC (burnout) > 5HK > 4HK > Psycho Crusher Attack (H) > SA1 Knee Press Nightmare",
    "starter": "2MP",
-   "position": "corner",
-   "drive": 0,
-   "super": 3,
+   "position": "midscreen",
+   "drive": 6,
+   "super": 1,
    "stocks": 0,
    "seen": 0,
    "killed": 0,
    "damage": {
     "counter hit": {
      "n": 1,
-     "best": 4870,
-     "median": 4870
+     "best": 4873,
+     "median": 4873
     },
     "punish counter": {
      "n": 1,
-     "best": 4610,
-     "median": 4610
+     "best": 4665,
+     "median": 4665
     }
    },
    "flagged": {
-    "counter hit": 1,
-    "punish counter": 1
+    "punish counter": 1,
+    "counter hit": 1
    },
-   "best": 4870,
-   "max_dist": 1.48,
+   "best": 4873,
+   "max_dist": 1.83,
    "oki": null,
-   "composed_from": "2MP > j.MP > 6HP > Backfist Combo (L)",
-   "super_add": 1770,
-   "super_add_n": 4,
-   "transition_seen": 7,
+   "composed_from": "2MP > DRC > 5MP > 2HP > DRC (burnout) > 5HK > 4HK > Psycho Crusher Attack (H)",
+   "super_add": 1750,
+   "super_add_n": 2,
+   "transition_seen": 2,
    "patches": {
-    "20261013": 1,
-    "20261217": 1
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 0,
-     "killed": 0,
-     "best": 4870,
-     "damage": {
-      "counter hit": {
-       "n": 1,
-       "best": 4870,
-       "median": 4870
-      }
-     },
-     "flagged": {
-      "counter hit": 1
-     },
-     "max_dist": 0.99
-    },
-    "20261217": {
-     "seen": 0,
-     "killed": 0,
-     "best": 4610,
-     "damage": {
-      "punish counter": {
-       "n": 1,
-       "best": 4610,
-       "median": 4610
-      }
-     },
-     "flagged": {
-      "punish counter": 1
-     },
-     "max_dist": 1.48
-    }
+    "20261217": 2
    }
   },
   {
@@ -26289,6 +26528,42 @@
      },
      "max_dist": 1.65
     }
+   }
+  },
+  {
+   "route": "2MP > DRC > 5MP > 2HP > DRC (burnout) > 5HK > 4HK > Psycho Crusher Attack (H) > SA3 Unlimited Psycho Crusher",
+   "starter": "2MP",
+   "position": "midscreen",
+   "drive": 6,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 4833,
+     "median": 4833
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 4625,
+     "median": 4625
+    }
+   },
+   "flagged": {
+    "punish counter": 1,
+    "counter hit": 1
+   },
+   "best": 4833,
+   "max_dist": 1.83,
+   "oki": null,
+   "composed_from": "2MP > DRC > 5MP > 2HP > DRC (burnout) > 5HK > 4HK > Psycho Crusher Attack (H)",
+   "super_add": 1710,
+   "super_add_n": 15,
+   "transition_seen": 37,
+   "patches": {
+    "20261217": 2
    }
   },
   {
@@ -26473,83 +26748,6 @@
    "transition_seen": 13,
    "patches": {
     "20261217": 3
-   }
-  },
-  {
-   "route": "2MP > Psycho Crusher Attack (OD) > SA3 Unlimited Psycho Crusher",
-   "starter": "2MP",
-   "position": "corner",
-   "drive": 2,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 1,
-     "best": 3112,
-     "median": 3112
-    },
-    "punish counter": {
-     "n": 5,
-     "best": 4632,
-     "median": 3832
-    }
-   },
-   "flagged": {
-    "punish counter": 5,
-    "clean hit": 1
-   },
-   "best": 4632,
-   "max_dist": 1.63,
-   "oki": null,
-   "composed_from": "2MP > Psycho Crusher Attack (OD)",
-   "super_add": 1512,
-   "super_add_n": 9,
-   "transition_seen": 10,
-   "patches": {
-    "20261013": 2,
-    "20261217": 4
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 0,
-     "killed": 0,
-     "best": 4632,
-     "damage": {
-      "punish counter": {
-       "n": 2,
-       "best": 4632,
-       "median": 3627
-      }
-     },
-     "flagged": {
-      "punish counter": 2
-     },
-     "max_dist": 1.35
-    },
-    "20261217": {
-     "seen": 0,
-     "killed": 0,
-     "best": 3832,
-     "damage": {
-      "clean hit": {
-       "n": 1,
-       "best": 3112,
-       "median": 3112
-      },
-      "punish counter": {
-       "n": 3,
-       "best": 3832,
-       "median": 3832
-      }
-     },
-     "flagged": {
-      "punish counter": 3,
-      "clean hit": 1
-     },
-     "max_dist": 1.63
-    }
    }
   },
   {
@@ -26929,13 +27127,13 @@
      "median": 4254
     },
     "punish counter": {
-     "n": 1,
+     "n": 3,
      "best": 4164,
-     "median": 4164
+     "median": 3274
     }
    },
    "flagged": {
-    "punish counter": 1,
+    "punish counter": 3,
     "counter hit": 3
    },
    "best": 4414,
@@ -26947,7 +27145,7 @@
    "transition_seen": 2,
    "patches": {
     "20261013": 3,
-    "20261217": 2
+    "20261217": 4
    },
    "by_patch": {
     "20261013": {
@@ -26981,10 +27179,16 @@
        "n": 2,
        "best": 4254,
        "median": 4254
+      },
+      "punish counter": {
+       "n": 2,
+       "best": 3274,
+       "median": 3274
       }
      },
      "flagged": {
-      "counter hit": 2
+      "counter hit": 2,
+      "punish counter": 2
      },
      "max_dist": 0.92
     }
@@ -27367,7 +27571,7 @@
      "median": 3710
     },
     "counter hit": {
-     "n": 2,
+     "n": 3,
      "best": 4330,
      "median": 4330
     },
@@ -27380,7 +27584,7 @@
    "flagged": {
     "punish counter": 2,
     "clean hit": 2,
-    "counter hit": 2
+    "counter hit": 3
    },
    "best": 4330,
    "max_dist": 1.7,
@@ -27391,7 +27595,7 @@
    "transition_seen": 16,
    "patches": {
     "20261013": 5,
-    "20261217": 2
+    "20261217": 3
    },
    "by_patch": {
     "20261013": {
@@ -27425,12 +27629,17 @@
     "20261217": {
      "seen": 0,
      "killed": 0,
-     "best": 4210,
+     "best": 4330,
      "damage": {
       "clean hit": {
        "n": 1,
        "best": 4210,
        "median": 4210
+      },
+      "counter hit": {
+       "n": 1,
+       "best": 4330,
+       "median": 4330
       },
       "punish counter": {
        "n": 1,
@@ -27440,7 +27649,8 @@
      },
      "flagged": {
       "clean hit": 1,
-      "punish counter": 1
+      "punish counter": 1,
+      "counter hit": 1
      },
      "max_dist": 1.7
     }
@@ -27462,9 +27672,9 @@
      "median": 4210
     },
     "counter hit": {
-     "n": 2,
+     "n": 1,
      "best": 4330,
-     "median": 4180
+     "median": 4330
     },
     "punish counter": {
      "n": 2,
@@ -27485,7 +27695,7 @@
    "super_add_n": 5,
    "transition_seen": 16,
    "patches": {
-    "20261013": 3,
+    "20261013": 2,
     "20261217": 2
    },
    "by_patch": {
@@ -27498,11 +27708,6 @@
        "n": 1,
        "best": 4210,
        "median": 4210
-      },
-      "counter hit": {
-       "n": 1,
-       "best": 4030,
-       "median": 4030
       },
       "punish counter": {
        "n": 1,
@@ -27788,6 +27993,41 @@
    }
   },
   {
+   "route": "2MP > Psycho Crusher Attack (M) > SA3 Unlimited Psycho Crusher",
+   "starter": "2MP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 4120,
+     "median": 4120
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 4120,
+     "median": 4120
+    }
+   },
+   "flagged": {
+    "punish counter": 1
+   },
+   "best": 4120,
+   "max_dist": 1.81,
+   "oki": null,
+   "composed_from": "2MP > Psycho Crusher Attack (M)",
+   "super_add": 2000,
+   "super_add_n": 8,
+   "transition_seen": 13,
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
    "route": "2MP > Backfist Combo (H) > SA3 Unlimited Psycho Crusher",
    "starter": "2MP",
    "position": "midscreen",
@@ -27880,7 +28120,7 @@
      "median": 3579
     },
     "counter hit": {
-     "n": 17,
+     "n": 18,
      "best": 3699,
      "median": 3699
     },
@@ -27896,7 +28136,7 @@
     }
    },
    "flagged": {
-    "counter hit": 14,
+    "counter hit": 15,
     "punish counter": 6,
     "clean hit": 5,
     "reversal": 1
@@ -27910,7 +28150,7 @@
    "transition_seen": 8,
    "patches": {
     "20261013": 15,
-    "20261217": 16
+    "20261217": 17
    },
    "by_patch": {
     "20261013": {
@@ -27952,7 +28192,7 @@
        "median": 3579
       },
       "counter hit": {
-       "n": 7,
+       "n": 8,
        "best": 3699,
        "median": 3699
       },
@@ -27969,7 +28209,7 @@
      },
      "flagged": {
       "clean hit": 3,
-      "counter hit": 7,
+      "counter hit": 8,
       "punish counter": 5,
       "reversal": 1
      },
@@ -28231,13 +28471,13 @@
      "median": 3720
     },
     "punish counter": {
-     "n": 1,
+     "n": 3,
      "best": 3630,
-     "median": 3630
+     "median": 2740
     }
    },
    "flagged": {
-    "punish counter": 1,
+    "punish counter": 3,
     "counter hit": 3
    },
    "best": 3880,
@@ -28249,7 +28489,7 @@
    "transition_seen": 3,
    "patches": {
     "20261013": 3,
-    "20261217": 2
+    "20261217": 4
    },
    "by_patch": {
     "20261013": {
@@ -28283,10 +28523,16 @@
        "n": 2,
        "best": 3720,
        "median": 3720
+      },
+      "punish counter": {
+       "n": 2,
+       "best": 2740,
+       "median": 2740
       }
      },
      "flagged": {
-      "counter hit": 2
+      "counter hit": 2,
+      "punish counter": 2
      },
      "max_dist": 0.92
     }
@@ -28373,13 +28619,13 @@
      "median": 3660
     },
     "punish counter": {
-     "n": 1,
+     "n": 3,
      "best": 3570,
-     "median": 3570
+     "median": 2680
     }
    },
    "flagged": {
-    "punish counter": 1,
+    "punish counter": 3,
     "counter hit": 3
    },
    "best": 3820,
@@ -28391,7 +28637,7 @@
    "transition_seen": 11,
    "patches": {
     "20261013": 3,
-    "20261217": 2
+    "20261217": 4
    },
    "by_patch": {
     "20261013": {
@@ -28425,10 +28671,16 @@
        "n": 2,
        "best": 3660,
        "median": 3660
+      },
+      "punish counter": {
+       "n": 2,
+       "best": 2680,
+       "median": 2680
       }
      },
      "flagged": {
-      "counter hit": 2
+      "counter hit": 2,
+      "punish counter": 2
      },
      "max_dist": 0.92
     }
@@ -28763,6 +29015,83 @@
    }
   },
   {
+   "route": "2MP > Psycho Crusher Attack (OD) > SA3 Unlimited Psycho Crusher",
+   "starter": "2MP",
+   "position": "corner",
+   "drive": 2,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 2937,
+     "median": 2937
+    },
+    "punish counter": {
+     "n": 4,
+     "best": 3657,
+     "median": 3307
+    }
+   },
+   "flagged": {
+    "punish counter": 4,
+    "clean hit": 1
+   },
+   "best": 3657,
+   "max_dist": 1.63,
+   "oki": null,
+   "composed_from": "2MP > Psycho Crusher Attack (OD)",
+   "super_add": 1337,
+   "super_add_n": 8,
+   "transition_seen": 8,
+   "patches": {
+    "20261013": 1,
+    "20261217": 4
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 2448,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 2448,
+       "median": 2448
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.35
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3657,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 2937,
+       "median": 2937
+      },
+      "punish counter": {
+       "n": 3,
+       "best": 3657,
+       "median": 3657
+      }
+     },
+     "flagged": {
+      "punish counter": 3,
+      "clean hit": 1
+     },
+     "max_dist": 1.63
+    }
+   }
+  },
+  {
    "route": "2MP > DRC > 2MP > 5MP > Backfist Combo (H) > SA3 Unlimited Psycho Crusher",
    "starter": "2MP",
    "position": "midscreen",
@@ -28844,12 +29173,12 @@
    "killed": 0,
    "damage": {
     "clean hit": {
-     "n": 2,
+     "n": 3,
      "best": 2547,
      "median": 2547
     },
     "counter hit": {
-     "n": 9,
+     "n": 10,
      "best": 3107,
      "median": 2667
     },
@@ -28860,9 +29189,9 @@
     }
    },
    "flagged": {
-    "counter hit": 8,
+    "counter hit": 9,
     "punish counter": 3,
-    "clean hit": 2
+    "clean hit": 3
    },
    "best": 3107,
    "max_dist": 1.75,
@@ -28873,7 +29202,7 @@
    "transition_seen": 3,
    "patches": {
     "20261013": 7,
-    "20261217": 7
+    "20261217": 9
    },
    "by_patch": {
     "20261013": {
@@ -28904,12 +29233,12 @@
      "best": 3107,
      "damage": {
       "clean hit": {
-       "n": 2,
+       "n": 3,
        "best": 2547,
        "median": 2547
       },
       "counter hit": {
-       "n": 4,
+       "n": 5,
        "best": 3107,
        "median": 2667
       },
@@ -28920,9 +29249,9 @@
       }
      },
      "flagged": {
+      "counter hit": 5,
       "punish counter": 1,
-      "counter hit": 4,
-      "clean hit": 2
+      "clean hit": 3
      },
      "max_dist": 1.75
     }
@@ -28944,23 +29273,23 @@
      "median": 2547
     },
     "counter hit": {
-     "n": 20,
+     "n": 22,
      "best": 3107,
      "median": 2667
     },
     "punish counter": {
-     "n": 6,
-     "best": 3067,
+     "n": 7,
+     "best": 3107,
      "median": 2667
     }
    },
    "flagged": {
-    "counter hit": 18,
+    "counter hit": 20,
     "clean hit": 2,
-    "punish counter": 5
+    "punish counter": 6
    },
    "best": 3107,
-   "max_dist": 1.77,
+   "max_dist": 1.81,
    "oki": null,
    "composed_from": "2MP > Scissor Kicks (L)",
    "super_add": 1147,
@@ -28968,7 +29297,7 @@
    "transition_seen": 3,
    "patches": {
     "20261013": 12,
-    "20261217": 16
+    "20261217": 19
    },
    "by_patch": {
     "20261013": {
@@ -29002,7 +29331,7 @@
     "20261217": {
      "seen": 0,
      "killed": 0,
-     "best": 3067,
+     "best": 3107,
      "damage": {
       "clean hit": {
        "n": 1,
@@ -29010,22 +29339,22 @@
        "median": 2547
       },
       "counter hit": {
-       "n": 11,
+       "n": 13,
        "best": 2667,
        "median": 2667
       },
       "punish counter": {
-       "n": 4,
-       "best": 3067,
+       "n": 5,
+       "best": 3107,
        "median": 2667
       }
      },
      "flagged": {
-      "counter hit": 11,
-      "punish counter": 4,
+      "counter hit": 13,
+      "punish counter": 5,
       "clean hit": 1
      },
-     "max_dist": 1.77
+     "max_dist": 1.81
     }
    }
   },
@@ -29110,7 +29439,7 @@
      "median": 2554
     },
     "counter hit": {
-     "n": 17,
+     "n": 18,
      "best": 2674,
      "median": 2674
     },
@@ -29126,7 +29455,7 @@
     }
    },
    "flagged": {
-    "counter hit": 14,
+    "counter hit": 15,
     "punish counter": 6,
     "clean hit": 5,
     "reversal": 1
@@ -29140,7 +29469,7 @@
    "transition_seen": 3,
    "patches": {
     "20261013": 15,
-    "20261217": 16
+    "20261217": 17
    },
    "by_patch": {
     "20261013": {
@@ -29182,7 +29511,7 @@
        "median": 2554
       },
       "counter hit": {
-       "n": 7,
+       "n": 8,
        "best": 2674,
        "median": 2674
       },
@@ -29199,7 +29528,7 @@
      },
      "flagged": {
       "clean hit": 3,
-      "counter hit": 7,
+      "counter hit": 8,
       "punish counter": 5,
       "reversal": 1
      },
@@ -29995,10 +30324,10 @@
    }
   },
   {
-   "route": "4HK > 5MP > 2MP > Scissor Kicks (OD) > Scissor Kicks (M/H) (OD) > Head Press > Somersault Skull Diver > Backfist Combo (L) > SA3 Unlimited Psycho Crusher",
+   "route": "4HK > 5MP > 2MP > Scissor Kicks (OD) > Scissor Kicks (M/H) > Head Press > Somersault Skull Diver > Backfist Combo (L) > SA3 Unlimited Psycho Crusher",
    "starter": "4HK",
    "position": "corner",
-   "drive": 4,
+   "drive": 2,
    "super": 3,
    "stocks": 0,
    "seen": 0,
@@ -30016,7 +30345,7 @@
    "best": 5730,
    "max_dist": 0.7,
    "oki": null,
-   "composed_from": "4HK > 5MP > 2MP > Scissor Kicks (OD) > Scissor Kicks (M/H) (OD) > Head Press > Somersault Skull Diver > Backfist Combo (L)",
+   "composed_from": "4HK > 5MP > 2MP > Scissor Kicks (OD) > Scissor Kicks (M/H) > Head Press > Somersault Skull Diver > Backfist Combo (L)",
    "super_add": 1860,
    "super_add_n": 3,
    "transition_seen": 7,
@@ -30308,6 +30637,42 @@
    }
   },
   {
+   "route": "4HK > Psycho Crusher Attack (H) > SA1 Knee Press Nightmare",
+   "starter": "4HK",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 1,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 5290,
+     "median": 5290
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 3910,
+     "median": 3910
+    }
+   },
+   "flagged": {
+    "punish counter": 1,
+    "counter hit": 1
+   },
+   "best": 5290,
+   "max_dist": 0.82,
+   "oki": null,
+   "composed_from": "4HK > Psycho Crusher Attack (H)",
+   "super_add": 1750,
+   "super_add_n": 2,
+   "transition_seen": 2,
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
    "route": "4HK > Psycho Crusher Attack (H) > SA3 Unlimited Psycho Crusher",
    "starter": "4HK",
    "position": "midscreen",
@@ -30319,26 +30684,26 @@
    "damage": {
     "counter hit": {
      "n": 1,
-     "best": 5352,
-     "median": 5352
+     "best": 5228,
+     "median": 5228
     },
     "punish counter": {
      "n": 1,
-     "best": 3972,
-     "median": 3972
+     "best": 3848,
+     "median": 3848
     }
    },
    "flagged": {
     "punish counter": 1,
     "counter hit": 1
    },
-   "best": 5352,
+   "best": 5228,
    "max_dist": 0.82,
    "oki": null,
    "composed_from": "4HK > Psycho Crusher Attack (H)",
-   "super_add": 1812,
-   "super_add_n": 12,
-   "transition_seen": 27,
+   "super_add": 1688,
+   "super_add_n": 16,
+   "transition_seen": 37,
    "patches": {
     "20261013": 2
    }
@@ -31147,14 +31512,14 @@
      "median": 3660
     },
     "counter hit": {
-     "n": 1,
+     "n": 2,
      "best": 3940,
      "median": 3940
     }
    },
    "flagged": {
     "clean hit": 2,
-    "counter hit": 1
+    "counter hit": 2
    },
    "best": 3940,
    "max_dist": 1.04,
@@ -31164,7 +31529,7 @@
    "super_add_n": 2,
    "transition_seen": 16,
    "patches": {
-    "20261217": 3
+    "20261217": 4
    }
   },
   {
@@ -32137,7 +32502,7 @@
    }
   },
   {
-   "route": "5HK > 5MP > 5MP > P target combo > Backfist Combo (L) > SA3 Unlimited Psycho Crusher",
+   "route": "5HK > 5MP > Shadow Hammer (5MP~6HP) > Backfist Combo (L) > SA3 Unlimited Psycho Crusher",
    "starter": "5HK",
    "position": "corner",
    "drive": 0,
@@ -32148,24 +32513,24 @@
    "damage": {
     "counter hit": {
      "n": 1,
-     "best": 4950,
-     "median": 4950
+     "best": 4860,
+     "median": 4860
     },
     "punish counter": {
      "n": 4,
-     "best": 4670,
-     "median": 4559
+     "best": 4580,
+     "median": 4469
     }
    },
    "flagged": {
     "punish counter": 4
    },
-   "best": 4950,
+   "best": 4860,
    "max_dist": 1.09,
    "oki": null,
-   "composed_from": "5HK > 5MP > 5MP > P target combo > Backfist Combo (L)",
-   "super_add": 1860,
-   "super_add_n": 3,
+   "composed_from": "5HK > 5MP > Shadow Hammer (5MP~6HP) > Backfist Combo (L)",
+   "super_add": 1770,
+   "super_add_n": 4,
    "transition_seen": 7,
    "patches": {
     "20261013": 1,
@@ -32175,12 +32540,12 @@
     "20261013": {
      "seen": 0,
      "killed": 0,
-     "best": 4950,
+     "best": 4860,
      "damage": {
       "counter hit": {
        "n": 1,
-       "best": 4950,
-       "median": 4950
+       "best": 4860,
+       "median": 4860
       }
      },
      "flagged": {},
@@ -32189,12 +32554,12 @@
     "20261217": {
      "seen": 0,
      "killed": 0,
-     "best": 4670,
+     "best": 4580,
      "damage": {
       "punish counter": {
        "n": 4,
-       "best": 4670,
-       "median": 4559
+       "best": 4580,
+       "median": 4469
       }
      },
      "flagged": {
@@ -32601,24 +32966,24 @@
    "damage": {
     "counter hit": {
      "n": 1,
-     "best": 5602,
-     "median": 5602
+     "best": 5578,
+     "median": 5578
     },
     "punish counter": {
      "n": 1,
-     "best": 5396,
-     "median": 5396
+     "best": 5372,
+     "median": 5372
     }
    },
    "flagged": {
     "punish counter": 1
    },
-   "best": 5602,
+   "best": 5578,
    "max_dist": 0.9,
    "oki": null,
    "composed_from": "5HP > 2MP > Scissor Kicks (OD) > 5HP",
-   "super_add": 2971,
-   "super_add_n": 4,
+   "super_add": 2947,
+   "super_add_n": 3,
    "transition_seen": 17,
    "patches": {
     "20261013": 1,
@@ -32628,12 +32993,12 @@
     "20261013": {
      "seen": 0,
      "killed": 0,
-     "best": 5602,
+     "best": 5578,
      "damage": {
       "counter hit": {
        "n": 1,
-       "best": 5602,
-       "median": 5602
+       "best": 5578,
+       "median": 5578
       }
      },
      "flagged": {},
@@ -32642,12 +33007,12 @@
     "20261217": {
      "seen": 0,
      "killed": 0,
-     "best": 5396,
+     "best": 5372,
      "damage": {
       "punish counter": {
        "n": 1,
-       "best": 5396,
-       "median": 5396
+       "best": 5372,
+       "median": 5372
       }
      },
      "flagged": {
@@ -33561,6 +33926,74 @@
    }
   },
   {
+   "route": "5HP > 2MP > Scissor Kicks (OD) > 5HP > SA1 Knee Press Nightmare",
+   "starter": "5HP",
+   "position": "midscreen",
+   "drive": 2,
+   "super": 1,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 3021,
+     "median": 3021
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 2815,
+     "median": 2815
+    }
+   },
+   "flagged": {
+    "punish counter": 1
+   },
+   "best": 3021,
+   "max_dist": 0.9,
+   "oki": null,
+   "composed_from": "5HP > 2MP > Scissor Kicks (OD) > 5HP",
+   "super_add": 390,
+   "super_add_n": 6,
+   "transition_seen": 27,
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3021,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 3021,
+       "median": 3021
+      }
+     },
+     "flagged": {},
+     "max_dist": 0.9
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 2815,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 2815,
+       "median": 2815
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 0.62
+    }
+   }
+  },
+  {
    "route": "5HP > 2MP > Scissor Kicks (OD) > Backfist Combo (H) > Critical Art (Unlimited Psycho Crusher)",
    "starter": "5HP",
    "position": "midscreen",
@@ -33710,74 +34143,6 @@
       "counter hit": 1
      },
      "max_dist": 0.91
-    }
-   }
-  },
-  {
-   "route": "5HP > 2MP > Scissor Kicks (OD) > 5HP > SA1 Knee Press Nightmare",
-   "starter": "5HP",
-   "position": "midscreen",
-   "drive": 2,
-   "super": 1,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 1,
-     "best": 2921,
-     "median": 2921
-    },
-    "punish counter": {
-     "n": 1,
-     "best": 2715,
-     "median": 2715
-    }
-   },
-   "flagged": {
-    "punish counter": 1
-   },
-   "best": 2921,
-   "max_dist": 0.9,
-   "oki": null,
-   "composed_from": "5HP > 2MP > Scissor Kicks (OD) > 5HP",
-   "super_add": 290,
-   "super_add_n": 4,
-   "transition_seen": 27,
-   "patches": {
-    "20261013": 1,
-    "20261217": 1
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 0,
-     "killed": 0,
-     "best": 2921,
-     "damage": {
-      "counter hit": {
-       "n": 1,
-       "best": 2921,
-       "median": 2921
-      }
-     },
-     "flagged": {},
-     "max_dist": 0.9
-    },
-    "20261217": {
-     "seen": 0,
-     "killed": 0,
-     "best": 2715,
-     "damage": {
-      "punish counter": {
-       "n": 1,
-       "best": 2715,
-       "median": 2715
-      }
-     },
-     "flagged": {
-      "punish counter": 1
-     },
-     "max_dist": 0.62
     }
    }
   },
@@ -34255,41 +34620,6 @@
    "transition_seen": 7,
    "patches": {
     "20261013": 4
-   }
-  },
-  {
-   "route": "5LP > Backfist Combo (OD) > SA3 Unlimited Psycho Crusher",
-   "starter": "5LP",
-   "position": "midscreen",
-   "drive": 2,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 1,
-     "best": 4370,
-     "median": 4370
-    },
-    "counter hit": {
-     "n": 1,
-     "best": 3530,
-     "median": 3530
-    }
-   },
-   "flagged": {
-    "clean hit": 1
-   },
-   "best": 4370,
-   "max_dist": 1.6,
-   "oki": null,
-   "composed_from": "5LP > Backfist Combo (OD)",
-   "super_add": 2000,
-   "super_add_n": 3,
-   "transition_seen": 11,
-   "patches": {
-    "20261013": 2
    }
   },
   {
@@ -34803,41 +35133,6 @@
    "super_add": 2294,
    "super_add_n": 2,
    "transition_seen": 2,
-   "patches": {
-    "20261013": 2
-   }
-  },
-  {
-   "route": "5LP > Backfist Combo (OD) > SA2 Psycho Punisher",
-   "starter": "5LP",
-   "position": "midscreen",
-   "drive": 2,
-   "super": 2,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 1,
-     "best": 3288,
-     "median": 3288
-    },
-    "counter hit": {
-     "n": 1,
-     "best": 2448,
-     "median": 2448
-    }
-   },
-   "flagged": {
-    "clean hit": 1
-   },
-   "best": 3288,
-   "max_dist": 1.6,
-   "oki": null,
-   "composed_from": "5LP > Backfist Combo (OD)",
-   "super_add": 918,
-   "super_add_n": 3,
-   "transition_seen": 23,
    "patches": {
     "20261013": 2
    }
@@ -36405,10 +36700,10 @@
    }
   },
   {
-   "route": "5MP > 2MP > Scissor Kicks (OD) > Scissor Kicks (M/H) (OD) > Head Press > Somersault Skull Diver > Backfist Combo (L) > SA3 Unlimited Psycho Crusher",
+   "route": "5MP > 2MP > Scissor Kicks (OD) > Scissor Kicks (M/H) > Head Press > Somersault Skull Diver > Backfist Combo (L) > SA3 Unlimited Psycho Crusher",
    "starter": "5MP",
    "position": "corner",
-   "drive": 4,
+   "drive": 2,
    "super": 3,
    "stocks": 0,
    "seen": 0,
@@ -36432,7 +36727,7 @@
    "best": 5490,
    "max_dist": 0.75,
    "oki": null,
-   "composed_from": "5MP > 2MP > Scissor Kicks (OD) > Scissor Kicks (M/H) (OD) > Head Press > Somersault Skull Diver > Backfist Combo (L)",
+   "composed_from": "5MP > 2MP > Scissor Kicks (OD) > Scissor Kicks (M/H) > Head Press > Somersault Skull Diver > Backfist Combo (L)",
    "super_add": 1860,
    "super_add_n": 3,
    "transition_seen": 7,
@@ -36441,10 +36736,10 @@
    }
   },
   {
-   "route": "5MP > 2MP > Scissor Kicks (OD) > Scissor Kicks (M/H) (OD) > Head Press > Somersault Skull Diver > Backfist Combo (L) > SA3 Unlimited Psycho Crusher",
+   "route": "5MP > 2MP > Scissor Kicks (OD) > Scissor Kicks (M/H) > Head Press > Somersault Skull Diver > Backfist Combo (L) > SA3 Unlimited Psycho Crusher",
    "starter": "5MP",
    "position": "midscreen",
-   "drive": 4,
+   "drive": 2,
    "super": 3,
    "stocks": 0,
    "seen": 0,
@@ -36462,7 +36757,7 @@
    "best": 5490,
    "max_dist": 1.04,
    "oki": null,
-   "composed_from": "5MP > 2MP > Scissor Kicks (OD) > Scissor Kicks (M/H) (OD) > Head Press > Somersault Skull Diver > Backfist Combo (L)",
+   "composed_from": "5MP > 2MP > Scissor Kicks (OD) > Scissor Kicks (M/H) > Head Press > Somersault Skull Diver > Backfist Combo (L)",
    "super_add": 1860,
    "super_add_n": 3,
    "transition_seen": 7,
@@ -36677,8 +36972,8 @@
    "killed": 0,
    "damage": {
     "clean hit": {
-     "n": 2,
-     "best": 4320,
+     "n": 3,
+     "best": 4660,
      "median": 4320
     },
     "counter hit": {
@@ -36695,7 +36990,7 @@
    "flagged": {
     "counter hit": 1,
     "punish counter": 1,
-    "clean hit": 2
+    "clean hit": 3
    },
    "best": 4780,
    "max_dist": 0.94,
@@ -36706,7 +37001,7 @@
    "transition_seen": 13,
    "patches": {
     "20261013": 2,
-    "20261217": 2
+    "20261217": 3
    },
    "by_patch": {
     "20261013": {
@@ -36734,16 +37029,16 @@
     "20261217": {
      "seen": 0,
      "killed": 0,
-     "best": 4320,
+     "best": 4660,
      "damage": {
       "clean hit": {
-       "n": 2,
-       "best": 4320,
+       "n": 3,
+       "best": 4660,
        "median": 4320
       }
      },
      "flagged": {
-      "clean hit": 2
+      "clean hit": 3
      },
      "max_dist": 0.94
     }
@@ -38013,14 +38308,14 @@
      "median": 3187
     },
     "counter hit": {
-     "n": 1,
+     "n": 3,
      "best": 3507,
-     "median": 3507
+     "median": 3107
     }
    },
    "flagged": {
     "clean hit": 2,
-    "counter hit": 1
+    "counter hit": 3
    },
    "best": 3507,
    "max_dist": 0.99,
@@ -38030,8 +38325,8 @@
    "super_add_n": 2,
    "transition_seen": 3,
    "patches": {
-    "20261013": 2,
-    "20261217": 1
+    "20261013": 3,
+    "20261217": 2
    },
    "by_patch": {
     "20261013": {
@@ -38043,10 +38338,16 @@
        "n": 2,
        "best": 3387,
        "median": 3187
+      },
+      "counter hit": {
+       "n": 1,
+       "best": 3107,
+       "median": 3107
       }
      },
      "flagged": {
-      "clean hit": 2
+      "clean hit": 2,
+      "counter hit": 1
      },
      "max_dist": 0.99
     },
@@ -38056,20 +38357,20 @@
      "best": 3507,
      "damage": {
       "counter hit": {
-       "n": 1,
+       "n": 2,
        "best": 3507,
-       "median": 3507
+       "median": 3307
       }
      },
      "flagged": {
-      "counter hit": 1
+      "counter hit": 2
      },
-     "max_dist": 0.7
+     "max_dist": 0.95
     }
    }
   },
   {
-   "route": "5MP > 5MP > P target combo > Backfist Combo (L) > SA3 Unlimited Psycho Crusher",
+   "route": "5MP > Shadow Hammer (5MP~6HP) > Backfist Combo (L) > SA3 Unlimited Psycho Crusher",
    "starter": "5MP",
    "position": "corner",
    "drive": 0,
@@ -38090,7 +38391,7 @@
    "best": 3338,
    "max_dist": 1.12,
    "oki": null,
-   "composed_from": "5MP > 5MP > P target combo > Backfist Combo (L)",
+   "composed_from": "5MP > Shadow Hammer (5MP~6HP) > Backfist Combo (L)",
    "super_add": 1770,
    "super_add_n": 4,
    "transition_seen": 7,
@@ -38734,66 +39035,6 @@
    }
   },
   {
-   "route": "5MP > K target combo > 5LK > Backfist Combo (L) > SA3 Unlimited Psycho Crusher",
-   "starter": "5MP > K target combo",
-   "position": "corner",
-   "drive": 0,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 2,
-     "best": 3470,
-     "median": 3470
-    }
-   },
-   "flagged": {
-    "counter hit": 2
-   },
-   "best": 3470,
-   "max_dist": 0.7,
-   "oki": null,
-   "composed_from": "5MP > K target combo > 5LK > Backfist Combo (L)",
-   "super_add": 1770,
-   "super_add_n": 4,
-   "transition_seen": 7,
-   "patches": {
-    "20261013": 2
-   }
-  },
-  {
-   "route": "5MP > K target combo > 5LK > Backfist Combo (L) > SA3 Unlimited Psycho Crusher",
-   "starter": "5MP > K target combo",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 2,
-     "best": 3470,
-     "median": 3470
-    }
-   },
-   "flagged": {
-    "counter hit": 2
-   },
-   "best": 3470,
-   "max_dist": 0.78,
-   "oki": null,
-   "composed_from": "5MP > K target combo > 5LK > Backfist Combo (L)",
-   "super_add": 1770,
-   "super_add_n": 4,
-   "transition_seen": 7,
-   "patches": {
-    "20261217": 2
-   }
-  },
-  {
    "route": "6HP > 2MP > Scissor Kicks (OD) > Backfist Combo (H) > SA3 Unlimited Psycho Crusher",
    "starter": "6HP",
    "position": "midscreen",
@@ -38959,7 +39200,7 @@
    }
   },
   {
-   "route": "Drive Impact > j.MP > Backfist Combo (H) > SA3 Unlimited Psycho Crusher",
+   "route": "Drive Impact > j.MP > Hell Attack (j.MP~MP) > Backfist Combo (H) > SA3 Unlimited Psycho Crusher",
    "starter": "Drive Impact",
    "position": "corner",
    "drive": 0,
@@ -38980,7 +39221,7 @@
    "best": 3270,
    "max_dist": 0.85,
    "oki": null,
-   "composed_from": "Drive Impact > j.MP > Backfist Combo (H)",
+   "composed_from": "Drive Impact > j.MP > Hell Attack (j.MP~MP) > Backfist Combo (H)",
    "super_add": 1995,
    "super_add_n": 2,
    "transition_seen": 8,
@@ -39084,7 +39325,7 @@
    }
   },
   {
-   "route": "Drive Impact > j.MP > Backfist Combo (H) > Critical Art (Unlimited Psycho Crusher)",
+   "route": "Drive Impact > j.MP > Hell Attack (j.MP~MP) > Backfist Combo (H) > Critical Art (Unlimited Psycho Crusher)",
    "starter": "Drive Impact",
    "position": "corner",
    "drive": 0,
@@ -39105,7 +39346,7 @@
    "best": 1576,
    "max_dist": 0.85,
    "oki": null,
-   "composed_from": "Drive Impact > j.MP > Backfist Combo (H)",
+   "composed_from": "Drive Impact > j.MP > Hell Attack (j.MP~MP) > Backfist Combo (H)",
    "super_add": 301,
    "super_add_n": 2,
    "transition_seen": 3,
@@ -39261,13 +39502,13 @@
      "median": 4215
     },
     "punish counter": {
-     "n": 20,
+     "n": 21,
      "best": 4215,
      "median": 4215
     }
    },
    "flagged": {
-    "punish counter": 20
+    "punish counter": 21
    },
    "best": 4635,
    "max_dist": 2.0,
@@ -39278,7 +39519,7 @@
    "transition_seen": 8,
    "patches": {
     "20261013": 13,
-    "20261217": 10
+    "20261217": 11
    },
    "by_patch": {
     "20261013": {
@@ -39308,20 +39549,20 @@
      "best": 4215,
      "damage": {
       "punish counter": {
-       "n": 10,
+       "n": 11,
        "best": 4215,
        "median": 4215
       }
      },
      "flagged": {
-      "punish counter": 10
+      "punish counter": 11
      },
      "max_dist": 1.9
     }
    }
   },
   {
-   "route": "Scissor Kicks (L) > j.MP > Backfist Combo (H) > SA3 Unlimited Psycho Crusher",
+   "route": "Scissor Kicks (L) > j.MP > Hell Attack (j.MP~MP) > Backfist Combo (H) > SA3 Unlimited Psycho Crusher",
    "starter": "Scissor Kicks (L)",
    "position": "midscreen",
    "drive": 0,
@@ -39348,7 +39589,7 @@
    "best": 4485,
    "max_dist": 1.93,
    "oki": null,
-   "composed_from": "Scissor Kicks (L) > j.MP > Backfist Combo (H)",
+   "composed_from": "Scissor Kicks (L) > j.MP > Hell Attack (j.MP~MP) > Backfist Combo (H)",
    "super_add": 1995,
    "super_add_n": 2,
    "transition_seen": 8,
@@ -40442,10 +40683,16 @@
      "n": 2,
      "best": 3360,
      "median": 3360
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 3360,
+     "median": 3360
     }
    },
    "flagged": {
-    "counter hit": 2
+    "counter hit": 2,
+    "punish counter": 1
    },
    "best": 3360,
    "max_dist": 1.2,
@@ -40455,7 +40702,7 @@
    "super_add_n": 4,
    "transition_seen": 7,
    "patches": {
-    "20261217": 2
+    "20261217": 3
    }
   },
   {
@@ -40604,13 +40851,13 @@
      "median": 2521
     },
     "punish counter": {
-     "n": 20,
+     "n": 21,
      "best": 2521,
      "median": 2521
     }
    },
    "flagged": {
-    "punish counter": 20
+    "punish counter": 21
    },
    "best": 2941,
    "max_dist": 2.0,
@@ -40621,7 +40868,7 @@
    "transition_seen": 3,
    "patches": {
     "20261013": 13,
-    "20261217": 10
+    "20261217": 11
    },
    "by_patch": {
     "20261013": {
@@ -40651,13 +40898,13 @@
      "best": 2521,
      "damage": {
       "punish counter": {
-       "n": 10,
+       "n": 11,
        "best": 2521,
        "median": 2521
       }
      },
      "flagged": {
-      "punish counter": 10
+      "punish counter": 11
      },
      "max_dist": 1.9
     }
@@ -40694,7 +40941,7 @@
    }
   },
   {
-   "route": "Scissor Kicks (L) > j.MP > Backfist Combo (H) > Critical Art (Unlimited Psycho Crusher)",
+   "route": "Scissor Kicks (L) > j.MP > Hell Attack (j.MP~MP) > Backfist Combo (H) > Critical Art (Unlimited Psycho Crusher)",
    "starter": "Scissor Kicks (L)",
    "position": "midscreen",
    "drive": 0,
@@ -40721,7 +40968,7 @@
    "best": 2791,
    "max_dist": 1.93,
    "oki": null,
-   "composed_from": "Scissor Kicks (L) > j.MP > Backfist Combo (H)",
+   "composed_from": "Scissor Kicks (L) > j.MP > Hell Attack (j.MP~MP) > Backfist Combo (H)",
    "super_add": 301,
    "super_add_n": 2,
    "transition_seen": 3,
@@ -41072,6 +41319,66 @@
      },
      "max_dist": 1.4
     }
+   }
+  },
+  {
+   "route": "Shadow Spear (5MP~2HK) > 5LK > Backfist Combo (L) > SA3 Unlimited Psycho Crusher",
+   "starter": "Shadow Spear (5MP~2HK)",
+   "position": "corner",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 3470,
+     "median": 3470
+    }
+   },
+   "flagged": {
+    "counter hit": 2
+   },
+   "best": 3470,
+   "max_dist": 0.7,
+   "oki": null,
+   "composed_from": "Shadow Spear (5MP~2HK) > 5LK > Backfist Combo (L)",
+   "super_add": 1770,
+   "super_add_n": 4,
+   "transition_seen": 7,
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
+   "route": "Shadow Spear (5MP~2HK) > 5LK > Backfist Combo (L) > SA3 Unlimited Psycho Crusher",
+   "starter": "Shadow Spear (5MP~2HK)",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 3470,
+     "median": 3470
+    }
+   },
+   "flagged": {
+    "counter hit": 2
+   },
+   "best": 3470,
+   "max_dist": 0.78,
+   "oki": null,
+   "composed_from": "Shadow Spear (5MP~2HK) > 5LK > Backfist Combo (L)",
+   "super_add": 1770,
+   "super_add_n": 4,
+   "transition_seen": 7,
+   "patches": {
+    "20261217": 2
    }
   },
   {
@@ -42552,77 +42859,6 @@
   {
    "route": "j.MK > 5MP > 2MP > Backfist Combo (M) > Critical Art (Unlimited Psycho Crusher)",
    "starter": "j.MK",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 1,
-     "best": 4534,
-     "median": 4534
-    },
-    "punish counter": {
-     "n": 1,
-     "best": 4534,
-     "median": 4534
-    }
-   },
-   "flagged": {
-    "punish counter": 1,
-    "counter hit": 1
-   },
-   "best": 4534,
-   "max_dist": 0.41,
-   "oki": null,
-   "composed_from": "j.MK > 5MP > 2MP > Backfist Combo (M)",
-   "super_add": 2294,
-   "super_add_n": 2,
-   "transition_seen": 2,
-   "patches": {
-    "20261013": 1,
-    "20261217": 1
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 0,
-     "killed": 0,
-     "best": 4534,
-     "damage": {
-      "punish counter": {
-       "n": 1,
-       "best": 4534,
-       "median": 4534
-      }
-     },
-     "flagged": {
-      "punish counter": 1
-     },
-     "max_dist": 0.41
-    },
-    "20261217": {
-     "seen": 0,
-     "killed": 0,
-     "best": 4534,
-     "damage": {
-      "counter hit": {
-       "n": 1,
-       "best": 4534,
-       "median": 4534
-      }
-     },
-     "flagged": {
-      "counter hit": 1
-     },
-     "max_dist": 0.16
-    }
-   }
-  },
-  {
-   "route": "j.MK > 5MP > 2MP > Backfist Combo (M) > Critical Art (Unlimited Psycho Crusher)",
-   "starter": "j.MK",
    "position": "corner",
    "drive": 0,
    "super": 3,
@@ -42688,6 +42924,77 @@
       "counter hit": 2
      },
      "max_dist": 0.04
+    }
+   }
+  },
+  {
+   "route": "j.MK > 5MP > 2MP > Backfist Combo (M) > Critical Art (Unlimited Psycho Crusher)",
+   "starter": "j.MK",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 4534,
+     "median": 4534
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 4534,
+     "median": 4534
+    }
+   },
+   "flagged": {
+    "punish counter": 1,
+    "counter hit": 1
+   },
+   "best": 4534,
+   "max_dist": 0.41,
+   "oki": null,
+   "composed_from": "j.MK > 5MP > 2MP > Backfist Combo (M)",
+   "super_add": 2294,
+   "super_add_n": 2,
+   "transition_seen": 2,
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4534,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 4534,
+       "median": 4534
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 0.41
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4534,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 4534,
+       "median": 4534
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 0.16
     }
    }
   },
@@ -42759,7 +43066,7 @@
   {
    "route": "j.MK > 5MP > 2MP > Backfist Combo (M) > SA1 Knee Press Nightmare",
    "starter": "j.MK",
-   "position": "midscreen",
+   "position": "corner",
    "drive": 0,
    "super": 1,
    "stocks": 0,
@@ -42767,7 +43074,7 @@
    "killed": 0,
    "damage": {
     "counter hit": {
-     "n": 1,
+     "n": 2,
      "best": 4000,
      "median": 4000
     },
@@ -42779,10 +43086,10 @@
    },
    "flagged": {
     "punish counter": 1,
-    "counter hit": 1
+    "counter hit": 2
    },
    "best": 4000,
-   "max_dist": 0.41,
+   "max_dist": 0.29,
    "oki": null,
    "composed_from": "j.MK > 5MP > 2MP > Backfist Combo (M)",
    "super_add": 1760,
@@ -42790,7 +43097,7 @@
    "transition_seen": 3,
    "patches": {
     "20261013": 1,
-    "20261217": 1
+    "20261217": 2
    },
    "by_patch": {
     "20261013": {
@@ -42807,7 +43114,7 @@
      "flagged": {
       "punish counter": 1
      },
-     "max_dist": 0.41
+     "max_dist": 0.29
     },
     "20261217": {
      "seen": 0,
@@ -42815,22 +43122,22 @@
      "best": 4000,
      "damage": {
       "counter hit": {
-       "n": 1,
+       "n": 2,
        "best": 4000,
        "median": 4000
       }
      },
      "flagged": {
-      "counter hit": 1
+      "counter hit": 2
      },
-     "max_dist": 0.16
+     "max_dist": 0.04
     }
    }
   },
   {
    "route": "j.MK > 5MP > 2MP > Backfist Combo (M) > SA1 Knee Press Nightmare",
    "starter": "j.MK",
-   "position": "corner",
+   "position": "midscreen",
    "drive": 0,
    "super": 1,
    "stocks": 0,
@@ -42838,7 +43145,7 @@
    "killed": 0,
    "damage": {
     "counter hit": {
-     "n": 2,
+     "n": 1,
      "best": 4000,
      "median": 4000
     },
@@ -42846,90 +43153,19 @@
      "n": 1,
      "best": 4000,
      "median": 4000
-    }
-   },
-   "flagged": {
-    "punish counter": 1,
-    "counter hit": 2
-   },
-   "best": 4000,
-   "max_dist": 0.29,
-   "oki": null,
-   "composed_from": "j.MK > 5MP > 2MP > Backfist Combo (M)",
-   "super_add": 1760,
-   "super_add_n": 2,
-   "transition_seen": 3,
-   "patches": {
-    "20261013": 1,
-    "20261217": 2
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 0,
-     "killed": 0,
-     "best": 4000,
-     "damage": {
-      "punish counter": {
-       "n": 1,
-       "best": 4000,
-       "median": 4000
-      }
-     },
-     "flagged": {
-      "punish counter": 1
-     },
-     "max_dist": 0.29
-    },
-    "20261217": {
-     "seen": 0,
-     "killed": 0,
-     "best": 4000,
-     "damage": {
-      "counter hit": {
-       "n": 2,
-       "best": 4000,
-       "median": 4000
-      }
-     },
-     "flagged": {
-      "counter hit": 2
-     },
-     "max_dist": 0.04
-    }
-   }
-  },
-  {
-   "route": "j.MK > 5MP > 2MP > Backfist Combo (M) > SA3 Unlimited Psycho Crusher",
-   "starter": "j.MK",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 1,
-     "best": 3495,
-     "median": 3495
-    },
-    "punish counter": {
-     "n": 1,
-     "best": 3495,
-     "median": 3495
     }
    },
    "flagged": {
     "punish counter": 1,
     "counter hit": 1
    },
-   "best": 3495,
+   "best": 4000,
    "max_dist": 0.41,
    "oki": null,
    "composed_from": "j.MK > 5MP > 2MP > Backfist Combo (M)",
-   "super_add": 1255,
-   "super_add_n": 6,
-   "transition_seen": 11,
+   "super_add": 1760,
+   "super_add_n": 2,
+   "transition_seen": 3,
    "patches": {
     "20261013": 1,
     "20261217": 1
@@ -42938,12 +43174,12 @@
     "20261013": {
      "seen": 0,
      "killed": 0,
-     "best": 3495,
+     "best": 4000,
      "damage": {
       "punish counter": {
        "n": 1,
-       "best": 3495,
-       "median": 3495
+       "best": 4000,
+       "median": 4000
       }
      },
      "flagged": {
@@ -42954,12 +43190,12 @@
     "20261217": {
      "seen": 0,
      "killed": 0,
-     "best": 3495,
+     "best": 4000,
      "damage": {
       "counter hit": {
        "n": 1,
-       "best": 3495,
-       "median": 3495
+       "best": 4000,
+       "median": 4000
       }
      },
      "flagged": {
@@ -43037,6 +43273,77 @@
       "counter hit": 2
      },
      "max_dist": 0.04
+    }
+   }
+  },
+  {
+   "route": "j.MK > 5MP > 2MP > Backfist Combo (M) > SA3 Unlimited Psycho Crusher",
+   "starter": "j.MK",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 3495,
+     "median": 3495
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 3495,
+     "median": 3495
+    }
+   },
+   "flagged": {
+    "punish counter": 1,
+    "counter hit": 1
+   },
+   "best": 3495,
+   "max_dist": 0.41,
+   "oki": null,
+   "composed_from": "j.MK > 5MP > 2MP > Backfist Combo (M)",
+   "super_add": 1255,
+   "super_add_n": 6,
+   "transition_seen": 11,
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3495,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 3495,
+       "median": 3495
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 0.41
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3495,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 3495,
+       "median": 3495
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 0.16
     }
    }
   },
@@ -43142,7 +43449,7 @@
    }
   },
   {
-   "route": "j.MP > 5HP > Critical Art (Unlimited Psycho Crusher)",
+   "route": "j.MP > Hell Attack (j.MP~MP) > 5HP > Critical Art (Unlimited Psycho Crusher)",
    "starter": "j.MP",
    "position": "midscreen",
    "drive": 0,
@@ -43175,7 +43482,7 @@
    "best": 4870,
    "max_dist": 0.75,
    "oki": null,
-   "composed_from": "j.MP > 5HP",
+   "composed_from": "j.MP > Hell Attack (j.MP~MP) > 5HP",
    "super_add": 2530,
    "super_add_n": 2,
    "transition_seen": 4,
@@ -43231,7 +43538,7 @@
    }
   },
   {
-   "route": "j.MP > Psycho Crusher Attack (M) > SA3 Unlimited Psycho Crusher",
+   "route": "j.MP > Hell Attack (j.MP~MP) > Psycho Crusher Attack (M) > SA3 Unlimited Psycho Crusher",
    "starter": "j.MP",
    "position": "midscreen",
    "drive": 0,
@@ -43252,16 +43559,16 @@
    "best": 4660,
    "max_dist": 1.51,
    "oki": null,
-   "composed_from": "j.MP > Psycho Crusher Attack (M)",
+   "composed_from": "j.MP > Hell Attack (j.MP~MP) > Psycho Crusher Attack (M)",
    "super_add": 2000,
-   "super_add_n": 8,
+   "super_add_n": 7,
    "transition_seen": 13,
    "patches": {
     "20261217": 2
    }
   },
   {
-   "route": "j.MP > 6HP > Backfist Combo (L) > SA3 Unlimited Psycho Crusher",
+   "route": "j.MP > Hell Attack (j.MP~MP) > 6HP > Backfist Combo (L) > SA3 Unlimited Psycho Crusher",
    "starter": "j.MP",
    "position": "corner",
    "drive": 0,
@@ -43294,7 +43601,7 @@
    "best": 4610,
    "max_dist": 0.71,
    "oki": null,
-   "composed_from": "j.MP > 6HP > Backfist Combo (L)",
+   "composed_from": "j.MP > Hell Attack (j.MP~MP) > 6HP > Backfist Combo (L)",
    "super_add": 1770,
    "super_add_n": 4,
    "transition_seen": 7,
@@ -43350,7 +43657,7 @@
    }
   },
   {
-   "route": "j.MP > Backfist Combo (H) > SA3 Unlimited Psycho Crusher",
+   "route": "j.MP > Hell Attack (j.MP~MP) > Backfist Combo (H) > SA3 Unlimited Psycho Crusher",
    "starter": "j.MP",
    "position": "midscreen",
    "drive": 0,
@@ -43361,18 +43668,18 @@
    "damage": {
     "clean hit": {
      "n": 7,
-     "best": 4500,
-     "median": 4110
+     "best": 4505,
+     "median": 4115
     },
     "counter hit": {
      "n": 8,
-     "best": 4480,
-     "median": 4250
+     "best": 4485,
+     "median": 4255
     },
     "punish counter": {
      "n": 5,
-     "best": 4480,
-     "median": 4480
+     "best": 4485,
+     "median": 4485
     }
    },
    "flagged": {
@@ -43380,12 +43687,12 @@
     "clean hit": 6,
     "punish counter": 5
    },
-   "best": 4500,
+   "best": 4505,
    "max_dist": 1.55,
    "oki": null,
-   "composed_from": "j.MP > Backfist Combo (H)",
-   "super_add": 1990,
-   "super_add_n": 5,
+   "composed_from": "j.MP > Hell Attack (j.MP~MP) > Backfist Combo (H)",
+   "super_add": 1995,
+   "super_add_n": 2,
    "transition_seen": 8,
    "patches": {
     "20261013": 13,
@@ -43395,22 +43702,22 @@
     "20261013": {
      "seen": 0,
      "killed": 0,
-     "best": 4500,
+     "best": 4505,
      "damage": {
       "clean hit": {
        "n": 5,
-       "best": 4500,
-       "median": 4110
+       "best": 4505,
+       "median": 4115
       },
       "counter hit": {
        "n": 4,
-       "best": 4250,
-       "median": 4250
+       "best": 4255,
+       "median": 4255
       },
       "punish counter": {
        "n": 4,
-       "best": 4480,
-       "median": 4480
+       "best": 4485,
+       "median": 4485
       }
      },
      "flagged": {
@@ -43423,22 +43730,22 @@
     "20261217": {
      "seen": 0,
      "killed": 0,
-     "best": 4480,
+     "best": 4485,
      "damage": {
       "clean hit": {
        "n": 2,
-       "best": 4380,
-       "median": 4245
+       "best": 4385,
+       "median": 4250
       },
       "counter hit": {
        "n": 4,
-       "best": 4480,
-       "median": 4250
+       "best": 4485,
+       "median": 4255
       },
       "punish counter": {
        "n": 1,
-       "best": 4480,
-       "median": 4480
+       "best": 4485,
+       "median": 4485
       }
      },
      "flagged": {
@@ -43451,7 +43758,7 @@
    }
   },
   {
-   "route": "j.MP > Backfist Combo (M) > Critical Art (Unlimited Psycho Crusher)",
+   "route": "j.MP > Hell Attack (j.MP~MP) > Backfist Combo (M) > Critical Art (Unlimited Psycho Crusher)",
    "starter": "j.MP",
    "position": "midscreen",
    "drive": 0,
@@ -43472,7 +43779,7 @@
    "best": 4474,
    "max_dist": 1.07,
    "oki": null,
-   "composed_from": "j.MP > Backfist Combo (M)",
+   "composed_from": "j.MP > Hell Attack (j.MP~MP) > Backfist Combo (M)",
    "super_add": 2294,
    "super_add_n": 2,
    "transition_seen": 2,
@@ -43516,7 +43823,7 @@
    }
   },
   {
-   "route": "j.MP > Backfist Combo (M) > SA1 Knee Press Nightmare",
+   "route": "j.MP > Hell Attack (j.MP~MP) > Backfist Combo (M) > SA1 Knee Press Nightmare",
    "starter": "j.MP",
    "position": "midscreen",
    "drive": 0,
@@ -43537,7 +43844,7 @@
    "best": 3940,
    "max_dist": 1.07,
    "oki": null,
-   "composed_from": "j.MP > Backfist Combo (M)",
+   "composed_from": "j.MP > Hell Attack (j.MP~MP) > Backfist Combo (M)",
    "super_add": 1760,
    "super_add_n": 2,
    "transition_seen": 3,
@@ -43581,7 +43888,7 @@
    }
   },
   {
-   "route": "j.MP > Backfist Combo (M) > SA3 Unlimited Psycho Crusher",
+   "route": "j.MP > Hell Attack (j.MP~MP) > Backfist Combo (M) > SA3 Unlimited Psycho Crusher",
    "starter": "j.MP",
    "position": "midscreen",
    "drive": 0,
@@ -43592,19 +43899,19 @@
    "damage": {
     "counter hit": {
      "n": 2,
-     "best": 3880,
-     "median": 3880
+     "best": 3435,
+     "median": 3435
     }
    },
    "flagged": {
     "counter hit": 2
    },
-   "best": 3880,
+   "best": 3435,
    "max_dist": 1.07,
    "oki": null,
-   "composed_from": "j.MP > Backfist Combo (M)",
-   "super_add": 1700,
-   "super_add_n": 7,
+   "composed_from": "j.MP > Hell Attack (j.MP~MP) > Backfist Combo (M)",
+   "super_add": 1255,
+   "super_add_n": 6,
    "transition_seen": 11,
    "patches": {
     "20261013": 1,
@@ -43614,12 +43921,12 @@
     "20261013": {
      "seen": 0,
      "killed": 0,
-     "best": 3880,
+     "best": 3435,
      "damage": {
       "counter hit": {
        "n": 1,
-       "best": 3880,
-       "median": 3880
+       "best": 3435,
+       "median": 3435
       }
      },
      "flagged": {
@@ -43630,12 +43937,12 @@
     "20261217": {
      "seen": 0,
      "killed": 0,
-     "best": 3880,
+     "best": 3435,
      "damage": {
       "counter hit": {
        "n": 1,
-       "best": 3880,
-       "median": 3880
+       "best": 3435,
+       "median": 3435
       }
      },
      "flagged": {
@@ -43646,96 +43953,7 @@
    }
   },
   {
-   "route": "j.MP > 5HP > SA1 Knee Press Nightmare",
-   "starter": "j.MP",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 1,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 1,
-     "best": 3733,
-     "median": 3733
-    },
-    "counter hit": {
-     "n": 2,
-     "best": 3873,
-     "median": 3678
-    },
-    "punish counter": {
-     "n": 1,
-     "best": 3546,
-     "median": 3546
-    }
-   },
-   "flagged": {
-    "counter hit": 2,
-    "clean hit": 1,
-    "punish counter": 1
-   },
-   "best": 3873,
-   "max_dist": 0.75,
-   "oki": null,
-   "composed_from": "j.MP > 5HP",
-   "super_add": 1533,
-   "super_add_n": 3,
-   "transition_seen": 27,
-   "patches": {
-    "20261013": 3,
-    "20261217": 1
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 0,
-     "killed": 0,
-     "best": 3873,
-     "damage": {
-      "clean hit": {
-       "n": 1,
-       "best": 3733,
-       "median": 3733
-      },
-      "counter hit": {
-       "n": 1,
-       "best": 3873,
-       "median": 3873
-      },
-      "punish counter": {
-       "n": 1,
-       "best": 3546,
-       "median": 3546
-      }
-     },
-     "flagged": {
-      "counter hit": 1,
-      "clean hit": 1,
-      "punish counter": 1
-     },
-     "max_dist": 0.75
-    },
-    "20261217": {
-     "seen": 0,
-     "killed": 0,
-     "best": 3483,
-     "damage": {
-      "counter hit": {
-       "n": 1,
-       "best": 3483,
-       "median": 3483
-      }
-     },
-     "flagged": {
-      "counter hit": 1
-     },
-     "max_dist": 0.53
-    }
-   }
-  },
-  {
-   "route": "j.MP > 5HP > SA2 Psycho Punisher",
+   "route": "j.MP > Hell Attack (j.MP~MP) > 5HP > SA2 Psycho Punisher",
    "starter": "j.MP",
    "position": "midscreen",
    "drive": 0,
@@ -43768,7 +43986,7 @@
    "best": 3428,
    "max_dist": 0.75,
    "oki": null,
-   "composed_from": "j.MP > 5HP",
+   "composed_from": "j.MP > Hell Attack (j.MP~MP) > 5HP",
    "super_add": 1088,
    "super_add_n": 2,
    "transition_seen": 13,
@@ -43824,7 +44042,7 @@
    }
   },
   {
-   "route": "j.MP > Backfist Combo (H) > Critical Art (Unlimited Psycho Crusher)",
+   "route": "j.MP > Hell Attack (j.MP~MP) > Backfist Combo (H) > Critical Art (Unlimited Psycho Crusher)",
    "starter": "j.MP",
    "position": "midscreen",
    "drive": 0,
@@ -43857,7 +44075,7 @@
    "best": 2811,
    "max_dist": 1.55,
    "oki": null,
-   "composed_from": "j.MP > Backfist Combo (H)",
+   "composed_from": "j.MP > Hell Attack (j.MP~MP) > Backfist Combo (H)",
    "super_add": 301,
    "super_add_n": 2,
    "transition_seen": 3,
@@ -43921,6 +44139,95 @@
       "punish counter": 1
      },
      "max_dist": 1.55
+    }
+   }
+  },
+  {
+   "route": "j.MP > Hell Attack (j.MP~MP) > 5HP > SA1 Knee Press Nightmare",
+   "starter": "j.MP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 1,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 2590,
+     "median": 2590
+    },
+    "counter hit": {
+     "n": 2,
+     "best": 2730,
+     "median": 2535
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 2403,
+     "median": 2403
+    }
+   },
+   "flagged": {
+    "counter hit": 2,
+    "clean hit": 1,
+    "punish counter": 1
+   },
+   "best": 2730,
+   "max_dist": 0.75,
+   "oki": null,
+   "composed_from": "j.MP > Hell Attack (j.MP~MP) > 5HP",
+   "super_add": 390,
+   "super_add_n": 6,
+   "transition_seen": 27,
+   "patches": {
+    "20261013": 3,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 2730,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 2590,
+       "median": 2590
+      },
+      "counter hit": {
+       "n": 1,
+       "best": 2730,
+       "median": 2730
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 2403,
+       "median": 2403
+      }
+     },
+     "flagged": {
+      "counter hit": 1,
+      "clean hit": 1,
+      "punish counter": 1
+     },
+     "max_dist": 0.75
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 2340,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 2340,
+       "median": 2340
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 0.53
     }
    }
   }

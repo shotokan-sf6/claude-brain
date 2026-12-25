@@ -1,6 +1,6 @@
 {
  "character": "Guile",
- "built_from": "sf6.db combo_routes (4563 combos, routes seen 2+ times)",
+ "built_from": "sf6.db combo_routes (4664 combos, routes seen 2+ times)",
  "notes": "Groups every combo that character landed by route and starter type (clean hit / counter hit / punish counter), and writes\ntools/combos/<char>.json: for each route its starter, the Drive and super it needs (from its steps: DRC 3 bars, DR 1 bar, each\nOD move 2 bars; SA1/SA2/SA3 and CA 1/2/3/3 super bars), where it was landed (corner when the victim started within 2.5 of the\nwall), how often, best and median damage per starter type, how often it killed, and the farthest players' distance at the\nfirst hit it was landed from (max_dist; the lethal check only offers a route inside that range), and the oki it leaves when it\ndoesn't kill (oki: the median frame advantage when both players are free again, hits.kd_adv, its range, how many combos it's\nmeasured on, and the most common way the victim got up: hard knockdown, back recovery, normal recovery or none; 2026-11-30).\nMai: route steps tagged \"(Homura)\" are powered-up specials; `stocks` is how many flame stocks the route uses (2026-12-01).\nKimberly (T-136, 2026-12-18): `stocks` is how many spray cans the route throws (a 'Spray can' step 1, 'Double Spray Cans' 2,\nkimberly_stocks.cans_in; a can that opened the combo counts, since combo_routes.stocks_before is read before its throw).\nA route seen fewer than MIN times is left out.\nThe 'hand' section of an existing file (hand-added routes, e.g. from the wiki) is kept as is.\nSuper levels (2026-12-08): every label style the analyzer uses counts: SA1-3, Critical Art / CA (3), \"Super Lv1\" / \"Super LV3\",\n\"Super 01\" / \"Super 2\", \"Misogi (level 2 super)\" (super_level). Before this, those unnamed styles counted as 0 bars.\nComposed super routes (2026-12-08, the 'composed' section): super-ending routes rarely repeat exactly (each one seen once), so\nnone reached MIN and the lethal check never offered a super. For each route in 'seen' without a super, ending in move X,\na \"route > S\" is added for each super S that the character has gone into from X at least TRANS_MIN times in any combo. Its\ndamage is the route's median plus the super's added damage: the median of (combo damage - the median damage of the same\ncombo without the super) over that character's combos ending X > S, grouped by the steps before the super (1-2, 3-4, 5+;\nfalls back to all lengths). Needs ADD_MIN such pairs. Composed routes carry seen 0, `composed_from` and `super_add`; the\nlethal check marks them 'likely'.\nCounter flags (2026-12-16, T-63): `flagged` per route is {starter type: uses} counted only in games whose capture has the\ncounter flags (shotokan/counterflags.py); lethal_check.drc_needs learns button > DRC > button links from it, since an older\ncapture's \"clean hit\" may have been a punish counter. `damage` keeps every game.\nStarters and max_dist (2026-12-17, T-104): a route's starter is the most common starter among its uses that the analyzer\nnamed; a raw action name (RAW_NAME: ASSAULT_ROLE, BAS_STD_CRH, 5220_DRD_ML_ST, 623K_START_OD, _237 ...) never is, and a route\nwhose every use has one is left out (the full move vocabulary is T-90). max_dist is the farthest first-hit distance among the\nuses that starter opened: a use labelled with another starter doesn't set it (Mai 2MP > Ryuuenbu (H) > Hissatsu Shinobi\nBachi (L) read 2.42 units from one use whose first hit was an OD Kachousen landing during a forward dash, starter\nBAS_FORWARD_START, the route read from the 2MP after it; the starter's other 47 uses reach 1.05).\nPatches (T-105, shog 2026-12-18, grill P2 / P4): every use carries its game's patch (games.patch, shotokan/patches.py).\n`patches` per route is {version: uses} (untagged games count only in the pooled fields); a route used on two or more\npatches also gets `by_patch` {version: {seen, killed, best, damage, flagged, max_dist}}, the same fields from that patch's\nuses only (one patch: the pooled fields are that patch's). The file's `patch_order` lists the versions oldest first (the\npatches table's go-lives). Readers ask for a patch's view (lethal_check.library(char, patch), route_view): a route counts\nfrom the newest patch at or before it that saw it (its basis); one whose basis is older is kept, marked stale (\"not seen\nsince the patch\": might have changed), and a route seen only on later patches is left out, so an old set is judged\nagainst its own patch's routes. No data threshold: the first use on a new patch makes a route current again. Composed\nroutes take their base route's `patches` / `by_patch` (the super's added damage is pooled over patches); hand routes have\nno `patches` and count on every patch, never stale.",
  "patch_order": [
   "20230724",
@@ -29,69 +29,178 @@
  ],
  "seen": [
   {
-   "route": "2HK > 4HK > Flash Kick (H)",
+   "route": "2HK > Phantom Cutter (2HK~3HK) > Flash Kick (H) > SA1 Sonic Hurricane",
+   "starter": "2HK",
+   "position": "corner",
+   "drive": 0,
+   "super": 1,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "punish counter": {
+     "n": 2,
+     "best": 2920,
+     "median": 2860
+    }
+   },
+   "best": 2920,
+   "flagged": {
+    "punish counter": 2
+   },
+   "max_dist": 0.96,
+   "oki": {
+    "adv": 59,
+    "min": 49,
+    "max": 69,
+    "n": 2,
+    "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 1,
+     "killed": 0,
+     "best": 2920,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 2920,
+       "median": 2920
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 0.96
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 2800,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 2800,
+       "median": 2800
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 0.89
+    }
+   }
+  },
+  {
+   "route": "2HK > Phantom Cutter (2HK~3HK) > Flash Kick (H)",
    "starter": "2HK",
    "position": "midscreen",
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 5,
+   "seen": 9,
    "killed": 0,
    "damage": {
     "punish counter": {
-     "n": 5,
+     "n": 9,
      "best": 1720,
      "median": 1720
     }
    },
    "best": 1720,
    "flagged": {
-    "punish counter": 5
+    "punish counter": 9
    },
-   "max_dist": 1.59,
+   "max_dist": 1.78,
    "oki": {
     "adv": 48,
     "min": 48,
     "max": 58,
-    "n": 5,
+    "n": 9,
     "knockdown": "back recovery"
    },
    "patches": {
-    "20261013": 5
+    "20261013": 7,
+    "20261217": 2
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 7,
+     "killed": 0,
+     "best": 1720,
+     "damage": {
+      "punish counter": {
+       "n": 7,
+       "best": 1720,
+       "median": 1720
+      }
+     },
+     "flagged": {
+      "punish counter": 7
+     },
+     "max_dist": 1.78
+    },
+    "20261217": {
+     "seen": 2,
+     "killed": 0,
+     "best": 1720,
+     "damage": {
+      "punish counter": {
+       "n": 2,
+       "best": 1720,
+       "median": 1720
+      }
+     },
+     "flagged": {
+      "punish counter": 2
+     },
+     "max_dist": 1.36
+    }
    }
   },
   {
-   "route": "2HK > 4HK > Flash Kick (L)",
+   "route": "2HK > Phantom Cutter (2HK~3HK) > Flash Kick (L)",
    "starter": "2HK",
    "position": "midscreen",
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 2,
+   "seen": 3,
    "killed": 0,
    "damage": {
     "counter hit": {
      "n": 2,
      "best": 1720,
      "median": 1720
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 860,
+     "median": 860
     }
    },
    "best": 1720,
-   "flagged": {},
+   "flagged": {
+    "punish counter": 1
+   },
    "max_dist": 1.52,
    "oki": {
     "adv": 46,
     "min": 46,
     "max": 46,
-    "n": 2,
+    "n": 3,
     "knockdown": "hard knockdown"
    },
    "patches": {
-    "20261013": 2
+    "20261013": 3
    }
   },
   {
-   "route": "2HK > 4HK > Flash Kick (M)",
+   "route": "2HK > Phantom Cutter (2HK~3HK) > Flash Kick (M)",
    "starter": "2HK",
    "position": "midscreen",
    "drive": 0,
@@ -128,7 +237,7 @@
    }
   },
   {
-   "route": "2HK > 4HK > Flash Kick (H)",
+   "route": "2HK > Phantom Cutter (2HK~3HK) > Flash Kick (H)",
    "starter": "2HK",
    "position": "corner",
    "drive": 0,
@@ -165,103 +274,103 @@
    }
   },
   {
-   "route": "2HK > 4HK > Flash Kick",
+   "route": "2HK > Phantom Cutter (2HK~3HK) > Flash Kick",
    "starter": "2HK",
    "position": "midscreen",
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 8,
+   "seen": 4,
    "killed": 0,
    "damage": {
     "punish counter": {
-     "n": 8,
-     "best": 1720,
-     "median": 1650
+     "n": 4,
+     "best": 1580,
+     "median": 1580
     }
    },
-   "best": 1720,
+   "best": 1580,
    "flagged": {
-    "punish counter": 8
+    "punish counter": 4
    },
-   "max_dist": 1.78,
+   "max_dist": 1.61,
    "oki": {
     "adv": 48,
-    "min": 46,
+    "min": 48,
     "max": 58,
-    "n": 8,
-    "knockdown": "back recovery"
+    "n": 4,
+    "knockdown": "hard knockdown"
    },
    "patches": {
-    "20261013": 5,
-    "20261217": 3
+    "20261013": 2,
+    "20261217": 2
    },
    "by_patch": {
     "20261013": {
-     "seen": 5,
+     "seen": 2,
      "killed": 0,
-     "best": 1720,
+     "best": 1580,
      "damage": {
       "punish counter": {
-       "n": 5,
-       "best": 1720,
+       "n": 2,
+       "best": 1580,
        "median": 1580
       }
      },
      "flagged": {
-      "punish counter": 5
+      "punish counter": 2
      },
-     "max_dist": 1.78
+     "max_dist": 1.57
     },
     "20261217": {
-     "seen": 3,
+     "seen": 2,
      "killed": 0,
-     "best": 1720,
+     "best": 1580,
      "damage": {
       "punish counter": {
-       "n": 3,
-       "best": 1720,
-       "median": 1720
+       "n": 2,
+       "best": 1580,
+       "median": 1580
       }
      },
      "flagged": {
-      "punish counter": 3
+      "punish counter": 2
      },
      "max_dist": 1.61
     }
    }
   },
   {
-   "route": "2HK > 4HK",
+   "route": "2HK > Phantom Cutter (2HK~3HK)",
    "starter": "2HK",
    "position": "midscreen",
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 3,
+   "seen": 4,
    "killed": 1,
    "damage": {
     "punish counter": {
-     "n": 3,
+     "n": 4,
      "best": 1020,
      "median": 1020
     }
    },
    "best": 1020,
    "flagged": {
-    "punish counter": 3
+    "punish counter": 4
    },
-   "max_dist": 1.86,
+   "max_dist": 1.94,
    "oki": {
-    "adv": 16,
+    "adv": -1,
     "min": -1,
     "max": 34,
-    "n": 2,
-    "knockdown": "back recovery"
+    "n": 3,
+    "knockdown": "hard knockdown"
    },
    "patches": {
     "20261013": 2,
-    "20261217": 1
+    "20261217": 2
    },
    "by_patch": {
     "20261013": {
@@ -281,20 +390,20 @@
      "max_dist": 1.34
     },
     "20261217": {
-     "seen": 1,
+     "seen": 2,
      "killed": 0,
      "best": 1020,
      "damage": {
       "punish counter": {
-       "n": 1,
+       "n": 2,
        "best": 1020,
        "median": 1020
       }
      },
      "flagged": {
-      "punish counter": 1
+      "punish counter": 2
      },
-     "max_dist": 1.86
+     "max_dist": 1.94
     }
    }
   },
@@ -716,7 +825,7 @@
    }
   },
   {
-   "route": "2LP > 5HP > DRC > 5HK > 5MP > 5MP_TC > Flash Kick (H)",
+   "route": "2LP > 5HP > DRC > 5HK > 5MP > Recoil Cannon (5MP~4HP) > Flash Kick (H)",
    "starter": "2LP",
    "position": "midscreen",
    "drive": 3,
@@ -1035,17 +1144,17 @@
    }
   },
   {
-   "route": "2LP > 2MP > 2MP_TC > Flash Kick (H)",
+   "route": "2LP > 2MP > Double Shot (2MP~MP) > Flash Kick (H)",
    "starter": "2LP",
    "position": "midscreen",
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 3,
+   "seen": 4,
    "killed": 1,
    "damage": {
     "counter hit": {
-     "n": 3,
+     "n": 4,
      "best": 1780,
      "median": 1780
     }
@@ -1059,99 +1168,21 @@
     "adv": 41,
     "min": 41,
     "max": 41,
-    "n": 2,
-    "knockdown": "back recovery"
+    "n": 3,
+    "knockdown": "hard knockdown"
    },
    "patches": {
-    "20261013": 3
+    "20261013": 4
    }
   },
   {
-   "route": "2LP > 2MP > 2MP_TC > Flash Kick",
-   "starter": "2LP",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 5,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 3,
-     "best": 1780,
-     "median": 1680
-    },
-    "punish counter": {
-     "n": 2,
-     "best": 1730,
-     "median": 1730
-    }
-   },
-   "best": 1780,
-   "flagged": {
-    "punish counter": 2,
-    "counter hit": 1
-   },
-   "max_dist": 0.77,
-   "oki": {
-    "adv": 48,
-    "min": 41,
-    "max": 50,
-    "n": 5,
-    "knockdown": "back recovery"
-   },
-   "patches": {
-    "20261013": 4,
-    "20261217": 1
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 4,
-     "killed": 0,
-     "best": 1780,
-     "damage": {
-      "counter hit": {
-       "n": 2,
-       "best": 1780,
-       "median": 1730
-      },
-      "punish counter": {
-       "n": 2,
-       "best": 1730,
-       "median": 1730
-      }
-     },
-     "flagged": {
-      "punish counter": 2
-     },
-     "max_dist": 0.77
-    },
-    "20261217": {
-     "seen": 1,
-     "killed": 0,
-     "best": 1680,
-     "damage": {
-      "counter hit": {
-       "n": 1,
-       "best": 1680,
-       "median": 1680
-      }
-     },
-     "flagged": {
-      "counter hit": 1
-     },
-     "max_dist": 0.75
-    }
-   }
-  },
-  {
-   "route": "2LP > 2MP > 2MP_TC > Flash Kick (H)",
+   "route": "2LP > 2MP > Double Shot (2MP~MP) > Flash Kick (H)",
    "starter": "2LP",
    "position": "corner",
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 5,
+   "seen": 6,
    "killed": 0,
    "damage": {
     "clean hit": {
@@ -1165,9 +1196,9 @@
      "median": 1780
     },
     "punish counter": {
-     "n": 2,
+     "n": 3,
      "best": 1780,
-     "median": 1730
+     "median": 1780
     },
     "reversal": {
      "n": 1,
@@ -1186,16 +1217,16 @@
     "adv": 41,
     "min": 41,
     "max": 51,
-    "n": 4,
+    "n": 5,
     "knockdown": "hard knockdown"
    },
    "patches": {
-    "20261013": 4,
+    "20261013": 5,
     "20261217": 1
    },
    "by_patch": {
     "20261013": {
-     "seen": 4,
+     "seen": 5,
      "killed": 0,
      "best": 1780,
      "damage": {
@@ -1205,9 +1236,9 @@
        "median": 1720
       },
       "punish counter": {
-       "n": 2,
+       "n": 3,
        "best": 1780,
-       "median": 1730
+       "median": 1780
       },
       "reversal": {
        "n": 1,
@@ -1237,38 +1268,6 @@
      },
      "max_dist": 0.75
     }
-   }
-  },
-  {
-   "route": "2LP > 2MP > 2MP_TC > Flash Kick",
-   "starter": "2LP",
-   "position": "corner",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 2,
-   "killed": 0,
-   "damage": {
-    "punish counter": {
-     "n": 2,
-     "best": 1780,
-     "median": 1755
-    }
-   },
-   "best": 1780,
-   "flagged": {
-    "punish counter": 1
-   },
-   "max_dist": 0.72,
-   "oki": {
-    "adv": 45,
-    "min": 41,
-    "max": 50,
-    "n": 2,
-    "knockdown": "hard knockdown"
-   },
-   "patches": {
-    "20261013": 2
    }
   },
   {
@@ -1386,6 +1385,82 @@
      },
      "max_dist": 1.15
     }
+   }
+  },
+  {
+   "route": "2LP > 2MP > Double Shot (2MP~MP) > Flash Kick (M)",
+   "starter": "2LP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 3,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 1730,
+     "median": 1730
+    },
+    "punish counter": {
+     "n": 2,
+     "best": 1730,
+     "median": 1730
+    }
+   },
+   "best": 1730,
+   "flagged": {
+    "punish counter": 2,
+    "counter hit": 1
+   },
+   "max_dist": 0.7,
+   "oki": {
+    "adv": 50,
+    "min": 50,
+    "max": 50,
+    "n": 3,
+    "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 3
+   }
+  },
+  {
+   "route": "2LP > 2MP > Double Shot (2MP~MP) > Flash Kick (M)",
+   "starter": "2LP",
+   "position": "corner",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 1730,
+     "median": 1730
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 1730,
+     "median": 1730
+    }
+   },
+   "best": 1730,
+   "flagged": {
+    "counter hit": 1,
+    "punish counter": 1
+   },
+   "max_dist": 0.8,
+   "oki": {
+    "adv": 44,
+    "min": 39,
+    "max": 50,
+    "n": 2,
+    "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -1573,95 +1648,6 @@
       "counter hit": 3
      },
      "max_dist": 1.03
-    }
-   }
-  },
-  {
-   "route": "2LP > Sonic Boom (L)",
-   "starter": "2LP",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 10,
-   "killed": 2,
-   "damage": {
-    "clean hit": {
-     "n": 1,
-     "best": 430,
-     "median": 430
-    },
-    "counter hit": {
-     "n": 7,
-     "best": 1560,
-     "median": 840
-    },
-    "punish counter": {
-     "n": 2,
-     "best": 1020,
-     "median": 930
-    }
-   },
-   "best": 1560,
-   "flagged": {
-    "counter hit": 5,
-    "clean hit": 1
-   },
-   "max_dist": 1.36,
-   "oki": {
-    "adv": 5,
-    "min": 3,
-    "max": 44,
-    "n": 8,
-    "knockdown": "none"
-   },
-   "patches": {
-    "20261013": 6,
-    "20261217": 4
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 6,
-     "killed": 0,
-     "best": 1020,
-     "damage": {
-      "counter hit": {
-       "n": 4,
-       "best": 985,
-       "median": 840
-      },
-      "punish counter": {
-       "n": 2,
-       "best": 1020,
-       "median": 930
-      }
-     },
-     "flagged": {
-      "counter hit": 2
-     },
-     "max_dist": 1.27
-    },
-    "20261217": {
-     "seen": 4,
-     "killed": 2,
-     "best": 1560,
-     "damage": {
-      "clean hit": {
-       "n": 1,
-       "best": 430,
-       "median": 430
-      },
-      "counter hit": {
-       "n": 3,
-       "best": 1560,
-       "median": 840
-      }
-     },
-     "flagged": {
-      "clean hit": 1,
-      "counter hit": 3
-     },
-     "max_dist": 1.36
     }
    }
   },
@@ -1868,6 +1854,43 @@
    }
   },
   {
+   "route": "2LP > 4HP > Sonic Boom (L)",
+   "starter": "2LP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 1420,
+     "median": 1420
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 1420,
+     "median": 1420
+    }
+   },
+   "best": 1420,
+   "flagged": {
+    "punish counter": 1
+   },
+   "max_dist": 1.06,
+   "oki": {
+    "adv": 6,
+    "min": 4,
+    "max": 8,
+    "n": 2,
+    "knockdown": "none"
+   },
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
    "route": "2LP > Sonic Boom (OD)",
    "starter": "2LP",
    "position": "midscreen",
@@ -1935,59 +1958,22 @@
    }
   },
   {
-   "route": "2LP > 2MP > Sonic Boom",
-   "starter": "2LP",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 2,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 1,
-     "best": 1260,
-     "median": 1260
-    },
-    "punish counter": {
-     "n": 1,
-     "best": 1225,
-     "median": 1225
-    }
-   },
-   "best": 1260,
-   "flagged": {
-    "punish counter": 1
-   },
-   "max_dist": 1.09,
-   "oki": {
-    "adv": 6,
-    "min": 3,
-    "max": 9,
-    "n": 2,
-    "knockdown": "none"
-   },
-   "patches": {
-    "20261013": 2
-   }
-  },
-  {
    "route": "2LP > 2MP > Sonic Boom (M)",
    "starter": "2LP",
    "position": "midscreen",
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 8,
+   "seen": 10,
    "killed": 0,
    "damage": {
     "counter hit": {
-     "n": 7,
+     "n": 8,
      "best": 1260,
      "median": 1260
     },
     "punish counter": {
-     "n": 1,
+     "n": 2,
      "best": 1225,
      "median": 1225
     }
@@ -1995,36 +1981,42 @@
    "best": 1260,
    "flagged": {
     "counter hit": 7,
-    "punish counter": 1
+    "punish counter": 2
    },
    "max_dist": 1.19,
    "oki": {
     "adv": 6,
-    "min": 4,
+    "min": 3,
     "max": 15,
-    "n": 8,
+    "n": 10,
     "knockdown": "none"
    },
    "patches": {
-    "20261013": 6,
+    "20261013": 8,
     "20261217": 2
    },
    "by_patch": {
     "20261013": {
-     "seen": 6,
+     "seen": 8,
      "killed": 0,
      "best": 1260,
      "damage": {
       "counter hit": {
-       "n": 6,
+       "n": 7,
        "best": 1260,
        "median": 1260
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 1225,
+       "median": 1225
       }
      },
      "flagged": {
-      "counter hit": 6
+      "counter hit": 6,
+      "punish counter": 1
      },
-     "max_dist": 0.97
+     "max_dist": 1.09
     },
     "20261217": {
      "seen": 2,
@@ -2138,6 +2130,95 @@
       "counter hit": 1
      },
      "max_dist": 1.19
+    }
+   }
+  },
+  {
+   "route": "2LP > Sonic Boom (L)",
+   "starter": "2LP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 9,
+   "killed": 2,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 430,
+     "median": 430
+    },
+    "counter hit": {
+     "n": 6,
+     "best": 985,
+     "median": 840
+    },
+    "punish counter": {
+     "n": 2,
+     "best": 1020,
+     "median": 930
+    }
+   },
+   "best": 1020,
+   "flagged": {
+    "counter hit": 4,
+    "clean hit": 1
+   },
+   "max_dist": 1.36,
+   "oki": {
+    "adv": 5,
+    "min": 3,
+    "max": 10,
+    "n": 7,
+    "knockdown": "none"
+   },
+   "patches": {
+    "20261013": 6,
+    "20261217": 3
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 6,
+     "killed": 0,
+     "best": 1020,
+     "damage": {
+      "counter hit": {
+       "n": 4,
+       "best": 985,
+       "median": 840
+      },
+      "punish counter": {
+       "n": 2,
+       "best": 1020,
+       "median": 930
+      }
+     },
+     "flagged": {
+      "counter hit": 2
+     },
+     "max_dist": 1.27
+    },
+    "20261217": {
+     "seen": 3,
+     "killed": 2,
+     "best": 840,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 430,
+       "median": 430
+      },
+      "counter hit": {
+       "n": 2,
+       "best": 840,
+       "median": 790
+      }
+     },
+     "flagged": {
+      "clean hit": 1,
+      "counter hit": 2
+     },
+     "max_dist": 1.36
     }
    }
   },
@@ -2395,30 +2476,30 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 3,
+   "seen": 4,
    "killed": 0,
    "damage": {
     "punish counter": {
-     "n": 3,
+     "n": 4,
      "best": 760,
      "median": 760
     }
    },
    "best": 760,
    "flagged": {
-    "punish counter": 3
+    "punish counter": 4
    },
    "max_dist": 1.45,
    "oki": {
     "adv": 4,
     "min": 4,
     "max": 5,
-    "n": 3,
+    "n": 4,
     "knockdown": "none"
    },
    "patches": {
     "20261013": 2,
-    "20261217": 1
+    "20261217": 2
    },
    "by_patch": {
     "20261013": {
@@ -2438,20 +2519,20 @@
      "max_dist": 1.45
     },
     "20261217": {
-     "seen": 1,
+     "seen": 2,
      "killed": 0,
      "best": 760,
      "damage": {
       "punish counter": {
-       "n": 1,
+       "n": 2,
        "best": 760,
        "median": 760
       }
      },
      "flagged": {
-      "punish counter": 1
+      "punish counter": 2
      },
-     "max_dist": 1.3
+     "max_dist": 1.32
     }
    }
   },
@@ -2486,7 +2567,7 @@
    }
   },
   {
-   "route": "2MK > 6MP > Flash Kick (L)",
+   "route": "2MK > Drake Fang (2MK~6MP) > Flash Kick (L)",
    "starter": "2MK",
    "position": "midscreen",
    "drive": 0,
@@ -2570,7 +2651,7 @@
    }
   },
   {
-   "route": "2MK > 6MP > Flash Kick (L)",
+   "route": "2MK > Drake Fang (2MK~6MP) > Flash Kick (L)",
    "starter": "2MK",
    "position": "corner",
    "drive": 0,
@@ -2818,7 +2899,7 @@
    }
   },
   {
-   "route": "2MK > 2MP > 2MP_TC > Flash Kick (H)",
+   "route": "2MK > 2MP > Double Shot (2MP~MP) > Flash Kick (H)",
    "starter": "2MK",
    "position": "midscreen",
    "drive": 0,
@@ -3275,7 +3356,7 @@
    }
   },
   {
-   "route": "2MK > 6MP",
+   "route": "2MK > Drake Fang (2MK~6MP)",
    "starter": "2MK",
    "position": "midscreen",
    "drive": 0,
@@ -3483,7 +3564,45 @@
    }
   },
   {
-   "route": "2MK > 6MP",
+   "route": "2MK > 2MP > Sonic Boom (L)",
+   "starter": "2MK",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 1365,
+     "median": 1365
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 1465,
+     "median": 1465
+    }
+   },
+   "best": 1465,
+   "flagged": {
+    "punish counter": 1,
+    "clean hit": 1
+   },
+   "max_dist": 0.99,
+   "oki": {
+    "adv": 7,
+    "min": 6,
+    "max": 8,
+    "n": 2,
+    "knockdown": "none"
+   },
+   "patches": {
+    "20261217": 2
+   }
+  },
+  {
+   "route": "2MK > Drake Fang (2MK~6MP)",
    "starter": "2MK",
    "position": "corner",
    "drive": 0,
@@ -3652,7 +3771,7 @@
    }
   },
   {
-   "route": "2MP > 5HP > DRC > 5HK > 5MP > 5MP_TC > Flash Kick (H)",
+   "route": "2MP > 5HP > DRC > 5HK > 5MP > Recoil Cannon (5MP~4HP) > Flash Kick (H)",
    "starter": "2MP",
    "position": "midscreen",
    "drive": 3,
@@ -3729,7 +3848,7 @@
    }
   },
   {
-   "route": "2MP > DRC > 5HK > 5MP > 5MP_TC > Flash Kick (H)",
+   "route": "2MP > DRC > 5HK > 5MP > Recoil Cannon (5MP~4HP) > Flash Kick (H)",
    "starter": "2MP",
    "position": "corner",
    "drive": 3,
@@ -3796,7 +3915,7 @@
    }
   },
   {
-   "route": "2MP > DRC > 5MP > 5MP_TC > Flash Kick (H)",
+   "route": "2MP > DRC > 5MP > Recoil Cannon (5MP~4HP) > Flash Kick (H)",
    "starter": "2MP",
    "position": "midscreen",
    "drive": 3,
@@ -3834,74 +3953,106 @@
    }
   },
   {
-   "route": "2MP > 5HP > Flash Kick",
+   "route": "2MP > 5HP > Flash Kick (M)",
    "starter": "2MP",
    "position": "midscreen",
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 3,
+   "seen": 2,
    "killed": 0,
    "damage": {
     "punish counter": {
-     "n": 3,
+     "n": 2,
      "best": 2660,
-     "median": 1330
+     "median": 1995
     }
    },
    "best": 2660,
    "flagged": {
-    "punish counter": 3
+    "punish counter": 2
    },
    "max_dist": 1.14,
    "oki": {
-    "adv": 37,
-    "min": 36,
+    "adv": 42,
+    "min": 37,
     "max": 47,
-    "n": 3,
+    "n": 2,
+    "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261217": 2
+   }
+  },
+  {
+   "route": "2MP > DRC > 2MP > 5MP > 2MP > Double Shot (2MP~MP) > Flash Kick (H)",
+   "starter": "2MP",
+   "position": "midscreen",
+   "drive": 3,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 2636,
+     "median": 2636
+    }
+   },
+   "best": 2636,
+   "flagged": {
+    "counter hit": 2
+   },
+   "max_dist": 1.6,
+   "oki": {
+    "adv": 42,
+    "min": 42,
+    "max": 42,
+    "n": 2,
     "knockdown": "hard knockdown"
    },
    "patches": {
     "20261013": 1,
-    "20261217": 2
+    "20261217": 1
    },
    "by_patch": {
     "20261013": {
      "seen": 1,
      "killed": 0,
-     "best": 1290,
+     "best": 2636,
      "damage": {
-      "punish counter": {
+      "counter hit": {
        "n": 1,
-       "best": 1290,
-       "median": 1290
+       "best": 2636,
+       "median": 2636
       }
      },
      "flagged": {
-      "punish counter": 1
+      "counter hit": 1
      },
-     "max_dist": 0.7
+     "max_dist": 1.6
     },
     "20261217": {
-     "seen": 2,
+     "seen": 1,
      "killed": 0,
-     "best": 2660,
+     "best": 2636,
      "damage": {
-      "punish counter": {
-       "n": 2,
-       "best": 2660,
-       "median": 1995
+      "counter hit": {
+       "n": 1,
+       "best": 2636,
+       "median": 2636
       }
      },
      "flagged": {
-      "punish counter": 2
+      "counter hit": 1
      },
-     "max_dist": 1.14
+     "max_dist": 1.5
     }
    }
   },
   {
-   "route": "2MP > 2MP_TC > Flash Kick (H)",
+   "route": "2MP > Double Shot (2MP~MP) > Flash Kick (H)",
    "starter": "2MP",
    "position": "corner",
    "drive": 0,
@@ -3990,7 +4141,7 @@
    }
   },
   {
-   "route": "2MP > 2MP_TC > Flash Kick (H)",
+   "route": "2MP > Double Shot (2MP~MP) > Flash Kick (H)",
    "starter": "2MP",
    "position": "midscreen",
    "drive": 0,
@@ -4091,11 +4242,11 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 11,
+   "seen": 13,
    "killed": 0,
    "damage": {
     "counter hit": {
-     "n": 5,
+     "n": 7,
      "best": 2440,
      "median": 2440
     },
@@ -4115,21 +4266,21 @@
     "adv": 39,
     "min": 39,
     "max": 49,
-    "n": 11,
+    "n": 13,
     "knockdown": "hard knockdown"
    },
    "patches": {
-    "20261013": 5,
+    "20261013": 7,
     "20261217": 6
    },
    "by_patch": {
     "20261013": {
-     "seen": 5,
+     "seen": 7,
      "killed": 0,
      "best": 2440,
      "damage": {
       "counter hit": {
-       "n": 3,
+       "n": 5,
        "best": 2440,
        "median": 2440
       },
@@ -4166,43 +4317,6 @@
      },
      "max_dist": 1.29
     }
-   }
-  },
-  {
-   "route": "2MP > Flash Kick (OD)",
-   "starter": "2MP",
-   "position": "midscreen",
-   "drive": 2,
-   "super": 0,
-   "stocks": 0,
-   "seen": 3,
-   "killed": 1,
-   "damage": {
-    "counter hit": {
-     "n": 2,
-     "best": 2440,
-     "median": 2440
-    },
-    "punish counter": {
-     "n": 1,
-     "best": 2080,
-     "median": 2080
-    }
-   },
-   "best": 2440,
-   "flagged": {
-    "punish counter": 1
-   },
-   "max_dist": 1.54,
-   "oki": {
-    "adv": 39,
-    "min": 39,
-    "max": 39,
-    "n": 2,
-    "knockdown": "hard knockdown"
-   },
-   "patches": {
-    "20261013": 3
    }
   },
   {
@@ -4290,7 +4404,7 @@
    }
   },
   {
-   "route": "2MP > DRC > 5MP > 2MP > 2MP_TC > Flash Kick (H)",
+   "route": "2MP > DRC > 5MP > 2MP > Double Shot (2MP~MP) > Flash Kick (H)",
    "starter": "2MP",
    "position": "midscreen",
    "drive": 3,
@@ -4334,8 +4448,8 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 9,
-   "killed": 1,
+   "seen": 10,
+   "killed": 2,
    "damage": {
     "counter hit": {
      "n": 7,
@@ -4343,17 +4457,17 @@
      "median": 2360
     },
     "punish counter": {
-     "n": 2,
-     "best": 1180,
+     "n": 3,
+     "best": 2080,
      "median": 1180
     }
    },
    "best": 2360,
    "flagged": {
     "counter hit": 4,
-    "punish counter": 2
+    "punish counter": 3
    },
-   "max_dist": 1.19,
+   "max_dist": 1.27,
    "oki": {
     "adv": 47,
     "min": 37,
@@ -4362,13 +4476,13 @@
     "knockdown": "back recovery"
    },
    "patches": {
-    "20261013": 6,
+    "20261013": 7,
     "20261217": 3
    },
    "by_patch": {
     "20261013": {
-     "seen": 6,
-     "killed": 1,
+     "seen": 7,
+     "killed": 2,
      "best": 2360,
      "damage": {
       "counter hit": {
@@ -4377,16 +4491,16 @@
        "median": 2360
       },
       "punish counter": {
-       "n": 1,
-       "best": 1180,
-       "median": 1180
+       "n": 2,
+       "best": 2080,
+       "median": 1630
       }
      },
      "flagged": {
       "counter hit": 2,
-      "punish counter": 1
+      "punish counter": 2
      },
-     "max_dist": 1.19
+     "max_dist": 1.27
     },
     "20261217": {
      "seen": 3,
@@ -4451,7 +4565,7 @@
    }
   },
   {
-   "route": "2MP > DRC > 2MP > 2MP_TC > Flash Kick (L)",
+   "route": "2MP > DRC > 2MP > Double Shot (2MP~MP) > Flash Kick (L)",
    "starter": "2MP",
    "position": "midscreen",
    "drive": 3,
@@ -4489,7 +4603,7 @@
    }
   },
   {
-   "route": "2MP > 2MP_TC > Flash Kick (L)",
+   "route": "2MP > Double Shot (2MP~MP) > Flash Kick (L)",
    "starter": "2MP",
    "position": "midscreen",
    "drive": 0,
@@ -4674,7 +4788,7 @@
    }
   },
   {
-   "route": "2MP > 2MP_TC > Flash Kick (M)",
+   "route": "2MP > Double Shot (2MP~MP) > Flash Kick (M)",
    "starter": "2MP",
    "position": "midscreen",
    "drive": 0,
@@ -4753,7 +4867,7 @@
    }
   },
   {
-   "route": "2MP > 2MP_TC > Flash Kick (M)",
+   "route": "2MP > Double Shot (2MP~MP) > Flash Kick (M)",
    "starter": "2MP",
    "position": "corner",
    "drive": 0,
@@ -4906,7 +5020,7 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 7,
+   "seen": 8,
    "killed": 1,
    "damage": {
     "clean hit": {
@@ -4915,7 +5029,7 @@
      "median": 1200
     },
     "counter hit": {
-     "n": 4,
+     "n": 5,
      "best": 1320,
      "median": 1320
     },
@@ -4927,21 +5041,21 @@
    },
    "best": 1320,
    "flagged": {
-    "counter hit": 2,
+    "counter hit": 3,
     "clean hit": 1,
     "punish counter": 2
    },
-   "max_dist": 1.53,
+   "max_dist": 1.66,
    "oki": {
     "adv": 9,
     "min": 3,
     "max": 33,
-    "n": 6,
+    "n": 7,
     "knockdown": "none"
    },
    "patches": {
     "20261013": 6,
-    "20261217": 1
+    "20261217": 2
    },
    "by_patch": {
     "20261013": {
@@ -4973,10 +5087,15 @@
      "max_dist": 1.52
     },
     "20261217": {
-     "seen": 1,
+     "seen": 2,
      "killed": 1,
-     "best": 970,
+     "best": 1270,
      "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 1270,
+       "median": 1270
+      },
       "punish counter": {
        "n": 1,
        "best": 970,
@@ -4984,9 +5103,10 @@
       }
      },
      "flagged": {
-      "punish counter": 1
+      "punish counter": 1,
+      "counter hit": 1
      },
-     "max_dist": 1.53
+     "max_dist": 1.66
     }
    }
   },
@@ -5035,7 +5155,7 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 7,
+   "seen": 8,
    "killed": 0,
    "damage": {
     "clean hit": {
@@ -5044,14 +5164,14 @@
      "median": 1200
     },
     "counter hit": {
-     "n": 6,
+     "n": 7,
      "best": 1320,
      "median": 1320
     }
    },
    "best": 1320,
    "flagged": {
-    "counter hit": 6,
+    "counter hit": 7,
     "clean hit": 1
    },
    "max_dist": 1.56,
@@ -5059,12 +5179,12 @@
     "adv": 5,
     "min": 4,
     "max": 8,
-    "n": 6,
+    "n": 7,
     "knockdown": "none"
    },
    "patches": {
     "20261013": 2,
-    "20261217": 5
+    "20261217": 6
    },
    "by_patch": {
     "20261013": {
@@ -5084,7 +5204,7 @@
      "max_dist": 1.33
     },
     "20261217": {
-     "seen": 5,
+     "seen": 6,
      "killed": 0,
      "best": 1320,
      "damage": {
@@ -5094,13 +5214,13 @@
        "median": 1200
       },
       "counter hit": {
-       "n": 4,
+       "n": 5,
        "best": 1320,
        "median": 1320
       }
      },
      "flagged": {
-      "counter hit": 4,
+      "counter hit": 5,
       "clean hit": 1
      },
      "max_dist": 1.56
@@ -5187,7 +5307,7 @@
    }
   },
   {
-   "route": "2MP > 2MP_TC",
+   "route": "2MP > Double Shot (2MP~MP)",
    "starter": "2MP",
    "position": "midscreen",
    "drive": 0,
@@ -5266,7 +5386,7 @@
    }
   },
   {
-   "route": "4HP > DRC > 5MP > 2HP > Sonic Boom > 2LP > Sonic Boom (M) > 4HP > Sonic Boom > Flash Kick (H)",
+   "route": "4HP > DRC > 5MP > 2HP > Sonic Boom (L) > 2LP > Sonic Boom (M) > 4HP > Sonic Boom (L) > Flash Kick (H)",
    "starter": "4HP",
    "position": "corner",
    "drive": 3,
@@ -5282,10 +5402,8 @@
     }
    },
    "best": 3501,
-   "flagged": {
-    "counter hit": 1
-   },
-   "max_dist": 1.21,
+   "flagged": {},
+   "max_dist": 1.47,
    "oki": {
     "adv": 40,
     "min": 40,
@@ -5330,7 +5448,7 @@
    }
   },
   {
-   "route": "4HP > DRC > 5MP > 5MP_TC > SA1 Sonic Hurricane",
+   "route": "4HP > DRC > 5MP > Recoil Cannon (5MP~4HP) > SA1 Sonic Hurricane",
    "starter": "4HP",
    "position": "midscreen",
    "drive": 3,
@@ -5367,7 +5485,7 @@
    }
   },
   {
-   "route": "4HP > DRC > 5HK > 5MP > 5MP_TC > Flash Kick (H)",
+   "route": "4HP > DRC > 5HK > 5MP > Recoil Cannon (5MP~4HP) > Flash Kick (H)",
    "starter": "4HP",
    "position": "midscreen",
    "drive": 3,
@@ -5399,7 +5517,7 @@
    }
   },
   {
-   "route": "4HP > DRC > 5MP > 5MP_TC > Flash Kick (H)",
+   "route": "4HP > DRC > 5MP > Recoil Cannon (5MP~4HP) > Flash Kick (H)",
    "starter": "4HP",
    "position": "midscreen",
    "drive": 3,
@@ -5431,7 +5549,7 @@
    }
   },
   {
-   "route": "4HP > DRC > 5MP > 2MP > 2MP_TC > Flash Kick (H)",
+   "route": "4HP > DRC > 5MP > 2MP > Double Shot (2MP~MP) > Flash Kick (H)",
    "starter": "4HP",
    "position": "midscreen",
    "drive": 3,
@@ -5469,11 +5587,11 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 5,
+   "seen": 8,
    "killed": 0,
    "damage": {
     "counter hit": {
-     "n": 3,
+     "n": 6,
      "best": 1560,
      "median": 1560
     },
@@ -5486,37 +5604,69 @@
    "best": 1560,
    "flagged": {
     "punish counter": 2,
-    "counter hit": 1
+    "counter hit": 2
    },
-   "max_dist": 1.58,
+   "max_dist": 1.59,
    "oki": {
-    "adv": 9,
+    "adv": 10,
     "min": 4,
     "max": 22,
-    "n": 5,
+    "n": 8,
     "knockdown": "none"
    },
    "patches": {
-    "20261013": 5
+    "20261013": 8
    }
   },
   {
-   "route": "4HP > Sonic Boom",
+   "route": "4HP > Sonic Boom (L)",
    "starter": "4HP",
    "position": "midscreen",
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 3,
+   "seen": 4,
    "killed": 0,
    "damage": {
+    "counter hit": {
+     "n": 4,
+     "best": 1560,
+     "median": 1560
+    }
+   },
+   "best": 1560,
+   "flagged": {
+    "counter hit": 1
+   },
+   "max_dist": 1.49,
+   "oki": {
+    "adv": 12,
+    "min": 4,
+    "max": 25,
+    "n": 4,
+    "knockdown": "none"
+   },
+   "patches": {
+    "20261013": 4
+   }
+  },
+  {
+   "route": "4HP > Sonic Boom (M)",
+   "starter": "4HP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 6,
+   "killed": 1,
+   "damage": {
     "clean hit": {
-     "n": 1,
+     "n": 2,
      "best": 1400,
      "median": 1400
     },
     "counter hit": {
-     "n": 1,
+     "n": 3,
      "best": 1560,
      "median": 1560
     },
@@ -5528,208 +5678,21 @@
    },
    "best": 1560,
    "flagged": {
-    "punish counter": 1,
-    "clean hit": 1
-   },
-   "max_dist": 1.49,
-   "oki": {
-    "adv": 4,
-    "min": 3,
-    "max": 25,
-    "n": 3,
-    "knockdown": "none"
-   },
-   "patches": {
-    "20261013": 1,
-    "20261217": 2
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 1,
-     "killed": 0,
-     "best": 1560,
-     "damage": {
-      "counter hit": {
-       "n": 1,
-       "best": 1560,
-       "median": 1560
-      }
-     },
-     "flagged": {},
-     "max_dist": 1.49
-    },
-    "20261217": {
-     "seen": 2,
-     "killed": 0,
-     "best": 1510,
-     "damage": {
-      "clean hit": {
-       "n": 1,
-       "best": 1400,
-       "median": 1400
-      },
-      "punish counter": {
-       "n": 1,
-       "best": 1510,
-       "median": 1510
-      }
-     },
-     "flagged": {
-      "punish counter": 1,
-      "clean hit": 1
-     },
-     "max_dist": 0.97
-    }
-   }
-  },
-  {
-   "route": "4HP > Sonic Boom",
-   "starter": "4HP",
-   "position": "corner",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 8,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 4,
-     "best": 1400,
-     "median": 1350
-    },
-    "counter hit": {
-     "n": 4,
-     "best": 1560,
-     "median": 1535
-    }
-   },
-   "best": 1560,
-   "flagged": {
     "counter hit": 2,
-    "clean hit": 4
-   },
-   "max_dist": 1.59,
-   "oki": {
-    "adv": 8,
-    "min": 3,
-    "max": 22,
-    "n": 8,
-    "knockdown": "none"
-   },
-   "patches": {
-    "20261013": 3,
-    "20261217": 5
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 3,
-     "killed": 0,
-     "best": 1560,
-     "damage": {
-      "counter hit": {
-       "n": 3,
-       "best": 1560,
-       "median": 1560
-      }
-     },
-     "flagged": {
-      "counter hit": 1
-     },
-     "max_dist": 1.59
-    },
-    "20261217": {
-     "seen": 5,
-     "killed": 0,
-     "best": 1510,
-     "damage": {
-      "clean hit": {
-       "n": 4,
-       "best": 1400,
-       "median": 1350
-      },
-      "counter hit": {
-       "n": 1,
-       "best": 1510,
-       "median": 1510
-      }
-     },
-     "flagged": {
-      "clean hit": 4,
-      "counter hit": 1
-     },
-     "max_dist": 1.47
-    }
-   }
-  },
-  {
-   "route": "4HP > Sonic Boom (L)",
-   "starter": "4HP",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 3,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 3,
-     "best": 1560,
-     "median": 1560
-    }
-   },
-   "best": 1560,
-   "flagged": {
-    "counter hit": 1
-   },
-   "max_dist": 1.34,
-   "oki": {
-    "adv": 4,
-    "min": 4,
-    "max": 21,
-    "n": 3,
-    "knockdown": "none"
-   },
-   "patches": {
-    "20261013": 3
-   }
-  },
-  {
-   "route": "4HP > Sonic Boom (M)",
-   "starter": "4HP",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 4,
-   "killed": 1,
-   "damage": {
-    "clean hit": {
-     "n": 1,
-     "best": 1400,
-     "median": 1400
-    },
-    "counter hit": {
-     "n": 3,
-     "best": 1560,
-     "median": 1560
-    }
-   },
-   "best": 1560,
-   "flagged": {
-    "counter hit": 2,
-    "clean hit": 1
+    "clean hit": 2,
+    "punish counter": 1
    },
    "max_dist": 1.36,
    "oki": {
-    "adv": 6,
-    "min": 4,
+    "adv": 4,
+    "min": 3,
     "max": 7,
-    "n": 3,
+    "n": 5,
     "knockdown": "none"
    },
    "patches": {
     "20261013": 3,
-    "20261217": 1
+    "20261217": 3
    },
    "by_patch": {
     "20261013": {
@@ -5749,25 +5712,69 @@
      "max_dist": 1.36
     },
     "20261217": {
-     "seen": 1,
+     "seen": 3,
      "killed": 0,
-     "best": 1400,
+     "best": 1510,
      "damage": {
       "clean hit": {
-       "n": 1,
+       "n": 2,
        "best": 1400,
        "median": 1400
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 1510,
+       "median": 1510
       }
      },
      "flagged": {
-      "clean hit": 1
+      "clean hit": 2,
+      "punish counter": 1
      },
-     "max_dist": 0.81
+     "max_dist": 0.97
     }
    }
   },
   {
-   "route": "4LK > 2MP > 2MP_TC > Flash Kick (H)",
+   "route": "4HP > Sonic Boom (M)",
+   "starter": "4HP",
+   "position": "corner",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 6,
+   "killed": 1,
+   "damage": {
+    "clean hit": {
+     "n": 5,
+     "best": 1400,
+     "median": 1350
+    },
+    "counter hit": {
+     "n": 1,
+     "best": 1510,
+     "median": 1510
+    }
+   },
+   "best": 1510,
+   "flagged": {
+    "clean hit": 5,
+    "counter hit": 1
+   },
+   "max_dist": 1.47,
+   "oki": {
+    "adv": 6,
+    "min": 3,
+    "max": 22,
+    "n": 5,
+    "knockdown": "none"
+   },
+   "patches": {
+    "20261217": 6
+   }
+  },
+  {
+   "route": "4LK > 2MP > Double Shot (2MP~MP) > Flash Kick (H)",
    "starter": "4LK",
    "position": "midscreen",
    "drive": 0,
@@ -5834,7 +5841,7 @@
    }
   },
   {
-   "route": "4LK > 2MP > 2MP_TC > Flash Kick (M)",
+   "route": "4LK > 2MP > Double Shot (2MP~MP) > Flash Kick (M)",
    "starter": "4LK",
    "position": "midscreen",
    "drive": 0,
@@ -6501,13 +6508,13 @@
    }
   },
   {
-   "route": "5HP > 4HK > Flash Kick",
+   "route": "5HP > 4HK > Flash Kick (H)",
    "starter": "5HP",
    "position": "midscreen",
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 9,
+   "seen": 7,
    "killed": 0,
    "damage": {
     "clean hit": {
@@ -6516,58 +6523,122 @@
      "median": 1430
     },
     "counter hit": {
-     "n": 3,
+     "n": 2,
      "best": 2860,
-     "median": 2720
+     "median": 2860
     },
     "punish counter": {
-     "n": 4,
+     "n": 3,
      "best": 2860,
-     "median": 2005
+     "median": 2860
     }
    },
    "best": 2860,
    "flagged": {
-    "punish counter": 4
+    "punish counter": 3
    },
    "max_dist": 1.18,
    "oki": {
     "adv": 39,
-    "min": 36,
-    "max": 47,
-    "n": 9,
+    "min": 39,
+    "max": 49,
+    "n": 7,
     "knockdown": "hard knockdown"
    },
    "patches": {
-    "20261013": 8,
+    "20261013": 7
+   }
+  },
+  {
+   "route": "5HP > 4HK > Flash Kick (H)",
+   "starter": "5HP",
+   "position": "corner",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 6,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 1430,
+     "median": 1430
+    },
+    "counter hit": {
+     "n": 2,
+     "best": 2860,
+     "median": 2860
+    },
+    "punish counter": {
+     "n": 3,
+     "best": 2860,
+     "median": 2860
+    }
+   },
+   "best": 2860,
+   "flagged": {
+    "punish counter": 3
+   },
+   "max_dist": 1.08,
+   "oki": {
+    "adv": 39,
+    "min": 39,
+    "max": 49,
+    "n": 6,
+    "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 6
+   }
+  },
+  {
+   "route": "5HP > 4HK > Flash Kick (M)",
+   "starter": "5HP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 3,
+   "killed": 0,
+   "damage": {
+    "punish counter": {
+     "n": 3,
+     "best": 2790,
+     "median": 2790
+    }
+   },
+   "best": 2790,
+   "flagged": {
+    "punish counter": 3
+   },
+   "max_dist": 1.16,
+   "oki": {
+    "adv": 47,
+    "min": 38,
+    "max": 47,
+    "n": 3,
+    "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2,
     "20261217": 1
    },
    "by_patch": {
     "20261013": {
-     "seen": 8,
+     "seen": 2,
      "killed": 0,
-     "best": 2860,
+     "best": 2790,
      "damage": {
-      "clean hit": {
-       "n": 2,
-       "best": 1430,
-       "median": 1430
-      },
-      "counter hit": {
-       "n": 3,
-       "best": 2860,
-       "median": 2720
-      },
       "punish counter": {
-       "n": 3,
-       "best": 2860,
-       "median": 2580
+       "n": 2,
+       "best": 2790,
+       "median": 2790
       }
      },
      "flagged": {
-      "punish counter": 3
+      "punish counter": 2
      },
-     "max_dist": 1.18
+     "max_dist": 1.16
     },
     "20261217": {
      "seen": 1,
@@ -6588,120 +6659,9 @@
    }
   },
   {
-   "route": "5HP > 4HK > Flash Kick",
-   "starter": "5HP",
-   "position": "corner",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 6,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 3,
-     "best": 2860,
-     "median": 2860
-    },
-    "punish counter": {
-     "n": 3,
-     "best": 2860,
-     "median": 2790
-    }
-   },
-   "best": 2860,
-   "flagged": {
-    "punish counter": 3
-   },
-   "max_dist": 1.06,
-   "oki": {
-    "adv": 39,
-    "min": 39,
-    "max": 49,
-    "n": 6,
-    "knockdown": "back recovery"
-   },
-   "patches": {
-    "20261013": 6
-   }
-  },
-  {
-   "route": "5HP > 4HK > Flash Kick (H)",
-   "starter": "5HP",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 2,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 1,
-     "best": 2860,
-     "median": 2860
-    },
-    "punish counter": {
-     "n": 1,
-     "best": 2860,
-     "median": 2860
-    }
-   },
-   "best": 2860,
-   "flagged": {
-    "punish counter": 1
-   },
-   "max_dist": 1.09,
-   "oki": {
-    "adv": 44,
-    "min": 39,
-    "max": 49,
-    "n": 2,
-    "knockdown": "hard knockdown"
-   },
-   "patches": {
-    "20261013": 2
-   }
-  },
-  {
-   "route": "5HP > 4HK > Flash Kick (H)",
-   "starter": "5HP",
-   "position": "corner",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 2,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 1,
-     "best": 1430,
-     "median": 1430
-    },
-    "punish counter": {
-     "n": 1,
-     "best": 2860,
-     "median": 2860
-    }
-   },
-   "best": 2860,
-   "flagged": {
-    "punish counter": 1
-   },
-   "max_dist": 1.08,
-   "oki": {
-    "adv": 44,
-    "min": 39,
-    "max": 49,
-    "n": 2,
-    "knockdown": "hard knockdown"
-   },
-   "patches": {
-    "20261013": 2
-   }
-  },
-  {
    "route": "5HP > 4HK > Flash Kick (M)",
    "starter": "5HP",
-   "position": "midscreen",
+   "position": "corner",
    "drive": 0,
    "super": 0,
    "stocks": 0,
@@ -6718,11 +6678,11 @@
    "flagged": {
     "punish counter": 2
    },
-   "max_dist": 1.16,
+   "max_dist": 1.06,
    "oki": {
     "adv": 42,
-    "min": 38,
-    "max": 47,
+    "min": 37,
+    "max": 48,
     "n": 2,
     "knockdown": "hard knockdown"
    },
@@ -6731,7 +6691,86 @@
    }
   },
   {
-   "route": "5HP > Sonic Blade > Flash Kick (M)",
+   "route": "5HP > 4HK > Flash Kick (L)",
+   "starter": "5HP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 4,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 2,
+     "best": 1360,
+     "median": 1325
+    },
+    "counter hit": {
+     "n": 1,
+     "best": 2720,
+     "median": 2720
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 1360,
+     "median": 1360
+    }
+   },
+   "best": 2720,
+   "flagged": {
+    "punish counter": 1
+   },
+   "max_dist": 0.77,
+   "oki": {
+    "adv": 41,
+    "min": 36,
+    "max": 46,
+    "n": 4,
+    "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 4
+   }
+  },
+  {
+   "route": "5HP > 4HK > Flash Kick",
+   "starter": "5HP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 2720,
+     "median": 2720
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 2580,
+     "median": 2580
+    }
+   },
+   "best": 2720,
+   "flagged": {
+    "punish counter": 1
+   },
+   "max_dist": 1.02,
+   "oki": {
+    "adv": 42,
+    "min": 39,
+    "max": 46,
+    "n": 2,
+    "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
+   "route": "5HP > Sonic Blade (L) > Flash Kick (M)",
    "starter": "5HP",
    "position": "corner",
    "drive": 0,
@@ -6824,43 +6863,6 @@
    }
   },
   {
-   "route": "5HP > 4HK > Flash Kick (L)",
-   "starter": "5HP",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 3,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 2,
-     "best": 1360,
-     "median": 1325
-    },
-    "punish counter": {
-     "n": 1,
-     "best": 1360,
-     "median": 1360
-    }
-   },
-   "best": 1360,
-   "flagged": {
-    "punish counter": 1
-   },
-   "max_dist": 0.77,
-   "oki": {
-    "adv": 46,
-    "min": 36,
-    "max": 46,
-    "n": 3,
-    "knockdown": "back recovery"
-   },
-   "patches": {
-    "20261013": 3
-   }
-  },
-  {
    "route": "5HP > Drive Impact",
    "starter": "5HP",
    "position": "midscreen",
@@ -6893,7 +6895,81 @@
    }
   },
   {
-   "route": "5MP > 2MP > 2MP_TC > Flash Kick (H)",
+   "route": "5LK > 5MP > 2MP > Double Shot (2MP~MP) > Flash Kick (H)",
+   "starter": "5LK",
+   "position": "corner",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 1880,
+     "median": 1880
+    },
+    "counter hit": {
+     "n": 1,
+     "best": 2020,
+     "median": 2020
+    }
+   },
+   "best": 2020,
+   "flagged": {
+    "clean hit": 1
+   },
+   "max_dist": 0.79,
+   "oki": {
+    "adv": 42,
+    "min": 42,
+    "max": 42,
+    "n": 2,
+    "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
+   "route": "5LP > Sonic Boom (L)",
+   "starter": "5LP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 800,
+     "median": 800
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 800,
+     "median": 800
+    }
+   },
+   "best": 800,
+   "flagged": {
+    "punish counter": 1
+   },
+   "max_dist": 1.19,
+   "oki": {
+    "adv": 5,
+    "min": 3,
+    "max": 7,
+    "n": 2,
+    "knockdown": "none"
+   },
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
+   "route": "5MP > 2MP > Double Shot (2MP~MP) > Flash Kick (H)",
    "starter": "5MP",
    "position": "midscreen",
    "drive": 0,
@@ -6971,7 +7047,7 @@
    }
   },
   {
-   "route": "5MP > 5MP_TC > Flash Kick (H)",
+   "route": "5MP > Recoil Cannon (5MP~4HP) > Flash Kick (H)",
    "starter": "5MP",
    "position": "midscreen",
    "drive": 0,
@@ -7087,7 +7163,7 @@
    }
   },
   {
-   "route": "5MP > 2MP > 2MP_TC > Flash Kick (H)",
+   "route": "5MP > 2MP > Double Shot (2MP~MP) > Flash Kick (H)",
    "starter": "5MP",
    "position": "corner",
    "drive": 0,
@@ -7187,7 +7263,7 @@
    }
   },
   {
-   "route": "6HP > 2HP > Sonic Boom > 2LP > Flash Kick (H)",
+   "route": "6HP > 2HP > Sonic Boom (L) > 2LP > Flash Kick (H)",
    "starter": "6HP",
    "position": "midscreen",
    "drive": 0,
@@ -7329,7 +7405,7 @@
    }
   },
   {
-   "route": "6MK > 5LK > DRC > 2LP > 5MP > 5MP_TC > Flash Kick (H)",
+   "route": "6MK > 5LK > DRC > 2LP > 5MP > Recoil Cannon (5MP~4HP) > Flash Kick (H)",
    "starter": "6MK",
    "position": "midscreen",
    "drive": 3,
@@ -7402,11 +7478,11 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 7,
+   "seen": 9,
    "killed": 1,
    "damage": {
     "clean hit": {
-     "n": 6,
+     "n": 8,
      "best": 2520,
      "median": 2520
     },
@@ -7419,28 +7495,101 @@
    "best": 2680,
    "flagged": {
     "punish counter": 1,
-    "clean hit": 5
+    "clean hit": 6
    },
    "max_dist": 1.03,
    "oki": {
     "adv": 39,
     "min": 39,
     "max": 49,
-    "n": 6,
+    "n": 8,
     "knockdown": "back recovery"
    },
    "patches": {
-    "20261013": 7
+    "20261013": 9
    }
   },
   {
-   "route": "6MP > 2MP > 2MP_TC > Flash Kick (H)",
+   "route": "6MP > 2MP > Flash Kick (H)",
    "starter": "6MP",
    "position": "corner",
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 3,
+   "seen": 4,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 3,
+     "best": 2520,
+     "median": 2520
+    },
+    "counter hit": {
+     "n": 1,
+     "best": 2680,
+     "median": 2680
+    }
+   },
+   "best": 2680,
+   "flagged": {
+    "clean hit": 2,
+    "counter hit": 1
+   },
+   "max_dist": 0.86,
+   "oki": {
+    "adv": 39,
+    "min": 39,
+    "max": 39,
+    "n": 4,
+    "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 3,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 3,
+     "killed": 0,
+     "best": 2520,
+     "damage": {
+      "clean hit": {
+       "n": 3,
+       "best": 2520,
+       "median": 2520
+      }
+     },
+     "flagged": {
+      "clean hit": 2
+     },
+     "max_dist": 0.86
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 2680,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 2680,
+       "median": 2680
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 0.7
+    }
+   }
+  },
+  {
+   "route": "6MP > 2MP > Double Shot (2MP~MP) > Flash Kick (H)",
+   "starter": "6MP",
+   "position": "corner",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 4,
    "killed": 0,
    "damage": {
     "clean hit": {
@@ -7449,40 +7598,47 @@
      "median": 2520
     },
     "counter hit": {
-     "n": 2,
+     "n": 3,
      "best": 2680,
      "median": 2680
     }
    },
    "best": 2680,
    "flagged": {
-    "counter hit": 2
+    "counter hit": 3
    },
    "max_dist": 0.75,
    "oki": {
-    "adv": 51,
+    "adv": 46,
     "min": 41,
     "max": 51,
-    "n": 3,
+    "n": 4,
     "knockdown": "hard knockdown"
    },
    "patches": {
-    "20261013": 1,
+    "20261013": 2,
     "20261217": 2
    },
    "by_patch": {
     "20261013": {
-     "seen": 1,
+     "seen": 2,
      "killed": 0,
-     "best": 2520,
+     "best": 2680,
      "damage": {
       "clean hit": {
        "n": 1,
        "best": 2520,
        "median": 2520
+      },
+      "counter hit": {
+       "n": 1,
+       "best": 2680,
+       "median": 2680
       }
      },
-     "flagged": {},
+     "flagged": {
+      "counter hit": 1
+     },
      "max_dist": 0.75
     },
     "20261217": {
@@ -7504,7 +7660,7 @@
    }
   },
   {
-   "route": "6MP > 2MP > 2MP_TC > Flash Kick (H)",
+   "route": "6MP > 2MP > Double Shot (2MP~MP) > Flash Kick (H)",
    "starter": "6MP",
    "position": "midscreen",
    "drive": 0,
@@ -7577,79 +7733,6 @@
    }
   },
   {
-   "route": "6MP > 2MP > Flash Kick (H)",
-   "starter": "6MP",
-   "position": "corner",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 3,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 2,
-     "best": 2520,
-     "median": 2520
-    },
-    "counter hit": {
-     "n": 1,
-     "best": 2680,
-     "median": 2680
-    }
-   },
-   "best": 2680,
-   "flagged": {
-    "clean hit": 2,
-    "counter hit": 1
-   },
-   "max_dist": 0.86,
-   "oki": {
-    "adv": 39,
-    "min": 39,
-    "max": 39,
-    "n": 3,
-    "knockdown": "hard knockdown"
-   },
-   "patches": {
-    "20261013": 2,
-    "20261217": 1
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 2,
-     "killed": 0,
-     "best": 2520,
-     "damage": {
-      "clean hit": {
-       "n": 2,
-       "best": 2520,
-       "median": 2520
-      }
-     },
-     "flagged": {
-      "clean hit": 2
-     },
-     "max_dist": 0.86
-    },
-    "20261217": {
-     "seen": 1,
-     "killed": 0,
-     "best": 2680,
-     "damage": {
-      "counter hit": {
-       "n": 1,
-       "best": 2680,
-       "median": 2680
-      }
-     },
-     "flagged": {
-      "counter hit": 1
-     },
-     "max_dist": 0.7
-    }
-   }
-  },
-  {
    "route": "6MP > 2MP > Flash Kick (M)",
    "starter": "6MP",
    "position": "midscreen",
@@ -7688,53 +7771,59 @@
    }
   },
   {
-   "route": "6MP > 2MP > Flash Kick",
+   "route": "6MP > 2MP > Flash Kick (L)",
    "starter": "6MP",
    "position": "midscreen",
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 3,
+   "seen": 2,
    "killed": 0,
    "damage": {
     "clean hit": {
-     "n": 3,
+     "n": 1,
+     "best": 2360,
+     "median": 2360
+    },
+    "counter hit": {
+     "n": 1,
      "best": 2520,
      "median": 2520
     }
    },
    "best": 2520,
    "flagged": {
-    "clean hit": 2
+    "counter hit": 1,
+    "clean hit": 1
    },
-   "max_dist": 1.01,
+   "max_dist": 0.8,
    "oki": {
-    "adv": 39,
-    "min": 39,
+    "adv": 46,
+    "min": 46,
     "max": 46,
-    "n": 3,
-    "knockdown": "hard knockdown"
+    "n": 2,
+    "knockdown": "back recovery"
    },
    "patches": {
-    "20261013": 2,
+    "20261013": 1,
     "20261217": 1
    },
    "by_patch": {
     "20261013": {
-     "seen": 2,
+     "seen": 1,
      "killed": 0,
      "best": 2520,
      "damage": {
-      "clean hit": {
-       "n": 2,
+      "counter hit": {
+       "n": 1,
        "best": 2520,
        "median": 2520
       }
      },
      "flagged": {
-      "clean hit": 1
+      "counter hit": 1
      },
-     "max_dist": 1.01
+     "max_dist": 0.8
     },
     "20261217": {
      "seen": 1,
@@ -7751,140 +7840,6 @@
       "clean hit": 1
      },
      "max_dist": 0.7
-    }
-   }
-  },
-  {
-   "route": "6MP > Flash Kick (L)",
-   "starter": "6MP",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 10,
-   "killed": 2,
-   "damage": {
-    "counter hit": {
-     "n": 10,
-     "best": 2432,
-     "median": 2160
-    }
-   },
-   "best": 2432,
-   "flagged": {
-    "counter hit": 10
-   },
-   "max_dist": 1.26,
-   "oki": {
-    "adv": 48,
-    "min": 38,
-    "max": 48,
-    "n": 8,
-    "knockdown": "back recovery"
-   },
-   "patches": {
-    "20261013": 4,
-    "20261217": 6
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 4,
-     "killed": 0,
-     "best": 2432,
-     "damage": {
-      "counter hit": {
-       "n": 4,
-       "best": 2432,
-       "median": 2160
-      }
-     },
-     "flagged": {
-      "counter hit": 4
-     },
-     "max_dist": 1.26
-    },
-    "20261217": {
-     "seen": 6,
-     "killed": 2,
-     "best": 2160,
-     "damage": {
-      "counter hit": {
-       "n": 6,
-       "best": 2160,
-       "median": 2160
-      }
-     },
-     "flagged": {
-      "counter hit": 6
-     },
-     "max_dist": 1.24
-    }
-   }
-  },
-  {
-   "route": "6MP > Flash Kick (L)",
-   "starter": "6MP",
-   "position": "corner",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 4,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 4,
-     "best": 2160,
-     "median": 2160
-    }
-   },
-   "best": 2160,
-   "flagged": {
-    "counter hit": 4
-   },
-   "max_dist": 1.17,
-   "oki": {
-    "adv": 38,
-    "min": 38,
-    "max": 47,
-    "n": 4,
-    "knockdown": "back recovery"
-   },
-   "patches": {
-    "20261013": 2,
-    "20261217": 2
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 2,
-     "killed": 0,
-     "best": 2160,
-     "damage": {
-      "counter hit": {
-       "n": 2,
-       "best": 2160,
-       "median": 2160
-      }
-     },
-     "flagged": {
-      "counter hit": 2
-     },
-     "max_dist": 1.03
-    },
-    "20261217": {
-     "seen": 2,
-     "killed": 0,
-     "best": 2160,
-     "damage": {
-      "counter hit": {
-       "n": 2,
-       "best": 2160,
-       "median": 2160
-      }
-     },
-     "flagged": {
-      "counter hit": 2
-     },
-     "max_dist": 1.17
     }
    }
   },
@@ -7956,7 +7911,141 @@
    }
   },
   {
-   "route": "Drive Impact > 4HK > Flash Kick",
+   "route": "Drake Fang (2MK~6MP) > Flash Kick (L)",
+   "starter": "Drake Fang (2MK~6MP)",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 10,
+   "killed": 2,
+   "damage": {
+    "counter hit": {
+     "n": 10,
+     "best": 2432,
+     "median": 2160
+    }
+   },
+   "best": 2432,
+   "flagged": {
+    "counter hit": 10
+   },
+   "max_dist": 1.26,
+   "oki": {
+    "adv": 48,
+    "min": 38,
+    "max": 48,
+    "n": 8,
+    "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 4,
+    "20261217": 6
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 4,
+     "killed": 0,
+     "best": 2432,
+     "damage": {
+      "counter hit": {
+       "n": 4,
+       "best": 2432,
+       "median": 2160
+      }
+     },
+     "flagged": {
+      "counter hit": 4
+     },
+     "max_dist": 1.26
+    },
+    "20261217": {
+     "seen": 6,
+     "killed": 2,
+     "best": 2160,
+     "damage": {
+      "counter hit": {
+       "n": 6,
+       "best": 2160,
+       "median": 2160
+      }
+     },
+     "flagged": {
+      "counter hit": 6
+     },
+     "max_dist": 1.24
+    }
+   }
+  },
+  {
+   "route": "Drake Fang (2MK~6MP) > Flash Kick (L)",
+   "starter": "Drake Fang (2MK~6MP)",
+   "position": "corner",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 4,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 4,
+     "best": 2160,
+     "median": 2160
+    }
+   },
+   "best": 2160,
+   "flagged": {
+    "counter hit": 4
+   },
+   "max_dist": 1.17,
+   "oki": {
+    "adv": 38,
+    "min": 38,
+    "max": 47,
+    "n": 4,
+    "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 2,
+    "20261217": 2
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 2,
+     "killed": 0,
+     "best": 2160,
+     "damage": {
+      "counter hit": {
+       "n": 2,
+       "best": 2160,
+       "median": 2160
+      }
+     },
+     "flagged": {
+      "counter hit": 2
+     },
+     "max_dist": 1.03
+    },
+    "20261217": {
+     "seen": 2,
+     "killed": 0,
+     "best": 2160,
+     "damage": {
+      "counter hit": {
+       "n": 2,
+       "best": 2160,
+       "median": 2160
+      }
+     },
+     "flagged": {
+      "counter hit": 2
+     },
+     "max_dist": 1.17
+    }
+   }
+  },
+  {
+   "route": "Drive Impact > 4HK > Flash Kick (H)",
    "starter": "Drive Impact",
    "position": "midscreen",
    "drive": 0,
@@ -7988,6 +8077,73 @@
    }
   },
   {
+   "route": "Drive Impact > 2HP > Flash Kick (H)",
+   "starter": "Drive Impact",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 2,
+     "best": 2960,
+     "median": 2330
+    }
+   },
+   "best": 2960,
+   "flagged": {
+    "clean hit": 2
+   },
+   "max_dist": 0.79,
+   "oki": {
+    "adv": 40,
+    "min": 39,
+    "max": 42,
+    "n": 2,
+    "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 1,
+     "killed": 0,
+     "best": 2960,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 2960,
+       "median": 2960
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 0.74
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 1700,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 1700,
+       "median": 1700
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 0.79
+    }
+   }
+  },
+  {
    "route": "Drive Impact > 5HP",
    "starter": "Drive Impact",
    "position": "corner",
@@ -8014,7 +8170,7 @@
    }
   },
   {
-   "route": "Sonic Boom (L) > DR > 2MP > 2MP_TC > Flash Kick (H)",
+   "route": "Sonic Boom (L) > DR > 2MP > Double Shot (2MP~MP) > Flash Kick (H)",
    "starter": "Sonic Boom (L)",
    "position": "midscreen",
    "drive": 1,
@@ -8081,79 +8237,6 @@
    },
    "patches": {
     "20261217": 2
-   }
-  },
-  {
-   "route": "Sonic Boom (L) > DR > 4LK > 2LP > Flash Kick (M)",
-   "starter": "Sonic Boom (L)",
-   "position": "midscreen",
-   "drive": 1,
-   "super": 0,
-   "stocks": 0,
-   "seen": 2,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 1,
-     "best": 2069,
-     "median": 2069
-    },
-    "punish counter": {
-     "n": 1,
-     "best": 2189,
-     "median": 2189
-    }
-   },
-   "best": 2189,
-   "flagged": {
-    "clean hit": 1,
-    "punish counter": 1
-   },
-   "max_dist": 2.3,
-   "oki": {
-    "adv": 47,
-    "min": 47,
-    "max": 47,
-    "n": 2,
-    "knockdown": "back recovery"
-   },
-   "patches": {
-    "20261013": 1,
-    "20261217": 1
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 1,
-     "killed": 0,
-     "best": 2069,
-     "damage": {
-      "clean hit": {
-       "n": 1,
-       "best": 2069,
-       "median": 2069
-      }
-     },
-     "flagged": {
-      "clean hit": 1
-     },
-     "max_dist": 2.09
-    },
-    "20261217": {
-     "seen": 1,
-     "killed": 0,
-     "best": 2189,
-     "damage": {
-      "punish counter": {
-       "n": 1,
-       "best": 2189,
-       "median": 2189
-      }
-     },
-     "flagged": {
-      "punish counter": 1
-     },
-     "max_dist": 2.3
-    }
    }
   },
   {
@@ -8277,7 +8360,7 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 2,
+   "seen": 3,
    "killed": 0,
    "damage": {
     "counter hit": {
@@ -8286,29 +8369,29 @@
      "median": 3080
     },
     "punish counter": {
-     "n": 1,
+     "n": 2,
      "best": 3080,
      "median": 3080
     }
    },
    "best": 3080,
    "flagged": {
-    "punish counter": 1
+    "punish counter": 2
    },
    "max_dist": 1.29,
    "oki": {
-    "adv": 44,
+    "adv": 39,
     "min": 39,
     "max": 49,
-    "n": 2,
+    "n": 3,
     "knockdown": "hard knockdown"
    },
    "patches": {
-    "20261013": 2
+    "20261013": 3
    }
   },
   {
-   "route": "j.HK > 4HK > Flash Kick",
+   "route": "j.HK > 4HK > Flash Kick (H)",
    "starter": "j.HK",
    "position": "corner",
    "drive": 0,
@@ -8340,13 +8423,13 @@
    }
   },
   {
-   "route": "j.HK > 2MP > 2MP_TC > Flash Kick (H)",
+   "route": "j.HK > 2MP > Double Shot (2MP~MP) > Flash Kick (H)",
    "starter": "j.HK",
    "position": "midscreen",
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 5,
+   "seen": 6,
    "killed": 0,
    "damage": {
     "clean hit": {
@@ -8360,28 +8443,28 @@
      "median": 2680
     },
     "punish counter": {
-     "n": 2,
+     "n": 3,
      "best": 2680,
-     "median": 2620
+     "median": 2680
     }
    },
    "best": 2680,
    "flagged": {
     "counter hit": 1,
-    "punish counter": 2,
+    "punish counter": 3,
     "clean hit": 1
    },
    "max_dist": 1.08,
    "oki": {
-    "adv": 41,
+    "adv": 46,
     "min": 41,
     "max": 51,
-    "n": 5,
+    "n": 6,
     "knockdown": "back recovery"
    },
    "patches": {
     "20261013": 4,
-    "20261217": 1
+    "20261217": 2
    },
    "by_patch": {
     "20261013": {
@@ -8407,20 +8490,26 @@
      "max_dist": 1.08
     },
     "20261217": {
-     "seen": 1,
+     "seen": 2,
      "killed": 0,
-     "best": 2520,
+     "best": 2680,
      "damage": {
       "clean hit": {
        "n": 1,
        "best": 2520,
        "median": 2520
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 2680,
+       "median": 2680
       }
      },
      "flagged": {
-      "clean hit": 1
+      "clean hit": 1,
+      "punish counter": 1
      },
-     "max_dist": 0.65
+     "max_dist": 0.66
     }
    }
   },
@@ -8627,11 +8716,11 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 3,
+   "seen": 4,
    "killed": 0,
    "damage": {
     "clean hit": {
-     "n": 2,
+     "n": 3,
      "best": 1300,
      "median": 1300
     },
@@ -8643,22 +8732,62 @@
    },
    "best": 1460,
    "flagged": {
-    "clean hit": 1
+    "clean hit": 2
    },
    "max_dist": 1.54,
    "oki": {
     "adv": 4,
     "min": -24,
     "max": 4,
-    "n": 3,
+    "n": 4,
     "knockdown": "none"
    },
    "patches": {
-    "20261013": 3
+    "20261013": 3,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 3,
+     "killed": 0,
+     "best": 1460,
+     "damage": {
+      "clean hit": {
+       "n": 2,
+       "best": 1300,
+       "median": 1300
+      },
+      "counter hit": {
+       "n": 1,
+       "best": 1460,
+       "median": 1460
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 1.54
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 1300,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 1300,
+       "median": 1300
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 1.49
+    }
    }
   },
   {
-   "route": "j.HP > 2MP > 2MP_TC > Flash Kick (H) > SA3 Crossfire Somersault",
+   "route": "j.HP > 2MP > Double Shot (2MP~MP) > Flash Kick (H) > SA3 Crossfire Somersault",
    "starter": "j.HP",
    "position": "corner",
    "drive": 0,
@@ -8690,7 +8819,7 @@
    }
   },
   {
-   "route": "j.HP > 2MP > 2MP_TC > Flash Kick (H)",
+   "route": "j.HP > 2MP > Double Shot (2MP~MP) > Flash Kick (H)",
    "starter": "j.HP",
    "position": "midscreen",
    "drive": 0,
@@ -8769,7 +8898,7 @@
    }
   },
   {
-   "route": "j.LK > 2LP > 5LK > DRC > 2LP > 5MP > 5MP_TC > Flash Kick (H)",
+   "route": "j.LK > 2LP > 5LK > DRC > 2LP > 5MP > Recoil Cannon (5MP~4HP) > Flash Kick (H)",
    "starter": "j.LK",
    "position": "midscreen",
    "drive": 3,
@@ -8799,7 +8928,7 @@
    }
   },
   {
-   "route": "j.LK > 2MP > 2MP_TC > Flash Kick (L)",
+   "route": "j.LK > 2MP > Double Shot (2MP~MP) > Flash Kick (L)",
    "starter": "j.LK",
    "position": "corner",
    "drive": 0,
@@ -9245,7 +9374,7 @@
  ],
  "composed": [
   {
-   "route": "2HK > 4HK > Flash Kick (H) > SA3 Crossfire Somersault",
+   "route": "2HK > Phantom Cutter (2HK~3HK) > Flash Kick (H) > SA3 Crossfire Somersault",
    "starter": "2HK",
    "position": "midscreen",
    "drive": 0,
@@ -9255,27 +9384,62 @@
    "killed": 0,
    "damage": {
     "punish counter": {
-     "n": 5,
+     "n": 9,
      "best": 3720,
      "median": 3720
     }
    },
    "flagged": {
-    "punish counter": 5
+    "punish counter": 9
    },
    "best": 3720,
-   "max_dist": 1.59,
+   "max_dist": 1.78,
    "oki": null,
-   "composed_from": "2HK > 4HK > Flash Kick (H)",
+   "composed_from": "2HK > Phantom Cutter (2HK~3HK) > Flash Kick (H)",
    "super_add": 2000,
    "super_add_n": 5,
-   "transition_seen": 18,
+   "transition_seen": 19,
    "patches": {
-    "20261013": 5
+    "20261013": 7,
+    "20261217": 2
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3720,
+     "damage": {
+      "punish counter": {
+       "n": 7,
+       "best": 3720,
+       "median": 3720
+      }
+     },
+     "flagged": {
+      "punish counter": 7
+     },
+     "max_dist": 1.78
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3720,
+     "damage": {
+      "punish counter": {
+       "n": 2,
+       "best": 3720,
+       "median": 3720
+      }
+     },
+     "flagged": {
+      "punish counter": 2
+     },
+     "max_dist": 1.36
+    }
    }
   },
   {
-   "route": "2HK > 4HK > Flash Kick (L) > SA3 Crossfire Somersault",
+   "route": "2HK > Phantom Cutter (2HK~3HK) > Flash Kick (L) > SA3 Crossfire Somersault",
    "starter": "2HK",
    "position": "midscreen",
    "drive": 0,
@@ -9288,22 +9452,29 @@
      "n": 2,
      "best": 3720,
      "median": 3720
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 2860,
+     "median": 2860
     }
    },
-   "flagged": {},
+   "flagged": {
+    "punish counter": 1
+   },
    "best": 3720,
    "max_dist": 1.52,
    "oki": null,
-   "composed_from": "2HK > 4HK > Flash Kick (L)",
+   "composed_from": "2HK > Phantom Cutter (2HK~3HK) > Flash Kick (L)",
    "super_add": 2000,
    "super_add_n": 2,
    "transition_seen": 3,
    "patches": {
-    "20261013": 2
+    "20261013": 3
    }
   },
   {
-   "route": "2HK > 4HK > Flash Kick (H) > SA3 Crossfire Somersault",
+   "route": "2HK > Phantom Cutter (2HK~3HK) > Flash Kick (H) > SA3 Crossfire Somersault",
    "starter": "2HK",
    "position": "corner",
    "drive": 0,
@@ -9329,16 +9500,16 @@
    "best": 3720,
    "max_dist": 1.52,
    "oki": null,
-   "composed_from": "2HK > 4HK > Flash Kick (H)",
+   "composed_from": "2HK > Phantom Cutter (2HK~3HK) > Flash Kick (H)",
    "super_add": 2000,
    "super_add_n": 5,
-   "transition_seen": 18,
+   "transition_seen": 19,
    "patches": {
     "20261013": 3
    }
   },
   {
-   "route": "2HK > 4HK > Flash Kick > SA1 Sonic Hurricane",
+   "route": "2HK > Phantom Cutter (2HK~3HK) > Flash Kick (H) > SA1 Sonic Hurricane",
    "starter": "2HK",
    "position": "midscreen",
    "drive": 0,
@@ -9348,57 +9519,57 @@
    "killed": 0,
    "damage": {
     "punish counter": {
-     "n": 8,
-     "best": 2930,
-     "median": 2860
+     "n": 9,
+     "best": 2920,
+     "median": 2920
     }
    },
    "flagged": {
-    "punish counter": 8
+    "punish counter": 9
    },
-   "best": 2930,
+   "best": 2920,
    "max_dist": 1.78,
    "oki": null,
-   "composed_from": "2HK > 4HK > Flash Kick",
-   "super_add": 1210,
-   "super_add_n": 2,
-   "transition_seen": 2,
+   "composed_from": "2HK > Phantom Cutter (2HK~3HK) > Flash Kick (H)",
+   "super_add": 1200,
+   "super_add_n": 3,
+   "transition_seen": 3,
    "patches": {
-    "20261013": 5,
-    "20261217": 3
+    "20261013": 7,
+    "20261217": 2
    },
    "by_patch": {
     "20261013": {
      "seen": 0,
      "killed": 0,
-     "best": 2930,
+     "best": 2920,
      "damage": {
       "punish counter": {
-       "n": 5,
-       "best": 2930,
-       "median": 2790
+       "n": 7,
+       "best": 2920,
+       "median": 2920
       }
      },
      "flagged": {
-      "punish counter": 5
+      "punish counter": 7
      },
      "max_dist": 1.78
     },
     "20261217": {
      "seen": 0,
      "killed": 0,
-     "best": 2930,
+     "best": 2920,
      "damage": {
       "punish counter": {
-       "n": 3,
-       "best": 2930,
-       "median": 2930
+       "n": 2,
+       "best": 2920,
+       "median": 2920
       }
      },
      "flagged": {
-      "punish counter": 3
+      "punish counter": 2
      },
-     "max_dist": 1.61
+     "max_dist": 1.36
     }
    }
   },
@@ -9427,7 +9598,7 @@
    "composed_from": "2HP > Flash Kick (H)",
    "super_add": 2240,
    "super_add_n": 2,
-   "transition_seen": 18,
+   "transition_seen": 19,
    "patches": {
     "20261013": 3,
     "20261217": 1
@@ -9492,7 +9663,102 @@
    "composed_from": "2HP > Flash Kick (H)",
    "super_add": 2240,
    "super_add_n": 2,
-   "transition_seen": 18,
+   "transition_seen": 19,
+   "patches": {
+    "20261217": 3
+   }
+  },
+  {
+   "route": "2HP > Flash Kick (H) > SA1 Sonic Hurricane",
+   "starter": "2HP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 1,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 4,
+     "best": 3680,
+     "median": 3680
+    }
+   },
+   "flagged": {
+    "counter hit": 3
+   },
+   "best": 3680,
+   "max_dist": 0.83,
+   "oki": null,
+   "composed_from": "2HP > Flash Kick (H)",
+   "super_add": 1200,
+   "super_add_n": 3,
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 3,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3680,
+     "damage": {
+      "counter hit": {
+       "n": 3,
+       "best": 3680,
+       "median": 3680
+      }
+     },
+     "flagged": {
+      "counter hit": 2
+     },
+     "max_dist": 0.83
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3680,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 3680,
+       "median": 3680
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 0.53
+    }
+   }
+  },
+  {
+   "route": "2HP > Flash Kick (H) > SA1 Sonic Hurricane",
+   "starter": "2HP",
+   "position": "corner",
+   "drive": 0,
+   "super": 1,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 3,
+     "best": 3040,
+     "median": 3040
+    }
+   },
+   "flagged": {
+    "clean hit": 3
+   },
+   "best": 3040,
+   "max_dist": 1.44,
+   "oki": null,
+   "composed_from": "2HP > Flash Kick (H)",
+   "super_add": 1200,
+   "super_add_n": 3,
+   "transition_seen": 3,
    "patches": {
     "20261217": 3
    }
@@ -9528,7 +9794,7 @@
    "composed_from": "2LK > 2LP > Flash Kick (H)",
    "super_add": 2000,
    "super_add_n": 5,
-   "transition_seen": 18,
+   "transition_seen": 19,
    "patches": {
     "20261013": 2
    }
@@ -9564,7 +9830,7 @@
    "composed_from": "2LK > 2LP > Flash Kick (H)",
    "super_add": 2000,
    "super_add_n": 5,
-   "transition_seen": 18,
+   "transition_seen": 19,
    "patches": {
     "20261013": 3,
     "20261217": 1
@@ -9641,9 +9907,9 @@
    }
   },
   {
-   "route": "2LK > 2LP > SA1 Sonic Hurricane",
+   "route": "2LK > 2LP > Flash Kick (H) > SA1 Sonic Hurricane",
    "starter": "2LK",
-   "position": "midscreen",
+   "position": "corner",
    "drive": 0,
    "super": 1,
    "stocks": 0,
@@ -9652,64 +9918,109 @@
    "damage": {
     "clean hit": {
      "n": 1,
-     "best": 1800,
-     "median": 1800
+     "best": 2620,
+     "median": 2620
     },
-    "counter hit": {
+    "reversal": {
      "n": 1,
-     "best": 1840,
-     "median": 1840
+     "best": 2660,
+     "median": 2660
     }
    },
    "flagged": {
+    "reversal": 1,
     "clean hit": 1
    },
-   "best": 1840,
-   "max_dist": 1.03,
+   "best": 2660,
+   "max_dist": 0.74,
    "oki": null,
-   "composed_from": "2LK > 2LP",
-   "super_add": 1360,
-   "super_add_n": 2,
-   "transition_seen": 2,
+   "composed_from": "2LK > 2LP > Flash Kick (H)",
+   "super_add": 1200,
+   "super_add_n": 3,
+   "transition_seen": 3,
    "patches": {
-    "20261013": 1,
+    "20261013": 2
+   }
+  },
+  {
+   "route": "2LK > 2LP > Flash Kick (H) > SA1 Sonic Hurricane",
+   "starter": "2LK",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 1,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 2660,
+     "median": 2655
+    },
+    "reversal": {
+     "n": 2,
+     "best": 2620,
+     "median": 2494
+    }
+   },
+   "flagged": {
+    "counter hit": 2,
+    "reversal": 2
+   },
+   "best": 2660,
+   "max_dist": 0.91,
+   "oki": null,
+   "composed_from": "2LK > 2LP > Flash Kick (H)",
+   "super_add": 1200,
+   "super_add_n": 3,
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 3,
     "20261217": 1
    },
    "by_patch": {
     "20261013": {
      "seen": 0,
      "killed": 0,
-     "best": 1840,
+     "best": 2660,
      "damage": {
       "counter hit": {
+       "n": 2,
+       "best": 2660,
+       "median": 2655
+      },
+      "reversal": {
        "n": 1,
-       "best": 1840,
-       "median": 1840
+       "best": 2368,
+       "median": 2368
       }
      },
-     "flagged": {},
-     "max_dist": 0.97
+     "flagged": {
+      "counter hit": 2,
+      "reversal": 1
+     },
+     "max_dist": 0.91
     },
     "20261217": {
      "seen": 0,
      "killed": 0,
-     "best": 1800,
+     "best": 2620,
      "damage": {
-      "clean hit": {
+      "reversal": {
        "n": 1,
-       "best": 1800,
-       "median": 1800
+       "best": 2620,
+       "median": 2620
       }
      },
      "flagged": {
-      "clean hit": 1
+      "reversal": 1
      },
-     "max_dist": 1.03
+     "max_dist": 0.87
     }
    }
   },
   {
-   "route": "2LP > 5HP > DRC > 5HK > 5MP > 5MP_TC > Flash Kick (H) > SA3 Crossfire Somersault",
+   "route": "2LP > 5HP > DRC > 5HK > 5MP > Recoil Cannon (5MP~4HP) > Flash Kick (H) > SA3 Crossfire Somersault",
    "starter": "2LP",
    "position": "midscreen",
    "drive": 3,
@@ -9730,10 +10041,10 @@
    "best": 4586,
    "max_dist": 1.24,
    "oki": null,
-   "composed_from": "2LP > 5HP > DRC > 5HK > 5MP > 5MP_TC > Flash Kick (H)",
+   "composed_from": "2LP > 5HP > DRC > 5HK > 5MP > Recoil Cannon (5MP~4HP) > Flash Kick (H)",
    "super_add": 2000,
    "super_add_n": 8,
-   "transition_seen": 18,
+   "transition_seen": 19,
    "patches": {
     "20261013": 2
    }
@@ -9769,7 +10080,7 @@
    "composed_from": "2LP > 2MP > Flash Kick (H)",
    "super_add": 2000,
    "super_add_n": 5,
-   "transition_seen": 18,
+   "transition_seen": 19,
    "patches": {
     "20261013": 4
    }
@@ -9876,7 +10187,7 @@
    "composed_from": "2LP > Flash Kick (H)",
    "super_add": 2240,
    "super_add_n": 2,
-   "transition_seen": 18,
+   "transition_seen": 19,
    "patches": {
     "20261013": 7,
     "20261217": 2
@@ -9953,7 +10264,7 @@
    "composed_from": "2LP > Flash Kick (H)",
    "super_add": 2240,
    "super_add_n": 2,
-   "transition_seen": 18,
+   "transition_seen": 19,
    "patches": {
     "20261013": 3,
     "20261217": 3
@@ -10036,7 +10347,7 @@
    "composed_from": "2LP > 2MP > Flash Kick (H)",
    "super_add": 2000,
    "super_add_n": 5,
-   "transition_seen": 18,
+   "transition_seen": 19,
    "patches": {
     "20261013": 6,
     "20261217": 3
@@ -10095,7 +10406,37 @@
    }
   },
   {
-   "route": "2LP > 2MP > 2MP_TC > Flash Kick (H) > SA3 Crossfire Somersault",
+   "route": "2LP > 5HP > DRC > 5HK > 5MP > Recoil Cannon (5MP~4HP) > Flash Kick (H) > SA1 Sonic Hurricane",
+   "starter": "2LP",
+   "position": "midscreen",
+   "drive": 3,
+   "super": 1,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "punish counter": {
+     "n": 2,
+     "best": 3786,
+     "median": 3786
+    }
+   },
+   "flagged": {
+    "punish counter": 1
+   },
+   "best": 3786,
+   "max_dist": 1.24,
+   "oki": null,
+   "composed_from": "2LP > 5HP > DRC > 5HK > 5MP > Recoil Cannon (5MP~4HP) > Flash Kick (H)",
+   "super_add": 1200,
+   "super_add_n": 3,
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
+   "route": "2LP > 2MP > Double Shot (2MP~MP) > Flash Kick (H) > SA3 Crossfire Somersault",
    "starter": "2LP",
    "position": "midscreen",
    "drive": 0,
@@ -10105,7 +10446,7 @@
    "killed": 0,
    "damage": {
     "counter hit": {
-     "n": 3,
+     "n": 4,
      "best": 3780,
      "median": 3780
     }
@@ -10116,16 +10457,16 @@
    "best": 3780,
    "max_dist": 0.76,
    "oki": null,
-   "composed_from": "2LP > 2MP > 2MP_TC > Flash Kick (H)",
+   "composed_from": "2LP > 2MP > Double Shot (2MP~MP) > Flash Kick (H)",
    "super_add": 2000,
    "super_add_n": 5,
-   "transition_seen": 18,
+   "transition_seen": 19,
    "patches": {
-    "20261013": 3
+    "20261013": 4
    }
   },
   {
-   "route": "2LP > 2MP > 2MP_TC > Flash Kick (H) > SA3 Crossfire Somersault",
+   "route": "2LP > 2MP > Double Shot (2MP~MP) > Flash Kick (H) > SA3 Crossfire Somersault",
    "starter": "2LP",
    "position": "corner",
    "drive": 0,
@@ -10145,9 +10486,9 @@
      "median": 3780
     },
     "punish counter": {
-     "n": 2,
+     "n": 3,
      "best": 3780,
-     "median": 3730
+     "median": 3780
     },
     "reversal": {
      "n": 1,
@@ -10163,12 +10504,12 @@
    "best": 3780,
    "max_dist": 0.84,
    "oki": null,
-   "composed_from": "2LP > 2MP > 2MP_TC > Flash Kick (H)",
+   "composed_from": "2LP > 2MP > Double Shot (2MP~MP) > Flash Kick (H)",
    "super_add": 2000,
    "super_add_n": 5,
-   "transition_seen": 18,
+   "transition_seen": 19,
    "patches": {
-    "20261013": 4,
+    "20261013": 5,
     "20261217": 1
    },
    "by_patch": {
@@ -10183,9 +10524,9 @@
        "median": 3720
       },
       "punish counter": {
-       "n": 2,
+       "n": 3,
        "best": 3780,
-       "median": 3730
+       "median": 3780
       },
       "reversal": {
        "n": 1,
@@ -10243,6 +10584,42 @@
    "transition_seen": 3,
    "patches": {
     "20261013": 2
+   }
+  },
+  {
+   "route": "2LP > 2MP > Flash Kick (H) > SA1 Sonic Hurricane",
+   "starter": "2LP",
+   "position": "corner",
+   "drive": 0,
+   "super": 1,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 3020,
+     "median": 3020
+    },
+    "punish counter": {
+     "n": 2,
+     "best": 3520,
+     "median": 3270
+    }
+   },
+   "flagged": {
+    "counter hit": 1,
+    "punish counter": 2
+   },
+   "best": 3520,
+   "max_dist": 1.14,
+   "oki": null,
+   "composed_from": "2LP > 2MP > Flash Kick (H)",
+   "super_add": 1200,
+   "super_add_n": 3,
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 4
    }
   },
   {
@@ -10311,7 +10688,102 @@
    }
   },
   {
-   "route": "2LP > 2MP > 2MP_TC > Flash Kick > SA1 Sonic Hurricane",
+   "route": "2LP > 2MP > Flash Kick (H) > SA1 Sonic Hurricane",
+   "starter": "2LP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 1,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 3,
+     "best": 2960,
+     "median": 2960
+    },
+    "counter hit": {
+     "n": 5,
+     "best": 3020,
+     "median": 3020
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 2110,
+     "median": 2110
+    }
+   },
+   "flagged": {
+    "counter hit": 2,
+    "clean hit": 2,
+    "punish counter": 1
+   },
+   "best": 3020,
+   "max_dist": 1.52,
+   "oki": null,
+   "composed_from": "2LP > 2MP > Flash Kick (H)",
+   "super_add": 1200,
+   "super_add_n": 3,
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 6,
+    "20261217": 3
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3020,
+     "damage": {
+      "clean hit": {
+       "n": 2,
+       "best": 2960,
+       "median": 2535
+      },
+      "counter hit": {
+       "n": 4,
+       "best": 3020,
+       "median": 3020
+      }
+     },
+     "flagged": {
+      "counter hit": 1,
+      "clean hit": 1
+     },
+     "max_dist": 1.52
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3020,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 2960,
+       "median": 2960
+      },
+      "counter hit": {
+       "n": 1,
+       "best": 3020,
+       "median": 3020
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 2110,
+       "median": 2110
+      }
+     },
+     "flagged": {
+      "clean hit": 1,
+      "counter hit": 1,
+      "punish counter": 1
+     },
+     "max_dist": 1.36
+    }
+   }
+  },
+  {
+   "route": "2LP > 2MP > Double Shot (2MP~MP) > Flash Kick (H) > SA1 Sonic Hurricane",
    "starter": "2LP",
    "position": "midscreen",
    "drive": 0,
@@ -10321,62 +10793,109 @@
    "killed": 0,
    "damage": {
     "counter hit": {
-     "n": 3,
-     "best": 2990,
-     "median": 2890
-    },
-    "punish counter": {
-     "n": 2,
-     "best": 2940,
-     "median": 2940
+     "n": 4,
+     "best": 2980,
+     "median": 2980
     }
    },
    "flagged": {
-    "punish counter": 2,
+    "counter hit": 2
+   },
+   "best": 2980,
+   "max_dist": 0.76,
+   "oki": null,
+   "composed_from": "2LP > 2MP > Double Shot (2MP~MP) > Flash Kick (H)",
+   "super_add": 1200,
+   "super_add_n": 3,
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 4
+   }
+  },
+  {
+   "route": "2LP > 2MP > Double Shot (2MP~MP) > Flash Kick (H) > SA1 Sonic Hurricane",
+   "starter": "2LP",
+   "position": "corner",
+   "drive": 0,
+   "super": 1,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 2920,
+     "median": 2920
+    },
+    "counter hit": {
+     "n": 1,
+     "best": 2980,
+     "median": 2980
+    },
+    "punish counter": {
+     "n": 3,
+     "best": 2980,
+     "median": 2980
+    },
+    "reversal": {
+     "n": 1,
+     "best": 2980,
+     "median": 2980
+    }
+   },
+   "flagged": {
+    "reversal": 1,
+    "punish counter": 1,
     "counter hit": 1
    },
-   "best": 2990,
-   "max_dist": 0.77,
+   "best": 2980,
+   "max_dist": 0.84,
    "oki": null,
-   "composed_from": "2LP > 2MP > 2MP_TC > Flash Kick",
-   "super_add": 1210,
-   "super_add_n": 2,
-   "transition_seen": 2,
+   "composed_from": "2LP > 2MP > Double Shot (2MP~MP) > Flash Kick (H)",
+   "super_add": 1200,
+   "super_add_n": 3,
+   "transition_seen": 3,
    "patches": {
-    "20261013": 4,
+    "20261013": 5,
     "20261217": 1
    },
    "by_patch": {
     "20261013": {
      "seen": 0,
      "killed": 0,
-     "best": 2990,
+     "best": 2980,
      "damage": {
-      "counter hit": {
-       "n": 2,
-       "best": 2990,
-       "median": 2940
+      "clean hit": {
+       "n": 1,
+       "best": 2920,
+       "median": 2920
       },
       "punish counter": {
-       "n": 2,
-       "best": 2940,
-       "median": 2940
+       "n": 3,
+       "best": 2980,
+       "median": 2980
+      },
+      "reversal": {
+       "n": 1,
+       "best": 2980,
+       "median": 2980
       }
      },
      "flagged": {
-      "punish counter": 2
+      "reversal": 1,
+      "punish counter": 1
      },
-     "max_dist": 0.77
+     "max_dist": 0.84
     },
     "20261217": {
      "seen": 0,
      "killed": 0,
-     "best": 2890,
+     "best": 2980,
      "damage": {
       "counter hit": {
        "n": 1,
-       "best": 2890,
-       "median": 2890
+       "best": 2980,
+       "median": 2980
       }
      },
      "flagged": {
@@ -10387,7 +10906,84 @@
    }
   },
   {
-   "route": "2LP > 2MP > 2MP_TC > Flash Kick > SA1 Sonic Hurricane",
+   "route": "2LP > Flash Kick (H) > SA1 Sonic Hurricane",
+   "starter": "2LP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 1,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 4,
+     "best": 2780,
+     "median": 2780
+    },
+    "punish counter": {
+     "n": 5,
+     "best": 2850,
+     "median": 2780
+    }
+   },
+   "flagged": {
+    "counter hit": 4,
+    "punish counter": 3
+   },
+   "best": 2850,
+   "max_dist": 1.01,
+   "oki": null,
+   "composed_from": "2LP > Flash Kick (H)",
+   "super_add": 1200,
+   "super_add_n": 3,
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 7,
+    "20261217": 2
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 2850,
+     "damage": {
+      "counter hit": {
+       "n": 4,
+       "best": 2780,
+       "median": 2780
+      },
+      "punish counter": {
+       "n": 3,
+       "best": 2850,
+       "median": 2780
+      }
+     },
+     "flagged": {
+      "counter hit": 4,
+      "punish counter": 1
+     },
+     "max_dist": 1.01
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 2780,
+     "damage": {
+      "punish counter": {
+       "n": 2,
+       "best": 2780,
+       "median": 2780
+      }
+     },
+     "flagged": {
+      "punish counter": 2
+     },
+     "max_dist": 0.9
+    }
+   }
+  },
+  {
+   "route": "2LP > Flash Kick (H) > SA1 Sonic Hurricane",
    "starter": "2LP",
    "position": "corner",
    "drive": 0,
@@ -10396,24 +10992,71 @@
    "seen": 0,
    "killed": 0,
    "damage": {
-    "punish counter": {
+    "counter hit": {
+     "n": 4,
+     "best": 2850,
+     "median": 2780
+    },
+    "reversal": {
      "n": 2,
-     "best": 2990,
-     "median": 2965
+     "best": 2850,
+     "median": 2665
     }
    },
    "flagged": {
-    "punish counter": 1
+    "reversal": 2,
+    "counter hit": 4
    },
-   "best": 2990,
-   "max_dist": 0.72,
+   "best": 2850,
+   "max_dist": 1.03,
    "oki": null,
-   "composed_from": "2LP > 2MP > 2MP_TC > Flash Kick",
-   "super_add": 1210,
-   "super_add_n": 2,
-   "transition_seen": 2,
+   "composed_from": "2LP > Flash Kick (H)",
+   "super_add": 1200,
+   "super_add_n": 3,
+   "transition_seen": 3,
    "patches": {
-    "20261013": 2
+    "20261013": 3,
+    "20261217": 3
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 2850,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 2780,
+       "median": 2780
+      },
+      "reversal": {
+       "n": 2,
+       "best": 2850,
+       "median": 2665
+      }
+     },
+     "flagged": {
+      "reversal": 2,
+      "counter hit": 1
+     },
+     "max_dist": 0.96
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 2850,
+     "damage": {
+      "counter hit": {
+       "n": 3,
+       "best": 2850,
+       "median": 2780
+      }
+     },
+     "flagged": {
+      "counter hit": 3
+     },
+     "max_dist": 1.03
+    }
    }
   },
   {
@@ -10427,13 +11070,13 @@
    "killed": 0,
    "damage": {
     "punish counter": {
-     "n": 3,
+     "n": 4,
      "best": 2360,
      "median": 2360
     }
    },
    "flagged": {
-    "punish counter": 3
+    "punish counter": 4
    },
    "best": 2360,
    "max_dist": 1.45,
@@ -10444,7 +11087,7 @@
    "transition_seen": 3,
    "patches": {
     "20261013": 2,
-    "20261217": 1
+    "20261217": 2
    },
    "by_patch": {
     "20261013": {
@@ -10469,15 +11112,15 @@
      "best": 2360,
      "damage": {
       "punish counter": {
-       "n": 1,
+       "n": 2,
        "best": 2360,
        "median": 2360
       }
      },
      "flagged": {
-      "punish counter": 1
+      "punish counter": 2
      },
-     "max_dist": 1.3
+     "max_dist": 1.32
     }
    }
   },
@@ -10512,7 +11155,7 @@
    }
   },
   {
-   "route": "2MK > 6MP > Flash Kick (L) > SA3 Crossfire Somersault",
+   "route": "2MK > Drake Fang (2MK~6MP) > Flash Kick (L) > SA3 Crossfire Somersault",
    "starter": "2MK",
    "position": "midscreen",
    "drive": 0,
@@ -10539,7 +11182,7 @@
    "best": 4208,
    "max_dist": 1.35,
    "oki": null,
-   "composed_from": "2MK > 6MP > Flash Kick (L)",
+   "composed_from": "2MK > Drake Fang (2MK~6MP) > Flash Kick (L)",
    "super_add": 2000,
    "super_add_n": 2,
    "transition_seen": 3,
@@ -10594,7 +11237,7 @@
    }
   },
   {
-   "route": "2MK > 6MP > Flash Kick (L) > SA3 Crossfire Somersault",
+   "route": "2MK > Drake Fang (2MK~6MP) > Flash Kick (L) > SA3 Crossfire Somersault",
    "starter": "2MK",
    "position": "corner",
    "drive": 0,
@@ -10615,7 +11258,7 @@
    "best": 4208,
    "max_dist": 1.37,
    "oki": null,
-   "composed_from": "2MK > 6MP > Flash Kick (L)",
+   "composed_from": "2MK > Drake Fang (2MK~6MP) > Flash Kick (L)",
    "super_add": 2000,
    "super_add_n": 2,
    "transition_seen": 3,
@@ -10694,7 +11337,7 @@
    "composed_from": "2MK > Flash Kick (H)",
    "super_add": 2240,
    "super_add_n": 2,
-   "transition_seen": 18,
+   "transition_seen": 19,
    "patches": {
     "20261013": 17,
     "20261217": 5
@@ -10782,7 +11425,7 @@
    "composed_from": "2MK > 2MP > Flash Kick (H)",
    "super_add": 2000,
    "super_add_n": 5,
-   "transition_seen": 18,
+   "transition_seen": 19,
    "patches": {
     "20261013": 6,
     "20261217": 3
@@ -10853,13 +11496,13 @@
    "composed_from": "2MK > 2MP > Flash Kick (H)",
    "super_add": 2000,
    "super_add_n": 5,
-   "transition_seen": 18,
+   "transition_seen": 19,
    "patches": {
     "20261013": 2
    }
   },
   {
-   "route": "2MK > 2MP > 2MP_TC > Flash Kick (H) > SA3 Crossfire Somersault",
+   "route": "2MK > 2MP > Double Shot (2MP~MP) > Flash Kick (H) > SA3 Crossfire Somersault",
    "starter": "2MK",
    "position": "midscreen",
    "drive": 0,
@@ -10886,10 +11529,10 @@
    "best": 4020,
    "max_dist": 0.9,
    "oki": null,
-   "composed_from": "2MK > 2MP > 2MP_TC > Flash Kick (H)",
+   "composed_from": "2MK > 2MP > Double Shot (2MP~MP) > Flash Kick (H)",
    "super_add": 2000,
    "super_add_n": 5,
-   "transition_seen": 18,
+   "transition_seen": 19,
    "patches": {
     "20261013": 1,
     "20261217": 1
@@ -10959,7 +11602,7 @@
    "composed_from": "2MK > Flash Kick (H)",
    "super_add": 2240,
    "super_add_n": 2,
-   "transition_seen": 18,
+   "transition_seen": 19,
    "patches": {
     "20261013": 6,
     "20261217": 2
@@ -11065,7 +11708,7 @@
    "composed_from": "2MK > 2LP > Flash Kick (H)",
    "super_add": 2000,
    "super_add_n": 5,
-   "transition_seen": 18,
+   "transition_seen": 19,
    "patches": {
     "20261013": 2
    }
@@ -11107,7 +11750,386 @@
    }
   },
   {
-   "route": "2MP > 5HP > DRC > 5HK > 5MP > 5MP_TC > Flash Kick (H) > SA3 Crossfire Somersault",
+   "route": "2MK > 2MP > Flash Kick (H) > SA1 Sonic Hurricane",
+   "starter": "2MK",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 1,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 3160,
+     "median": 3160
+    },
+    "counter hit": {
+     "n": 8,
+     "best": 3260,
+     "median": 3260
+    }
+   },
+   "flagged": {
+    "counter hit": 7,
+    "clean hit": 1
+   },
+   "best": 3260,
+   "max_dist": 1.15,
+   "oki": null,
+   "composed_from": "2MK > 2MP > Flash Kick (H)",
+   "super_add": 1200,
+   "super_add_n": 3,
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 6,
+    "20261217": 3
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3260,
+     "damage": {
+      "counter hit": {
+       "n": 6,
+       "best": 3260,
+       "median": 3260
+      }
+     },
+     "flagged": {
+      "counter hit": 5
+     },
+     "max_dist": 1.15
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3260,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 3160,
+       "median": 3160
+      },
+      "counter hit": {
+       "n": 2,
+       "best": 3260,
+       "median": 3260
+      }
+     },
+     "flagged": {
+      "counter hit": 2,
+      "clean hit": 1
+     },
+     "max_dist": 1.08
+    }
+   }
+  },
+  {
+   "route": "2MK > 2MP > Flash Kick (H) > SA1 Sonic Hurricane",
+   "starter": "2MK",
+   "position": "corner",
+   "drive": 0,
+   "super": 1,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 3260,
+     "median": 3260
+    }
+   },
+   "flagged": {
+    "counter hit": 1
+   },
+   "best": 3260,
+   "max_dist": 1.06,
+   "oki": null,
+   "composed_from": "2MK > 2MP > Flash Kick (H)",
+   "super_add": 1200,
+   "super_add_n": 3,
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
+   "route": "2MK > 2MP > Double Shot (2MP~MP) > Flash Kick (H) > SA1 Sonic Hurricane",
+   "starter": "2MK",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 1,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 3120,
+     "median": 3120
+    },
+    "counter hit": {
+     "n": 1,
+     "best": 3220,
+     "median": 3220
+    }
+   },
+   "flagged": {
+    "counter hit": 1,
+    "clean hit": 1
+   },
+   "best": 3220,
+   "max_dist": 0.9,
+   "oki": null,
+   "composed_from": "2MK > 2MP > Double Shot (2MP~MP) > Flash Kick (H)",
+   "super_add": 1200,
+   "super_add_n": 3,
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3220,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 3220,
+       "median": 3220
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 0.9
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3120,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 3120,
+       "median": 3120
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 0.75
+    }
+   }
+  },
+  {
+   "route": "2MK > Flash Kick (H) > SA1 Sonic Hurricane",
+   "starter": "2MK",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 1,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 9,
+     "best": 2820,
+     "median": 2820
+    },
+    "counter hit": {
+     "n": 4,
+     "best": 3160,
+     "median": 2920
+    },
+    "punish counter": {
+     "n": 9,
+     "best": 2920,
+     "median": 2920
+    }
+   },
+   "flagged": {
+    "clean hit": 7,
+    "punish counter": 8
+   },
+   "best": 3160,
+   "max_dist": 1.86,
+   "oki": null,
+   "composed_from": "2MK > Flash Kick (H)",
+   "super_add": 1200,
+   "super_add_n": 3,
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 17,
+    "20261217": 5
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3160,
+     "damage": {
+      "clean hit": {
+       "n": 7,
+       "best": 2820,
+       "median": 2820
+      },
+      "counter hit": {
+       "n": 4,
+       "best": 3160,
+       "median": 2920
+      },
+      "punish counter": {
+       "n": 6,
+       "best": 2920,
+       "median": 2920
+      }
+     },
+     "flagged": {
+      "clean hit": 5,
+      "punish counter": 5
+     },
+     "max_dist": 1.86
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 2920,
+     "damage": {
+      "clean hit": {
+       "n": 2,
+       "best": 2820,
+       "median": 2820
+      },
+      "punish counter": {
+       "n": 3,
+       "best": 2920,
+       "median": 2920
+      }
+     },
+     "flagged": {
+      "punish counter": 3,
+      "clean hit": 2
+     },
+     "max_dist": 1.59
+    }
+   }
+  },
+  {
+   "route": "2MK > 2LP > Flash Kick (H) > SA1 Sonic Hurricane",
+   "starter": "2MK",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 1,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 2920,
+     "median": 2920
+    },
+    "counter hit": {
+     "n": 1,
+     "best": 3020,
+     "median": 3020
+    }
+   },
+   "flagged": {},
+   "best": 3020,
+   "max_dist": 0.79,
+   "oki": null,
+   "composed_from": "2MK > 2LP > Flash Kick (H)",
+   "super_add": 1200,
+   "super_add_n": 3,
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
+   "route": "2MK > Flash Kick (H) > SA1 Sonic Hurricane",
+   "starter": "2MK",
+   "position": "corner",
+   "drive": 0,
+   "super": 1,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 2920,
+     "median": 2920
+    },
+    "punish counter": {
+     "n": 6,
+     "best": 2920,
+     "median": 2920
+    }
+   },
+   "flagged": {
+    "punish counter": 5
+   },
+   "best": 2920,
+   "max_dist": 1.58,
+   "oki": null,
+   "composed_from": "2MK > Flash Kick (H)",
+   "super_add": 1200,
+   "super_add_n": 3,
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 6,
+    "20261217": 2
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 2920,
+     "damage": {
+      "counter hit": {
+       "n": 2,
+       "best": 2920,
+       "median": 2920
+      },
+      "punish counter": {
+       "n": 4,
+       "best": 2920,
+       "median": 2920
+      }
+     },
+     "flagged": {
+      "punish counter": 3
+     },
+     "max_dist": 1.58
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 2920,
+     "damage": {
+      "punish counter": {
+       "n": 2,
+       "best": 2920,
+       "median": 2920
+      }
+     },
+     "flagged": {
+      "punish counter": 2
+     },
+     "max_dist": 1.53
+    }
+   }
+  },
+  {
+   "route": "2MP > 5HP > DRC > 5HK > 5MP > Recoil Cannon (5MP~4HP) > Flash Kick (H) > SA3 Crossfire Somersault",
    "starter": "2MP",
    "position": "midscreen",
    "drive": 3,
@@ -11133,10 +12155,10 @@
    "best": 5412,
    "max_dist": 1.37,
    "oki": null,
-   "composed_from": "2MP > 5HP > DRC > 5HK > 5MP > 5MP_TC > Flash Kick (H)",
+   "composed_from": "2MP > 5HP > DRC > 5HK > 5MP > Recoil Cannon (5MP~4HP) > Flash Kick (H)",
    "super_add": 2000,
    "super_add_n": 8,
-   "transition_seen": 18,
+   "transition_seen": 19,
    "patches": {
     "20261013": 2,
     "20261217": 1
@@ -11182,7 +12204,7 @@
    }
   },
   {
-   "route": "2MP > DRC > 5HK > 5MP > 5MP_TC > Flash Kick (H) > SA3 Crossfire Somersault",
+   "route": "2MP > DRC > 5HK > 5MP > Recoil Cannon (5MP~4HP) > Flash Kick (H) > SA3 Crossfire Somersault",
    "starter": "2MP",
    "position": "corner",
    "drive": 3,
@@ -11203,10 +12225,10 @@
    "best": 4876,
    "max_dist": 1.7,
    "oki": null,
-   "composed_from": "2MP > DRC > 5HK > 5MP > 5MP_TC > Flash Kick (H)",
+   "composed_from": "2MP > DRC > 5HK > 5MP > Recoil Cannon (5MP~4HP) > Flash Kick (H)",
    "super_add": 2000,
    "super_add_n": 8,
-   "transition_seen": 18,
+   "transition_seen": 19,
    "patches": {
     "20261013": 1,
     "20261217": 1
@@ -11247,7 +12269,7 @@
    }
   },
   {
-   "route": "2MP > DRC > 5MP > 5MP_TC > Flash Kick (H) > SA3 Crossfire Somersault",
+   "route": "2MP > DRC > 5MP > Recoil Cannon (5MP~4HP) > Flash Kick (H) > SA3 Crossfire Somersault",
    "starter": "2MP",
    "position": "midscreen",
    "drive": 3,
@@ -11274,10 +12296,10 @@
    "best": 4706,
    "max_dist": 1.58,
    "oki": null,
-   "composed_from": "2MP > DRC > 5MP > 5MP_TC > Flash Kick (H)",
+   "composed_from": "2MP > DRC > 5MP > Recoil Cannon (5MP~4HP) > Flash Kick (H)",
    "super_add": 2000,
    "super_add_n": 8,
-   "transition_seen": 18,
+   "transition_seen": 19,
    "patches": {
     "20261013": 4
    }
@@ -11293,7 +12315,7 @@
    "killed": 0,
    "damage": {
     "counter hit": {
-     "n": 5,
+     "n": 7,
      "best": 4680,
      "median": 4680
     },
@@ -11313,9 +12335,9 @@
    "composed_from": "2MP > Flash Kick (H)",
    "super_add": 2240,
    "super_add_n": 2,
-   "transition_seen": 18,
+   "transition_seen": 19,
    "patches": {
-    "20261013": 5,
+    "20261013": 7,
     "20261217": 6
    },
    "by_patch": {
@@ -11325,7 +12347,7 @@
      "best": 4680,
      "damage": {
       "counter hit": {
-       "n": 3,
+       "n": 5,
        "best": 4680,
        "median": 4680
       },
@@ -11395,7 +12417,7 @@
    "composed_from": "2MP > Flash Kick (H)",
    "super_add": 2240,
    "super_add_n": 2,
-   "transition_seen": 18,
+   "transition_seen": 19,
    "patches": {
     "20261013": 3,
     "20261217": 2
@@ -11447,7 +12469,147 @@
    }
   },
   {
-   "route": "2MP > 2MP_TC > Flash Kick (H) > SA3 Crossfire Somersault",
+   "route": "2MP > DRC > 2MP > 5MP > 2MP > Double Shot (2MP~MP) > Flash Kick (H) > SA3 Crossfire Somersault",
+   "starter": "2MP",
+   "position": "midscreen",
+   "drive": 3,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 4636,
+     "median": 4636
+    }
+   },
+   "flagged": {
+    "counter hit": 2
+   },
+   "best": 4636,
+   "max_dist": 1.6,
+   "oki": null,
+   "composed_from": "2MP > DRC > 2MP > 5MP > 2MP > Double Shot (2MP~MP) > Flash Kick (H)",
+   "super_add": 2000,
+   "super_add_n": 8,
+   "transition_seen": 19,
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4636,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 4636,
+       "median": 4636
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 1.6
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4636,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 4636,
+       "median": 4636
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 1.5
+    }
+   }
+  },
+  {
+   "route": "2MP > 5HP > DRC > 5HK > 5MP > Recoil Cannon (5MP~4HP) > Flash Kick (H) > SA1 Sonic Hurricane",
+   "starter": "2MP",
+   "position": "midscreen",
+   "drive": 3,
+   "super": 1,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 4612,
+     "median": 4612
+    },
+    "punish counter": {
+     "n": 2,
+     "best": 4612,
+     "median": 4612
+    }
+   },
+   "flagged": {
+    "punish counter": 2
+   },
+   "best": 4612,
+   "max_dist": 1.37,
+   "oki": null,
+   "composed_from": "2MP > 5HP > DRC > 5HK > 5MP > Recoil Cannon (5MP~4HP) > Flash Kick (H)",
+   "super_add": 1200,
+   "super_add_n": 3,
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 2,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4612,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 4612,
+       "median": 4612
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 4612,
+       "median": 4612
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.36
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4612,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 4612,
+       "median": 4612
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.37
+    }
+   }
+  },
+  {
+   "route": "2MP > Double Shot (2MP~MP) > Flash Kick (H) > SA3 Crossfire Somersault",
    "starter": "2MP",
    "position": "corner",
    "drive": 0,
@@ -11479,10 +12641,10 @@
    "best": 4440,
    "max_dist": 1.42,
    "oki": null,
-   "composed_from": "2MP > 2MP_TC > Flash Kick (H)",
+   "composed_from": "2MP > Double Shot (2MP~MP) > Flash Kick (H)",
    "super_add": 2000,
    "super_add_n": 5,
-   "transition_seen": 18,
+   "transition_seen": 19,
    "patches": {
     "20261013": 5,
     "20261217": 2
@@ -11534,7 +12696,7 @@
    }
   },
   {
-   "route": "2MP > 2MP_TC > Flash Kick (H) > SA3 Crossfire Somersault",
+   "route": "2MP > Double Shot (2MP~MP) > Flash Kick (H) > SA3 Crossfire Somersault",
    "starter": "2MP",
    "position": "midscreen",
    "drive": 0,
@@ -11566,10 +12728,10 @@
    "best": 4440,
    "max_dist": 1.32,
    "oki": null,
-   "composed_from": "2MP > 2MP_TC > Flash Kick (H)",
+   "composed_from": "2MP > Double Shot (2MP~MP) > Flash Kick (H)",
    "super_add": 2000,
    "super_add_n": 5,
-   "transition_seen": 18,
+   "transition_seen": 19,
    "patches": {
     "20261013": 5,
     "20261217": 3
@@ -11627,7 +12789,7 @@
    }
   },
   {
-   "route": "2MP > DRC > 5MP > 2MP > 2MP_TC > Flash Kick (H) > SA3 Crossfire Somersault",
+   "route": "2MP > DRC > 5MP > 2MP > Double Shot (2MP~MP) > Flash Kick (H) > SA3 Crossfire Somersault",
    "starter": "2MP",
    "position": "midscreen",
    "drive": 3,
@@ -11654,16 +12816,16 @@
    "best": 4430,
    "max_dist": 1.59,
    "oki": null,
-   "composed_from": "2MP > DRC > 5MP > 2MP > 2MP_TC > Flash Kick (H)",
+   "composed_from": "2MP > DRC > 5MP > 2MP > Double Shot (2MP~MP) > Flash Kick (H)",
    "super_add": 2000,
    "super_add_n": 8,
-   "transition_seen": 18,
+   "transition_seen": 19,
    "patches": {
     "20261013": 2
    }
   },
   {
-   "route": "2MP > DRC > 2MP > 2MP_TC > Flash Kick (L) > SA3 Crossfire Somersault",
+   "route": "2MP > DRC > 2MP > Double Shot (2MP~MP) > Flash Kick (L) > SA3 Crossfire Somersault",
    "starter": "2MP",
    "position": "midscreen",
    "drive": 3,
@@ -11690,7 +12852,7 @@
    "best": 4346,
    "max_dist": 1.31,
    "oki": null,
-   "composed_from": "2MP > DRC > 2MP > 2MP_TC > Flash Kick (L)",
+   "composed_from": "2MP > DRC > 2MP > Double Shot (2MP~MP) > Flash Kick (L)",
    "super_add": 2000,
    "super_add_n": 2,
    "transition_seen": 3,
@@ -11699,7 +12861,7 @@
    }
   },
   {
-   "route": "2MP > 2MP_TC > Flash Kick (L) > SA3 Crossfire Somersault",
+   "route": "2MP > Double Shot (2MP~MP) > Flash Kick (L) > SA3 Crossfire Somersault",
    "starter": "2MP",
    "position": "midscreen",
    "drive": 0,
@@ -11725,7 +12887,7 @@
    "best": 4320,
    "max_dist": 1.15,
    "oki": null,
-   "composed_from": "2MP > 2MP_TC > Flash Kick (L)",
+   "composed_from": "2MP > Double Shot (2MP~MP) > Flash Kick (L)",
    "super_add": 2000,
    "super_add_n": 2,
    "transition_seen": 3,
@@ -11764,7 +12926,7 @@
    "composed_from": "2MP > 2LP > Flash Kick (H)",
    "super_add": 2000,
    "super_add_n": 5,
-   "transition_seen": 18,
+   "transition_seen": 19,
    "patches": {
     "20261013": 1,
     "20261217": 1
@@ -11835,7 +12997,7 @@
    "composed_from": "2MP > 2LP > Flash Kick (H)",
    "super_add": 2000,
    "super_add_n": 5,
-   "transition_seen": 18,
+   "transition_seen": 19,
    "patches": {
     "20261013": 2
    }
@@ -11876,7 +13038,260 @@
    }
   },
   {
-   "route": "2MP > 5HP > Flash Kick > SA1 Sonic Hurricane",
+   "route": "2MP > DRC > 5HK > 5MP > Recoil Cannon (5MP~4HP) > Flash Kick (H) > SA1 Sonic Hurricane",
+   "starter": "2MP",
+   "position": "corner",
+   "drive": 3,
+   "super": 1,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "punish counter": {
+     "n": 2,
+     "best": 4076,
+     "median": 4076
+    }
+   },
+   "flagged": {
+    "punish counter": 2
+   },
+   "best": 4076,
+   "max_dist": 1.7,
+   "oki": null,
+   "composed_from": "2MP > DRC > 5HK > 5MP > Recoil Cannon (5MP~4HP) > Flash Kick (H)",
+   "super_add": 1200,
+   "super_add_n": 3,
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4076,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 4076,
+       "median": 4076
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.09
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4076,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 4076,
+       "median": 4076
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.7
+    }
+   }
+  },
+  {
+   "route": "2MP > DRC > 5MP > Recoil Cannon (5MP~4HP) > Flash Kick (H) > SA1 Sonic Hurricane",
+   "starter": "2MP",
+   "position": "midscreen",
+   "drive": 3,
+   "super": 1,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 3,
+     "best": 3906,
+     "median": 3664
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 3664,
+     "median": 3664
+    }
+   },
+   "flagged": {
+    "counter hit": 3,
+    "punish counter": 1
+   },
+   "best": 3906,
+   "max_dist": 1.58,
+   "oki": null,
+   "composed_from": "2MP > DRC > 5MP > Recoil Cannon (5MP~4HP) > Flash Kick (H)",
+   "super_add": 1200,
+   "super_add_n": 3,
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 4
+   }
+  },
+  {
+   "route": "2MP > DRC > 2MP > 5MP > 2MP > Double Shot (2MP~MP) > Flash Kick (H) > SA1 Sonic Hurricane",
+   "starter": "2MP",
+   "position": "midscreen",
+   "drive": 3,
+   "super": 1,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 3836,
+     "median": 3836
+    }
+   },
+   "flagged": {
+    "counter hit": 2
+   },
+   "best": 3836,
+   "max_dist": 1.6,
+   "oki": null,
+   "composed_from": "2MP > DRC > 2MP > 5MP > 2MP > Double Shot (2MP~MP) > Flash Kick (H)",
+   "super_add": 1200,
+   "super_add_n": 3,
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3836,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 3836,
+       "median": 3836
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 1.6
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3836,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 3836,
+       "median": 3836
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 1.5
+    }
+   }
+  },
+  {
+   "route": "2MP > Double Shot (2MP~MP) > Flash Kick (H) > SA1 Sonic Hurricane",
+   "starter": "2MP",
+   "position": "corner",
+   "drive": 0,
+   "super": 1,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 2752,
+     "median": 2752
+    },
+    "counter hit": {
+     "n": 2,
+     "best": 3260,
+     "median": 3260
+    },
+    "punish counter": {
+     "n": 4,
+     "best": 3640,
+     "median": 3192
+    }
+   },
+   "flagged": {
+    "punish counter": 4,
+    "clean hit": 1
+   },
+   "best": 3640,
+   "max_dist": 1.42,
+   "oki": null,
+   "composed_from": "2MP > Double Shot (2MP~MP) > Flash Kick (H)",
+   "super_add": 1200,
+   "super_add_n": 3,
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 5,
+    "20261217": 2
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3640,
+     "damage": {
+      "counter hit": {
+       "n": 2,
+       "best": 3260,
+       "median": 3260
+      },
+      "punish counter": {
+       "n": 3,
+       "best": 3640,
+       "median": 2984
+      }
+     },
+     "flagged": {
+      "punish counter": 3
+     },
+     "max_dist": 1.42
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3400,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 2752,
+       "median": 2752
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 3400,
+       "median": 3400
+      }
+     },
+     "flagged": {
+      "clean hit": 1,
+      "punish counter": 1
+     },
+     "max_dist": 1.39
+    }
+   }
+  },
+  {
+   "route": "2MP > Double Shot (2MP~MP) > Flash Kick (H) > SA1 Sonic Hurricane",
    "starter": "2MP",
    "position": "midscreen",
    "drive": 0,
@@ -11885,59 +13300,394 @@
    "seen": 0,
    "killed": 0,
    "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 2230,
+     "median": 2230
+    },
+    "counter hit": {
+     "n": 2,
+     "best": 3640,
+     "median": 3450
+    },
     "punish counter": {
-     "n": 3,
-     "best": 3870,
-     "median": 2540
+     "n": 5,
+     "best": 3640,
+     "median": 2420
     }
    },
    "flagged": {
-    "punish counter": 3
+    "punish counter": 5,
+    "counter hit": 2
    },
-   "best": 3870,
-   "max_dist": 1.14,
+   "best": 3640,
+   "max_dist": 1.32,
    "oki": null,
-   "composed_from": "2MP > 5HP > Flash Kick",
-   "super_add": 1210,
-   "super_add_n": 2,
-   "transition_seen": 2,
+   "composed_from": "2MP > Double Shot (2MP~MP) > Flash Kick (H)",
+   "super_add": 1200,
+   "super_add_n": 3,
+   "transition_seen": 3,
    "patches": {
-    "20261013": 1,
+    "20261013": 5,
+    "20261217": 3
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3260,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 2230,
+       "median": 2230
+      },
+      "counter hit": {
+       "n": 1,
+       "best": 3260,
+       "median": 3260
+      },
+      "punish counter": {
+       "n": 3,
+       "best": 2420,
+       "median": 2230
+      }
+     },
+     "flagged": {
+      "punish counter": 3,
+      "counter hit": 1
+     },
+     "max_dist": 1.32
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3640,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 3640,
+       "median": 3640
+      },
+      "punish counter": {
+       "n": 2,
+       "best": 3640,
+       "median": 3380
+      }
+     },
+     "flagged": {
+      "punish counter": 2,
+      "counter hit": 1
+     },
+     "max_dist": 1.12
+    }
+   }
+  },
+  {
+   "route": "2MP > Flash Kick (H) > SA1 Sonic Hurricane",
+   "starter": "2MP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 1,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 7,
+     "best": 3640,
+     "median": 3640
+    },
+    "punish counter": {
+     "n": 6,
+     "best": 3640,
+     "median": 3640
+    }
+   },
+   "flagged": {
+    "punish counter": 5,
+    "counter hit": 2
+   },
+   "best": 3640,
+   "max_dist": 1.87,
+   "oki": null,
+   "composed_from": "2MP > Flash Kick (H)",
+   "super_add": 1200,
+   "super_add_n": 3,
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 7,
+    "20261217": 6
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3640,
+     "damage": {
+      "counter hit": {
+       "n": 5,
+       "best": 3640,
+       "median": 3640
+      },
+      "punish counter": {
+       "n": 2,
+       "best": 3640,
+       "median": 3380
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.87
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3640,
+     "damage": {
+      "counter hit": {
+       "n": 2,
+       "best": 3640,
+       "median": 3640
+      },
+      "punish counter": {
+       "n": 4,
+       "best": 3640,
+       "median": 3640
+      }
+     },
+     "flagged": {
+      "counter hit": 2,
+      "punish counter": 4
+     },
+     "max_dist": 1.29
+    }
+   }
+  },
+  {
+   "route": "2MP > Flash Kick (H) > SA1 Sonic Hurricane",
+   "starter": "2MP",
+   "position": "corner",
+   "drive": 0,
+   "super": 1,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 3640,
+     "median": 3640
+    },
+    "punish counter": {
+     "n": 3,
+     "best": 3640,
+     "median": 3640
+    }
+   },
+   "flagged": {
+    "punish counter": 3,
+    "counter hit": 1
+   },
+   "best": 3640,
+   "max_dist": 1.62,
+   "oki": null,
+   "composed_from": "2MP > Flash Kick (H)",
+   "super_add": 1200,
+   "super_add_n": 3,
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 3,
     "20261217": 2
    },
    "by_patch": {
     "20261013": {
      "seen": 0,
      "killed": 0,
-     "best": 2500,
+     "best": 3640,
      "damage": {
-      "punish counter": {
+      "counter hit": {
        "n": 1,
-       "best": 2500,
-       "median": 2500
+       "best": 3640,
+       "median": 3640
+      },
+      "punish counter": {
+       "n": 2,
+       "best": 3640,
+       "median": 3640
       }
      },
      "flagged": {
-      "punish counter": 1
+      "punish counter": 2
+     },
+     "max_dist": 1.3
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3640,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 3640,
+       "median": 3640
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 3320,
+       "median": 3320
+      }
+     },
+     "flagged": {
+      "punish counter": 1,
+      "counter hit": 1
+     },
+     "max_dist": 1.62
+    }
+   }
+  },
+  {
+   "route": "2MP > DRC > 5MP > 2MP > Double Shot (2MP~MP) > Flash Kick (H) > SA1 Sonic Hurricane",
+   "starter": "2MP",
+   "position": "midscreen",
+   "drive": 3,
+   "super": 1,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 2826,
+     "median": 2826
+    },
+    "counter hit": {
+     "n": 1,
+     "best": 3630,
+     "median": 3630
+    }
+   },
+   "flagged": {
+    "clean hit": 1,
+    "counter hit": 1
+   },
+   "best": 3630,
+   "max_dist": 1.59,
+   "oki": null,
+   "composed_from": "2MP > DRC > 5MP > 2MP > Double Shot (2MP~MP) > Flash Kick (H)",
+   "super_add": 1200,
+   "super_add_n": 3,
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
+   "route": "2MP > 2LP > Flash Kick (H) > SA1 Sonic Hurricane",
+   "starter": "2MP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 1,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 2940,
+     "median": 2940
+    },
+    "counter hit": {
+     "n": 1,
+     "best": 3440,
+     "median": 3440
+    }
+   },
+   "flagged": {
+    "counter hit": 1,
+    "clean hit": 1
+   },
+   "best": 3440,
+   "max_dist": 0.7,
+   "oki": null,
+   "composed_from": "2MP > 2LP > Flash Kick (H)",
+   "super_add": 1200,
+   "super_add_n": 3,
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3440,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 3440,
+       "median": 3440
+      }
+     },
+     "flagged": {
+      "counter hit": 1
      },
      "max_dist": 0.7
     },
     "20261217": {
      "seen": 0,
      "killed": 0,
-     "best": 3870,
+     "best": 2940,
      "damage": {
-      "punish counter": {
-       "n": 2,
-       "best": 3870,
-       "median": 3205
+      "clean hit": {
+       "n": 1,
+       "best": 2940,
+       "median": 2940
       }
      },
      "flagged": {
-      "punish counter": 2
+      "clean hit": 1
      },
-     "max_dist": 1.14
+     "max_dist": 0.7
     }
+   }
+  },
+  {
+   "route": "2MP > 2LP > Flash Kick (H) > SA1 Sonic Hurricane",
+   "starter": "2MP",
+   "position": "corner",
+   "drive": 0,
+   "super": 1,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 2450,
+     "median": 2450
+    },
+    "counter hit": {
+     "n": 1,
+     "best": 3340,
+     "median": 3340
+    }
+   },
+   "flagged": {
+    "clean hit": 1,
+    "counter hit": 1
+   },
+   "best": 3340,
+   "max_dist": 0.9,
+   "oki": null,
+   "composed_from": "2MP > 2LP > Flash Kick (H)",
+   "super_add": 1200,
+   "super_add_n": 3,
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -11977,7 +13727,7 @@
    }
   },
   {
-   "route": "4HP > DRC > 5MP > 2HP > Sonic Boom > 2LP > Sonic Boom (M) > 4HP > Sonic Boom > Flash Kick (H) > SA3 Crossfire Somersault",
+   "route": "4HP > DRC > 5MP > 2HP > Sonic Boom (L) > 2LP > Sonic Boom (M) > 4HP > Sonic Boom (L) > Flash Kick (H) > SA3 Crossfire Somersault",
    "starter": "4HP",
    "position": "corner",
    "drive": 3,
@@ -11992,16 +13742,14 @@
      "median": 5501
     }
    },
-   "flagged": {
-    "counter hit": 1
-   },
+   "flagged": {},
    "best": 5501,
-   "max_dist": 1.21,
+   "max_dist": 1.47,
    "oki": null,
-   "composed_from": "4HP > DRC > 5MP > 2HP > Sonic Boom > 2LP > Sonic Boom (M) > 4HP > Sonic Boom > Flash Kick (H)",
+   "composed_from": "4HP > DRC > 5MP > 2HP > Sonic Boom (L) > 2LP > Sonic Boom (M) > 4HP > Sonic Boom (L) > Flash Kick (H)",
    "super_add": 2000,
    "super_add_n": 8,
-   "transition_seen": 18,
+   "transition_seen": 19,
    "patches": {
     "20261013": 2
    }
@@ -12031,13 +13779,13 @@
    "composed_from": "4HP > DRC > 6HP > 2HP > Sonic Boom (H) > 2LP > Flash Kick (H)",
    "super_add": 2000,
    "super_add_n": 8,
-   "transition_seen": 18,
+   "transition_seen": 19,
    "patches": {
     "20261013": 2
    }
   },
   {
-   "route": "4HP > DRC > 5HK > 5MP > 5MP_TC > Flash Kick (H) > SA3 Crossfire Somersault",
+   "route": "4HP > DRC > 5HK > 5MP > Recoil Cannon (5MP~4HP) > Flash Kick (H) > SA3 Crossfire Somersault",
    "starter": "4HP",
    "position": "midscreen",
    "drive": 3,
@@ -12058,16 +13806,16 @@
    "best": 5116,
    "max_dist": 1.38,
    "oki": null,
-   "composed_from": "4HP > DRC > 5HK > 5MP > 5MP_TC > Flash Kick (H)",
+   "composed_from": "4HP > DRC > 5HK > 5MP > Recoil Cannon (5MP~4HP) > Flash Kick (H)",
    "super_add": 2000,
    "super_add_n": 8,
-   "transition_seen": 18,
+   "transition_seen": 19,
    "patches": {
     "20261217": 2
    }
   },
   {
-   "route": "4HP > DRC > 5MP > 5MP_TC > Flash Kick (H) > SA3 Crossfire Somersault",
+   "route": "4HP > DRC > 5MP > Recoil Cannon (5MP~4HP) > Flash Kick (H) > SA3 Crossfire Somersault",
    "starter": "4HP",
    "position": "midscreen",
    "drive": 3,
@@ -12088,16 +13836,44 @@
    "best": 4946,
    "max_dist": 1.43,
    "oki": null,
-   "composed_from": "4HP > DRC > 5MP > 5MP_TC > Flash Kick (H)",
+   "composed_from": "4HP > DRC > 5MP > Recoil Cannon (5MP~4HP) > Flash Kick (H)",
    "super_add": 2000,
    "super_add_n": 8,
-   "transition_seen": 18,
+   "transition_seen": 19,
    "patches": {
     "20261013": 2
    }
   },
   {
-   "route": "4HP > DRC > 5MP > 2MP > 2MP_TC > Flash Kick (H) > SA3 Crossfire Somersault",
+   "route": "4HP > DRC > 5MP > 2HP > Sonic Boom (L) > 2LP > Sonic Boom (M) > 4HP > Sonic Boom (L) > Flash Kick (H) > SA1 Sonic Hurricane",
+   "starter": "4HP",
+   "position": "corner",
+   "drive": 3,
+   "super": 1,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 4701,
+     "median": 4701
+    }
+   },
+   "flagged": {},
+   "best": 4701,
+   "max_dist": 1.47,
+   "oki": null,
+   "composed_from": "4HP > DRC > 5MP > 2HP > Sonic Boom (L) > 2LP > Sonic Boom (M) > 4HP > Sonic Boom (L) > Flash Kick (H)",
+   "super_add": 1200,
+   "super_add_n": 3,
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
+   "route": "4HP > DRC > 5MP > 2MP > Double Shot (2MP~MP) > Flash Kick (H) > SA3 Crossfire Somersault",
    "starter": "4HP",
    "position": "midscreen",
    "drive": 3,
@@ -12118,16 +13894,136 @@
    "best": 4670,
    "max_dist": 1.58,
    "oki": null,
-   "composed_from": "4HP > DRC > 5MP > 2MP > 2MP_TC > Flash Kick (H)",
+   "composed_from": "4HP > DRC > 5MP > 2MP > Double Shot (2MP~MP) > Flash Kick (H)",
    "super_add": 2000,
    "super_add_n": 8,
-   "transition_seen": 18,
+   "transition_seen": 19,
    "patches": {
     "20261013": 2
    }
   },
   {
-   "route": "4LK > 2MP > 2MP_TC > Flash Kick (H) > SA3 Crossfire Somersault",
+   "route": "4HP > DRC > 6HP > 2HP > Sonic Boom (H) > 2LP > Flash Kick (H) > SA1 Sonic Hurricane",
+   "starter": "4HP",
+   "position": "midscreen",
+   "drive": 3,
+   "super": 1,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "punish counter": {
+     "n": 2,
+     "best": 4547,
+     "median": 4547
+    }
+   },
+   "flagged": {
+    "punish counter": 2
+   },
+   "best": 4547,
+   "max_dist": 1.37,
+   "oki": null,
+   "composed_from": "4HP > DRC > 6HP > 2HP > Sonic Boom (H) > 2LP > Flash Kick (H)",
+   "super_add": 1200,
+   "super_add_n": 3,
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
+   "route": "4HP > DRC > 5HK > 5MP > Recoil Cannon (5MP~4HP) > Flash Kick (H) > SA1 Sonic Hurricane",
+   "starter": "4HP",
+   "position": "midscreen",
+   "drive": 3,
+   "super": 1,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 4316,
+     "median": 4316
+    }
+   },
+   "flagged": {
+    "counter hit": 2
+   },
+   "best": 4316,
+   "max_dist": 1.38,
+   "oki": null,
+   "composed_from": "4HP > DRC > 5HK > 5MP > Recoil Cannon (5MP~4HP) > Flash Kick (H)",
+   "super_add": 1200,
+   "super_add_n": 3,
+   "transition_seen": 3,
+   "patches": {
+    "20261217": 2
+   }
+  },
+  {
+   "route": "4HP > DRC > 5MP > Recoil Cannon (5MP~4HP) > Flash Kick (H) > SA1 Sonic Hurricane",
+   "starter": "4HP",
+   "position": "midscreen",
+   "drive": 3,
+   "super": 1,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 4146,
+     "median": 4146
+    }
+   },
+   "flagged": {
+    "counter hit": 2
+   },
+   "best": 4146,
+   "max_dist": 1.43,
+   "oki": null,
+   "composed_from": "4HP > DRC > 5MP > Recoil Cannon (5MP~4HP) > Flash Kick (H)",
+   "super_add": 1200,
+   "super_add_n": 3,
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
+   "route": "4HP > DRC > 5MP > 2MP > Double Shot (2MP~MP) > Flash Kick (H) > SA1 Sonic Hurricane",
+   "starter": "4HP",
+   "position": "midscreen",
+   "drive": 3,
+   "super": 1,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 3870,
+     "median": 3870
+    }
+   },
+   "flagged": {
+    "counter hit": 2
+   },
+   "best": 3870,
+   "max_dist": 1.58,
+   "oki": null,
+   "composed_from": "4HP > DRC > 5MP > 2MP > Double Shot (2MP~MP) > Flash Kick (H)",
+   "super_add": 1200,
+   "super_add_n": 3,
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
+   "route": "4LK > 2MP > Double Shot (2MP~MP) > Flash Kick (H) > SA3 Crossfire Somersault",
    "starter": "4LK",
    "position": "midscreen",
    "drive": 0,
@@ -12148,10 +14044,10 @@
    "best": 4320,
    "max_dist": 1.07,
    "oki": null,
-   "composed_from": "4LK > 2MP > 2MP_TC > Flash Kick (H)",
+   "composed_from": "4LK > 2MP > Double Shot (2MP~MP) > Flash Kick (H)",
    "super_add": 2000,
    "super_add_n": 5,
-   "transition_seen": 18,
+   "transition_seen": 19,
    "patches": {
     "20261013": 1,
     "20261217": 2
@@ -12221,7 +14117,7 @@
    "composed_from": "4LK > 2LP > Flash Kick (H)",
    "super_add": 2000,
    "super_add_n": 5,
-   "transition_seen": 18,
+   "transition_seen": 19,
    "patches": {
     "20261013": 3,
     "20261217": 1
@@ -12284,7 +14180,7 @@
    "composed_from": "4LK > 2LP > Flash Kick (H)",
    "super_add": 2000,
    "super_add_n": 5,
-   "transition_seen": 18,
+   "transition_seen": 19,
    "patches": {
     "20261013": 1,
     "20261217": 1
@@ -12400,48 +14296,7 @@
    }
   },
   {
-   "route": "4LK > 2LP > SA1 Sonic Hurricane",
-   "starter": "4LK",
-   "position": "corner",
-   "drive": 0,
-   "super": 1,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 1,
-     "best": 2160,
-     "median": 2160
-    },
-    "counter hit": {
-     "n": 1,
-     "best": 2260,
-     "median": 2260
-    },
-    "punish counter": {
-     "n": 1,
-     "best": 2260,
-     "median": 2260
-    }
-   },
-   "flagged": {
-    "clean hit": 1,
-    "punish counter": 1
-   },
-   "best": 2260,
-   "max_dist": 1.26,
-   "oki": null,
-   "composed_from": "4LK > 2LP",
-   "super_add": 1360,
-   "super_add_n": 2,
-   "transition_seen": 2,
-   "patches": {
-    "20261013": 3
-   }
-  },
-  {
-   "route": "4LK > 2LP > SA1 Sonic Hurricane",
+   "route": "4LK > 2MP > Double Shot (2MP~MP) > Flash Kick (H) > SA1 Sonic Hurricane",
    "starter": "4LK",
    "position": "midscreen",
    "drive": 0,
@@ -12452,25 +14307,90 @@
    "damage": {
     "counter hit": {
      "n": 3,
-     "best": 2260,
-     "median": 2260
-    },
-    "punish counter": {
-     "n": 1,
-     "best": 2260,
-     "median": 2260
+     "best": 3520,
+     "median": 3520
     }
    },
    "flagged": {
     "counter hit": 3
    },
-   "best": 2260,
-   "max_dist": 1.29,
+   "best": 3520,
+   "max_dist": 1.07,
    "oki": null,
-   "composed_from": "4LK > 2LP",
-   "super_add": 1360,
-   "super_add_n": 2,
-   "transition_seen": 2,
+   "composed_from": "4LK > 2MP > Double Shot (2MP~MP) > Flash Kick (H)",
+   "super_add": 1200,
+   "super_add_n": 3,
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 1,
+    "20261217": 2
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3520,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 3520,
+       "median": 3520
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 1.04
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3520,
+     "damage": {
+      "counter hit": {
+       "n": 2,
+       "best": 3520,
+       "median": 3520
+      }
+     },
+     "flagged": {
+      "counter hit": 2
+     },
+     "max_dist": 1.07
+    }
+   }
+  },
+  {
+   "route": "4LK > 2LP > Flash Kick (H) > SA1 Sonic Hurricane",
+   "starter": "4LK",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 1,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 3,
+     "best": 3320,
+     "median": 3320
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 3320,
+     "median": 3320
+    }
+   },
+   "flagged": {
+    "punish counter": 1
+   },
+   "best": 3320,
+   "max_dist": 0.94,
+   "oki": null,
+   "composed_from": "4LK > 2LP > Flash Kick (H)",
+   "super_add": 1200,
+   "super_add_n": 3,
+   "transition_seen": 3,
    "patches": {
     "20261013": 3,
     "20261217": 1
@@ -12479,39 +14399,95 @@
     "20261013": {
      "seen": 0,
      "killed": 0,
-     "best": 2260,
+     "best": 3320,
      "damage": {
       "counter hit": {
-       "n": 2,
-       "best": 2260,
-       "median": 2260
-      },
-      "punish counter": {
-       "n": 1,
-       "best": 2260,
-       "median": 2260
+       "n": 3,
+       "best": 3320,
+       "median": 3320
       }
      },
-     "flagged": {
-      "counter hit": 2
-     },
-     "max_dist": 1.13
+     "flagged": {},
+     "max_dist": 0.66
     },
     "20261217": {
      "seen": 0,
      "killed": 0,
-     "best": 2260,
+     "best": 3320,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 3320,
+       "median": 3320
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 0.94
+    }
+   }
+  },
+  {
+   "route": "4LK > 2LP > Flash Kick (H) > SA1 Sonic Hurricane",
+   "starter": "4LK",
+   "position": "corner",
+   "drive": 0,
+   "super": 1,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 3320,
+     "median": 3320
+    }
+   },
+   "flagged": {
+    "counter hit": 1
+   },
+   "best": 3320,
+   "max_dist": 1.17,
+   "oki": null,
+   "composed_from": "4LK > 2LP > Flash Kick (H)",
+   "super_add": 1200,
+   "super_add_n": 3,
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3320,
      "damage": {
       "counter hit": {
        "n": 1,
-       "best": 2260,
-       "median": 2260
+       "best": 3320,
+       "median": 3320
+      }
+     },
+     "flagged": {},
+     "max_dist": 1.17
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3320,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 3320,
+       "median": 3320
       }
      },
      "flagged": {
       "counter hit": 1
      },
-     "max_dist": 1.29
+     "max_dist": 0.6
     }
    }
   },
@@ -12540,7 +14516,7 @@
    "composed_from": "5HK > 2MP > Flash Kick (H)",
    "super_add": 2000,
    "super_add_n": 5,
-   "transition_seen": 18,
+   "transition_seen": 19,
    "patches": {
     "20261013": 4,
     "20261217": 2
@@ -12581,6 +14557,71 @@
    }
   },
   {
+   "route": "5HK > 2MP > Flash Kick (H) > SA1 Sonic Hurricane",
+   "starter": "5HK",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 1,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 6,
+     "best": 3620,
+     "median": 3620
+    }
+   },
+   "flagged": {
+    "counter hit": 6
+   },
+   "best": 3620,
+   "max_dist": 1.05,
+   "oki": null,
+   "composed_from": "5HK > 2MP > Flash Kick (H)",
+   "super_add": 1200,
+   "super_add_n": 3,
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 4,
+    "20261217": 2
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3620,
+     "damage": {
+      "counter hit": {
+       "n": 4,
+       "best": 3620,
+       "median": 3620
+      }
+     },
+     "flagged": {
+      "counter hit": 4
+     },
+     "max_dist": 1.05
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3620,
+     "damage": {
+      "counter hit": {
+       "n": 2,
+       "best": 3620,
+       "median": 3620
+      }
+     },
+     "flagged": {
+      "counter hit": 2
+     },
+     "max_dist": 0.95
+    }
+   }
+  },
+  {
    "route": "5HP > 4HK > Flash Kick (H) > SA3 Crossfire Somersault",
    "starter": "5HP",
    "position": "midscreen",
@@ -12590,29 +14631,34 @@
    "seen": 0,
    "killed": 0,
    "damage": {
+    "clean hit": {
+     "n": 2,
+     "best": 3430,
+     "median": 3430
+    },
     "counter hit": {
-     "n": 1,
+     "n": 2,
      "best": 4860,
      "median": 4860
     },
     "punish counter": {
-     "n": 1,
+     "n": 3,
      "best": 4860,
      "median": 4860
     }
    },
    "flagged": {
-    "punish counter": 1
+    "punish counter": 3
    },
    "best": 4860,
-   "max_dist": 1.09,
+   "max_dist": 1.18,
    "oki": null,
    "composed_from": "5HP > 4HK > Flash Kick (H)",
    "super_add": 2000,
    "super_add_n": 5,
-   "transition_seen": 18,
+   "transition_seen": 19,
    "patches": {
-    "20261013": 2
+    "20261013": 7
    }
   },
   {
@@ -12630,14 +14676,19 @@
      "best": 3430,
      "median": 3430
     },
+    "counter hit": {
+     "n": 2,
+     "best": 4860,
+     "median": 4860
+    },
     "punish counter": {
-     "n": 1,
+     "n": 3,
      "best": 4860,
      "median": 4860
     }
    },
    "flagged": {
-    "punish counter": 1
+    "punish counter": 3
    },
    "best": 4860,
    "max_dist": 1.08,
@@ -12645,127 +14696,7 @@
    "composed_from": "5HP > 4HK > Flash Kick (H)",
    "super_add": 2000,
    "super_add_n": 5,
-   "transition_seen": 18,
-   "patches": {
-    "20261013": 2
-   }
-  },
-  {
-   "route": "5HP > 4HK > Flash Kick > SA1 Sonic Hurricane",
-   "starter": "5HP",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 1,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 2,
-     "best": 2640,
-     "median": 2640
-    },
-    "counter hit": {
-     "n": 3,
-     "best": 4070,
-     "median": 3930
-    },
-    "punish counter": {
-     "n": 4,
-     "best": 4070,
-     "median": 3215
-    }
-   },
-   "flagged": {
-    "punish counter": 4
-   },
-   "best": 4070,
-   "max_dist": 1.18,
-   "oki": null,
-   "composed_from": "5HP > 4HK > Flash Kick",
-   "super_add": 1210,
-   "super_add_n": 2,
-   "transition_seen": 2,
-   "patches": {
-    "20261013": 8,
-    "20261217": 1
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 0,
-     "killed": 0,
-     "best": 4070,
-     "damage": {
-      "clean hit": {
-       "n": 2,
-       "best": 2640,
-       "median": 2640
-      },
-      "counter hit": {
-       "n": 3,
-       "best": 4070,
-       "median": 3930
-      },
-      "punish counter": {
-       "n": 3,
-       "best": 4070,
-       "median": 3790
-      }
-     },
-     "flagged": {
-      "punish counter": 3
-     },
-     "max_dist": 1.18
-    },
-    "20261217": {
-     "seen": 0,
-     "killed": 0,
-     "best": 2605,
-     "damage": {
-      "punish counter": {
-       "n": 1,
-       "best": 2605,
-       "median": 2605
-      }
-     },
-     "flagged": {
-      "punish counter": 1
-     },
-     "max_dist": 0.7
-    }
-   }
-  },
-  {
-   "route": "5HP > 4HK > Flash Kick > SA1 Sonic Hurricane",
-   "starter": "5HP",
-   "position": "corner",
-   "drive": 0,
-   "super": 1,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 3,
-     "best": 4070,
-     "median": 4070
-    },
-    "punish counter": {
-     "n": 3,
-     "best": 4070,
-     "median": 4000
-    }
-   },
-   "flagged": {
-    "punish counter": 3
-   },
-   "best": 4070,
-   "max_dist": 1.06,
-   "oki": null,
-   "composed_from": "5HP > 4HK > Flash Kick",
-   "super_add": 1210,
-   "super_add_n": 2,
-   "transition_seen": 2,
+   "transition_seen": 19,
    "patches": {
     "20261013": 6
    }
@@ -12785,6 +14716,11 @@
      "best": 3360,
      "median": 3325
     },
+    "counter hit": {
+     "n": 1,
+     "best": 4720,
+     "median": 4720
+    },
     "punish counter": {
      "n": 1,
      "best": 3360,
@@ -12794,7 +14730,7 @@
    "flagged": {
     "punish counter": 1
    },
-   "best": 3360,
+   "best": 4720,
    "max_dist": 0.77,
    "oki": null,
    "composed_from": "5HP > 4HK > Flash Kick (L)",
@@ -12802,11 +14738,161 @@
    "super_add_n": 2,
    "transition_seen": 3,
    "patches": {
-    "20261013": 3
+    "20261013": 4
    }
   },
   {
-   "route": "5MP > 2MP > 2MP_TC > Flash Kick (H) > SA3 Crossfire Somersault",
+   "route": "5HP > 4HK > Flash Kick (H) > SA1 Sonic Hurricane",
+   "starter": "5HP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 1,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 2,
+     "best": 2630,
+     "median": 2630
+    },
+    "counter hit": {
+     "n": 2,
+     "best": 4060,
+     "median": 4060
+    },
+    "punish counter": {
+     "n": 3,
+     "best": 4060,
+     "median": 4060
+    }
+   },
+   "flagged": {
+    "punish counter": 3
+   },
+   "best": 4060,
+   "max_dist": 1.18,
+   "oki": null,
+   "composed_from": "5HP > 4HK > Flash Kick (H)",
+   "super_add": 1200,
+   "super_add_n": 3,
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 7
+   }
+  },
+  {
+   "route": "5HP > 4HK > Flash Kick (H) > SA1 Sonic Hurricane",
+   "starter": "5HP",
+   "position": "corner",
+   "drive": 0,
+   "super": 1,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 2630,
+     "median": 2630
+    },
+    "counter hit": {
+     "n": 2,
+     "best": 4060,
+     "median": 4060
+    },
+    "punish counter": {
+     "n": 3,
+     "best": 4060,
+     "median": 4060
+    }
+   },
+   "flagged": {
+    "punish counter": 3
+   },
+   "best": 4060,
+   "max_dist": 1.08,
+   "oki": null,
+   "composed_from": "5HP > 4HK > Flash Kick (H)",
+   "super_add": 1200,
+   "super_add_n": 3,
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 6
+   }
+  },
+  {
+   "route": "5LK > 5MP > 2MP > Double Shot (2MP~MP) > Flash Kick (H) > SA3 Crossfire Somersault",
+   "starter": "5LK",
+   "position": "corner",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 3880,
+     "median": 3880
+    },
+    "counter hit": {
+     "n": 1,
+     "best": 4020,
+     "median": 4020
+    }
+   },
+   "flagged": {
+    "clean hit": 1
+   },
+   "best": 4020,
+   "max_dist": 0.79,
+   "oki": null,
+   "composed_from": "5LK > 5MP > 2MP > Double Shot (2MP~MP) > Flash Kick (H)",
+   "super_add": 2000,
+   "super_add_n": 8,
+   "transition_seen": 19,
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
+   "route": "5LK > 5MP > 2MP > Double Shot (2MP~MP) > Flash Kick (H) > SA1 Sonic Hurricane",
+   "starter": "5LK",
+   "position": "corner",
+   "drive": 0,
+   "super": 1,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 3080,
+     "median": 3080
+    },
+    "counter hit": {
+     "n": 1,
+     "best": 3220,
+     "median": 3220
+    }
+   },
+   "flagged": {
+    "clean hit": 1
+   },
+   "best": 3220,
+   "max_dist": 0.79,
+   "oki": null,
+   "composed_from": "5LK > 5MP > 2MP > Double Shot (2MP~MP) > Flash Kick (H)",
+   "super_add": 1200,
+   "super_add_n": 3,
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
+   "route": "5MP > 2MP > Double Shot (2MP~MP) > Flash Kick (H) > SA3 Crossfire Somersault",
    "starter": "5MP",
    "position": "midscreen",
    "drive": 0,
@@ -12833,10 +14919,10 @@
    "best": 4440,
    "max_dist": 0.7,
    "oki": null,
-   "composed_from": "5MP > 2MP > 2MP_TC > Flash Kick (H)",
+   "composed_from": "5MP > 2MP > Double Shot (2MP~MP) > Flash Kick (H)",
    "super_add": 2000,
    "super_add_n": 5,
-   "transition_seen": 18,
+   "transition_seen": 19,
    "patches": {
     "20261013": 2,
     "20261217": 1
@@ -12882,7 +14968,7 @@
    }
   },
   {
-   "route": "5MP > 5MP_TC > Flash Kick (H) > SA3 Crossfire Somersault",
+   "route": "5MP > Recoil Cannon (5MP~4HP) > Flash Kick (H) > SA3 Crossfire Somersault",
    "starter": "5MP",
    "position": "midscreen",
    "drive": 0,
@@ -12909,10 +14995,10 @@
    "best": 4440,
    "max_dist": 1.07,
    "oki": null,
-   "composed_from": "5MP > 5MP_TC > Flash Kick (H)",
+   "composed_from": "5MP > Recoil Cannon (5MP~4HP) > Flash Kick (H)",
    "super_add": 2000,
    "super_add_n": 5,
-   "transition_seen": 18,
+   "transition_seen": 19,
    "patches": {
     "20261013": 3,
     "20261217": 1
@@ -12988,13 +15074,13 @@
    "composed_from": "5MP > 2MP > Flash Kick (H)",
    "super_add": 2000,
    "super_add_n": 5,
-   "transition_seen": 18,
+   "transition_seen": 19,
    "patches": {
     "20261217": 2
    }
   },
   {
-   "route": "5MP > 2MP > 2MP_TC > Flash Kick (H) > SA3 Crossfire Somersault",
+   "route": "5MP > 2MP > Double Shot (2MP~MP) > Flash Kick (H) > SA3 Crossfire Somersault",
    "starter": "5MP",
    "position": "corner",
    "drive": 0,
@@ -13015,16 +15101,234 @@
    "best": 4440,
    "max_dist": 0.7,
    "oki": null,
-   "composed_from": "5MP > 2MP > 2MP_TC > Flash Kick (H)",
+   "composed_from": "5MP > 2MP > Double Shot (2MP~MP) > Flash Kick (H)",
    "super_add": 2000,
    "super_add_n": 5,
-   "transition_seen": 18,
+   "transition_seen": 19,
    "patches": {
     "20261217": 2
    }
   },
   {
-   "route": "6HP > 2HP > Sonic Boom > 2LP > Flash Kick (H) > SA3 Crossfire Somersault",
+   "route": "5MP > 2MP > Double Shot (2MP~MP) > Flash Kick (H) > SA1 Sonic Hurricane",
+   "starter": "5MP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 1,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 3520,
+     "median": 3520
+    },
+    "counter hit": {
+     "n": 2,
+     "best": 3640,
+     "median": 3240
+    }
+   },
+   "flagged": {
+    "clean hit": 1,
+    "counter hit": 1
+   },
+   "best": 3640,
+   "max_dist": 0.7,
+   "oki": null,
+   "composed_from": "5MP > 2MP > Double Shot (2MP~MP) > Flash Kick (H)",
+   "super_add": 1200,
+   "super_add_n": 3,
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 2,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3520,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 3520,
+       "median": 3520
+      },
+      "counter hit": {
+       "n": 1,
+       "best": 2840,
+       "median": 2840
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 0.7
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3640,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 3640,
+       "median": 3640
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 0.7
+    }
+   }
+  },
+  {
+   "route": "5MP > Recoil Cannon (5MP~4HP) > Flash Kick (H) > SA1 Sonic Hurricane",
+   "starter": "5MP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 1,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 2,
+     "best": 3520,
+     "median": 3520
+    },
+    "counter hit": {
+     "n": 2,
+     "best": 3640,
+     "median": 3640
+    }
+   },
+   "flagged": {
+    "clean hit": 2,
+    "counter hit": 1
+   },
+   "best": 3640,
+   "max_dist": 1.07,
+   "oki": null,
+   "composed_from": "5MP > Recoil Cannon (5MP~4HP) > Flash Kick (H)",
+   "super_add": 1200,
+   "super_add_n": 3,
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 3,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3640,
+     "damage": {
+      "clean hit": {
+       "n": 2,
+       "best": 3520,
+       "median": 3520
+      },
+      "counter hit": {
+       "n": 1,
+       "best": 3640,
+       "median": 3640
+      }
+     },
+     "flagged": {
+      "clean hit": 2
+     },
+     "max_dist": 1.07
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3640,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 3640,
+       "median": 3640
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 0.97
+    }
+   }
+  },
+  {
+   "route": "5MP > 2MP > Flash Kick (H) > SA1 Sonic Hurricane",
+   "starter": "5MP",
+   "position": "corner",
+   "drive": 0,
+   "super": 1,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 3520,
+     "median": 3520
+    },
+    "counter hit": {
+     "n": 1,
+     "best": 3640,
+     "median": 3640
+    }
+   },
+   "flagged": {
+    "clean hit": 1,
+    "counter hit": 1
+   },
+   "best": 3640,
+   "max_dist": 0.9,
+   "oki": null,
+   "composed_from": "5MP > 2MP > Flash Kick (H)",
+   "super_add": 1200,
+   "super_add_n": 3,
+   "transition_seen": 3,
+   "patches": {
+    "20261217": 2
+   }
+  },
+  {
+   "route": "5MP > 2MP > Double Shot (2MP~MP) > Flash Kick (H) > SA1 Sonic Hurricane",
+   "starter": "5MP",
+   "position": "corner",
+   "drive": 0,
+   "super": 1,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 3640,
+     "median": 3640
+    }
+   },
+   "flagged": {
+    "counter hit": 2
+   },
+   "best": 3640,
+   "max_dist": 0.7,
+   "oki": null,
+   "composed_from": "5MP > 2MP > Double Shot (2MP~MP) > Flash Kick (H)",
+   "super_add": 1200,
+   "super_add_n": 3,
+   "transition_seen": 3,
+   "patches": {
+    "20261217": 2
+   }
+  },
+  {
+   "route": "6HP > 2HP > Sonic Boom (L) > 2LP > Flash Kick (H) > SA3 Crossfire Somersault",
    "starter": "6HP",
    "position": "midscreen",
    "drive": 0,
@@ -13050,16 +15354,51 @@
    "best": 5390,
    "max_dist": 0.75,
    "oki": null,
-   "composed_from": "6HP > 2HP > Sonic Boom > 2LP > Flash Kick (H)",
+   "composed_from": "6HP > 2HP > Sonic Boom (L) > 2LP > Flash Kick (H)",
    "super_add": 2000,
    "super_add_n": 8,
-   "transition_seen": 18,
+   "transition_seen": 19,
    "patches": {
     "20261013": 2
    }
   },
   {
-   "route": "6MK > 5LK > DRC > 2LP > 5MP > 5MP_TC > Flash Kick (H) > SA3 Crossfire Somersault",
+   "route": "6HP > 2HP > Sonic Boom (L) > 2LP > Flash Kick (H) > SA1 Sonic Hurricane",
+   "starter": "6HP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 1,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 4590,
+     "median": 4590
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 4590,
+     "median": 4590
+    }
+   },
+   "flagged": {
+    "punish counter": 1
+   },
+   "best": 4590,
+   "max_dist": 0.75,
+   "oki": null,
+   "composed_from": "6HP > 2HP > Sonic Boom (L) > 2LP > Flash Kick (H)",
+   "super_add": 1200,
+   "super_add_n": 3,
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
+   "route": "6MK > 5LK > DRC > 2LP > 5MP > Recoil Cannon (5MP~4HP) > Flash Kick (H) > SA3 Crossfire Somersault",
    "starter": "6MK",
    "position": "midscreen",
    "drive": 3,
@@ -13080,10 +15419,10 @@
    "best": 4592,
    "max_dist": 0.99,
    "oki": null,
-   "composed_from": "6MK > 5LK > DRC > 2LP > 5MP > 5MP_TC > Flash Kick (H)",
+   "composed_from": "6MK > 5LK > DRC > 2LP > 5MP > Recoil Cannon (5MP~4HP) > Flash Kick (H)",
    "super_add": 2000,
    "super_add_n": 8,
-   "transition_seen": 18,
+   "transition_seen": 19,
    "patches": {
     "20261013": 1,
     "20261217": 1
@@ -13124,6 +15463,71 @@
    }
   },
   {
+   "route": "6MK > 5LK > DRC > 2LP > 5MP > Recoil Cannon (5MP~4HP) > Flash Kick (H) > SA1 Sonic Hurricane",
+   "starter": "6MK",
+   "position": "midscreen",
+   "drive": 3,
+   "super": 1,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 3792,
+     "median": 3792
+    }
+   },
+   "flagged": {
+    "counter hit": 2
+   },
+   "best": 3792,
+   "max_dist": 0.99,
+   "oki": null,
+   "composed_from": "6MK > 5LK > DRC > 2LP > 5MP > Recoil Cannon (5MP~4HP) > Flash Kick (H)",
+   "super_add": 1200,
+   "super_add_n": 3,
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3792,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 3792,
+       "median": 3792
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 0.91
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3792,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 3792,
+       "median": 3792
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 0.99
+    }
+   }
+  },
+  {
    "route": "6MP > 2MP > Flash Kick (H) > SA3 Crossfire Somersault",
    "starter": "6MP",
    "position": "midscreen",
@@ -13134,7 +15538,7 @@
    "killed": 0,
    "damage": {
     "clean hit": {
-     "n": 6,
+     "n": 8,
      "best": 4520,
      "median": 4520
     },
@@ -13146,7 +15550,7 @@
    },
    "flagged": {
     "punish counter": 1,
-    "clean hit": 5
+    "clean hit": 6
    },
    "best": 4680,
    "max_dist": 1.03,
@@ -13154,13 +15558,84 @@
    "composed_from": "6MP > 2MP > Flash Kick (H)",
    "super_add": 2000,
    "super_add_n": 5,
-   "transition_seen": 18,
+   "transition_seen": 19,
    "patches": {
-    "20261013": 7
+    "20261013": 9
    }
   },
   {
-   "route": "6MP > 2MP > 2MP_TC > Flash Kick (H) > SA3 Crossfire Somersault",
+   "route": "6MP > 2MP > Flash Kick (H) > SA3 Crossfire Somersault",
+   "starter": "6MP",
+   "position": "corner",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 3,
+     "best": 4520,
+     "median": 4520
+    },
+    "counter hit": {
+     "n": 1,
+     "best": 4680,
+     "median": 4680
+    }
+   },
+   "flagged": {
+    "clean hit": 2,
+    "counter hit": 1
+   },
+   "best": 4680,
+   "max_dist": 0.86,
+   "oki": null,
+   "composed_from": "6MP > 2MP > Flash Kick (H)",
+   "super_add": 2000,
+   "super_add_n": 5,
+   "transition_seen": 19,
+   "patches": {
+    "20261013": 3,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4520,
+     "damage": {
+      "clean hit": {
+       "n": 3,
+       "best": 4520,
+       "median": 4520
+      }
+     },
+     "flagged": {
+      "clean hit": 2
+     },
+     "max_dist": 0.86
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4680,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 4680,
+       "median": 4680
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 0.7
+    }
+   }
+  },
+  {
+   "route": "6MP > 2MP > Double Shot (2MP~MP) > Flash Kick (H) > SA3 Crossfire Somersault",
    "starter": "6MP",
    "position": "corner",
    "drive": 0,
@@ -13175,38 +15650,45 @@
      "median": 4520
     },
     "counter hit": {
-     "n": 2,
+     "n": 3,
      "best": 4680,
      "median": 4680
     }
    },
    "flagged": {
-    "counter hit": 2
+    "counter hit": 3
    },
    "best": 4680,
    "max_dist": 0.75,
    "oki": null,
-   "composed_from": "6MP > 2MP > 2MP_TC > Flash Kick (H)",
+   "composed_from": "6MP > 2MP > Double Shot (2MP~MP) > Flash Kick (H)",
    "super_add": 2000,
    "super_add_n": 5,
-   "transition_seen": 18,
+   "transition_seen": 19,
    "patches": {
-    "20261013": 1,
+    "20261013": 2,
     "20261217": 2
    },
    "by_patch": {
     "20261013": {
      "seen": 0,
      "killed": 0,
-     "best": 4520,
+     "best": 4680,
      "damage": {
       "clean hit": {
        "n": 1,
        "best": 4520,
        "median": 4520
+      },
+      "counter hit": {
+       "n": 1,
+       "best": 4680,
+       "median": 4680
       }
      },
-     "flagged": {},
+     "flagged": {
+      "counter hit": 1
+     },
      "max_dist": 0.75
     },
     "20261217": {
@@ -13228,7 +15710,7 @@
    }
   },
   {
-   "route": "6MP > 2MP > 2MP_TC > Flash Kick (H) > SA3 Crossfire Somersault",
+   "route": "6MP > 2MP > Double Shot (2MP~MP) > Flash Kick (H) > SA3 Crossfire Somersault",
    "starter": "6MP",
    "position": "midscreen",
    "drive": 0,
@@ -13255,10 +15737,10 @@
    "best": 4680,
    "max_dist": 0.92,
    "oki": null,
-   "composed_from": "6MP > 2MP > 2MP_TC > Flash Kick (H)",
+   "composed_from": "6MP > 2MP > Double Shot (2MP~MP) > Flash Kick (H)",
    "super_add": 2000,
    "super_add_n": 5,
-   "transition_seen": 18,
+   "transition_seen": 19,
    "patches": {
     "20261013": 2,
     "20261217": 1
@@ -13299,9 +15781,9 @@
    }
   },
   {
-   "route": "6MP > 2MP > Flash Kick (H) > SA3 Crossfire Somersault",
+   "route": "6MP > 2MP > Flash Kick (L) > SA3 Crossfire Somersault",
    "starter": "6MP",
-   "position": "corner",
+   "position": "midscreen",
    "drive": 0,
    "super": 3,
    "stocks": 0,
@@ -13309,29 +15791,29 @@
    "killed": 0,
    "damage": {
     "clean hit": {
-     "n": 2,
-     "best": 4520,
-     "median": 4520
+     "n": 1,
+     "best": 4360,
+     "median": 4360
     },
     "counter hit": {
      "n": 1,
-     "best": 4680,
-     "median": 4680
+     "best": 4520,
+     "median": 4520
     }
    },
    "flagged": {
-    "clean hit": 2,
-    "counter hit": 1
+    "counter hit": 1,
+    "clean hit": 1
    },
-   "best": 4680,
-   "max_dist": 0.86,
+   "best": 4520,
+   "max_dist": 0.8,
    "oki": null,
-   "composed_from": "6MP > 2MP > Flash Kick (H)",
+   "composed_from": "6MP > 2MP > Flash Kick (L)",
    "super_add": 2000,
-   "super_add_n": 5,
-   "transition_seen": 18,
+   "super_add_n": 2,
+   "transition_seen": 3,
    "patches": {
-    "20261013": 2,
+    "20261013": 1,
     "20261217": 1
    },
    "by_patch": {
@@ -13340,10 +15822,117 @@
      "killed": 0,
      "best": 4520,
      "damage": {
-      "clean hit": {
-       "n": 2,
+      "counter hit": {
+       "n": 1,
        "best": 4520,
        "median": 4520
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 0.8
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4360,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 4360,
+       "median": 4360
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 0.7
+    }
+   }
+  },
+  {
+   "route": "6MP > 2MP > Flash Kick (H) > SA1 Sonic Hurricane",
+   "starter": "6MP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 1,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 8,
+     "best": 3720,
+     "median": 3720
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 3880,
+     "median": 3880
+    }
+   },
+   "flagged": {
+    "punish counter": 1,
+    "clean hit": 6
+   },
+   "best": 3880,
+   "max_dist": 1.03,
+   "oki": null,
+   "composed_from": "6MP > 2MP > Flash Kick (H)",
+   "super_add": 1200,
+   "super_add_n": 3,
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 9
+   }
+  },
+  {
+   "route": "6MP > 2MP > Flash Kick (H) > SA1 Sonic Hurricane",
+   "starter": "6MP",
+   "position": "corner",
+   "drive": 0,
+   "super": 1,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 3,
+     "best": 3720,
+     "median": 3720
+    },
+    "counter hit": {
+     "n": 1,
+     "best": 3880,
+     "median": 3880
+    }
+   },
+   "flagged": {
+    "clean hit": 2,
+    "counter hit": 1
+   },
+   "best": 3880,
+   "max_dist": 0.86,
+   "oki": null,
+   "composed_from": "6MP > 2MP > Flash Kick (H)",
+   "super_add": 1200,
+   "super_add_n": 3,
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 3,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3720,
+     "damage": {
+      "clean hit": {
+       "n": 3,
+       "best": 3720,
+       "median": 3720
       }
      },
      "flagged": {
@@ -13354,12 +15943,12 @@
     "20261217": {
      "seen": 0,
      "killed": 0,
-     "best": 4680,
+     "best": 3880,
      "damage": {
       "counter hit": {
        "n": 1,
-       "best": 4680,
-       "median": 4680
+       "best": 3880,
+       "median": 3880
       }
      },
      "flagged": {
@@ -13370,8 +15959,154 @@
    }
   },
   {
-   "route": "6MP > Flash Kick (L) > SA3 Crossfire Somersault",
+   "route": "6MP > 2MP > Double Shot (2MP~MP) > Flash Kick (H) > SA1 Sonic Hurricane",
    "starter": "6MP",
+   "position": "corner",
+   "drive": 0,
+   "super": 1,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 3720,
+     "median": 3720
+    },
+    "counter hit": {
+     "n": 3,
+     "best": 3880,
+     "median": 3880
+    }
+   },
+   "flagged": {
+    "counter hit": 3
+   },
+   "best": 3880,
+   "max_dist": 0.75,
+   "oki": null,
+   "composed_from": "6MP > 2MP > Double Shot (2MP~MP) > Flash Kick (H)",
+   "super_add": 1200,
+   "super_add_n": 3,
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 2,
+    "20261217": 2
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3880,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 3720,
+       "median": 3720
+      },
+      "counter hit": {
+       "n": 1,
+       "best": 3880,
+       "median": 3880
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 0.75
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3880,
+     "damage": {
+      "counter hit": {
+       "n": 2,
+       "best": 3880,
+       "median": 3880
+      }
+     },
+     "flagged": {
+      "counter hit": 2
+     },
+     "max_dist": 0.75
+    }
+   }
+  },
+  {
+   "route": "6MP > 2MP > Double Shot (2MP~MP) > Flash Kick (H) > SA1 Sonic Hurricane",
+   "starter": "6MP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 1,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 2,
+     "best": 3720,
+     "median": 3720
+    },
+    "counter hit": {
+     "n": 1,
+     "best": 3880,
+     "median": 3880
+    }
+   },
+   "flagged": {
+    "clean hit": 2,
+    "counter hit": 1
+   },
+   "best": 3880,
+   "max_dist": 0.92,
+   "oki": null,
+   "composed_from": "6MP > 2MP > Double Shot (2MP~MP) > Flash Kick (H)",
+   "super_add": 1200,
+   "super_add_n": 3,
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 2,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3720,
+     "damage": {
+      "clean hit": {
+       "n": 2,
+       "best": 3720,
+       "median": 3720
+      }
+     },
+     "flagged": {
+      "clean hit": 2
+     },
+     "max_dist": 0.92
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3880,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 3880,
+       "median": 3880
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 0.7
+    }
+   }
+  },
+  {
+   "route": "Drake Fang (2MK~6MP) > Flash Kick (L) > SA3 Crossfire Somersault",
+   "starter": "Drake Fang (2MK~6MP)",
    "position": "midscreen",
    "drive": 0,
    "super": 3,
@@ -13391,7 +16126,7 @@
    "best": 4432,
    "max_dist": 1.26,
    "oki": null,
-   "composed_from": "6MP > Flash Kick (L)",
+   "composed_from": "Drake Fang (2MK~6MP) > Flash Kick (L)",
    "super_add": 2000,
    "super_add_n": 2,
    "transition_seen": 3,
@@ -13435,8 +16170,8 @@
    }
   },
   {
-   "route": "6MP > Flash Kick (L) > SA3 Crossfire Somersault",
-   "starter": "6MP",
+   "route": "Drake Fang (2MK~6MP) > Flash Kick (L) > SA3 Crossfire Somersault",
+   "starter": "Drake Fang (2MK~6MP)",
    "position": "corner",
    "drive": 0,
    "super": 3,
@@ -13456,7 +16191,7 @@
    "best": 4160,
    "max_dist": 1.17,
    "oki": null,
-   "composed_from": "6MP > Flash Kick (L)",
+   "composed_from": "Drake Fang (2MK~6MP) > Flash Kick (L)",
    "super_add": 2000,
    "super_add_n": 2,
    "transition_seen": 3,
@@ -13500,72 +16235,102 @@
    }
   },
   {
-   "route": "6MP > 2MP > Flash Kick > SA1 Sonic Hurricane",
-   "starter": "6MP",
+   "route": "Drive Impact > 4HK > Flash Kick (H) > SA3 Crossfire Somersault",
+   "starter": "Drive Impact",
    "position": "midscreen",
    "drive": 0,
-   "super": 1,
+   "super": 3,
    "stocks": 0,
    "seen": 0,
    "killed": 0,
    "damage": {
     "clean hit": {
-     "n": 3,
-     "best": 3730,
-     "median": 3730
+     "n": 2,
+     "best": 5040,
+     "median": 4890
     }
    },
    "flagged": {
     "clean hit": 2
    },
-   "best": 3730,
-   "max_dist": 1.01,
+   "best": 5040,
+   "max_dist": 0.74,
    "oki": null,
-   "composed_from": "6MP > 2MP > Flash Kick",
-   "super_add": 1210,
-   "super_add_n": 2,
-   "transition_seen": 2,
+   "composed_from": "Drive Impact > 4HK > Flash Kick (H)",
+   "super_add": 2000,
+   "super_add_n": 5,
+   "transition_seen": 19,
    "patches": {
-    "20261013": 2,
+    "20261217": 2
+   }
+  },
+  {
+   "route": "Drive Impact > 2HP > Flash Kick (H) > SA3 Crossfire Somersault",
+   "starter": "Drive Impact",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 2,
+     "best": 4960,
+     "median": 4330
+    }
+   },
+   "flagged": {
+    "clean hit": 2
+   },
+   "best": 4960,
+   "max_dist": 0.79,
+   "oki": null,
+   "composed_from": "Drive Impact > 2HP > Flash Kick (H)",
+   "super_add": 2000,
+   "super_add_n": 5,
+   "transition_seen": 19,
+   "patches": {
+    "20261013": 1,
     "20261217": 1
    },
    "by_patch": {
     "20261013": {
      "seen": 0,
      "killed": 0,
-     "best": 3730,
+     "best": 4960,
      "damage": {
       "clean hit": {
-       "n": 2,
-       "best": 3730,
-       "median": 3730
+       "n": 1,
+       "best": 4960,
+       "median": 4960
       }
      },
      "flagged": {
       "clean hit": 1
      },
-     "max_dist": 1.01
+     "max_dist": 0.74
     },
     "20261217": {
      "seen": 0,
      "killed": 0,
-     "best": 3570,
+     "best": 3700,
      "damage": {
       "clean hit": {
        "n": 1,
-       "best": 3570,
-       "median": 3570
+       "best": 3700,
+       "median": 3700
       }
      },
      "flagged": {
       "clean hit": 1
      },
-     "max_dist": 0.7
+     "max_dist": 0.79
     }
    }
   },
   {
-   "route": "Drive Impact > 4HK > Flash Kick > SA1 Sonic Hurricane",
+   "route": "Drive Impact > 4HK > Flash Kick (H) > SA1 Sonic Hurricane",
    "starter": "Drive Impact",
    "position": "midscreen",
    "drive": 0,
@@ -13576,26 +16341,91 @@
    "damage": {
     "clean hit": {
      "n": 2,
-     "best": 4250,
-     "median": 4100
+     "best": 4240,
+     "median": 4090
     }
    },
    "flagged": {
     "clean hit": 2
    },
-   "best": 4250,
+   "best": 4240,
    "max_dist": 0.74,
    "oki": null,
-   "composed_from": "Drive Impact > 4HK > Flash Kick",
-   "super_add": 1210,
-   "super_add_n": 2,
-   "transition_seen": 2,
+   "composed_from": "Drive Impact > 4HK > Flash Kick (H)",
+   "super_add": 1200,
+   "super_add_n": 3,
+   "transition_seen": 3,
    "patches": {
     "20261217": 2
    }
   },
   {
-   "route": "Sonic Boom (L) > DR > 2MP > 2MP_TC > Flash Kick (H) > SA3 Crossfire Somersault",
+   "route": "Drive Impact > 2HP > Flash Kick (H) > SA1 Sonic Hurricane",
+   "starter": "Drive Impact",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 1,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 2,
+     "best": 4160,
+     "median": 3530
+    }
+   },
+   "flagged": {
+    "clean hit": 2
+   },
+   "best": 4160,
+   "max_dist": 0.79,
+   "oki": null,
+   "composed_from": "Drive Impact > 2HP > Flash Kick (H)",
+   "super_add": 1200,
+   "super_add_n": 3,
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4160,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 4160,
+       "median": 4160
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 0.74
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 2900,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 2900,
+       "median": 2900
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 0.79
+    }
+   }
+  },
+  {
+   "route": "Sonic Boom (L) > DR > 2MP > Double Shot (2MP~MP) > Flash Kick (H) > SA3 Crossfire Somersault",
    "starter": "Sonic Boom (L)",
    "position": "midscreen",
    "drive": 1,
@@ -13616,10 +16446,40 @@
    "best": 5160,
    "max_dist": 2.05,
    "oki": null,
-   "composed_from": "Sonic Boom (L) > DR > 2MP > 2MP_TC > Flash Kick (H)",
+   "composed_from": "Sonic Boom (L) > DR > 2MP > Double Shot (2MP~MP) > Flash Kick (H)",
    "super_add": 2000,
    "super_add_n": 8,
-   "transition_seen": 18,
+   "transition_seen": 19,
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
+   "route": "Sonic Boom (L) > DR > 2MP > Double Shot (2MP~MP) > Flash Kick (H) > SA1 Sonic Hurricane",
+   "starter": "Sonic Boom (L)",
+   "position": "midscreen",
+   "drive": 1,
+   "super": 1,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 4360,
+     "median": 3995
+    }
+   },
+   "flagged": {
+    "counter hit": 2
+   },
+   "best": 4360,
+   "max_dist": 2.05,
+   "oki": null,
+   "composed_from": "Sonic Boom (L) > DR > 2MP > Double Shot (2MP~MP) > Flash Kick (H)",
+   "super_add": 1200,
+   "super_add_n": 3,
+   "transition_seen": 3,
    "patches": {
     "20261013": 2
    }
@@ -13655,7 +16515,43 @@
    "composed_from": "Sonic Boom (L) > DR > 2LP > 2MP > Flash Kick (H)",
    "super_add": 2000,
    "super_add_n": 8,
-   "transition_seen": 18,
+   "transition_seen": 19,
+   "patches": {
+    "20261217": 2
+   }
+  },
+  {
+   "route": "Sonic Boom (L) > DR > 2LP > 2MP > Flash Kick (H) > SA1 Sonic Hurricane",
+   "starter": "Sonic Boom (L)",
+   "position": "corner",
+   "drive": 1,
+   "super": 1,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 3289,
+     "median": 3289
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 3409,
+     "median": 3409
+    }
+   },
+   "flagged": {
+    "punish counter": 1,
+    "clean hit": 1
+   },
+   "best": 3409,
+   "max_dist": 1.95,
+   "oki": null,
+   "composed_from": "Sonic Boom (L) > DR > 2LP > 2MP > Flash Kick (H)",
+   "super_add": 1200,
+   "super_add_n": 3,
+   "transition_seen": 3,
    "patches": {
     "20261217": 2
    }
@@ -13711,13 +16607,13 @@
      "median": 5080
     },
     "punish counter": {
-     "n": 1,
+     "n": 2,
      "best": 5080,
      "median": 5080
     }
    },
    "flagged": {
-    "punish counter": 1
+    "punish counter": 2
    },
    "best": 5080,
    "max_dist": 1.29,
@@ -13725,13 +16621,43 @@
    "composed_from": "j.HK > 4HK > Flash Kick (H)",
    "super_add": 2000,
    "super_add_n": 5,
-   "transition_seen": 18,
+   "transition_seen": 19,
    "patches": {
-    "20261013": 2
+    "20261013": 3
    }
   },
   {
-   "route": "j.HK > 2MP > 2MP_TC > Flash Kick (H) > SA3 Crossfire Somersault",
+   "route": "j.HK > 4HK > Flash Kick (H) > SA3 Crossfire Somersault",
+   "starter": "j.HK",
+   "position": "corner",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "punish counter": {
+     "n": 2,
+     "best": 5080,
+     "median": 5080
+    }
+   },
+   "flagged": {
+    "punish counter": 2
+   },
+   "best": 5080,
+   "max_dist": 1.77,
+   "oki": null,
+   "composed_from": "j.HK > 4HK > Flash Kick (H)",
+   "super_add": 2000,
+   "super_add_n": 5,
+   "transition_seen": 19,
+   "patches": {
+    "20261217": 2
+   }
+  },
+  {
+   "route": "j.HK > 2MP > Double Shot (2MP~MP) > Flash Kick (H) > SA3 Crossfire Somersault",
    "starter": "j.HK",
    "position": "midscreen",
    "drive": 0,
@@ -13751,26 +16677,26 @@
      "median": 4680
     },
     "punish counter": {
-     "n": 2,
+     "n": 3,
      "best": 4680,
-     "median": 4620
+     "median": 4680
     }
    },
    "flagged": {
     "counter hit": 1,
-    "punish counter": 2,
+    "punish counter": 3,
     "clean hit": 1
    },
    "best": 4680,
    "max_dist": 1.08,
    "oki": null,
-   "composed_from": "j.HK > 2MP > 2MP_TC > Flash Kick (H)",
+   "composed_from": "j.HK > 2MP > Double Shot (2MP~MP) > Flash Kick (H)",
    "super_add": 2000,
    "super_add_n": 5,
-   "transition_seen": 18,
+   "transition_seen": 19,
    "patches": {
     "20261013": 4,
-    "20261217": 1
+    "20261217": 2
    },
    "by_patch": {
     "20261013": {
@@ -13798,18 +16724,24 @@
     "20261217": {
      "seen": 0,
      "killed": 0,
-     "best": 4520,
+     "best": 4680,
      "damage": {
       "clean hit": {
        "n": 1,
        "best": 4520,
        "median": 4520
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 4680,
+       "median": 4680
       }
      },
      "flagged": {
-      "clean hit": 1
+      "clean hit": 1,
+      "punish counter": 1
      },
-     "max_dist": 0.65
+     "max_dist": 0.66
     }
    }
   },
@@ -13850,7 +16782,7 @@
    "composed_from": "j.HK > 2MP > Flash Kick (H)",
    "super_add": 2000,
    "super_add_n": 5,
-   "transition_seen": 18,
+   "transition_seen": 19,
    "patches": {
     "20261013": 2,
     "20261217": 2
@@ -13903,7 +16835,42 @@
    }
   },
   {
-   "route": "j.HK > 4HK > Flash Kick > SA1 Sonic Hurricane",
+   "route": "j.HK > 4HK > Flash Kick (H) > SA1 Sonic Hurricane",
+   "starter": "j.HK",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 1,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 4280,
+     "median": 4280
+    },
+    "punish counter": {
+     "n": 2,
+     "best": 4280,
+     "median": 4280
+    }
+   },
+   "flagged": {
+    "punish counter": 2
+   },
+   "best": 4280,
+   "max_dist": 1.29,
+   "oki": null,
+   "composed_from": "j.HK > 4HK > Flash Kick (H)",
+   "super_add": 1200,
+   "super_add_n": 3,
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 3
+   }
+  },
+  {
+   "route": "j.HK > 4HK > Flash Kick (H) > SA1 Sonic Hurricane",
    "starter": "j.HK",
    "position": "corner",
    "drive": 0,
@@ -13914,20 +16881,20 @@
    "damage": {
     "punish counter": {
      "n": 2,
-     "best": 4290,
-     "median": 4290
+     "best": 4280,
+     "median": 4280
     }
    },
    "flagged": {
     "punish counter": 2
    },
-   "best": 4290,
+   "best": 4280,
    "max_dist": 1.77,
    "oki": null,
-   "composed_from": "j.HK > 4HK > Flash Kick",
-   "super_add": 1210,
-   "super_add_n": 2,
-   "transition_seen": 2,
+   "composed_from": "j.HK > 4HK > Flash Kick (H)",
+   "super_add": 1200,
+   "super_add_n": 3,
+   "transition_seen": 3,
    "patches": {
     "20261217": 2
    }
@@ -13963,7 +16930,7 @@
    "composed_from": "j.HK > Flash Kick (H)",
    "super_add": 2240,
    "super_add_n": 2,
-   "transition_seen": 18,
+   "transition_seen": 19,
    "patches": {
     "20261013": 1,
     "20261217": 1
@@ -14004,6 +16971,255 @@
    }
   },
   {
+   "route": "j.HK > 2MP > Double Shot (2MP~MP) > Flash Kick (H) > SA1 Sonic Hurricane",
+   "starter": "j.HK",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 1,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 3720,
+     "median": 3720
+    },
+    "counter hit": {
+     "n": 2,
+     "best": 3880,
+     "median": 3880
+    },
+    "punish counter": {
+     "n": 3,
+     "best": 3880,
+     "median": 3880
+    }
+   },
+   "flagged": {
+    "counter hit": 1,
+    "punish counter": 3,
+    "clean hit": 1
+   },
+   "best": 3880,
+   "max_dist": 1.08,
+   "oki": null,
+   "composed_from": "j.HK > 2MP > Double Shot (2MP~MP) > Flash Kick (H)",
+   "super_add": 1200,
+   "super_add_n": 3,
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 4,
+    "20261217": 2
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3880,
+     "damage": {
+      "counter hit": {
+       "n": 2,
+       "best": 3880,
+       "median": 3880
+      },
+      "punish counter": {
+       "n": 2,
+       "best": 3880,
+       "median": 3820
+      }
+     },
+     "flagged": {
+      "counter hit": 1,
+      "punish counter": 2
+     },
+     "max_dist": 1.08
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3880,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 3720,
+       "median": 3720
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 3880,
+       "median": 3880
+      }
+     },
+     "flagged": {
+      "clean hit": 1,
+      "punish counter": 1
+     },
+     "max_dist": 0.66
+    }
+   }
+  },
+  {
+   "route": "j.HK > 2MP > Flash Kick (H) > SA1 Sonic Hurricane",
+   "starter": "j.HK",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 1,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 2920,
+     "median": 2920
+    },
+    "counter hit": {
+     "n": 1,
+     "best": 3880,
+     "median": 3880
+    },
+    "punish counter": {
+     "n": 2,
+     "best": 3880,
+     "median": 3880
+    }
+   },
+   "flagged": {
+    "punish counter": 2,
+    "clean hit": 1,
+    "counter hit": 1
+   },
+   "best": 3880,
+   "max_dist": 1.06,
+   "oki": null,
+   "composed_from": "j.HK > 2MP > Flash Kick (H)",
+   "super_add": 1200,
+   "super_add_n": 3,
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 2,
+    "20261217": 2
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3880,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 2920,
+       "median": 2920
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 3880,
+       "median": 3880
+      }
+     },
+     "flagged": {
+      "punish counter": 1,
+      "clean hit": 1
+     },
+     "max_dist": 1.06
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3880,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 3880,
+       "median": 3880
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 3880,
+       "median": 3880
+      }
+     },
+     "flagged": {
+      "counter hit": 1,
+      "punish counter": 1
+     },
+     "max_dist": 0.84
+    }
+   }
+  },
+  {
+   "route": "j.HK > Flash Kick (H) > SA1 Sonic Hurricane",
+   "starter": "j.HK",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 1,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 3160,
+     "median": 3160
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 3160,
+     "median": 3160
+    }
+   },
+   "flagged": {
+    "punish counter": 1,
+    "counter hit": 1
+   },
+   "best": 3160,
+   "max_dist": 2.06,
+   "oki": null,
+   "composed_from": "j.HK > Flash Kick (H)",
+   "super_add": 1200,
+   "super_add_n": 3,
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3160,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 3160,
+       "median": 3160
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 2.06
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3160,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 3160,
+       "median": 3160
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 1.33
+    }
+   }
+  },
+  {
    "route": "j.HK > 2MK > SA1 Sonic Hurricane",
    "starter": "j.HK",
    "position": "midscreen",
@@ -14014,7 +17230,7 @@
    "killed": 0,
    "damage": {
     "clean hit": {
-     "n": 2,
+     "n": 3,
      "best": 2900,
      "median": 2900
     },
@@ -14025,7 +17241,7 @@
     }
    },
    "flagged": {
-    "clean hit": 1
+    "clean hit": 2
    },
    "best": 3060,
    "max_dist": 1.54,
@@ -14035,11 +17251,51 @@
    "super_add_n": 3,
    "transition_seen": 3,
    "patches": {
-    "20261013": 3
+    "20261013": 3,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3060,
+     "damage": {
+      "clean hit": {
+       "n": 2,
+       "best": 2900,
+       "median": 2900
+      },
+      "counter hit": {
+       "n": 1,
+       "best": 3060,
+       "median": 3060
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 1.54
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 2900,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 2900,
+       "median": 2900
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 1.49
+    }
    }
   },
   {
-   "route": "j.HP > 2MP > 2MP_TC > Flash Kick (H) > SA3 Crossfire Somersault",
+   "route": "j.HP > 2MP > Double Shot (2MP~MP) > Flash Kick (H) > SA3 Crossfire Somersault",
    "starter": "j.HP",
    "position": "midscreen",
    "drive": 0,
@@ -14066,10 +17322,10 @@
    "best": 4680,
    "max_dist": 1.1,
    "oki": null,
-   "composed_from": "j.HP > 2MP > 2MP_TC > Flash Kick (H)",
+   "composed_from": "j.HP > 2MP > Double Shot (2MP~MP) > Flash Kick (H)",
    "super_add": 2000,
    "super_add_n": 5,
-   "transition_seen": 18,
+   "transition_seen": 19,
    "patches": {
     "20261013": 3,
     "20261217": 1
@@ -14116,7 +17372,84 @@
    }
   },
   {
-   "route": "j.LK > 2LP > 5LK > DRC > 2LP > 5MP > 5MP_TC > Flash Kick (H) > SA3 Crossfire Somersault",
+   "route": "j.HP > 2MP > Double Shot (2MP~MP) > Flash Kick (H) > SA1 Sonic Hurricane",
+   "starter": "j.HP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 1,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 3880,
+     "median": 3880
+    },
+    "punish counter": {
+     "n": 2,
+     "best": 3880,
+     "median": 3620
+    }
+   },
+   "flagged": {
+    "punish counter": 2,
+    "counter hit": 2
+   },
+   "best": 3880,
+   "max_dist": 1.1,
+   "oki": null,
+   "composed_from": "j.HP > 2MP > Double Shot (2MP~MP) > Flash Kick (H)",
+   "super_add": 1200,
+   "super_add_n": 3,
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 3,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3880,
+     "damage": {
+      "counter hit": {
+       "n": 2,
+       "best": 3880,
+       "median": 3880
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 3880,
+       "median": 3880
+      }
+     },
+     "flagged": {
+      "punish counter": 1,
+      "counter hit": 2
+     },
+     "max_dist": 1.1
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3360,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 3360,
+       "median": 3360
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 0.75
+    }
+   }
+  },
+  {
+   "route": "j.LK > 2LP > 5LK > DRC > 2LP > 5MP > Recoil Cannon (5MP~4HP) > Flash Kick (H) > SA3 Crossfire Somersault",
    "starter": "j.LK",
    "position": "midscreen",
    "drive": 3,
@@ -14135,16 +17468,16 @@
    "best": 4111,
    "max_dist": 0.6,
    "oki": null,
-   "composed_from": "j.LK > 2LP > 5LK > DRC > 2LP > 5MP > 5MP_TC > Flash Kick (H)",
+   "composed_from": "j.LK > 2LP > 5LK > DRC > 2LP > 5MP > Recoil Cannon (5MP~4HP) > Flash Kick (H)",
    "super_add": 2000,
    "super_add_n": 8,
-   "transition_seen": 18,
+   "transition_seen": 19,
    "patches": {
     "20261013": 2
    }
   },
   {
-   "route": "j.LK > 2MP > 2MP_TC > Flash Kick (L) > SA3 Crossfire Somersault",
+   "route": "j.LK > 2MP > Double Shot (2MP~MP) > Flash Kick (L) > SA3 Crossfire Somersault",
    "starter": "j.LK",
    "position": "corner",
    "drive": 0,
@@ -14171,7 +17504,7 @@
    "best": 3960,
    "max_dist": 0.45,
    "oki": null,
-   "composed_from": "j.LK > 2MP > 2MP_TC > Flash Kick (L)",
+   "composed_from": "j.LK > 2MP > Double Shot (2MP~MP) > Flash Kick (L)",
    "super_add": 2000,
    "super_add_n": 2,
    "transition_seen": 3,
@@ -14244,7 +17577,7 @@
    "composed_from": "j.LK > 2LP > Flash Kick (H)",
    "super_add": 2000,
    "super_add_n": 5,
-   "transition_seen": 18,
+   "transition_seen": 19,
    "patches": {
     "20261013": 5,
     "20261217": 1
@@ -14319,7 +17652,7 @@
    "composed_from": "j.LK > 2LP > Flash Kick (H)",
    "super_add": 2000,
    "super_add_n": 5,
-   "transition_seen": 18,
+   "transition_seen": 19,
    "patches": {
     "20261013": 2
    }
@@ -14354,7 +17687,7 @@
    "composed_from": "j.LK > 2LK > 2LP > Flash Kick (H)",
    "super_add": 2000,
    "super_add_n": 5,
-   "transition_seen": 18,
+   "transition_seen": 19,
    "patches": {
     "20261013": 4
    }
@@ -14499,6 +17832,179 @@
      },
      "max_dist": 0.16
     }
+   }
+  },
+  {
+   "route": "j.LK > 2LP > 5LK > DRC > 2LP > 5MP > Recoil Cannon (5MP~4HP) > Flash Kick (H) > SA1 Sonic Hurricane",
+   "starter": "j.LK",
+   "position": "midscreen",
+   "drive": 3,
+   "super": 1,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 3311,
+     "median": 3290
+    }
+   },
+   "flagged": {},
+   "best": 3311,
+   "max_dist": 0.6,
+   "oki": null,
+   "composed_from": "j.LK > 2LP > 5LK > DRC > 2LP > 5MP > Recoil Cannon (5MP~4HP) > Flash Kick (H)",
+   "super_add": 1200,
+   "super_add_n": 3,
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
+   "route": "j.LK > 2LP > Flash Kick (H) > SA1 Sonic Hurricane",
+   "starter": "j.LK",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 1,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 4,
+     "best": 3080,
+     "median": 3010
+    },
+    "punish counter": {
+     "n": 2,
+     "best": 3080,
+     "median": 3010
+    }
+   },
+   "flagged": {
+    "punish counter": 2
+   },
+   "best": 3080,
+   "max_dist": 0.48,
+   "oki": null,
+   "composed_from": "j.LK > 2LP > Flash Kick (H)",
+   "super_add": 1200,
+   "super_add_n": 3,
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 5,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3080,
+     "damage": {
+      "counter hit": {
+       "n": 4,
+       "best": 3080,
+       "median": 3010
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 3080,
+       "median": 3080
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 0.48
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 2940,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 2940,
+       "median": 2940
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 0.16
+    }
+   }
+  },
+  {
+   "route": "j.LK > 2LP > Flash Kick (H) > SA1 Sonic Hurricane",
+   "starter": "j.LK",
+   "position": "corner",
+   "drive": 0,
+   "super": 1,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 3080,
+     "median": 3080
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 3080,
+     "median": 3080
+    }
+   },
+   "flagged": {
+    "punish counter": 1
+   },
+   "best": 3080,
+   "max_dist": 0.35,
+   "oki": null,
+   "composed_from": "j.LK > 2LP > Flash Kick (H)",
+   "super_add": 1200,
+   "super_add_n": 3,
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
+   "route": "j.LK > 2LK > 2LP > Flash Kick (H) > SA1 Sonic Hurricane",
+   "starter": "j.LK",
+   "position": "corner",
+   "drive": 0,
+   "super": 1,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 2980,
+     "median": 2980
+    },
+    "punish counter": {
+     "n": 2,
+     "best": 2980,
+     "median": 2955
+    }
+   },
+   "flagged": {
+    "punish counter": 2
+   },
+   "best": 2980,
+   "max_dist": 0.35,
+   "oki": null,
+   "composed_from": "j.LK > 2LK > 2LP > Flash Kick (H)",
+   "super_add": 1200,
+   "super_add_n": 3,
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 4
    }
   }
  ],

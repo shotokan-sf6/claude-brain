@@ -29,7 +29,7 @@
  ],
  "seen": [
   {
-   "route": "2HP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK",
+   "route": "2HP > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "starter": "2HP",
    "position": "corner",
    "drive": 0,
@@ -61,7 +61,7 @@
    }
   },
   {
-   "route": "2HP > Sprint > LK > Nue Twister (OD) > Sprint > LK",
+   "route": "2HP > Torso Cleaver (Sprint~LK) > Nue Twister (OD) > Torso Cleaver (Sprint~LK)",
    "starter": "2HP",
    "position": "corner",
    "drive": 2,
@@ -137,7 +137,7 @@
    }
   },
   {
-   "route": "2HP > 2LP > 5LP > 5MP > 5MP~HP target combo > ATK_GOKUSA_Kim_5MP_5HP_5HK_TC_Long",
+   "route": "2HP > 2LP > 5LP > Bushin Prism Strikes (5LP~MP) > Bushin Prism Strikes (5LP~MP~HP) > Bushin Prism Strikes (5LP~MP~HP~HK)",
    "starter": "2HP",
    "position": "corner",
    "drive": 0,
@@ -169,7 +169,7 @@
    }
   },
   {
-   "route": "2HP > Sprint > HK (OD)",
+   "route": "2HP > Neck Hunter (Sprint~HK) (OD)",
    "starter": "2HP",
    "position": "corner",
    "drive": 2,
@@ -239,7 +239,7 @@
    }
   },
   {
-   "route": "2HP > Sprint > jump > Sprint > jump kick",
+   "route": "2HP > Arc Step (Sprint) > Bushin Hojin Kick (Arc Step~K)",
    "starter": "2HP",
    "position": "corner",
    "drive": 0,
@@ -379,7 +379,7 @@
    }
   },
   {
-   "route": "2LK > 5MP > 5MP~HP target combo > Sprint > jump (OD) > Sprint > jump kick (OD) > Bushin Senpukyaku (H)",
+   "route": "2LK > 5MP > Bushin Tiger Fangs (5MP~HP) > Arc Step (Sprint) (OD) > Bushin Hojin Kick (Arc Step~K) (OD) > Bushin Senpukyaku (H)",
    "starter": "2LK",
    "position": "midscreen",
    "drive": 4,
@@ -417,7 +417,7 @@
    }
   },
   {
-   "route": "2LK > 5MP > 5MP~HP target combo > Sprint > jump (OD) > Sprint > jump kick (OD) > Vagabond Edge (L)",
+   "route": "2LK > 5MP > Bushin Tiger Fangs (5MP~HP) > Arc Step (Sprint) (OD) > Bushin Hojin Kick (Arc Step~K) (OD) > Vagabond Edge (L)",
    "starter": "2LK",
    "position": "midscreen",
    "drive": 4,
@@ -487,7 +487,7 @@
    }
   },
   {
-   "route": "2LK > 5MP > 5MP~HP target combo > Sprint > MK",
+   "route": "2LK > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "starter": "2LK",
    "position": "midscreen",
    "drive": 0,
@@ -578,7 +578,7 @@
    }
   },
   {
-   "route": "2LK > 5HP > Sprint > jump > Sprint > jump kick",
+   "route": "2LK > 5HP > Arc Step (Sprint) > Bushin Hojin Kick (Arc Step~K)",
    "starter": "2LK",
    "position": "midscreen",
    "drive": 0,
@@ -610,7 +610,7 @@
    }
   },
   {
-   "route": "2LK > 5MP > Sprint > jump > Sprint > jump kick",
+   "route": "2LK > 5MP > Arc Step (Sprint) > Bushin Hojin Kick (Arc Step~K)",
    "starter": "2LK",
    "position": "midscreen",
    "drive": 0,
@@ -689,7 +689,7 @@
    }
   },
   {
-   "route": "2LK > 5MP > 5MP~HP target combo > Sprint > MK",
+   "route": "2LK > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "starter": "2LK",
    "position": "corner",
    "drive": 0,
@@ -926,7 +926,7 @@
    }
   },
   {
-   "route": "2LP > 5MP > 5MP~HP target combo > Vagabond Edge (L) > SA3 Bushin Ninjastar Cypher",
+   "route": "2LP > 5MP > Bushin Tiger Fangs (5MP~HP) > Vagabond Edge (L) > SA3 Bushin Ninjastar Cypher",
    "starter": "2LP",
    "position": "midscreen",
    "drive": 0,
@@ -964,7 +964,7 @@
    }
   },
   {
-   "route": "2LP > 5MP > 5MP~HP target combo > Sprint > MK > SA3 Bushin Ninjastar Cypher",
+   "route": "2LP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK) > SA3 Bushin Ninjastar Cypher",
    "starter": "2LP",
    "position": "midscreen",
    "drive": 0,
@@ -1198,7 +1198,7 @@
    }
   },
   {
-   "route": "2LP > 5MP > DRC > 2HP > 2MP > 5MP > DRC (burnout) > 2HP > 2MP > 5MP > 5MP~HP target combo > Sprint > jump > SA1 Bushin Beats",
+   "route": "2LP > 5MP > DRC > 2HP > 2MP > 5MP > DRC (burnout) > 2HP > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Arc Step (Sprint) > SA1 Bushin Beats",
    "starter": "2LP",
    "position": "corner",
    "drive": 6,
@@ -1230,7 +1230,7 @@
    }
   },
   {
-   "route": "2LP > DRC > 2LP > 2MP > 5MP > DRC (burnout) > 2HP > 2MP > 5MP > 5MP~HP target combo > SA2 Bushin Scramble",
+   "route": "2LP > DRC > 2LP > 2MP > 5MP > DRC (burnout) > 2HP > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > SA2 Bushin Scramble",
    "starter": "2LP",
    "position": "corner",
    "drive": 6,
@@ -1262,7 +1262,7 @@
    }
   },
   {
-   "route": "2LP > 2MP > DRC > 2HP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK",
+   "route": "2LP > 2MP > DRC > 2HP > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "starter": "2LP",
    "position": "midscreen",
    "drive": 3,
@@ -1294,7 +1294,7 @@
    }
   },
   {
-   "route": "2LP > 5MP > 5MP~HP target combo > Sprint > MK > Bushin Senpukyaku (M)",
+   "route": "2LP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK) > Bushin Senpukyaku (M)",
    "starter": "2LP",
    "position": "midscreen",
    "drive": 0,
@@ -1332,7 +1332,7 @@
    }
   },
   {
-   "route": "2LP > 5MP > 5MP~HP target combo > Sprint > jump (OD) > Sprint > jump kick (OD) > Bushin Senpukyaku (H)",
+   "route": "2LP > 5MP > Bushin Tiger Fangs (5MP~HP) > Arc Step (Sprint) (OD) > Bushin Hojin Kick (Arc Step~K) (OD) > Bushin Senpukyaku (H)",
    "starter": "2LP",
    "position": "midscreen",
    "drive": 4,
@@ -1364,7 +1364,7 @@
    }
   },
   {
-   "route": "2LP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK",
+   "route": "2LP > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "starter": "2LP",
    "position": "midscreen",
    "drive": 0,
@@ -1479,7 +1479,7 @@
    }
   },
   {
-   "route": "2LP > 5LP > 5MP > ATK_GOKUSA_Guy_5MP_5HP_TC > ATK_GOKUSA_Guy_NGA",
+   "route": "2LP > 5LP > Bushin Prism Strikes (5LP~MP) > Bushin Hellchain (5LP~MP~2HP) > Bushin Hellchain Throw (5LP~MP~2HP~2HK)",
    "starter": "2LP",
    "position": "corner",
    "drive": 0,
@@ -1529,17 +1529,17 @@
    }
   },
   {
-   "route": "2LP > 5MP > 5MP~HP target combo > Vagabond Edge (M)",
+   "route": "2LP > 5MP > Bushin Tiger Fangs (5MP~HP) > Vagabond Edge (M)",
    "starter": "2LP",
    "position": "midscreen",
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 3,
+   "seen": 4,
    "killed": 0,
    "damage": {
     "counter hit": {
-     "n": 1,
+     "n": 2,
      "best": 1656,
      "median": 1656
     },
@@ -1551,60 +1551,23 @@
    },
    "best": 1656,
    "flagged": {
-    "punish counter": 2
+    "punish counter": 2,
+    "counter hit": 1
    },
-   "max_dist": 1.12,
+   "max_dist": 1.15,
    "oki": {
     "adv": 26,
     "min": 26,
     "max": 26,
-    "n": 3,
+    "n": 4,
     "knockdown": "back recovery"
    },
    "patches": {
-    "20261013": 3
+    "20261013": 4
    }
   },
   {
-   "route": "2LP > 5MP > 5MP~HP target combo > Vagabond Edge (L)",
-   "starter": "2LP",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 2,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 1,
-     "best": 1656,
-     "median": 1656
-    },
-    "punish counter": {
-     "n": 1,
-     "best": 1494,
-     "median": 1494
-    }
-   },
-   "best": 1656,
-   "flagged": {
-    "punish counter": 1,
-    "counter hit": 1
-   },
-   "max_dist": 1.18,
-   "oki": {
-    "adv": 30,
-    "min": 26,
-    "max": 35,
-    "n": 2,
-    "knockdown": "back recovery"
-   },
-   "patches": {
-    "20261013": 2
-   }
-  },
-  {
-   "route": "2LP > 5LP > 5MP > 5MP~HP target combo > ATK_GOKUSA_Kim_5MP_5HP_5HK_TC_Long",
+   "route": "2LP > 5LP > Bushin Prism Strikes (5LP~MP) > Bushin Prism Strikes (5LP~MP~HP) > Bushin Prism Strikes (5LP~MP~HP~HK)",
    "starter": "2LP",
    "position": "midscreen",
    "drive": 0,
@@ -1648,7 +1611,7 @@
    }
   },
   {
-   "route": "2LP > 5MP > 5MP~HP target combo > Sprint > MK",
+   "route": "2LP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "starter": "2LP",
    "position": "midscreen",
    "drive": 0,
@@ -1686,7 +1649,7 @@
    }
   },
   {
-   "route": "2LP > 5MP > 5MP~HP target combo > Sprint > MK",
+   "route": "2LP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "starter": "2LP",
    "position": "corner",
    "drive": 0,
@@ -1835,7 +1798,7 @@
    }
   },
   {
-   "route": "2LP > DRC > 2LP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK",
+   "route": "2LP > DRC > 2LP > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "starter": "2LP",
    "position": "midscreen",
    "drive": 3,
@@ -1867,7 +1830,7 @@
    }
   },
   {
-   "route": "2LP > 5MP > Sprint > jump > Sprint > jump kick",
+   "route": "2LP > 5MP > Arc Step (Sprint) > Bushin Hojin Kick (Arc Step~K)",
    "starter": "2LP",
    "position": "midscreen",
    "drive": 0,
@@ -1934,7 +1897,7 @@
    }
   },
   {
-   "route": "2LP > 5MP > Sprint > jump > Sprint > jump kick",
+   "route": "2LP > 5MP > Arc Step (Sprint) > Bushin Hojin Kick (Arc Step~K)",
    "starter": "2LP",
    "position": "corner",
    "drive": 0,
@@ -2003,7 +1966,7 @@
    }
   },
   {
-   "route": "2LP > 5LP > 5MP > 5MP~HP target combo > ATK_GOKUSA_Kim_5MP_5HP_5HK_TC_Long",
+   "route": "2LP > 5LP > Bushin Prism Strikes (5LP~MP) > Bushin Prism Strikes (5LP~MP~HP) > Bushin Prism Strikes (5LP~MP~HP~HK)",
    "starter": "2LP",
    "position": "corner",
    "drive": 0,
@@ -2606,7 +2569,7 @@
    }
   },
   {
-   "route": "2MK > 2MP > 5MP > DRC (burnout) > 2HP > 2MP > 5MP > 5MP~HP target combo > SA2 Bushin Scramble",
+   "route": "2MK > 2MP > 5MP > DRC (burnout) > 2HP > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > SA2 Bushin Scramble",
    "starter": "2MK",
    "position": "corner",
    "drive": 3,
@@ -2752,7 +2715,7 @@
    }
   },
   {
-   "route": "2MK > 5HP > Vagabond Edge (H) > Nue Twister (OD) > Sprint > LK",
+   "route": "2MK > 5HP > Vagabond Edge (H) > Nue Twister (OD) > Torso Cleaver (Sprint~LK)",
    "starter": "2MK",
    "position": "midscreen",
    "drive": 2,
@@ -2898,7 +2861,7 @@
    }
   },
   {
-   "route": "2MK > 5HP > Vagabond Edge (H) > Nue Twister (OD) > Sprint > LK",
+   "route": "2MK > 5HP > Vagabond Edge (H) > Nue Twister (OD) > Torso Cleaver (Sprint~LK)",
    "starter": "2MK",
    "position": "corner",
    "drive": 2,
@@ -3003,7 +2966,7 @@
    }
   },
   {
-   "route": "2MK > 2MP > 5MP > 5MP~HP target combo > Sprint > MK",
+   "route": "2MK > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "starter": "2MK",
    "position": "midscreen",
    "drive": 0,
@@ -3073,7 +3036,7 @@
    }
   },
   {
-   "route": "2MK > 5MP > 5MP~HP target combo > Sprint > MK",
+   "route": "2MK > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "starter": "2MK",
    "position": "corner",
    "drive": 0,
@@ -3179,7 +3142,7 @@
    }
   },
   {
-   "route": "2MK > 5MP > 5MP~HP target combo > Sprint > MK",
+   "route": "2MK > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "starter": "2MK",
    "position": "midscreen",
    "drive": 0,
@@ -3644,7 +3607,7 @@
    }
   },
   {
-   "route": "2MP > DRC > 2HP > 2MP > 5MP > DRC (burnout) > 2HP > 2MP > 5MP > 5MP~HP target combo > Sprint > jump > SA1 Bushin Beats",
+   "route": "2MP > DRC > 2HP > 2MP > 5MP > DRC (burnout) > 2HP > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Arc Step (Sprint) > SA1 Bushin Beats",
    "starter": "2MP",
    "position": "corner",
    "drive": 6,
@@ -3676,7 +3639,7 @@
    }
   },
   {
-   "route": "2MP > 5HP > Vagabond Edge (H) > Nue Twister (OD) > Sprint > LK > Vagabond Edge (L)",
+   "route": "2MP > 5HP > Vagabond Edge (H) > Nue Twister (OD) > Torso Cleaver (Sprint~LK) > Vagabond Edge (L)",
    "starter": "2MP",
    "position": "midscreen",
    "drive": 2,
@@ -3753,7 +3716,7 @@
    }
   },
   {
-   "route": "2MP > DRC > 2HP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK",
+   "route": "2MP > DRC > 2HP > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "starter": "2MP",
    "position": "corner",
    "drive": 3,
@@ -3796,7 +3759,7 @@
    }
   },
   {
-   "route": "2MP > 5HP > Vagabond Edge (H) > Nue Twister (OD) > Sprint > LK",
+   "route": "2MP > 5HP > Vagabond Edge (H) > Nue Twister (OD) > Torso Cleaver (Sprint~LK)",
    "starter": "2MP",
    "position": "midscreen",
    "drive": 2,
@@ -3828,7 +3791,7 @@
    }
   },
   {
-   "route": "2MP > 5HP > Vagabond Edge (H) > Nue Twister (OD) > Sprint > LK",
+   "route": "2MP > 5HP > Vagabond Edge (H) > Nue Twister (OD) > Torso Cleaver (Sprint~LK)",
    "starter": "2MP",
    "position": "corner",
    "drive": 2,
@@ -3975,7 +3938,7 @@
    }
   },
   {
-   "route": "2MP > 5MP > 5MP~HP target combo > Sprint > MK",
+   "route": "2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "starter": "2MP",
    "position": "midscreen",
    "drive": 0,
@@ -4013,7 +3976,7 @@
    }
   },
   {
-   "route": "2MP > 5MP > 5MP~HP target combo > Sprint > jump > Sprint > jump kick",
+   "route": "2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Arc Step (Sprint) > Bushin Hojin Kick (Arc Step~K)",
    "starter": "2MP",
    "position": "midscreen",
    "drive": 0,
@@ -4080,7 +4043,7 @@
    }
   },
   {
-   "route": "2MP > 5MP > 5MP~HP target combo > Sprint > MK",
+   "route": "2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "starter": "2MP",
    "position": "corner",
    "drive": 0,
@@ -4695,7 +4658,7 @@
    }
   },
   {
-   "route": "4HK > 5MP > 5MP~HP target combo > Sprint > jump (OD) > Sprint > jump kick (OD) > Sprint > LK (OD)",
+   "route": "4HK > 5MP > Bushin Tiger Fangs (5MP~HP) > Arc Step (Sprint) (OD) > Bushin Hojin Kick (Arc Step~K) (OD) > Torso Cleaver (Sprint~LK) (OD)",
    "starter": "4HK",
    "position": "midscreen",
    "drive": 6,
@@ -4871,7 +4834,7 @@
    }
   },
   {
-   "route": "4HK > 5MP > 5MP~HP target combo > Sprint > MK",
+   "route": "4HK > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "starter": "4HK",
    "position": "midscreen",
    "drive": 0,
@@ -4967,7 +4930,7 @@
    }
   },
   {
-   "route": "5HK > 5MP > 5MP~HP target combo > Sprint > jump (OD) > Sprint > jump kick (OD) > Sprint > LK",
+   "route": "5HK > 5MP > Bushin Tiger Fangs (5MP~HP) > Arc Step (Sprint) (OD) > Bushin Hojin Kick (Arc Step~K) (OD) > Torso Cleaver (Sprint~LK)",
    "starter": "5HK",
    "position": "midscreen",
    "drive": 4,
@@ -4999,86 +4962,7 @@
    }
   },
   {
-   "route": "5HK > 5MP > 5MP~HP target combo > Sprint > jump (OD) > Sprint > jump kick (OD) > Sprint > LK (OD)",
-   "starter": "5HK",
-   "position": "corner",
-   "drive": 6,
-   "super": 0,
-   "stocks": 0,
-   "seen": 5,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 2,
-     "best": 2475,
-     "median": 2475
-    },
-    "counter hit": {
-     "n": 3,
-     "best": 2871,
-     "median": 2601
-    }
-   },
-   "best": 2871,
-   "flagged": {
-    "counter hit": 3,
-    "clean hit": 1
-   },
-   "max_dist": 0.86,
-   "oki": {
-    "adv": 56,
-    "min": 56,
-    "max": 56,
-    "n": 5,
-    "knockdown": "hard knockdown"
-   },
-   "patches": {
-    "20261013": 4,
-    "20261217": 1
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 4,
-     "killed": 0,
-     "best": 2601,
-     "damage": {
-      "clean hit": {
-       "n": 2,
-       "best": 2475,
-       "median": 2475
-      },
-      "counter hit": {
-       "n": 2,
-       "best": 2601,
-       "median": 2601
-      }
-     },
-     "flagged": {
-      "counter hit": 2,
-      "clean hit": 1
-     },
-     "max_dist": 0.86
-    },
-    "20261217": {
-     "seen": 1,
-     "killed": 0,
-     "best": 2871,
-     "damage": {
-      "counter hit": {
-       "n": 1,
-       "best": 2871,
-       "median": 2871
-      }
-     },
-     "flagged": {
-      "counter hit": 1
-     },
-     "max_dist": 0.75
-    }
-   }
-  },
-  {
-   "route": "5HK > 5MP > 5MP~HP target combo > Sprint > MK > Bushin Senpukyaku (M)",
+   "route": "5HK > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK) > Bushin Senpukyaku (M)",
    "starter": "5HK",
    "position": "corner",
    "drive": 0,
@@ -5116,53 +5000,65 @@
    }
   },
   {
-   "route": "5HK > 5MP > 5MP~HP target combo > Sprint > jump (OD) > Sprint > jump kick (OD) > Sprint > LK",
+   "route": "5HK > 5MP > Bushin Tiger Fangs (5MP~HP) > Arc Step (Sprint) (OD) > Bushin Hojin Kick (Arc Step~K) (OD) > Torso Cleaver (Sprint~LK)",
    "starter": "5HK",
    "position": "corner",
    "drive": 4,
    "super": 0,
    "stocks": 0,
-   "seen": 2,
+   "seen": 7,
    "killed": 0,
    "damage": {
-    "counter hit": {
+    "clean hit": {
      "n": 2,
+     "best": 2475,
+     "median": 2475
+    },
+    "counter hit": {
+     "n": 5,
      "best": 2601,
      "median": 2601
     }
    },
    "best": 2601,
    "flagged": {
-    "counter hit": 2
+    "counter hit": 4,
+    "clean hit": 1
    },
-   "max_dist": 0.75,
+   "max_dist": 0.86,
    "oki": {
     "adv": 56,
-    "min": 56,
+    "min": 55,
     "max": 56,
-    "n": 2,
+    "n": 7,
     "knockdown": "hard knockdown"
    },
    "patches": {
-    "20261013": 1,
+    "20261013": 6,
     "20261217": 1
    },
    "by_patch": {
     "20261013": {
-     "seen": 1,
+     "seen": 6,
      "killed": 0,
      "best": 2601,
      "damage": {
+      "clean hit": {
+       "n": 2,
+       "best": 2475,
+       "median": 2475
+      },
       "counter hit": {
-       "n": 1,
+       "n": 4,
        "best": 2601,
        "median": 2601
       }
      },
      "flagged": {
-      "counter hit": 1
+      "counter hit": 3,
+      "clean hit": 1
      },
-     "max_dist": 0.7
+     "max_dist": 0.86
     },
     "20261217": {
      "seen": 1,
@@ -5183,7 +5079,7 @@
    }
   },
   {
-   "route": "5HK > 5MP > 5MP~HP target combo > Sprint > MK",
+   "route": "5HK > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "starter": "5HK",
    "position": "corner",
    "drive": 0,
@@ -5274,7 +5170,7 @@
    }
   },
   {
-   "route": "5HK > 5MP > 5MP~HP target combo > Sprint > MK",
+   "route": "5HK > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "starter": "5HK",
    "position": "midscreen",
    "drive": 0,
@@ -5312,7 +5208,7 @@
    }
   },
   {
-   "route": "5HK > 5MP > 5MP~HP target combo",
+   "route": "5HK > 5MP > Bushin Tiger Fangs (5MP~HP)",
    "starter": "5HK",
    "position": "corner",
    "drive": 0,
@@ -5382,7 +5278,7 @@
    }
   },
   {
-   "route": "5HP > 5HK > 5MP > DRC > 2HP > 2MP > 5MP > 5MP~HP target combo > Vagabond Edge (L) > SA3 Bushin Ninjastar Cypher",
+   "route": "5HP > 5HK > 5MP > DRC > 2HP > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Vagabond Edge (L) > SA3 Bushin Ninjastar Cypher",
    "starter": "5HP",
    "position": "midscreen",
    "drive": 3,
@@ -5459,6 +5355,32 @@
    }
   },
   {
+   "route": "5HP > 2HP > Vagabond Edge (H) > Nue Twister (OD) > Torso Cleaver (Sprint~LK) (OD) > Vagabond Edge (L) > Critical Art (Bushin Ninjastar Cypher)",
+   "starter": "5HP",
+   "position": "midscreen",
+   "drive": 4,
+   "super": 3,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 2,
+   "damage": {
+    "punish counter": {
+     "n": 2,
+     "best": 4703,
+     "median": 4271
+    }
+   },
+   "best": 4703,
+   "flagged": {
+    "punish counter": 2
+   },
+   "max_dist": 0.7,
+   "oki": null,
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
    "route": "5HP > 2HP > SA3 Bushin Ninjastar Cypher",
    "starter": "5HP",
    "position": "corner",
@@ -5496,7 +5418,7 @@
    }
   },
   {
-   "route": "5HP > 5HK > 5MP > 5MP~HP target combo > Vagabond Edge (L) > SA3 Bushin Ninjastar Cypher",
+   "route": "5HP > 5HK > 5MP > Bushin Tiger Fangs (5MP~HP) > Vagabond Edge (L) > SA3 Bushin Ninjastar Cypher",
    "starter": "5HP",
    "position": "corner",
    "drive": 0,
@@ -5528,7 +5450,7 @@
    }
   },
   {
-   "route": "5HP > 5HK > 5MP > 5MP~HP target combo > Vagabond Edge (L) > SA3 Bushin Ninjastar Cypher",
+   "route": "5HP > 5HK > 5MP > Bushin Tiger Fangs (5MP~HP) > Vagabond Edge (L) > SA3 Bushin Ninjastar Cypher",
    "starter": "5HP",
    "position": "midscreen",
    "drive": 0,
@@ -5595,7 +5517,7 @@
    }
   },
   {
-   "route": "5HP > 5HK > 5MP > DRC > 2HP > 2MP > 5MP > DRC (burnout) > 2HP > 2MP > 5MP > 5MP~HP target combo > Sprint > jump > SA1 Bushin Beats",
+   "route": "5HP > 5HK > 5MP > DRC > 2HP > 2MP > 5MP > DRC (burnout) > 2HP > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Arc Step (Sprint) > SA1 Bushin Beats",
    "starter": "5HP",
    "position": "midscreen",
    "drive": 6,
@@ -5621,7 +5543,7 @@
    }
   },
   {
-   "route": "5HP > 5HK > 5MP > DRC > 2HP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK",
+   "route": "5HP > 5HK > 5MP > DRC > 2HP > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "starter": "5HP",
    "position": "midscreen",
    "drive": 3,
@@ -5688,7 +5610,7 @@
    }
   },
   {
-   "route": "5HP > 2HP > Vagabond Edge (H) > Nue Twister (OD) > Sprint > LK",
+   "route": "5HP > 2HP > Vagabond Edge (H) > Nue Twister (OD) > Torso Cleaver (Sprint~LK)",
    "starter": "5HP",
    "position": "midscreen",
    "drive": 2,
@@ -5797,7 +5719,7 @@
    }
   },
   {
-   "route": "5HP > 5HK > 5MP > 5MP~HP target combo > Sprint > jump (OD) > Sprint > jump kick (OD) > Sprint > LK",
+   "route": "5HP > 5HK > 5MP > Bushin Tiger Fangs (5MP~HP) > Arc Step (Sprint) (OD) > Bushin Hojin Kick (Arc Step~K) (OD) > Torso Cleaver (Sprint~LK)",
    "starter": "5HP",
    "position": "midscreen",
    "drive": 4,
@@ -5861,7 +5783,7 @@
    }
   },
   {
-   "route": "5HP > 5HK > 5MP > DRC > 2HP > 2MP > 5MP > 5MP~HP target combo > Sprint > jump > Sprint > jump kick",
+   "route": "5HP > 5HK > 5MP > DRC > 2HP > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Arc Step (Sprint) > Bushin Hojin Kick (Arc Step~K)",
    "starter": "5HP",
    "position": "midscreen",
    "drive": 3,
@@ -5893,7 +5815,7 @@
    }
   },
   {
-   "route": "5HP > 5HK > 5MP > DRC > 2HP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK",
+   "route": "5HP > 5HK > 5MP > DRC > 2HP > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "starter": "5HP",
    "position": "corner",
    "drive": 3,
@@ -5930,7 +5852,7 @@
    }
   },
   {
-   "route": "5HP > 2HP > Vagabond Edge (H) > Nue Twister (OD) > Sprint > LK",
+   "route": "5HP > 2HP > Vagabond Edge (H) > Nue Twister (OD) > Torso Cleaver (Sprint~LK)",
    "starter": "5HP",
    "position": "corner",
    "drive": 2,
@@ -6007,7 +5929,7 @@
    }
   },
   {
-   "route": "5HP > DR > 2HP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK",
+   "route": "5HP > DR > 2HP > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "starter": "5HP",
    "position": "corner",
    "drive": 1,
@@ -6082,7 +6004,7 @@
    }
   },
   {
-   "route": "5HP > 5HK > 5MP > 5MP~HP target combo > Vagabond Edge (M)",
+   "route": "5HP > 5HK > 5MP > Bushin Tiger Fangs (5MP~HP) > Vagabond Edge (M)",
    "starter": "5HP",
    "position": "midscreen",
    "drive": 0,
@@ -6114,7 +6036,7 @@
    }
   },
   {
-   "route": "5HP > 5HK > 5MP > 5MP~HP target combo > Sprint > jump (OD) > Sprint > jump kick (OD) > Sprint > LK",
+   "route": "5HP > 5HK > 5MP > Bushin Tiger Fangs (5MP~HP) > Arc Step (Sprint) (OD) > Bushin Hojin Kick (Arc Step~K) (OD) > Torso Cleaver (Sprint~LK)",
    "starter": "5HP",
    "position": "corner",
    "drive": 4,
@@ -6181,7 +6103,7 @@
    }
   },
   {
-   "route": "5HP > 5HK > 5MP > 5MP~HP target combo > Sprint > MK",
+   "route": "5HP > 5HK > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "starter": "5HP",
    "position": "corner",
    "drive": 0,
@@ -6258,7 +6180,7 @@
    }
   },
   {
-   "route": "5HP > 5HK > 5MP > 5MP~HP target combo > Sprint > MK",
+   "route": "5HP > 5HK > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "starter": "5HP",
    "position": "midscreen",
    "drive": 0,
@@ -6335,7 +6257,7 @@
    }
   },
   {
-   "route": "5HP > DRC > 2HP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK",
+   "route": "5HP > DRC > 2HP > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "starter": "5HP",
    "position": "corner",
    "drive": 3,
@@ -6373,7 +6295,7 @@
    }
   },
   {
-   "route": "5HP > DRC > 2HP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK",
+   "route": "5HP > DRC > 2HP > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "starter": "5HP",
    "position": "midscreen",
    "drive": 3,
@@ -6411,7 +6333,7 @@
    }
   },
   {
-   "route": "5HP > 5HK > 5MP > 5MP~HP target combo > Sprint > jump > Sprint > jump kick",
+   "route": "5HP > 5HK > 5MP > Bushin Tiger Fangs (5MP~HP) > Arc Step (Sprint) > Bushin Hojin Kick (Arc Step~K)",
    "starter": "5HP",
    "position": "midscreen",
    "drive": 0,
@@ -6443,7 +6365,7 @@
    }
   },
   {
-   "route": "5HP > 5HK > 5LP > 5MP > ATK_GOKUSA_Guy_5MP_5HP_TC > ATK_GOKUSA_Guy_NGA",
+   "route": "5HP > 5HK > 5LP > Bushin Prism Strikes (5LP~MP) > Bushin Hellchain (5LP~MP~2HP) > Bushin Hellchain Throw (5LP~MP~2HP~2HK)",
    "starter": "5HP",
    "position": "corner",
    "drive": 0,
@@ -6520,7 +6442,7 @@
    }
   },
   {
-   "route": "5HP > 2LP > 5LP > 5MP > 5MP~HP target combo > ATK_GOKUSA_Kim_5MP_5HP_5HK_TC_Long",
+   "route": "5HP > 2LP > 5LP > Bushin Prism Strikes (5LP~MP) > Bushin Prism Strikes (5LP~MP~HP) > Bushin Prism Strikes (5LP~MP~HP~HK)",
    "starter": "5HP",
    "position": "midscreen",
    "drive": 0,
@@ -6552,7 +6474,7 @@
    }
   },
   {
-   "route": "5HP > 5LP > 5MP > ATK_GOKUSA_Guy_5MP_5HP_TC > ATK_GOKUSA_Guy_NGA",
+   "route": "5HP > 5LP > Bushin Prism Strikes (5LP~MP) > Bushin Hellchain (5LP~MP~2HP) > Bushin Hellchain Throw (5LP~MP~2HP~2HK)",
    "starter": "5HP",
    "position": "corner",
    "drive": 0,
@@ -6587,7 +6509,7 @@
    }
   },
   {
-   "route": "5HP > Sprint > jump > Sprint > jump kick",
+   "route": "5HP > Arc Step (Sprint) > Bushin Hojin Kick (Arc Step~K)",
    "starter": "5HP",
    "position": "midscreen",
    "drive": 0,
@@ -6690,10 +6612,10 @@
    }
   },
   {
-   "route": "5HP > Sprint > jump (OD) > Sprint > jump kick (OD) > Sprint > LK (OD)",
+   "route": "5HP > Arc Step (Sprint) (OD) > Bushin Hojin Kick (Arc Step~K) (OD) > Torso Cleaver (Sprint~LK)",
    "starter": "5HP",
    "position": "corner",
-   "drive": 6,
+   "drive": 4,
    "super": 0,
    "stocks": 0,
    "seen": 2,
@@ -6720,7 +6642,7 @@
    }
   },
   {
-   "route": "5HP > 5HK > 5MP > 5MP~HP target combo",
+   "route": "5HP > 5HK > 5MP > Bushin Tiger Fangs (5MP~HP)",
    "starter": "5HP",
    "position": "midscreen",
    "drive": 0,
@@ -6824,7 +6746,7 @@
    }
   },
   {
-   "route": "5HP > Sprint > jump > Sprint > jump kick",
+   "route": "5HP > Arc Step (Sprint) > Bushin Hojin Kick (Arc Step~K)",
    "starter": "5HP",
    "position": "corner",
    "drive": 0,
@@ -7147,7 +7069,7 @@
    }
   },
   {
-   "route": "5HP > Sprint > jump",
+   "route": "5HP > Arc Step (Sprint)",
    "starter": "5HP",
    "position": "corner",
    "drive": 0,
@@ -7179,7 +7101,7 @@
    }
   },
   {
-   "route": "5HP > Sprint > jump",
+   "route": "5HP > Arc Step (Sprint)",
    "starter": "5HP",
    "position": "midscreen",
    "drive": 0,
@@ -7264,7 +7186,7 @@
    }
   },
   {
-   "route": "5LK > DRC > 2LP > 2MP > 5MP > 5MP~HP target combo > Sprint > jump > Sprint > jump kick",
+   "route": "5LK > DRC > 2LP > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Arc Step (Sprint) > Bushin Hojin Kick (Arc Step~K)",
    "starter": "5LK",
    "position": "midscreen",
    "drive": 3,
@@ -7460,7 +7382,7 @@
    }
   },
   {
-   "route": "5LP > 5MP > 5MP~HP target combo > ATK_GOKUSA_Kim_5MP_5HP_5HK_TC_Long",
+   "route": "5LP > Bushin Prism Strikes (5LP~MP) > Bushin Prism Strikes (5LP~MP~HP) > Bushin Prism Strikes (5LP~MP~HP~HK)",
    "starter": "5LP",
    "position": "midscreen",
    "drive": 0,
@@ -7551,7 +7473,7 @@
    }
   },
   {
-   "route": "5LP > 5MP > 5MP~HP target combo > ATK_GOKUSA_Kim_5MP_5HP_5HK_TC_Long",
+   "route": "5LP > Bushin Prism Strikes (5LP~MP) > Bushin Prism Strikes (5LP~MP~HP) > Bushin Prism Strikes (5LP~MP~HP~HK)",
    "starter": "5LP",
    "position": "corner",
    "drive": 0,
@@ -7589,7 +7511,7 @@
    }
   },
   {
-   "route": "5MK > DRC > 2HP > 2MP > 5MP > DRC (burnout) > 2HP > 2MP > 5MP > 5MP~HP target combo > Sprint > jump > Vagabond Edge (L) > SA3 Bushin Ninjastar Cypher",
+   "route": "5MK > DRC > 2HP > 2MP > 5MP > DRC (burnout) > 2HP > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Arc Step (Sprint) > Vagabond Edge (L) > SA3 Bushin Ninjastar Cypher",
    "starter": "5MK",
    "position": "corner",
    "drive": 6,
@@ -7621,7 +7543,7 @@
    }
   },
   {
-   "route": "5MK > DRC > 2HP > 2MP > 5MP > 5MP~HP target combo > Vagabond Edge (L) > SA3 Bushin Ninjastar Cypher",
+   "route": "5MK > DRC > 2HP > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Vagabond Edge (L) > SA3 Bushin Ninjastar Cypher",
    "starter": "5MK",
    "position": "midscreen",
    "drive": 3,
@@ -7659,7 +7581,7 @@
    }
   },
   {
-   "route": "5MK > DRC > 2HP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK > SA3 Bushin Ninjastar Cypher",
+   "route": "5MK > DRC > 2HP > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK) > SA3 Bushin Ninjastar Cypher",
    "starter": "5MK",
    "position": "midscreen",
    "drive": 3,
@@ -7766,7 +7688,7 @@
    }
   },
   {
-   "route": "5MK > DRC > 2HP > 2MP > 5MP > DRC (burnout) > 2HP > 2MP > 5MP > 5MP~HP target combo > SA1 Bushin Beats",
+   "route": "5MK > DRC > 2HP > 2MP > 5MP > DRC (burnout) > 2HP > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > SA1 Bushin Beats",
    "starter": "5MK",
    "position": "corner",
    "drive": 6,
@@ -7798,7 +7720,7 @@
    }
   },
   {
-   "route": "5MK > DRC > 2HP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK",
+   "route": "5MK > DRC > 2HP > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "starter": "5MK",
    "position": "midscreen",
    "drive": 3,
@@ -7895,17 +7817,17 @@
    }
   },
   {
-   "route": "5MK > DRC > 2HP > 2MP > 5MP > 5MP~HP target combo > Vagabond Edge (M)",
+   "route": "5MK > DRC > 2HP > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Vagabond Edge (M)",
    "starter": "5MK",
    "position": "midscreen",
    "drive": 3,
    "super": 0,
    "stocks": 0,
-   "seen": 3,
+   "seen": 4,
    "killed": 0,
    "damage": {
     "counter hit": {
-     "n": 1,
+     "n": 2,
      "best": 2732,
      "median": 2732
     },
@@ -7924,80 +7846,15 @@
     "adv": 26,
     "min": 26,
     "max": 26,
-    "n": 2,
+    "n": 3,
     "knockdown": "back recovery"
    },
    "patches": {
-    "20261013": 3
+    "20261013": 4
    }
   },
   {
-   "route": "5MK > DRC > 2HP > 2MP > 5MP > 5MP~HP target combo > Vagabond Edge (L)",
-   "starter": "5MK",
-   "position": "midscreen",
-   "drive": 3,
-   "super": 0,
-   "stocks": 0,
-   "seen": 2,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 2,
-     "best": 2732,
-     "median": 2592
-    }
-   },
-   "best": 2732,
-   "flagged": {
-    "counter hit": 1
-   },
-   "max_dist": 1.45,
-   "oki": {
-    "adv": 26,
-    "min": 26,
-    "max": 26,
-    "n": 1,
-    "knockdown": "hard knockdown"
-   },
-   "patches": {
-    "20261013": 1,
-    "20261217": 1
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 1,
-     "killed": 0,
-     "best": 2732,
-     "damage": {
-      "counter hit": {
-       "n": 1,
-       "best": 2732,
-       "median": 2732
-      }
-     },
-     "flagged": {},
-     "max_dist": 1.45
-    },
-    "20261217": {
-     "seen": 1,
-     "killed": 0,
-     "best": 2452,
-     "damage": {
-      "counter hit": {
-       "n": 1,
-       "best": 2452,
-       "median": 2452
-      }
-     },
-     "flagged": {
-      "counter hit": 1
-     },
-     "max_dist": 1.24
-    }
-   }
-  },
-  {
-   "route": "5MK > DRC > 2HP > 2MP > 5MP > 5MP~HP target combo > Sprint > jump",
+   "route": "5MK > DRC > 2HP > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Arc Step (Sprint)",
    "starter": "5MK",
    "position": "midscreen",
    "drive": 3,
@@ -8029,7 +7886,7 @@
    }
   },
   {
-   "route": "5MK > DRC > 2HP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK",
+   "route": "5MK > DRC > 2HP > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "starter": "5MK",
    "position": "corner",
    "drive": 3,
@@ -8120,7 +7977,7 @@
    }
   },
   {
-   "route": "5MK > DRC > 2HP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK > Bushin Senpukyaku (M)",
+   "route": "5MK > DRC > 2HP > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK) > Bushin Senpukyaku (M)",
    "starter": "5MK",
    "position": "midscreen",
    "drive": 3,
@@ -8158,7 +8015,7 @@
    }
   },
   {
-   "route": "5MK > DRC > 2HP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK > Bushin Senpukyaku (L)",
+   "route": "5MK > DRC > 2HP > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK) > Bushin Senpukyaku (L)",
    "starter": "5MK",
    "position": "corner",
    "drive": 3,
@@ -8234,7 +8091,7 @@
    }
   },
   {
-   "route": "5MK > DRC > 2HP > 2MP > 5MP > 5MP~HP target combo > Sprint > jump > Sprint > jump kick",
+   "route": "5MK > DRC > 2HP > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Arc Step (Sprint) > Bushin Hojin Kick (Arc Step~K)",
    "starter": "5MK",
    "position": "midscreen",
    "drive": 3,
@@ -8319,7 +8176,7 @@
    }
   },
   {
-   "route": "5MK > Vagabond Edge (H) > Nue Twister (OD) > Sprint > LK",
+   "route": "5MK > Vagabond Edge (H) > Nue Twister (OD) > Torso Cleaver (Sprint~LK)",
    "starter": "5MK",
    "position": "midscreen",
    "drive": 2,
@@ -8351,7 +8208,7 @@
    }
   },
   {
-   "route": "5MK > DRC > 2HP > 2MP > 5MP > 5MP~HP target combo > Sprint > jump",
+   "route": "5MK > DRC > 2HP > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Arc Step (Sprint)",
    "starter": "5MK",
    "position": "corner",
    "drive": 3,
@@ -8520,7 +8377,7 @@
    }
   },
   {
-   "route": "5MK > DRC > 2MP > 5MP > 5MP~HP target combo > Sprint > jump > Sprint > jump kick",
+   "route": "5MK > DRC > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Arc Step (Sprint) > Bushin Hojin Kick (Arc Step~K)",
    "starter": "5MK",
    "position": "midscreen",
    "drive": 3,
@@ -8596,7 +8453,7 @@
    }
   },
   {
-   "route": "5MK > DRC > 2MK > 2MP > 5MP > 5MP~HP target combo > Sprint > MK",
+   "route": "5MK > DRC > 2MK > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "starter": "5MK",
    "position": "midscreen",
    "drive": 3,
@@ -8634,7 +8491,7 @@
    }
   },
   {
-   "route": "5MK > Sprint > jump > Sprint > jump kick",
+   "route": "5MK > Arc Step (Sprint) > Bushin Hojin Kick (Arc Step~K)",
    "starter": "5MK",
    "position": "midscreen",
    "drive": 0,
@@ -8801,7 +8658,7 @@
    }
   },
   {
-   "route": "5MK > Sprint > jump > Sprint > jump kick",
+   "route": "5MK > Arc Step (Sprint) > Bushin Hojin Kick (Arc Step~K)",
    "starter": "5MK",
    "position": "corner",
    "drive": 0,
@@ -8828,8 +8685,8 @@
    },
    "best": 1663,
    "flagged": {
-    "counter hit": 12,
     "clean hit": 4,
+    "counter hit": 12,
     "punish counter": 5
    },
    "max_dist": 1.65,
@@ -8867,8 +8724,8 @@
       }
      },
      "flagged": {
-      "counter hit": 10,
       "clean hit": 4,
+      "counter hit": 10,
       "punish counter": 2
      },
      "max_dist": 1.52
@@ -8942,7 +8799,7 @@
    }
   },
   {
-   "route": "5MK > Sprint > HK (OD)",
+   "route": "5MK > Neck Hunter (Sprint~HK) (OD)",
    "starter": "5MK",
    "position": "midscreen",
    "drive": 2,
@@ -9006,7 +8863,7 @@
    }
   },
   {
-   "route": "5MP > 5MP~HP target combo > Vagabond Edge (L) > Spray can (M) > Nue Twister (OD) > 6HK > Bushin Senpukyaku (OD)",
+   "route": "5MP > Bushin Tiger Fangs (5MP~HP) > Vagabond Edge (L) > Spray can (M) > Nue Twister (OD) > 6HK > Bushin Senpukyaku (OD)",
    "starter": "5MP",
    "position": "corner",
    "drive": 4,
@@ -9038,7 +8895,7 @@
    }
   },
   {
-   "route": "5MP > 5MP~HP target combo > Vagabond Edge (L) > Double Spray Cans (H) > j.HP > Double Spray Cans (H) > Nue Twister (OD) > Sprint > LK",
+   "route": "5MP > Bushin Tiger Fangs (5MP~HP) > Vagabond Edge (L) > Double Spray Cans (H) > j.HP > Double Spray Cans (H) > Nue Twister (OD) > Torso Cleaver (Sprint~LK)",
    "starter": "5MP",
    "position": "corner",
    "drive": 2,
@@ -9068,7 +8925,7 @@
    }
   },
   {
-   "route": "5MP > 2MP > 5MP > 5MP~HP target combo > Sprint > jump (OD) > Sprint > jump kick (OD) > Sprint > LK",
+   "route": "5MP > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Arc Step (Sprint) (OD) > Bushin Hojin Kick (Arc Step~K) (OD) > Torso Cleaver (Sprint~LK)",
    "starter": "5MP",
    "position": "midscreen",
    "drive": 4,
@@ -9159,7 +9016,7 @@
    }
   },
   {
-   "route": "5MP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK > Bushin Senpukyaku (L)",
+   "route": "5MP > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK) > Bushin Senpukyaku (L)",
    "starter": "5MP",
    "position": "corner",
    "drive": 0,
@@ -9197,7 +9054,7 @@
    }
   },
   {
-   "route": "5MP > 5MP~HP target combo > Vagabond Edge (L) > Spray can (M) > 2HP > Sprint > LK",
+   "route": "5MP > Bushin Tiger Fangs (5MP~HP) > Vagabond Edge (L) > Spray can (M) > 2HP > Torso Cleaver (Sprint~LK)",
    "starter": "5MP",
    "position": "corner",
    "drive": 0,
@@ -9229,7 +9086,7 @@
    }
   },
   {
-   "route": "5MP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK",
+   "route": "5MP > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "starter": "5MP",
    "position": "corner",
    "drive": 0,
@@ -9267,20 +9124,15 @@
    }
   },
   {
-   "route": "5MP > 5MP~HP target combo > Sprint > jump (OD) > Sprint > jump kick (OD) > Sprint > LK (OD)",
+   "route": "5MP > Bushin Tiger Fangs (5MP~HP) > Arc Step (Sprint) (OD) > Bushin Hojin Kick (Arc Step~K) (OD) > Torso Cleaver (Sprint~LK) (OD)",
    "starter": "5MP",
    "position": "corner",
    "drive": 6,
    "super": 0,
    "stocks": 0,
-   "seen": 4,
+   "seen": 3,
    "killed": 0,
    "damage": {
-    "clean hit": {
-     "n": 1,
-     "best": 2097,
-     "median": 2097
-    },
     "counter hit": {
      "n": 3,
      "best": 2433,
@@ -9296,48 +9148,15 @@
     "adv": 56,
     "min": 54,
     "max": 56,
-    "n": 4,
-    "knockdown": "back recovery"
+    "n": 3,
+    "knockdown": "hard knockdown"
    },
    "patches": {
-    "20261013": 1,
     "20261217": 3
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 1,
-     "killed": 0,
-     "best": 2097,
-     "damage": {
-      "clean hit": {
-       "n": 1,
-       "best": 2097,
-       "median": 2097
-      }
-     },
-     "flagged": {},
-     "max_dist": 0.7
-    },
-    "20261217": {
-     "seen": 3,
-     "killed": 0,
-     "best": 2433,
-     "damage": {
-      "counter hit": {
-       "n": 3,
-       "best": 2433,
-       "median": 2205
-      }
-     },
-     "flagged": {
-      "counter hit": 3
-     },
-     "max_dist": 0.96
-    }
    }
   },
   {
-   "route": "5MP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK",
+   "route": "5MP > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "starter": "5MP",
    "position": "midscreen",
    "drive": 0,
@@ -9404,7 +9223,7 @@
    }
   },
   {
-   "route": "5MP > 5MP~HP target combo > Vagabond Edge (M)",
+   "route": "5MP > Bushin Tiger Fangs (5MP~HP) > Vagabond Edge (M)",
    "starter": "5MP",
    "position": "midscreen",
    "drive": 0,
@@ -9474,7 +9293,7 @@
    }
   },
   {
-   "route": "5MP > Sprint > jump > Sprint > jump kick",
+   "route": "5MP > Arc Step (Sprint) > Bushin Hojin Kick (Arc Step~K)",
    "starter": "5MP",
    "position": "midscreen",
    "drive": 0,
@@ -9512,7 +9331,7 @@
    }
   },
   {
-   "route": "5MP > 5MP~HP target combo > DRC > 2HP > Sprint > LK",
+   "route": "5MP > Bushin Tiger Fangs (5MP~HP) > DRC > 2HP > Torso Cleaver (Sprint~LK)",
    "starter": "5MP",
    "position": "corner",
    "drive": 3,
@@ -9591,7 +9410,7 @@
    }
   },
   {
-   "route": "5MP > 5MP~HP target combo > Sprint > jump > Sprint > jump kick",
+   "route": "5MP > Bushin Tiger Fangs (5MP~HP) > Arc Step (Sprint) > Bushin Hojin Kick (Arc Step~K)",
    "starter": "5MP",
    "position": "corner",
    "drive": 0,
@@ -9664,7 +9483,7 @@
    }
   },
   {
-   "route": "5MP > 5MP~HP target combo > Sprint > MK",
+   "route": "5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "starter": "5MP",
    "position": "midscreen",
    "drive": 0,
@@ -9749,7 +9568,7 @@
    }
   },
   {
-   "route": "5MP > 5MP~HP target combo > DRC > 5HP > Sprint > LK",
+   "route": "5MP > Bushin Tiger Fangs (5MP~HP) > DRC > 5HP > Torso Cleaver (Sprint~LK)",
    "starter": "5MP",
    "position": "midscreen",
    "drive": 3,
@@ -9786,7 +9605,7 @@
    }
   },
   {
-   "route": "5MP > Sprint > HK (OD)",
+   "route": "5MP > Neck Hunter (Sprint~HK) (OD)",
    "starter": "5MP",
    "position": "corner",
    "drive": 2,
@@ -9853,7 +9672,7 @@
    }
   },
   {
-   "route": "5MP > 5MP~HP target combo > Sprint > jump (OD) > Sprint > jump kick (OD)",
+   "route": "5MP > Bushin Tiger Fangs (5MP~HP) > Arc Step (Sprint) (OD) > Bushin Hojin Kick (Arc Step~K) (OD)",
    "starter": "5MP",
    "position": "midscreen",
    "drive": 4,
@@ -9885,7 +9704,7 @@
    }
   },
   {
-   "route": "5MP > Sprint > jump > Sprint > jump kick",
+   "route": "5MP > Arc Step (Sprint) > Bushin Hojin Kick (Arc Step~K)",
    "starter": "5MP",
    "position": "corner",
    "drive": 0,
@@ -9976,7 +9795,7 @@
    }
   },
   {
-   "route": "5MP > 5MP~HP target combo > Sprint > MK",
+   "route": "5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "starter": "5MP",
    "position": "corner",
    "drive": 0,
@@ -10014,7 +9833,7 @@
    }
   },
   {
-   "route": "5MP > 5MP~HP target combo",
+   "route": "5MP > Bushin Tiger Fangs (5MP~HP)",
    "starter": "5MP",
    "position": "corner",
    "drive": 0,
@@ -10052,7 +9871,7 @@
    }
   },
   {
-   "route": "5MP > 5MP~HP target combo",
+   "route": "5MP > Bushin Tiger Fangs (5MP~HP)",
    "starter": "5MP",
    "position": "midscreen",
    "drive": 0,
@@ -10084,106 +9903,37 @@
    }
   },
   {
-   "route": "82HP > 2MP > 5MP > DRC > 2HP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK",
-   "starter": "82HP",
+   "route": "Arc Step (Sprint) (OD) > Bushin Hojin Kick (Arc Step~K) (OD) > Torso Cleaver (Sprint~LK) > Vagabond Edge (L)",
+   "starter": "Arc Step (Sprint)",
    "position": "corner",
-   "drive": 3,
+   "drive": 4,
    "super": 0,
    "stocks": 0,
    "seen": 2,
-   "killed": 0,
+   "killed": 1,
    "damage": {
-    "punish counter": {
-     "n": 2,
-     "best": 2864,
-     "median": 2864
+    "clean hit": {
+     "n": 1,
+     "best": 2518,
+     "median": 2518
+    },
+    "counter hit": {
+     "n": 1,
+     "best": 2117,
+     "median": 2117
     }
    },
-   "best": 2864,
+   "best": 2518,
    "flagged": {
-    "punish counter": 2
+    "counter hit": 1
    },
-   "max_dist": 0.62,
+   "max_dist": 0.75,
    "oki": {
-    "adv": 47,
-    "min": 47,
-    "max": 47,
-    "n": 2,
+    "adv": 32,
+    "min": 32,
+    "max": 32,
+    "n": 1,
     "knockdown": "hard knockdown"
-   },
-   "patches": {
-    "20261013": 2
-   }
-  },
-  {
-   "route": "82HP > 2MP > 5MP > 5MP~HP target combo > Vagabond Edge (L)",
-   "starter": "82HP",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 2,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 1,
-     "best": 2480,
-     "median": 2480
-    },
-    "punish counter": {
-     "n": 1,
-     "best": 2318,
-     "median": 2318
-    }
-   },
-   "best": 2480,
-   "flagged": {
-    "punish counter": 1
-   },
-   "max_dist": 0.55,
-   "oki": {
-    "adv": 30,
-    "min": 26,
-    "max": 35,
-    "n": 2,
-    "knockdown": "back recovery"
-   },
-   "patches": {
-    "20261013": 2
-   }
-  },
-  {
-   "route": "82HP > 2MP > 5MP > 5MP~HP target combo > Sprint > jump > Sprint > jump kick",
-   "starter": "82HP",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 2,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 1,
-     "best": 2417,
-     "median": 2417
-    },
-    "punish counter": {
-     "n": 1,
-     "best": 2417,
-     "median": 2417
-    }
-   },
-   "best": 2417,
-   "flagged": {
-    "punish counter": 1
-   },
-   "max_dist": 0.55,
-   "oki": {
-    "adv": 25,
-    "min": 20,
-    "max": 30,
-    "n": 2,
-    "knockdown": "back recovery"
    },
    "patches": {
     "20261013": 1,
@@ -10193,379 +9943,195 @@
     "20261013": {
      "seen": 1,
      "killed": 0,
-     "best": 2417,
+     "best": 2518,
      "damage": {
       "clean hit": {
        "n": 1,
-       "best": 2417,
-       "median": 2417
+       "best": 2518,
+       "median": 2518
       }
      },
      "flagged": {},
-     "max_dist": 0.55
+     "max_dist": 0.7
     },
     "20261217": {
      "seen": 1,
-     "killed": 0,
-     "best": 2417,
-     "damage": {
-      "punish counter": {
-       "n": 1,
-       "best": 2417,
-       "median": 2417
-      }
-     },
-     "flagged": {
-      "punish counter": 1
-     },
-     "max_dist": 0.55
-    }
-   }
-  },
-  {
-   "route": "82HP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK",
-   "starter": "82HP",
-   "position": "corner",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 2,
-   "killed": 0,
-   "damage": {
-    "punish counter": {
-     "n": 2,
-     "best": 2264,
-     "median": 2264
-    }
-   },
-   "best": 2264,
-   "flagged": {
-    "punish counter": 2
-   },
-   "max_dist": 0.58,
-   "oki": {
-    "adv": 47,
-    "min": 47,
-    "max": 47,
-    "n": 2,
-    "knockdown": "back recovery"
-   },
-   "patches": {
-    "20261013": 2
-   }
-  },
-  {
-   "route": "82HP > 5MP > 5MP~HP target combo > Sprint > MK",
-   "starter": "82HP",
-   "position": "corner",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 2,
-   "killed": 0,
-   "damage": {
-    "punish counter": {
-     "n": 2,
-     "best": 2188,
-     "median": 2084
-    }
-   },
-   "best": 2188,
-   "flagged": {
-    "punish counter": 2
-   },
-   "max_dist": 0.81,
-   "oki": {
-    "adv": 47,
-    "min": 47,
-    "max": 47,
-    "n": 2,
-    "knockdown": "hard knockdown"
-   },
-   "patches": {
-    "20261013": 2
-   }
-  },
-  {
-   "route": "82HP > 2LP > 5LP > 5MP > 5MP~HP target combo > ATK_GOKUSA_Kim_5MP_5HP_5HK_TC_Long",
-   "starter": "82HP",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 8,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 7,
-     "best": 1988,
-     "median": 1802
-    },
-    "punish counter": {
-     "n": 1,
-     "best": 1910,
-     "median": 1910
-    }
-   },
-   "best": 1988,
-   "flagged": {
-    "clean hit": 7,
-    "punish counter": 1
-   },
-   "max_dist": 0.65,
-   "oki": {
-    "adv": 49,
-    "min": 49,
-    "max": 59,
-    "n": 8,
-    "knockdown": "back recovery"
-   },
-   "patches": {
-    "20261013": 8
-   }
-  },
-  {
-   "route": "82HP > 2LP > 5LP > 5MP > 5MP~HP target combo > ATK_GOKUSA_Kim_5MP_5HP_5HK_TC_Long",
-   "starter": "82HP",
-   "position": "corner",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 4,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 3,
-     "best": 1802,
-     "median": 1802
-    },
-    "counter hit": {
-     "n": 1,
-     "best": 1910,
-     "median": 1910
-    }
-   },
-   "best": 1910,
-   "flagged": {
-    "clean hit": 3,
-    "counter hit": 1
-   },
-   "max_dist": 0.55,
-   "oki": {
-    "adv": 49,
-    "min": 49,
-    "max": 49,
-    "n": 4,
-    "knockdown": "hard knockdown"
-   },
-   "patches": {
-    "20261013": 4
-   }
-  },
-  {
-   "route": "82HP > 5LP > 5MP > 5MP~HP target combo > ATK_GOKUSA_Kim_5MP_5HP_5HK_TC_Long",
-   "starter": "82HP",
-   "position": "corner",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 3,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 2,
-     "best": 1718,
-     "median": 1718
-    },
-    "counter hit": {
-     "n": 1,
-     "best": 1826,
-     "median": 1826
-    }
-   },
-   "best": 1826,
-   "flagged": {
-    "clean hit": 2,
-    "counter hit": 1
-   },
-   "max_dist": 0.65,
-   "oki": {
-    "adv": 49,
-    "min": 49,
-    "max": 49,
-    "n": 3,
-    "knockdown": "back recovery"
-   },
-   "patches": {
-    "20261013": 2,
-    "20261217": 1
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 2,
-     "killed": 0,
-     "best": 1718,
-     "damage": {
-      "clean hit": {
-       "n": 2,
-       "best": 1718,
-       "median": 1718
-      }
-     },
-     "flagged": {
-      "clean hit": 2
-     },
-     "max_dist": 0.55
-    },
-    "20261217": {
-     "seen": 1,
-     "killed": 0,
-     "best": 1826,
+     "killed": 1,
+     "best": 2117,
      "damage": {
       "counter hit": {
        "n": 1,
-       "best": 1826,
-       "median": 1826
+       "best": 2117,
+       "median": 2117
       }
      },
      "flagged": {
       "counter hit": 1
      },
-     "max_dist": 0.65
+     "max_dist": 0.75
     }
    }
   },
   {
-   "route": "82HP > 5LP > 5MP > 5MP~HP target combo > ATK_GOKUSA_Kim_5MP_5HP_5HK_TC_Long",
-   "starter": "82HP",
+   "route": "Arc Step (Sprint) > Bushin Hojin Kick (Arc Step~K)",
+   "starter": "Arc Step (Sprint)",
    "position": "midscreen",
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 2,
+   "seen": 48,
    "killed": 0,
    "damage": {
     "clean hit": {
-     "n": 2,
-     "best": 1718,
-     "median": 1718
+     "n": 12,
+     "best": 1297,
+     "median": 1170
+    },
+    "counter hit": {
+     "n": 36,
+     "best": 1465,
+     "median": 1170
     }
    },
-   "best": 1718,
+   "best": 1465,
    "flagged": {
-    "clean hit": 2
+    "counter hit": 36,
+    "clean hit": 3
    },
-   "max_dist": 0.65,
+   "max_dist": 0.86,
    "oki": {
-    "adv": 49,
-    "min": 49,
-    "max": 49,
-    "n": 2,
-    "knockdown": "hard knockdown"
+    "adv": 30,
+    "min": 15,
+    "max": 40,
+    "n": 47,
+    "knockdown": "back recovery"
    },
    "patches": {
-    "20261217": 2
+    "20261013": 40,
+    "20261217": 8
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 40,
+     "killed": 0,
+     "best": 1465,
+     "damage": {
+      "clean hit": {
+       "n": 12,
+       "best": 1297,
+       "median": 1170
+      },
+      "counter hit": {
+       "n": 28,
+       "best": 1465,
+       "median": 1170
+      }
+     },
+     "flagged": {
+      "counter hit": 28,
+      "clean hit": 3
+     },
+     "max_dist": 0.8
+    },
+    "20261217": {
+     "seen": 8,
+     "killed": 0,
+     "best": 1297,
+     "damage": {
+      "counter hit": {
+       "n": 8,
+       "best": 1297,
+       "median": 1170
+      }
+     },
+     "flagged": {
+      "counter hit": 8
+     },
+     "max_dist": 0.86
+    }
    }
   },
   {
-   "route": "82HP > 2LP > Vagabond Edge (L)",
-   "starter": "82HP",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 2,
-   "killed": 0,
-   "damage": {
-    "punish counter": {
-     "n": 2,
-     "best": 1701,
-     "median": 1701
-    }
-   },
-   "best": 1701,
-   "flagged": {
-    "punish counter": 2
-   },
-   "max_dist": 0.55,
-   "oki": {
-    "adv": 3,
-    "min": 3,
-    "max": 3,
-    "n": 2,
-    "knockdown": "none"
-   },
-   "patches": {
-    "20261217": 2
-   }
-  },
-  {
-   "route": "82HP > 2LP > Vagabond Edge (L)",
-   "starter": "82HP",
+   "route": "Arc Step (Sprint) > Bushin Hojin Kick (Arc Step~K)",
+   "starter": "Arc Step (Sprint)",
    "position": "corner",
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 2,
-   "killed": 0,
+   "seen": 38,
+   "killed": 1,
    "damage": {
     "clean hit": {
-     "n": 2,
-     "best": 1593,
-     "median": 1593
+     "n": 12,
+     "best": 1197,
+     "median": 1170
+    },
+    "counter hit": {
+     "n": 26,
+     "best": 1297,
+     "median": 1170
     }
    },
-   "best": 1593,
+   "best": 1297,
    "flagged": {
-    "clean hit": 1
+    "clean hit": 4,
+    "counter hit": 26
    },
-   "max_dist": 0.6,
+   "max_dist": 0.8,
    "oki": {
-    "adv": 3,
-    "min": 3,
-    "max": 3,
-    "n": 2,
-    "knockdown": "none"
+    "adv": 29,
+    "min": 21,
+    "max": 39,
+    "n": 36,
+    "knockdown": "back recovery"
    },
    "patches": {
-    "20261013": 1,
-    "20261217": 1
+    "20261013": 32,
+    "20261217": 6
    },
    "by_patch": {
     "20261013": {
-     "seen": 1,
-     "killed": 0,
-     "best": 1593,
+     "seen": 32,
+     "killed": 1,
+     "best": 1297,
      "damage": {
       "clean hit": {
-       "n": 1,
-       "best": 1593,
-       "median": 1593
-      }
-     },
-     "flagged": {},
-     "max_dist": 0.55
-    },
-    "20261217": {
-     "seen": 1,
-     "killed": 0,
-     "best": 1593,
-     "damage": {
-      "clean hit": {
-       "n": 1,
-       "best": 1593,
-       "median": 1593
+       "n": 12,
+       "best": 1197,
+       "median": 1170
+      },
+      "counter hit": {
+       "n": 20,
+       "best": 1297,
+       "median": 1170
       }
      },
      "flagged": {
-      "clean hit": 1
+      "clean hit": 4,
+      "counter hit": 20
      },
-     "max_dist": 0.6
+     "max_dist": 0.8
+    },
+    "20261217": {
+     "seen": 6,
+     "killed": 0,
+     "best": 1170,
+     "damage": {
+      "counter hit": {
+       "n": 6,
+       "best": 1170,
+       "median": 1170
+      }
+     },
+     "flagged": {
+      "counter hit": 6
+     },
+     "max_dist": 0.75
     }
    }
   },
   {
-   "route": "Bushin Senpukyaku > 2MP > 5MP > 5MP~HP target combo > Sprint > MK",
+   "route": "Bushin Senpukyaku > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "starter": "Bushin Senpukyaku",
    "position": "corner",
    "drive": 0,
@@ -10699,7 +10265,7 @@
    }
   },
   {
-   "route": "Drive Impact > 5HP > Vagabond Edge (H) > Nue Twister (OD) > Sprint > LK",
+   "route": "Drive Impact > 5HP > Vagabond Edge (H) > Nue Twister (OD) > Torso Cleaver (Sprint~LK)",
    "starter": "Drive Impact",
    "position": "midscreen",
    "drive": 2,
@@ -10764,7 +10330,7 @@
    }
   },
   {
-   "route": "Drive Impact > 5HK > 5MP > 5MP~HP target combo > Sprint > MK",
+   "route": "Drive Impact > 5HK > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "starter": "Drive Impact",
    "position": "midscreen",
    "drive": 0,
@@ -10796,7 +10362,7 @@
    }
   },
   {
-   "route": "Drive Impact > 5HK > 5MP > 5MP~HP target combo > Sprint > MK",
+   "route": "Drive Impact > 5HK > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "starter": "Drive Impact",
    "position": "corner",
    "drive": 0,
@@ -10994,336 +10560,250 @@
    }
   },
   {
-   "route": "Sprint > HK",
-   "starter": "Sprint > HK",
+   "route": "Elbow Drop (j.2MP) > 2MP > 5MP > DRC > 2HP > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
+   "starter": "Elbow Drop (j.2MP)",
    "position": "corner",
-   "drive": 0,
+   "drive": 3,
    "super": 0,
    "stocks": 0,
-   "seen": 44,
-   "killed": 2,
+   "seen": 2,
+   "killed": 0,
    "damage": {
-    "clean hit": {
-     "n": 43,
-     "best": 1400,
-     "median": 900
-    },
-    "counter hit": {
-     "n": 1,
-     "best": 1580,
-     "median": 1580
+    "punish counter": {
+     "n": 2,
+     "best": 2864,
+     "median": 2864
     }
    },
-   "best": 1580,
+   "best": 2864,
    "flagged": {
-    "clean hit": 32,
-    "counter hit": 1
+    "punish counter": 2
    },
-   "max_dist": 1.55,
+   "max_dist": 0.62,
    "oki": {
-    "adv": 22,
-    "min": -83,
-    "max": 55,
-    "n": 40,
+    "adv": 47,
+    "min": 47,
+    "max": 47,
+    "n": 2,
     "knockdown": "hard knockdown"
    },
    "patches": {
-    "20261013": 42,
-    "20261217": 2
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 42,
-     "killed": 2,
-     "best": 1580,
-     "damage": {
-      "clean hit": {
-       "n": 41,
-       "best": 1400,
-       "median": 900
-      },
-      "counter hit": {
-       "n": 1,
-       "best": 1580,
-       "median": 1580
-      }
-     },
-     "flagged": {
-      "clean hit": 30,
-      "counter hit": 1
-     },
-     "max_dist": 1.55
-    },
-    "20261217": {
-     "seen": 2,
-     "killed": 0,
-     "best": 900,
-     "damage": {
-      "clean hit": {
-       "n": 2,
-       "best": 900,
-       "median": 900
-      }
-     },
-     "flagged": {
-      "clean hit": 2
-     },
-     "max_dist": 0.8
-    }
+    "20261013": 2
    }
   },
   {
-   "route": "Sprint > HK",
-   "starter": "Sprint > HK",
+   "route": "Elbow Drop (j.2MP) > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Arc Step (Sprint) > Bushin Hojin Kick (Arc Step~K)",
+   "starter": "Elbow Drop (j.2MP)",
    "position": "midscreen",
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 57,
-   "killed": 3,
-   "damage": {
-    "clean hit": {
-     "n": 51,
-     "best": 1554,
-     "median": 900
-    },
-    "counter hit": {
-     "n": 6,
-     "best": 1080,
-     "median": 1080
-    }
-   },
-   "best": 1554,
-   "flagged": {
-    "counter hit": 6,
-    "clean hit": 38
-   },
-   "max_dist": 1.52,
-   "oki": {
-    "adv": 23,
-    "min": -42,
-    "max": 46,
-    "n": 51,
-    "knockdown": "hard knockdown"
-   },
-   "patches": {
-    "20261013": 43,
-    "20261217": 14
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 43,
-     "killed": 2,
-     "best": 1554,
-     "damage": {
-      "clean hit": {
-       "n": 39,
-       "best": 1554,
-       "median": 900
-      },
-      "counter hit": {
-       "n": 4,
-       "best": 1080,
-       "median": 1080
-      }
-     },
-     "flagged": {
-      "counter hit": 4,
-      "clean hit": 26
-     },
-     "max_dist": 1.52
-    },
-    "20261217": {
-     "seen": 14,
-     "killed": 1,
-     "best": 1080,
-     "damage": {
-      "clean hit": {
-       "n": 12,
-       "best": 1080,
-       "median": 900
-      },
-      "counter hit": {
-       "n": 2,
-       "best": 1080,
-       "median": 548
-      }
-     },
-     "flagged": {
-      "clean hit": 12,
-      "counter hit": 2
-     },
-     "max_dist": 0.87
-    }
-   }
-  },
-  {
-   "route": "Sprint > HK (OD)",
-   "starter": "Sprint > HK",
-   "position": "midscreen",
-   "drive": 2,
-   "super": 0,
-   "stocks": 0,
-   "seen": 27,
+   "seen": 2,
    "killed": 0,
    "damage": {
     "clean hit": {
-     "n": 24,
-     "best": 1296,
-     "median": 1080
+     "n": 1,
+     "best": 2417,
+     "median": 2417
     },
-    "counter hit": {
-     "n": 3,
-     "best": 1437,
-     "median": 1394
+    "punish counter": {
+     "n": 1,
+     "best": 2417,
+     "median": 2417
     }
    },
-   "best": 1437,
+   "best": 2417,
    "flagged": {
-    "clean hit": 18,
-    "counter hit": 3
+    "punish counter": 1
    },
-   "max_dist": 1.17,
+   "max_dist": 0.55,
    "oki": {
     "adv": 25,
-    "min": 17,
-    "max": 40,
-    "n": 27,
+    "min": 20,
+    "max": 30,
+    "n": 2,
     "knockdown": "back recovery"
    },
    "patches": {
-    "20261013": 23,
-    "20261217": 4
+    "20261013": 1,
+    "20261217": 1
    },
    "by_patch": {
     "20261013": {
-     "seen": 23,
+     "seen": 1,
      "killed": 0,
-     "best": 1394,
+     "best": 2417,
      "damage": {
       "clean hit": {
-       "n": 21,
-       "best": 1296,
-       "median": 1080
-      },
-      "counter hit": {
-       "n": 2,
-       "best": 1394,
-       "median": 1345
+       "n": 1,
+       "best": 2417,
+       "median": 2417
       }
      },
-     "flagged": {
-      "clean hit": 15,
-      "counter hit": 2
-     },
-     "max_dist": 1.17
+     "flagged": {},
+     "max_dist": 0.55
     },
     "20261217": {
-     "seen": 4,
+     "seen": 1,
      "killed": 0,
-     "best": 1437,
+     "best": 2417,
      "damage": {
-      "clean hit": {
-       "n": 3,
-       "best": 1080,
-       "median": 1080
-      },
-      "counter hit": {
+      "punish counter": {
        "n": 1,
-       "best": 1437,
-       "median": 1437
+       "best": 2417,
+       "median": 2417
       }
      },
      "flagged": {
-      "clean hit": 3,
-      "counter hit": 1
+      "punish counter": 1
      },
-     "max_dist": 0.75
+     "max_dist": 0.55
     }
    }
   },
   {
-   "route": "Sprint > HK (OD)",
-   "starter": "Sprint > HK",
+   "route": "Elbow Drop (j.2MP) > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
+   "starter": "Elbow Drop (j.2MP)",
    "position": "corner",
-   "drive": 2,
+   "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 19,
-   "killed": 1,
+   "seen": 2,
+   "killed": 0,
    "damage": {
-    "clean hit": {
-     "n": 18,
-     "best": 1296,
-     "median": 1080
-    },
-    "counter hit": {
-     "n": 1,
-     "best": 1296,
-     "median": 1296
+    "punish counter": {
+     "n": 2,
+     "best": 2264,
+     "median": 2264
     }
    },
-   "best": 1296,
+   "best": 2264,
    "flagged": {
-    "clean hit": 13,
-    "counter hit": 1
+    "punish counter": 2
    },
-   "max_dist": 1.04,
+   "max_dist": 0.58,
    "oki": {
-    "adv": 25,
-    "min": 17,
-    "max": 25,
-    "n": 18,
+    "adv": 47,
+    "min": 47,
+    "max": 47,
+    "n": 2,
+    "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
+   "route": "Elbow Drop (j.2MP) > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
+   "starter": "Elbow Drop (j.2MP)",
+   "position": "corner",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "punish counter": {
+     "n": 2,
+     "best": 2188,
+     "median": 2084
+    }
+   },
+   "best": 2188,
+   "flagged": {
+    "punish counter": 2
+   },
+   "max_dist": 0.81,
+   "oki": {
+    "adv": 47,
+    "min": 47,
+    "max": 47,
+    "n": 2,
     "knockdown": "hard knockdown"
    },
    "patches": {
-    "20261013": 17,
-    "20261217": 2
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 17,
-     "killed": 1,
-     "best": 1296,
-     "damage": {
-      "clean hit": {
-       "n": 16,
-       "best": 1296,
-       "median": 1080
-      },
-      "counter hit": {
-       "n": 1,
-       "best": 1296,
-       "median": 1296
-      }
-     },
-     "flagged": {
-      "clean hit": 11,
-      "counter hit": 1
-     },
-     "max_dist": 1.04
-    },
-    "20261217": {
-     "seen": 2,
-     "killed": 0,
-     "best": 1198,
-     "damage": {
-      "clean hit": {
-       "n": 2,
-       "best": 1198,
-       "median": 1139
-      }
-     },
-     "flagged": {
-      "clean hit": 2
-     },
-     "max_dist": 0.75
-    }
+    "20261013": 2
    }
   },
   {
-   "route": "Sprint > LK",
-   "starter": "Sprint > LK",
+   "route": "Elbow Drop (j.2MP) > 2LP > 5LP > Bushin Prism Strikes (5LP~MP) > Bushin Prism Strikes (5LP~MP~HP) > Bushin Prism Strikes (5LP~MP~HP~HK)",
+   "starter": "Elbow Drop (j.2MP)",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 8,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 7,
+     "best": 1988,
+     "median": 1802
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 1910,
+     "median": 1910
+    }
+   },
+   "best": 1988,
+   "flagged": {
+    "clean hit": 7,
+    "punish counter": 1
+   },
+   "max_dist": 0.65,
+   "oki": {
+    "adv": 49,
+    "min": 49,
+    "max": 59,
+    "n": 8,
+    "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 8
+   }
+  },
+  {
+   "route": "Elbow Drop (j.2MP) > 2LP > 5LP > Bushin Prism Strikes (5LP~MP) > Bushin Prism Strikes (5LP~MP~HP) > Bushin Prism Strikes (5LP~MP~HP~HK)",
+   "starter": "Elbow Drop (j.2MP)",
+   "position": "corner",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 4,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 3,
+     "best": 1802,
+     "median": 1802
+    },
+    "counter hit": {
+     "n": 1,
+     "best": 1910,
+     "median": 1910
+    }
+   },
+   "best": 1910,
+   "flagged": {
+    "clean hit": 3,
+    "counter hit": 1
+   },
+   "max_dist": 0.55,
+   "oki": {
+    "adv": 49,
+    "min": 49,
+    "max": 49,
+    "n": 4,
+    "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 4
+   }
+  },
+  {
+   "route": "Elbow Drop (j.2MP) > 5LP > Bushin Prism Strikes (5LP~MP) > Bushin Prism Strikes (5LP~MP~HP) > Bushin Prism Strikes (5LP~MP~HP~HK)",
+   "starter": "Elbow Drop (j.2MP)",
    "position": "corner",
    "drive": 0,
    "super": 0,
@@ -11331,21 +10811,27 @@
    "seen": 3,
    "killed": 0,
    "damage": {
+    "clean hit": {
+     "n": 2,
+     "best": 1718,
+     "median": 1718
+    },
     "counter hit": {
-     "n": 3,
-     "best": 1080,
-     "median": 1080
+     "n": 1,
+     "best": 1826,
+     "median": 1826
     }
    },
-   "best": 1080,
+   "best": 1826,
    "flagged": {
-    "counter hit": 3
+    "clean hit": 2,
+    "counter hit": 1
    },
-   "max_dist": 0.8,
+   "max_dist": 0.65,
    "oki": {
-    "adv": 41,
-    "min": 41,
-    "max": 42,
+    "adv": 49,
+    "min": 49,
+    "max": 49,
     "n": 3,
     "knockdown": "back recovery"
    },
@@ -11357,406 +10843,128 @@
     "20261013": {
      "seen": 2,
      "killed": 0,
-     "best": 1080,
+     "best": 1718,
      "damage": {
-      "counter hit": {
+      "clean hit": {
        "n": 2,
-       "best": 1080,
-       "median": 1080
+       "best": 1718,
+       "median": 1718
       }
      },
      "flagged": {
-      "counter hit": 2
+      "clean hit": 2
      },
-     "max_dist": 0.8
+     "max_dist": 0.55
     },
     "20261217": {
      "seen": 1,
      "killed": 0,
-     "best": 1080,
+     "best": 1826,
      "damage": {
       "counter hit": {
        "n": 1,
-       "best": 1080,
-       "median": 1080
+       "best": 1826,
+       "median": 1826
       }
      },
      "flagged": {
       "counter hit": 1
      },
-     "max_dist": 0.7
+     "max_dist": 0.65
     }
    }
   },
   {
-   "route": "Sprint > LK",
-   "starter": "Sprint > LK",
+   "route": "Elbow Drop (j.2MP) > 5LP > Bushin Prism Strikes (5LP~MP) > Bushin Prism Strikes (5LP~MP~HP) > Bushin Prism Strikes (5LP~MP~HP~HK)",
+   "starter": "Elbow Drop (j.2MP)",
    "position": "midscreen",
    "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 4,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 1,
-     "best": 900,
-     "median": 900
-    },
-    "counter hit": {
-     "n": 3,
-     "best": 1080,
-     "median": 1080
-    }
-   },
-   "best": 1080,
-   "flagged": {
-    "counter hit": 3,
-    "clean hit": 1
-   },
-   "max_dist": 0.7,
-   "oki": {
-    "adv": 41,
-    "min": 41,
-    "max": 56,
-    "n": 3,
-    "knockdown": "back recovery"
-   },
-   "patches": {
-    "20261013": 1,
-    "20261217": 3
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 1,
-     "killed": 0,
-     "best": 1080,
-     "damage": {
-      "counter hit": {
-       "n": 1,
-       "best": 1080,
-       "median": 1080
-      }
-     },
-     "flagged": {
-      "counter hit": 1
-     },
-     "max_dist": 0.7
-    },
-    "20261217": {
-     "seen": 3,
-     "killed": 0,
-     "best": 1080,
-     "damage": {
-      "clean hit": {
-       "n": 1,
-       "best": 900,
-       "median": 900
-      },
-      "counter hit": {
-       "n": 2,
-       "best": 1080,
-       "median": 1080
-      }
-     },
-     "flagged": {
-      "counter hit": 2,
-      "clean hit": 1
-     },
-     "max_dist": 0.7
-    }
-   }
-  },
-  {
-   "route": "Sprint > MK",
-   "starter": "Sprint > MK",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 27,
-   "killed": 1,
-   "damage": {
-    "clean hit": {
-     "n": 18,
-     "best": 1064,
-     "median": 720
-    },
-    "counter hit": {
-     "n": 5,
-     "best": 1514,
-     "median": 959
-    },
-    "punish counter": {
-     "n": 4,
-     "best": 864,
-     "median": 864
-    }
-   },
-   "best": 1514,
-   "flagged": {
-    "clean hit": 15,
-    "counter hit": 5,
-    "punish counter": 4
-   },
-   "max_dist": 1.77,
-   "oki": {
-    "adv": 42,
-    "min": -5,
-    "max": 50,
-    "n": 26,
-    "knockdown": "back recovery"
-   },
-   "patches": {
-    "20261013": 23,
-    "20261217": 4
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 23,
-     "killed": 1,
-     "best": 1514,
-     "damage": {
-      "clean hit": {
-       "n": 15,
-       "best": 1064,
-       "median": 720
-      },
-      "counter hit": {
-       "n": 4,
-       "best": 1514,
-       "median": 911
-      },
-      "punish counter": {
-       "n": 4,
-       "best": 864,
-       "median": 864
-      }
-     },
-     "flagged": {
-      "clean hit": 12,
-      "counter hit": 4,
-      "punish counter": 4
-     },
-     "max_dist": 1.77
-    },
-    "20261217": {
-     "seen": 4,
-     "killed": 0,
-     "best": 1364,
-     "damage": {
-      "clean hit": {
-       "n": 3,
-       "best": 720,
-       "median": 720
-      },
-      "counter hit": {
-       "n": 1,
-       "best": 1364,
-       "median": 1364
-      }
-     },
-     "flagged": {
-      "counter hit": 1,
-      "clean hit": 3
-     },
-     "max_dist": 1.41
-    }
-   }
-  },
-  {
-   "route": "Sprint > MK (OD)",
-   "starter": "Sprint > MK",
-   "position": "midscreen",
-   "drive": 2,
-   "super": 0,
-   "stocks": 0,
-   "seen": 14,
-   "killed": 2,
-   "damage": {
-    "clean hit": {
-     "n": 5,
-     "best": 900,
-     "median": 900
-    },
-    "counter hit": {
-     "n": 4,
-     "best": 1080,
-     "median": 1080
-    },
-    "punish counter": {
-     "n": 5,
-     "best": 1080,
-     "median": 1074
-    }
-   },
-   "best": 1080,
-   "flagged": {
-    "clean hit": 5,
-    "punish counter": 5,
-    "counter hit": 4
-   },
-   "max_dist": 1.68,
-   "oki": {
-    "adv": 47,
-    "min": 39,
-    "max": 49,
-    "n": 12,
-    "knockdown": "back recovery"
-   },
-   "patches": {
-    "20261013": 14
-   }
-  },
-  {
-   "route": "Sprint > MK (OD)",
-   "starter": "Sprint > MK",
-   "position": "corner",
-   "drive": 2,
-   "super": 0,
-   "stocks": 0,
-   "seen": 3,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 2,
-     "best": 900,
-     "median": 900
-    },
-    "counter hit": {
-     "n": 1,
-     "best": 1080,
-     "median": 1080
-    }
-   },
-   "best": 1080,
-   "flagged": {
-    "clean hit": 2,
-    "counter hit": 1
-   },
-   "max_dist": 1.35,
-   "oki": {
-    "adv": 47,
-    "min": 47,
-    "max": 47,
-    "n": 2,
-    "knockdown": "back recovery"
-   },
-   "patches": {
-    "20261013": 3
-   }
-  },
-  {
-   "route": "Sprint > MK",
-   "starter": "Sprint > MK",
-   "position": "corner",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 5,
-   "killed": 2,
-   "damage": {
-    "clean hit": {
-     "n": 3,
-     "best": 864,
-     "median": 720
-    },
-    "counter hit": {
-     "n": 2,
-     "best": 864,
-     "median": 460
-    }
-   },
-   "best": 864,
-   "flagged": {
-    "counter hit": 2,
-    "clean hit": 2
-   },
-   "max_dist": 1.37,
-   "oki": {
-    "adv": 39,
-    "min": 39,
-    "max": 39,
-    "n": 3,
-    "knockdown": "hard knockdown"
-   },
-   "patches": {
-    "20261013": 4,
-    "20261217": 1
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 4,
-     "killed": 1,
-     "best": 864,
-     "damage": {
-      "clean hit": {
-       "n": 2,
-       "best": 864,
-       "median": 792
-      },
-      "counter hit": {
-       "n": 2,
-       "best": 864,
-       "median": 460
-      }
-     },
-     "flagged": {
-      "counter hit": 2,
-      "clean hit": 1
-     },
-     "max_dist": 1.37
-    },
-    "20261217": {
-     "seen": 1,
-     "killed": 1,
-     "best": 258,
-     "damage": {
-      "clean hit": {
-       "n": 1,
-       "best": 258,
-       "median": 258
-      }
-     },
-     "flagged": {
-      "clean hit": 1
-     },
-     "max_dist": 1.27
-    }
-   }
-  },
-  {
-   "route": "Sprint > jump (OD) > Sprint > jump kick (OD) > Sprint > LK > Vagabond Edge (L)",
-   "starter": "Sprint > jump",
-   "position": "corner",
-   "drive": 4,
    "super": 0,
    "stocks": 0,
    "seen": 2,
-   "killed": 1,
+   "killed": 0,
    "damage": {
     "clean hit": {
-     "n": 1,
-     "best": 2518,
-     "median": 2518
-    },
-    "counter hit": {
-     "n": 1,
-     "best": 2117,
-     "median": 2117
+     "n": 2,
+     "best": 1718,
+     "median": 1718
     }
    },
-   "best": 2518,
+   "best": 1718,
    "flagged": {
-    "counter hit": 1
+    "clean hit": 2
    },
-   "max_dist": 0.75,
+   "max_dist": 0.65,
    "oki": {
-    "adv": 32,
-    "min": 32,
-    "max": 32,
-    "n": 1,
+    "adv": 49,
+    "min": 49,
+    "max": 49,
+    "n": 2,
     "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261217": 2
+   }
+  },
+  {
+   "route": "Elbow Drop (j.2MP) > 2LP > Vagabond Edge (L)",
+   "starter": "Elbow Drop (j.2MP)",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "punish counter": {
+     "n": 2,
+     "best": 1701,
+     "median": 1701
+    }
+   },
+   "best": 1701,
+   "flagged": {
+    "punish counter": 2
+   },
+   "max_dist": 0.55,
+   "oki": {
+    "adv": 3,
+    "min": 3,
+    "max": 3,
+    "n": 2,
+    "knockdown": "none"
+   },
+   "patches": {
+    "20261217": 2
+   }
+  },
+  {
+   "route": "Elbow Drop (j.2MP) > 2LP > Vagabond Edge (L)",
+   "starter": "Elbow Drop (j.2MP)",
+   "position": "corner",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 2,
+     "best": 1593,
+     "median": 1593
+    }
+   },
+   "best": 1593,
+   "flagged": {
+    "clean hit": 1
+   },
+   "max_dist": 0.6,
+   "oki": {
+    "adv": 3,
+    "min": 3,
+    "max": 3,
+    "n": 2,
+    "knockdown": "none"
    },
    "patches": {
     "20261013": 1,
@@ -11766,505 +10974,37 @@
     "20261013": {
      "seen": 1,
      "killed": 0,
-     "best": 2518,
+     "best": 1593,
      "damage": {
       "clean hit": {
        "n": 1,
-       "best": 2518,
-       "median": 2518
+       "best": 1593,
+       "median": 1593
       }
      },
      "flagged": {},
-     "max_dist": 0.7
+     "max_dist": 0.55
     },
     "20261217": {
      "seen": 1,
-     "killed": 1,
-     "best": 2117,
-     "damage": {
-      "counter hit": {
-       "n": 1,
-       "best": 2117,
-       "median": 2117
-      }
-     },
-     "flagged": {
-      "counter hit": 1
-     },
-     "max_dist": 0.75
-    }
-   }
-  },
-  {
-   "route": "Sprint > jump > Sprint > jump kick",
-   "starter": "Sprint > jump",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 48,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 12,
-     "best": 1297,
-     "median": 1170
-    },
-    "counter hit": {
-     "n": 36,
-     "best": 1465,
-     "median": 1170
-    }
-   },
-   "best": 1465,
-   "flagged": {
-    "counter hit": 36,
-    "clean hit": 3
-   },
-   "max_dist": 0.86,
-   "oki": {
-    "adv": 30,
-    "min": 15,
-    "max": 40,
-    "n": 47,
-    "knockdown": "back recovery"
-   },
-   "patches": {
-    "20261013": 40,
-    "20261217": 8
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 40,
      "killed": 0,
-     "best": 1465,
-     "damage": {
-      "clean hit": {
-       "n": 12,
-       "best": 1297,
-       "median": 1170
-      },
-      "counter hit": {
-       "n": 28,
-       "best": 1465,
-       "median": 1170
-      }
-     },
-     "flagged": {
-      "counter hit": 28,
-      "clean hit": 3
-     },
-     "max_dist": 0.8
-    },
-    "20261217": {
-     "seen": 8,
-     "killed": 0,
-     "best": 1297,
-     "damage": {
-      "counter hit": {
-       "n": 8,
-       "best": 1297,
-       "median": 1170
-      }
-     },
-     "flagged": {
-      "counter hit": 8
-     },
-     "max_dist": 0.86
-    }
-   }
-  },
-  {
-   "route": "Sprint > jump > Sprint > jump kick",
-   "starter": "Sprint > jump",
-   "position": "corner",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 38,
-   "killed": 1,
-   "damage": {
-    "clean hit": {
-     "n": 12,
-     "best": 1197,
-     "median": 1170
-    },
-    "counter hit": {
-     "n": 26,
-     "best": 1297,
-     "median": 1170
-    }
-   },
-   "best": 1297,
-   "flagged": {
-    "clean hit": 4,
-    "counter hit": 26
-   },
-   "max_dist": 0.8,
-   "oki": {
-    "adv": 29,
-    "min": 21,
-    "max": 39,
-    "n": 36,
-    "knockdown": "back recovery"
-   },
-   "patches": {
-    "20261013": 32,
-    "20261217": 6
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 32,
-     "killed": 1,
-     "best": 1297,
-     "damage": {
-      "clean hit": {
-       "n": 12,
-       "best": 1197,
-       "median": 1170
-      },
-      "counter hit": {
-       "n": 20,
-       "best": 1297,
-       "median": 1170
-      }
-     },
-     "flagged": {
-      "clean hit": 4,
-      "counter hit": 20
-     },
-     "max_dist": 0.8
-    },
-    "20261217": {
-     "seen": 6,
-     "killed": 0,
-     "best": 1170,
-     "damage": {
-      "counter hit": {
-       "n": 6,
-       "best": 1170,
-       "median": 1170
-      }
-     },
-     "flagged": {
-      "counter hit": 6
-     },
-     "max_dist": 0.75
-    }
-   }
-  },
-  {
-   "route": "Sprint > jump",
-   "starter": "Sprint > jump",
-   "position": "corner",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 7,
-   "killed": 1,
-   "damage": {
-    "clean hit": {
-     "n": 1,
-     "best": 450,
-     "median": 450
-    },
-    "counter hit": {
-     "n": 6,
-     "best": 540,
-     "median": 324
-    }
-   },
-   "best": 540,
-   "flagged": {
-    "counter hit": 6,
-    "clean hit": 1
-   },
-   "max_dist": 0.86,
-   "oki": {
-    "adv": 0,
-    "min": -3,
-    "max": 2,
-    "n": 4,
-    "knockdown": "none"
-   },
-   "patches": {
-    "20261013": 6,
-    "20261217": 1
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 6,
-     "killed": 1,
-     "best": 540,
+     "best": 1593,
      "damage": {
       "clean hit": {
        "n": 1,
-       "best": 450,
-       "median": 450
-      },
-      "counter hit": {
-       "n": 5,
-       "best": 540,
-       "median": 324
+       "best": 1593,
+       "median": 1593
       }
      },
      "flagged": {
-      "counter hit": 5,
       "clean hit": 1
      },
-     "max_dist": 0.86
-    },
-    "20261217": {
-     "seen": 1,
-     "killed": 0,
-     "best": 324,
-     "damage": {
-      "counter hit": {
-       "n": 1,
-       "best": 324,
-       "median": 324
-      }
-     },
-     "flagged": {
-      "counter hit": 1
-     },
-     "max_dist": 0.7
+     "max_dist": 0.6
     }
    }
   },
   {
-   "route": "Sprint > jump",
-   "starter": "Sprint > jump",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 5,
-   "killed": 1,
-   "damage": {
-    "clean hit": {
-     "n": 2,
-     "best": 324,
-     "median": 318
-    },
-    "counter hit": {
-     "n": 3,
-     "best": 540,
-     "median": 540
-    }
-   },
-   "best": 540,
-   "flagged": {
-    "counter hit": 3
-   },
-   "max_dist": 0.8,
-   "oki": {
-    "adv": 0,
-    "min": -2,
-    "max": 3,
-    "n": 4,
-    "knockdown": "none"
-   },
-   "patches": {
-    "20261013": 4,
-    "20261217": 1
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 4,
-     "killed": 1,
-     "best": 540,
-     "damage": {
-      "clean hit": {
-       "n": 2,
-       "best": 324,
-       "median": 318
-      },
-      "counter hit": {
-       "n": 2,
-       "best": 540,
-       "median": 432
-      }
-     },
-     "flagged": {
-      "counter hit": 2
-     },
-     "max_dist": 0.8
-    },
-    "20261217": {
-     "seen": 1,
-     "killed": 0,
-     "best": 540,
-     "damage": {
-      "counter hit": {
-       "n": 1,
-       "best": 540,
-       "median": 540
-      }
-     },
-     "flagged": {
-      "counter hit": 1
-     },
-     "max_dist": 0.7
-    }
-   }
-  },
-  {
-   "route": "Sprint > jump kick",
-   "starter": "Sprint > jump kick",
-   "position": "corner",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 6,
-   "killed": 1,
-   "damage": {
-    "clean hit": {
-     "n": 4,
-     "best": 756,
-     "median": 630
-    },
-    "counter hit": {
-     "n": 2,
-     "best": 756,
-     "median": 582
-    }
-   },
-   "best": 756,
-   "flagged": {
-    "counter hit": 2,
-    "clean hit": 3
-   },
-   "max_dist": 0.85,
-   "oki": {
-    "adv": 32,
-    "min": 30,
-    "max": 33,
-    "n": 5,
-    "knockdown": "back recovery"
-   },
-   "patches": {
-    "20261013": 3,
-    "20261217": 3
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 3,
-     "killed": 1,
-     "best": 756,
-     "damage": {
-      "clean hit": {
-       "n": 2,
-       "best": 756,
-       "median": 693
-      },
-      "counter hit": {
-       "n": 1,
-       "best": 408,
-       "median": 408
-      }
-     },
-     "flagged": {
-      "counter hit": 1,
-      "clean hit": 1
-     },
-     "max_dist": 0.85
-    },
-    "20261217": {
-     "seen": 3,
-     "killed": 0,
-     "best": 756,
-     "damage": {
-      "clean hit": {
-       "n": 2,
-       "best": 630,
-       "median": 630
-      },
-      "counter hit": {
-       "n": 1,
-       "best": 756,
-       "median": 756
-      }
-     },
-     "flagged": {
-      "counter hit": 1,
-      "clean hit": 2
-     },
-     "max_dist": 0.83
-    }
-   }
-  },
-  {
-   "route": "Sprint > jump kick",
-   "starter": "Sprint > jump kick",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 3,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 2,
-     "best": 630,
-     "median": 630
-    },
-    "counter hit": {
-     "n": 1,
-     "best": 756,
-     "median": 756
-    }
-   },
-   "best": 756,
-   "flagged": {
-    "counter hit": 1
-   },
-   "max_dist": 1.19,
-   "oki": {
-    "adv": 41,
-    "min": 40,
-    "max": 41,
-    "n": 3,
-    "knockdown": "back recovery"
-   },
-   "patches": {
-    "20261013": 3
-   }
-  },
-  {
-   "route": "Sprint > jump kick (OD)",
-   "starter": "Sprint > jump kick (OD)",
-   "position": "midscreen",
-   "drive": 2,
-   "super": 0,
-   "stocks": 0,
-   "seen": 2,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 2,
-     "best": 630,
-     "median": 630
-    }
-   },
-   "best": 630,
-   "flagged": {
-    "clean hit": 1
-   },
-   "max_dist": 1.18,
-   "oki": {
-    "adv": 43,
-    "min": 43,
-    "max": 43,
-    "n": 2,
-    "knockdown": "back recovery"
-   },
-   "patches": {
-    "20261013": 2
-   }
-  },
-  {
-   "route": "j.HK > 5HP > Vagabond Edge (H) > Nue Twister (OD) > Sprint > LK > Vagabond Edge (L) > SA3 Bushin Ninjastar Cypher",
+   "route": "j.HK > 5HP > Vagabond Edge (H) > Nue Twister (OD) > Torso Cleaver (Sprint~LK) > Vagabond Edge (L) > SA3 Bushin Ninjastar Cypher",
    "starter": "j.HK",
    "position": "corner",
    "drive": 2,
@@ -12296,7 +11036,7 @@
    }
   },
   {
-   "route": "j.HK > 5HP > Vagabond Edge (H) > Nue Twister (OD) > Sprint > LK > Vagabond Edge (L)",
+   "route": "j.HK > 5HP > Vagabond Edge (H) > Nue Twister (OD) > Torso Cleaver (Sprint~LK) > Vagabond Edge (L)",
    "starter": "j.HK",
    "position": "corner",
    "drive": 2,
@@ -12438,7 +11178,7 @@
    }
   },
   {
-   "route": "j.HK > 5HP > Vagabond Edge (H) > Nue Twister (OD) > Sprint > LK",
+   "route": "j.HK > 5HP > Vagabond Edge (H) > Nue Twister (OD) > Torso Cleaver (Sprint~LK)",
    "starter": "j.HK",
    "position": "midscreen",
    "drive": 2,
@@ -12529,7 +11269,7 @@
    }
   },
   {
-   "route": "j.HK > 5MK > DRC > 2HP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK",
+   "route": "j.HK > 5MK > DRC > 2HP > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "starter": "j.HK",
    "position": "midscreen",
    "drive": 3,
@@ -12625,7 +11365,7 @@
    }
   },
   {
-   "route": "j.HK > 2MP > 5MP > 5MP~HP target combo > Sprint > MK",
+   "route": "j.HK > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "starter": "j.HK",
    "position": "midscreen",
    "drive": 0,
@@ -12663,7 +11403,7 @@
    }
   },
   {
-   "route": "j.HK > 5HP > Sprint > jump > Sprint > jump kick",
+   "route": "j.HK > 5HP > Arc Step (Sprint) > Bushin Hojin Kick (Arc Step~K)",
    "starter": "j.HK",
    "position": "midscreen",
    "drive": 0,
@@ -12701,7 +11441,7 @@
    }
   },
   {
-   "route": "j.HP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK",
+   "route": "j.HP > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "starter": "j.HP",
    "position": "midscreen",
    "drive": 0,
@@ -12738,7 +11478,7 @@
    }
   },
   {
-   "route": "j.LK > 5LP > 5MP > 5MP~HP target combo > ATK_GOKUSA_Kim_5MP_5HP_5HK_TC_Long",
+   "route": "j.LK > 5LP > Bushin Prism Strikes (5LP~MP) > Bushin Prism Strikes (5LP~MP~HP) > Bushin Prism Strikes (5LP~MP~HP~HK)",
    "starter": "j.LK",
    "position": "corner",
    "drive": 0,
@@ -12770,7 +11510,7 @@
    }
   },
   {
-   "route": "j.MK > 2MP > 5MP > 5MP~HP target combo > Sprint > jump > Sprint > jump kick",
+   "route": "j.MK > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Arc Step (Sprint) > Bushin Hojin Kick (Arc Step~K)",
    "starter": "j.MK",
    "position": "midscreen",
    "drive": 0,
@@ -12837,53 +11577,53 @@
    }
   },
   {
-   "route": "j.MK > 2MP > 5MP > 5MP~HP target combo > Sprint > jump (OD) > Sprint > jump kick (OD) > Sprint > LK",
+   "route": "j.MK > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Arc Step (Sprint) (OD) > Bushin Hojin Kick (Arc Step~K) (OD) > Torso Cleaver (Sprint~LK)",
    "starter": "j.MK",
    "position": "midscreen",
    "drive": 4,
    "super": 0,
    "stocks": 0,
-   "seen": 2,
+   "seen": 3,
    "killed": 0,
    "damage": {
     "punish counter": {
-     "n": 2,
+     "n": 3,
      "best": 2669,
      "median": 2669
     }
    },
    "best": 2669,
    "flagged": {
-    "punish counter": 2
+    "punish counter": 3
    },
-   "max_dist": 0.6,
+   "max_dist": 0.7,
    "oki": {
-    "adv": 54,
+    "adv": 56,
     "min": 53,
     "max": 56,
-    "n": 2,
+    "n": 3,
     "knockdown": "hard knockdown"
    },
    "patches": {
-    "20261013": 1,
+    "20261013": 2,
     "20261217": 1
    },
    "by_patch": {
     "20261013": {
-     "seen": 1,
+     "seen": 2,
      "killed": 0,
      "best": 2669,
      "damage": {
       "punish counter": {
-       "n": 1,
+       "n": 2,
        "best": 2669,
        "median": 2669
       }
      },
      "flagged": {
-      "punish counter": 1
+      "punish counter": 2
      },
-     "max_dist": 0.09
+     "max_dist": 0.7
     },
     "20261217": {
      "seen": 1,
@@ -12904,7 +11644,7 @@
    }
   },
   {
-   "route": "j.MK > 2MP > 5MP > 5MP~HP target combo > Sprint > MK",
+   "route": "j.MK > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "starter": "j.MK",
    "position": "midscreen",
    "drive": 0,
@@ -12941,7 +11681,7 @@
    }
   },
   {
-   "route": "j.MK > 2MP > 5MP > 5MP~HP target combo > Sprint > MK",
+   "route": "j.MK > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "starter": "j.MK",
    "position": "corner",
    "drive": 0,
@@ -13048,7 +11788,7 @@
  ],
  "composed": [
   {
-   "route": "2HP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art (Bushin Ninjastar Cypher)",
+   "route": "2HP > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK) > Critical Art (Bushin Ninjastar Cypher)",
    "starter": "2HP",
    "position": "corner",
    "drive": 0,
@@ -13069,7 +11809,7 @@
    "best": 5377,
    "max_dist": 0.7,
    "oki": null,
-   "composed_from": "2HP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK",
+   "composed_from": "2HP > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "super_add": 2546,
    "super_add_n": 2,
    "transition_seen": 2,
@@ -13078,7 +11818,7 @@
    }
   },
   {
-   "route": "2HP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK > SA3 Bushin Ninjastar Cypher",
+   "route": "2HP > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK) > SA3 Bushin Ninjastar Cypher",
    "starter": "2HP",
    "position": "corner",
    "drive": 0,
@@ -13099,16 +11839,16 @@
    "best": 4831,
    "max_dist": 0.7,
    "oki": null,
-   "composed_from": "2HP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK",
+   "composed_from": "2HP > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "super_add": 2000,
-   "super_add_n": 8,
+   "super_add_n": 5,
    "transition_seen": 9,
    "patches": {
     "20261013": 2
    }
   },
   {
-   "route": "2LK > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art (Bushin Ninjastar Cypher)",
+   "route": "2LK > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK) > Critical Art (Bushin Ninjastar Cypher)",
    "starter": "2LK",
    "position": "midscreen",
    "drive": 0,
@@ -13141,7 +11881,7 @@
    "best": 4012,
    "max_dist": 1.43,
    "oki": null,
-   "composed_from": "2LK > 5MP > 5MP~HP target combo > Sprint > MK",
+   "composed_from": "2LK > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "super_add": 2546,
    "super_add_n": 2,
    "transition_seen": 2,
@@ -13197,7 +11937,7 @@
    }
   },
   {
-   "route": "2LK > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art (Bushin Ninjastar Cypher)",
+   "route": "2LK > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK) > Critical Art (Bushin Ninjastar Cypher)",
    "starter": "2LK",
    "position": "corner",
    "drive": 0,
@@ -13224,7 +11964,7 @@
    "best": 3878,
    "max_dist": 1.29,
    "oki": null,
-   "composed_from": "2LK > 5MP > 5MP~HP target combo > Sprint > MK",
+   "composed_from": "2LK > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "super_add": 2546,
    "super_add_n": 2,
    "transition_seen": 2,
@@ -13233,7 +11973,7 @@
    }
   },
   {
-   "route": "2LK > 5MP > 5MP~HP target combo > Sprint > jump (OD) > Sprint > jump kick (OD) > Vagabond Edge (L) > SA3 Bushin Ninjastar Cypher",
+   "route": "2LK > 5MP > Bushin Tiger Fangs (5MP~HP) > Arc Step (Sprint) (OD) > Bushin Hojin Kick (Arc Step~K) (OD) > Vagabond Edge (L) > SA3 Bushin Ninjastar Cypher",
    "starter": "2LK",
    "position": "midscreen",
    "drive": 4,
@@ -13254,16 +11994,46 @@
    "best": 3701,
    "max_dist": 1.19,
    "oki": null,
-   "composed_from": "2LK > 5MP > 5MP~HP target combo > Sprint > jump (OD) > Sprint > jump kick (OD) > Vagabond Edge (L)",
+   "composed_from": "2LK > 5MP > Bushin Tiger Fangs (5MP~HP) > Arc Step (Sprint) (OD) > Bushin Hojin Kick (Arc Step~K) (OD) > Vagabond Edge (L)",
    "super_add": 2000,
-   "super_add_n": 11,
+   "super_add_n": 10,
    "transition_seen": 113,
    "patches": {
     "20261013": 2
    }
   },
   {
-   "route": "2LK > 5MP > 5MP~HP target combo > Sprint > MK > SA3 Bushin Ninjastar Cypher",
+   "route": "2LK > 5MP > Bushin Tiger Fangs (5MP~HP) > Arc Step (Sprint) (OD) > Bushin Hojin Kick (Arc Step~K) (OD) > Vagabond Edge (L) > Critical Art (Bushin Ninjastar Cypher)",
+   "starter": "2LK",
+   "position": "midscreen",
+   "drive": 4,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 3523,
+     "median": 3523
+    }
+   },
+   "flagged": {
+    "counter hit": 2
+   },
+   "best": 3523,
+   "max_dist": 1.19,
+   "oki": null,
+   "composed_from": "2LK > 5MP > Bushin Tiger Fangs (5MP~HP) > Arc Step (Sprint) (OD) > Bushin Hojin Kick (Arc Step~K) (OD) > Vagabond Edge (L)",
+   "super_add": 1822,
+   "super_add_n": 2,
+   "transition_seen": 25,
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
+   "route": "2LK > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK) > SA3 Bushin Ninjastar Cypher",
    "starter": "2LK",
    "position": "midscreen",
    "drive": 0,
@@ -13296,9 +12066,9 @@
    "best": 3466,
    "max_dist": 1.43,
    "oki": null,
-   "composed_from": "2LK > 5MP > 5MP~HP target combo > Sprint > MK",
+   "composed_from": "2LK > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "super_add": 2000,
-   "super_add_n": 8,
+   "super_add_n": 3,
    "transition_seen": 9,
    "patches": {
     "20261013": 14,
@@ -13509,7 +12279,7 @@
    }
   },
   {
-   "route": "2LK > 5MP > 5MP~HP target combo > Sprint > MK > SA3 Bushin Ninjastar Cypher",
+   "route": "2LK > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK) > SA3 Bushin Ninjastar Cypher",
    "starter": "2LK",
    "position": "corner",
    "drive": 0,
@@ -13536,9 +12306,9 @@
    "best": 3332,
    "max_dist": 1.29,
    "oki": null,
-   "composed_from": "2LK > 5MP > 5MP~HP target combo > Sprint > MK",
+   "composed_from": "2LK > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "super_add": 2000,
-   "super_add_n": 8,
+   "super_add_n": 3,
    "transition_seen": 9,
    "patches": {
     "20261013": 4
@@ -13626,37 +12396,7 @@
    }
   },
   {
-   "route": "2LK > 5MP > 5MP~HP target combo > Sprint > jump (OD) > Sprint > jump kick (OD) > Vagabond Edge (L) > Critical Art (Bushin Ninjastar Cypher)",
-   "starter": "2LK",
-   "position": "midscreen",
-   "drive": 4,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 2,
-     "best": 2893,
-     "median": 2893
-    }
-   },
-   "flagged": {
-    "counter hit": 2
-   },
-   "best": 2893,
-   "max_dist": 1.19,
-   "oki": null,
-   "composed_from": "2LK > 5MP > 5MP~HP target combo > Sprint > jump (OD) > Sprint > jump kick (OD) > Vagabond Edge (L)",
-   "super_add": 1192,
-   "super_add_n": 3,
-   "transition_seen": 25,
-   "patches": {
-    "20261013": 2
-   }
-  },
-  {
-   "route": "2LP > 2MP > DRC > 2HP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art (Bushin Ninjastar Cypher)",
+   "route": "2LP > 2MP > DRC > 2HP > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK) > Critical Art (Bushin Ninjastar Cypher)",
    "starter": "2LP",
    "position": "midscreen",
    "drive": 3,
@@ -13677,7 +12417,7 @@
    "best": 4763,
    "max_dist": 1.11,
    "oki": null,
-   "composed_from": "2LP > 2MP > DRC > 2HP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK",
+   "composed_from": "2LP > 2MP > DRC > 2HP > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "super_add": 2546,
    "super_add_n": 2,
    "transition_seen": 2,
@@ -13686,7 +12426,7 @@
    }
   },
   {
-   "route": "2LP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art (Bushin Ninjastar Cypher)",
+   "route": "2LP > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK) > Critical Art (Bushin Ninjastar Cypher)",
    "starter": "2LP",
    "position": "midscreen",
    "drive": 0,
@@ -13712,7 +12452,7 @@
    "best": 4393,
    "max_dist": 0.96,
    "oki": null,
-   "composed_from": "2LP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK",
+   "composed_from": "2LP > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "super_add": 2546,
    "super_add_n": 2,
    "transition_seen": 2,
@@ -13761,7 +12501,7 @@
    }
   },
   {
-   "route": "2LP > 2MP > DRC > 2HP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK > SA3 Bushin Ninjastar Cypher",
+   "route": "2LP > 2MP > DRC > 2HP > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK) > SA3 Bushin Ninjastar Cypher",
    "starter": "2LP",
    "position": "midscreen",
    "drive": 3,
@@ -13782,16 +12522,16 @@
    "best": 4217,
    "max_dist": 1.11,
    "oki": null,
-   "composed_from": "2LP > 2MP > DRC > 2HP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK",
+   "composed_from": "2LP > 2MP > DRC > 2HP > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "super_add": 2000,
-   "super_add_n": 8,
+   "super_add_n": 5,
    "transition_seen": 9,
    "patches": {
     "20261013": 3
    }
   },
   {
-   "route": "2LP > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art (Bushin Ninjastar Cypher)",
+   "route": "2LP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK) > Critical Art (Bushin Ninjastar Cypher)",
    "starter": "2LP",
    "position": "midscreen",
    "drive": 0,
@@ -13818,7 +12558,7 @@
    "best": 4132,
    "max_dist": 1.57,
    "oki": null,
-   "composed_from": "2LP > 5MP > 5MP~HP target combo > Sprint > MK",
+   "composed_from": "2LP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "super_add": 2546,
    "super_add_n": 2,
    "transition_seen": 2,
@@ -13827,7 +12567,7 @@
    }
   },
   {
-   "route": "2LP > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art (Bushin Ninjastar Cypher)",
+   "route": "2LP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK) > Critical Art (Bushin Ninjastar Cypher)",
    "starter": "2LP",
    "position": "corner",
    "drive": 0,
@@ -13854,7 +12594,7 @@
    "best": 4132,
    "max_dist": 1.36,
    "oki": null,
-   "composed_from": "2LP > 5MP > 5MP~HP target combo > Sprint > MK",
+   "composed_from": "2LP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "super_add": 2546,
    "super_add_n": 2,
    "transition_seen": 2,
@@ -13863,7 +12603,7 @@
    }
   },
   {
-   "route": "2LP > DRC > 2LP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art (Bushin Ninjastar Cypher)",
+   "route": "2LP > DRC > 2LP > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK) > Critical Art (Bushin Ninjastar Cypher)",
    "starter": "2LP",
    "position": "midscreen",
    "drive": 3,
@@ -13884,7 +12624,7 @@
    "best": 4018,
    "max_dist": 1.46,
    "oki": null,
-   "composed_from": "2LP > DRC > 2LP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK",
+   "composed_from": "2LP > DRC > 2LP > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "super_add": 2546,
    "super_add_n": 2,
    "transition_seen": 2,
@@ -13893,43 +12633,7 @@
    }
   },
   {
-   "route": "2LP > 5MP > 5MP~HP target combo > Vagabond Edge (L) > Critical Art (Bushin Ninjastar Cypher)",
-   "starter": "2LP",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 1,
-     "best": 3906,
-     "median": 3906
-    },
-    "punish counter": {
-     "n": 1,
-     "best": 3744,
-     "median": 3744
-    }
-   },
-   "flagged": {
-    "punish counter": 1,
-    "counter hit": 1
-   },
-   "best": 3906,
-   "max_dist": 1.18,
-   "oki": null,
-   "composed_from": "2LP > 5MP > 5MP~HP target combo > Vagabond Edge (L)",
-   "super_add": 2250,
-   "super_add_n": 3,
-   "transition_seen": 25,
-   "patches": {
-    "20261013": 2
-   }
-  },
-  {
-   "route": "2LP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK > SA3 Bushin Ninjastar Cypher",
+   "route": "2LP > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK) > SA3 Bushin Ninjastar Cypher",
    "starter": "2LP",
    "position": "midscreen",
    "drive": 0,
@@ -13955,9 +12659,9 @@
    "best": 3847,
    "max_dist": 0.96,
    "oki": null,
-   "composed_from": "2LP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK",
+   "composed_from": "2LP > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "super_add": 2000,
-   "super_add_n": 8,
+   "super_add_n": 5,
    "transition_seen": 9,
    "patches": {
     "20261013": 8,
@@ -14004,7 +12708,7 @@
    }
   },
   {
-   "route": "2LP > 5MP > 5MP~HP target combo > Sprint > MK > SA3 Bushin Ninjastar Cypher",
+   "route": "2LP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK) > SA3 Bushin Ninjastar Cypher",
    "starter": "2LP",
    "position": "corner",
    "drive": 0,
@@ -14031,16 +12735,16 @@
    "best": 3586,
    "max_dist": 1.36,
    "oki": null,
-   "composed_from": "2LP > 5MP > 5MP~HP target combo > Sprint > MK",
+   "composed_from": "2LP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "super_add": 2000,
-   "super_add_n": 8,
+   "super_add_n": 3,
    "transition_seen": 9,
    "patches": {
     "20261013": 12
    }
   },
   {
-   "route": "2LP > DRC > 2LP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK > SA3 Bushin Ninjastar Cypher",
+   "route": "2LP > DRC > 2LP > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK) > SA3 Bushin Ninjastar Cypher",
    "starter": "2LP",
    "position": "midscreen",
    "drive": 3,
@@ -14061,9 +12765,9 @@
    "best": 3472,
    "max_dist": 1.46,
    "oki": null,
-   "composed_from": "2LP > DRC > 2LP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK",
+   "composed_from": "2LP > DRC > 2LP > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "super_add": 2000,
-   "super_add_n": 8,
+   "super_add_n": 5,
    "transition_seen": 9,
    "patches": {
     "20261013": 4
@@ -14167,23 +12871,23 @@
    "damage": {
     "clean hit": {
      "n": 3,
-     "best": 2353,
-     "median": 2245
+     "best": 2882,
+     "median": 2774
     },
     "counter hit": {
      "n": 8,
-     "best": 2407,
-     "median": 2407
+     "best": 2936,
+     "median": 2936
     },
     "punish counter": {
      "n": 2,
-     "best": 2529,
-     "median": 2468
+     "best": 3058,
+     "median": 2997
     },
     "reversal": {
      "n": 1,
-     "best": 2407,
-     "median": 2407
+     "best": 2936,
+     "median": 2936
     }
    },
    "flagged": {
@@ -14192,12 +12896,12 @@
     "reversal": 1,
     "clean hit": 1
    },
-   "best": 2529,
+   "best": 3058,
    "max_dist": 1.22,
    "oki": null,
    "composed_from": "2LP > Vagabond Edge (L)",
-   "super_add": 1192,
-   "super_add_n": 7,
+   "super_add": 1721,
+   "super_add_n": 6,
    "transition_seen": 25,
    "patches": {
     "20261013": 8,
@@ -14207,22 +12911,22 @@
     "20261013": {
      "seen": 0,
      "killed": 0,
-     "best": 2529,
+     "best": 3058,
      "damage": {
       "clean hit": {
        "n": 2,
-       "best": 2245,
-       "median": 1896
+       "best": 2774,
+       "median": 2425
       },
       "counter hit": {
        "n": 4,
-       "best": 2407,
-       "median": 2407
+       "best": 2936,
+       "median": 2936
       },
       "punish counter": {
        "n": 2,
-       "best": 2529,
-       "median": 2468
+       "best": 3058,
+       "median": 2997
       }
      },
      "flagged": {
@@ -14234,22 +12938,22 @@
     "20261217": {
      "seen": 0,
      "killed": 0,
-     "best": 2407,
+     "best": 2936,
      "damage": {
       "clean hit": {
        "n": 1,
-       "best": 2353,
-       "median": 2353
+       "best": 2882,
+       "median": 2882
       },
       "counter hit": {
        "n": 4,
-       "best": 2407,
-       "median": 2407
+       "best": 2936,
+       "median": 2936
       },
       "reversal": {
        "n": 1,
-       "best": 2407,
-       "median": 2407
+       "best": 2936,
+       "median": 2936
       }
      },
      "flagged": {
@@ -14273,23 +12977,23 @@
    "damage": {
     "clean hit": {
      "n": 3,
-     "best": 2245,
-     "median": 2245
+     "best": 2774,
+     "median": 2774
     },
     "counter hit": {
      "n": 14,
-     "best": 2407,
-     "median": 2299
+     "best": 2936,
+     "median": 2828
     },
     "punish counter": {
      "n": 1,
-     "best": 2299,
-     "median": 2299
+     "best": 2828,
+     "median": 2828
     },
     "reversal": {
      "n": 3,
-     "best": 2407,
-     "median": 2407
+     "best": 2936,
+     "median": 2936
     }
    },
    "flagged": {
@@ -14298,12 +13002,12 @@
     "clean hit": 3,
     "reversal": 3
    },
-   "best": 2407,
+   "best": 2936,
    "max_dist": 1.36,
    "oki": null,
    "composed_from": "2LP > Vagabond Edge (L)",
-   "super_add": 1192,
-   "super_add_n": 7,
+   "super_add": 1721,
+   "super_add_n": 6,
    "transition_seen": 25,
    "patches": {
     "20261013": 18,
@@ -14313,27 +13017,27 @@
     "20261013": {
      "seen": 0,
      "killed": 0,
-     "best": 2407,
+     "best": 2936,
      "damage": {
       "clean hit": {
        "n": 2,
-       "best": 2245,
-       "median": 2245
+       "best": 2774,
+       "median": 2774
       },
       "counter hit": {
        "n": 14,
-       "best": 2407,
-       "median": 2299
+       "best": 2936,
+       "median": 2828
       },
       "punish counter": {
        "n": 1,
-       "best": 2299,
-       "median": 2299
+       "best": 2828,
+       "median": 2828
       },
       "reversal": {
        "n": 1,
-       "best": 2407,
-       "median": 2407
+       "best": 2936,
+       "median": 2936
       }
      },
      "flagged": {
@@ -14347,17 +13051,17 @@
     "20261217": {
      "seen": 0,
      "killed": 0,
-     "best": 2407,
+     "best": 2936,
      "damage": {
       "clean hit": {
        "n": 1,
-       "best": 1678,
-       "median": 1678
+       "best": 2207,
+       "median": 2207
       },
       "reversal": {
        "n": 2,
-       "best": 2407,
-       "median": 2353
+       "best": 2936,
+       "median": 2882
       }
      },
      "flagged": {
@@ -14369,7 +13073,7 @@
    }
   },
   {
-   "route": "2MK > 2MP > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art (Bushin Ninjastar Cypher)",
+   "route": "2MK > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK) > Critical Art (Bushin Ninjastar Cypher)",
    "starter": "2MK",
    "position": "midscreen",
    "drive": 0,
@@ -14390,7 +13094,7 @@
    "best": 4633,
    "max_dist": 1.0,
    "oki": null,
-   "composed_from": "2MK > 2MP > 5MP > 5MP~HP target combo > Sprint > MK",
+   "composed_from": "2MK > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "super_add": 2546,
    "super_add_n": 2,
    "transition_seen": 2,
@@ -14399,7 +13103,7 @@
    }
   },
   {
-   "route": "2MK > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art (Bushin Ninjastar Cypher)",
+   "route": "2MK > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK) > Critical Art (Bushin Ninjastar Cypher)",
    "starter": "2MK",
    "position": "corner",
    "drive": 0,
@@ -14418,7 +13122,7 @@
    "best": 4310,
    "max_dist": 0.75,
    "oki": null,
-   "composed_from": "2MK > 5MP > 5MP~HP target combo > Sprint > MK",
+   "composed_from": "2MK > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "super_add": 2546,
    "super_add_n": 2,
    "transition_seen": 2,
@@ -14427,7 +13131,7 @@
    }
   },
   {
-   "route": "2MK > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art (Bushin Ninjastar Cypher)",
+   "route": "2MK > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK) > Critical Art (Bushin Ninjastar Cypher)",
    "starter": "2MK",
    "position": "midscreen",
    "drive": 0,
@@ -14448,7 +13152,7 @@
    "best": 4202,
    "max_dist": 1.17,
    "oki": null,
-   "composed_from": "2MK > 5MP > 5MP~HP target combo > Sprint > MK",
+   "composed_from": "2MK > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "super_add": 2546,
    "super_add_n": 2,
    "transition_seen": 2,
@@ -14457,7 +13161,7 @@
    }
   },
   {
-   "route": "2MK > 2MP > 5MP > 5MP~HP target combo > Sprint > MK > SA3 Bushin Ninjastar Cypher",
+   "route": "2MK > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK) > SA3 Bushin Ninjastar Cypher",
    "starter": "2MK",
    "position": "midscreen",
    "drive": 0,
@@ -14478,9 +13182,9 @@
    "best": 4087,
    "max_dist": 1.0,
    "oki": null,
-   "composed_from": "2MK > 2MP > 5MP > 5MP~HP target combo > Sprint > MK",
+   "composed_from": "2MK > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "super_add": 2000,
-   "super_add_n": 8,
+   "super_add_n": 5,
    "transition_seen": 9,
    "patches": {
     "20261013": 4
@@ -14645,7 +13349,7 @@
    }
   },
   {
-   "route": "2MK > 5MP > 5MP~HP target combo > Sprint > MK > SA3 Bushin Ninjastar Cypher",
+   "route": "2MK > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK) > SA3 Bushin Ninjastar Cypher",
    "starter": "2MK",
    "position": "corner",
    "drive": 0,
@@ -14664,16 +13368,16 @@
    "best": 3764,
    "max_dist": 0.75,
    "oki": null,
-   "composed_from": "2MK > 5MP > 5MP~HP target combo > Sprint > MK",
+   "composed_from": "2MK > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "super_add": 2000,
-   "super_add_n": 8,
+   "super_add_n": 3,
    "transition_seen": 9,
    "patches": {
     "20261013": 2
    }
   },
   {
-   "route": "2MK > 5MP > 5MP~HP target combo > Sprint > MK > SA3 Bushin Ninjastar Cypher",
+   "route": "2MK > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK) > SA3 Bushin Ninjastar Cypher",
    "starter": "2MK",
    "position": "midscreen",
    "drive": 0,
@@ -14694,9 +13398,9 @@
    "best": 3656,
    "max_dist": 1.17,
    "oki": null,
-   "composed_from": "2MK > 5MP > 5MP~HP target combo > Sprint > MK",
+   "composed_from": "2MK > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "super_add": 2000,
-   "super_add_n": 8,
+   "super_add_n": 3,
    "transition_seen": 9,
    "patches": {
     "20261013": 2
@@ -14843,7 +13547,7 @@
    }
   },
   {
-   "route": "2MP > DRC > 2HP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art (Bushin Ninjastar Cypher)",
+   "route": "2MP > DRC > 2HP > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK) > Critical Art (Bushin Ninjastar Cypher)",
    "starter": "2MP",
    "position": "corner",
    "drive": 3,
@@ -14875,7 +13579,7 @@
    "best": 5330,
    "max_dist": 1.84,
    "oki": null,
-   "composed_from": "2MP > DRC > 2HP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK",
+   "composed_from": "2MP > DRC > 2HP > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "super_add": 2546,
    "super_add_n": 2,
    "transition_seen": 2,
@@ -14884,7 +13588,7 @@
    }
   },
   {
-   "route": "2MP > 5HP > Vagabond Edge (H) > Nue Twister (OD) > Sprint > LK > Vagabond Edge (L) > SA3 Bushin Ninjastar Cypher",
+   "route": "2MP > 5HP > Vagabond Edge (H) > Nue Twister (OD) > Torso Cleaver (Sprint~LK) > Vagabond Edge (L) > SA3 Bushin Ninjastar Cypher",
    "starter": "2MP",
    "position": "midscreen",
    "drive": 2,
@@ -14910,9 +13614,9 @@
    "best": 5066,
    "max_dist": 1.58,
    "oki": null,
-   "composed_from": "2MP > 5HP > Vagabond Edge (H) > Nue Twister (OD) > Sprint > LK > Vagabond Edge (L)",
+   "composed_from": "2MP > 5HP > Vagabond Edge (H) > Nue Twister (OD) > Torso Cleaver (Sprint~LK) > Vagabond Edge (L)",
    "super_add": 2000,
-   "super_add_n": 11,
+   "super_add_n": 10,
    "transition_seen": 113,
    "patches": {
     "20261013": 3,
@@ -14959,7 +13663,82 @@
    }
   },
   {
-   "route": "2MP > DRC > 2HP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK > SA3 Bushin Ninjastar Cypher",
+   "route": "2MP > 5HP > Vagabond Edge (H) > Nue Twister (OD) > Torso Cleaver (Sprint~LK) > Vagabond Edge (L) > Critical Art (Bushin Ninjastar Cypher)",
+   "starter": "2MP",
+   "position": "midscreen",
+   "drive": 2,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 4888,
+     "median": 4888
+    },
+    "punish counter": {
+     "n": 3,
+     "best": 4888,
+     "median": 4888
+    }
+   },
+   "flagged": {
+    "punish counter": 3
+   },
+   "best": 4888,
+   "max_dist": 1.58,
+   "oki": null,
+   "composed_from": "2MP > 5HP > Vagabond Edge (H) > Nue Twister (OD) > Torso Cleaver (Sprint~LK) > Vagabond Edge (L)",
+   "super_add": 1822,
+   "super_add_n": 2,
+   "transition_seen": 25,
+   "patches": {
+    "20261013": 3,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4888,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 4888,
+       "median": 4888
+      },
+      "punish counter": {
+       "n": 2,
+       "best": 4888,
+       "median": 4888
+      }
+     },
+     "flagged": {
+      "punish counter": 2
+     },
+     "max_dist": 1.58
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4888,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 4888,
+       "median": 4888
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.33
+    }
+   }
+  },
+  {
+   "route": "2MP > DRC > 2HP > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK) > SA3 Bushin Ninjastar Cypher",
    "starter": "2MP",
    "position": "corner",
    "drive": 3,
@@ -14991,16 +13770,16 @@
    "best": 4784,
    "max_dist": 1.84,
    "oki": null,
-   "composed_from": "2MP > DRC > 2HP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK",
+   "composed_from": "2MP > DRC > 2HP > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "super_add": 2000,
-   "super_add_n": 8,
+   "super_add_n": 5,
    "transition_seen": 9,
    "patches": {
     "20261013": 5
    }
   },
   {
-   "route": "2MP > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art (Bushin Ninjastar Cypher)",
+   "route": "2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK) > Critical Art (Bushin Ninjastar Cypher)",
    "starter": "2MP",
    "position": "midscreen",
    "drive": 0,
@@ -15027,7 +13806,7 @@
    "best": 4662,
    "max_dist": 1.19,
    "oki": null,
-   "composed_from": "2MP > 5MP > 5MP~HP target combo > Sprint > MK",
+   "composed_from": "2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "super_add": 2546,
    "super_add_n": 2,
    "transition_seen": 2,
@@ -15036,7 +13815,7 @@
    }
   },
   {
-   "route": "2MP > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art (Bushin Ninjastar Cypher)",
+   "route": "2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK) > Critical Art (Bushin Ninjastar Cypher)",
    "starter": "2MP",
    "position": "corner",
    "drive": 0,
@@ -15063,7 +13842,7 @@
    "best": 4478,
    "max_dist": 0.96,
    "oki": null,
-   "composed_from": "2MP > 5MP > 5MP~HP target combo > Sprint > MK",
+   "composed_from": "2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "super_add": 2546,
    "super_add_n": 2,
    "transition_seen": 2,
@@ -15113,82 +13892,7 @@
    }
   },
   {
-   "route": "2MP > 5HP > Vagabond Edge (H) > Nue Twister (OD) > Sprint > LK > Vagabond Edge (L) > Critical Art (Bushin Ninjastar Cypher)",
-   "starter": "2MP",
-   "position": "midscreen",
-   "drive": 2,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 1,
-     "best": 4258,
-     "median": 4258
-    },
-    "punish counter": {
-     "n": 3,
-     "best": 4258,
-     "median": 4258
-    }
-   },
-   "flagged": {
-    "punish counter": 3
-   },
-   "best": 4258,
-   "max_dist": 1.58,
-   "oki": null,
-   "composed_from": "2MP > 5HP > Vagabond Edge (H) > Nue Twister (OD) > Sprint > LK > Vagabond Edge (L)",
-   "super_add": 1192,
-   "super_add_n": 3,
-   "transition_seen": 25,
-   "patches": {
-    "20261013": 3,
-    "20261217": 1
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 0,
-     "killed": 0,
-     "best": 4258,
-     "damage": {
-      "counter hit": {
-       "n": 1,
-       "best": 4258,
-       "median": 4258
-      },
-      "punish counter": {
-       "n": 2,
-       "best": 4258,
-       "median": 4258
-      }
-     },
-     "flagged": {
-      "punish counter": 2
-     },
-     "max_dist": 1.58
-    },
-    "20261217": {
-     "seen": 0,
-     "killed": 0,
-     "best": 4258,
-     "damage": {
-      "punish counter": {
-       "n": 1,
-       "best": 4258,
-       "median": 4258
-      }
-     },
-     "flagged": {
-      "punish counter": 1
-     },
-     "max_dist": 1.33
-    }
-   }
-  },
-  {
-   "route": "2MP > 5MP > 5MP~HP target combo > Sprint > MK > SA3 Bushin Ninjastar Cypher",
+   "route": "2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK) > SA3 Bushin Ninjastar Cypher",
    "starter": "2MP",
    "position": "midscreen",
    "drive": 0,
@@ -15215,16 +13919,16 @@
    "best": 4116,
    "max_dist": 1.19,
    "oki": null,
-   "composed_from": "2MP > 5MP > 5MP~HP target combo > Sprint > MK",
+   "composed_from": "2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "super_add": 2000,
-   "super_add_n": 8,
+   "super_add_n": 3,
    "transition_seen": 9,
    "patches": {
     "20261013": 3
    }
   },
   {
-   "route": "2MP > 5MP > 5MP~HP target combo > Sprint > MK > SA3 Bushin Ninjastar Cypher",
+   "route": "2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK) > SA3 Bushin Ninjastar Cypher",
    "starter": "2MP",
    "position": "corner",
    "drive": 0,
@@ -15251,9 +13955,9 @@
    "best": 3932,
    "max_dist": 0.96,
    "oki": null,
-   "composed_from": "2MP > 5MP > 5MP~HP target combo > Sprint > MK",
+   "composed_from": "2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "super_add": 2000,
-   "super_add_n": 8,
+   "super_add_n": 3,
    "transition_seen": 9,
    "patches": {
     "20261013": 3,
@@ -15515,7 +14219,7 @@
    }
   },
   {
-   "route": "4HK > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art (Bushin Ninjastar Cypher)",
+   "route": "4HK > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK) > Critical Art (Bushin Ninjastar Cypher)",
    "starter": "4HK",
    "position": "midscreen",
    "drive": 0,
@@ -15536,7 +14240,7 @@
    "best": 4301,
    "max_dist": 0.7,
    "oki": null,
-   "composed_from": "4HK > 5MP > 5MP~HP target combo > Sprint > MK",
+   "composed_from": "4HK > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "super_add": 2546,
    "super_add_n": 2,
    "transition_seen": 2,
@@ -15545,7 +14249,7 @@
    }
   },
   {
-   "route": "4HK > 5MP > 5MP~HP target combo > Sprint > MK > SA3 Bushin Ninjastar Cypher",
+   "route": "4HK > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK) > SA3 Bushin Ninjastar Cypher",
    "starter": "4HK",
    "position": "midscreen",
    "drive": 0,
@@ -15566,16 +14270,16 @@
    "best": 3755,
    "max_dist": 0.7,
    "oki": null,
-   "composed_from": "4HK > 5MP > 5MP~HP target combo > Sprint > MK",
+   "composed_from": "4HK > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "super_add": 2000,
-   "super_add_n": 8,
+   "super_add_n": 3,
    "transition_seen": 9,
    "patches": {
     "20261013": 3
    }
   },
   {
-   "route": "5HK > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art (Bushin Ninjastar Cypher)",
+   "route": "5HK > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK) > Critical Art (Bushin Ninjastar Cypher)",
    "starter": "5HK",
    "position": "corner",
    "drive": 0,
@@ -15608,7 +14312,7 @@
    "best": 4634,
    "max_dist": 0.87,
    "oki": null,
-   "composed_from": "5HK > 5MP > 5MP~HP target combo > Sprint > MK",
+   "composed_from": "5HK > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "super_add": 2546,
    "super_add_n": 2,
    "transition_seen": 2,
@@ -15664,7 +14368,7 @@
    }
   },
   {
-   "route": "5HK > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art (Bushin Ninjastar Cypher)",
+   "route": "5HK > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK) > Critical Art (Bushin Ninjastar Cypher)",
    "starter": "5HK",
    "position": "midscreen",
    "drive": 0,
@@ -15691,7 +14395,7 @@
    "best": 4634,
    "max_dist": 1.07,
    "oki": null,
-   "composed_from": "5HK > 5MP > 5MP~HP target combo > Sprint > MK",
+   "composed_from": "5HK > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "super_add": 2546,
    "super_add_n": 2,
    "transition_seen": 2,
@@ -15700,7 +14404,7 @@
    }
   },
   {
-   "route": "5HK > 5MP > 5MP~HP target combo > Sprint > MK > SA3 Bushin Ninjastar Cypher",
+   "route": "5HK > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK) > SA3 Bushin Ninjastar Cypher",
    "starter": "5HK",
    "position": "corner",
    "drive": 0,
@@ -15733,9 +14437,9 @@
    "best": 4088,
    "max_dist": 0.87,
    "oki": null,
-   "composed_from": "5HK > 5MP > 5MP~HP target combo > Sprint > MK",
+   "composed_from": "5HK > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "super_add": 2000,
-   "super_add_n": 8,
+   "super_add_n": 3,
    "transition_seen": 9,
    "patches": {
     "20261013": 19,
@@ -15789,7 +14493,7 @@
    }
   },
   {
-   "route": "5HK > 5MP > 5MP~HP target combo > Sprint > MK > SA3 Bushin Ninjastar Cypher",
+   "route": "5HK > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK) > SA3 Bushin Ninjastar Cypher",
    "starter": "5HK",
    "position": "midscreen",
    "drive": 0,
@@ -15816,16 +14520,16 @@
    "best": 4088,
    "max_dist": 1.07,
    "oki": null,
-   "composed_from": "5HK > 5MP > 5MP~HP target combo > Sprint > MK",
+   "composed_from": "5HK > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "super_add": 2000,
-   "super_add_n": 8,
+   "super_add_n": 3,
    "transition_seen": 9,
    "patches": {
     "20261013": 6
    }
   },
   {
-   "route": "5HK > 5MP > 5MP~HP target combo > SA2 Bushin Scramble",
+   "route": "5HK > 5MP > Bushin Tiger Fangs (5MP~HP) > SA2 Bushin Scramble",
    "starter": "5HK",
    "position": "corner",
    "drive": 0,
@@ -15852,7 +14556,7 @@
    "best": 3093,
    "max_dist": 0.86,
    "oki": null,
-   "composed_from": "5HK > 5MP > 5MP~HP target combo",
+   "composed_from": "5HK > 5MP > Bushin Tiger Fangs (5MP~HP)",
    "super_add": 1509,
    "super_add_n": 2,
    "transition_seen": 25,
@@ -15861,7 +14565,7 @@
    }
   },
   {
-   "route": "5HK > 5MP > 5MP~HP target combo > SA1 Bushin Beats",
+   "route": "5HK > 5MP > Bushin Tiger Fangs (5MP~HP) > SA1 Bushin Beats",
    "starter": "5HK",
    "position": "corner",
    "drive": 0,
@@ -15888,7 +14592,7 @@
    "best": 2597,
    "max_dist": 0.86,
    "oki": null,
-   "composed_from": "5HK > 5MP > 5MP~HP target combo",
+   "composed_from": "5HK > 5MP > Bushin Tiger Fangs (5MP~HP)",
    "super_add": 1013,
    "super_add_n": 2,
    "transition_seen": 10,
@@ -15897,7 +14601,7 @@
    }
   },
   {
-   "route": "5HP > 5HK > 5MP > DRC > 2HP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art (Bushin Ninjastar Cypher)",
+   "route": "5HP > 5HK > 5MP > DRC > 2HP > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK) > Critical Art (Bushin Ninjastar Cypher)",
    "starter": "5HP",
    "position": "midscreen",
    "drive": 3,
@@ -15918,7 +14622,7 @@
    "best": 5977,
    "max_dist": 1.71,
    "oki": null,
-   "composed_from": "5HP > 5HK > 5MP > DRC > 2HP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK",
+   "composed_from": "5HP > 5HK > 5MP > DRC > 2HP > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "super_add": 2546,
    "super_add_n": 2,
    "transition_seen": 2,
@@ -15962,7 +14666,7 @@
    }
   },
   {
-   "route": "5HP > 5HK > 5MP > DRC > 2HP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art (Bushin Ninjastar Cypher)",
+   "route": "5HP > 5HK > 5MP > DRC > 2HP > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK) > Critical Art (Bushin Ninjastar Cypher)",
    "starter": "5HP",
    "position": "corner",
    "drive": 3,
@@ -15988,7 +14692,7 @@
    "best": 5648,
    "max_dist": 1.34,
    "oki": null,
-   "composed_from": "5HP > 5HK > 5MP > DRC > 2HP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK",
+   "composed_from": "5HP > 5HK > 5MP > DRC > 2HP > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "super_add": 2546,
    "super_add_n": 2,
    "transition_seen": 2,
@@ -15997,7 +14701,7 @@
    }
   },
   {
-   "route": "5HP > DR > 2HP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art (Bushin Ninjastar Cypher)",
+   "route": "5HP > DR > 2HP > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK) > Critical Art (Bushin Ninjastar Cypher)",
    "starter": "5HP",
    "position": "corner",
    "drive": 1,
@@ -16023,7 +14727,7 @@
    "best": 5503,
    "max_dist": 1.42,
    "oki": null,
-   "composed_from": "5HP > DR > 2HP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK",
+   "composed_from": "5HP > DR > 2HP > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "super_add": 2546,
    "super_add_n": 2,
    "transition_seen": 2,
@@ -16070,7 +14774,7 @@
    }
   },
   {
-   "route": "5HP > 5HK > 5MP > DRC > 2HP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK > SA3 Bushin Ninjastar Cypher",
+   "route": "5HP > 5HK > 5MP > DRC > 2HP > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK) > SA3 Bushin Ninjastar Cypher",
    "starter": "5HP",
    "position": "midscreen",
    "drive": 3,
@@ -16091,9 +14795,9 @@
    "best": 5431,
    "max_dist": 1.71,
    "oki": null,
-   "composed_from": "5HP > 5HK > 5MP > DRC > 2HP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK",
+   "composed_from": "5HP > 5HK > 5MP > DRC > 2HP > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "super_add": 2000,
-   "super_add_n": 8,
+   "super_add_n": 5,
    "transition_seen": 9,
    "patches": {
     "20261013": 8,
@@ -16135,7 +14839,7 @@
    }
   },
   {
-   "route": "5HP > 5HK > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art (Bushin Ninjastar Cypher)",
+   "route": "5HP > 5HK > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK) > Critical Art (Bushin Ninjastar Cypher)",
    "starter": "5HP",
    "position": "corner",
    "drive": 0,
@@ -16161,7 +14865,7 @@
    "best": 5311,
    "max_dist": 1.49,
    "oki": null,
-   "composed_from": "5HP > 5HK > 5MP > 5MP~HP target combo > Sprint > MK",
+   "composed_from": "5HP > 5HK > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "super_add": 2546,
    "super_add_n": 2,
    "transition_seen": 2,
@@ -16210,7 +14914,7 @@
    }
   },
   {
-   "route": "5HP > 5HK > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art (Bushin Ninjastar Cypher)",
+   "route": "5HP > 5HK > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK) > Critical Art (Bushin Ninjastar Cypher)",
    "starter": "5HP",
    "position": "midscreen",
    "drive": 0,
@@ -16236,7 +14940,7 @@
    "best": 5311,
    "max_dist": 1.76,
    "oki": null,
-   "composed_from": "5HP > 5HK > 5MP > 5MP~HP target combo > Sprint > MK",
+   "composed_from": "5HP > 5HK > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "super_add": 2546,
    "super_add_n": 2,
    "transition_seen": 2,
@@ -16285,7 +14989,7 @@
    }
   },
   {
-   "route": "5HP > DRC > 2HP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art (Bushin Ninjastar Cypher)",
+   "route": "5HP > DRC > 2HP > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK) > Critical Art (Bushin Ninjastar Cypher)",
    "starter": "5HP",
    "position": "corner",
    "drive": 3,
@@ -16312,7 +15016,7 @@
    "best": 5219,
    "max_dist": 0.82,
    "oki": null,
-   "composed_from": "5HP > DRC > 2HP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK",
+   "composed_from": "5HP > DRC > 2HP > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "super_add": 2546,
    "super_add_n": 2,
    "transition_seen": 2,
@@ -16321,7 +15025,7 @@
    }
   },
   {
-   "route": "5HP > DRC > 2HP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art (Bushin Ninjastar Cypher)",
+   "route": "5HP > DRC > 2HP > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK) > Critical Art (Bushin Ninjastar Cypher)",
    "starter": "5HP",
    "position": "midscreen",
    "drive": 3,
@@ -16348,7 +15052,7 @@
    "best": 5219,
    "max_dist": 1.26,
    "oki": null,
-   "composed_from": "5HP > DRC > 2HP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK",
+   "composed_from": "5HP > DRC > 2HP > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "super_add": 2546,
    "super_add_n": 2,
    "transition_seen": 2,
@@ -16392,7 +15096,7 @@
    }
   },
   {
-   "route": "5HP > 5HK > 5MP > DRC > 2HP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK > SA3 Bushin Ninjastar Cypher",
+   "route": "5HP > 5HK > 5MP > DRC > 2HP > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK) > SA3 Bushin Ninjastar Cypher",
    "starter": "5HP",
    "position": "corner",
    "drive": 3,
@@ -16418,16 +15122,16 @@
    "best": 5102,
    "max_dist": 1.34,
    "oki": null,
-   "composed_from": "5HP > 5HK > 5MP > DRC > 2HP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK",
+   "composed_from": "5HP > 5HK > 5MP > DRC > 2HP > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "super_add": 2000,
-   "super_add_n": 8,
+   "super_add_n": 5,
    "transition_seen": 9,
    "patches": {
     "20261013": 3
    }
   },
   {
-   "route": "5HP > DR > 2HP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK > SA3 Bushin Ninjastar Cypher",
+   "route": "5HP > DR > 2HP > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK) > SA3 Bushin Ninjastar Cypher",
    "starter": "5HP",
    "position": "corner",
    "drive": 1,
@@ -16453,9 +15157,9 @@
    "best": 4957,
    "max_dist": 1.42,
    "oki": null,
-   "composed_from": "5HP > DR > 2HP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK",
+   "composed_from": "5HP > DR > 2HP > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "super_add": 2000,
-   "super_add_n": 8,
+   "super_add_n": 5,
    "transition_seen": 9,
    "patches": {
     "20261013": 4,
@@ -16500,7 +15204,7 @@
    }
   },
   {
-   "route": "5HP > 5HK > 5MP > 5MP~HP target combo > Sprint > MK > SA3 Bushin Ninjastar Cypher",
+   "route": "5HP > 5HK > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK) > SA3 Bushin Ninjastar Cypher",
    "starter": "5HP",
    "position": "corner",
    "drive": 0,
@@ -16526,9 +15230,9 @@
    "best": 4765,
    "max_dist": 1.49,
    "oki": null,
-   "composed_from": "5HP > 5HK > 5MP > 5MP~HP target combo > Sprint > MK",
+   "composed_from": "5HP > 5HK > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "super_add": 2000,
-   "super_add_n": 8,
+   "super_add_n": 5,
    "transition_seen": 9,
    "patches": {
     "20261013": 36,
@@ -16575,7 +15279,7 @@
    }
   },
   {
-   "route": "5HP > 5HK > 5MP > 5MP~HP target combo > Sprint > MK > SA3 Bushin Ninjastar Cypher",
+   "route": "5HP > 5HK > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK) > SA3 Bushin Ninjastar Cypher",
    "starter": "5HP",
    "position": "midscreen",
    "drive": 0,
@@ -16601,9 +15305,9 @@
    "best": 4765,
    "max_dist": 1.76,
    "oki": null,
-   "composed_from": "5HP > 5HK > 5MP > 5MP~HP target combo > Sprint > MK",
+   "composed_from": "5HP > 5HK > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "super_add": 2000,
-   "super_add_n": 8,
+   "super_add_n": 5,
    "transition_seen": 9,
    "patches": {
     "20261013": 29,
@@ -16650,7 +15354,7 @@
    }
   },
   {
-   "route": "5HP > DRC > 2HP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK > SA3 Bushin Ninjastar Cypher",
+   "route": "5HP > DRC > 2HP > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK) > SA3 Bushin Ninjastar Cypher",
    "starter": "5HP",
    "position": "corner",
    "drive": 3,
@@ -16677,16 +15381,16 @@
    "best": 4673,
    "max_dist": 0.82,
    "oki": null,
-   "composed_from": "5HP > DRC > 2HP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK",
+   "composed_from": "5HP > DRC > 2HP > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "super_add": 2000,
-   "super_add_n": 8,
+   "super_add_n": 5,
    "transition_seen": 9,
    "patches": {
     "20261013": 2
    }
   },
   {
-   "route": "5HP > DRC > 2HP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK > SA3 Bushin Ninjastar Cypher",
+   "route": "5HP > DRC > 2HP > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK) > SA3 Bushin Ninjastar Cypher",
    "starter": "5HP",
    "position": "midscreen",
    "drive": 3,
@@ -16713,16 +15417,16 @@
    "best": 4673,
    "max_dist": 1.26,
    "oki": null,
-   "composed_from": "5HP > DRC > 2HP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK",
+   "composed_from": "5HP > DRC > 2HP > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "super_add": 2000,
-   "super_add_n": 8,
+   "super_add_n": 5,
    "transition_seen": 9,
    "patches": {
     "20261013": 2
    }
   },
   {
-   "route": "5HP > 5HK > 5MP > 5MP~HP target combo > SA2 Bushin Scramble",
+   "route": "5HP > 5HK > 5MP > Bushin Tiger Fangs (5MP~HP) > SA2 Bushin Scramble",
    "starter": "5HP",
    "position": "midscreen",
    "drive": 0,
@@ -16743,7 +15447,7 @@
    "best": 3579,
    "max_dist": 1.21,
    "oki": null,
-   "composed_from": "5HP > 5HK > 5MP > 5MP~HP target combo",
+   "composed_from": "5HP > 5HK > 5MP > Bushin Tiger Fangs (5MP~HP)",
    "super_add": 1509,
    "super_add_n": 2,
    "transition_seen": 25,
@@ -16787,7 +15491,7 @@
    }
   },
   {
-   "route": "5HP > 5HK > 5MP > 5MP~HP target combo > SA1 Bushin Beats",
+   "route": "5HP > 5HK > 5MP > Bushin Tiger Fangs (5MP~HP) > SA1 Bushin Beats",
    "starter": "5HP",
    "position": "midscreen",
    "drive": 0,
@@ -16808,7 +15512,7 @@
    "best": 3083,
    "max_dist": 1.21,
    "oki": null,
-   "composed_from": "5HP > 5HK > 5MP > 5MP~HP target combo",
+   "composed_from": "5HP > 5HK > 5MP > Bushin Tiger Fangs (5MP~HP)",
    "super_add": 1013,
    "super_add_n": 2,
    "transition_seen": 10,
@@ -16952,18 +15656,18 @@
    "damage": {
     "clean hit": {
      "n": 1,
-     "best": 2110,
-     "median": 2110
+     "best": 2639,
+     "median": 2639
     },
     "counter hit": {
      "n": 1,
-     "best": 2164,
-     "median": 2164
+     "best": 2693,
+     "median": 2693
     },
     "punish counter": {
      "n": 2,
-     "best": 2164,
-     "median": 2164
+     "best": 2693,
+     "median": 2693
     }
    },
    "flagged": {
@@ -16971,12 +15675,12 @@
     "counter hit": 1,
     "clean hit": 1
    },
-   "best": 2164,
+   "best": 2693,
    "max_dist": 1.49,
    "oki": null,
    "composed_from": "5LK > Vagabond Edge (L)",
-   "super_add": 1192,
-   "super_add_n": 7,
+   "super_add": 1721,
+   "super_add_n": 6,
    "transition_seen": 25,
    "patches": {
     "20261013": 2,
@@ -16986,17 +15690,17 @@
     "20261013": {
      "seen": 0,
      "killed": 0,
-     "best": 2164,
+     "best": 2693,
      "damage": {
       "counter hit": {
        "n": 1,
-       "best": 2164,
-       "median": 2164
+       "best": 2693,
+       "median": 2693
       },
       "punish counter": {
        "n": 1,
-       "best": 2164,
-       "median": 2164
+       "best": 2693,
+       "median": 2693
       }
      },
      "flagged": {
@@ -17008,17 +15712,17 @@
     "20261217": {
      "seen": 0,
      "killed": 0,
-     "best": 2164,
+     "best": 2693,
      "damage": {
       "clean hit": {
        "n": 1,
-       "best": 2110,
-       "median": 2110
+       "best": 2639,
+       "median": 2639
       },
       "punish counter": {
        "n": 1,
-       "best": 2164,
-       "median": 2164
+       "best": 2693,
+       "median": 2693
       }
      },
      "flagged": {
@@ -17098,7 +15802,7 @@
    }
   },
   {
-   "route": "5MK > DRC > 2HP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art (Bushin Ninjastar Cypher)",
+   "route": "5MK > DRC > 2HP > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK) > Critical Art (Bushin Ninjastar Cypher)",
    "starter": "5MK",
    "position": "midscreen",
    "drive": 3,
@@ -17131,7 +15835,7 @@
    "best": 5324,
    "max_dist": 1.82,
    "oki": null,
-   "composed_from": "5MK > DRC > 2HP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK",
+   "composed_from": "5MK > DRC > 2HP > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "super_add": 2546,
    "super_add_n": 2,
    "transition_seen": 2,
@@ -17193,7 +15897,7 @@
    }
   },
   {
-   "route": "5MK > DRC > 2HP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art (Bushin Ninjastar Cypher)",
+   "route": "5MK > DRC > 2HP > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK) > Critical Art (Bushin Ninjastar Cypher)",
    "starter": "5MK",
    "position": "corner",
    "drive": 3,
@@ -17226,7 +15930,7 @@
    "best": 5159,
    "max_dist": 1.79,
    "oki": null,
-   "composed_from": "5MK > DRC > 2HP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK",
+   "composed_from": "5MK > DRC > 2HP > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "super_add": 2546,
    "super_add_n": 2,
    "transition_seen": 2,
@@ -17312,7 +16016,7 @@
    }
   },
   {
-   "route": "5MK > DRC > 2MK > 2MP > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art (Bushin Ninjastar Cypher)",
+   "route": "5MK > DRC > 2MK > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK) > Critical Art (Bushin Ninjastar Cypher)",
    "starter": "5MK",
    "position": "midscreen",
    "drive": 3,
@@ -17339,7 +16043,7 @@
    "best": 4632,
    "max_dist": 1.36,
    "oki": null,
-   "composed_from": "5MK > DRC > 2MK > 2MP > 5MP > 5MP~HP target combo > Sprint > MK",
+   "composed_from": "5MK > DRC > 2MK > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "super_add": 2546,
    "super_add_n": 2,
    "transition_seen": 2,
@@ -17348,7 +16052,7 @@
    }
   },
   {
-   "route": "5MK > DRC > 2HP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK > SA3 Bushin Ninjastar Cypher",
+   "route": "5MK > DRC > 2HP > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK) > SA3 Bushin Ninjastar Cypher",
    "starter": "5MK",
    "position": "corner",
    "drive": 3,
@@ -17381,9 +16085,9 @@
    "best": 4613,
    "max_dist": 1.79,
    "oki": null,
-   "composed_from": "5MK > DRC > 2HP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK",
+   "composed_from": "5MK > DRC > 2HP > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "super_add": 2000,
-   "super_add_n": 8,
+   "super_add_n": 5,
    "transition_seen": 9,
    "patches": {
     "20261013": 14,
@@ -17437,7 +16141,7 @@
    }
   },
   {
-   "route": "5MK > DRC > 2MK > 2MP > 5MP > 5MP~HP target combo > Sprint > MK > SA3 Bushin Ninjastar Cypher",
+   "route": "5MK > DRC > 2MK > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK) > SA3 Bushin Ninjastar Cypher",
    "starter": "5MK",
    "position": "midscreen",
    "drive": 3,
@@ -17464,79 +16168,16 @@
    "best": 4086,
    "max_dist": 1.36,
    "oki": null,
-   "composed_from": "5MK > DRC > 2MK > 2MP > 5MP > 5MP~HP target combo > Sprint > MK",
+   "composed_from": "5MK > DRC > 2MK > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "super_add": 2000,
-   "super_add_n": 8,
+   "super_add_n": 5,
    "transition_seen": 9,
    "patches": {
     "20261013": 2
    }
   },
   {
-   "route": "5MK > DRC > 2HP > 2MP > 5MP > 5MP~HP target combo > Vagabond Edge (L) > Critical Art (Bushin Ninjastar Cypher)",
-   "starter": "5MK",
-   "position": "midscreen",
-   "drive": 3,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 2,
-     "best": 3924,
-     "median": 3784
-    }
-   },
-   "flagged": {
-    "counter hit": 1
-   },
-   "best": 3924,
-   "max_dist": 1.45,
-   "oki": null,
-   "composed_from": "5MK > DRC > 2HP > 2MP > 5MP > 5MP~HP target combo > Vagabond Edge (L)",
-   "super_add": 1192,
-   "super_add_n": 3,
-   "transition_seen": 25,
-   "patches": {
-    "20261013": 1,
-    "20261217": 1
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 0,
-     "killed": 0,
-     "best": 3924,
-     "damage": {
-      "counter hit": {
-       "n": 1,
-       "best": 3924,
-       "median": 3924
-      }
-     },
-     "flagged": {},
-     "max_dist": 1.45
-    },
-    "20261217": {
-     "seen": 0,
-     "killed": 0,
-     "best": 3644,
-     "damage": {
-      "counter hit": {
-       "n": 1,
-       "best": 3644,
-       "median": 3644
-      }
-     },
-     "flagged": {
-      "counter hit": 1
-     },
-     "max_dist": 1.24
-    }
-   }
-  },
-  {
-   "route": "5MP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art (Bushin Ninjastar Cypher)",
+   "route": "5MP > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK) > Critical Art (Bushin Ninjastar Cypher)",
    "starter": "5MP",
    "position": "corner",
    "drive": 0,
@@ -17563,7 +16204,7 @@
    "best": 5047,
    "max_dist": 1.24,
    "oki": null,
-   "composed_from": "5MP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK",
+   "composed_from": "5MP > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "super_add": 2546,
    "super_add_n": 2,
    "transition_seen": 2,
@@ -17572,7 +16213,7 @@
    }
   },
   {
-   "route": "5MP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art (Bushin Ninjastar Cypher)",
+   "route": "5MP > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK) > Critical Art (Bushin Ninjastar Cypher)",
    "starter": "5MP",
    "position": "midscreen",
    "drive": 0,
@@ -17593,7 +16234,7 @@
    "best": 4810,
    "max_dist": 0.86,
    "oki": null,
-   "composed_from": "5MP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK",
+   "composed_from": "5MP > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "super_add": 2546,
    "super_add_n": 2,
    "transition_seen": 2,
@@ -17637,37 +16278,7 @@
    }
   },
   {
-   "route": "5MP > 5MP~HP target combo > Vagabond Edge (L) > Spray can (M) > Nue Twister (OD) > 6HK > Bushin Senpukyaku (OD) > SA2 Bushin Scramble",
-   "starter": "5MP",
-   "position": "corner",
-   "drive": 4,
-   "super": 2,
-   "stocks": 1,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 2,
-     "best": 4789,
-     "median": 4622
-    }
-   },
-   "flagged": {
-    "counter hit": 2
-   },
-   "best": 4789,
-   "max_dist": 0.7,
-   "oki": null,
-   "composed_from": "5MP > 5MP~HP target combo > Vagabond Edge (L) > Spray can (M) > Nue Twister (OD) > 6HK > Bushin Senpukyaku (OD)",
-   "super_add": 1251,
-   "super_add_n": 6,
-   "transition_seen": 14,
-   "patches": {
-    "20261013": 2
-   }
-  },
-  {
-   "route": "5MP > 5MP~HP target combo > Sprint > MK > Critical Art (Bushin Ninjastar Cypher)",
+   "route": "5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK) > Critical Art (Bushin Ninjastar Cypher)",
    "starter": "5MP",
    "position": "midscreen",
    "drive": 0,
@@ -17700,7 +16311,7 @@
    "best": 4526,
    "max_dist": 0.84,
    "oki": null,
-   "composed_from": "5MP > 5MP~HP target combo > Sprint > MK",
+   "composed_from": "5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "super_add": 2546,
    "super_add_n": 2,
    "transition_seen": 2,
@@ -17750,7 +16361,7 @@
    }
   },
   {
-   "route": "5MP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK > SA3 Bushin Ninjastar Cypher",
+   "route": "5MP > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK) > SA3 Bushin Ninjastar Cypher",
    "starter": "5MP",
    "position": "corner",
    "drive": 0,
@@ -17777,16 +16388,46 @@
    "best": 4501,
    "max_dist": 1.24,
    "oki": null,
-   "composed_from": "5MP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK",
+   "composed_from": "5MP > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "super_add": 2000,
-   "super_add_n": 8,
+   "super_add_n": 5,
    "transition_seen": 9,
    "patches": {
     "20261013": 2
    }
   },
   {
-   "route": "5MP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK > SA3 Bushin Ninjastar Cypher",
+   "route": "5MP > Bushin Tiger Fangs (5MP~HP) > Vagabond Edge (L) > Spray can (M) > Nue Twister (OD) > 6HK > Bushin Senpukyaku (OD) > SA2 Bushin Scramble",
+   "starter": "5MP",
+   "position": "corner",
+   "drive": 4,
+   "super": 2,
+   "stocks": 1,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 4475,
+     "median": 4308
+    }
+   },
+   "flagged": {
+    "counter hit": 2
+   },
+   "best": 4475,
+   "max_dist": 0.7,
+   "oki": null,
+   "composed_from": "5MP > Bushin Tiger Fangs (5MP~HP) > Vagabond Edge (L) > Spray can (M) > Nue Twister (OD) > 6HK > Bushin Senpukyaku (OD)",
+   "super_add": 937,
+   "super_add_n": 2,
+   "transition_seen": 16,
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
+   "route": "5MP > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK) > SA3 Bushin Ninjastar Cypher",
    "starter": "5MP",
    "position": "midscreen",
    "drive": 0,
@@ -17807,9 +16448,9 @@
    "best": 4264,
    "max_dist": 0.86,
    "oki": null,
-   "composed_from": "5MP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK",
+   "composed_from": "5MP > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "super_add": 2000,
-   "super_add_n": 8,
+   "super_add_n": 5,
    "transition_seen": 9,
    "patches": {
     "20261013": 5,
@@ -17851,7 +16492,7 @@
    }
   },
   {
-   "route": "5MP > 5MP~HP target combo > Sprint > MK > Critical Art (Bushin Ninjastar Cypher)",
+   "route": "5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK) > Critical Art (Bushin Ninjastar Cypher)",
    "starter": "5MP",
    "position": "corner",
    "drive": 0,
@@ -17878,7 +16519,7 @@
    "best": 4130,
    "max_dist": 1.14,
    "oki": null,
-   "composed_from": "5MP > 5MP~HP target combo > Sprint > MK",
+   "composed_from": "5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "super_add": 2546,
    "super_add_n": 2,
    "transition_seen": 2,
@@ -17887,7 +16528,7 @@
    }
   },
   {
-   "route": "5MP > 5MP~HP target combo > Sprint > MK > SA3 Bushin Ninjastar Cypher",
+   "route": "5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK) > SA3 Bushin Ninjastar Cypher",
    "starter": "5MP",
    "position": "midscreen",
    "drive": 0,
@@ -17920,9 +16561,9 @@
    "best": 3980,
    "max_dist": 0.84,
    "oki": null,
-   "composed_from": "5MP > 5MP~HP target combo > Sprint > MK",
+   "composed_from": "5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "super_add": 2000,
-   "super_add_n": 8,
+   "super_add_n": 3,
    "transition_seen": 9,
    "patches": {
     "20261013": 2,
@@ -17970,7 +16611,7 @@
    }
   },
   {
-   "route": "5MP > 5MP~HP target combo > Sprint > MK > SA3 Bushin Ninjastar Cypher",
+   "route": "5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK) > SA3 Bushin Ninjastar Cypher",
    "starter": "5MP",
    "position": "corner",
    "drive": 0,
@@ -17997,16 +16638,16 @@
    "best": 3584,
    "max_dist": 1.14,
    "oki": null,
-   "composed_from": "5MP > 5MP~HP target combo > Sprint > MK",
+   "composed_from": "5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "super_add": 2000,
-   "super_add_n": 8,
+   "super_add_n": 3,
    "transition_seen": 9,
    "patches": {
     "20261013": 4
    }
   },
   {
-   "route": "5MP > 5MP~HP target combo > SA2 Bushin Scramble",
+   "route": "5MP > Bushin Tiger Fangs (5MP~HP) > SA2 Bushin Scramble",
    "starter": "5MP",
    "position": "corner",
    "drive": 0,
@@ -18033,7 +16674,7 @@
    "best": 2627,
    "max_dist": 0.96,
    "oki": null,
-   "composed_from": "5MP > 5MP~HP target combo",
+   "composed_from": "5MP > Bushin Tiger Fangs (5MP~HP)",
    "super_add": 1509,
    "super_add_n": 2,
    "transition_seen": 25,
@@ -18042,7 +16683,7 @@
    }
   },
   {
-   "route": "5MP > 5MP~HP target combo > SA2 Bushin Scramble",
+   "route": "5MP > Bushin Tiger Fangs (5MP~HP) > SA2 Bushin Scramble",
    "starter": "5MP",
    "position": "midscreen",
    "drive": 0,
@@ -18063,7 +16704,7 @@
    "best": 2517,
    "max_dist": 0.83,
    "oki": null,
-   "composed_from": "5MP > 5MP~HP target combo",
+   "composed_from": "5MP > Bushin Tiger Fangs (5MP~HP)",
    "super_add": 1509,
    "super_add_n": 2,
    "transition_seen": 25,
@@ -18072,7 +16713,7 @@
    }
   },
   {
-   "route": "5MP > 5MP~HP target combo > SA1 Bushin Beats",
+   "route": "5MP > Bushin Tiger Fangs (5MP~HP) > SA1 Bushin Beats",
    "starter": "5MP",
    "position": "corner",
    "drive": 0,
@@ -18099,7 +16740,7 @@
    "best": 2131,
    "max_dist": 0.96,
    "oki": null,
-   "composed_from": "5MP > 5MP~HP target combo",
+   "composed_from": "5MP > Bushin Tiger Fangs (5MP~HP)",
    "super_add": 1013,
    "super_add_n": 2,
    "transition_seen": 10,
@@ -18108,7 +16749,7 @@
    }
   },
   {
-   "route": "5MP > 5MP~HP target combo > SA1 Bushin Beats",
+   "route": "5MP > Bushin Tiger Fangs (5MP~HP) > SA1 Bushin Beats",
    "starter": "5MP",
    "position": "midscreen",
    "drive": 0,
@@ -18129,7 +16770,7 @@
    "best": 2021,
    "max_dist": 0.83,
    "oki": null,
-   "composed_from": "5MP > 5MP~HP target combo",
+   "composed_from": "5MP > Bushin Tiger Fangs (5MP~HP)",
    "super_add": 1013,
    "super_add_n": 2,
    "transition_seen": 10,
@@ -18138,130 +16779,10 @@
    }
   },
   {
-   "route": "82HP > 2MP > 5MP > DRC > 2HP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art (Bushin Ninjastar Cypher)",
-   "starter": "82HP",
+   "route": "Arc Step (Sprint) (OD) > Bushin Hojin Kick (Arc Step~K) (OD) > Torso Cleaver (Sprint~LK) > Vagabond Edge (L) > Critical Art (Bushin Ninjastar Cypher)",
+   "starter": "Arc Step (Sprint)",
    "position": "corner",
-   "drive": 3,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "punish counter": {
-     "n": 2,
-     "best": 5410,
-     "median": 5410
-    }
-   },
-   "flagged": {
-    "punish counter": 2
-   },
-   "best": 5410,
-   "max_dist": 0.62,
-   "oki": null,
-   "composed_from": "82HP > 2MP > 5MP > DRC > 2HP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK",
-   "super_add": 2546,
-   "super_add_n": 2,
-   "transition_seen": 2,
-   "patches": {
-    "20261013": 2
-   }
-  },
-  {
-   "route": "82HP > 2MP > 5MP > DRC > 2HP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK > SA3 Bushin Ninjastar Cypher",
-   "starter": "82HP",
-   "position": "corner",
-   "drive": 3,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "punish counter": {
-     "n": 2,
-     "best": 4864,
-     "median": 4864
-    }
-   },
-   "flagged": {
-    "punish counter": 2
-   },
-   "best": 4864,
-   "max_dist": 0.62,
-   "oki": null,
-   "composed_from": "82HP > 2MP > 5MP > DRC > 2HP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK",
-   "super_add": 2000,
-   "super_add_n": 8,
-   "transition_seen": 9,
-   "patches": {
-    "20261013": 2
-   }
-  },
-  {
-   "route": "82HP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art (Bushin Ninjastar Cypher)",
-   "starter": "82HP",
-   "position": "corner",
-   "drive": 0,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "punish counter": {
-     "n": 2,
-     "best": 4810,
-     "median": 4810
-    }
-   },
-   "flagged": {
-    "punish counter": 2
-   },
-   "best": 4810,
-   "max_dist": 0.58,
-   "oki": null,
-   "composed_from": "82HP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK",
-   "super_add": 2546,
-   "super_add_n": 2,
-   "transition_seen": 2,
-   "patches": {
-    "20261013": 2
-   }
-  },
-  {
-   "route": "82HP > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art (Bushin Ninjastar Cypher)",
-   "starter": "82HP",
-   "position": "corner",
-   "drive": 0,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "punish counter": {
-     "n": 2,
-     "best": 4734,
-     "median": 4630
-    }
-   },
-   "flagged": {
-    "punish counter": 2
-   },
-   "best": 4734,
-   "max_dist": 0.81,
-   "oki": null,
-   "composed_from": "82HP > 5MP > 5MP~HP target combo > Sprint > MK",
-   "super_add": 2546,
-   "super_add_n": 2,
-   "transition_seen": 2,
-   "patches": {
-    "20261013": 2
-   }
-  },
-  {
-   "route": "82HP > 2MP > 5MP > 5MP~HP target combo > Vagabond Edge (L) > SA3 Bushin Ninjastar Cypher",
-   "starter": "82HP",
-   "position": "midscreen",
-   "drive": 0,
+   "drive": 4,
    "super": 3,
    "stocks": 0,
    "seen": 0,
@@ -18269,142 +16790,22 @@
    "damage": {
     "clean hit": {
      "n": 1,
-     "best": 4480,
-     "median": 4480
+     "best": 4768,
+     "median": 4768
     },
-    "punish counter": {
+    "counter hit": {
      "n": 1,
-     "best": 4318,
-     "median": 4318
+     "best": 4367,
+     "median": 4367
     }
    },
    "flagged": {
-    "punish counter": 1
+    "counter hit": 1
    },
-   "best": 4480,
-   "max_dist": 0.55,
+   "best": 4768,
+   "max_dist": 0.75,
    "oki": null,
-   "composed_from": "82HP > 2MP > 5MP > 5MP~HP target combo > Vagabond Edge (L)",
-   "super_add": 2000,
-   "super_add_n": 11,
-   "transition_seen": 113,
-   "patches": {
-    "20261013": 2
-   }
-  },
-  {
-   "route": "82HP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK > SA3 Bushin Ninjastar Cypher",
-   "starter": "82HP",
-   "position": "corner",
-   "drive": 0,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "punish counter": {
-     "n": 2,
-     "best": 4264,
-     "median": 4264
-    }
-   },
-   "flagged": {
-    "punish counter": 2
-   },
-   "best": 4264,
-   "max_dist": 0.58,
-   "oki": null,
-   "composed_from": "82HP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK",
-   "super_add": 2000,
-   "super_add_n": 8,
-   "transition_seen": 9,
-   "patches": {
-    "20261013": 2
-   }
-  },
-  {
-   "route": "82HP > 5MP > 5MP~HP target combo > Sprint > MK > SA3 Bushin Ninjastar Cypher",
-   "starter": "82HP",
-   "position": "corner",
-   "drive": 0,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "punish counter": {
-     "n": 2,
-     "best": 4188,
-     "median": 4084
-    }
-   },
-   "flagged": {
-    "punish counter": 2
-   },
-   "best": 4188,
-   "max_dist": 0.81,
-   "oki": null,
-   "composed_from": "82HP > 5MP > 5MP~HP target combo > Sprint > MK",
-   "super_add": 2000,
-   "super_add_n": 8,
-   "transition_seen": 9,
-   "patches": {
-    "20261013": 2
-   }
-  },
-  {
-   "route": "82HP > 2LP > Vagabond Edge (L) > Critical Art (Bushin Ninjastar Cypher)",
-   "starter": "82HP",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "punish counter": {
-     "n": 2,
-     "best": 3951,
-     "median": 3951
-    }
-   },
-   "flagged": {
-    "punish counter": 2
-   },
-   "best": 3951,
-   "max_dist": 0.55,
-   "oki": null,
-   "composed_from": "82HP > 2LP > Vagabond Edge (L)",
-   "super_add": 2250,
-   "super_add_n": 3,
-   "transition_seen": 25,
-   "patches": {
-    "20261217": 2
-   }
-  },
-  {
-   "route": "82HP > 2LP > Vagabond Edge (L) > Critical Art (Bushin Ninjastar Cypher)",
-   "starter": "82HP",
-   "position": "corner",
-   "drive": 0,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 2,
-     "best": 3843,
-     "median": 3843
-    }
-   },
-   "flagged": {
-    "clean hit": 1
-   },
-   "best": 3843,
-   "max_dist": 0.6,
-   "oki": null,
-   "composed_from": "82HP > 2LP > Vagabond Edge (L)",
+   "composed_from": "Arc Step (Sprint) (OD) > Bushin Hojin Kick (Arc Step~K) (OD) > Torso Cleaver (Sprint~LK) > Vagabond Edge (L)",
    "super_add": 2250,
    "super_add_n": 3,
    "transition_seen": 25,
@@ -18416,123 +16817,63 @@
     "20261013": {
      "seen": 0,
      "killed": 0,
-     "best": 3843,
+     "best": 4768,
      "damage": {
       "clean hit": {
        "n": 1,
-       "best": 3843,
-       "median": 3843
+       "best": 4768,
+       "median": 4768
       }
      },
      "flagged": {},
-     "max_dist": 0.55
+     "max_dist": 0.7
     },
     "20261217": {
      "seen": 0,
      "killed": 0,
-     "best": 3843,
+     "best": 4367,
      "damage": {
-      "clean hit": {
+      "counter hit": {
        "n": 1,
-       "best": 3843,
-       "median": 3843
+       "best": 4367,
+       "median": 4367
       }
      },
      "flagged": {
-      "clean hit": 1
+      "counter hit": 1
      },
-     "max_dist": 0.6
+     "max_dist": 0.75
     }
    }
   },
   {
-   "route": "82HP > 2LP > Vagabond Edge (L) > SA3 Bushin Ninjastar Cypher",
-   "starter": "82HP",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "punish counter": {
-     "n": 2,
-     "best": 3701,
-     "median": 3701
-    }
-   },
-   "flagged": {
-    "punish counter": 2
-   },
-   "best": 3701,
-   "max_dist": 0.55,
-   "oki": null,
-   "composed_from": "82HP > 2LP > Vagabond Edge (L)",
-   "super_add": 2000,
-   "super_add_n": 18,
-   "transition_seen": 113,
-   "patches": {
-    "20261217": 2
-   }
-  },
-  {
-   "route": "82HP > 2MP > 5MP > 5MP~HP target combo > Vagabond Edge (L) > Critical Art (Bushin Ninjastar Cypher)",
-   "starter": "82HP",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 1,
-     "best": 3672,
-     "median": 3672
-    },
-    "punish counter": {
-     "n": 1,
-     "best": 3510,
-     "median": 3510
-    }
-   },
-   "flagged": {
-    "punish counter": 1
-   },
-   "best": 3672,
-   "max_dist": 0.55,
-   "oki": null,
-   "composed_from": "82HP > 2MP > 5MP > 5MP~HP target combo > Vagabond Edge (L)",
-   "super_add": 1192,
-   "super_add_n": 3,
-   "transition_seen": 25,
-   "patches": {
-    "20261013": 2
-   }
-  },
-  {
-   "route": "82HP > 2LP > Vagabond Edge (L) > SA3 Bushin Ninjastar Cypher",
-   "starter": "82HP",
+   "route": "Arc Step (Sprint) (OD) > Bushin Hojin Kick (Arc Step~K) (OD) > Torso Cleaver (Sprint~LK) > Vagabond Edge (L) > SA3 Bushin Ninjastar Cypher",
+   "starter": "Arc Step (Sprint)",
    "position": "corner",
-   "drive": 0,
+   "drive": 4,
    "super": 3,
    "stocks": 0,
    "seen": 0,
    "killed": 0,
    "damage": {
     "clean hit": {
-     "n": 2,
-     "best": 3593,
-     "median": 3593
+     "n": 1,
+     "best": 4518,
+     "median": 4518
+    },
+    "counter hit": {
+     "n": 1,
+     "best": 4117,
+     "median": 4117
     }
    },
    "flagged": {
-    "clean hit": 1
+    "counter hit": 1
    },
-   "best": 3593,
-   "max_dist": 0.6,
+   "best": 4518,
+   "max_dist": 0.75,
    "oki": null,
-   "composed_from": "82HP > 2LP > Vagabond Edge (L)",
+   "composed_from": "Arc Step (Sprint) (OD) > Bushin Hojin Kick (Arc Step~K) (OD) > Torso Cleaver (Sprint~LK) > Vagabond Edge (L)",
    "super_add": 2000,
    "super_add_n": 18,
    "transition_seen": 113,
@@ -18544,37 +16885,37 @@
     "20261013": {
      "seen": 0,
      "killed": 0,
-     "best": 3593,
+     "best": 4518,
      "damage": {
       "clean hit": {
        "n": 1,
-       "best": 3593,
-       "median": 3593
+       "best": 4518,
+       "median": 4518
       }
      },
      "flagged": {},
-     "max_dist": 0.55
+     "max_dist": 0.7
     },
     "20261217": {
      "seen": 0,
      "killed": 0,
-     "best": 3593,
+     "best": 4117,
      "damage": {
-      "clean hit": {
+      "counter hit": {
        "n": 1,
-       "best": 3593,
-       "median": 3593
+       "best": 4117,
+       "median": 4117
       }
      },
      "flagged": {
-      "clean hit": 1
+      "counter hit": 1
      },
-     "max_dist": 0.6
+     "max_dist": 0.75
     }
    }
   },
   {
-   "route": "Bushin Senpukyaku > 2MP > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art (Bushin Ninjastar Cypher)",
+   "route": "Bushin Senpukyaku > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK) > Critical Art (Bushin Ninjastar Cypher)",
    "starter": "Bushin Senpukyaku",
    "position": "corner",
    "drive": 0,
@@ -18601,7 +16942,7 @@
    "best": 5168,
    "max_dist": 0.6,
    "oki": null,
-   "composed_from": "Bushin Senpukyaku > 2MP > 5MP > 5MP~HP target combo > Sprint > MK",
+   "composed_from": "Bushin Senpukyaku > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "super_add": 2546,
    "super_add_n": 2,
    "transition_seen": 2,
@@ -18610,7 +16951,7 @@
    }
   },
   {
-   "route": "Bushin Senpukyaku > 2MP > 5MP > 5MP~HP target combo > Sprint > MK > SA3 Bushin Ninjastar Cypher",
+   "route": "Bushin Senpukyaku > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK) > SA3 Bushin Ninjastar Cypher",
    "starter": "Bushin Senpukyaku",
    "position": "corner",
    "drive": 0,
@@ -18637,16 +16978,16 @@
    "best": 4622,
    "max_dist": 0.6,
    "oki": null,
-   "composed_from": "Bushin Senpukyaku > 2MP > 5MP > 5MP~HP target combo > Sprint > MK",
+   "composed_from": "Bushin Senpukyaku > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "super_add": 2000,
-   "super_add_n": 8,
+   "super_add_n": 5,
    "transition_seen": 9,
    "patches": {
     "20261013": 2
    }
   },
   {
-   "route": "Drive Impact > 5HK > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art (Bushin Ninjastar Cypher)",
+   "route": "Drive Impact > 5HK > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK) > Critical Art (Bushin Ninjastar Cypher)",
    "starter": "Drive Impact",
    "position": "midscreen",
    "drive": 0,
@@ -18667,7 +17008,7 @@
    "best": 5183,
    "max_dist": 0.9,
    "oki": null,
-   "composed_from": "Drive Impact > 5HK > 5MP > 5MP~HP target combo > Sprint > MK",
+   "composed_from": "Drive Impact > 5HK > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "super_add": 2546,
    "super_add_n": 2,
    "transition_seen": 2,
@@ -18676,7 +17017,7 @@
    }
   },
   {
-   "route": "Drive Impact > 5HK > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art (Bushin Ninjastar Cypher)",
+   "route": "Drive Impact > 5HK > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK) > Critical Art (Bushin Ninjastar Cypher)",
    "starter": "Drive Impact",
    "position": "corner",
    "drive": 0,
@@ -18697,7 +17038,7 @@
    "best": 5138,
    "max_dist": 0.86,
    "oki": null,
-   "composed_from": "Drive Impact > 5HK > 5MP > 5MP~HP target combo > Sprint > MK",
+   "composed_from": "Drive Impact > 5HK > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "super_add": 2546,
    "super_add_n": 2,
    "transition_seen": 2,
@@ -18777,7 +17118,7 @@
    }
   },
   {
-   "route": "Drive Impact > 5HK > 5MP > 5MP~HP target combo > Sprint > MK > SA3 Bushin Ninjastar Cypher",
+   "route": "Drive Impact > 5HK > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK) > SA3 Bushin Ninjastar Cypher",
    "starter": "Drive Impact",
    "position": "midscreen",
    "drive": 0,
@@ -18798,16 +17139,16 @@
    "best": 4637,
    "max_dist": 0.9,
    "oki": null,
-   "composed_from": "Drive Impact > 5HK > 5MP > 5MP~HP target combo > Sprint > MK",
+   "composed_from": "Drive Impact > 5HK > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "super_add": 2000,
-   "super_add_n": 8,
+   "super_add_n": 5,
    "transition_seen": 9,
    "patches": {
     "20261013": 2
    }
   },
   {
-   "route": "Drive Impact > 5HK > 5MP > 5MP~HP target combo > Sprint > MK > SA3 Bushin Ninjastar Cypher",
+   "route": "Drive Impact > 5HK > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK) > SA3 Bushin Ninjastar Cypher",
    "starter": "Drive Impact",
    "position": "corner",
    "drive": 0,
@@ -18828,17 +17169,197 @@
    "best": 4592,
    "max_dist": 0.86,
    "oki": null,
-   "composed_from": "Drive Impact > 5HK > 5MP > 5MP~HP target combo > Sprint > MK",
+   "composed_from": "Drive Impact > 5HK > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "super_add": 2000,
-   "super_add_n": 8,
+   "super_add_n": 5,
    "transition_seen": 9,
    "patches": {
     "20261013": 5
    }
   },
   {
-   "route": "Sprint > MK > Critical Art (Bushin Ninjastar Cypher)",
-   "starter": "Sprint > MK",
+   "route": "Elbow Drop (j.2MP) > 2MP > 5MP > DRC > 2HP > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK) > Critical Art (Bushin Ninjastar Cypher)",
+   "starter": "Elbow Drop (j.2MP)",
+   "position": "corner",
+   "drive": 3,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "punish counter": {
+     "n": 2,
+     "best": 5410,
+     "median": 5410
+    }
+   },
+   "flagged": {
+    "punish counter": 2
+   },
+   "best": 5410,
+   "max_dist": 0.62,
+   "oki": null,
+   "composed_from": "Elbow Drop (j.2MP) > 2MP > 5MP > DRC > 2HP > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
+   "super_add": 2546,
+   "super_add_n": 2,
+   "transition_seen": 2,
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
+   "route": "Elbow Drop (j.2MP) > 2MP > 5MP > DRC > 2HP > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK) > SA3 Bushin Ninjastar Cypher",
+   "starter": "Elbow Drop (j.2MP)",
+   "position": "corner",
+   "drive": 3,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "punish counter": {
+     "n": 2,
+     "best": 4864,
+     "median": 4864
+    }
+   },
+   "flagged": {
+    "punish counter": 2
+   },
+   "best": 4864,
+   "max_dist": 0.62,
+   "oki": null,
+   "composed_from": "Elbow Drop (j.2MP) > 2MP > 5MP > DRC > 2HP > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
+   "super_add": 2000,
+   "super_add_n": 5,
+   "transition_seen": 9,
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
+   "route": "Elbow Drop (j.2MP) > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK) > Critical Art (Bushin Ninjastar Cypher)",
+   "starter": "Elbow Drop (j.2MP)",
+   "position": "corner",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "punish counter": {
+     "n": 2,
+     "best": 4810,
+     "median": 4810
+    }
+   },
+   "flagged": {
+    "punish counter": 2
+   },
+   "best": 4810,
+   "max_dist": 0.58,
+   "oki": null,
+   "composed_from": "Elbow Drop (j.2MP) > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
+   "super_add": 2546,
+   "super_add_n": 2,
+   "transition_seen": 2,
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
+   "route": "Elbow Drop (j.2MP) > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK) > Critical Art (Bushin Ninjastar Cypher)",
+   "starter": "Elbow Drop (j.2MP)",
+   "position": "corner",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "punish counter": {
+     "n": 2,
+     "best": 4734,
+     "median": 4630
+    }
+   },
+   "flagged": {
+    "punish counter": 2
+   },
+   "best": 4734,
+   "max_dist": 0.81,
+   "oki": null,
+   "composed_from": "Elbow Drop (j.2MP) > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
+   "super_add": 2546,
+   "super_add_n": 2,
+   "transition_seen": 2,
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
+   "route": "Elbow Drop (j.2MP) > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK) > SA3 Bushin Ninjastar Cypher",
+   "starter": "Elbow Drop (j.2MP)",
+   "position": "corner",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "punish counter": {
+     "n": 2,
+     "best": 4264,
+     "median": 4264
+    }
+   },
+   "flagged": {
+    "punish counter": 2
+   },
+   "best": 4264,
+   "max_dist": 0.58,
+   "oki": null,
+   "composed_from": "Elbow Drop (j.2MP) > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
+   "super_add": 2000,
+   "super_add_n": 5,
+   "transition_seen": 9,
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
+   "route": "Elbow Drop (j.2MP) > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK) > SA3 Bushin Ninjastar Cypher",
+   "starter": "Elbow Drop (j.2MP)",
+   "position": "corner",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "punish counter": {
+     "n": 2,
+     "best": 4188,
+     "median": 4084
+    }
+   },
+   "flagged": {
+    "punish counter": 2
+   },
+   "best": 4188,
+   "max_dist": 0.81,
+   "oki": null,
+   "composed_from": "Elbow Drop (j.2MP) > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
+   "super_add": 2000,
+   "super_add_n": 3,
+   "transition_seen": 9,
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
+   "route": "Elbow Drop (j.2MP) > 2LP > Vagabond Edge (L) > Critical Art (Bushin Ninjastar Cypher)",
+   "starter": "Elbow Drop (j.2MP)",
    "position": "midscreen",
    "drive": 0,
    "super": 3,
@@ -18846,266 +17367,29 @@
    "seen": 0,
    "killed": 0,
    "damage": {
-    "clean hit": {
-     "n": 18,
-     "best": 3610,
-     "median": 3266
-    },
-    "counter hit": {
-     "n": 5,
-     "best": 4060,
-     "median": 3505
-    },
     "punish counter": {
-     "n": 4,
-     "best": 3410,
-     "median": 3410
-    }
-   },
-   "flagged": {
-    "clean hit": 15,
-    "counter hit": 5,
-    "punish counter": 4
-   },
-   "best": 4060,
-   "max_dist": 1.77,
-   "oki": null,
-   "composed_from": "Sprint > MK",
-   "super_add": 2546,
-   "super_add_n": 2,
-   "transition_seen": 2,
-   "patches": {
-    "20261013": 23,
-    "20261217": 4
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 0,
-     "killed": 0,
-     "best": 4060,
-     "damage": {
-      "clean hit": {
-       "n": 15,
-       "best": 3610,
-       "median": 3266
-      },
-      "counter hit": {
-       "n": 4,
-       "best": 4060,
-       "median": 3457
-      },
-      "punish counter": {
-       "n": 4,
-       "best": 3410,
-       "median": 3410
-      }
-     },
-     "flagged": {
-      "clean hit": 12,
-      "counter hit": 4,
-      "punish counter": 4
-     },
-     "max_dist": 1.77
-    },
-    "20261217": {
-     "seen": 0,
-     "killed": 0,
-     "best": 3910,
-     "damage": {
-      "clean hit": {
-       "n": 3,
-       "best": 3266,
-       "median": 3266
-      },
-      "counter hit": {
-       "n": 1,
-       "best": 3910,
-       "median": 3910
-      }
-     },
-     "flagged": {
-      "counter hit": 1,
-      "clean hit": 3
-     },
-     "max_dist": 1.41
-    }
-   }
-  },
-  {
-   "route": "Sprint > MK > SA3 Bushin Ninjastar Cypher",
-   "starter": "Sprint > MK",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 18,
-     "best": 3064,
-     "median": 2720
-    },
-    "counter hit": {
-     "n": 5,
-     "best": 3514,
-     "median": 2959
-    },
-    "punish counter": {
-     "n": 4,
-     "best": 2864,
-     "median": 2864
-    }
-   },
-   "flagged": {
-    "clean hit": 15,
-    "counter hit": 5,
-    "punish counter": 4
-   },
-   "best": 3514,
-   "max_dist": 1.77,
-   "oki": null,
-   "composed_from": "Sprint > MK",
-   "super_add": 2000,
-   "super_add_n": 8,
-   "transition_seen": 9,
-   "patches": {
-    "20261013": 23,
-    "20261217": 4
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 0,
-     "killed": 0,
-     "best": 3514,
-     "damage": {
-      "clean hit": {
-       "n": 15,
-       "best": 3064,
-       "median": 2720
-      },
-      "counter hit": {
-       "n": 4,
-       "best": 3514,
-       "median": 2911
-      },
-      "punish counter": {
-       "n": 4,
-       "best": 2864,
-       "median": 2864
-      }
-     },
-     "flagged": {
-      "clean hit": 12,
-      "counter hit": 4,
-      "punish counter": 4
-     },
-     "max_dist": 1.77
-    },
-    "20261217": {
-     "seen": 0,
-     "killed": 0,
-     "best": 3364,
-     "damage": {
-      "clean hit": {
-       "n": 3,
-       "best": 2720,
-       "median": 2720
-      },
-      "counter hit": {
-       "n": 1,
-       "best": 3364,
-       "median": 3364
-      }
-     },
-     "flagged": {
-      "counter hit": 1,
-      "clean hit": 3
-     },
-     "max_dist": 1.41
-    }
-   }
-  },
-  {
-   "route": "Sprint > MK > Critical Art (Bushin Ninjastar Cypher)",
-   "starter": "Sprint > MK",
-   "position": "corner",
-   "drive": 0,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 3,
-     "best": 3410,
-     "median": 3266
-    },
-    "counter hit": {
      "n": 2,
-     "best": 3410,
-     "median": 3006
+     "best": 3951,
+     "median": 3951
     }
    },
    "flagged": {
-    "counter hit": 2,
-    "clean hit": 2
+    "punish counter": 2
    },
-   "best": 3410,
-   "max_dist": 1.37,
+   "best": 3951,
+   "max_dist": 0.55,
    "oki": null,
-   "composed_from": "Sprint > MK",
-   "super_add": 2546,
-   "super_add_n": 2,
-   "transition_seen": 2,
+   "composed_from": "Elbow Drop (j.2MP) > 2LP > Vagabond Edge (L)",
+   "super_add": 2250,
+   "super_add_n": 3,
+   "transition_seen": 25,
    "patches": {
-    "20261013": 4,
-    "20261217": 1
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 0,
-     "killed": 0,
-     "best": 3410,
-     "damage": {
-      "clean hit": {
-       "n": 2,
-       "best": 3410,
-       "median": 3338
-      },
-      "counter hit": {
-       "n": 2,
-       "best": 3410,
-       "median": 3006
-      }
-     },
-     "flagged": {
-      "counter hit": 2,
-      "clean hit": 1
-     },
-     "max_dist": 1.37
-    },
-    "20261217": {
-     "seen": 0,
-     "killed": 0,
-     "best": 2804,
-     "damage": {
-      "clean hit": {
-       "n": 1,
-       "best": 2804,
-       "median": 2804
-      }
-     },
-     "flagged": {
-      "clean hit": 1
-     },
-     "max_dist": 1.27
-    }
+    "20261217": 2
    }
   },
   {
-   "route": "Sprint > MK > SA3 Bushin Ninjastar Cypher",
-   "starter": "Sprint > MK",
+   "route": "Elbow Drop (j.2MP) > 2LP > Vagabond Edge (L) > Critical Art (Bushin Ninjastar Cypher)",
+   "starter": "Elbow Drop (j.2MP)",
    "position": "corner",
    "drive": 0,
    "super": 3,
@@ -19114,169 +17398,19 @@
    "killed": 0,
    "damage": {
     "clean hit": {
-     "n": 3,
-     "best": 2864,
-     "median": 2720
-    },
-    "counter hit": {
      "n": 2,
-     "best": 2864,
-     "median": 2460
+     "best": 3843,
+     "median": 3843
     }
    },
    "flagged": {
-    "counter hit": 2,
-    "clean hit": 2
+    "clean hit": 1
    },
-   "best": 2864,
-   "max_dist": 1.37,
+   "best": 3843,
+   "max_dist": 0.6,
    "oki": null,
-   "composed_from": "Sprint > MK",
-   "super_add": 2000,
-   "super_add_n": 8,
-   "transition_seen": 9,
-   "patches": {
-    "20261013": 4,
-    "20261217": 1
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 0,
-     "killed": 0,
-     "best": 2864,
-     "damage": {
-      "clean hit": {
-       "n": 2,
-       "best": 2864,
-       "median": 2792
-      },
-      "counter hit": {
-       "n": 2,
-       "best": 2864,
-       "median": 2460
-      }
-     },
-     "flagged": {
-      "counter hit": 2,
-      "clean hit": 1
-     },
-     "max_dist": 1.37
-    },
-    "20261217": {
-     "seen": 0,
-     "killed": 0,
-     "best": 2258,
-     "damage": {
-      "clean hit": {
-       "n": 1,
-       "best": 2258,
-       "median": 2258
-      }
-     },
-     "flagged": {
-      "clean hit": 1
-     },
-     "max_dist": 1.27
-    }
-   }
-  },
-  {
-   "route": "Sprint > jump (OD) > Sprint > jump kick (OD) > Sprint > LK > Vagabond Edge (L) > SA3 Bushin Ninjastar Cypher",
-   "starter": "Sprint > jump",
-   "position": "corner",
-   "drive": 4,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 1,
-     "best": 4518,
-     "median": 4518
-    },
-    "counter hit": {
-     "n": 1,
-     "best": 4117,
-     "median": 4117
-    }
-   },
-   "flagged": {
-    "counter hit": 1
-   },
-   "best": 4518,
-   "max_dist": 0.75,
-   "oki": null,
-   "composed_from": "Sprint > jump (OD) > Sprint > jump kick (OD) > Sprint > LK > Vagabond Edge (L)",
-   "super_add": 2000,
-   "super_add_n": 11,
-   "transition_seen": 113,
-   "patches": {
-    "20261013": 1,
-    "20261217": 1
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 0,
-     "killed": 0,
-     "best": 4518,
-     "damage": {
-      "clean hit": {
-       "n": 1,
-       "best": 4518,
-       "median": 4518
-      }
-     },
-     "flagged": {},
-     "max_dist": 0.7
-    },
-    "20261217": {
-     "seen": 0,
-     "killed": 0,
-     "best": 4117,
-     "damage": {
-      "counter hit": {
-       "n": 1,
-       "best": 4117,
-       "median": 4117
-      }
-     },
-     "flagged": {
-      "counter hit": 1
-     },
-     "max_dist": 0.75
-    }
-   }
-  },
-  {
-   "route": "Sprint > jump (OD) > Sprint > jump kick (OD) > Sprint > LK > Vagabond Edge (L) > Critical Art (Bushin Ninjastar Cypher)",
-   "starter": "Sprint > jump",
-   "position": "corner",
-   "drive": 4,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 1,
-     "best": 3710,
-     "median": 3710
-    },
-    "counter hit": {
-     "n": 1,
-     "best": 3309,
-     "median": 3309
-    }
-   },
-   "flagged": {
-    "counter hit": 1
-   },
-   "best": 3710,
-   "max_dist": 0.75,
-   "oki": null,
-   "composed_from": "Sprint > jump (OD) > Sprint > jump kick (OD) > Sprint > LK > Vagabond Edge (L)",
-   "super_add": 1192,
+   "composed_from": "Elbow Drop (j.2MP) > 2LP > Vagabond Edge (L)",
+   "super_add": 2250,
    "super_add_n": 3,
    "transition_seen": 25,
    "patches": {
@@ -19287,37 +17421,130 @@
     "20261013": {
      "seen": 0,
      "killed": 0,
-     "best": 3710,
+     "best": 3843,
      "damage": {
       "clean hit": {
        "n": 1,
-       "best": 3710,
-       "median": 3710
+       "best": 3843,
+       "median": 3843
       }
      },
      "flagged": {},
-     "max_dist": 0.7
+     "max_dist": 0.55
     },
     "20261217": {
      "seen": 0,
      "killed": 0,
-     "best": 3309,
+     "best": 3843,
      "damage": {
-      "counter hit": {
+      "clean hit": {
        "n": 1,
-       "best": 3309,
-       "median": 3309
+       "best": 3843,
+       "median": 3843
       }
      },
      "flagged": {
-      "counter hit": 1
+      "clean hit": 1
      },
-     "max_dist": 0.75
+     "max_dist": 0.6
     }
    }
   },
   {
-   "route": "j.HK > 5MK > DRC > 2HP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art (Bushin Ninjastar Cypher)",
+   "route": "Elbow Drop (j.2MP) > 2LP > Vagabond Edge (L) > SA3 Bushin Ninjastar Cypher",
+   "starter": "Elbow Drop (j.2MP)",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "punish counter": {
+     "n": 2,
+     "best": 3701,
+     "median": 3701
+    }
+   },
+   "flagged": {
+    "punish counter": 2
+   },
+   "best": 3701,
+   "max_dist": 0.55,
+   "oki": null,
+   "composed_from": "Elbow Drop (j.2MP) > 2LP > Vagabond Edge (L)",
+   "super_add": 2000,
+   "super_add_n": 18,
+   "transition_seen": 113,
+   "patches": {
+    "20261217": 2
+   }
+  },
+  {
+   "route": "Elbow Drop (j.2MP) > 2LP > Vagabond Edge (L) > SA3 Bushin Ninjastar Cypher",
+   "starter": "Elbow Drop (j.2MP)",
+   "position": "corner",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 2,
+     "best": 3593,
+     "median": 3593
+    }
+   },
+   "flagged": {
+    "clean hit": 1
+   },
+   "best": 3593,
+   "max_dist": 0.6,
+   "oki": null,
+   "composed_from": "Elbow Drop (j.2MP) > 2LP > Vagabond Edge (L)",
+   "super_add": 2000,
+   "super_add_n": 18,
+   "transition_seen": 113,
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3593,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 3593,
+       "median": 3593
+      }
+     },
+     "flagged": {},
+     "max_dist": 0.55
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3593,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 3593,
+       "median": 3593
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 0.6
+    }
+   }
+  },
+  {
+   "route": "j.HK > 5MK > DRC > 2HP > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK) > Critical Art (Bushin Ninjastar Cypher)",
    "starter": "j.HK",
    "position": "midscreen",
    "drive": 3,
@@ -19338,7 +17565,7 @@
    "best": 5409,
    "max_dist": 1.36,
    "oki": null,
-   "composed_from": "j.HK > 5MK > DRC > 2HP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK",
+   "composed_from": "j.HK > 5MK > DRC > 2HP > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "super_add": 2546,
    "super_add_n": 2,
    "transition_seen": 2,
@@ -19347,7 +17574,42 @@
    }
   },
   {
-   "route": "j.HK > 2MP > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art (Bushin Ninjastar Cypher)",
+   "route": "j.HK > 5HP > Vagabond Edge (H) > Nue Twister (OD) > Torso Cleaver (Sprint~LK) > Vagabond Edge (L) > Critical Art (Bushin Ninjastar Cypher)",
+   "starter": "j.HK",
+   "position": "corner",
+   "drive": 2,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 5044,
+     "median": 5044
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 5044,
+     "median": 5044
+    }
+   },
+   "flagged": {
+    "punish counter": 1
+   },
+   "best": 5044,
+   "max_dist": 0.86,
+   "oki": null,
+   "composed_from": "j.HK > 5HP > Vagabond Edge (H) > Nue Twister (OD) > Torso Cleaver (Sprint~LK) > Vagabond Edge (L)",
+   "super_add": 1822,
+   "super_add_n": 2,
+   "transition_seen": 25,
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
+   "route": "j.HK > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK) > Critical Art (Bushin Ninjastar Cypher)",
    "starter": "j.HK",
    "position": "midscreen",
    "drive": 0,
@@ -19374,7 +17636,7 @@
    "best": 4918,
    "max_dist": 0.31,
    "oki": null,
-   "composed_from": "j.HK > 2MP > 5MP > 5MP~HP target combo > Sprint > MK",
+   "composed_from": "j.HK > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "super_add": 2546,
    "super_add_n": 2,
    "transition_seen": 2,
@@ -19383,7 +17645,7 @@
    }
   },
   {
-   "route": "j.HK > 5MK > DRC > 2HP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK > SA3 Bushin Ninjastar Cypher",
+   "route": "j.HK > 5MK > DRC > 2HP > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK) > SA3 Bushin Ninjastar Cypher",
    "starter": "j.HK",
    "position": "midscreen",
    "drive": 3,
@@ -19404,51 +17666,16 @@
    "best": 4863,
    "max_dist": 1.36,
    "oki": null,
-   "composed_from": "j.HK > 5MK > DRC > 2HP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK",
+   "composed_from": "j.HK > 5MK > DRC > 2HP > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "super_add": 2000,
-   "super_add_n": 8,
+   "super_add_n": 5,
    "transition_seen": 9,
    "patches": {
     "20261013": 2
    }
   },
   {
-   "route": "j.HK > 5HP > Vagabond Edge (H) > Nue Twister (OD) > Sprint > LK > Vagabond Edge (L) > Critical Art (Bushin Ninjastar Cypher)",
-   "starter": "j.HK",
-   "position": "corner",
-   "drive": 2,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 1,
-     "best": 4414,
-     "median": 4414
-    },
-    "punish counter": {
-     "n": 1,
-     "best": 4414,
-     "median": 4414
-    }
-   },
-   "flagged": {
-    "punish counter": 1
-   },
-   "best": 4414,
-   "max_dist": 0.86,
-   "oki": null,
-   "composed_from": "j.HK > 5HP > Vagabond Edge (H) > Nue Twister (OD) > Sprint > LK > Vagabond Edge (L)",
-   "super_add": 1192,
-   "super_add_n": 3,
-   "transition_seen": 25,
-   "patches": {
-    "20261013": 2
-   }
-  },
-  {
-   "route": "j.HK > 2MP > 5MP > 5MP~HP target combo > Sprint > MK > SA3 Bushin Ninjastar Cypher",
+   "route": "j.HK > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK) > SA3 Bushin Ninjastar Cypher",
    "starter": "j.HK",
    "position": "midscreen",
    "drive": 0,
@@ -19475,16 +17702,16 @@
    "best": 4372,
    "max_dist": 0.31,
    "oki": null,
-   "composed_from": "j.HK > 2MP > 5MP > 5MP~HP target combo > Sprint > MK",
+   "composed_from": "j.HK > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "super_add": 2000,
-   "super_add_n": 8,
+   "super_add_n": 5,
    "transition_seen": 9,
    "patches": {
     "20261013": 2
    }
   },
   {
-   "route": "j.HP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art (Bushin Ninjastar Cypher)",
+   "route": "j.HP > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK) > Critical Art (Bushin Ninjastar Cypher)",
    "starter": "j.HP",
    "position": "midscreen",
    "drive": 0,
@@ -19510,7 +17737,7 @@
    "best": 4918,
    "max_dist": 0.76,
    "oki": null,
-   "composed_from": "j.HP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK",
+   "composed_from": "j.HP > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "super_add": 2546,
    "super_add_n": 2,
    "transition_seen": 2,
@@ -19519,7 +17746,7 @@
    }
   },
   {
-   "route": "j.HP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK > SA3 Bushin Ninjastar Cypher",
+   "route": "j.HP > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK) > SA3 Bushin Ninjastar Cypher",
    "starter": "j.HP",
    "position": "midscreen",
    "drive": 0,
@@ -19545,16 +17772,16 @@
    "best": 4372,
    "max_dist": 0.76,
    "oki": null,
-   "composed_from": "j.HP > 2MP > 5MP > 5MP~HP target combo > Sprint > MK",
+   "composed_from": "j.HP > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "super_add": 2000,
-   "super_add_n": 8,
+   "super_add_n": 5,
    "transition_seen": 9,
    "patches": {
     "20261013": 3
    }
   },
   {
-   "route": "j.MK > 2MP > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art (Bushin Ninjastar Cypher)",
+   "route": "j.MK > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK) > Critical Art (Bushin Ninjastar Cypher)",
    "starter": "j.MK",
    "position": "midscreen",
    "drive": 0,
@@ -19580,7 +17807,7 @@
    "best": 5047,
    "max_dist": 0.6,
    "oki": null,
-   "composed_from": "j.MK > 2MP > 5MP > 5MP~HP target combo > Sprint > MK",
+   "composed_from": "j.MK > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "super_add": 2546,
    "super_add_n": 2,
    "transition_seen": 2,
@@ -19589,7 +17816,7 @@
    }
   },
   {
-   "route": "j.MK > 2MP > 5MP > 5MP~HP target combo > Sprint > MK > Critical Art (Bushin Ninjastar Cypher)",
+   "route": "j.MK > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK) > Critical Art (Bushin Ninjastar Cypher)",
    "starter": "j.MK",
    "position": "corner",
    "drive": 0,
@@ -19610,7 +17837,7 @@
    "best": 4810,
    "max_dist": 0.46,
    "oki": null,
-   "composed_from": "j.MK > 2MP > 5MP > 5MP~HP target combo > Sprint > MK",
+   "composed_from": "j.MK > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "super_add": 2546,
    "super_add_n": 2,
    "transition_seen": 2,
@@ -19619,7 +17846,7 @@
    }
   },
   {
-   "route": "j.MK > 2MP > 5MP > 5MP~HP target combo > Sprint > MK > SA3 Bushin Ninjastar Cypher",
+   "route": "j.MK > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK) > SA3 Bushin Ninjastar Cypher",
    "starter": "j.MK",
    "position": "midscreen",
    "drive": 0,
@@ -19645,16 +17872,16 @@
    "best": 4501,
    "max_dist": 0.6,
    "oki": null,
-   "composed_from": "j.MK > 2MP > 5MP > 5MP~HP target combo > Sprint > MK",
+   "composed_from": "j.MK > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "super_add": 2000,
-   "super_add_n": 8,
+   "super_add_n": 5,
    "transition_seen": 9,
    "patches": {
     "20261013": 2
    }
   },
   {
-   "route": "j.MK > 2MP > 5MP > 5MP~HP target combo > Sprint > MK > SA3 Bushin Ninjastar Cypher",
+   "route": "j.MK > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK) > SA3 Bushin Ninjastar Cypher",
    "starter": "j.MK",
    "position": "corner",
    "drive": 0,
@@ -19675,9 +17902,9 @@
    "best": 4264,
    "max_dist": 0.46,
    "oki": null,
-   "composed_from": "j.MK > 2MP > 5MP > 5MP~HP target combo > Sprint > MK",
+   "composed_from": "j.MK > 2MP > 5MP > Bushin Tiger Fangs (5MP~HP) > Shadow Slide (Sprint~MK)",
    "super_add": 2000,
-   "super_add_n": 8,
+   "super_add_n": 5,
    "transition_seen": 9,
    "patches": {
     "20261013": 2

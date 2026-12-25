@@ -419,6 +419,27 @@ def measured_moves(char, mf=None):
     return by_inp, by_lab
 
 
+def label_input(label):
+    """The input written in an analyzer label, as move_frames writes it (T-219): 'Hun Dun (5LP~LP)' -> '5LP~5LP', 'Elbow Drop
+    (j.2MP)' -> 'j.2MP', 'j.HK (neutral)' -> '8HK', 'Adamant Flame follow-up (214P~6P) (L)' -> '214LP > 6P'. None without one, and
+    for '5LP (1+ drink)', which isn't the plain 5LP."""
+    from . import movelabels as MV, moveframes as MF
+    lab = MV.plain(label or '')
+    m = re.fullmatch(r'j\.([LMH][PK]) \(neutral\)', lab)
+    if m: return '8' + m.group(1)
+    inp = MV.input_of(lab)
+    if not inp or MV.drink_mark(lab): return None
+    if '~' not in inp: return inp
+    return MF.tc_notation(inp) if re.match(r'(j\.)?[1-9]{0,2}[LMH][PK]', inp) else inp.replace('~', ' > ')
+
+
+def measured_entry(char, label, mf=None):
+    """The measured move an analyzer label or an input names, or None: by the label, the input, then the input the label stands for
+    (move_frames shows a target combo under its name alone, so 'Hun Dun (5LP~LP)' is found as 5LP~5LP; T-219)."""
+    by_inp, by_lab = measured_moves(char, mf)
+    return by_lab.get(label) or by_inp.get(label) or by_inp.get(label_input(label))
+
+
 def label_entries(char, label, mf=None):
     """Every measured move of a character's newest patch the label names (one label can cover several ids), most starts first."""
     chars = ((mf if mf is not None else _mf()) or {}).get('characters') or {}
@@ -468,6 +489,8 @@ def _super_level(name):
 def _label_key(label):
     """An analyzer / move_frames label -> (normalised base name, strength, od, super level)."""
     st, od = None, False
+    from . import movelabels as MV
+    label = MV.ref_label(label)   # T-219: a follow-up as 'Parent > Name', no drink mark
     m = re.search(r'\((L|M|H|OD)\)\s*$', label or '')
     if m:
         st = m.group(1); od = st == 'OD'
@@ -483,7 +506,9 @@ def match_move(char, entry, cc_dir=None):
     ix = _index(char, cc_dir)
     if not ix: return None, None
     cc, by_inp, by_loose, by_name = ix
-    inp, lab = entry.get('input'), entry.get('label')
+    from . import movelabels as MV
+    inp, lab = entry.get('input'), MV.ref_label(entry.get('label'))   # T-219
+    if not inp: inp = MV.input_of(entry.get('label'))   # the input the label gives ('Drake Fang (2MK~6MP)')
     if not inp and lab in by_inp: inp = lab   # a label that is an input ('3HK' with no input filled)
 
     air = bool(re.match(r'^j\.', inp or '') or re.search(r'\b(air|aerial|jump)', lab or '', re.I))
@@ -500,6 +525,9 @@ def match_move(char, entry, cc_dir=None):
         for key in keys:
             hits = [i for i in by_name.get(key) or [] if ok(i)]
             if len(hits) == 1: return hits[0]
+            if not hits and key[2] and ' > ' in lab:   # an OD follow-up Capcom lists once for every version ('236K > P' Demon Guillotine; T-219)
+                cands = [i for i in by_name.get((key[0], None, False, key[3])) or [] if ok(i)]
+                if len(cands) == 1: return cands[0]
             if not hits and key[1] is None and not key[2]:   # strength-less: the one strength Capcom lists, if only one
                 cands = [i for (nn, s, o, l), v in by_name.items() if nn == key[0] and not o and l == key[3] for i in v if ok(i)]
                 if len(cands) == 1: return cands[0]
@@ -511,6 +539,10 @@ def match_move(char, entry, cc_dir=None):
             cands = [i for (nn, s_, o, l), v in by_name.items() if nn and '@' not in nn and (n in nn or nn in n) and s_ == st and o == od
                      and l == lvl for i in v if ok(i)]
             if len(cands) == 1: return cands[0]
+        if ' > ' in lab and not st:   # a follow-up thrown in L / M / H (or in two OD versions) with one set of numbers: Guile's Sonic Cross (T-219)
+            cands = [i for (nn, s_, o, l), v in by_name.items() if re.fullmatch(re.escape(n) + r'\d?', nn) and o == od and l == lvl
+                     for i in v if ok(i) and not cc['moves'][i]['name'].startswith('(')]
+            if cands and len({tuple(cc['moves'][i].get(k) for k in ('startup', 'hit_adv', 'block_adv', 'guard')) for i in cands}) == 1: return cands[0]
         return None
 
     if lab and _super_level(lab):   # supers share an input (SA3 and the Critical Art): the level and name decide
@@ -530,10 +562,12 @@ def find(char, label, cc_dir=None, mf=None):
     ix = _index(char, cc_dir)
     if not ix: return None
     by_inp, by_lab = measured_moves(char, mf)
-    e = by_lab.get(label) or by_inp.get(label) or {'input': label, 'label': label}
+    e = by_lab.get(label) or by_inp.get(label) or by_inp.get(label_input(label)) or {'input': label, 'label': label}
     i, _ = match_move(char, e, cc_dir)
     if i is None and e.get('input') != label:
         i, _ = match_move(char, {'input': label, 'label': label}, cc_dir)
+    if i is None and label_input(label):   # the input the label carries: '5[HP] (charged)', 'Power Stomps (22MK)' (T-219)
+        i, _ = match_move(char, {'input': label_input(label)}, cc_dir)
     if i is None and _label_key(label)[0].endswith('charged'):   # a held version by the character's own alias (T-214: Ed's 236[LK])
         from . import framedata as FD
         i = ix[1].get(FD.wiki_key(FD._wiki_file(FD.FRAME_DATA, _slug(char)), label))
@@ -546,6 +580,8 @@ def no_attack(char, label, inp=None, cc_dir=None):
     is an attack) or None (no row of its own, or no capcom\\ folder). label / inp: the move's, with its strength. By name
     first (a follow-up only that way: Sprint > LK is not Sprint), then by input; the common moves (dashes) never answer."""
     ix = _index(char, cc_dir)
+    from . import movelabels as MV
+    label = MV.ref_label(label)   # T-219
     if not ix or not label: return None
     rows, by_inp, by_loose, by_name = ix
     bare = lambda i: all(rows['moves'][i].get(k) is None for k in ('startup', 'active', 'block_adv', 'hit_adv')) and not rows['moves'][i].get('damage')
@@ -573,12 +609,13 @@ def version_rows(char, label, entries, cc_dir=None, mf=None):
     ix = _index(char, cc_dir)
     if not ix: return []
     rows, by_name = ix[0]['moves'], ix[3]
-    bases = lambda lab: {_label_key(lab)[0], _norm_name(re.sub(r'\s*\((L|M|H|OD)\)\s*$', '', lab.split(' > ')[-1]))}
+    from . import movelabels as MV
+    bases = lambda lab: (lambda lab: {_label_key(lab)[0], _norm_name(re.sub(r'\s*\((L|M|H|OD)\)\s*$', '', lab.split(' > ')[-1]))})(MV.ref_label(lab))
     mine = bases(label)
     others = {_label_key(lab)[0] for lab in measured_moves(char, mf)[1]} - mine
 
     def own(row):
-        if ' > ' in label and ' > ' not in (row.get('input') or '') and _norm_name(row['name']) not in mine: return False
+        if ' > ' in MV.ref_label(label) and ' > ' not in (row.get('input') or '') and _norm_name(row['name']) not in mine: return False
         return _norm_name(row['name']) not in others
 
     if re.search(r'\((L|M|H|OD)\)\s*$', label):

@@ -226,10 +226,20 @@ def lookup(char, label, sources=SOURCES):
     for src in sources:
         e = _lookup(char, label, src)
         if not e or e.get('guard') is None: continue   # Capcom unknown: ask FAT
-        if src == 'capcom' and e['guard'] == 'none' and '>' in str(label) and '>' not in str(e.get('input') or ''):
+        if src == 'capcom' and e['guard'] == 'none' and ('>' in str(label) or '~' in str(label)) and '>' not in str(e.get('input') or ''):
             continue   # 'Quick Dash > Forward Step Kick' found only its non-hitting first part: ask FAT
-        return dict(e, source=src)
+        return dict(_own_hit(label, e), source=src)
     return None
+
+
+def _own_hit(label, e):
+    """A target combo's row lists the hits of every press ('L*M', Guile's 2MK~6MP); the label names its last press, so that hit's
+    guard is the move's: 'Drake Fang (2MK~6MP)' is the overhead, not the low 2MK before it (T-219)."""
+    from . import movelabels as MV
+    steps = (MV.input_of(str(label)) or '').split('~')
+    hits = str(e.get('hits') or '').split('*')
+    if len(steps) < 2 or not _NORMAL.match(steps[0].replace('j.', '5')) or len(hits) != len(steps) or len((e.get('input') or '').split(' > ')) != len(steps): return e
+    return dict(e, guard=guard_of_code(hits[-1]))
 
 
 @functools.lru_cache(maxsize=None)
@@ -237,7 +247,9 @@ def _lookup(char, label, source='fat'):
     mv = _moves(char, source)
     if mv is None or not label: return None
     moves, aliases, alts = mv
-    label = label.strip()
+    from . import movelabels as MV
+    inp = MV.input_of(label.strip())
+    label = MV.ref_label(label.strip())   # T-219: 'Shadow Slide (Sprint~MK)' -> 'Sprint > Shadow Slide', no drink mark
     jump_label = bool(_JUMP_LABEL.match(label))
     # 1. system moves and plain inputs
     if label in GENERIC or label == 'Throw attempt':
@@ -248,6 +260,11 @@ def _lookup(char, label, source='fat'):
             return _entry(*hit) if hit else None
         return None
     if label in moves: return _entry(label, moves[label], True if jump_label else None)
+    if '[' in (inp or '') and inp in moves: return _entry(inp, moves[inp], True if jump_label else None)   # '5[HP] (charged)' (T-219)
+    if '~' in (inp or '') and _NORMAL.match(inp.split('~')[0].replace('j.', '5')):   # a target combo by its inputs, before its name (its steps share one)
+        from .capcom import label_input
+        for k in (inp.replace('~', ' > '), (label_input(label) or '').replace('~', ' > ')):
+            if k in moves: return _entry(k, moves[k])
     if label in alts:
         hit = _agree(alts[label])
         if hit: return _entry(hit[0], hit[1], True if jump_label else None)
@@ -259,7 +276,7 @@ def _lookup(char, label, source='fat'):
     if _NORMAL.match(label): return None   # a ground normal FAT doesn't list under that input
     base, st = _split_strength(label)
     # 2. the character's aliases (label -> input, '?' takes the strength, OD doubles the button, '~' is a follow-up)
-    a = aliases.get(label) or aliases.get(base)
+    a = aliases.get(label) or aliases.get(base) or aliases.get(MV.alias_label(label))
     if a:
         a = a.replace('~', ' > ')
         if '?' in a and st:
@@ -298,7 +315,7 @@ def _lookup(char, label, source='fat'):
     if st:
         hit = [(k, e) for k, e in cands if _strength_of(k, e) == st]
         if hit: cands = hit
-        elif st == 'OD': return None   # an OD label with no OD row: unknown rather than the meterless version
+        elif st == 'OD' and not (' > ' in base and len(cands) == 1): return None   # (a follow-up listed once stands for every version, T-219); an OD label with no OD row: unknown rather than the meterless version
     hit = _agree(cands)
     return _entry(*hit) if hit else None
 

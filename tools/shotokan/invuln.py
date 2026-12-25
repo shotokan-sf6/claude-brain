@@ -27,6 +27,8 @@ keeps the reversal range.
 """
 import functools, json, os, re
 
+from . import movelabels as MV
+
 TOOLS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FRAME_DATA = os.path.join(TOOLS, 'frame_data')
 SOURCE = ('SuperCombo wiki invincibility notes via FAT (github.com/D4RKONION/FAT, src/js/constants/framedata/SF6FrameData.json, '
@@ -169,11 +171,12 @@ def lookup(char, label, level=None):
             if level_of(e.get('cmn')) == level: return e
         return None
     if not label: return None
+    full, label = label, MV.ref_label(label)   # T-219: a follow-up as 'Parent > Name', no drink mark
     m = re.match(r'(.*?) \((L|M|H|OD)\)$', label)
     base, st = (m.group(1), m.group(2)) if m else (label, None)
     m2 = re.match(r'(.*?) \((L|M|H|OD)\)$', base)   # "Arrow Kick (L) (OD)"
     if m2: base, st = m2.group(1), 'OD' if st == 'OD' else (st or m2.group(2))
-    t = aliases.get(label) or aliases.get(base)
+    t = aliases.get(label) or aliases.get(base) or aliases.get(MV.alias_label(full))
     if t:
         if '?' in t and st:
             t = re.sub(r'\?([PK])', lambda x: x.group(1) * 2, t) if st == 'OD' else t.replace('?', st)

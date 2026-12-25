@@ -2,6 +2,12 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.5.27 (2026-12-25, Every move by its own name, landed throws counted once, a stopped re-analysis counts as a failure)
+- T-219: bundled tools updated (move names by the game's move ids for all characters; Jamie's drink marks; Mexican Typhoon and DDT out of the throw and Drive Reversal counts); version bump.
+- T-221: bundled tools updated (Yasmine's rekka stages on patch 20261217); version bump.
+- T-223: bundled tools updated (a stopped re-analysis counts as a failure; the publish hold); version bump.
+- T-224: bundled tools updated (landed throws with a long animation counted, none counted twice); version bump.
+
 ## 0.5.26 (2026-12-24, Replays from the main menu with an optional add-on, check of hand-made copies)
 - T-207: `batch_record.py --start search|menu`. The search stays the default; `menu` needs an optional local add-on that isn't part of the plugin, and says so when it isn't there. `hands_off.py` switches an add-on's scripts together with ours.
 - `buckler_replays.py` brought up to date (the POST route for phase MR, T-190). (T-207)

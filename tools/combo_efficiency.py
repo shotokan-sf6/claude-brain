@@ -67,13 +67,16 @@ def frame_file(ch):   # the whole frame_data/<char>.json (cached)
 def step_input(ch, step):
     """A route step's input as the wiki writes it: normals as is, target combos from their parentheses ("Target combo
     (5HP~HK)" -> 5HP~HK), specials through frame_data aliases ("Ryuuenbu (H)" -> 214HP, OD doubles the button)."""
+    from shotokan import movelabels as MV
     step = step.strip()
-    m = re.search(r'\(([1-9j][^()]*~[^()]*)\)', step)
-    if m: return m.group(1)
     if re.match(r'^(j\.)?[1-9]?[LMH][PK]$', step): return step
     al = frame_file(ch).get('aliases', {})
-    name = step.split(' (')[0]
-    a = al.get(name)
+    # the input a label carries (T-219: "Hun Dun (5LP~LP)", "Saihasho (236LK)"), else the alias under the whole label ("Mighty
+    # Tiger (Tiger Nexus~6LK)") or the name alone
+    m = re.search(r'\(([1-9j][^()]*~[^()]*)\)', step)
+    inp = MV.input_of(step) or (m.group(1) if m else None)   # with the strength the label shows after it: '(214P~6P) (L)' is 214LP~6P
+    if inp: return inp
+    a = al.get(MV.alias_label(step)) or al.get(step.split(' (')[0])
     if not a: return step
     if '(OD)' in step: return re.sub(r'\?([PK])', lambda x: x.group(1) * 2, a)
     sm = re.search(r'\((L|M|H)\)', step)
@@ -127,7 +130,7 @@ def link_need(ch, route):
 REQUIRES = {'Cammy': [(r'^2HP > 4HK', 'CH'),      # 2HP is +7 on hit, 4HK starts on frame 9: needs +2 (CH), +4 (PC) or Drive Rush
                       (r'^5LP > 2MP', 'CH')],     # on a clean 5LP: 5LP > 5LP > 5LK or similar instead
             'Mai': [(r'^2MP > 5HP', 'PC')]}       # 2MP is +5 on hit: 5HP only links on a punish counter, meaty or Drive Rush 2MP
-LOW = re.compile(r'^2(LK|MK|HK)\b')   # low starters: utility the score doesn't measure (they hit players who stand or walk back; shog, 2026-12-01)
+LOW = re.compile(r'^2(\[HK\]|(LK|MK|HK)\b)')   # low starters: utility the score doesn't measure (they hit players who stand or walk back; shog, 2026-12-01)
 X = "COALESCE(s.excluded,'')=''"
 
 

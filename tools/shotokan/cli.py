@@ -299,7 +299,8 @@ Database and outputs
                                           conflict); --archive zips stages landed over N (7) days ago into stage-archive.zip
   code finish T-NN [--dry] [--from N]     (T-138 A5) run work\\<ticket>\\after.json: the lock steps in one sf6.db window
                                           (session finish-tNNN, waits in the wait list, one backup), log in finish.log;
-                                          a second run resumes at the step that failed
+                                          a second run resumes at the step that failed; no publish until every step ran
+                                          (publish hold, T-223); the steps' WARNING lines are listed again at the end
   code ship [--title T] [--commit] [--trailer-file F] | ship --set-trailer-file F   (T-138 A6) landed tickets'
                                           changelog.md -> the tools / claude-brain / web CHANGELOGs, plugin version bump,
                                           leak scan, code copies / skills / agents checks, one commit per repo (dry run
@@ -314,12 +315,15 @@ Database and outputs
   publish [args...]                       the web repo's publish.py (dry run unless --upload / --target given); first runs
                                           wanted sync and manual build (a leak stops it); adds the manual store to the snapshot;
                                           prunes publish\\out (below); an upload records the build's fingerprint for publish auto;
-                                          on unapproved code (code status) it warns and needs --force
+                                          on unapproved code (code status) or under a publish hold it warns and needs --force
   publish auto [--check] [--force] [--combos]   hourly data-only publish (shotokan/publishing.py; Task Scheduler runs
                                           tools\\batch\\publish_auto.ps1): only when the inputs changed since the last upload; defers
                                           while sf6.db was written in the last 10 min or the code is not approved (--force
                                           doesn't skip that); build, validate, upload, health check, prune;
                                           one line per run in tools\\batch\\publish_auto.log. --check: say what changed, do nothing
+  publish hold [--clear [LABEL]]          show the publish hold, or take it away by hand (T-223, shotokan/publishhold.py):
+                                          `code finish` sets it before its first lock step and clears it when all steps ran;
+                                          publish auto skips while it is there
   publish prune [--dry]                   local builds in publish\\out: keep the newest 3 + the newest of each of the last 7 days
 """
 import argparse, json, os, subprocess, sys
@@ -336,12 +340,13 @@ def _ids(v):
 PUBLISH_USAGE = """usage: py tools\\cli.py publish [options]            build and check a snapshot, upload nothing (dry run)
        py tools\\cli.py publish --upload PATH --target HOST:DIR   upload a snapshot that was already built
        py tools\\cli.py publish --target HOST:DIR    build, check and upload in one go
-         --force          go on although the code in tools\\ isn't landed or approved
+         --force          go on although the code in tools\\ isn't landed or approved, or a publish hold is set
          other options go to the web repo's publish\\publish.py (--source, --config, --no-compress)
        py tools\\cli.py publish auto [--check] [--force] [--combos]   the hourly run: publishes only when the data changed
          --check          say what changed, do nothing
          --force          publish although nothing changed
          --combos         rebuild the combo sheets first
+       py tools\\cli.py publish hold [--clear [LABEL]]   show why publishing is on hold, or take the hold away
        py tools\\cli.py publish prune [--dry]        delete old local builds (newest 3 and one a day for 7 days stay)
          --dry            list them, delete nothing"""
 
@@ -1466,6 +1471,7 @@ def _main(argv=None):
         a = ap.parse_args(rest)
         res = RR.main(sets=_ids(a.sets) if a.sets else None, dry=a.dry)   # main() turns a lock refusal into 'refused: ...'
         print('\n'.join(RR.report(res)))
+        if res.get('stopped'): sys.exit(3)   # T-223: a run that stopped early is no success (reanalyze.EXIT_STOPPED)
         return
     if cmd == 'roundstart':   # 2026-12-15: round starts (shotokan/roundstart.py): set_stats rs_*, from the database
         from shotokan import store, roundstart as RS
@@ -1503,6 +1509,15 @@ def _main(argv=None):
     if cmd == 'publish':
         if any(x in ('-h', '--help') for x in [sub] + rest) or sub == 'help':   # before anything runs (2026-12-24)
             print(PUBLISH_USAGE); return
+        if sub == 'hold':   # T-223: set by code finish, cleared by it when every step ran
+            from shotokan import publishhold as PH
+            if rest and (rest[0] != '--clear' or len(rest) > 2):
+                sys.exit(f"publish hold doesn't know {' '.join(rest)}; nothing was done\n\n{PUBLISH_USAGE}")
+            if not rest:
+                print(PH.text(paths.DB) or 'no publish hold'); return
+            gone = PH.clear(rest[1] if len(rest) > 1 else None, paths.DB)
+            print('cleared: ' + ', '.join(gone) if gone else 'nothing to clear'); print('still held: ' + PH.text(paths.DB) if PH.read(paths.DB) else 'publishing is free')
+            return
         known = {'auto': {'--check', '--force', '--combos'}, 'prune': {'--dry'}}.get(sub)
         if known is not None and set(rest) - known:   # a mistyped --check or --dry must not start the real thing
             sys.exit(f"publish {sub} doesn't know {' '.join(sorted(set(rest) - known))}; nothing was done\n\n{PUBLISH_USAGE}")
@@ -1524,6 +1539,12 @@ def _main(argv=None):
             print(f'WARNING: {gate}')
             if '--force' not in a:
                 sys.exit('refused: land or approve the code first (py tools\\cli.py code status), or rerun with --force')
+        from shotokan import publishhold as PH   # T-223: sf6.db may be half updated
+        held = PH.text(paths.DB)
+        if held:
+            print(f'WARNING: publish hold: {held}')
+            if '--force' not in a:
+                sys.exit('refused: finish that run first (or py tools\\cli.py publish hold --clear), or rerun with --force')
         a = [x for x in a if x != '--force']
         if not any(x in a for x in ('--upload', '--target', '--dry-run')):
             a.append('--dry-run')

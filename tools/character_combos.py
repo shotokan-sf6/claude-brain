@@ -33,6 +33,7 @@ import collections as C, datetime, json, os, re, sqlite3, statistics as S, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import combo_efficiency as E   # noqa: E402
+from shotokan import movelabels as MV   # noqa: E402
 from combo_library import needs   # noqa: E402
 
 STARTER_MIN = 20   # combos from a starter before it counts as common
@@ -51,6 +52,15 @@ BASE = {}   # analyzer character name -> {move: base damage}; the wiki keys use 
 for _k, _v in _bd.items():
     if isinstance(_v, dict): BASE[_k.replace('_', ' ').replace('.', ' ').replace('  ', ' ').strip()] = _v; BASE[_k] = _v
 BASE['AKI'] = _bd.get('A.K.I.', {})
+for _v in BASE.values(): _v.update({f'{k} (neutral)': d for k, d in list(_v.items()) if re.fullmatch(r'j\.[LMH][PK]', k)})   # a neutral jump's button has the j. row's damage (T-219)
+
+
+def base_of(ch, st):
+    """The starter's base damage; a held or marked button without a row of its own counts as the plain one (a floor)."""
+    t = BASE.get(ch, {})
+    return t.get(st) or t.get(MV.button(st))
+
+
 DRIVE_CLASSES = [('0', 'No Drive'), ('od', '1 OD (2 Drive)'), ('drc', '1 DRC (3 Drive or less)'), ('od2', '2 OD (4 Drive)'),
                  ('drcod', '1 DRC + OD (4-6 Drive)'), ('drc2', '2 DRCs (4-6 Drive)')]
 
@@ -281,7 +291,7 @@ def build_common(ch, rows, min_uses=COMMON_MIN, cats=None):
 
 def lethal_from(ch, starters, lethal_rows):
     """Lethal rows (unpruned) from these combos: per position, start type, Drive class, super or not and stock count."""
-    bonus = lambda st: round(COUNTER_BONUS * BASE[ch][st]) if BASE.get(ch, {}).get(st) else None
+    bonus = lambda st: round(COUNTER_BONUS * base_of(ch, st)) if base_of(ch, st) else None
     L = C.defaultdict(list)
     for r in lethal_rows:
         if r['char'] == ch and r['starter'] in starters and not bad_drc(ch, r['route']) and not (r['position'] != 'corner' and corner_only(ch, r['route'])):
@@ -345,7 +355,7 @@ def is_jump(starter):   # jump-in starters (shog, 2026-12-02): jump normals and 
 
 
 def strength_of(starter):
-    m = re.match(r'^(?:j\.|[1-9])([LMH])[PK]$', starter or '')   # ground and jump normals
+    m = re.match(r'^(?:j\.|[1-9])([LMH])[PK]$', MV.button(starter) or '')   # ground and jump normals, held and named ones too (T-219)
     return m.group(1) if m else None
 
 
@@ -355,7 +365,7 @@ def lethal_grid(ch, lethal_rows):
     Damage on a normal hit and on a punish counter (+20% of the starter's damage); routes whose first link needs a punish
     counter or Drive Rush are tagged and ranked on punish-counter damage; counter-hit-only routes are left out. A corner entry
     shows only when it does more than the midscreen one in the same cell."""
-    bonus = lambda st: round(COUNTER_BONUS * BASE[ch][st]) if BASE.get(ch, {}).get(st) else None
+    bonus = lambda st: round(COUNTER_BONUS * base_of(ch, st)) if base_of(ch, st) else None
     L = C.defaultdict(list)
     for r in lethal_rows:
         if bad_drc(ch, r['route']) or (r['position'] != 'corner' and corner_only(ch, r['route'])): continue
@@ -451,7 +461,7 @@ def build_char(ch, rows, table, lethal_rows):
     # Drive Rush combos (shog, 2026-12-02): the best button > DRC route per starter on a clean hit, even when it isn't the most
     # efficient: they're often the easiest to land. vs_free: its net minus the best meterless route's from the same starter and spot.
     drive_rush = {}
-    bonus = lambda st: round(COUNTER_BONUS * BASE[ch][st]) if BASE.get(ch, {}).get(st) else 0
+    bonus = lambda st: round(COUNTER_BONUS * base_of(ch, st)) if base_of(ch, st) else 0
     for pos, _ in POSITIONS:
         here = [t for t in T if t['position'] == pos]
         free = best_per_starter([t for t in here if t['cond'] in ('natural', 'jump-in') and t['cost'] < 50])

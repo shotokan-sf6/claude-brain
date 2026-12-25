@@ -22,10 +22,13 @@ notation and labels). SHOTOKAN_ACTION_IDS overrides the path (tests point it at 
 
 Patch for a capture: the sidecar's Buckler upload time (else its recording time) against the patches' go-lives (the seed
 and known go-lives in patches.py, no database). An id the capture's patch doesn't decide is taken from the nearest older
-patch that does, then the nearest newer one (ids are stable across patches: 0 of 784 changed name on 20261217).
+patch that does, then the nearest newer one. Ids are stable across patches but for three characters on 20261217 (C. Viper, Ken,
+Yasmine: movelabels.MOVED, T-219), whose id is looked up under the number it has on the other patch.
 
   load(path=None)                 the map (cached per path; {} when the file is missing)
   strength(char, raw_id, patch)   'L' / 'M' / 'H' when the map pins the id, else None
+  settled(char, raw_id, patch, name)  the same where 20+ votes decide it, or fewer agree with the raw name's own letter (T-219):
+                                  what the analyzer trusts over the input on Classic sides
   entry(char, raw_id, patch)      the id's entry (with 'patch' and 'carried' when taken from another patch), or None
   patch_of_replay(replay_id)      the patch a capture was played on, from its sidecar (None when unknown)
   patch_when(when)                the patch live at a time
@@ -35,6 +38,7 @@ patch that does, then the nearest newer one (ids are stable across patches: 0 of
 import json, os, re
 
 MIN_VOTES = 3        # single-button Classic votes an id needs before its strength counts (F3: constants n < 3 = few samples)
+SETTLED_VOTES = 20   # Classic votes that settle an id's strength on Classic sides too, whatever the input shows (T-219)
 MIN_SHARE = 0.8      # share of those votes on one strength (F3: under 80% agreement = few samples; here: 'shared')
 OD_SHARE = 0.5       # share of starts with a 2-bar drain that makes an id OD (the analyzer's per-id OD rule)
 VOTE_WINDOW = 10     # frames before the start in which the last new button counts (shared_core_analyze, 2026-12-09)
@@ -82,15 +86,16 @@ def entry(char, raw_id, patch=None, path=None):
     order = _patch_order(m)
     if not order or char is None or raw_id is None:
         return None
-    key = '%04d' % int(raw_id)
+    from . import movelabels as MV
     if patch not in order:
         older = [p for p in order if patch and p <= str(patch)]
-        patch = older[-1] if older else order[-1]
+        patch = older[-1] if older else order[0] if patch else order[-1]   # older than the map: its oldest patch (T-219)
     i = order.index(patch)
     seq = [order[i]] + order[:i][::-1] + order[i + 1:]
     first = None
     for n, p in enumerate(seq):
-        e = ((m['patches'].get(p) or {}).get(char) or {}).get(key)
+        i_ = MV.move_id(char, int(raw_id), order[i], p)   # a patch can move a character's ids (T-219)
+        e = ((m['patches'].get(p) or {}).get(char) or {}).get('%04d' % i_) if i_ is not None else None
         if not e:
             continue
         if first is None:
@@ -104,6 +109,17 @@ def strength(char, raw_id, patch=None, path=None):
     """'L' / 'M' / 'H' when the map pins this id's strength (status pure), else None (shared, OD, unknown or not in the map)."""
     e = entry(char, raw_id, patch, path)
     if e and e.get('status') == 'pure' and e.get('strength') in ('L', 'M', 'H'):
+        return e['strength']
+    return None
+
+
+def settled(char, raw_id, patch=None, name=None, path=None):
+    """The id's strength when the votes settle it (T-219): status pure with SETTLED_VOTES+ votes on it over every patch, or fewer
+    that agree with the letter in the raw name. None otherwise: the input decides on a Classic side, as before."""
+    e = entry(char, raw_id, patch, path)
+    if not e or e.get('status') != 'pure' or e.get('strength') not in ('L', 'M', 'H'):
+        return None
+    if (e.get('n') or 0) >= SETTLED_VOTES or re.search(r'_%s(_|$)' % e['strength'], name or e.get('name') or ''):
         return e['strength']
     return None
 

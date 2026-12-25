@@ -16,7 +16,7 @@ POWERED_GROUPS = {
     'fan': {950, 951, 952, 953, 954, 955, 957, 958},
     'ryuuenbu': {1031, 1032, 1033, 1034},
     'ryuuenjin': {1057, 1058, 1059, 1060, 1061},
-    '8PP': {1070, 1072, 1074},
+    'Musasabi no Mai': {1070, 1072, 1074},
     '236K': {1018, 1019, 1020, 1021},
 }
 GROUP_OF = {a: g for g, s in POWERED_GROUPS.items() for a in s}

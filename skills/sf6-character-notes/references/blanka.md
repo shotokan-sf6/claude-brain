@@ -59,8 +59,8 @@ Button and special notes from Merlin (Blanka player, 2026-12-09), fact-checked a
 
 **Backstep Rolling / Rainbow Ball (63214K)**
 - Mostly a combo tool and a tricky neutral tool. It makes air approaches that are hard to anti-air and can cross up. Mix light, medium and heavy at different distances to make them hard to answer, or to bait anti-airs and punish. OD is a launcher.
-  - **Notables (Shigematsu, ACQUA, 2026-12-09):** matches: Rainbow Rolling 0.15 a round, hits 52%, +542 a press (Merlin +170).
-- **Not for pressure** (too slow). Any use inside a blockstring was likely a misinput. Data: of 75 Backstep Rolling presses (labelled BST_ROLLING before 2026-12-09), 8 were in the Blanka player's own pressure. The analyzer labels the air version "Rainbow Rolling (63214K)" (146 presses). Hits and anti-airs once labelled "Backstep Rolling" were Vertical Rolling (fixed 2026-12-09).
+  - **Notables (Shigematsu, ACQUA, 2026-12-09):** matches: Aerial Rolling Attack (labelled Rainbow Rolling before 2026-12-25) 0.15 a round, hits 52%, +542 a press (Merlin +170).
+- **Not for pressure** (too slow). Any use inside a blockstring was likely a misinput. Data: of 75 Backstep Rolling presses (labelled BST_ROLLING before 2026-12-09), 8 were in the Blanka player's own pressure. The analyzer labels the air version "Aerial Rolling Attack" ("Rainbow Rolling (63214K)" before 2026-12-25) (146 presses). Hits and anti-airs once labelled "Backstep Rolling" were Vertical Rolling (fixed 2026-12-09).
 - Wiki block advantage is +1 to +6 by strength (+6 OD).
 
 **Coward crouch (2PP)**

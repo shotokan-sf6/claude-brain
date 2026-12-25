@@ -1,6 +1,6 @@
 {
  "character": "Rashid",
- "built_from": "sf6.db combo_routes (3448 combos, routes seen 2+ times)",
+ "built_from": "sf6.db combo_routes (3450 combos, routes seen 2+ times)",
  "notes": "Groups every combo that character landed by route and starter type (clean hit / counter hit / punish counter), and writes\ntools/combos/<char>.json: for each route its starter, the Drive and super it needs (from its steps: DRC 3 bars, DR 1 bar, each\nOD move 2 bars; SA1/SA2/SA3 and CA 1/2/3/3 super bars), where it was landed (corner when the victim started within 2.5 of the\nwall), how often, best and median damage per starter type, how often it killed, and the farthest players' distance at the\nfirst hit it was landed from (max_dist; the lethal check only offers a route inside that range), and the oki it leaves when it\ndoesn't kill (oki: the median frame advantage when both players are free again, hits.kd_adv, its range, how many combos it's\nmeasured on, and the most common way the victim got up: hard knockdown, back recovery, normal recovery or none; 2026-11-30).\nMai: route steps tagged \"(Homura)\" are powered-up specials; `stocks` is how many flame stocks the route uses (2026-12-01).\nKimberly (T-136, 2026-12-18): `stocks` is how many spray cans the route throws (a 'Spray can' step 1, 'Double Spray Cans' 2,\nkimberly_stocks.cans_in; a can that opened the combo counts, since combo_routes.stocks_before is read before its throw).\nA route seen fewer than MIN times is left out.\nThe 'hand' section of an existing file (hand-added routes, e.g. from the wiki) is kept as is.\nSuper levels (2026-12-08): every label style the analyzer uses counts: SA1-3, Critical Art / CA (3), \"Super Lv1\" / \"Super LV3\",\n\"Super 01\" / \"Super 2\", \"Misogi (level 2 super)\" (super_level). Before this, those unnamed styles counted as 0 bars.\nComposed super routes (2026-12-08, the 'composed' section): super-ending routes rarely repeat exactly (each one seen once), so\nnone reached MIN and the lethal check never offered a super. For each route in 'seen' without a super, ending in move X,\na \"route > S\" is added for each super S that the character has gone into from X at least TRANS_MIN times in any combo. Its\ndamage is the route's median plus the super's added damage: the median of (combo damage - the median damage of the same\ncombo without the super) over that character's combos ending X > S, grouped by the steps before the super (1-2, 3-4, 5+;\nfalls back to all lengths). Needs ADD_MIN such pairs. Composed routes carry seen 0, `composed_from` and `super_add`; the\nlethal check marks them 'likely'.\nCounter flags (2026-12-16, T-63): `flagged` per route is {starter type: uses} counted only in games whose capture has the\ncounter flags (shotokan/counterflags.py); lethal_check.drc_needs learns button > DRC > button links from it, since an older\ncapture's \"clean hit\" may have been a punish counter. `damage` keeps every game.\nStarters and max_dist (2026-12-17, T-104): a route's starter is the most common starter among its uses that the analyzer\nnamed; a raw action name (RAW_NAME: ASSAULT_ROLE, BAS_STD_CRH, 5220_DRD_ML_ST, 623K_START_OD, _237 ...) never is, and a route\nwhose every use has one is left out (the full move vocabulary is T-90). max_dist is the farthest first-hit distance among the\nuses that starter opened: a use labelled with another starter doesn't set it (Mai 2MP > Ryuuenbu (H) > Hissatsu Shinobi\nBachi (L) read 2.42 units from one use whose first hit was an OD Kachousen landing during a forward dash, starter\nBAS_FORWARD_START, the route read from the 2MP after it; the starter's other 47 uses reach 1.05).\nPatches (T-105, shog 2026-12-18, grill P2 / P4): every use carries its game's patch (games.patch, shotokan/patches.py).\n`patches` per route is {version: uses} (untagged games count only in the pooled fields); a route used on two or more\npatches also gets `by_patch` {version: {seen, killed, best, damage, flagged, max_dist}}, the same fields from that patch's\nuses only (one patch: the pooled fields are that patch's). The file's `patch_order` lists the versions oldest first (the\npatches table's go-lives). Readers ask for a patch's view (lethal_check.library(char, patch), route_view): a route counts\nfrom the newest patch at or before it that saw it (its basis); one whose basis is older is kept, marked stale (\"not seen\nsince the patch\": might have changed), and a route seen only on later patches is left out, so an old set is judged\nagainst its own patch's routes. No data threshold: the first use on a new patch makes a route current again. Composed\nroutes take their base route's `patches` / `by_patch` (the super's added damage is pooled over patches); hand routes have\nno `patches` and count on every patch, never stale.",
  "patch_order": [
   "20230724",
@@ -73,7 +73,7 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 2,
+   "seen": 3,
    "killed": 0,
    "damage": {
     "clean hit": {
@@ -82,25 +82,25 @@
      "median": 1315
     },
     "punish counter": {
-     "n": 1,
+     "n": 2,
      "best": 2630,
      "median": 2630
     }
    },
    "best": 2630,
    "flagged": {
-    "punish counter": 1
+    "punish counter": 2
    },
    "max_dist": 0.75,
    "oki": {
     "adv": 52,
     "min": 52,
     "max": 52,
-    "n": 2,
+    "n": 3,
     "knockdown": "back recovery"
    },
    "patches": {
-    "20261013": 2
+    "20261013": 3
    }
   },
   {
@@ -245,7 +245,7 @@
    }
   },
   {
-   "route": "2LK > 5LP > Spinning Mixer (OD) > Arabian Skyhigh > 82HP",
+   "route": "2LK > 5LP > Spinning Mixer (OD) > Arabian Skyhigh > Blitz Strike (j.2HP)",
    "starter": "2LK",
    "position": "corner",
    "drive": 2,
@@ -715,9 +715,14 @@
    "drive": 3,
    "super": 0,
    "stocks": 0,
-   "seen": 2,
+   "seen": 3,
    "killed": 0,
    "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 2008,
+     "median": 2008
+    },
     "counter hit": {
      "n": 1,
      "best": 2068,
@@ -732,18 +737,19 @@
    "best": 2068,
    "flagged": {
     "counter hit": 1,
-    "punish counter": 1
+    "punish counter": 1,
+    "clean hit": 1
    },
    "max_dist": 1.34,
    "oki": {
-    "adv": 111,
+    "adv": 52,
     "min": 52,
     "max": 171,
-    "n": 2,
+    "n": 3,
     "knockdown": "hard knockdown"
    },
    "patches": {
-    "20261013": 2
+    "20261013": 3
    }
   },
   {
@@ -948,7 +954,7 @@
    }
   },
   {
-   "route": "2LP > 5MP > MPHK > Spinning Mixer (L) > 6MP > Arabian Cyclone (L)",
+   "route": "2LP > 5MP > Rising Kick (5MP~HK) > Spinning Mixer (L) > 6MP > Arabian Cyclone (L)",
    "starter": "2LP",
    "position": "corner",
    "drive": 0,
@@ -1695,7 +1701,7 @@
    "drive": 3,
    "super": 0,
    "stocks": 0,
-   "seen": 23,
+   "seen": 25,
    "killed": 0,
    "damage": {
     "counter hit": {
@@ -1704,25 +1710,25 @@
      "median": 2347
     },
     "punish counter": {
-     "n": 21,
+     "n": 23,
      "best": 2347,
      "median": 2347
     }
    },
    "best": 2347,
    "flagged": {
-    "punish counter": 20
+    "punish counter": 22
    },
    "max_dist": 2.21,
    "oki": {
     "adv": 52,
     "min": 52,
     "max": 171,
-    "n": 23,
+    "n": 25,
     "knockdown": "hard knockdown"
    },
    "patches": {
-    "20261013": 23
+    "20261013": 25
    }
   },
   {
@@ -1732,160 +1738,61 @@
    "drive": 3,
    "super": 0,
    "stocks": 0,
-   "seen": 12,
+   "seen": 15,
    "killed": 2,
    "damage": {
     "punish counter": {
-     "n": 12,
+     "n": 15,
      "best": 2347,
      "median": 2347
     }
    },
    "best": 2347,
    "flagged": {
-    "punish counter": 12
-   },
-   "max_dist": 1.8,
-   "oki": {
-    "adv": 52,
-    "min": 52,
-    "max": 52,
-    "n": 10,
-    "knockdown": "hard knockdown"
-   },
-   "patches": {
-    "20261013": 10,
-    "20261217": 2
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 10,
-     "killed": 2,
-     "best": 2347,
-     "damage": {
-      "punish counter": {
-       "n": 10,
-       "best": 2347,
-       "median": 2347
-      }
-     },
-     "flagged": {
-      "punish counter": 10
-     },
-     "max_dist": 1.8
-    },
-    "20261217": {
-     "seen": 2,
-     "killed": 0,
-     "best": 2347,
-     "damage": {
-      "punish counter": {
-       "n": 2,
-       "best": 2347,
-       "median": 2347
-      }
-     },
-     "flagged": {
-      "punish counter": 2
-     },
-     "max_dist": 1.72
-    }
-   }
-  },
-  {
-   "route": "2MK > DRC > 2HP > 5HP > Eagle Spike",
-   "starter": "2MK",
-   "position": "midscreen",
-   "drive": 3,
-   "super": 0,
-   "stocks": 0,
-   "seen": 2,
-   "killed": 0,
-   "damage": {
-    "punish counter": {
-     "n": 2,
-     "best": 2347,
-     "median": 2347
-    }
-   },
-   "best": 2347,
-   "flagged": {
-    "punish counter": 2
-   },
-   "max_dist": 1.64,
-   "oki": {
-    "adv": 52,
-    "min": 52,
-    "max": 52,
-    "n": 2,
-    "knockdown": "back recovery"
-   },
-   "patches": {
-    "20261013": 2
-   }
-  },
-  {
-   "route": "2MK > DRC > 2HP > 5HP > Eagle Spike",
-   "starter": "2MK",
-   "position": "corner",
-   "drive": 3,
-   "super": 0,
-   "stocks": 0,
-   "seen": 3,
-   "killed": 0,
-   "damage": {
-    "punish counter": {
-     "n": 3,
-     "best": 2347,
-     "median": 2347
-    }
-   },
-   "best": 2347,
-   "flagged": {
-    "punish counter": 3
+    "punish counter": 15
    },
    "max_dist": 1.9,
    "oki": {
     "adv": 52,
     "min": 52,
     "max": 52,
-    "n": 3,
+    "n": 13,
     "knockdown": "back recovery"
    },
    "patches": {
-    "20261013": 1,
-    "20261217": 2
+    "20261013": 11,
+    "20261217": 4
    },
    "by_patch": {
     "20261013": {
-     "seen": 1,
-     "killed": 0,
+     "seen": 11,
+     "killed": 2,
      "best": 2347,
      "damage": {
       "punish counter": {
-       "n": 1,
+       "n": 11,
        "best": 2347,
        "median": 2347
       }
      },
      "flagged": {
-      "punish counter": 1
+      "punish counter": 11
      },
      "max_dist": 1.84
     },
     "20261217": {
-     "seen": 2,
+     "seen": 4,
      "killed": 0,
      "best": 2347,
      "damage": {
       "punish counter": {
-       "n": 2,
+       "n": 4,
        "best": 2347,
        "median": 2347
       }
      },
      "flagged": {
-      "punish counter": 2
+      "punish counter": 4
      },
      "max_dist": 1.9
     }
@@ -1962,11 +1869,11 @@
    "drive": 3,
    "super": 0,
    "stocks": 0,
-   "seen": 8,
+   "seen": 9,
    "killed": 0,
    "damage": {
     "clean hit": {
-     "n": 3,
+     "n": 4,
      "best": 2043,
      "median": 2043
     },
@@ -1978,7 +1885,7 @@
    },
    "best": 2287,
    "flagged": {
-    "clean hit": 3,
+    "clean hit": 4,
     "counter hit": 5
    },
    "max_dist": 1.55,
@@ -1986,11 +1893,11 @@
     "adv": 52,
     "min": 52,
     "max": 171,
-    "n": 7,
+    "n": 8,
     "knockdown": "back recovery"
    },
    "patches": {
-    "20261013": 8
+    "20261013": 9
    }
   },
   {
@@ -2131,7 +2038,7 @@
    "drive": 3,
    "super": 0,
    "stocks": 0,
-   "seen": 43,
+   "seen": 45,
    "killed": 1,
    "damage": {
     "clean hit": {
@@ -2140,37 +2047,37 @@
      "median": 2043
     },
     "counter hit": {
-     "n": 19,
+     "n": 20,
      "best": 2143,
      "median": 2143
     },
     "punish counter": {
-     "n": 4,
+     "n": 5,
      "best": 2143,
      "median": 2143
     }
    },
    "best": 2143,
    "flagged": {
-    "counter hit": 17,
+    "counter hit": 18,
     "clean hit": 18,
-    "punish counter": 4
+    "punish counter": 5
    },
    "max_dist": 1.66,
    "oki": {
     "adv": 52,
     "min": 52,
     "max": 171,
-    "n": 41,
+    "n": 43,
     "knockdown": "back recovery"
    },
    "patches": {
-    "20261013": 36,
+    "20261013": 38,
     "20261217": 7
    },
    "by_patch": {
     "20261013": {
-     "seen": 36,
+     "seen": 38,
      "killed": 1,
      "best": 2143,
      "damage": {
@@ -2180,20 +2087,20 @@
        "median": 2043
       },
       "counter hit": {
-       "n": 14,
+       "n": 15,
        "best": 2143,
        "median": 2143
       },
       "punish counter": {
-       "n": 4,
+       "n": 5,
        "best": 2143,
        "median": 2143
       }
      },
      "flagged": {
-      "counter hit": 12,
+      "counter hit": 13,
       "clean hit": 16,
-      "punish counter": 4
+      "punish counter": 5
      },
      "max_dist": 1.66
     },
@@ -2392,45 +2299,7 @@
    }
   },
   {
-   "route": "2MK > DRC > 5MK > 5HP > Eagle Spike",
-   "starter": "2MK",
-   "position": "midscreen",
-   "drive": 3,
-   "super": 0,
-   "stocks": 0,
-   "seen": 2,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 1,
-     "best": 2143,
-     "median": 2143
-    },
-    "punish counter": {
-     "n": 1,
-     "best": 2143,
-     "median": 2143
-    }
-   },
-   "best": 2143,
-   "flagged": {
-    "punish counter": 1,
-    "counter hit": 1
-   },
-   "max_dist": 1.24,
-   "oki": {
-    "adv": 52,
-    "min": 52,
-    "max": 52,
-    "n": 2,
-    "knockdown": "back recovery"
-   },
-   "patches": {
-    "20261013": 2
-   }
-  },
-  {
-   "route": "2MK > DRC > 5MK > 5MP > MPHK > ASSAULT_ROLE > Spinning Mixer (H)",
+   "route": "2MK > DRC > 5MK > 5MP > Rising Kick (5MP~HK) > Rolling Assault (Arabian Cyclone~6K) > Spinning Mixer (H)",
    "starter": "2MK",
    "position": "midscreen",
    "drive": 3,
@@ -2547,7 +2416,7 @@
    }
   },
   {
-   "route": "2MK > DRC > 5MK > 5MP > MPHK > Spinning Mixer (L) > 6MP > Arabian Cyclone (L)",
+   "route": "2MK > DRC > 5MK > 5MP > Rising Kick (5MP~HK) > Spinning Mixer (L) > 6MP > Arabian Cyclone (L)",
    "starter": "2MK",
    "position": "corner",
    "drive": 3,
@@ -2698,35 +2567,41 @@
    }
   },
   {
-   "route": "2MK > DRC > 5MK > 5MP > MPHK > Whirlwind Shot",
+   "route": "2MK > DRC > 5MK > 5MP > Rising Kick (5MP~HK) > Whirlwind Shot (M)",
    "starter": "2MK",
    "position": "midscreen",
    "drive": 3,
    "super": 0,
    "stocks": 0,
-   "seen": 2,
+   "seen": 4,
    "killed": 0,
    "damage": {
     "clean hit": {
-     "n": 2,
+     "n": 3,
      "best": 1670,
      "median": 1670
+    },
+    "counter hit": {
+     "n": 1,
+     "best": 1770,
+     "median": 1770
     }
    },
-   "best": 1670,
+   "best": 1770,
    "flagged": {
-    "clean hit": 2
+    "clean hit": 3,
+    "counter hit": 1
    },
    "max_dist": 1.56,
    "oki": {
     "adv": 173,
     "min": 173,
     "max": 173,
-    "n": 2,
-    "knockdown": "back recovery"
+    "n": 4,
+    "knockdown": "hard knockdown"
    },
    "patches": {
-    "20261013": 2
+    "20261013": 4
    }
   },
   {
@@ -2931,7 +2806,7 @@
    }
   },
   {
-   "route": "2MK > DRC > 5MK > 5MP > MPHK",
+   "route": "2MK > DRC > 5MK > 5MP > Rising Kick (5MP~HK)",
    "starter": "2MK",
    "position": "corner",
    "drive": 3,
@@ -3557,6 +3432,38 @@
    }
   },
   {
+   "route": "2MP > Eagle Spike (H)",
+   "starter": "2MP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "punish counter": {
+     "n": 2,
+     "best": 2220,
+     "median": 2220
+    }
+   },
+   "best": 2220,
+   "flagged": {
+    "punish counter": 2
+   },
+   "max_dist": 0.63,
+   "oki": {
+    "adv": 55,
+    "min": 55,
+    "max": 56,
+    "n": 2,
+    "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
    "route": "2MP > 6MP > Eagle Spike (M)",
    "starter": "2MP",
    "position": "midscreen",
@@ -3814,7 +3721,7 @@
    }
   },
   {
-   "route": "3HK > 5MP > MPHK > Wing Stroke > j.MP > Arabian Skyhigh (H) > 82HP",
+   "route": "3HK > 5MP > Rising Kick (5MP~HK) > Wing Stroke > j.MP > Arabian Skyhigh (H) > Blitz Strike (j.2HP)",
    "starter": "3HK",
    "position": "midscreen",
    "drive": 0,
@@ -4237,7 +4144,7 @@
    }
   },
   {
-   "route": "5HP > Arabian Cyclone (OD) > Spinning Mixer (OD) > Arabian Skyhigh > Arabian Skyhigh (OD) > Spinning Mixer (M) > SA1 Super Rashid Kick",
+   "route": "5HP > Arabian Cyclone (OD) > Spinning Mixer (OD) > Arabian Skyhigh (OD) > Spinning Mixer (M) > SA1 Super Rashid Kick",
    "starter": "5HP",
    "position": "corner",
    "drive": 6,
@@ -4263,7 +4170,7 @@
    }
   },
   {
-   "route": "5HP > Arabian Cyclone (OD) > Spinning Mixer (OD) > Arabian Skyhigh > Arabian Skyhigh (OD) > Spinning Mixer (H)",
+   "route": "5HP > Arabian Cyclone (OD) > Spinning Mixer (OD) > Arabian Skyhigh (OD) > Spinning Mixer (H)",
    "starter": "5HP",
    "position": "corner",
    "drive": 6,
@@ -4295,7 +4202,7 @@
    }
   },
   {
-   "route": "5HP > Arabian Cyclone (OD) > Spinning Mixer (OD) > Arabian Skyhigh > 82HP > 6MP > Arabian Cyclone (M)",
+   "route": "5HP > Arabian Cyclone (OD) > Spinning Mixer (OD) > Arabian Skyhigh > Blitz Strike (j.2HP) > 6MP > Arabian Cyclone (M)",
    "starter": "5HP",
    "position": "corner",
    "drive": 4,
@@ -4362,7 +4269,7 @@
    }
   },
   {
-   "route": "5HP > Arabian Cyclone (OD) > Spinning Mixer (OD) > Arabian Skyhigh > 82HP > Spinning Mixer (H)",
+   "route": "5HP > Arabian Cyclone (OD) > Spinning Mixer (OD) > Arabian Skyhigh > Blitz Strike (j.2HP) > Spinning Mixer (H)",
    "starter": "5HP",
    "position": "corner",
    "drive": 4,
@@ -4399,26 +4306,26 @@
    }
   },
   {
-   "route": "5HP > Arabian Cyclone (OD) > Spinning Mixer (OD) > Arabian Skyhigh > 82HP",
+   "route": "5HP > Arabian Cyclone (OD) > Spinning Mixer (OD) > Arabian Skyhigh > Blitz Strike (j.2HP)",
    "starter": "5HP",
    "position": "corner",
    "drive": 4,
    "super": 0,
    "stocks": 0,
-   "seen": 3,
-   "killed": 1,
+   "seen": 2,
+   "killed": 0,
    "damage": {
     "punish counter": {
-     "n": 3,
+     "n": 2,
      "best": 3930,
-     "median": 3585
+     "median": 3757
     }
    },
    "best": 3930,
    "flagged": {
-    "punish counter": 3
+    "punish counter": 2
    },
-   "max_dist": 1.22,
+   "max_dist": 1.16,
    "oki": {
     "adv": 33,
     "min": 26,
@@ -4427,7 +4334,7 @@
     "knockdown": "hard knockdown"
    },
    "patches": {
-    "20261013": 3
+    "20261013": 2
    }
   },
   {
@@ -4437,7 +4344,7 @@
    "drive": 3,
    "super": 0,
    "stocks": 0,
-   "seen": 9,
+   "seen": 12,
    "killed": 2,
    "damage": {
     "clean hit": {
@@ -4446,32 +4353,79 @@
      "median": 2876
     },
     "counter hit": {
-     "n": 2,
+     "n": 4,
      "best": 3036,
-     "median": 2716
+     "median": 3036
     },
     "punish counter": {
-     "n": 6,
+     "n": 7,
      "best": 3507,
      "median": 3036
     }
    },
    "best": 3507,
    "flagged": {
-    "punish counter": 6,
-    "counter hit": 2,
+    "counter hit": 4,
+    "punish counter": 7,
     "clean hit": 1
    },
-   "max_dist": 1.6,
+   "max_dist": 1.64,
    "oki": {
     "adv": 52,
     "min": 52,
     "max": 52,
-    "n": 6,
+    "n": 8,
     "knockdown": "hard knockdown"
    },
    "patches": {
-    "20261013": 9
+    "20261013": 11,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 11,
+     "killed": 2,
+     "best": 3507,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 2876,
+       "median": 2876
+      },
+      "counter hit": {
+       "n": 3,
+       "best": 3036,
+       "median": 3036
+      },
+      "punish counter": {
+       "n": 7,
+       "best": 3507,
+       "median": 3036
+      }
+     },
+     "flagged": {
+      "counter hit": 3,
+      "punish counter": 7,
+      "clean hit": 1
+     },
+     "max_dist": 1.6
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 3036,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 3036,
+       "median": 3036
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 1.64
+    }
    }
   },
   {
@@ -4548,7 +4502,7 @@
    "drive": 3,
    "super": 0,
    "stocks": 0,
-   "seen": 11,
+   "seen": 12,
    "killed": 0,
    "damage": {
     "clean hit": {
@@ -4562,14 +4516,14 @@
      "median": 3036
     },
     "punish counter": {
-     "n": 5,
+     "n": 6,
      "best": 3036,
      "median": 3036
     }
    },
    "best": 3036,
    "flagged": {
-    "punish counter": 5,
+    "punish counter": 6,
     "clean hit": 1,
     "counter hit": 4
    },
@@ -4578,16 +4532,16 @@
     "adv": 52,
     "min": 52,
     "max": 52,
-    "n": 11,
+    "n": 12,
     "knockdown": "back recovery"
    },
    "patches": {
-    "20261013": 10,
+    "20261013": 11,
     "20261217": 1
    },
    "by_patch": {
     "20261013": {
-     "seen": 10,
+     "seen": 11,
      "killed": 0,
      "best": 3036,
      "damage": {
@@ -4602,13 +4556,13 @@
        "median": 3036
       },
       "punish counter": {
-       "n": 4,
+       "n": 5,
        "best": 3036,
        "median": 3036
       }
      },
      "flagged": {
-      "punish counter": 4,
+      "punish counter": 5,
       "clean hit": 1,
       "counter hit": 4
      },
@@ -4629,85 +4583,6 @@
       "punish counter": 1
      },
      "max_dist": 1.4
-    }
-   }
-  },
-  {
-   "route": "5HP > DRC > 2HP > 5HP > Eagle Spike",
-   "starter": "5HP",
-   "position": "corner",
-   "drive": 3,
-   "super": 0,
-   "stocks": 0,
-   "seen": 3,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 2,
-     "best": 3036,
-     "median": 3036
-    },
-    "punish counter": {
-     "n": 1,
-     "best": 3036,
-     "median": 3036
-    }
-   },
-   "best": 3036,
-   "flagged": {
-    "counter hit": 2,
-    "punish counter": 1
-   },
-   "max_dist": 1.64,
-   "oki": {
-    "adv": 52,
-    "min": 52,
-    "max": 52,
-    "n": 2,
-    "knockdown": "back recovery"
-   },
-   "patches": {
-    "20261013": 2,
-    "20261217": 1
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 2,
-     "killed": 0,
-     "best": 3036,
-     "damage": {
-      "counter hit": {
-       "n": 1,
-       "best": 3036,
-       "median": 3036
-      },
-      "punish counter": {
-       "n": 1,
-       "best": 3036,
-       "median": 3036
-      }
-     },
-     "flagged": {
-      "counter hit": 1,
-      "punish counter": 1
-     },
-     "max_dist": 1.54
-    },
-    "20261217": {
-     "seen": 1,
-     "killed": 0,
-     "best": 3036,
-     "damage": {
-      "counter hit": {
-       "n": 1,
-       "best": 3036,
-       "median": 3036
-      }
-     },
-     "flagged": {
-      "counter hit": 1
-     },
-     "max_dist": 1.64
     }
    }
   },
@@ -4750,7 +4625,7 @@
    }
   },
   {
-   "route": "5HP > Arabian Cyclone (H) > ASSAULT_ROLE > Spinning Mixer (H)",
+   "route": "5HP > Arabian Cyclone (H) > Rolling Assault (Arabian Cyclone~6K) > Spinning Mixer (H)",
    "starter": "5HP",
    "position": "corner",
    "drive": 0,
@@ -4787,7 +4662,7 @@
    }
   },
   {
-   "route": "5HP > Arabian Cyclone (H) > ASSAULT_ROLE > Spinning Mixer (H)",
+   "route": "5HP > Arabian Cyclone (H) > Rolling Assault (Arabian Cyclone~6K) > Spinning Mixer (H)",
    "starter": "5HP",
    "position": "midscreen",
    "drive": 0,
@@ -4959,11 +4834,11 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 22,
+   "seen": 25,
    "killed": 5,
    "damage": {
     "clean hit": {
-     "n": 3,
+     "n": 4,
      "best": 1230,
      "median": 1230
     },
@@ -4973,35 +4848,35 @@
      "median": 2460
     },
     "punish counter": {
-     "n": 17,
+     "n": 19,
      "best": 2460,
      "median": 1820
     }
    },
    "best": 2460,
    "flagged": {
-    "punish counter": 17
+    "punish counter": 19
    },
    "max_dist": 1.56,
    "oki": {
     "adv": 56,
     "min": 56,
     "max": 175,
-    "n": 17,
+    "n": 20,
     "knockdown": "hard knockdown"
    },
    "patches": {
-    "20261013": 18,
+    "20261013": 21,
     "20261217": 4
    },
    "by_patch": {
     "20261013": {
-     "seen": 18,
+     "seen": 21,
      "killed": 3,
      "best": 2460,
      "damage": {
       "clean hit": {
-       "n": 3,
+       "n": 4,
        "best": 1230,
        "median": 1230
       },
@@ -5011,15 +4886,15 @@
        "median": 2460
       },
       "punish counter": {
-       "n": 13,
+       "n": 15,
        "best": 2460,
        "median": 1820
       }
      },
      "flagged": {
-      "punish counter": 13
+      "punish counter": 15
      },
-     "max_dist": 1.29
+     "max_dist": 1.48
     },
     "20261217": {
      "seen": 4,
@@ -5040,88 +4915,51 @@
    }
   },
   {
-   "route": "5HP > Eagle Spike",
-   "starter": "5HP",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 3,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 1,
-     "best": 1230,
-     "median": 1230
-    },
-    "punish counter": {
-     "n": 2,
-     "best": 2460,
-     "median": 1845
-    }
-   },
-   "best": 2460,
-   "flagged": {
-    "punish counter": 2
-   },
-   "max_dist": 1.48,
-   "oki": {
-    "adv": 56,
-    "min": 56,
-    "max": 56,
-    "n": 3,
-    "knockdown": "back recovery"
-   },
-   "patches": {
-    "20261013": 3
-   }
-  },
-  {
    "route": "5HP > Eagle Spike (H)",
    "starter": "5HP",
    "position": "corner",
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 10,
+   "seen": 11,
    "killed": 1,
    "damage": {
     "punish counter": {
-     "n": 10,
+     "n": 11,
      "best": 2460,
      "median": 2460
     }
    },
    "best": 2460,
    "flagged": {
-    "punish counter": 10
+    "punish counter": 11
    },
    "max_dist": 1.54,
    "oki": {
     "adv": 56,
     "min": 56,
     "max": 56,
-    "n": 8,
+    "n": 9,
     "knockdown": "back recovery"
    },
    "patches": {
-    "20261013": 8,
+    "20261013": 9,
     "20261217": 2
    },
    "by_patch": {
     "20261013": {
-     "seen": 8,
+     "seen": 9,
      "killed": 1,
      "best": 2460,
      "damage": {
       "punish counter": {
-       "n": 8,
+       "n": 9,
        "best": 2460,
        "median": 2460
       }
      },
      "flagged": {
-      "punish counter": 8
+      "punish counter": 9
      },
      "max_dist": 1.54
     },
@@ -5441,11 +5279,11 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 4,
+   "seen": 5,
    "killed": 0,
    "damage": {
     "counter hit": {
-     "n": 2,
+     "n": 3,
      "best": 1860,
      "median": 1860
     },
@@ -5457,7 +5295,7 @@
    },
    "best": 1860,
    "flagged": {
-    "counter hit": 2,
+    "counter hit": 3,
     "punish counter": 2
    },
    "max_dist": 1.49,
@@ -5465,43 +5303,11 @@
     "adv": 4,
     "min": 4,
     "max": 4,
-    "n": 3,
+    "n": 4,
     "knockdown": "none"
    },
    "patches": {
-    "20261013": 4
-   }
-  },
-  {
-   "route": "5HP > Arabian Cyclone",
-   "starter": "5HP",
-   "position": "corner",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 2,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 2,
-     "best": 1860,
-     "median": 1810
-    }
-   },
-   "best": 1860,
-   "flagged": {
-    "counter hit": 2
-   },
-   "max_dist": 1.53,
-   "oki": {
-    "adv": 3,
-    "min": 2,
-    "max": 4,
-    "n": 2,
-    "knockdown": "none"
-   },
-   "patches": {
-    "20261013": 2
+    "20261013": 5
    }
   },
   {
@@ -5575,13 +5381,13 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 4,
+   "seen": 5,
    "killed": 1,
    "damage": {
     "counter hit": {
-     "n": 2,
+     "n": 3,
      "best": 1760,
-     "median": 1596
+     "median": 1760
     },
     "punish counter": {
      "n": 2,
@@ -5591,7 +5397,7 @@
    },
    "best": 1760,
    "flagged": {
-    "counter hit": 1,
+    "counter hit": 2,
     "punish counter": 2
    },
    "max_dist": 1.66,
@@ -5599,11 +5405,11 @@
     "adv": 2,
     "min": 2,
     "max": 2,
-    "n": 3,
+    "n": 4,
     "knockdown": "none"
    },
    "patches": {
-    "20261013": 4
+    "20261013": 5
    }
   },
   {
@@ -5776,7 +5582,7 @@
    }
   },
   {
-   "route": "5LP > DRC > 5LP > 5MK > 5MP > Arabian Cyclone (M) > 5LP > DRC (burnout) > 2LP > 5MK > 5MP > MPHK > Spinning Mixer (L) > 6MP > Spinning Mixer (M) > SA1 Super Rashid Kick",
+   "route": "5LP > DRC > 5LP > 5MK > 5MP > Arabian Cyclone (M) > 5LP > DRC (burnout) > 2LP > 5MK > 5MP > Rising Kick (5MP~HK) > Spinning Mixer (L) > 6MP > Spinning Mixer (M) > SA1 Super Rashid Kick",
    "starter": "5LP",
    "position": "corner",
    "drive": 6,
@@ -5797,6 +5603,38 @@
    },
    "max_dist": 1.5,
    "oki": null,
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
+   "route": "5LP > 5HP > Eagle Spike (M)",
+   "starter": "5LP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "punish counter": {
+     "n": 2,
+     "best": 1910,
+     "median": 1432
+    }
+   },
+   "best": 1910,
+   "flagged": {
+    "punish counter": 2
+   },
+   "max_dist": 1.38,
+   "oki": {
+    "adv": 52,
+    "min": 52,
+    "max": 52,
+    "n": 2,
+    "knockdown": "hard knockdown"
+   },
    "patches": {
     "20261013": 2
    }
@@ -6088,7 +5926,7 @@
    }
   },
   {
-   "route": "5LP > 5MP > MPHK > Wing Stroke > 9HK",
+   "route": "5LP > 5MP > Rising Kick (5MP~HK) > Wing Stroke > j.HK",
    "starter": "5LP",
    "position": "corner",
    "drive": 0,
@@ -6158,7 +5996,7 @@
    }
   },
   {
-   "route": "5LP > 5MP > MPHK > Wing Stroke > Arabian Skyhigh (L)",
+   "route": "5LP > 5MP > Rising Kick (5MP~HK) > Wing Stroke > Arabian Skyhigh (L)",
    "starter": "5LP",
    "position": "midscreen",
    "drive": 0,
@@ -6225,7 +6063,7 @@
    }
   },
   {
-   "route": "5LP > DRC > 5LP > 5MK > 5MP > MPHK > Spinning Mixer (L) > 6MP > Arabian Cyclone (L)",
+   "route": "5LP > DRC > 5LP > 5MK > 5MP > Rising Kick (5MP~HK) > Spinning Mixer (L) > 6MP > Arabian Cyclone (L)",
    "starter": "5LP",
    "position": "corner",
    "drive": 3,
@@ -6290,8 +6128,8 @@
    },
    "best": 1510,
    "flagged": {
-    "counter hit": 3,
     "clean hit": 1,
+    "counter hit": 3,
     "punish counter": 2
    },
    "max_dist": 1.39,
@@ -6329,8 +6167,8 @@
       }
      },
      "flagged": {
-      "counter hit": 3,
       "clean hit": 1,
+      "counter hit": 3,
       "punish counter": 1
      },
      "max_dist": 1.39
@@ -6787,38 +6625,6 @@
    }
   },
   {
-   "route": "5LP > 5HP > Eagle Spike (M)",
-   "starter": "5LP",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 2,
-   "killed": 0,
-   "damage": {
-    "punish counter": {
-     "n": 2,
-     "best": 955,
-     "median": 920
-    }
-   },
-   "best": 955,
-   "flagged": {
-    "punish counter": 2
-   },
-   "max_dist": 1.42,
-   "oki": {
-    "adv": 100,
-    "min": 52,
-    "max": 149,
-    "n": 2,
-    "knockdown": "hard knockdown"
-   },
-   "patches": {
-    "20261013": 2
-   }
-  },
-  {
    "route": "5LP > Spinning Mixer (L)",
    "starter": "5LP",
    "position": "corner",
@@ -6908,6 +6714,38 @@
    }
   },
   {
+   "route": "5LP > 5HP > Eagle Spike (L)",
+   "starter": "5LP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "punish counter": {
+     "n": 2,
+     "best": 885,
+     "median": 885
+    }
+   },
+   "best": 885,
+   "flagged": {
+    "punish counter": 2
+   },
+   "max_dist": 1.46,
+   "oki": {
+    "adv": 149,
+    "min": 149,
+    "max": 149,
+    "n": 2,
+    "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
    "route": "5MK > 5MP > DRC > 2HP > 5HP > Eagle Spike (M)",
    "starter": "5MK",
    "position": "midscreen",
@@ -6977,7 +6815,7 @@
    }
   },
   {
-   "route": "5MK > 5MP > MPHK > ASSAULT_ROLE > Spinning Mixer (H)",
+   "route": "5MK > 5MP > Rising Kick (5MP~HK) > Rolling Assault (Arabian Cyclone~6K) > Spinning Mixer (H)",
    "starter": "5MK",
    "position": "midscreen",
    "drive": 0,
@@ -7437,7 +7275,78 @@
    }
   },
   {
-   "route": "5MP > 5HP > Arabian Cyclone (OD) > Spinning Mixer (OD) > Arabian Skyhigh > 82HP > 6MP > Arabian Cyclone (M)",
+   "route": "5MP > 5HP > DRC (burnout) > 2HP > 5HP > Eagle Spike (M)",
+   "starter": "5MP",
+   "position": "midscreen",
+   "drive": 3,
+   "super": 0,
+   "stocks": 0,
+   "seen": 3,
+   "killed": 3,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 1313,
+     "median": 1313
+    },
+    "punish counter": {
+     "n": 2,
+     "best": 3994,
+     "median": 3512
+    }
+   },
+   "best": 3994,
+   "flagged": {
+    "punish counter": 2
+   },
+   "max_dist": 0.62,
+   "oki": null,
+   "patches": {
+    "20261013": 2,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 2,
+     "killed": 2,
+     "best": 3030,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 1313,
+       "median": 1313
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 3030,
+       "median": 3030
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 0.62
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 1,
+     "best": 3994,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 3994,
+       "median": 3994
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 0.52
+    }
+   }
+  },
+  {
+   "route": "5MP > 5HP > Arabian Cyclone (OD) > Spinning Mixer (OD) > Arabian Skyhigh > Blitz Strike (j.2HP) > 6MP > Arabian Cyclone (M)",
    "starter": "5MP",
    "position": "corner",
    "drive": 4,
@@ -7480,7 +7389,7 @@
    "drive": 3,
    "super": 0,
    "stocks": 0,
-   "seen": 2,
+   "seen": 4,
    "killed": 0,
    "damage": {
     "counter hit": {
@@ -7489,57 +7398,25 @@
      "median": 3267
     },
     "punish counter": {
-     "n": 1,
+     "n": 3,
      "best": 3267,
      "median": 3267
     }
    },
    "best": 3267,
    "flagged": {
-    "punish counter": 1
-   },
-   "max_dist": 0.56,
-   "oki": {
-    "adv": 52,
-    "min": 52,
-    "max": 52,
-    "n": 2,
-    "knockdown": "back recovery"
-   },
-   "patches": {
-    "20261013": 2
-   }
-  },
-  {
-   "route": "5MP > 5HP > DRC > 2HP > 5HP > Eagle Spike",
-   "starter": "5MP",
-   "position": "midscreen",
-   "drive": 3,
-   "super": 0,
-   "stocks": 0,
-   "seen": 2,
-   "killed": 0,
-   "damage": {
-    "punish counter": {
-     "n": 2,
-     "best": 3267,
-     "median": 3267
-    }
-   },
-   "best": 3267,
-   "flagged": {
-    "punish counter": 2
+    "punish counter": 3
    },
    "max_dist": 0.62,
    "oki": {
     "adv": 52,
     "min": 52,
     "max": 52,
-    "n": 1,
-    "knockdown": "hard knockdown"
+    "n": 3,
+    "knockdown": "back recovery"
    },
    "patches": {
-    "20261013": 2
+    "20261013": 4
    }
   },
   {
@@ -7575,51 +7452,61 @@
    }
   },
   {
-   "route": "5MP > 5HP > Eagle Spike",
+   "route": "5MP > 5HP > Eagle Spike (M)",
    "starter": "5MP",
    "position": "corner",
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 3,
-   "killed": 1,
+   "seen": 7,
+   "killed": 2,
    "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 2560,
+     "median": 2325
+    },
     "punish counter": {
-     "n": 3,
+     "n": 5,
      "best": 3060,
      "median": 2560
     }
    },
    "best": 3060,
    "flagged": {
-    "punish counter": 3
+    "punish counter": 5
    },
    "max_dist": 0.83,
    "oki": {
     "adv": 52,
     "min": 52,
     "max": 52,
-    "n": 1,
+    "n": 4,
     "knockdown": "back recovery"
    },
    "patches": {
-    "20261013": 2,
+    "20261013": 6,
     "20261217": 1
    },
    "by_patch": {
     "20261013": {
-     "seen": 2,
-     "killed": 1,
+     "seen": 6,
+     "killed": 2,
      "best": 3060,
      "damage": {
-      "punish counter": {
+      "counter hit": {
        "n": 2,
+       "best": 2560,
+       "median": 2325
+      },
+      "punish counter": {
+       "n": 4,
        "best": 3060,
-       "median": 2383
+       "median": 2560
       }
      },
      "flagged": {
-      "punish counter": 2
+      "punish counter": 4
      },
      "max_dist": 0.83
     },
@@ -7639,37 +7526,6 @@
      },
      "max_dist": 0.72
     }
-   }
-  },
-  {
-   "route": "5MP > 5HP > DRC (burnout) > 2HP > 5HP > Eagle Spike (M)",
-   "starter": "5MP",
-   "position": "midscreen",
-   "drive": 3,
-   "super": 0,
-   "stocks": 0,
-   "seen": 2,
-   "killed": 2,
-   "damage": {
-    "clean hit": {
-     "n": 1,
-     "best": 1313,
-     "median": 1313
-    },
-    "punish counter": {
-     "n": 1,
-     "best": 3030,
-     "median": 3030
-    }
-   },
-   "best": 3030,
-   "flagged": {
-    "punish counter": 1
-   },
-   "max_dist": 0.62,
-   "oki": null,
-   "patches": {
-    "20261013": 2
    }
   },
   {
@@ -7746,6 +7602,43 @@
    }
   },
   {
+   "route": "5MP > DRC > 2HP > 5HP > Eagle Spike (M)",
+   "starter": "5MP",
+   "position": "midscreen",
+   "drive": 3,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 1,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 2650,
+     "median": 2650
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 2796,
+     "median": 2796
+    }
+   },
+   "best": 2796,
+   "flagged": {
+    "punish counter": 1
+   },
+   "max_dist": 1.52,
+   "oki": {
+    "adv": 52,
+    "min": 52,
+    "max": 52,
+    "n": 1,
+    "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
    "route": "5MP > 2MK > DRC > 5MK > 5HP > Eagle Spike (M)",
    "starter": "5MP",
    "position": "midscreen",
@@ -7816,7 +7709,7 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 8,
+   "seen": 14,
    "killed": 0,
    "damage": {
     "counter hit": {
@@ -7825,94 +7718,25 @@
      "median": 2560
     },
     "punish counter": {
-     "n": 7,
+     "n": 13,
      "best": 2560,
      "median": 2560
     }
    },
    "best": 2560,
    "flagged": {
-    "punish counter": 7
-   },
-   "max_dist": 0.84,
-   "oki": {
-    "adv": 52,
-    "min": 52,
-    "max": 52,
-    "n": 8,
-    "knockdown": "back recovery"
-   },
-   "patches": {
-    "20261013": 8
-   }
-  },
-  {
-   "route": "5MP > 5HP > Eagle Spike (M)",
-   "starter": "5MP",
-   "position": "corner",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 4,
-   "killed": 1,
-   "damage": {
-    "counter hit": {
-     "n": 2,
-     "best": 2560,
-     "median": 2325
-    },
-    "punish counter": {
-     "n": 2,
-     "best": 2560,
-     "median": 2560
-    }
-   },
-   "best": 2560,
-   "flagged": {
-    "punish counter": 2
-   },
-   "max_dist": 0.82,
-   "oki": {
-    "adv": 52,
-    "min": 52,
-    "max": 52,
-    "n": 3,
-    "knockdown": "back recovery"
-   },
-   "patches": {
-    "20261013": 4
-   }
-  },
-  {
-   "route": "5MP > 5HP > Eagle Spike",
-   "starter": "5MP",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 6,
-   "killed": 0,
-   "damage": {
-    "punish counter": {
-     "n": 6,
-     "best": 2560,
-     "median": 2560
-    }
-   },
-   "best": 2560,
-   "flagged": {
-    "punish counter": 6
+    "punish counter": 13
    },
    "max_dist": 0.96,
    "oki": {
     "adv": 52,
     "min": 52,
     "max": 52,
-    "n": 6,
+    "n": 14,
     "knockdown": "back recovery"
    },
    "patches": {
-    "20261013": 6
+    "20261013": 14
    }
   },
   {
@@ -8027,6 +7851,38 @@
    }
   },
   {
+   "route": "5MP > 5LP > DRC > 2LP > 5MK > 5MP > Rising Kick (5MP~HK) > Spinning Mixer (L) > 6MP > Arabian Cyclone (L)",
+   "starter": "5MP",
+   "position": "corner",
+   "drive": 3,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 2,
+     "best": 2190,
+     "median": 2190
+    }
+   },
+   "best": 2190,
+   "flagged": {
+    "clean hit": 2
+   },
+   "max_dist": 0.58,
+   "oki": {
+    "adv": 22,
+    "min": 19,
+    "max": 25,
+    "n": 2,
+    "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
    "route": "5MP > 5HK > Spinning Mixer (L)",
    "starter": "5MP",
    "position": "corner",
@@ -8129,7 +7985,7 @@
    }
   },
   {
-   "route": "5MP > MPHK > Wing Stroke > 9HK",
+   "route": "5MP > Rising Kick (5MP~HK) > Wing Stroke > j.HK",
    "starter": "5MP",
    "position": "corner",
    "drive": 0,
@@ -8208,7 +8064,7 @@
    }
   },
   {
-   "route": "5MP > MPHK > Wing Stroke > j.MP",
+   "route": "5MP > Rising Kick (5MP~HK) > Wing Stroke > j.MP",
    "starter": "5MP",
    "position": "midscreen",
    "drive": 0,
@@ -8281,7 +8137,7 @@
    }
   },
   {
-   "route": "5MP > MPHK > Spinning Mixer (L) > 6MP > Arabian Cyclone (L)",
+   "route": "5MP > Rising Kick (5MP~HK) > Spinning Mixer (L) > 6MP > Arabian Cyclone (L)",
    "starter": "5MP",
    "position": "corner",
    "drive": 0,
@@ -8354,7 +8210,7 @@
    }
   },
   {
-   "route": "5MP > MPHK",
+   "route": "5MP > Rising Kick (5MP~HK)",
    "starter": "5MP",
    "position": "midscreen",
    "drive": 0,
@@ -8449,7 +8305,7 @@
     "min": -28,
     "max": 31,
     "n": 4,
-    "knockdown": "hard knockdown"
+    "knockdown": "back recovery"
    },
    "patches": {
     "20261013": 3,
@@ -8564,7 +8420,7 @@
    }
   },
   {
-   "route": "5MP > MPHK",
+   "route": "5MP > Rising Kick (5MP~HK)",
    "starter": "5MP",
    "position": "corner",
    "drive": 0,
@@ -8663,74 +8519,7 @@
    }
   },
   {
-   "route": "6HP > Spinning Mixer (OD) > Arabian Skyhigh > 82HP",
-   "starter": "6HP",
-   "position": "corner",
-   "drive": 2,
-   "super": 0,
-   "stocks": 0,
-   "seen": 2,
-   "killed": 1,
-   "damage": {
-    "clean hit": {
-     "n": 2,
-     "best": 3355,
-     "median": 3110
-    }
-   },
-   "best": 3355,
-   "flagged": {
-    "clean hit": 2
-   },
-   "max_dist": 0.7,
-   "oki": {
-    "adv": 39,
-    "min": 39,
-    "max": 39,
-    "n": 1,
-    "knockdown": "back recovery"
-   },
-   "patches": {
-    "20261013": 1,
-    "20261217": 1
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 1,
-     "killed": 1,
-     "best": 2866,
-     "damage": {
-      "clean hit": {
-       "n": 1,
-       "best": 2866,
-       "median": 2866
-      }
-     },
-     "flagged": {
-      "clean hit": 1
-     },
-     "max_dist": 0.7
-    },
-    "20261217": {
-     "seen": 1,
-     "killed": 0,
-     "best": 3355,
-     "damage": {
-      "clean hit": {
-       "n": 1,
-       "best": 3355,
-       "median": 3355
-      }
-     },
-     "flagged": {
-      "clean hit": 1
-     },
-     "max_dist": 0.7
-    }
-   }
-  },
-  {
-   "route": "6HP > 5MP > MPHK > Wing Stroke > j.MP > Arabian Skyhigh (H) > 82HP",
+   "route": "6HP > 5MP > Rising Kick (5MP~HK) > Wing Stroke > j.MP > Arabian Skyhigh (H) > Blitz Strike (j.2HP)",
    "starter": "6HP",
    "position": "corner",
    "drive": 0,
@@ -8795,7 +8584,7 @@
    }
   },
   {
-   "route": "6HP > 5MP > MPHK > ASSAULT_ROLE > Spinning Mixer (H)",
+   "route": "6HP > 5MP > Rising Kick (5MP~HK) > Rolling Assault (Arabian Cyclone~6K) > Spinning Mixer (H)",
    "starter": "6HP",
    "position": "midscreen",
    "drive": 0,
@@ -8865,7 +8654,7 @@
    }
   },
   {
-   "route": "6HP > 5MP > MPHK > Wing Stroke > 9HK",
+   "route": "6HP > 5MP > Rising Kick (5MP~HK) > Wing Stroke > j.HK",
    "starter": "6HP",
    "position": "midscreen",
    "drive": 0,
@@ -9022,17 +8811,22 @@
    }
   },
   {
-   "route": "6MP > DRC > 2HP > 5HP > Eagle Spike",
+   "route": "6MP > DRC > 2HP > 5HP > Eagle Spike (M)",
    "starter": "6MP",
    "position": "midscreen",
    "drive": 3,
    "super": 0,
    "stocks": 0,
-   "seen": 6,
+   "seen": 12,
    "killed": 0,
    "damage": {
-    "counter hit": {
+    "clean hit": {
      "n": 2,
+     "best": 2376,
+     "median": 2376
+    },
+    "counter hit": {
+     "n": 6,
      "best": 2436,
      "median": 2436
     },
@@ -9050,7 +8844,8 @@
    "best": 2436,
    "flagged": {
     "punish counter": 3,
-    "counter hit": 2,
+    "counter hit": 6,
+    "clean hit": 2,
     "reversal": 1
    },
    "max_dist": 1.9,
@@ -9058,21 +8853,26 @@
     "adv": 52,
     "min": 52,
     "max": 171,
-    "n": 5,
+    "n": 11,
     "knockdown": "back recovery"
    },
    "patches": {
-    "20261013": 5,
-    "20261217": 1
+    "20261013": 10,
+    "20261217": 2
    },
    "by_patch": {
     "20261013": {
-     "seen": 5,
+     "seen": 10,
      "killed": 0,
      "best": 2436,
      "damage": {
-      "counter hit": {
+      "clean hit": {
        "n": 1,
+       "best": 2376,
+       "median": 2376
+      },
+      "counter hit": {
+       "n": 5,
        "best": 2436,
        "median": 2436
       },
@@ -9089,70 +8889,14 @@
      },
      "flagged": {
       "punish counter": 3,
-      "counter hit": 1,
+      "counter hit": 5,
+      "clean hit": 1,
       "reversal": 1
      },
      "max_dist": 1.9
     },
     "20261217": {
-     "seen": 1,
-     "killed": 0,
-     "best": 2436,
-     "damage": {
-      "counter hit": {
-       "n": 1,
-       "best": 2436,
-       "median": 2436
-      }
-     },
-     "flagged": {
-      "counter hit": 1
-     },
-     "max_dist": 1.17
-    }
-   }
-  },
-  {
-   "route": "6MP > DRC > 2HP > 5HP > Eagle Spike (M)",
-   "starter": "6MP",
-   "position": "midscreen",
-   "drive": 3,
-   "super": 0,
-   "stocks": 0,
-   "seen": 6,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 2,
-     "best": 2376,
-     "median": 2376
-    },
-    "counter hit": {
-     "n": 4,
-     "best": 2436,
-     "median": 2436
-    }
-   },
-   "best": 2436,
-   "flagged": {
-    "counter hit": 4,
-    "clean hit": 2
-   },
-   "max_dist": 1.48,
-   "oki": {
-    "adv": 52,
-    "min": 52,
-    "max": 171,
-    "n": 6,
-    "knockdown": "hard knockdown"
-   },
-   "patches": {
-    "20261013": 5,
-    "20261217": 1
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 5,
+     "seen": 2,
      "killed": 0,
      "best": 2436,
      "damage": {
@@ -9162,30 +8906,14 @@
        "median": 2376
       },
       "counter hit": {
-       "n": 4,
+       "n": 1,
        "best": 2436,
        "median": 2436
       }
      },
      "flagged": {
-      "counter hit": 4,
-      "clean hit": 1
-     },
-     "max_dist": 1.23
-    },
-    "20261217": {
-     "seen": 1,
-     "killed": 0,
-     "best": 2376,
-     "damage": {
-      "clean hit": {
-       "n": 1,
-       "best": 2376,
-       "median": 2376
-      }
-     },
-     "flagged": {
-      "clean hit": 1
+      "clean hit": 1,
+      "counter hit": 1
      },
      "max_dist": 1.48
     }
@@ -9256,474 +8984,7 @@
    }
   },
   {
-   "route": "82HP > 9HK > 5MK > 5MP > MPHK > Arabian Cyclone > 6MP > Spinning Mixer (L) > 6MP > Arabian Cyclone (L)",
-   "starter": "82HP",
-   "position": "corner",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 5,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 5,
-     "best": 2280,
-     "median": 2280
-    }
-   },
-   "best": 2280,
-   "flagged": {
-    "clean hit": 4
-   },
-   "max_dist": 0.0,
-   "oki": {
-    "adv": 18,
-    "min": -18,
-    "max": 19,
-    "n": 5,
-    "knockdown": "hard knockdown"
-   },
-   "patches": {
-    "20261013": 5
-   }
-  },
-  {
-   "route": "82HP > j.HP > 5MK > 5MP > MPHK > Spinning Mixer (L) > 6MP > Arabian Cyclone (L)",
-   "starter": "82HP",
-   "position": "corner",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 2,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 2,
-     "best": 2270,
-     "median": 2270
-    }
-   },
-   "best": 2270,
-   "flagged": {
-    "clean hit": 2
-   },
-   "max_dist": 0.0,
-   "oki": {
-    "adv": -4,
-    "min": -4,
-    "max": -4,
-    "n": 1,
-    "knockdown": "back recovery"
-   },
-   "patches": {
-    "20261013": 2
-   }
-  },
-  {
-   "route": "9HK > 5HP > DRC > 2HP > 5HP > Eagle Spike",
-   "starter": "9HK",
-   "position": "corner",
-   "drive": 3,
-   "super": 0,
-   "stocks": 0,
-   "seen": 2,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 2,
-     "best": 3347,
-     "median": 3347
-    }
-   },
-   "best": 3347,
-   "flagged": {
-    "clean hit": 2
-   },
-   "max_dist": 1.25,
-   "oki": {
-    "adv": 52,
-    "min": 52,
-    "max": 52,
-    "n": 2,
-    "knockdown": "hard knockdown"
-   },
-   "patches": {
-    "20261013": 1,
-    "20261217": 1
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 1,
-     "killed": 0,
-     "best": 3347,
-     "damage": {
-      "clean hit": {
-       "n": 1,
-       "best": 3347,
-       "median": 3347
-      }
-     },
-     "flagged": {
-      "clean hit": 1
-     },
-     "max_dist": 1.16
-    },
-    "20261217": {
-     "seen": 1,
-     "killed": 0,
-     "best": 3347,
-     "damage": {
-      "clean hit": {
-       "n": 1,
-       "best": 3347,
-       "median": 3347
-      }
-     },
-     "flagged": {
-      "clean hit": 1
-     },
-     "max_dist": 1.25
-    }
-   }
-  },
-  {
-   "route": "9HK > 5MK > 5MP > Eagle Spike (M)",
-   "starter": "9HK",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 3,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 2,
-     "best": 2790,
-     "median": 2790
-    },
-    "punish counter": {
-     "n": 1,
-     "best": 2950,
-     "median": 2950
-    }
-   },
-   "best": 2950,
-   "flagged": {
-    "clean hit": 1,
-    "punish counter": 1
-   },
-   "max_dist": 0.86,
-   "oki": {
-    "adv": 52,
-    "min": 52,
-    "max": 52,
-    "n": 3,
-    "knockdown": "hard knockdown"
-   },
-   "patches": {
-    "20261013": 2,
-    "20261217": 1
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 2,
-     "killed": 0,
-     "best": 2790,
-     "damage": {
-      "clean hit": {
-       "n": 2,
-       "best": 2790,
-       "median": 2790
-      }
-     },
-     "flagged": {
-      "clean hit": 1
-     },
-     "max_dist": 0.86
-    },
-    "20261217": {
-     "seen": 1,
-     "killed": 0,
-     "best": 2950,
-     "damage": {
-      "punish counter": {
-       "n": 1,
-       "best": 2950,
-       "median": 2950
-      }
-     },
-     "flagged": {
-      "punish counter": 1
-     },
-     "max_dist": 0.05
-    }
-   }
-  },
-  {
-   "route": "9HK > 5HP > Eagle Spike (M)",
-   "starter": "9HK",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 11,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 4,
-     "best": 2800,
-     "median": 2800
-    },
-    "counter hit": {
-     "n": 2,
-     "best": 2800,
-     "median": 2800
-    },
-    "punish counter": {
-     "n": 5,
-     "best": 2800,
-     "median": 2800
-    }
-   },
-   "best": 2800,
-   "flagged": {
-    "counter hit": 2,
-    "punish counter": 5
-   },
-   "max_dist": 1.34,
-   "oki": {
-    "adv": 52,
-    "min": 52,
-    "max": 171,
-    "n": 10,
-    "knockdown": "hard knockdown"
-   },
-   "patches": {
-    "20261013": 6,
-    "20261217": 5
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 6,
-     "killed": 0,
-     "best": 2800,
-     "damage": {
-      "clean hit": {
-       "n": 4,
-       "best": 2800,
-       "median": 2800
-      },
-      "counter hit": {
-       "n": 1,
-       "best": 2800,
-       "median": 2800
-      },
-      "punish counter": {
-       "n": 1,
-       "best": 2800,
-       "median": 2800
-      }
-     },
-     "flagged": {
-      "counter hit": 1,
-      "punish counter": 1
-     },
-     "max_dist": 1.34
-    },
-    "20261217": {
-     "seen": 5,
-     "killed": 0,
-     "best": 2800,
-     "damage": {
-      "counter hit": {
-       "n": 1,
-       "best": 2800,
-       "median": 2800
-      },
-      "punish counter": {
-       "n": 4,
-       "best": 2800,
-       "median": 2800
-      }
-     },
-     "flagged": {
-      "punish counter": 4,
-      "counter hit": 1
-     },
-     "max_dist": 1.02
-    }
-   }
-  },
-  {
-   "route": "9HK > 5HP > Eagle Spike",
-   "starter": "9HK",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 2,
-   "killed": 0,
-   "damage": {
-    "punish counter": {
-     "n": 2,
-     "best": 2800,
-     "median": 2800
-    }
-   },
-   "best": 2800,
-   "flagged": {
-    "punish counter": 2
-   },
-   "max_dist": 1.3,
-   "oki": {
-    "adv": 52,
-    "min": 52,
-    "max": 52,
-    "n": 1,
-    "knockdown": "hard knockdown"
-   },
-   "patches": {
-    "20261013": 2
-   }
-  },
-  {
-   "route": "9HK > 5HP > Eagle Spike (M)",
-   "starter": "9HK",
-   "position": "corner",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 2,
-   "killed": 0,
-   "damage": {
-    "punish counter": {
-     "n": 2,
-     "best": 2800,
-     "median": 2800
-    }
-   },
-   "best": 2800,
-   "flagged": {
-    "punish counter": 2
-   },
-   "max_dist": 1.08,
-   "oki": {
-    "adv": 52,
-    "min": 52,
-    "max": 52,
-    "n": 2,
-    "knockdown": "back recovery"
-   },
-   "patches": {
-    "20261013": 2
-   }
-  },
-  {
-   "route": "9HK > 5MP > Eagle Spike (M)",
-   "starter": "9HK",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 2,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 2,
-     "best": 2600,
-     "median": 2600
-    }
-   },
-   "best": 2600,
-   "flagged": {
-    "counter hit": 2
-   },
-   "max_dist": 1.2,
-   "oki": {
-    "adv": 64,
-    "min": 52,
-    "max": 77,
-    "n": 2,
-    "knockdown": "back recovery"
-   },
-   "patches": {
-    "20261013": 1,
-    "20261217": 1
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 1,
-     "killed": 0,
-     "best": 2600,
-     "damage": {
-      "counter hit": {
-       "n": 1,
-       "best": 2600,
-       "median": 2600
-      }
-     },
-     "flagged": {
-      "counter hit": 1
-     },
-     "max_dist": 1.2
-    },
-    "20261217": {
-     "seen": 1,
-     "killed": 0,
-     "best": 2600,
-     "damage": {
-      "counter hit": {
-       "n": 1,
-       "best": 2600,
-       "median": 2600
-      }
-     },
-     "flagged": {
-      "counter hit": 1
-     },
-     "max_dist": 0.71
-    }
-   }
-  },
-  {
-   "route": "9HK > 6MP > Eagle Spike (M)",
-   "starter": "9HK",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 2,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 1,
-     "best": 2300,
-     "median": 2300
-    },
-    "counter hit": {
-     "n": 1,
-     "best": 2300,
-     "median": 2300
-    }
-   },
-   "best": 2300,
-   "flagged": {
-    "counter hit": 1
-   },
-   "max_dist": 1.6,
-   "oki": {
-    "adv": 52,
-    "min": 52,
-    "max": 52,
-    "n": 2,
-    "knockdown": "back recovery"
-   },
-   "patches": {
-    "20261013": 2
-   }
-  },
-  {
-   "route": "Arabian Cyclone (H) > ASSAULT_ROLE > Spinning Mixer (H)",
+   "route": "Arabian Cyclone (H) > Rolling Assault (Arabian Cyclone~6K) > Spinning Mixer (H)",
    "starter": "Arabian Cyclone (H)",
    "position": "midscreen",
    "drive": 0,
@@ -9760,7 +9021,7 @@
    }
   },
   {
-   "route": "Arabian Cyclone (H) > ASSAULT_ROLE > Spinning Mixer (H)",
+   "route": "Arabian Cyclone (H) > Rolling Assault (Arabian Cyclone~6K) > Spinning Mixer (H)",
    "starter": "Arabian Cyclone (H)",
    "position": "corner",
    "drive": 0,
@@ -9839,7 +9100,147 @@
    }
   },
   {
-   "route": "Drive Impact > 9HK > 5HK > 6MP > Eagle Spike (L) > SA3 Altair",
+   "route": "Backup (66~6P) > SA1 Super Rashid Kick",
+   "starter": "Backup (66~6P)",
+   "position": "corner",
+   "drive": 0,
+   "super": 1,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 1,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 3140,
+     "median": 3140
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 1880,
+     "median": 1880
+    }
+   },
+   "best": 3140,
+   "flagged": {
+    "punish counter": 1,
+    "counter hit": 1
+   },
+   "max_dist": 1.57,
+   "oki": {
+    "adv": 1,
+    "min": 1,
+    "max": 1,
+    "n": 1,
+    "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261217": 2
+   }
+  },
+  {
+   "route": "Backup (66~6P) > SA1 Super Rashid Kick",
+   "starter": "Backup (66~6P)",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 1,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 1,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 1735,
+     "median": 1735
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 2640,
+     "median": 2640
+    }
+   },
+   "best": 2640,
+   "flagged": {
+    "counter hit": 1,
+    "punish counter": 1
+   },
+   "max_dist": 1.6,
+   "oki": {
+    "adv": 1,
+    "min": 1,
+    "max": 1,
+    "n": 1,
+    "knockdown": "normal recovery"
+   },
+   "patches": {
+    "20261217": 2
+   }
+  },
+  {
+   "route": "Blitz Strike (j.2HP) > j.HK > 5MK > 5MP > Rising Kick (5MP~HK) > Arabian Cyclone (M) > 6MP > Spinning Mixer (L) > 6MP > Arabian Cyclone (L)",
+   "starter": "Blitz Strike (j.2HP)",
+   "position": "corner",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 5,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 5,
+     "best": 2280,
+     "median": 2280
+    }
+   },
+   "best": 2280,
+   "flagged": {
+    "clean hit": 4
+   },
+   "max_dist": 0.0,
+   "oki": {
+    "adv": 18,
+    "min": -18,
+    "max": 19,
+    "n": 5,
+    "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 5
+   }
+  },
+  {
+   "route": "Blitz Strike (j.2HP) > j.HP > 5MK > 5MP > Rising Kick (5MP~HK) > Spinning Mixer (L) > 6MP > Arabian Cyclone (L)",
+   "starter": "Blitz Strike (j.2HP)",
+   "position": "corner",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 2,
+     "best": 2270,
+     "median": 2270
+    }
+   },
+   "best": 2270,
+   "flagged": {
+    "clean hit": 2
+   },
+   "max_dist": 0.0,
+   "oki": {
+    "adv": -4,
+    "min": -4,
+    "max": -4,
+    "n": 1,
+    "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
+   "route": "Drive Impact > j.HK > 5HK > 6MP > Eagle Spike (L) > SA3 Altair",
    "starter": "Drive Impact",
    "position": "corner",
    "drive": 0,
@@ -9871,7 +9272,7 @@
    }
   },
   {
-   "route": "Drive Impact > j.HK > 5HK > j.MP > Arabian Skyhigh (H) > 82HP",
+   "route": "Drive Impact > j.HK (neutral) > 5HK > j.MP > Arabian Skyhigh (H) > Blitz Strike (j.2HP)",
    "starter": "Drive Impact",
    "position": "corner",
    "drive": 0,
@@ -9903,7 +9304,7 @@
    }
   },
   {
-   "route": "Drive Impact > j.HK > 5HK > 6MP > Eagle Spike (L)",
+   "route": "Drive Impact > j.HK (neutral) > 5HK > 6MP > Eagle Spike (L)",
    "starter": "Drive Impact",
    "position": "midscreen",
    "drive": 0,
@@ -9935,7 +9336,7 @@
    }
   },
   {
-   "route": "Drive Impact > 9HK > 6MP > Eagle Spike (H)",
+   "route": "Drive Impact > j.HK > 6MP > Eagle Spike (H)",
    "starter": "Drive Impact",
    "position": "midscreen",
    "drive": 0,
@@ -10002,7 +9403,7 @@
    }
   },
   {
-   "route": "Drive Impact > 5MP > Arabian Cyclone (M) > ASSAULT_NAIL > Spinning Mixer (H)",
+   "route": "Drive Impact > 5MP > Arabian Cyclone (M) > Nail Assault (Rolling Assault~K) > Spinning Mixer (H)",
    "starter": "Drive Impact",
    "position": "corner",
    "drive": 0,
@@ -10072,47 +9473,47 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 3,
+   "seen": 5,
    "killed": 0,
    "damage": {
     "clean hit": {
-     "n": 3,
+     "n": 5,
      "best": 2510,
      "median": 2510
     }
    },
    "best": 2510,
    "flagged": {
-    "clean hit": 3
+    "clean hit": 5
    },
-   "max_dist": 0.74,
+   "max_dist": 0.98,
    "oki": {
-    "adv": 54,
+    "adv": 52,
     "min": 52,
     "max": 54,
-    "n": 3,
+    "n": 5,
     "knockdown": "hard knockdown"
    },
    "patches": {
-    "20261013": 2,
+    "20261013": 4,
     "20261217": 1
    },
    "by_patch": {
     "20261013": {
-     "seen": 2,
+     "seen": 4,
      "killed": 0,
      "best": 2510,
      "damage": {
       "clean hit": {
-       "n": 2,
+       "n": 4,
        "best": 2510,
        "median": 2510
       }
      },
      "flagged": {
-      "clean hit": 2
+      "clean hit": 4
      },
-     "max_dist": 0.74
+     "max_dist": 0.98
     },
     "20261217": {
      "seen": 1,
@@ -10130,38 +9531,6 @@
      },
      "max_dist": 0.74
     }
-   }
-  },
-  {
-   "route": "Drive Impact > 5HP > Eagle Spike",
-   "starter": "Drive Impact",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 2,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 2,
-     "best": 2510,
-     "median": 2510
-    }
-   },
-   "best": 2510,
-   "flagged": {
-    "clean hit": 2
-   },
-   "max_dist": 0.98,
-   "oki": {
-    "adv": 52,
-    "min": 52,
-    "max": 52,
-    "n": 2,
-    "knockdown": "hard knockdown"
-   },
-   "patches": {
-    "20261013": 2
    }
   },
   {
@@ -10235,106 +9604,45 @@
    }
   },
   {
-   "route": "SA2 Ysaar > Spinning Mixer (OD) > Arabian Skyhigh > 82HP > Spinning Mixer (H)",
-   "starter": "SA2 Ysaar",
+   "route": "Rolling Assault (Arabian Cyclone~6K) > 5HK > 6MP > Eagle Spike (L)",
+   "starter": "Rolling Assault (Arabian Cyclone~6K)",
    "position": "midscreen",
-   "drive": 2,
-   "super": 2,
+   "drive": 0,
+   "super": 0,
    "stocks": 0,
    "seen": 2,
    "killed": 0,
    "damage": {
     "clean hit": {
-     "n": 2,
-     "best": 3775,
-     "median": 3735
+     "n": 1,
+     "best": 2710,
+     "median": 2710
+    },
+    "counter hit": {
+     "n": 1,
+     "best": 2950,
+     "median": 2950
     }
    },
-   "best": 3775,
+   "best": 2950,
    "flagged": {
-    "clean hit": 2
+    "clean hit": 1,
+    "counter hit": 1
    },
-   "max_dist": 2.62,
+   "max_dist": 3.74,
    "oki": {
-    "adv": 35,
-    "min": 35,
-    "max": 35,
-    "n": 2,
-    "knockdown": "back recovery"
+    "adv": 31,
+    "min": 31,
+    "max": 31,
+    "n": 1,
+    "knockdown": "hard knockdown"
    },
    "patches": {
     "20261013": 2
    }
   },
   {
-   "route": "SA2 Ysaar > Spinning Mixer (OD)",
-   "starter": "SA2 Ysaar",
-   "position": "corner",
-   "drive": 2,
-   "super": 2,
-   "stocks": 0,
-   "seen": 2,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 2,
-     "best": 2000,
-     "median": 1950
-    }
-   },
-   "best": 2000,
-   "flagged": {
-    "counter hit": 2
-   },
-   "max_dist": 1.76,
-   "oki": {
-    "adv": 67,
-    "min": 38,
-    "max": 97,
-    "n": 2,
-    "knockdown": "back recovery"
-   },
-   "patches": {
-    "20261013": 1,
-    "20261217": 1
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 1,
-     "killed": 0,
-     "best": 2000,
-     "damage": {
-      "counter hit": {
-       "n": 1,
-       "best": 2000,
-       "median": 2000
-      }
-     },
-     "flagged": {
-      "counter hit": 1
-     },
-     "max_dist": 1.76
-    },
-    "20261217": {
-     "seen": 1,
-     "killed": 0,
-     "best": 1900,
-     "damage": {
-      "counter hit": {
-       "n": 1,
-       "best": 1900,
-       "median": 1900
-      }
-     },
-     "flagged": {
-      "counter hit": 1
-     },
-     "max_dist": 0.7
-    }
-   }
-  },
-  {
-   "route": "Spinning Mixer (L) > 5MP > MPHK > Spinning Mixer (L) > 6MP > Arabian Cyclone (L)",
+   "route": "Spinning Mixer (L) > 5MP > Rising Kick (5MP~HK) > Spinning Mixer (L) > 6MP > Arabian Cyclone (L)",
    "starter": "Spinning Mixer (L)",
    "position": "corner",
    "drive": 0,
@@ -10371,7 +9679,7 @@
    }
   },
   {
-   "route": "Spinning Mixer (L) > 5MP > MPHK > Arabian Cyclone (OD) > TEMPEST_MOON_SA2 > Spinning Mixer (H)",
+   "route": "Spinning Mixer (L) > 5MP > Rising Kick (5MP~HK) > Arabian Cyclone (OD) > Tempest Moon (66~6K) > Spinning Mixer (H)",
    "starter": "Spinning Mixer (L)",
    "position": "midscreen",
    "drive": 2,
@@ -10674,7 +9982,7 @@
    }
   },
   {
-   "route": "Spinning Mixer (L) > 5LP > DRC > 2LP > 5MK > 5MP > MPHK > Whirlwind Shot (H)",
+   "route": "Spinning Mixer (L) > 5LP > DRC > 2LP > 5MK > 5MP > Rising Kick (5MP~HK) > Whirlwind Shot (M)",
    "starter": "Spinning Mixer (L)",
    "position": "midscreen",
    "drive": 3,
@@ -10872,7 +10180,7 @@
    }
   },
   {
-   "route": "Spinning Mixer (OD) > Arabian Skyhigh > Arabian Skyhigh (OD)",
+   "route": "Spinning Mixer (OD) > Arabian Skyhigh (OD)",
    "starter": "Spinning Mixer (OD)",
    "position": "corner",
    "drive": 4,
@@ -10904,7 +10212,7 @@
    }
   },
   {
-   "route": "Spinning Mixer (OD) > Arabian Skyhigh (L) > 9HK",
+   "route": "Spinning Mixer (OD) > Arabian Skyhigh (L) > j.HK",
    "starter": "Spinning Mixer (OD)",
    "position": "midscreen",
    "drive": 2,
@@ -10974,19 +10282,24 @@
    }
   },
   {
-   "route": "Spinning Mixer (OD) > Arabian Skyhigh > 9HK",
+   "route": "Spinning Mixer (OD) > Arabian Skyhigh (L) > j.HK",
    "starter": "Spinning Mixer (OD)",
    "position": "corner",
    "drive": 2,
    "super": 0,
    "stocks": 0,
-   "seen": 2,
+   "seen": 3,
    "killed": 0,
    "damage": {
     "clean hit": {
      "n": 1,
      "best": 2040,
      "median": 2040
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 2480,
+     "median": 2480
     },
     "reversal": {
      "n": 1,
@@ -10996,29 +10309,30 @@
    },
    "best": 2480,
    "flagged": {
+    "punish counter": 1,
     "clean hit": 1,
     "reversal": 1
    },
-   "max_dist": 0.98,
+   "max_dist": 1.01,
    "oki": {
     "adv": 51,
     "min": 51,
     "max": 51,
-    "n": 2,
+    "n": 3,
     "knockdown": "back recovery"
    },
    "patches": {
-    "20261013": 2
+    "20261013": 3
    }
   },
   {
-   "route": "Spinning Mixer (OD) > Arabian Skyhigh > 82HP",
+   "route": "Spinning Mixer (OD) > Arabian Skyhigh (L) > Blitz Strike (j.2HP)",
    "starter": "Spinning Mixer (OD)",
    "position": "midscreen",
    "drive": 2,
    "super": 0,
    "stocks": 0,
-   "seen": 2,
+   "seen": 3,
    "killed": 0,
    "damage": {
     "clean hit": {
@@ -11026,27 +10340,74 @@
      "best": 1975,
      "median": 1975
     },
+    "counter hit": {
+     "n": 1,
+     "best": 2228,
+     "median": 2228
+    },
     "punish counter": {
      "n": 1,
      "best": 1995,
      "median": 1995
     }
    },
-   "best": 1995,
+   "best": 2228,
    "flagged": {
     "clean hit": 1,
-    "punish counter": 1
+    "punish counter": 1,
+    "counter hit": 1
    },
    "max_dist": 1.57,
    "oki": {
     "adv": 25,
-    "min": 25,
+    "min": 19,
     "max": 26,
-    "n": 2,
+    "n": 3,
     "knockdown": "hard knockdown"
    },
    "patches": {
-    "20261013": 2
+    "20261013": 2,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 2,
+     "killed": 0,
+     "best": 1995,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 1975,
+       "median": 1975
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 1995,
+       "median": 1995
+      }
+     },
+     "flagged": {
+      "clean hit": 1,
+      "punish counter": 1
+     },
+     "max_dist": 1.57
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 2228,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 2228,
+       "median": 2228
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 0.77
+    }
    }
   },
   {
@@ -11082,7 +10443,7 @@
    }
   },
   {
-   "route": "Whirlwind Shot (OD) > DR > 5HP > Eagle Spike",
+   "route": "Whirlwind Shot (OD) > DR > 5HP > Eagle Spike (M)",
    "starter": "Whirlwind Shot",
    "position": "midscreen",
    "drive": 3,
@@ -11261,10 +10622,10 @@
    }
   },
   {
-   "route": "Whirlwind Shot (H) > Spinning Mixer (OD) > Arabian Skyhigh > Arabian Skyhigh (OD) > 6MP > Arabian Cyclone > Spinning Mixer (H)",
+   "route": "Whirlwind Shot (H) > Spinning Mixer (OD) > Arabian Skyhigh (OD) > 6MP > Arabian Cyclone (OD) > Spinning Mixer (H)",
    "starter": "Whirlwind Shot (H)",
    "position": "corner",
-   "drive": 4,
+   "drive": 6,
    "super": 0,
    "stocks": 0,
    "seen": 2,
@@ -11287,7 +10648,7 @@
    }
   },
   {
-   "route": "Whirlwind Shot (H) > 9HK > 5MK > 5MP > Arabian Cyclone (M) > 5LP > DRC > 5LP > 5MK > 5MP > MPHK > Spinning Mixer (L) > 6MP > Arabian Cyclone (L)",
+   "route": "Whirlwind Shot (H) > j.HK > 5MK > 5MP > Arabian Cyclone (M) > 5LP > DRC > 5LP > 5MK > 5MP > Rising Kick (5MP~HK) > Spinning Mixer (L) > 6MP > Arabian Cyclone (L)",
    "starter": "Whirlwind Shot (H)",
    "position": "corner",
    "drive": 3,
@@ -11317,7 +10678,7 @@
    }
   },
   {
-   "route": "Whirlwind Shot (H) > 9HK > 5MK > 5MP > MPHK > Arabian Cyclone > 6MP > Spinning Mixer (L) > 6MP > Arabian Cyclone (L)",
+   "route": "Whirlwind Shot (H) > j.HK > 5MK > 5MP > Rising Kick (5MP~HK) > Arabian Cyclone (M) > 6MP > Spinning Mixer (L) > 6MP > Arabian Cyclone (L)",
    "starter": "Whirlwind Shot (H)",
    "position": "corner",
    "drive": 0,
@@ -11520,6 +10881,372 @@
      },
      "max_dist": 2.99
     }
+   }
+  },
+  {
+   "route": "j.HK > 5HP > DRC > 2HP > 5HP > Eagle Spike (M)",
+   "starter": "j.HK",
+   "position": "corner",
+   "drive": 3,
+   "super": 0,
+   "stocks": 0,
+   "seen": 3,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 3,
+     "best": 3347,
+     "median": 3347
+    }
+   },
+   "best": 3347,
+   "flagged": {
+    "clean hit": 3
+   },
+   "max_dist": 1.25,
+   "oki": {
+    "adv": 52,
+    "min": 52,
+    "max": 52,
+    "n": 3,
+    "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 1,
+    "20261217": 2
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 1,
+     "killed": 0,
+     "best": 3347,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 3347,
+       "median": 3347
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 1.16
+    },
+    "20261217": {
+     "seen": 2,
+     "killed": 0,
+     "best": 3347,
+     "damage": {
+      "clean hit": {
+       "n": 2,
+       "best": 3347,
+       "median": 3347
+      }
+     },
+     "flagged": {
+      "clean hit": 2
+     },
+     "max_dist": 1.25
+    }
+   }
+  },
+  {
+   "route": "j.HK > 5MK > 5MP > Eagle Spike (M)",
+   "starter": "j.HK",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 3,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 2,
+     "best": 2790,
+     "median": 2790
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 2950,
+     "median": 2950
+    }
+   },
+   "best": 2950,
+   "flagged": {
+    "clean hit": 1,
+    "punish counter": 1
+   },
+   "max_dist": 0.86,
+   "oki": {
+    "adv": 52,
+    "min": 52,
+    "max": 52,
+    "n": 3,
+    "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 2,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 2,
+     "killed": 0,
+     "best": 2790,
+     "damage": {
+      "clean hit": {
+       "n": 2,
+       "best": 2790,
+       "median": 2790
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 0.86
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 2950,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 2950,
+       "median": 2950
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 0.05
+    }
+   }
+  },
+  {
+   "route": "j.HK > 5HP > Eagle Spike (M)",
+   "starter": "j.HK",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 13,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 2640,
+     "median": 2640
+    },
+    "counter hit": {
+     "n": 5,
+     "best": 2800,
+     "median": 2800
+    },
+    "punish counter": {
+     "n": 7,
+     "best": 2800,
+     "median": 2800
+    }
+   },
+   "best": 2800,
+   "flagged": {
+    "counter hit": 2,
+    "punish counter": 7
+   },
+   "max_dist": 1.34,
+   "oki": {
+    "adv": 52,
+    "min": 52,
+    "max": 171,
+    "n": 11,
+    "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 8,
+    "20261217": 5
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 8,
+     "killed": 0,
+     "best": 2800,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 2640,
+       "median": 2640
+      },
+      "counter hit": {
+       "n": 4,
+       "best": 2800,
+       "median": 2800
+      },
+      "punish counter": {
+       "n": 3,
+       "best": 2800,
+       "median": 2800
+      }
+     },
+     "flagged": {
+      "counter hit": 1,
+      "punish counter": 3
+     },
+     "max_dist": 1.34
+    },
+    "20261217": {
+     "seen": 5,
+     "killed": 0,
+     "best": 2800,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 2800,
+       "median": 2800
+      },
+      "punish counter": {
+       "n": 4,
+       "best": 2800,
+       "median": 2800
+      }
+     },
+     "flagged": {
+      "punish counter": 4,
+      "counter hit": 1
+     },
+     "max_dist": 1.02
+    }
+   }
+  },
+  {
+   "route": "j.HK > 5HP > Eagle Spike (M)",
+   "starter": "j.HK",
+   "position": "corner",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "punish counter": {
+     "n": 2,
+     "best": 2800,
+     "median": 2800
+    }
+   },
+   "best": 2800,
+   "flagged": {
+    "punish counter": 2
+   },
+   "max_dist": 1.08,
+   "oki": {
+    "adv": 52,
+    "min": 52,
+    "max": 52,
+    "n": 2,
+    "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
+   "route": "j.HK > 5MP > Eagle Spike (M)",
+   "starter": "j.HK",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 2600,
+     "median": 2600
+    }
+   },
+   "best": 2600,
+   "flagged": {
+    "counter hit": 2
+   },
+   "max_dist": 1.2,
+   "oki": {
+    "adv": 64,
+    "min": 52,
+    "max": 77,
+    "n": 2,
+    "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 1,
+     "killed": 0,
+     "best": 2600,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 2600,
+       "median": 2600
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 1.2
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 2600,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 2600,
+       "median": 2600
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 0.71
+    }
+   }
+  },
+  {
+   "route": "j.HK > 6MP > Eagle Spike (M)",
+   "starter": "j.HK",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 2300,
+     "median": 2300
+    }
+   },
+   "best": 2300,
+   "flagged": {
+    "counter hit": 1
+   },
+   "max_dist": 1.6,
+   "oki": {
+    "adv": 52,
+    "min": 52,
+    "max": 52,
+    "n": 2,
+    "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 2
    }
   },
   {
@@ -12130,6 +11857,106 @@
    }
   },
   {
+   "route": "2LK > 5LP > Spinning Mixer (M) > SA1 Super Rashid Kick",
+   "starter": "2LK",
+   "position": "corner",
+   "drive": 0,
+   "super": 1,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 2,
+     "best": 1245,
+     "median": 1245
+    },
+    "counter hit": {
+     "n": 1,
+     "best": 1285,
+     "median": 1285
+    }
+   },
+   "flagged": {
+    "clean hit": 2
+   },
+   "best": 1285,
+   "max_dist": 1.12,
+   "oki": null,
+   "composed_from": "2LK > 5LP > Spinning Mixer (M)",
+   "super_add": 455,
+   "super_add_n": 3,
+   "transition_seen": 17,
+   "patches": {
+    "20261013": 3
+   }
+  },
+  {
+   "route": "2LK > 5LP > Spinning Mixer (M) > SA1 Super Rashid Kick",
+   "starter": "2LK",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 1,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 5,
+     "best": 1245,
+     "median": 1245
+    }
+   },
+   "flagged": {
+    "clean hit": 5
+   },
+   "best": 1245,
+   "max_dist": 0.99,
+   "oki": null,
+   "composed_from": "2LK > 5LP > Spinning Mixer (M)",
+   "super_add": 455,
+   "super_add_n": 3,
+   "transition_seen": 17,
+   "patches": {
+    "20261013": 4,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 1245,
+     "damage": {
+      "clean hit": {
+       "n": 4,
+       "best": 1245,
+       "median": 1245
+      }
+     },
+     "flagged": {
+      "clean hit": 4
+     },
+     "max_dist": 0.99
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 1245,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 1245,
+       "median": 1245
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 0.99
+    }
+   }
+  },
+  {
    "route": "2LP > 2MK > Eagle Spike (L) > SA3 Altair",
    "starter": "2LP",
    "position": "midscreen",
@@ -12435,6 +12262,149 @@
      },
      "max_dist": 1.14
     }
+   }
+  },
+  {
+   "route": "2LP > Spinning Mixer (M) > SA1 Super Rashid Kick",
+   "starter": "2LP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 1,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 1587,
+     "median": 1587
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 1615,
+     "median": 1615
+    }
+   },
+   "flagged": {
+    "clean hit": 1,
+    "punish counter": 1
+   },
+   "best": 1615,
+   "max_dist": 0.89,
+   "oki": null,
+   "composed_from": "2LP > Spinning Mixer (M)",
+   "super_add": 455,
+   "super_add_n": 3,
+   "transition_seen": 17,
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
+   "route": "2LP > 5LP > Spinning Mixer (M) > SA1 Super Rashid Kick",
+   "starter": "2LP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 1,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 1505,
+     "median": 1505
+    },
+    "counter hit": {
+     "n": 2,
+     "best": 1565,
+     "median": 1485
+    }
+   },
+   "flagged": {
+    "counter hit": 2,
+    "clean hit": 1
+   },
+   "best": 1565,
+   "max_dist": 0.87,
+   "oki": null,
+   "composed_from": "2LP > 5LP > Spinning Mixer (M)",
+   "super_add": 455,
+   "super_add_n": 3,
+   "transition_seen": 17,
+   "patches": {
+    "20261013": 2,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 1565,
+     "damage": {
+      "counter hit": {
+       "n": 2,
+       "best": 1565,
+       "median": 1485
+      }
+     },
+     "flagged": {
+      "counter hit": 2
+     },
+     "max_dist": 0.87
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 1505,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 1505,
+       "median": 1505
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 0.7
+    }
+   }
+  },
+  {
+   "route": "2LP > 5LP > Spinning Mixer (M) > SA1 Super Rashid Kick",
+   "starter": "2LP",
+   "position": "corner",
+   "drive": 0,
+   "super": 1,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 1505,
+     "median": 1505
+    },
+    "counter hit": {
+     "n": 3,
+     "best": 1565,
+     "median": 1565
+    }
+   },
+   "flagged": {
+    "counter hit": 3,
+    "clean hit": 1
+   },
+   "best": 1565,
+   "max_dist": 0.75,
+   "oki": null,
+   "composed_from": "2LP > 5LP > Spinning Mixer (M)",
+   "super_add": 455,
+   "super_add_n": 3,
+   "transition_seen": 17,
+   "patches": {
+    "20261013": 4
    }
   },
   {
@@ -13539,6 +13509,71 @@
    }
   },
   {
+   "route": "5HP > Spinning Mixer (M) > SA1 Super Rashid Kick",
+   "starter": "5HP",
+   "position": "corner",
+   "drive": 0,
+   "super": 1,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 2,
+     "best": 1735,
+     "median": 1735
+    }
+   },
+   "flagged": {
+    "clean hit": 2
+   },
+   "best": 1735,
+   "max_dist": 0.7,
+   "oki": null,
+   "composed_from": "5HP > Spinning Mixer (M)",
+   "super_add": 455,
+   "super_add_n": 3,
+   "transition_seen": 17,
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 1735,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 1735,
+       "median": 1735
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 0.7
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 1735,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 1735,
+       "median": 1735
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 0.7
+    }
+   }
+  },
+  {
    "route": "5LP > 2MP > 5LK > Eagle Spike (L) > SA3 Altair",
    "starter": "5LP",
    "position": "midscreen",
@@ -13608,6 +13643,168 @@
    "transition_seen": 4,
    "patches": {
     "20261013": 2
+   }
+  },
+  {
+   "route": "5LP > 5HP > Eagle Spike (L) > SA3 Altair",
+   "starter": "5LP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "punish counter": {
+     "n": 2,
+     "best": 3365,
+     "median": 3365
+    }
+   },
+   "flagged": {
+    "punish counter": 2
+   },
+   "best": 3365,
+   "max_dist": 1.46,
+   "oki": null,
+   "composed_from": "5LP > 5HP > Eagle Spike (L)",
+   "super_add": 2480,
+   "super_add_n": 3,
+   "transition_seen": 22,
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
+   "route": "5LP > 5HP > Eagle Spike (L) > Critical Art (Altair)",
+   "starter": "5LP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "punish counter": {
+     "n": 2,
+     "best": 2781,
+     "median": 2781
+    }
+   },
+   "flagged": {
+    "punish counter": 2
+   },
+   "best": 2781,
+   "max_dist": 1.46,
+   "oki": null,
+   "composed_from": "5LP > 5HP > Eagle Spike (L)",
+   "super_add": 1896,
+   "super_add_n": 2,
+   "transition_seen": 4,
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
+   "route": "5LP > Spinning Mixer (M) > SA1 Super Rashid Kick",
+   "starter": "5LP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 1,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 1615,
+     "median": 1415
+    }
+   },
+   "flagged": {
+    "counter hit": 2
+   },
+   "best": 1615,
+   "max_dist": 1.46,
+   "oki": null,
+   "composed_from": "5LP > Spinning Mixer (M)",
+   "super_add": 455,
+   "super_add_n": 3,
+   "transition_seen": 17,
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
+   "route": "5LP > 2LP > 5LP > Spinning Mixer (M) > SA1 Super Rashid Kick",
+   "starter": "5LP",
+   "position": "corner",
+   "drive": 0,
+   "super": 1,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 1505,
+     "median": 1505
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 1565,
+     "median": 1565
+    }
+   },
+   "flagged": {
+    "punish counter": 1,
+    "clean hit": 1
+   },
+   "best": 1565,
+   "max_dist": 0.77,
+   "oki": null,
+   "composed_from": "5LP > 2LP > 5LP > Spinning Mixer (M)",
+   "super_add": 455,
+   "super_add_n": 3,
+   "transition_seen": 17,
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
+   "route": "5LP > Spinning Mixer (M) > SA1 Super Rashid Kick",
+   "starter": "5LP",
+   "position": "corner",
+   "drive": 0,
+   "super": 1,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 2,
+     "best": 1505,
+     "median": 1440
+    },
+    "counter hit": {
+     "n": 1,
+     "best": 1565,
+     "median": 1565
+    }
+   },
+   "flagged": {
+    "clean hit": 2,
+    "counter hit": 1
+   },
+   "best": 1565,
+   "max_dist": 0.8,
+   "oki": null,
+   "composed_from": "5LP > Spinning Mixer (M)",
+   "super_add": 455,
+   "super_add_n": 3,
+   "transition_seen": 17,
+   "patches": {
+    "20261013": 3
    }
   },
   {
@@ -14015,6 +14212,83 @@
    }
   },
   {
+   "route": "5MP > 5LP > Spinning Mixer (M) > SA1 Super Rashid Kick",
+   "starter": "5MP",
+   "position": "corner",
+   "drive": 0,
+   "super": 1,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 3,
+     "best": 1755,
+     "median": 1755
+    },
+    "counter hit": {
+     "n": 1,
+     "best": 1875,
+     "median": 1875
+    }
+   },
+   "flagged": {
+    "clean hit": 3,
+    "counter hit": 1
+   },
+   "best": 1875,
+   "max_dist": 0.58,
+   "oki": null,
+   "composed_from": "5MP > 5LP > Spinning Mixer (M)",
+   "super_add": 455,
+   "super_add_n": 3,
+   "transition_seen": 17,
+   "patches": {
+    "20261013": 3,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 1875,
+     "damage": {
+      "clean hit": {
+       "n": 2,
+       "best": 1755,
+       "median": 1755
+      },
+      "counter hit": {
+       "n": 1,
+       "best": 1875,
+       "median": 1875
+      }
+     },
+     "flagged": {
+      "clean hit": 2,
+      "counter hit": 1
+     },
+     "max_dist": 0.58
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 1755,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 1755,
+       "median": 1755
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 0.52
+    }
+   }
+  },
+  {
    "route": "6HP > 5LP > 5LK > Eagle Spike (L) > SA3 Altair",
    "starter": "6HP",
    "position": "corner",
@@ -14135,6 +14409,71 @@
    }
   },
   {
+   "route": "6HP > 5LP > Spinning Mixer (M) > SA1 Super Rashid Kick",
+   "starter": "6HP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 1,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 2305,
+     "median": 2210
+    }
+   },
+   "flagged": {
+    "counter hit": 2
+   },
+   "best": 2305,
+   "max_dist": 1.0,
+   "oki": null,
+   "composed_from": "6HP > 5LP > Spinning Mixer (M)",
+   "super_add": 455,
+   "super_add_n": 3,
+   "transition_seen": 17,
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 2115,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 2115,
+       "median": 2115
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 0.7
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 2305,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 2305,
+       "median": 2305
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 1.0
+    }
+   }
+  },
+  {
    "route": "6MP > DRC > 2HP > 5HP > Eagle Spike (L) > SA3 Altair",
    "starter": "6MP",
    "position": "midscreen",
@@ -14195,7 +14534,7 @@
    }
   },
   {
-   "route": "Drive Impact > j.HK > 5HK > 6MP > Eagle Spike (L) > SA3 Altair",
+   "route": "Drive Impact > j.HK (neutral) > 5HK > 6MP > Eagle Spike (L) > SA3 Altair",
    "starter": "Drive Impact",
    "position": "midscreen",
    "drive": 0,
@@ -14216,7 +14555,7 @@
    "best": 5670,
    "max_dist": 0.79,
    "oki": null,
-   "composed_from": "Drive Impact > j.HK > 5HK > 6MP > Eagle Spike (L)",
+   "composed_from": "Drive Impact > j.HK (neutral) > 5HK > 6MP > Eagle Spike (L)",
    "super_add": 2480,
    "super_add_n": 3,
    "transition_seen": 22,
@@ -14225,7 +14564,7 @@
    }
   },
   {
-   "route": "Drive Impact > j.HK > 5HK > 6MP > Eagle Spike (L) > Critical Art (Altair)",
+   "route": "Drive Impact > j.HK (neutral) > 5HK > 6MP > Eagle Spike (L) > Critical Art (Altair)",
    "starter": "Drive Impact",
    "position": "midscreen",
    "drive": 0,
@@ -14246,7 +14585,79 @@
    "best": 5086,
    "max_dist": 0.79,
    "oki": null,
-   "composed_from": "Drive Impact > j.HK > 5HK > 6MP > Eagle Spike (L)",
+   "composed_from": "Drive Impact > j.HK (neutral) > 5HK > 6MP > Eagle Spike (L)",
+   "super_add": 1896,
+   "super_add_n": 2,
+   "transition_seen": 4,
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
+   "route": "Rolling Assault (Arabian Cyclone~6K) > 5HK > 6MP > Eagle Spike (L) > SA3 Altair",
+   "starter": "Rolling Assault (Arabian Cyclone~6K)",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 5190,
+     "median": 5190
+    },
+    "counter hit": {
+     "n": 1,
+     "best": 5430,
+     "median": 5430
+    }
+   },
+   "flagged": {
+    "clean hit": 1,
+    "counter hit": 1
+   },
+   "best": 5430,
+   "max_dist": 3.74,
+   "oki": null,
+   "composed_from": "Rolling Assault (Arabian Cyclone~6K) > 5HK > 6MP > Eagle Spike (L)",
+   "super_add": 2480,
+   "super_add_n": 3,
+   "transition_seen": 22,
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
+   "route": "Rolling Assault (Arabian Cyclone~6K) > 5HK > 6MP > Eagle Spike (L) > Critical Art (Altair)",
+   "starter": "Rolling Assault (Arabian Cyclone~6K)",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 4606,
+     "median": 4606
+    },
+    "counter hit": {
+     "n": 1,
+     "best": 4846,
+     "median": 4846
+    }
+   },
+   "flagged": {
+    "clean hit": 1,
+    "counter hit": 1
+   },
+   "best": 4846,
+   "max_dist": 3.74,
+   "oki": null,
+   "composed_from": "Rolling Assault (Arabian Cyclone~6K) > 5HK > 6MP > Eagle Spike (L)",
    "super_add": 1896,
    "super_add_n": 2,
    "transition_seen": 4,
@@ -14586,6 +14997,42 @@
    }
   },
   {
+   "route": "Whirlwind Shot (L) > 5LP > Spinning Mixer (M) > SA1 Super Rashid Kick",
+   "starter": "Whirlwind Shot (L)",
+   "position": "corner",
+   "drive": 0,
+   "super": 1,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 2455,
+     "median": 2455
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 2545,
+     "median": 2545
+    }
+   },
+   "flagged": {
+    "clean hit": 1,
+    "punish counter": 1
+   },
+   "best": 2545,
+   "max_dist": 2.24,
+   "oki": null,
+   "composed_from": "Whirlwind Shot (L) > 5LP > Spinning Mixer (M)",
+   "super_add": 455,
+   "super_add_n": 3,
+   "transition_seen": 17,
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
    "route": "j.MK > 2MP > 5LK > Eagle Spike (L) > SA3 Altair",
    "starter": "j.MK",
    "position": "corner",
@@ -14667,6 +15114,39 @@
    "transition_seen": 4,
    "patches": {
     "20261013": 7
+   }
+  },
+  {
+   "route": "j.MK > 5MP > 5LP > Spinning Mixer (M) > SA1 Super Rashid Kick",
+   "starter": "j.MK",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 1,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 2145,
+     "median": 2145
+    },
+    "counter hit": {
+     "n": 1,
+     "best": 2245,
+     "median": 2245
+    }
+   },
+   "flagged": {},
+   "best": 2245,
+   "max_dist": 0.42,
+   "oki": null,
+   "composed_from": "j.MK > 5MP > 5LP > Spinning Mixer (M)",
+   "super_add": 455,
+   "super_add_n": 3,
+   "transition_seen": 17,
+   "patches": {
+    "20261013": 2
    }
   }
  ],

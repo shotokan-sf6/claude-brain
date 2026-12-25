@@ -209,7 +209,7 @@ from shotokan import behcache as _behcache
 _CACHE = _behcache.path()
 BEH = _behcache.load()
 PRESS = ('atck', 'special', 'super', 'parry', 'jump')
-LIGHTS = {'5LP', '2LP', '5LK', '2LK', 'j.LP', 'j.LK'}   # jabs are tools, not commitments to drop
+LIGHTS = {'5LP', '5LP (1+ drink)', '2LP', '5LK', '2LK', 'j.LP', 'j.LK'}   # jabs are tools, not commitments to drop
 SKIP_MOVES = ('Throw', 'Getting up', 'Walking', 'BAS_', 'DRD', 'GRD', 'NOKI', 'FC_HOLD')
 
 

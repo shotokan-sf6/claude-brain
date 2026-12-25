@@ -133,6 +133,7 @@ drop = {n(os.environ.get('SHOTOKAN_LIVE_TOOLS')), n(os.getcwd())}
 sys.path[:] = [code] + [p for p in sys.path if p and n(p) not in drop]
 sys.argv = [os.path.join(code, 'cli.py'), label, '(frozen)']
 r = getattr(importlib.import_module(mod), fn)(**json.loads(kw))
+if isinstance(r, dict): r = r.get('exit_code')   # a run's state (reanalyze): stopped or failed is not 0 (T-223)
 sys.exit(r if isinstance(r, int) and not isinstance(r, bool) else 0)
 '''
 

@@ -513,7 +513,7 @@ def main(sets=None, limit=None, dry=False, workers=None, resume=False, post_only
     if not freeze.active():   # T-84 H2: the whole run (workers, analyzer, ingest, --post) from one frozen copy of the code
         rc = freeze.rerun(d, 'shotokan.reanalyze', 'main', dict(sets=sets, limit=limit, workers=workers, resume=resume, post_only=post_only,
                           skip_post=skip_post, max_errors=max_errors, out=d, live=live, steps=steps), label='reanalyze')
-        if rc:
+        if rc:   # T-223: also a run that stopped (EXIT_STOPPED) or whose whole-database steps failed (EXIT_POST)
             raise SystemExit(rc)
         return _state(d)
     R = Run(d)
@@ -603,6 +603,8 @@ def per_set(db, R, label, sets, limit, workers, resume, max_errors, code=None):
     fails, n_ok, t0, last_renew = 0, 0, time.time(), time.time()
     times = C.defaultdict(float)
     stop_file = os.path.join(R.d, 'STOP')
+    if resume and os.path.exists(stop_file):   # T-223: the file that stopped the last run would stop this one after its first set
+        os.remove(stop_file); R.log('the STOP file of the last run is removed')
     stopped = None
     it = iter(jobs)
     with ProcessPoolExecutor(max_workers=workers) as ex:
@@ -734,6 +736,10 @@ def post(db, R, st, steps=None):
     st['finished'] = T.datetime.now().isoformat(timespec='seconds')
     R.write('state.json', st)
     summary(db, R, st)
+    bad = [x for x in res if not x['ok']]
+    if bad:
+        st['exit_code'] = EXIT_POST; R.write('state.json', st)
+        R.log(f"WARNING: {len(bad)} whole-database step(s) FAILED (errors.log): " + '; '.join(f"{x['step']}: {x['msg'][:200]}" for x in bad))
     return st
 
 
@@ -815,8 +821,12 @@ def player_changes(con, first):
     return out
 
 
+EXIT_STOPPED, EXIT_POST = 3, 4   # T-223: the run's exit codes; a few failed sets below the limit exit 0 and are listed as warnings
+
+
 def summary(db, R, st):
-    """OUT\\summary.json and a short printout: sets done / skipped / failed, before / after counts, rows and metrics lost."""
+    """OUT\\summary.json and a short printout: sets done / skipped / failed, before / after counts, rows and metrics lost. Sets
+    st['exit_code'] (T-223): EXIT_STOPPED when the per-set pass stopped (error limit, STOP file), else 0; post() adds EXIT_POST."""
     prog = R.done()
     by = C.defaultdict(list)
     for k in st['keys']:
@@ -858,6 +868,17 @@ def summary(db, R, st):
         R.log(f"WARNING: {len(changed)} set(s) now have another player ID (a split or a merged player?), check before publishing (summary.json player_changes):")
         for x in changed:
             R.log(f"  WARNING {x['key'][:60]}: " + ', '.join(f"player {c['from']} ({c['from_name']}) -> {c['to']} ({c['to_name']})" for c in x['changes']))
+    if out['skipped']:
+        R.log(f"WARNING: {len(out['skipped'])} set(s) without a capture keep their old rows: " + ', '.join(x['key'] for x in out['skipped'][:20])
+              + (', ... (summary.json skipped)' if len(out['skipped']) > 20 else ''))
+    if out['failed']:   # T-223: `code finish` repeats every WARNING line at its end
+        R.log(f"WARNING: {len(out['failed'])} set(s) FAILED, their rows are old or incomplete; fix, then run them again with --sets (summary.json failed):")
+        for x in out['failed']:
+            R.log(f"  WARNING failed {x['key']}: {(x['error'].strip().splitlines() or ['?'])[-1][:200]}")
+    st['exit_code'] = EXIT_STOPPED if st.get('stopped') else 0
+    R.write('state.json', st)
+    if st.get('stopped'):
+        R.log(f"STOPPED: {st['stopped']}; {s['not_run']} set(s) not run. Exit {EXIT_STOPPED}; `py tools\\cli.py reanalyze --resume` with the same --out goes on")
     return out
 
 

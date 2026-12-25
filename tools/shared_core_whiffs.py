@@ -217,7 +217,8 @@ def whiff_windows(fr, names, side_name, side_char, other, frame_data, mname, pre
                 i += 1; continue
             # T-196, Ed's 5HP: the tap's first part (tap_start) is startup, not a whiff of its own (cut off there, it never came
             # out), and a hold has no fixed timing (HOLD_VARIES: it can still be charging), so neither makes a row
-            if f[w].get('tap_start') or (raw.startswith('ATK_') and (side_char[w], pretty(raw, side_char[w])) in A.HOLD_VARIES):
+            # T-219: a charged button (held) has its own timing, not the plain one's, so it makes none either
+            if f[w].get('tap_start') or f[w].get('held') or (raw.startswith('ATK_') and (side_char[w], pretty(raw, side_char[w])) in A.HOLD_VARIES):
                 i += 1; continue
             began = i                             # the frame of the press
             while began and fr[began - 1][w].get('tap_start') and fr[began - 1]['round'] == f['round']: began -= 1
@@ -226,7 +227,7 @@ def whiff_windows(fr, names, side_name, side_char, other, frame_data, mname, pre
             S, Ac = startup_of(fdw, key), FD.fd_value(fdw, key, 'active')   # measured > Capcom > wiki (T-188)
             if S is None or not Ac or Ac <= 0:   # an active of 0 is no value (as shared_core_turns.active_frames)
                 i = j + 1; continue
-            if began < i: S -= A.ED_TAP_FRAMES    # T-196: this action starts 6 frames into the move, so its own startup is that much less
+            if began < i: S -= fr[began][w]['tap_start']    # T-196 / T-219: this action starts that many frames into the move, so its own startup is that much less
             margin = f[w].get('margin_frame') or (j - i + 1)
             rec0 = S + Ac - 1                     # action frame where recovery starts (0-based)
             win = margin - rec0

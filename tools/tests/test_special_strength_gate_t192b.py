@@ -141,16 +141,16 @@ SONG_MAP = {939: ('SPA_03_MOVE_1', 'pure', 'L'), 940: ('SPA_03_MOVE_1', 'pure', 
 def test_numbered_button_follow_ups_do_not_inherit(tmp_path, monkeypatch):
     _map(tmp_path, monkeypatch, 'Elena', SONG_MAP)
     assert _labels('Elena', SONG, [[(939, LP), (971, LK)], [(939, LP), (975, HK)], [(940, MP), (973, MK)]]) == \
-        ['Lynx Song (L)', 'Lynx Song > Leopard Snap', 'Lynx Song (L)', 'Lynx Song > Mallet Smash',
-         'Lynx Song (M)', 'Lynx Song > Harvest Circle']
+        ['Lynx Song (L)', 'Leopard Snap (Lynx Song~6LK)', 'Lynx Song (L)', 'Mallet Smash (Lynx Song~6HK)',
+         'Lynx Song (M)', 'Harvest Circle (Lynx Song~6MK)']
 
 
 def test_listed_follow_ups_do_not_inherit(tmp_path, monkeypatch):
     nm = {998: 'SPA_236K_START', 1001: 'SPA_236K_START', 1011: 'SPA_236K_ATK', 1012: 'SPA_236K_ATK2', 1016: 'SPA_236K_ATK_P'}
     _map(tmp_path, monkeypatch, 'Yasmine', {998: ('SPA_236K_START', 'pure', 'L'), 1001: ('SPA_236K_START', 'pure', 'H')})
     assert _labels('Yasmine', nm, [[(998, LK), (1016, HP)], [(998, LK), (1011, HK), (1012, HK)]]) == \
-        ['Mukha ng Langit (L)', 'Mukha ng Langit > Ulan', 'Mukha ng Langit (L)', 'Mukha ng Langit > Kulog',
-         'Mukha ng Langit > follow-up']
+        ['Mukha ng Langit (L)', 'Ulan (Mukha ng Langit~P)', 'Mukha ng Langit (L)', 'Kulog (Mukha ng Langit~K)',
+         'Kulog (Mukha ng Langit~K)']
 
 
 def test_later_phases_still_carry_the_strength(tmp_path, monkeypatch):

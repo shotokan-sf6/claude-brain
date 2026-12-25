@@ -79,8 +79,8 @@ def test_sagat_tiger_nexus_follow_ups(monkeypatch):
              '0958': 'SPA_3_L_HIT', '0960': 'SPA_3_M_HIT', '0963': 'SPA_3_H_HIT'}
     got = _labels('Sagat', names, [(951, 20, False, LK, [(958, 20, LK)]), (953, 20, False, MK, [(960, 20, MK)]),
                                    (955, 20, False, HK, [(963, 20, HK)]), (951, 20, False, LK, [(963, 20, HK)])])
-    assert got == ['Tiger Nexus (L)', 'Tiger Nexus > Mighty Tiger', 'Tiger Nexus (M)', 'Tiger Nexus > Greedy Tiger',
-                   'Tiger Nexus (H)', 'Tiger Nexus > Nova Tiger', 'Tiger Nexus (L)', 'Tiger Nexus > Nova Tiger']
+    assert got == ['Tiger Nexus (L)', 'Mighty Tiger (Tiger Nexus~6LK)', 'Tiger Nexus (M)', 'Greedy Tiger (Tiger Nexus~6MK)',
+                   'Tiger Nexus (H)', 'Nova Tiger (Tiger Nexus~6HK)', 'Tiger Nexus (L)', 'Nova Tiger (Tiger Nexus~6HK)']
 
 
 def test_honda_teppo_slaps_in_order():
@@ -95,8 +95,8 @@ def test_honda_teppo_slaps_in_order():
 def test_new_labels_have_frame_data_aliases():
     """The new labels map to the cache's inputs (aliases are our own field, kept in the public copies)."""
     al = lambda c: A.frame_data(c).get('aliases', {})
-    assert al('Sagat')['Tiger Nexus > Mighty Tiger'] == '214K~6LK'
-    assert al('Sagat')['Tiger Nexus > Nova Tiger'] == '214K~6HK'
+    assert al('Sagat')['Mighty Tiger (Tiger Nexus~6LK)'] == '214K~6LK'
+    assert al('Sagat')['Nova Tiger (Tiger Nexus~6HK)'] == '214K~6HK'
     assert al('E Honda')['Teppo Double Slap'] == '236K~P' and al('E Honda')['Teppo Triple Slap'] == '236K~P~P'
     assert al('Terry')['Power Charge'] == '236?K' and al('Terry')['Burning Knuckle (Quick Burn) (L)'] == '214LP'
 

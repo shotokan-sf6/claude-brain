@@ -53,12 +53,13 @@ after_block: every time a player leaves blockstun (Structure note #4, frame-awar
     'blocked again', 'thrown' (the attacker's throw landed), 'teched' (the defender teched it; 2026-12-15, 'thrown' before), 'nothing'.
 """
 import re
+from shotokan import movelabels as MV
 
 ACT = ('ATCK', 'SPECIAL', 'SUPER', 'THROW')
 JUMP = {'JUMP', 'JUMP_NORM', 'SJUMP', 'SJUMP_NORM', 'WJUMP', 'WSJUMP', 'TJUMP', 'FALL', 'JDEF'}
 MOVE = {'FOOTWORK', 'WALK', 'DASH', 'KDASH', 'DUCK_WALK', 'STAND', 'SIT', 'SITD', 'STAND_TURN', 'SIT_TURN'}
 FREE = MOVE | JUMP | {'PARRY', 'DEF'}
-APPROACH = re.compile(r'^(Drive Rush|Quick Dash|Forward Dash|Dash|Run|Sprint|SJC)\b')   # moves that close in for the next press (2026-12-13)
+APPROACH = re.compile(r'^(Drive Rush|Quick Dash|Forward Dash|Dash|Run|Sprint|SJC|Arc Step)\b')   # moves that close in for the next press (2026-12-13)
 # C. Viper's super jump cancel (High Jump out of a normal or special; 2026-12-16): a cancel step in the string, row move 'SJC',
 # kind / result 'approach' like a Drive Rush cancel (no +4). A super jump from neutral isn't a press, like any jump.
 SUPER_JUMP = 'BAS_Hi_JUMP'
@@ -67,7 +68,7 @@ SUPER_JUMP = 'BAS_Hi_JUMP'
 def _sjc_start(names, side, mname, a, b):
     """True on the first frame of a super jump cancelled out of an attack (a in SJUMP, the frame before in an attack state)."""
     return a.get('act_st_name') == 'SJUMP' and b.get('act_st_name') in ACT and (mname(names, side, a.get('action_id')) or '').startswith(SUPER_JUMP)
-LIGHT = re.compile(r'^[25]?L[PK]$')
+LIGHT = re.compile(r'^[25]?L[PK]( \(1\+ drink\))?$')   # Jamie's 5LP (1+ drink) too (T-219)
 BEFORE, AFTER, NEXT = 40, 30, 30
 FIRST_PRESS = 'first press'   # oki_strings kind of a string's first real press (T-167; 'meaty' until 2026-12-21)
 OKI_WINDOW = 12   # frames: an oki first press must be active by w + OKI_WINDOW, later is not oki (T-167, shog 2026-12-21)
@@ -508,7 +509,7 @@ def _walk(fr, side, o, ps, w, sid, first_kind, rid, side_name, side_char, fd, la
             if nxt is not None and nxt - p < CAN_NEXT: continue
             if landed(p + CAN_NEXT): return out, used   # it hit with nothing pressed after it
             c_.update(ends_turn=1, follow=None, end_reason=c_['result']); return out, used
-        if res[0] == 'whiff' and APPROACH.match(lab) and nxt is not None and nxt - p < 60:
+        if res[0] == 'whiff' and APPROACH.match(MV.ref_label(lab)) and nxt is not None and nxt - p < 60:
             rec.update(kind='approach', result='approach', ends_turn=0, follow='next press'); out.append(rec); used.append(p)
             if 'wake_active' in rec: rec.update(wake_active=None, meaty=None)
             after_approach = 'rush' if lab.startswith('Drive Rush') else 'sjc' if lab == 'SJC' else 'dash'; prev_start = p; continue
@@ -644,7 +645,7 @@ def pressure_strings(fr, names, side_name, side_char, other, mname, pretty, rid,
             dx = abs((fr[kk][side].get('posX') or 0) - (fr[kk][o].get('posX') or 0))
             if dx > reach: continue
             start = p
-            if i > 0 and allp[i - 1] not in used and p - allp[i - 1] < 60 and APPROACH.match(label_of(allp[i - 1]))                     and fr[allp[i - 1]]['round'] == fr[p]['round']:
+            if i > 0 and allp[i - 1] not in used and p - allp[i - 1] < 60 and APPROACH.match(MV.ref_label(label_of(allp[i - 1])) or '')                     and fr[allp[i - 1]]['round'] == fr[p]['round']:
                 start = allp[i - 1]
             ps = [q for q in allp if start <= q < start + 400 and q not in used and fr[q]['round'] == fr[start]['round']]
             sid += 1
@@ -671,7 +672,7 @@ def poke_class(fd, lab):
     T-188; the wiki's alone before), or set by hand.
     frame_data 'poke_class' overrides per button (e.g. Cammy 2HP other: safe enough, but it's an oki / pressure button, not a poke)."""
     from shotokan import framedata as FD
-    b = re.match(r'^[1-9][LMH][PK]', lab).group(0)
+    b = MV.button(lab)   # the plain button, also for a held or a named normal (T-219)
     hand = ((fd or {}).get('poke_class') or {}).get(b)   # frame_data 'poke_class', set by hand per character: wins over the rule
     if hand: return hand
     if b[1] == 'L': return 'light'
@@ -701,7 +702,7 @@ def pokes(fr, names, side_name, side_char, other, mname, pretty, rid, rows, fd_o
             d = fr[p][o]
             if (d.get('blockstun') or 0) > 0 or d.get('act_st_name') in NOT_FREE: continue
             lab = label_of(p)
-            if not re.match(r'^[1-9][LMH][PK]', lab): continue   # ground normals only (no jump attacks, throws, target combos)
+            if not re.match(r'^[1-9]', MV.button(lab) or ''): continue   # ground normals only (no jump attacks, throws, target combos)
             nxt = allp[i + 1] if i + 1 < len(allp) else None
             res = _outcome(fr, side, o, p, (nxt if nxt else p + 90), hits, side_name, can_index(cans, side)[1])   # a can's hit isn't the poke's (T-136)
             kind = res[0]; hk = res[1].get('hit_kind') if kind in ('hit', 'got hit') else None

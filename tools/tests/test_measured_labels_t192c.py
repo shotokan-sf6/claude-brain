@@ -2,12 +2,12 @@
 
 1. A measured entry's label is the one label_capture writes: no strength on a special that is one version whatever the
    button, nor on a follow-up its own button picks; the input stays. Before, the id's strength stayed in the label, so
-   'Lynx Song > Leopard Snap' found no measured value.
+   'Leopard Snap (Lynx Song~6LK)' found no measured value.
 2. A move without a hitbox of its own gives no startup, advantage or damage: its contacts are its follow-ups'. Before,
    A.K.I.'s Sinister Slide read as a 3-frame move.
 3. `frames relabel` puts both on a move_frames.json already built, values and id map untouched.
 4. A label that covers several ids with different values isn't answered by one of them: Capcom answers when the rows of
-   those versions agree, then the wiki. Before, the id with the most starts answered: 'Lynx Song > Mallet Smash' read the
+   those versions agree, then the wiki. Before, the id with the most starts answered: 'Mallet Smash (Lynx Song~6HK)' read the
    boosted version's advantage.
 Synthetic observations, a made-up Capcom table and made-up numbers only.
 """
@@ -74,7 +74,7 @@ def _elena(con):
 def test_button_picked_follow_up_has_no_strength_in_its_label(tiny_db, folder):
     con, _ = tiny_db; _elena(con)
     m = _newest(MF.build(con, folder=folder), 'Elena')
-    assert m[971]['label'] == 'Lynx Song > Leopard Snap' and m[971]['strength'] == 'L'
+    assert m[971]['label'] == 'Leopard Snap (Lynx Song~6LK)' and m[971]['strength'] == 'L'
     assert [m[i]['label'] for i in (900, 901, 902)] == ['Rhino Horn (L)', 'Rhino Horn (M)', 'Rhino Horn (H)']
 
 
@@ -87,14 +87,14 @@ def test_one_version_special_has_no_strength_in_its_label(tiny_db, folder):
     assert m[985]['label'] == 'Jus Cool' and m[985]['id_status'] == 'pure'
 
 
-def test_follow_up_keeps_the_strength_its_starter_gives(tiny_db, folder):
+def test_follow_up_has_no_strength_of_its_starter(tiny_db, folder):
     con, _ = tiny_db
     for i, b in enumerate('LMH'):
         _add(con, 'Akuma', P1, 989 + i, 'SPA_HYAKKI', _attack(b + 'K'))
     _add(con, 'Akuma', P1, 1001, 'SPA_HYAKKI_GOSHO', dict(_attack('HP'), vote={'LP': 20, 'MP': 20, 'HP': 20}))   # one id for every button
     _add(con, 'Akuma', P2, 1001, 'SPA_HYAKKI_GOSHO', _attack('HP'))
     m = _newest(MF.build(con, folder=folder), 'Akuma')
-    assert m[1001]['label'] == 'Demon Raid > Demon Guillotine (H)'
+    assert m[1001]['label'] == 'Demon Guillotine (Demon Raid~P)'
 
 
 def test_a_name_that_always_reads_its_strength_keeps_it(tiny_db, folder):
@@ -177,7 +177,7 @@ def test_relabel_changes_labels_and_no_hitbox_moves_only(tiny_db, folder, monkey
         m.setattr(MF, 'analyzer_labels', lambda chars, ids: 0)
         MF.build(con, folder=folder)
     old = {i: x['label'] for i, x in _newest(MF.load_export(folder), 'Elena').items()}
-    assert old[971] == 'Lynx Song > Leopard Snap (L)'
+    assert old[971] == 'Leopard Snap (Lynx Song~6LK) (L)'
     _capcom(folder, 'elena', _row('L Lynx Song', '236LP', strength='L')); CC.clear_cache()
     assert MF.relabel(con, folder, dry=True)[0] == 1
     assert _newest(MF.load_export(folder), 'Elena')[971]['label'] == old[971]            # dry: nothing written
@@ -198,7 +198,7 @@ def test_relabel_command_keeps_the_old_table(tiny_db, folder, monkeypatch):
     con, path = tiny_db; _elena(con); con.commit()
     MF.build(con, folder=folder)
     f = os.path.join(folder, 'move_frames.json')
-    old = open(f, encoding='utf-8').read().replace('"Lynx Song > Leopard Snap"', '"Lynx Song > Leopard Snap (L)"')
+    old = open(f, encoding='utf-8').read().replace('"Leopard Snap (Lynx Song~6LK)"', '"Leopard Snap (Lynx Song~6LK) (L)"')
     open(f, 'w', encoding='utf-8').write(old)
     real_relabel, real_load, real_connect = MF.relabel, MF.load_export, store.connect
     monkeypatch.setattr(MF, 'FRAME_DATA', folder)
@@ -210,7 +210,7 @@ def test_relabel_command_keeps_the_old_table(tiny_db, folder, monkeypatch):
     cli.main(['frames', 'relabel'])
     kept = glob.glob(f + '.bak-*')
     assert len(kept) == 1 and open(kept[0], encoding='utf-8').read() == old
-    assert _newest(real_load(folder), 'Elena')[971]['label'] == 'Lynx Song > Leopard Snap'
+    assert _newest(real_load(folder), 'Elena')[971]['label'] == 'Leopard Snap (Lynx Song~6LK)'
     assert not FD.ships(os.path.basename(kept[0]))           # stays out of the repos
     monkeypatch.setattr('time.strftime', lambda *a: 'later')
     cli.main(['frames', 'relabel'])                          # nothing left to change: no second copy

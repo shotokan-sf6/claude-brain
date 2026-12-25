@@ -23,7 +23,13 @@ ARCHITECTURE.md text, why a step is needed, runtimes). `code finish` is optional
            SHOTOKAN_SESSION=finish-tNNN for that step; one full backup when the window opens (store.backup_recent: none
            in a short window); released after the last lock step, also on a failure. Steps between two lock steps run
            inside the window without SHOTOKAN_SESSION (a step that writes but isn't marked is refused by the lock).
+  on_fail  optional text printed when that step fails (how to go on, when it isn't "fix it and run code finish again").
   manual   printed, never run: the to-do list at the end.
+
+Publish hold (T-223): a run with lock steps writes shotokan\publishhold.py's file once it has the lock, before the backup and
+the first of them, and takes it away only when every step ran. After a failure, a crash or a restart the lock is free or
+can be released, but nothing is published until the run was finished or `publish hold --clear` says so.
+Warnings (T-223): every output line of a step with WARNING in it is kept in finish.json and listed again at the end.
 
 Refused unless the ticket has landed (code stages: every staged file equals tools\, or a land is recorded and nothing was
 staged after it). Every step's output goes to the console and to work\<ticket>\finish.log; work\<ticket>\finish.json
@@ -40,6 +46,9 @@ from . import codetry as CT
 FORBIDDEN = [(r'cli\.py$', r'^code$', r'^(land|approve|ship|finish)$', None), (r'cli\.py$', r'^db$', r'^lock$', None),
              (r'cli\.py$', r'^db$', r'^restore', None), (r'cli\.py$', r'^db$', r'^prune-backups$', '--apply'),
              (r'cli\.py$', r'^publish$', None, None)]
+
+
+WARN_MAX = 300   # warning lines kept in finish.json
 
 
 class FinishError(SystemExit):
@@ -124,6 +133,7 @@ def _save_state(folder, st):
 def finish(ticket, dry=False, start=None, folder=None, home=None, db=None, root=None, path=None, say=print):
     """`code finish T-NN [--dry] [--from N]`. Returns the exit code."""
     from .store import lock as DBL
+    from . import publishhold as PH
     home = home or paths.HOME
     db = db or paths.DB
     folder = folder or CT.ticket_dir(ticket)
@@ -153,7 +163,13 @@ def finish(ticket, dry=False, start=None, folder=None, home=None, db=None, root=
     log.write(f'\n==== {_now()} code finish {ticket or tk} from step {first}\n')
     held = False
     env0 = {k: v for k, v in os.environ.items() if k != DBL.SESSION_ENV}
-    st = dict(steps=len(steps), done=[d for d in st.get('done', []) if d['n'] < first and d['n'] in done])
+    st = dict(steps=len(steps), done=[d for d in st.get('done', []) if d['n'] < first and d['n'] in done],
+              warnings=[w for w in st.get('warnings', []) if 0 < w['n'] < first])
+    skipped = [i for i in range(1, first) if 'run' in steps[i - 1] and i not in done]
+    if skipped:
+        w = f"WARNING step {', '.join(map(str, skipped))} skipped (--from {first}) and not recorded as run here: it must have been run by hand"
+        say(w); log.write(w + '\n')
+        st['warnings'].append(dict(n=0, line=w[8:]))
     code = 0
     try:
         for i in range(first, len(steps) + 1):
@@ -165,6 +181,7 @@ def finish(ticket, dry=False, start=None, folder=None, home=None, db=None, root=
                 DBL.acquire(label, db, kind='session', session=label, short=short, wait=True, hours=a.get('hours'),
                             timeout=a['wait_minutes'] * 60 if a.get('wait_minutes') else None, say=lambda m: say(m))
                 held = True
+                PH.put(label, db, ticket=f'T-{tk}', why=f'code finish T-{tk} has not finished')   # before anything is written (T-223)
                 os.environ[DBL.SESSION_ENV] = label
                 try:
                     from . import store
@@ -185,12 +202,14 @@ def finish(ticket, dry=False, start=None, folder=None, home=None, db=None, root=
                                  encoding='utf-8', errors='replace')
             for line in p.stdout:
                 say(line.rstrip('\n')); log.write(line)
+                if 'WARNING' in line and len(st['warnings']) < WARN_MAX: st['warnings'].append(dict(n=i, line=line.strip()))
             rc = p.wait()
             secs = time.time() - t0
             log.write(f'---- step {i}: exit {rc} in {secs:.0f} s\n'); log.flush()
             if rc != 0:
                 say(f'step {i} failed (exit {rc}); fix it and run code finish {ticket or "T-" + tk} again (resumes at step {i})')
-                code = rc; break
+                if s.get('on_fail'): say(f"step {i}: {s['on_fail']}")
+                code = rc; _save_state(folder, st); break
             st['done'].append(dict(n=i, run=s['run'], at=_now(), secs=round(secs)))
             _save_state(folder, st)
             if held and i == lock_steps[-1]:
@@ -204,6 +223,12 @@ def finish(ticket, dry=False, start=None, folder=None, home=None, db=None, root=
             except DBL.Locked:
                 pass
         log.close()
+    if st['warnings']:
+        say(f"{len(st['warnings'])} warning line(s) from the steps:\n" + '\n'.join(f"  {w['n'] or '-'}: {w['line']}" for w in st['warnings']))
+    if code and label in PH.read(db):
+        say(f'publishing stays on hold until this run has finished (py tools\\cli.py publish hold shows it; --clear {label} takes it away)')
+    if code == 0 and PH.clear(label, db):
+        say('the publish hold is cleared')
     manual = [f"  {i}. {s['manual']}" for i, s in enumerate(steps, 1) if 'manual' in s]
     if code == 0:
         say('all steps ran' + ('; by hand:\n' + '\n'.join(manual) if manual else ''))
