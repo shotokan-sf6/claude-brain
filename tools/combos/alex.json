@@ -1,7 +1,7 @@
 {
  "character": "Alex",
- "built_from": "sf6.db combo_routes (3674 combos, routes seen 2+ times)",
- "notes": "Groups every combo that character landed by route and starter type (clean hit / counter hit / punish counter), and writes\ntools/combos/<char>.json: for each route its starter, the Drive and super it needs (from its steps: DRC 3 bars, DR 1 bar, each\nOD move 2 bars; SA1/SA2/SA3 and CA 1/2/3/3 super bars), where it was landed (corner when the victim started within 2.5 of the\nwall), how often, best and median damage per starter type, how often it killed, and the farthest players' distance at the\nfirst hit it was landed from (max_dist; the lethal check only offers a route inside that range), and the oki it leaves when it\ndoesn't kill (oki: the median frame advantage when both players are free again, hits.kd_adv, its range, how many combos it's\nmeasured on, and the most common way the victim got up: hard knockdown, back recovery, normal recovery or none; 2026-11-30).\nMai: route steps tagged \"(Homura)\" are powered-up specials; `stocks` is how many flame stocks the route uses (2026-12-01).\nKimberly (T-136, 2026-12-18): `stocks` is how many spray cans the route throws (a 'Spray can' step 1, 'Double Spray Cans' 2,\nkimberly_stocks.cans_in; a can that opened the combo counts, since combo_routes.stocks_before is read before its throw).\nA route seen fewer than MIN times is left out.\nThe 'hand' section of an existing file (hand-added routes, e.g. from the wiki) is kept as is.\nSuper levels (2026-12-08): every label style the analyzer uses counts: SA1-3, Critical Art / CA (3), \"Super Lv1\" / \"Super LV3\",\n\"Super 01\" / \"Super 2\", \"Misogi (level 2 super)\" (super_level). Before this, those unnamed styles counted as 0 bars.\nComposed super routes (2026-12-08, the 'composed' section): super-ending routes rarely repeat exactly (each one seen once), so\nnone reached MIN and the lethal check never offered a super. For each route in 'seen' without a super, ending in move X,\na \"route > S\" is added for each super S that the character has gone into from X at least TRANS_MIN times in any combo. Its\ndamage is the route's median plus the super's added damage: the median of (combo damage - the median damage of the same\ncombo without the super) over that character's combos ending X > S, grouped by the steps before the super (1-2, 3-4, 5+;\nfalls back to all lengths). Needs ADD_MIN such pairs. Composed routes carry seen 0, `composed_from` and `super_add`; the\nlethal check marks them 'likely'.\nCounter flags (2026-12-16, T-63): `flagged` per route is {starter type: uses} counted only in games whose capture has the\ncounter flags (shotokan/counterflags.py); lethal_check.drc_needs learns button > DRC > button links from it, since an older\ncapture's \"clean hit\" may have been a punish counter. `damage` keeps every game.\nStarters and max_dist (2026-12-17, T-104): a route's starter is the most common starter among its uses that the analyzer\nnamed; a raw action name (RAW_NAME: ASSAULT_ROLE, BAS_STD_CRH, 5220_DRD_ML_ST, 623K_START_OD, _237 ...) never is, and a route\nwhose every use has one is left out (the full move vocabulary is T-90). max_dist is the farthest first-hit distance among the\nuses that starter opened: a use labelled with another starter doesn't set it (Mai 2MP > Ryuuenbu (H) > Hissatsu Shinobi\nBachi (L) read 2.42 units from one use whose first hit was an OD Kachousen landing during a forward dash, starter\nBAS_FORWARD_START, the route read from the 2MP after it; the starter's other 47 uses reach 1.05).\nPatches (T-105, shog 2026-12-18, grill P2 / P4): every use carries its game's patch (games.patch, shotokan/patches.py).\n`patches` per route is {version: uses} (untagged games count only in the pooled fields); a route used on two or more\npatches also gets `by_patch` {version: {seen, killed, best, damage, flagged, max_dist}}, the same fields from that patch's\nuses only (one patch: the pooled fields are that patch's). The file's `patch_order` lists the versions oldest first (the\npatches table's go-lives). Readers ask for a patch's view (lethal_check.library(char, patch), route_view): a route counts\nfrom the newest patch at or before it that saw it (its basis); one whose basis is older is kept, marked stale (\"not seen\nsince the patch\": might have changed), and a route seen only on later patches is left out, so an old set is judged\nagainst its own patch's routes. No data threshold: the first use on a new patch makes a route current again. Composed\nroutes take their base route's `patches` / `by_patch` (the super's added damage is pooled over patches); hand routes have\nno `patches` and count on every patch, never stale.",
+ "built_from": "sf6.db combo_routes (3691 combos, routes seen 2+ times)",
+ "notes": "Groups every combo that character landed by route and starter type (clean hit / counter hit / punish counter), and writes\ntools/combos/<char>.json: for each route its starter, the Drive and super it needs (from its steps: DRC 3 bars, DR 1 bar, each\nOD move 2 bars; SA1/SA2/SA3 and CA 1/2/3/3 super bars), where it was landed (corner when the victim started within 2.5 of the\nwall), how often, best and median damage per starter type, how often it killed, and the farthest players' distance at the\nfirst hit it was landed from (max_dist; the lethal check only offers a route inside that range), and the oki it leaves when it\ndoesn't kill (oki: the median frame advantage when both players are free again, hits.kd_adv, its range, how many combos it's\nmeasured on, and the most common way the victim got up: hard knockdown, back recovery, normal recovery or none; 2026-11-30).\nMai: route steps tagged \"(Homura)\" are powered-up specials; `stocks` is how many flame stocks the route uses (2026-12-01).\nKimberly (T-136, 2026-12-18): `stocks` is how many spray cans the route throws (a 'Spray can' step 1, 'Double Spray Cans' 2,\nkimberly_stocks.cans_in; a can that opened the combo counts, since combo_routes.stocks_before is read before its throw).\nA route seen fewer than MIN times is left out.\nThe 'hand' section of an existing file (hand-added routes, e.g. from the wiki) is kept as is.\nSuper levels (2026-12-08): every label style the analyzer uses counts: SA1-3, Critical Art / CA (3), \"Super Lv1\" / \"Super LV3\",\n\"Super 01\" / \"Super 2\", \"Misogi (level 2 super)\" (super_level). Before this, those unnamed styles counted as 0 bars.\nComposed super routes (2026-12-08, the 'composed' section): super-ending routes rarely repeat exactly (each one seen once), so\nnone reached MIN and the lethal check never offered a super. For each route in 'seen' without a super, ending in move X,\na \"route > S\" is added for each super S that the character has gone into from X at least TRANS_MIN times in any combo. Its\ndamage is the route's median plus the super's added damage: the median of (combo damage - the median damage of the same\ncombo without the super) over that character's combos ending X > S, grouped by the steps before the super (1-2, 3-4, 5+;\nfalls back to all lengths). Needs ADD_MIN such pairs. Composed routes carry seen 0, `composed_from` and `super_add`; the\nlethal check marks them 'likely'.\nCounter flags (2026-12-16, T-63): `flagged` per route is {starter type: uses} counted only in games whose capture has the\ncounter flags (shotokan/counterflags.py), since an older capture's \"clean hit\" may have been a punish counter. `damage` keeps\nevery game.\nOpening links (T-238, 2026-12-25): the file's `links` is {opening ('X > Y', or 'X > DRC > Y'): {starter type: uses}} over every combo,\nthe ones seen once included, counted by combo_efficiency.link_uses: flagged captures only, and no oki, Drive Rush, perfect\nparry, install, stun or airborne start (those give more frames than the hit type says, or a juggle). lethal_check.links learns what\nan opening needs from it.\nStarters and max_dist (2026-12-17, T-104): a route's starter is the most common starter among its uses that the analyzer\nnamed; a raw action name (RAW_NAME: ASSAULT_ROLE, BAS_STD_CRH, 5220_DRD_ML_ST, 623K_START_OD, _237 ...) never is, and a route\nwhose every use has one is left out (the full move vocabulary is T-90). max_dist is the farthest first-hit distance among the\nuses that starter opened: a use labelled with another starter doesn't set it (Mai 2MP > Ryuuenbu (H) > Hissatsu Shinobi\nBachi (L) read 2.42 units from one use whose first hit was an OD Kachousen landing during a forward dash, starter\nBAS_FORWARD_START, the route read from the 2MP after it; the starter's other 47 uses reach 1.05).\nPatches (T-105, shog 2026-12-18, grill P2 / P4): every use carries its game's patch (games.patch, shotokan/patches.py).\n`patches` per route is {version: uses} (untagged games count only in the pooled fields); a route used on two or more\npatches also gets `by_patch` {version: {seen, killed, best, damage, flagged, max_dist}}, the same fields from that patch's\nuses only (one patch: the pooled fields are that patch's). The file's `patch_order` lists the versions oldest first (the\npatches table's go-lives). Readers ask for a patch's view (lethal_check.library(char, patch), route_view): a route counts\nfrom the newest patch at or before it that saw it (its basis); one whose basis is older is kept, marked stale (\"not seen\nsince the patch\": might have changed), and a route seen only on later patches is left out, so an old set is judged\nagainst its own patch's routes. No data threshold: the first use on a new patch makes a route current again. Composed\nroutes take their base route's `patches` / `by_patch` (the super's added damage is pooled over patches); hand routes have\nno `patches` and count on every patch, never stale.",
  "patch_order": [
   "20230724",
   "20230808",
@@ -27,6 +27,399 @@
   "20261013",
   "20261217"
  ],
+ "links": {
+  "2HP > Flash Axe (M)": {
+   "punish counter": 1
+  },
+  "2HP > Heavy Lariat (Prowler~HP)": {
+   "punish counter": 1
+  },
+  "2HP > Palm Jab (Prowler~LP)": {
+   "clean hit": 2,
+   "counter hit": 3
+  },
+  "2HP > Shoulder Launcher (Prowler~MP)": {
+   "punish counter": 1
+  },
+  "2HP > Slashing Elbow (Prowler~6~P)": {
+   "punish counter": 2
+  },
+  "2LK > 2LP": {
+   "clean hit": 5
+  },
+  "2LK > 5LP": {
+   "counter hit": 1
+  },
+  "2LK > Twisted Drop (2LK~HK)": {
+   "counter hit": 5
+  },
+  "2LP > 2MP": {
+   "punish counter": 9
+  },
+  "2LP > 5LK": {
+   "counter hit": 1
+  },
+  "2LP > 5LP": {
+   "counter hit": 5,
+   "punish counter": 1
+  },
+  "2LP > 5MP": {
+   "counter hit": 2,
+   "punish counter": 5
+  },
+  "2LP > Air Knee Smash (H)": {
+   "punish counter": 1
+  },
+  "2LP > DRC > 2HP": {
+   "counter hit": 1
+  },
+  "2LP > DRC > 2LP": {
+   "punish counter": 2
+  },
+  "2LP > DRC > 5MP": {
+   "counter hit": 1
+  },
+  "2LP > Flash Axe (L)": {
+   "counter hit": 9,
+   "clean hit": 7,
+   "punish counter": 4
+  },
+  "2LP > Flash Chop (OD)": {
+   "punish counter": 3
+  },
+  "2MK > 2LP": {
+   "counter hit": 2
+  },
+  "2MK > 5LK": {
+   "punish counter": 1
+  },
+  "2MK > Flash Axe (L)": {
+   "clean hit": 1
+  },
+  "2MP > 2LP": {
+   "punish counter": 1
+  },
+  "2MP > DRC > 2HP": {
+   "punish counter": 8,
+   "counter hit": 6
+  },
+  "2MP > DRC > 2LK": {
+   "counter hit": 1
+  },
+  "2MP > DRC > 2MK": {
+   "punish counter": 1
+  },
+  "2MP > DRC > 4MK": {
+   "clean hit": 6,
+   "punish counter": 13,
+   "counter hit": 12
+  },
+  "2MP > DRC > 5MK": {
+   "counter hit": 1
+  },
+  "2MP > DRC > 5MP": {
+   "clean hit": 3,
+   "counter hit": 5,
+   "punish counter": 3
+  },
+  "2MP > Flash Axe (L)": {
+   "counter hit": 1
+  },
+  "2MP > Flash Axe (M)": {
+   "counter hit": 8,
+   "punish counter": 7
+  },
+  "2MP > Flash Chop (OD)": {
+   "clean hit": 1,
+   "counter hit": 1
+  },
+  "2MP > SA2 Sledgecross Hammer": {
+   "punish counter": 1
+  },
+  "4MK > 5LK": {
+   "counter hit": 1
+  },
+  "5HK > 5HP": {
+   "punish counter": 1
+  },
+  "5HK > 5MP": {
+   "punish counter": 1
+  },
+  "5HK > 5[HP] (hold)": {
+   "punish counter": 1
+  },
+  "5HK > DR > 2HP": {
+   "punish counter": 1
+  },
+  "5HK > DR > 2MP": {
+   "punish counter": 1
+  },
+  "5HP > 2LK": {
+   "punish counter": 1
+  },
+  "5HP > 2LP": {
+   "punish counter": 1,
+   "counter hit": 2
+  },
+  "5HP > 2MP": {
+   "punish counter": 7
+  },
+  "5HP > 5LK": {
+   "counter hit": 1,
+   "punish counter": 1
+  },
+  "5HP > 5MP": {
+   "punish counter": 8
+  },
+  "5HP > SA1 Raging Spear": {
+   "counter hit": 3
+  },
+  "5LK > DRC > 2LP": {
+   "clean hit": 1
+  },
+  "5LK > DRC > 4MK": {
+   "counter hit": 2
+  },
+  "5LK > DRC > 5LP": {
+   "punish counter": 4,
+   "counter hit": 7,
+   "clean hit": 1
+  },
+  "5LK > Flash Axe (L)": {
+   "counter hit": 6,
+   "clean hit": 6
+  },
+  "5LK > Flash Axe (M)": {
+   "counter hit": 1
+  },
+  "5LK > Flash Chop (OD)": {
+   "punish counter": 1,
+   "counter hit": 3,
+   "clean hit": 2
+  },
+  "5LP > 2HP": {
+   "punish counter": 2
+  },
+  "5LP > 2LP": {
+   "counter hit": 5,
+   "clean hit": 3,
+   "punish counter": 3
+  },
+  "5LP > 2MK": {
+   "punish counter": 1
+  },
+  "5LP > 2MP": {
+   "punish counter": 2
+  },
+  "5LP > 5LK": {
+   "punish counter": 2,
+   "counter hit": 3
+  },
+  "5LP > 5MP": {
+   "punish counter": 18,
+   "counter hit": 11
+  },
+  "5LP > Air Knee Smash (H)": {
+   "counter hit": 1,
+   "punish counter": 2
+  },
+  "5LP > Air Knee Smash (OD)": {
+   "punish counter": 2
+  },
+  "5LP > DRC > 5LP": {
+   "punish counter": 2,
+   "counter hit": 2,
+   "clean hit": 1
+  },
+  "5LP > Flash Axe (L)": {
+   "clean hit": 5,
+   "punish counter": 5,
+   "counter hit": 3
+  },
+  "5LP > Flash Chop (OD)": {
+   "counter hit": 1,
+   "clean hit": 1,
+   "punish counter": 1
+  },
+  "5MK > 2LP": {
+   "counter hit": 1
+  },
+  "5MP > 2LP": {
+   "counter hit": 1
+  },
+  "5MP > 2MP": {
+   "punish counter": 1
+  },
+  "5MP > DRC > 2HP": {
+   "counter hit": 6,
+   "punish counter": 15,
+   "clean hit": 3
+  },
+  "5MP > DRC > 2MK": {
+   "counter hit": 1
+  },
+  "5MP > DRC > 4MK": {
+   "punish counter": 4,
+   "counter hit": 5
+  },
+  "5MP > DRC > 5HP": {
+   "punish counter": 1
+  },
+  "5MP > DRC > 5MP": {
+   "counter hit": 1
+  },
+  "5MP > Flash Chop (OD)": {
+   "counter hit": 1,
+   "punish counter": 1
+  },
+  "5MP > Palm Strikes (5MP~HP)": {
+   "counter hit": 6,
+   "clean hit": 3,
+   "punish counter": 4
+  },
+  "5[HK] (hold) > 5[HP] (hold)": {
+   "punish counter": 12
+  },
+  "5[HK] (hold) > Shoulder Launcher (Prowler~MP)": {
+   "punish counter": 8
+  },
+  "5[HK] (hold) > Slashing Elbow (Prowler~6~P)": {
+   "punish counter": 2
+  },
+  "5[HP] (hold) > Flash Chop": {
+   "punish counter": 8,
+   "counter hit": 5,
+   "clean hit": 1
+  },
+  "5[HP] (hold) > Flash Chop (OD)": {
+   "punish counter": 1
+  },
+  "6MP > 5MP": {
+   "clean hit": 1
+  },
+  "Air Stampede (Prowler~MK) > Air Knee Smash (H)": {
+   "punish counter": 2
+  },
+  "Air Stampede (Prowler~MK) > Air Knee Smash (M)": {
+   "punish counter": 1
+  },
+  "Air Stampede (Prowler~MK) > DR > 2HP": {
+   "punish counter": 13
+  },
+  "Air Stampede (Prowler~MK) > DR > 2LP": {
+   "punish counter": 1
+  },
+  "Drive Impact > 2HP": {
+   "clean hit": 12,
+   "counter hit": 1
+  },
+  "Drive Impact > 5MP": {
+   "clean hit": 1
+  },
+  "Drive Impact > 5[HP] (hold)": {
+   "clean hit": 3,
+   "counter hit": 2
+  },
+  "Drive Impact > Palm Jab (Prowler~LP)": {
+   "clean hit": 6
+  },
+  "Drive Impact > j.HK": {
+   "clean hit": 15
+  },
+  "Flash Axe (L) > 2LP": {
+   "counter hit": 2
+  },
+  "Flash Axe (L) > 5LP": {
+   "counter hit": 5
+  },
+  "Flash Chop > 2HP": {
+   "punish counter": 9
+  },
+  "Flash Chop > Power Drop (OD)": {
+   "punish counter": 1
+  },
+  "Heavy Lariat (Prowler~HP) > 2HP": {
+   "punish counter": 4
+  },
+  "Heavy Lariat (Prowler~HP) > 2MP": {
+   "counter hit": 1
+  },
+  "Heavy Lariat (Prowler~HP) > 5LP": {
+   "clean hit": 2,
+   "counter hit": 1
+  },
+  "Heavy Lariat (Prowler~HP) > 5MP": {
+   "counter hit": 1
+  },
+  "Heavy Lariat (Prowler~HP) > Air Knee Smash (M)": {
+   "counter hit": 1
+  },
+  "Heavy Lariat (Prowler~HP) > Power Drop (OD)": {
+   "counter hit": 1
+  },
+  "Heavy Lariat (hold) (Prowler~[HP]) > 2HP": {
+   "punish counter": 10
+  },
+  "Heavy Lariat (hold) (Prowler~[HP]) > 2MP": {
+   "punish counter": 2
+  },
+  "Heavy Lariat (hold) (Prowler~[HP]) > 4MK": {
+   "punish counter": 1
+  },
+  "Heavy Lariat (hold) (Prowler~[HP]) > 5LP": {
+   "clean hit": 1
+  },
+  "Heavy Lariat (hold) (Prowler~[HP]) > 5MP": {
+   "punish counter": 9,
+   "counter hit": 5
+  },
+  "Heavy Lariat (hold) (Prowler~[HP]) > Air Knee Smash (H)": {
+   "punish counter": 1
+  },
+  "Heavy Lariat (hold) (Prowler~[HP]) > Air Knee Smash (M)": {
+   "counter hit": 1
+  },
+  "Heavy Lariat (hold) (Prowler~[HP]) > Power Drop": {
+   "counter hit": 1,
+   "punish counter": 1
+  },
+  "Heavy Lariat (hold) (Prowler~[HP]) > Power Drop (OD)": {
+   "punish counter": 7,
+   "counter hit": 2
+  },
+  "Palm Jab (Prowler~LP) > Flash Axe (L)": {
+   "punish counter": 1
+  },
+  "Palm Jab (Prowler~LP) > Heavy Lariat (Prowler~HP)": {
+   "punish counter": 3,
+   "counter hit": 2
+  },
+  "Palm Jab (Prowler~LP) > Shoulder Launcher (Prowler~MP)": {
+   "punish counter": 1
+  },
+  "Palm Jab (Prowler~LP) > Sweep Combination (Prowler~HK)": {
+   "counter hit": 1,
+   "punish counter": 1
+  },
+  "Shoulder Launcher (Prowler~MP) > Air Knee Smash (L)": {
+   "clean hit": 1
+  },
+  "Slashing Elbow (Prowler~6~P) > Air Knee Smash (H)": {
+   "counter hit": 1,
+   "punish counter": 1
+  },
+  "Slashing Elbow (Prowler~6~P) > Air Knee Smash (M)": {
+   "counter hit": 3,
+   "punish counter": 3
+  },
+  "Slashing Elbow (Prowler~6~P) > Air Knee Smash (OD)": {
+   "counter hit": 1,
+   "punish counter": 2
+  },
+  "Slashing Elbow (Prowler~6~P) > DR > 5LP": {
+   "counter hit": 2
+  }
+ },
  "seen": [
   {
    "route": "2HP > Palm Jab (Prowler~LP) > Heavy Lariat (Prowler~HP) > 5LK > Air Knee Smash (OD)",
@@ -1829,7 +2222,7 @@
    "drive": 2,
    "super": 0,
    "stocks": 0,
-   "seen": 2,
+   "seen": 3,
    "killed": 0,
    "damage": {
     "clean hit": {
@@ -1838,7 +2231,7 @@
      "median": 1340
     },
     "punish counter": {
-     "n": 1,
+     "n": 2,
      "best": 1590,
      "median": 1590
     }
@@ -1846,18 +2239,18 @@
    "best": 1590,
    "flagged": {
     "clean hit": 1,
-    "punish counter": 1
+    "punish counter": 2
    },
    "max_dist": 1.58,
    "oki": {
-    "adv": 44,
+    "adv": 41,
     "min": 37,
     "max": 51,
-    "n": 2,
+    "n": 3,
     "knockdown": "back recovery"
    },
    "patches": {
-    "20261217": 2
+    "20261217": 3
    }
   },
   {
@@ -2086,7 +2479,7 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 26,
+   "seen": 27,
    "killed": 0,
    "damage": {
     "clean hit": {
@@ -2095,7 +2488,7 @@
      "median": 1100
     },
     "counter hit": {
-     "n": 13,
+     "n": 14,
      "best": 1290,
      "median": 1160
     },
@@ -2112,7 +2505,7 @@
    },
    "best": 1328,
    "flagged": {
-    "counter hit": 8,
+    "counter hit": 9,
     "clean hit": 8,
     "reversal": 1,
     "punish counter": 1
@@ -2122,12 +2515,12 @@
     "adv": 3,
     "min": 3,
     "max": 26,
-    "n": 26,
+    "n": 27,
     "knockdown": "none"
    },
    "patches": {
     "20261013": 16,
-    "20261217": 10
+    "20261217": 11
    },
    "by_patch": {
     "20261013": {
@@ -2164,7 +2557,7 @@
      "max_dist": 1.62
     },
     "20261217": {
-     "seen": 10,
+     "seen": 11,
      "killed": 0,
      "best": 1230,
      "damage": {
@@ -2174,9 +2567,9 @@
        "median": 1020
       },
       "counter hit": {
-       "n": 3,
+       "n": 4,
        "best": 1160,
-       "median": 1000
+       "median": 1080
       },
       "punish counter": {
        "n": 1,
@@ -2185,7 +2578,7 @@
       }
      },
      "flagged": {
-      "counter hit": 3,
+      "counter hit": 4,
       "clean hit": 6,
       "punish counter": 1
      },
@@ -2394,7 +2787,7 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 13,
+   "seen": 14,
    "killed": 0,
    "damage": {
     "clean hit": {
@@ -2408,28 +2801,28 @@
      "median": 1160
     },
     "punish counter": {
-     "n": 2,
+     "n": 3,
      "best": 1290,
-     "median": 1225
+     "median": 1290
     }
    },
    "best": 1290,
    "flagged": {
     "counter hit": 1,
     "clean hit": 2,
-    "punish counter": 2
+    "punish counter": 3
    },
    "max_dist": 1.53,
    "oki": {
     "adv": 3,
     "min": 3,
     "max": 26,
-    "n": 13,
+    "n": 14,
     "knockdown": "none"
    },
    "patches": {
     "20261013": 10,
-    "20261217": 3
+    "20261217": 4
    },
    "by_patch": {
     "20261013": {
@@ -2455,7 +2848,7 @@
      "max_dist": 1.53
     },
     "20261217": {
-     "seen": 3,
+     "seen": 4,
      "killed": 0,
      "best": 1290,
      "damage": {
@@ -2465,14 +2858,14 @@
        "median": 940
       },
       "punish counter": {
-       "n": 2,
+       "n": 3,
        "best": 1290,
-       "median": 1225
+       "median": 1290
       }
      },
      "flagged": {
       "clean hit": 1,
-      "punish counter": 2
+      "punish counter": 3
      },
      "max_dist": 1.38
     }
@@ -3427,7 +3820,7 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 16,
+   "seen": 17,
    "killed": 1,
    "damage": {
     "clean hit": {
@@ -3441,7 +3834,7 @@
      "median": 1720
     },
     "punish counter": {
-     "n": 5,
+     "n": 6,
      "best": 2058,
      "median": 1720
     }
@@ -3449,7 +3842,7 @@
    "best": 2058,
    "flagged": {
     "counter hit": 7,
-    "punish counter": 4,
+    "punish counter": 5,
     "clean hit": 2
    },
    "max_dist": 1.99,
@@ -3457,12 +3850,12 @@
     "adv": 46,
     "min": 32,
     "max": 46,
-    "n": 13,
+    "n": 14,
     "knockdown": "back recovery"
    },
    "patches": {
     "20261013": 11,
-    "20261217": 5
+    "20261217": 6
    },
    "by_patch": {
     "20261013": {
@@ -3494,9 +3887,9 @@
      "max_dist": 1.99
     },
     "20261217": {
-     "seen": 5,
+     "seen": 6,
      "killed": 1,
-     "best": 1720,
+     "best": 1820,
      "damage": {
       "clean hit": {
        "n": 1,
@@ -3509,14 +3902,14 @@
        "median": 1720
       },
       "punish counter": {
-       "n": 2,
-       "best": 1720,
+       "n": 3,
+       "best": 1820,
        "median": 1720
       }
      },
      "flagged": {
       "counter hit": 2,
-      "punish counter": 2,
+      "punish counter": 3,
       "clean hit": 1
      },
      "max_dist": 1.69
@@ -7829,7 +8222,7 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 33,
+   "seen": 34,
    "killed": 0,
    "damage": {
     "clean hit": {
@@ -7838,7 +8231,7 @@
      "median": 1440
     },
     "counter hit": {
-     "n": 12,
+     "n": 13,
      "best": 1920,
      "median": 1560
     },
@@ -7851,7 +8244,7 @@
    "best": 1920,
    "flagged": {
     "clean hit": 10,
-    "counter hit": 7,
+    "counter hit": 8,
     "punish counter": 6
    },
    "max_dist": 1.72,
@@ -7859,12 +8252,12 @@
     "adv": 24,
     "min": 19,
     "max": 47,
-    "n": 32,
+    "n": 33,
     "knockdown": "hard knockdown"
    },
    "patches": {
     "20261013": 23,
-    "20261217": 10
+    "20261217": 11
    },
    "by_patch": {
     "20261013": {
@@ -7896,7 +8289,7 @@
      "max_dist": 1.72
     },
     "20261217": {
-     "seen": 10,
+     "seen": 11,
      "killed": 0,
      "best": 1920,
      "damage": {
@@ -7906,7 +8299,7 @@
        "median": 1440
       },
       "counter hit": {
-       "n": 3,
+       "n": 4,
        "best": 1920,
        "median": 1560
       },
@@ -7918,10 +8311,10 @@
      },
      "flagged": {
       "punish counter": 2,
-      "counter hit": 3,
+      "counter hit": 4,
       "clean hit": 5
      },
-     "max_dist": 1.45
+     "max_dist": 1.67
     }
    }
   },
@@ -9433,11 +9826,11 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 4,
+   "seen": 5,
    "killed": 1,
    "damage": {
     "clean hit": {
-     "n": 3,
+     "n": 4,
      "best": 2080,
      "median": 1880
     },
@@ -9449,19 +9842,20 @@
    },
    "best": 2080,
    "flagged": {
-    "punish counter": 1
+    "punish counter": 1,
+    "clean hit": 1
    },
    "max_dist": 1.35,
    "oki": {
     "adv": 5,
     "min": 5,
-    "max": 5,
-    "n": 3,
+    "max": 46,
+    "n": 4,
     "knockdown": "none"
    },
    "patches": {
     "20261013": 3,
-    "20261217": 1
+    "20261217": 2
    },
    "by_patch": {
     "20261013": {
@@ -9479,10 +9873,15 @@
      "max_dist": 1.35
     },
     "20261217": {
-     "seen": 1,
+     "seen": 2,
      "killed": 0,
      "best": 2080,
      "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 1880,
+       "median": 1880
+      },
       "punish counter": {
        "n": 1,
        "best": 2080,
@@ -9490,9 +9889,10 @@
       }
      },
      "flagged": {
-      "punish counter": 1
+      "punish counter": 1,
+      "clean hit": 1
      },
-     "max_dist": 0.75
+     "max_dist": 0.87
     }
    }
   },
@@ -11587,6 +11987,79 @@
        "n": 1,
        "best": 3428,
        "median": 3428
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 0.75
+    }
+   }
+  },
+  {
+   "route": "Heavy Lariat (hold) (Prowler~[HP]) > Power Drop (OD) > Hyper Bomb (Power Drop~6)",
+   "starter": "Heavy Lariat (hold) (Prowler~[HP])",
+   "position": "corner",
+   "drive": 2,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 1,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 3520,
+     "median": 3520
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 2438,
+     "median": 2438
+    }
+   },
+   "best": 3520,
+   "flagged": {
+    "counter hit": 1,
+    "punish counter": 1
+   },
+   "max_dist": 1.21,
+   "oki": {
+    "adv": 42,
+    "min": 42,
+    "max": 42,
+    "n": 1,
+    "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 1,
+     "killed": 0,
+     "best": 3520,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 3520,
+       "median": 3520
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 1.21
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 1,
+     "best": 2438,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 2438,
+       "median": 2438
       }
      },
      "flagged": {
@@ -15078,7 +15551,7 @@
      "median": 3273
     },
     "counter hit": {
-     "n": 13,
+     "n": 14,
      "best": 3463,
      "median": 3333
     },
@@ -15094,7 +15567,7 @@
     }
    },
    "flagged": {
-    "counter hit": 8,
+    "counter hit": 9,
     "clean hit": 8,
     "reversal": 1,
     "punish counter": 1
@@ -15108,7 +15581,7 @@
    "transition_seen": 10,
    "patches": {
     "20261013": 16,
-    "20261217": 10
+    "20261217": 11
    },
    "by_patch": {
     "20261013": {
@@ -15155,9 +15628,9 @@
        "median": 3193
       },
       "counter hit": {
-       "n": 3,
+       "n": 4,
        "best": 3333,
-       "median": 3173
+       "median": 3253
       },
       "punish counter": {
        "n": 1,
@@ -15166,7 +15639,7 @@
       }
      },
      "flagged": {
-      "counter hit": 3,
+      "counter hit": 4,
       "clean hit": 6,
       "punish counter": 1
      },
@@ -15282,15 +15755,15 @@
      "median": 3333
     },
     "punish counter": {
-     "n": 2,
+     "n": 3,
      "best": 3463,
-     "median": 3398
+     "median": 3463
     }
    },
    "flagged": {
     "counter hit": 1,
     "clean hit": 2,
-    "punish counter": 2
+    "punish counter": 3
    },
    "best": 3463,
    "max_dist": 1.53,
@@ -15301,7 +15774,7 @@
    "transition_seen": 10,
    "patches": {
     "20261013": 10,
-    "20261217": 3
+    "20261217": 4
    },
    "by_patch": {
     "20261013": {
@@ -15337,14 +15810,14 @@
        "median": 3113
       },
       "punish counter": {
-       "n": 2,
+       "n": 3,
        "best": 3463,
-       "median": 3398
+       "median": 3463
       }
      },
      "flagged": {
       "clean hit": 1,
-      "punish counter": 2
+      "punish counter": 3
      },
      "max_dist": 1.38
     }
@@ -15481,7 +15954,7 @@
      "median": 3020
     },
     "counter hit": {
-     "n": 13,
+     "n": 14,
      "best": 3210,
      "median": 3080
     },
@@ -15497,7 +15970,7 @@
     }
    },
    "flagged": {
-    "counter hit": 8,
+    "counter hit": 9,
     "clean hit": 8,
     "reversal": 1,
     "punish counter": 1
@@ -15511,7 +15984,7 @@
    "transition_seen": 26,
    "patches": {
     "20261013": 16,
-    "20261217": 10
+    "20261217": 11
    },
    "by_patch": {
     "20261013": {
@@ -15558,9 +16031,9 @@
        "median": 2940
       },
       "counter hit": {
-       "n": 3,
+       "n": 4,
        "best": 3080,
-       "median": 2920
+       "median": 3000
       },
       "punish counter": {
        "n": 1,
@@ -15569,7 +16042,7 @@
       }
      },
      "flagged": {
-      "counter hit": 3,
+      "counter hit": 4,
       "clean hit": 6,
       "punish counter": 1
      },
@@ -15686,14 +16159,14 @@
      "median": 2188
     },
     "punish counter": {
-     "n": 1,
+     "n": 2,
      "best": 2438,
      "median": 2438
     }
    },
    "flagged": {
     "clean hit": 1,
-    "punish counter": 1
+    "punish counter": 2
    },
    "best": 2438,
    "max_dist": 1.58,
@@ -15703,7 +16176,7 @@
    "super_add_n": 4,
    "transition_seen": 16,
    "patches": {
-    "20261217": 2
+    "20261217": 3
    }
   },
   {
@@ -16220,14 +16693,14 @@
      "median": 3970
     },
     "punish counter": {
-     "n": 5,
+     "n": 6,
      "best": 4308,
      "median": 3970
     }
    },
    "flagged": {
     "counter hit": 7,
-    "punish counter": 4,
+    "punish counter": 5,
     "clean hit": 2
    },
    "best": 4308,
@@ -16239,7 +16712,7 @@
    "transition_seen": 3,
    "patches": {
     "20261013": 11,
-    "20261217": 5
+    "20261217": 6
    },
    "by_patch": {
     "20261013": {
@@ -16273,7 +16746,7 @@
     "20261217": {
      "seen": 0,
      "killed": 0,
-     "best": 3970,
+     "best": 4070,
      "damage": {
       "clean hit": {
        "n": 1,
@@ -16286,14 +16759,14 @@
        "median": 3970
       },
       "punish counter": {
-       "n": 2,
-       "best": 3970,
+       "n": 3,
+       "best": 4070,
        "median": 3970
       }
      },
      "flagged": {
       "counter hit": 2,
-      "punish counter": 2,
+      "punish counter": 3,
       "clean hit": 1
      },
      "max_dist": 1.69
@@ -16415,14 +16888,14 @@
      "median": 3570
     },
     "punish counter": {
-     "n": 5,
+     "n": 6,
      "best": 3908,
      "median": 3570
     }
    },
    "flagged": {
     "counter hit": 7,
-    "punish counter": 4,
+    "punish counter": 5,
     "clean hit": 2
    },
    "best": 3908,
@@ -16434,7 +16907,7 @@
    "transition_seen": 14,
    "patches": {
     "20261013": 11,
-    "20261217": 5
+    "20261217": 6
    },
    "by_patch": {
     "20261013": {
@@ -16468,7 +16941,7 @@
     "20261217": {
      "seen": 0,
      "killed": 0,
-     "best": 3570,
+     "best": 3670,
      "damage": {
       "clean hit": {
        "n": 1,
@@ -16481,14 +16954,14 @@
        "median": 3570
       },
       "punish counter": {
-       "n": 2,
-       "best": 3570,
+       "n": 3,
+       "best": 3670,
        "median": 3570
       }
      },
      "flagged": {
       "counter hit": 2,
-      "punish counter": 2,
+      "punish counter": 3,
       "clean hit": 1
      },
      "max_dist": 1.69

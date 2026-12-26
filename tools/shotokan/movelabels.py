@@ -23,6 +23,7 @@ A follow-up is written 'Name (Parent~K)', target combos 'Name (5LP~LK)'. The par
                         it is a different move from 5LP (-3 / +4 on block)
   ref_label(label)      as Capcom's and FAT's rows are matched ('Sprint > Shadow Slide'); alias_label: as frame_data aliases are keyed
   input_of(label)       the input written in it ('5LP~LK'), drink mark or not
+  parents(char, label)  the specials a follow-up comes out of, named in its label or in FOLLOWS (T-238)
 """
 import hashlib
 import re
@@ -404,6 +405,30 @@ def input_of(lab):
         if st: steps[0] = re.sub(r'^(\d+)([PK])$', rf'\g<1>{st.group(1)}\2', steps[0])   # the label shows it once, after the input
         return '~'.join(steps)
     return None
+
+
+# follow-ups whose label doesn't name what they come out of (T-238); an input that starts with the starter's ('5MP~MP~MP') says it itself
+FOLLOWS = {'AKI': {'Nightshade Chaser': ('Nightshade Pulse',)},
+           'Arjun': {'Breathing Shockwave': ('Breathing Ring',), 'Justice Beyond': ('Cruel Shoulder',)},
+           'C.Viper': {'Double Burn': ('Burn Kick',), 'Knuckled Pursuit': ('Burn Kick',), 'Tracer Combination': ('Thunder Knuckle',)},
+           'Chun-Li': {'Lightning Kick Barrage': ('Hundred Lightning Kicks',)}, 'Jamie': {'Swagger Hermit Punch': ('Swagger Step',)},
+           'Ken': {'Kazekama Shin Kick': ('Jinrai Kick',), 'Gorai Axe Kick': ('Jinrai Kick',), 'Senka Snap Kick': ('Jinrai Kick',),
+                   'Kasai Thrust Kick': ('Kazekama Shin Kick', 'Gorai Axe Kick', 'Senka Snap Kick')},
+           'Yasmine': {'Alon': ('Daloy ng Tubig',), 'Alon 2': ('Alon', 'Daloy ng Tubig')}}   # stage 2 is sometimes skipped (rekka.py)
+
+
+def move_name(lab):
+    """The label's name alone: 'Justice Beyond (pillar strike) (L)' -> 'Justice Beyond'."""
+    return (lab or '').split(' (')[0]
+
+
+def parents(char, lab):
+    """The names of the specials a follow-up comes out of, from its label ('Slam Dunk (Rising Uppercut~PP)', 'Misogi (Gou Shoryuken
+    follow-up)', 'Arm of Justice follow-up (L)') or FOLLOWS; () when neither says (a target combo's step, a move of its own)."""
+    f, name = split_follow(lab), move_name(lab)
+    if f: return (f[1],)
+    m = re.search(r'\((.+) follow-up\)', lab or '') or re.match(r'(.+) follow-up$', name)
+    return (m.group(1),) if m else FOLLOWS.get(char, {}).get(name, ())
 
 
 def is_follow_up(lab):

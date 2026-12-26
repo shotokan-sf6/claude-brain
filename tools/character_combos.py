@@ -16,7 +16,7 @@ For each character, from its common starters (STARTER_MIN+ combos in the databas
   lethal      the most damaging route per starter for each Drive budget, with and without super, by position, split by what the
               start needs: clean-hit starts (the route works from a clean hit; damage on a clean hit and on a counter hit or
               punish counter, e.g. a shimmy), counter-hit starts (the first link needs +2) and punish counter / Drive Rush starts
-              (+4), from the first link's frame data (requires). Counter hits and punish counters add 20% of the starter's base
+              (+4), from what the opening link needs (requires: frame data and where it's been landed, T-238). Counter hits and punish counters add 20% of the starter's base
               damage, so uses are converted between the two. A combo that killed is capped by the life left, so it's a floor. Drive classes:
               no Drive, 1 OD (2 Drive), 1 DRC (3 Drive or less), 2 OD (4), 1 DRC + OD (4-6), 2 DRCs (4-6, burnout included)
 Starters whose chosen route continues the same way (the same steps after the starter: Cammy 2MK / 2MP / 5HP > DRC > ...)
@@ -98,37 +98,14 @@ def bad_drc(ch, route):
     return any(s.startswith('DRC') and steps[i - 1] in H and not re.search(r'\bSp\b', H[steps[i - 1]][3] or '') for i, s in enumerate(steps) if i)
 
 
-DRC_REQ = {}   # (char, "X > DRC > Y") -> what the opening needs, from where it's been landed (set in main from every combo)
-
-
-def drc_key(route):
-    steps = [re.sub(r'^DRC.*', 'DRC', x) for x in route.split(' > ')]
-    return ' > '.join(steps[:3]) if len(steps) > 2 and steps[1] == 'DRC' else None
-
-
-def learn_drc_links(rows):
-    """What a button > DRC > button opening needs (shog, 2026-12-02: Cammy 5LK > DRC > 5MP only on a counter hit or better).
-    Frame data can't say: it depends on how early the button is cancelled. Natural when it's been landed on a clean hit (not
-    meaty, no raw Drive Rush before) 2+ times and in 10%+ of its uses; else the weakest of counter hit / punish counter seen.
-    Clean and counter hits count only from captures with the counter flags (2026-12-16, T-63: E.link_cond; an older
-    capture's use counts as a punish counter)."""
-    cnt = C.defaultdict(C.Counter)
-    for r in rows:
-        k = drc_key(r['route'])
-        if k: cnt[(r['char'], k)][E.link_cond(r)] += 1
-    for key, c in cnt.items():
-        tot = sum(c.values())
-        if c['natural'] >= 2 and c['natural'] >= 0.1 * tot: DRC_REQ[key] = 'natural'
-        elif c['CH'] >= 1: DRC_REQ[key] = 'CH'
-        else: DRC_REQ[key] = 'PC'
+LINKS = {}   # char -> combo_efficiency.Links, set in build() from every combo
 
 
 def requires(ch, route):
-    """What the route's links need beyond a clean hit, from shog's known links and the wiki frame data (combo_efficiency)."""
-    rq = 'natural'
-    for need in [n for p, n in E.REQUIRES.get(ch, []) if re.search(p, route)] + [E.link_need(ch, route), DRC_REQ.get((ch, drc_key(route)))]:
-        if need and E.COND_ORDER.index(need) > E.COND_ORDER.index(rq): rq = need
-    return rq
+    """What the route's opening link needs beyond a clean hit: the same rule as the lethal check (combo_efficiency.Links.need, T-238).
+    Cammy 5LK > DRC > 5MP only on a counter hit or better (shog, 2026-12-02); Terry 2MP > Power Charge (H) on a punish counter."""
+    if ch not in LINKS: LINKS[ch] = E.Links(ch)
+    return LINKS[ch].need(route)
 
 
 def group(picks, member_keys):
@@ -553,7 +530,7 @@ def build(con, chars=None, dry_run=False, quiet=False):
     The ingest step `combos` calls this for the set's characters (2026-12-13); the efficiency calibration stays global."""
     E.MIN_USES = USES_TIERS[-1]
     cal, rows, table = E.build(con)
-    learn_drc_links(rows)
+    LINKS.clear(); LINKS.update({ch: E.Links(ch, u) for ch, u in E.link_uses(con).items()})
     lr = lethal_source(con)
     every = sorted({r['char'] for r in rows if r['char']})
     chars = [c for c in chars if c in every] if chars else every

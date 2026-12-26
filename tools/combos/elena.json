@@ -1,7 +1,7 @@
 {
  "character": "Elena",
- "built_from": "sf6.db combo_routes (6231 combos, routes seen 2+ times)",
- "notes": "Groups every combo that character landed by route and starter type (clean hit / counter hit / punish counter), and writes\ntools/combos/<char>.json: for each route its starter, the Drive and super it needs (from its steps: DRC 3 bars, DR 1 bar, each\nOD move 2 bars; SA1/SA2/SA3 and CA 1/2/3/3 super bars), where it was landed (corner when the victim started within 2.5 of the\nwall), how often, best and median damage per starter type, how often it killed, and the farthest players' distance at the\nfirst hit it was landed from (max_dist; the lethal check only offers a route inside that range), and the oki it leaves when it\ndoesn't kill (oki: the median frame advantage when both players are free again, hits.kd_adv, its range, how many combos it's\nmeasured on, and the most common way the victim got up: hard knockdown, back recovery, normal recovery or none; 2026-11-30).\nMai: route steps tagged \"(Homura)\" are powered-up specials; `stocks` is how many flame stocks the route uses (2026-12-01).\nKimberly (T-136, 2026-12-18): `stocks` is how many spray cans the route throws (a 'Spray can' step 1, 'Double Spray Cans' 2,\nkimberly_stocks.cans_in; a can that opened the combo counts, since combo_routes.stocks_before is read before its throw).\nA route seen fewer than MIN times is left out.\nThe 'hand' section of an existing file (hand-added routes, e.g. from the wiki) is kept as is.\nSuper levels (2026-12-08): every label style the analyzer uses counts: SA1-3, Critical Art / CA (3), \"Super Lv1\" / \"Super LV3\",\n\"Super 01\" / \"Super 2\", \"Misogi (level 2 super)\" (super_level). Before this, those unnamed styles counted as 0 bars.\nComposed super routes (2026-12-08, the 'composed' section): super-ending routes rarely repeat exactly (each one seen once), so\nnone reached MIN and the lethal check never offered a super. For each route in 'seen' without a super, ending in move X,\na \"route > S\" is added for each super S that the character has gone into from X at least TRANS_MIN times in any combo. Its\ndamage is the route's median plus the super's added damage: the median of (combo damage - the median damage of the same\ncombo without the super) over that character's combos ending X > S, grouped by the steps before the super (1-2, 3-4, 5+;\nfalls back to all lengths). Needs ADD_MIN such pairs. Composed routes carry seen 0, `composed_from` and `super_add`; the\nlethal check marks them 'likely'.\nCounter flags (2026-12-16, T-63): `flagged` per route is {starter type: uses} counted only in games whose capture has the\ncounter flags (shotokan/counterflags.py); lethal_check.drc_needs learns button > DRC > button links from it, since an older\ncapture's \"clean hit\" may have been a punish counter. `damage` keeps every game.\nStarters and max_dist (2026-12-17, T-104): a route's starter is the most common starter among its uses that the analyzer\nnamed; a raw action name (RAW_NAME: ASSAULT_ROLE, BAS_STD_CRH, 5220_DRD_ML_ST, 623K_START_OD, _237 ...) never is, and a route\nwhose every use has one is left out (the full move vocabulary is T-90). max_dist is the farthest first-hit distance among the\nuses that starter opened: a use labelled with another starter doesn't set it (Mai 2MP > Ryuuenbu (H) > Hissatsu Shinobi\nBachi (L) read 2.42 units from one use whose first hit was an OD Kachousen landing during a forward dash, starter\nBAS_FORWARD_START, the route read from the 2MP after it; the starter's other 47 uses reach 1.05).\nPatches (T-105, shog 2026-12-18, grill P2 / P4): every use carries its game's patch (games.patch, shotokan/patches.py).\n`patches` per route is {version: uses} (untagged games count only in the pooled fields); a route used on two or more\npatches also gets `by_patch` {version: {seen, killed, best, damage, flagged, max_dist}}, the same fields from that patch's\nuses only (one patch: the pooled fields are that patch's). The file's `patch_order` lists the versions oldest first (the\npatches table's go-lives). Readers ask for a patch's view (lethal_check.library(char, patch), route_view): a route counts\nfrom the newest patch at or before it that saw it (its basis); one whose basis is older is kept, marked stale (\"not seen\nsince the patch\": might have changed), and a route seen only on later patches is left out, so an old set is judged\nagainst its own patch's routes. No data threshold: the first use on a new patch makes a route current again. Composed\nroutes take their base route's `patches` / `by_patch` (the super's added damage is pooled over patches); hand routes have\nno `patches` and count on every patch, never stale.",
+ "built_from": "sf6.db combo_routes (6306 combos, routes seen 2+ times)",
+ "notes": "Groups every combo that character landed by route and starter type (clean hit / counter hit / punish counter), and writes\ntools/combos/<char>.json: for each route its starter, the Drive and super it needs (from its steps: DRC 3 bars, DR 1 bar, each\nOD move 2 bars; SA1/SA2/SA3 and CA 1/2/3/3 super bars), where it was landed (corner when the victim started within 2.5 of the\nwall), how often, best and median damage per starter type, how often it killed, and the farthest players' distance at the\nfirst hit it was landed from (max_dist; the lethal check only offers a route inside that range), and the oki it leaves when it\ndoesn't kill (oki: the median frame advantage when both players are free again, hits.kd_adv, its range, how many combos it's\nmeasured on, and the most common way the victim got up: hard knockdown, back recovery, normal recovery or none; 2026-11-30).\nMai: route steps tagged \"(Homura)\" are powered-up specials; `stocks` is how many flame stocks the route uses (2026-12-01).\nKimberly (T-136, 2026-12-18): `stocks` is how many spray cans the route throws (a 'Spray can' step 1, 'Double Spray Cans' 2,\nkimberly_stocks.cans_in; a can that opened the combo counts, since combo_routes.stocks_before is read before its throw).\nA route seen fewer than MIN times is left out.\nThe 'hand' section of an existing file (hand-added routes, e.g. from the wiki) is kept as is.\nSuper levels (2026-12-08): every label style the analyzer uses counts: SA1-3, Critical Art / CA (3), \"Super Lv1\" / \"Super LV3\",\n\"Super 01\" / \"Super 2\", \"Misogi (level 2 super)\" (super_level). Before this, those unnamed styles counted as 0 bars.\nComposed super routes (2026-12-08, the 'composed' section): super-ending routes rarely repeat exactly (each one seen once), so\nnone reached MIN and the lethal check never offered a super. For each route in 'seen' without a super, ending in move X,\na \"route > S\" is added for each super S that the character has gone into from X at least TRANS_MIN times in any combo. Its\ndamage is the route's median plus the super's added damage: the median of (combo damage - the median damage of the same\ncombo without the super) over that character's combos ending X > S, grouped by the steps before the super (1-2, 3-4, 5+;\nfalls back to all lengths). Needs ADD_MIN such pairs. Composed routes carry seen 0, `composed_from` and `super_add`; the\nlethal check marks them 'likely'.\nCounter flags (2026-12-16, T-63): `flagged` per route is {starter type: uses} counted only in games whose capture has the\ncounter flags (shotokan/counterflags.py), since an older capture's \"clean hit\" may have been a punish counter. `damage` keeps\nevery game.\nOpening links (T-238, 2026-12-25): the file's `links` is {opening ('X > Y', or 'X > DRC > Y'): {starter type: uses}} over every combo,\nthe ones seen once included, counted by combo_efficiency.link_uses: flagged captures only, and no oki, Drive Rush, perfect\nparry, install, stun or airborne start (those give more frames than the hit type says, or a juggle). lethal_check.links learns what\nan opening needs from it.\nStarters and max_dist (2026-12-17, T-104): a route's starter is the most common starter among its uses that the analyzer\nnamed; a raw action name (RAW_NAME: ASSAULT_ROLE, BAS_STD_CRH, 5220_DRD_ML_ST, 623K_START_OD, _237 ...) never is, and a route\nwhose every use has one is left out (the full move vocabulary is T-90). max_dist is the farthest first-hit distance among the\nuses that starter opened: a use labelled with another starter doesn't set it (Mai 2MP > Ryuuenbu (H) > Hissatsu Shinobi\nBachi (L) read 2.42 units from one use whose first hit was an OD Kachousen landing during a forward dash, starter\nBAS_FORWARD_START, the route read from the 2MP after it; the starter's other 47 uses reach 1.05).\nPatches (T-105, shog 2026-12-18, grill P2 / P4): every use carries its game's patch (games.patch, shotokan/patches.py).\n`patches` per route is {version: uses} (untagged games count only in the pooled fields); a route used on two or more\npatches also gets `by_patch` {version: {seen, killed, best, damage, flagged, max_dist}}, the same fields from that patch's\nuses only (one patch: the pooled fields are that patch's). The file's `patch_order` lists the versions oldest first (the\npatches table's go-lives). Readers ask for a patch's view (lethal_check.library(char, patch), route_view): a route counts\nfrom the newest patch at or before it that saw it (its basis); one whose basis is older is kept, marked stale (\"not seen\nsince the patch\": might have changed), and a route seen only on later patches is left out, so an old set is judged\nagainst its own patch's routes. No data threshold: the first use on a new patch makes a route current again. Composed\nroutes take their base route's `patches` / `by_patch` (the super's added damage is pooled over patches); hand routes have\nno `patches` and count on every patch, never stale.",
  "patch_order": [
   "20230724",
   "20230808",
@@ -27,6 +27,368 @@
   "20261013",
   "20261217"
  ],
+ "links": {
+  "2HP > Moon Glider (H)": {
+   "clean hit": 1
+  },
+  "2HP > Moon Glider (L)": {
+   "counter hit": 1
+  },
+  "2HP > Rhino Horn (H)": {
+   "punish counter": 1
+  },
+  "2HP > Spinning Scythe (H)": {
+   "clean hit": 1,
+   "punish counter": 1
+  },
+  "2LK > 2LP": {
+   "punish counter": 2,
+   "clean hit": 10,
+   "counter hit": 7
+  },
+  "2LP > 2LK": {
+   "punish counter": 1
+  },
+  "2LP > 2MK": {
+   "punish counter": 1
+  },
+  "2LP > 2MP": {
+   "punish counter": 27,
+   "counter hit": 1
+  },
+  "2LP > 5LK": {
+   "clean hit": 8,
+   "counter hit": 35,
+   "punish counter": 10
+  },
+  "2LP > 5LP": {
+   "counter hit": 3,
+   "punish counter": 2
+  },
+  "2LP > 5MK": {
+   "counter hit": 4,
+   "punish counter": 8
+  },
+  "2LP > 5MP": {
+   "punish counter": 6
+  },
+  "2LP > DRC > 2LP": {
+   "counter hit": 2,
+   "punish counter": 1,
+   "clean hit": 1
+  },
+  "2LP > Rhino Horn (L)": {
+   "clean hit": 3,
+   "punish counter": 5,
+   "counter hit": 1
+  },
+  "2LP > Scratch Wheel (H)": {
+   "counter hit": 1,
+   "clean hit": 1,
+   "punish counter": 1
+  },
+  "2LP > Scratch Wheel (L)": {
+   "clean hit": 1
+  },
+  "2LP > Spinning Scythe (L)": {
+   "counter hit": 17,
+   "punish counter": 22,
+   "clean hit": 5
+  },
+  "2MK > 2LP": {
+   "counter hit": 17,
+   "clean hit": 3,
+   "punish counter": 1
+  },
+  "2MK > 2MP": {
+   "punish counter": 15
+  },
+  "2MK > 5LK": {
+   "counter hit": 18
+  },
+  "2MK > 5LP": {
+   "counter hit": 1
+  },
+  "2MK > 5MK": {
+   "counter hit": 1
+  },
+  "2MK > 5MP": {
+   "punish counter": 1
+  },
+  "2MK > Fluttering Lark (2MK~HK)": {
+   "counter hit": 34,
+   "clean hit": 84,
+   "punish counter": 25
+  },
+  "2MP > 5LK": {
+   "counter hit": 1
+  },
+  "2MP > DRC > 2HK": {
+   "punish counter": 1
+  },
+  "2MP > DRC > 2HP": {
+   "counter hit": 4,
+   "punish counter": 3,
+   "clean hit": 1
+  },
+  "2MP > DRC > 2MP": {
+   "counter hit": 5,
+   "clean hit": 2
+  },
+  "2MP > DRC > 4HK": {
+   "punish counter": 2
+  },
+  "2MP > DRC > 5HP": {
+   "counter hit": 1
+  },
+  "2MP > DRC > 5MK": {
+   "punish counter": 68,
+   "counter hit": 81,
+   "clean hit": 18
+  },
+  "2MP > DRC > 5MP": {
+   "counter hit": 1
+  },
+  "2MP > Harvest Circle (Lynx Song~6MK)": {
+   "counter hit": 2
+  },
+  "2MP > Leopard Snap (Lynx Song~6LK)": {
+   "counter hit": 2
+  },
+  "2MP > Leopard Snap (Lynx Song~6LK) (OD)": {
+   "punish counter": 1
+  },
+  "2MP > Moon Glider (L)": {
+   "counter hit": 51,
+   "punish counter": 26,
+   "clean hit": 13
+  },
+  "2MP > Moon Glider (M)": {
+   "punish counter": 2
+  },
+  "2MP > SA2 Revival Dance": {
+   "counter hit": 1
+  },
+  "2MP > Spinning Scythe (H)": {
+   "punish counter": 8
+  },
+  "2MP > Spinning Scythe (OD)": {
+   "counter hit": 1
+  },
+  "5HK > 2LP": {
+   "counter hit": 16
+  },
+  "5HK > 2MP": {
+   "counter hit": 1
+  },
+  "5HK > Rhino Horn (OD)": {
+   "punish counter": 22
+  },
+  "5HK > Scratch Wheel (H)": {
+   "punish counter": 4
+  },
+  "5HP > Turning Tail (5HP~HP)": {
+   "counter hit": 5,
+   "punish counter": 89,
+   "clean hit": 2
+  },
+  "5LK > 2LP": {
+   "counter hit": 3
+  },
+  "5LK > DRC > 2LP": {
+   "counter hit": 17,
+   "clean hit": 5,
+   "punish counter": 2
+  },
+  "5LK > DRC > 5MK": {
+   "punish counter": 6,
+   "counter hit": 15
+  },
+  "5LK > Rhino Horn (L)": {
+   "punish counter": 3
+  },
+  "5LK > Rhino Horn (M)": {
+   "punish counter": 1
+  },
+  "5LP > 2LK": {
+   "counter hit": 1
+  },
+  "5LP > 2LP": {
+   "counter hit": 6,
+   "punish counter": 3
+  },
+  "5LP > 2MP": {
+   "punish counter": 4
+  },
+  "5LP > 5LK": {
+   "counter hit": 3
+  },
+  "5LP > DRC > 2LP": {
+   "punish counter": 1
+  },
+  "5MK > 2MP": {
+   "punish counter": 1
+  },
+  "5MK > 5LK": {
+   "clean hit": 2
+  },
+  "5MK > DRC > 5MK": {
+   "clean hit": 1,
+   "punish counter": 3,
+   "counter hit": 2
+  },
+  "5MK > Hind Kick (5MK~HK)": {
+   "counter hit": 18,
+   "punish counter": 12,
+   "clean hit": 1
+  },
+  "5MK > Spinning Scythe (H)": {
+   "punish counter": 12
+  },
+  "5MK > Spinning Scythe (OD)": {
+   "punish counter": 1
+  },
+  "5MP > 2LP": {
+   "counter hit": 27
+  },
+  "5MP > 5LK": {
+   "counter hit": 32,
+   "punish counter": 1
+  },
+  "5MP > 5LP": {
+   "counter hit": 3
+  },
+  "5MP > 5MK": {
+   "punish counter": 1
+  },
+  "5MP > DR > 2LP": {
+   "counter hit": 1
+  },
+  "5MP > SA1 Meteor Volley": {
+   "counter hit": 1
+  },
+  "5MP > Starling Beak (5MP~MP)": {
+   "counter hit": 75,
+   "clean hit": 45,
+   "punish counter": 166
+  },
+  "6HP > 5MK": {
+   "counter hit": 1
+  },
+  "6HP > Trunk Slap (6HP~HP)": {
+   "clean hit": 19,
+   "counter hit": 27,
+   "punish counter": 14
+  },
+  "6MK > 2LP": {
+   "counter hit": 1
+  },
+  "6MK > Handstand Whip (6MK~MK)": {
+   "counter hit": 4,
+   "clean hit": 48,
+   "punish counter": 5
+  },
+  "Drive Impact > 2HP": {
+   "clean hit": 17,
+   "counter hit": 1
+  },
+  "Drive Impact > 2MP": {
+   "clean hit": 3
+  },
+  "Drive Impact > 5HP": {
+   "clean hit": 45
+  },
+  "Drive Impact > Rhino Horn (OD)": {
+   "clean hit": 1
+  },
+  "Drive Impact > Scratch Wheel (OD)": {
+   "clean hit": 1
+  },
+  "Drive Impact > Spinning Scythe (H)": {
+   "clean hit": 1
+  },
+  "Drive Impact > Throw": {
+   "clean hit": 3
+  },
+  "Drive Impact > j.HP": {
+   "clean hit": 2
+  },
+  "Drive Impact > j.MP": {
+   "clean hit": 1
+  },
+  "Harvest Circle (Lynx Song~6MK) (OD) > Rhino Horn (L)": {
+   "punish counter": 1
+  },
+  "Harvest Circle (Lynx Song~6MK) > Rhino Horn (L)": {
+   "punish counter": 3
+  },
+  "Harvest Circle (Lynx Song~6MK) > Rhino Horn (M)": {
+   "punish counter": 1
+  },
+  "Harvest Circle (Lynx Song~6MK) > Rhino Horn (OD)": {
+   "counter hit": 1
+  },
+  "Harvest Circle (Lynx Song~6MK) > Scratch Wheel (OD)": {
+   "counter hit": 1,
+   "punish counter": 2
+  },
+  "Leopard Snap (Lynx Song~6LK) (OD) > Rhino Horn (OD)": {
+   "punish counter": 1
+  },
+  "Leopard Snap (Lynx Song~6LK) > DR > 2LP": {
+   "counter hit": 1
+  },
+  "Leopard Snap (Lynx Song~6LK) > Rhino Horn (OD)": {
+   "counter hit": 5,
+   "punish counter": 1
+  },
+  "Mallet Smash (Lynx Song~6HK) (OD) > 2LP": {
+   "clean hit": 3,
+   "counter hit": 1
+  },
+  "Mallet Smash (Lynx Song~6HK) > 2LP": {
+   "clean hit": 8,
+   "counter hit": 3,
+   "punish counter": 2
+  },
+  "Moon Glider (H) > Moon Glider follow-up (H)": {
+   "punish counter": 4,
+   "clean hit": 1
+  },
+  "Moon Glider (L) > 2LP": {
+   "counter hit": 1
+  },
+  "Moon Glider (L) > Moon Glider follow-up (L)": {
+   "punish counter": 5
+  },
+  "Moon Glider (M) > 5LK": {
+   "punish counter": 1
+  },
+  "Moon Glider (M) > Moon Glider follow-up (M)": {
+   "punish counter": 2
+  },
+  "Rhino Horn (OD) > Scratch Wheel (H)": {
+   "punish counter": 1
+  },
+  "SA1 Meteor Volley > Rhino Horn (OD)": {
+   "punish counter": 1
+  },
+  "SA1 Meteor Volley > Scratch Wheel (L)": {
+   "counter hit": 1
+  },
+  "Spinning Scythe (H) > Leopard Snap (Lynx Song~6LK)": {
+   "punish counter": 2
+  },
+  "Starling Beak (5MP~MP) > DRC > 2HP": {
+   "counter hit": 1
+  },
+  "Starling Beak (5MP~MP) > DRC > 2LP": {
+   "counter hit": 2
+  },
+  "Starling Beak (5MP~MP) > Moon Glider (L)": {
+   "counter hit": 3
+  }
+ },
  "seen": [
   {
    "route": "2HP > Moon Glider (L) > Moon Glider follow-up (L)",
@@ -2448,7 +2810,7 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 43,
+   "seen": 46,
    "killed": 2,
    "damage": {
     "clean hit": {
@@ -2462,9 +2824,9 @@
      "median": 1170
     },
     "punish counter": {
-     "n": 17,
+     "n": 20,
      "best": 1350,
-     "median": 1239
+     "median": 1350
     },
     "reversal": {
      "n": 11,
@@ -2476,20 +2838,20 @@
    "flagged": {
     "counter hit": 12,
     "reversal": 11,
-    "punish counter": 16,
+    "punish counter": 19,
     "clean hit": 3
    },
    "max_dist": 1.32,
    "oki": {
-    "adv": 44,
+    "adv": 39,
     "min": -51,
     "max": 44,
-    "n": 35,
+    "n": 38,
     "knockdown": "back recovery"
    },
    "patches": {
     "20261013": 37,
-    "20261217": 6
+    "20261217": 9
    },
    "by_patch": {
     "20261013": {
@@ -2527,9 +2889,9 @@
      "max_dist": 1.32
     },
     "20261217": {
-     "seen": 6,
+     "seen": 9,
      "killed": 0,
-     "best": 1290,
+     "best": 1350,
      "damage": {
       "clean hit": {
        "n": 1,
@@ -2542,14 +2904,14 @@
        "median": 1020
       },
       "punish counter": {
-       "n": 2,
-       "best": 1230,
-       "median": 1125
+       "n": 5,
+       "best": 1350,
+       "median": 1350
       }
      },
      "flagged": {
       "counter hit": 3,
-      "punish counter": 2,
+      "punish counter": 5,
       "clean hit": 1
      },
      "max_dist": 1.1
@@ -4897,7 +5259,7 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 12,
+   "seen": 13,
    "killed": 0,
    "damage": {
     "clean hit": {
@@ -4906,14 +5268,14 @@
      "median": 1470
     },
     "counter hit": {
-     "n": 10,
+     "n": 11,
      "best": 1590,
      "median": 1590
     }
    },
    "best": 1590,
    "flagged": {
-    "counter hit": 10,
+    "counter hit": 11,
     "clean hit": 2
    },
    "max_dist": 0.99,
@@ -4921,12 +5283,12 @@
     "adv": 34,
     "min": 34,
     "max": 44,
-    "n": 11,
+    "n": 12,
     "knockdown": "back recovery"
    },
    "patches": {
     "20261013": 11,
-    "20261217": 1
+    "20261217": 2
    },
    "by_patch": {
     "20261013": {
@@ -4952,18 +5314,18 @@
      "max_dist": 0.99
     },
     "20261217": {
-     "seen": 1,
+     "seen": 2,
      "killed": 0,
-     "best": 1380,
+     "best": 1590,
      "damage": {
       "counter hit": {
-       "n": 1,
-       "best": 1380,
-       "median": 1380
+       "n": 2,
+       "best": 1590,
+       "median": 1485
       }
      },
      "flagged": {
-      "counter hit": 1
+      "counter hit": 2
      },
      "max_dist": 0.7
     }
@@ -6909,7 +7271,7 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 57,
+   "seen": 58,
    "killed": 3,
    "damage": {
     "clean hit": {
@@ -6918,7 +7280,7 @@
      "median": 1880
     },
     "counter hit": {
-     "n": 29,
+     "n": 30,
      "best": 2000,
      "median": 2000
     },
@@ -6930,7 +7292,7 @@
    },
    "best": 2000,
    "flagged": {
-    "counter hit": 27,
+    "counter hit": 28,
     "punish counter": 16,
     "clean hit": 12
    },
@@ -6939,12 +7301,12 @@
     "adv": 39,
     "min": 39,
     "max": 49,
-    "n": 52,
+    "n": 53,
     "knockdown": "back recovery"
    },
    "patches": {
     "20261013": 56,
-    "20261217": 1
+    "20261217": 2
    },
    "by_patch": {
     "20261013": {
@@ -6976,17 +7338,23 @@
      "max_dist": 1.5
     },
     "20261217": {
-     "seen": 1,
+     "seen": 2,
      "killed": 0,
-     "best": 1880,
+     "best": 2000,
      "damage": {
       "clean hit": {
        "n": 1,
        "best": 1880,
        "median": 1880
+      },
+      "counter hit": {
+       "n": 1,
+       "best": 2000,
+       "median": 2000
       }
      },
      "flagged": {
+      "counter hit": 1,
       "clean hit": 1
      },
      "max_dist": 1.23
@@ -8456,29 +8824,29 @@
    "drive": 0,
    "super": 2,
    "stocks": 0,
-   "seen": 3,
+   "seen": 4,
    "killed": 0,
    "damage": {
     "clean hit": {
-     "n": 3,
+     "n": 4,
      "best": 3072,
      "median": 2528
     }
    },
    "best": 3072,
    "flagged": {
-    "clean hit": 3
+    "clean hit": 4
    },
    "max_dist": 0.8,
    "oki": {
     "adv": 1,
     "min": 1,
     "max": 35,
-    "n": 3,
+    "n": 4,
     "knockdown": "hard knockdown"
    },
    "patches": {
-    "20261217": 3
+    "20261217": 4
    }
   },
   {
@@ -8743,8 +9111,8 @@
    },
    "best": 2720,
    "flagged": {
-    "punish counter": 1,
-    "counter hit": 1
+    "counter hit": 1,
+    "punish counter": 1
    },
    "max_dist": 1.41,
    "oki": {
@@ -8790,8 +9158,8 @@
       }
      },
      "flagged": {
-      "punish counter": 1,
-      "counter hit": 1
+      "counter hit": 1,
+      "punish counter": 1
      },
      "max_dist": 1.41
     }
@@ -9492,6 +9860,79 @@
    }
   },
   {
+   "route": "5LK > DRC > 2LP > 2HP > Spinning Scythe (H) > Rhino Horn (L)",
+   "starter": "5LK",
+   "position": "midscreen",
+   "drive": 3,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 2022,
+     "median": 2022
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 2022,
+     "median": 2022
+    }
+   },
+   "best": 2022,
+   "flagged": {
+    "counter hit": 1,
+    "punish counter": 1
+   },
+   "max_dist": 1.8,
+   "oki": {
+    "adv": 44,
+    "min": 38,
+    "max": 50,
+    "n": 2,
+    "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 1,
+     "killed": 0,
+     "best": 2022,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 2022,
+       "median": 2022
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 1.8
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 2022,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 2022,
+       "median": 2022
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.54
+    }
+   }
+  },
+  {
    "route": "5LK > DRC > 5MK > 2HP > Spinning Scythe (H)",
    "starter": "5LK",
    "position": "midscreen",
@@ -9547,6 +9988,73 @@
    },
    "patches": {
     "20261013": 3
+   }
+  },
+  {
+   "route": "5LK > 2LP",
+   "starter": "5LK",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 810,
+     "median": 705
+    }
+   },
+   "best": 810,
+   "flagged": {
+    "counter hit": 2
+   },
+   "max_dist": 1.2,
+   "oki": {
+    "adv": -4,
+    "min": -13,
+    "max": 5,
+    "n": 2,
+    "knockdown": "none"
+   },
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 1,
+     "killed": 0,
+     "best": 810,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 810,
+       "median": 810
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 0.93
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 600,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 600,
+       "median": 600
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 1.2
+    }
    }
   },
   {
@@ -9737,6 +10245,44 @@
      },
      "max_dist": 1.36
     }
+   }
+  },
+  {
+   "route": "5LP > 2LP > Spinning Scythe (L)",
+   "starter": "5LP",
+   "position": "corner",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 1350,
+     "median": 1350
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 1020,
+     "median": 1020
+    }
+   },
+   "best": 1350,
+   "flagged": {
+    "punish counter": 1,
+    "counter hit": 1
+   },
+   "max_dist": 0.75,
+   "oki": {
+    "adv": -8,
+    "min": -50,
+    "max": 34,
+    "n": 2,
+    "knockdown": "none"
+   },
+   "patches": {
+    "20261217": 2
    }
   },
   {
@@ -10102,6 +10648,44 @@
     "min": 1,
     "max": 1,
     "n": 1,
+    "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261217": 2
+   }
+  },
+  {
+   "route": "5MK > Hind Kick (5MK~HK) > Spinning Scythe (OD) > Harvest Circle (Lynx Song~6MK) > Rhino Horn (L) > Scratch Wheel (H)",
+   "starter": "5MK",
+   "position": "corner",
+   "drive": 2,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 3210,
+     "median": 3210
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 3230,
+     "median": 3230
+    }
+   },
+   "best": 3230,
+   "flagged": {
+    "counter hit": 1,
+    "punish counter": 1
+   },
+   "max_dist": 1.14,
+   "oki": {
+    "adv": 24,
+    "min": 24,
+    "max": 24,
+    "n": 2,
     "knockdown": "hard knockdown"
    },
    "patches": {
@@ -15017,29 +15601,29 @@
    "drive": 0,
    "super": 2,
    "stocks": 0,
-   "seen": 3,
+   "seen": 4,
    "killed": 0,
    "damage": {
     "clean hit": {
-     "n": 3,
+     "n": 4,
      "best": 3940,
      "median": 3330
     }
    },
    "best": 3940,
    "flagged": {
-    "clean hit": 3
+    "clean hit": 4
    },
    "max_dist": 1.25,
    "oki": {
     "adv": 1,
     "min": 1,
     "max": 35,
-    "n": 3,
+    "n": 4,
     "knockdown": "hard knockdown"
    },
    "patches": {
-    "20261217": 3
+    "20261217": 4
    }
   },
   {
@@ -15240,6 +15824,38 @@
   {
    "route": "Drive Impact > 5HP > Turning Tail (5HP~HP)",
    "starter": "Drive Impact",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 3,
+   "killed": 2,
+   "damage": {
+    "clean hit": {
+     "n": 3,
+     "best": 2160,
+     "median": 1792
+    }
+   },
+   "best": 2160,
+   "flagged": {
+    "clean hit": 3
+   },
+   "max_dist": 0.74,
+   "oki": {
+    "adv": 45,
+    "min": 45,
+    "max": 45,
+    "n": 1,
+    "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261217": 3
+   }
+  },
+  {
+   "route": "Drive Impact > 5HP > Turning Tail (5HP~HP)",
+   "starter": "Drive Impact",
    "position": "corner",
    "drive": 0,
    "super": 0,
@@ -15264,38 +15880,6 @@
     "max": 45,
     "n": 1,
     "knockdown": "back recovery"
-   },
-   "patches": {
-    "20261217": 2
-   }
-  },
-  {
-   "route": "Drive Impact > 5HP > Turning Tail (5HP~HP)",
-   "starter": "Drive Impact",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 2,
-   "killed": 1,
-   "damage": {
-    "clean hit": {
-     "n": 2,
-     "best": 2160,
-     "median": 1976
-    }
-   },
-   "best": 2160,
-   "flagged": {
-    "clean hit": 2
-   },
-   "max_dist": 0.74,
-   "oki": {
-    "adv": 45,
-    "min": 45,
-    "max": 45,
-    "n": 1,
-    "knockdown": "hard knockdown"
    },
    "patches": {
     "20261217": 2
@@ -15382,8 +15966,8 @@
    },
    "best": 2540,
    "flagged": {
-    "punish counter": 2,
-    "counter hit": 1
+    "counter hit": 1,
+    "punish counter": 2
    },
    "max_dist": 1.02,
    "oki": {
@@ -16352,30 +16936,30 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 2,
+   "seen": 3,
    "killed": 0,
    "damage": {
     "punish counter": {
-     "n": 2,
+     "n": 3,
      "best": 1080,
      "median": 1080
     }
    },
    "best": 1080,
    "flagged": {
-    "punish counter": 2
+    "punish counter": 3
    },
-   "max_dist": 1.14,
+   "max_dist": 1.54,
    "oki": {
-    "adv": 1,
-    "min": 1,
+    "adv": -9,
+    "min": -19,
     "max": 1,
-    "n": 1,
+    "n": 2,
     "knockdown": "none"
    },
    "patches": {
     "20261013": 1,
-    "20261217": 1
+    "20261217": 2
    },
    "by_patch": {
     "20261013": {
@@ -16395,20 +16979,20 @@
      "max_dist": 1.06
     },
     "20261217": {
-     "seen": 1,
+     "seen": 2,
      "killed": 0,
      "best": 1080,
      "damage": {
       "punish counter": {
-       "n": 1,
+       "n": 2,
        "best": 1080,
        "median": 1080
       }
      },
      "flagged": {
-      "punish counter": 1
+      "punish counter": 2
      },
-     "max_dist": 1.14
+     "max_dist": 1.54
     }
    }
   },
@@ -17221,6 +17805,44 @@
    }
   },
   {
+   "route": "j.MK > 2MP > Moon Glider (L) > Moon Glider follow-up (L)",
+   "starter": "j.MK",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 3,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 2160,
+     "median": 2160
+    },
+    "punish counter": {
+     "n": 2,
+     "best": 2260,
+     "median": 2260
+    }
+   },
+   "best": 2260,
+   "flagged": {
+    "punish counter": 2,
+    "clean hit": 1
+   },
+   "max_dist": 1.54,
+   "oki": {
+    "adv": 44,
+    "min": 39,
+    "max": 49,
+    "n": 2,
+    "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261217": 3
+   }
+  },
+  {
    "route": "j.MK > 2LP > Spinning Scythe (L)",
    "starter": "j.MK",
    "position": "midscreen",
@@ -17436,6 +18058,71 @@
        "n": 1,
        "best": 3700,
        "median": 3700
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 0.85
+    }
+   }
+  },
+  {
+   "route": "2HP > Moon Glider (L) > Moon Glider follow-up (L) > Critical Art",
+   "starter": "2HP",
+   "position": "corner",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 3,
+     "best": 3514,
+     "median": 3514
+    }
+   },
+   "flagged": {
+    "counter hit": 3
+   },
+   "best": 3514,
+   "max_dist": 1.03,
+   "oki": null,
+   "composed_from": "2HP > Moon Glider (L) > Moon Glider follow-up (L)",
+   "super_add": 1494,
+   "super_add_n": 2,
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 2,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3514,
+     "damage": {
+      "counter hit": {
+       "n": 2,
+       "best": 3514,
+       "median": 3514
+      }
+     },
+     "flagged": {
+      "counter hit": 2
+     },
+     "max_dist": 1.03
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3514,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 3514,
+       "median": 3514
       }
      },
      "flagged": {
@@ -19110,6 +19797,34 @@
    }
   },
   {
+   "route": "2LP > 5MK > Hind Kick (5MK~HK) > Moon Glider (L) > Moon Glider follow-up (L) > Critical Art",
+   "starter": "2LP",
+   "position": "corner",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 3,
+     "best": 3314,
+     "median": 3314
+    }
+   },
+   "flagged": {},
+   "best": 3314,
+   "max_dist": 1.07,
+   "oki": null,
+   "composed_from": "2LP > 5MK > Hind Kick (5MK~HK) > Moon Glider (L) > Moon Glider follow-up (L)",
+   "super_add": 1494,
+   "super_add_n": 2,
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 3
+   }
+  },
+  {
    "route": "2LP > 5MP > Starling Beak (5MP~MP) > Rhino Horn (M) > SA3 Song of the Grasslands",
    "starter": "2LP",
    "position": "midscreen",
@@ -19137,6 +19852,113 @@
    "transition_seen": 43,
    "patches": {
     "20261013": 3
+   }
+  },
+  {
+   "route": "2LP > 2MP > Moon Glider (L) > Moon Glider follow-up (L) > Critical Art",
+   "starter": "2LP",
+   "position": "corner",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "punish counter": {
+     "n": 9,
+     "best": 3254,
+     "median": 3254
+    }
+   },
+   "flagged": {
+    "punish counter": 9
+   },
+   "best": 3254,
+   "max_dist": 1.4,
+   "oki": null,
+   "composed_from": "2LP > 2MP > Moon Glider (L) > Moon Glider follow-up (L)",
+   "super_add": 1494,
+   "super_add_n": 2,
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 9
+   }
+  },
+  {
+   "route": "2LP > 2MP > Moon Glider (L) > Moon Glider follow-up (L) > Critical Art",
+   "starter": "2LP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 3254,
+     "median": 3249
+    },
+    "punish counter": {
+     "n": 7,
+     "best": 3254,
+     "median": 3254
+    }
+   },
+   "flagged": {
+    "punish counter": 7,
+    "counter hit": 2
+   },
+   "best": 3254,
+   "max_dist": 1.49,
+   "oki": null,
+   "composed_from": "2LP > 2MP > Moon Glider (L) > Moon Glider follow-up (L)",
+   "super_add": 1494,
+   "super_add_n": 2,
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 8,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3254,
+     "damage": {
+      "counter hit": {
+       "n": 2,
+       "best": 3254,
+       "median": 3249
+      },
+      "punish counter": {
+       "n": 6,
+       "best": 3254,
+       "median": 3254
+      }
+     },
+     "flagged": {
+      "punish counter": 6,
+      "counter hit": 2
+     },
+     "max_dist": 1.49
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3254,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 3254,
+       "median": 3254
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.45
+    }
    }
   },
   {
@@ -19237,9 +20059,9 @@
      "median": 3010
     },
     "punish counter": {
-     "n": 17,
+     "n": 20,
      "best": 3190,
-     "median": 3079
+     "median": 3190
     },
     "reversal": {
      "n": 11,
@@ -19250,7 +20072,7 @@
    "flagged": {
     "counter hit": 12,
     "reversal": 11,
-    "punish counter": 16,
+    "punish counter": 19,
     "clean hit": 3
    },
    "best": 3190,
@@ -19262,7 +20084,7 @@
    "transition_seen": 11,
    "patches": {
     "20261013": 37,
-    "20261217": 6
+    "20261217": 9
    },
    "by_patch": {
     "20261013": {
@@ -19302,7 +20124,7 @@
     "20261217": {
      "seen": 0,
      "killed": 0,
-     "best": 3130,
+     "best": 3190,
      "damage": {
       "clean hit": {
        "n": 1,
@@ -19315,14 +20137,14 @@
        "median": 2860
       },
       "punish counter": {
-       "n": 2,
-       "best": 3070,
-       "median": 2965
+       "n": 5,
+       "best": 3190,
+       "median": 3190
       }
      },
      "flagged": {
       "counter hit": 3,
-      "punish counter": 2,
+      "punish counter": 5,
       "clean hit": 1
      },
      "max_dist": 1.1
@@ -21154,6 +21976,101 @@
    }
   },
   {
+   "route": "2MK > Fluttering Lark (2MK~HK) > Moon Glider (L) > Moon Glider follow-up (L) > Critical Art",
+   "starter": "2MK",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 21,
+     "best": 3716,
+     "median": 3334
+    },
+    "counter hit": {
+     "n": 9,
+     "best": 3454,
+     "median": 3454
+    },
+    "punish counter": {
+     "n": 2,
+     "best": 3454,
+     "median": 3454
+    }
+   },
+   "flagged": {
+    "counter hit": 8,
+    "punish counter": 2,
+    "clean hit": 21
+   },
+   "best": 3716,
+   "max_dist": 1.96,
+   "oki": null,
+   "composed_from": "2MK > Fluttering Lark (2MK~HK) > Moon Glider (L) > Moon Glider follow-up (L)",
+   "super_add": 1494,
+   "super_add_n": 2,
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 29,
+    "20261217": 3
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3716,
+     "damage": {
+      "clean hit": {
+       "n": 19,
+       "best": 3716,
+       "median": 3334
+      },
+      "counter hit": {
+       "n": 8,
+       "best": 3454,
+       "median": 3454
+      },
+      "punish counter": {
+       "n": 2,
+       "best": 3454,
+       "median": 3454
+      }
+     },
+     "flagged": {
+      "counter hit": 7,
+      "punish counter": 2,
+      "clean hit": 19
+     },
+     "max_dist": 1.96
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3454,
+     "damage": {
+      "clean hit": {
+       "n": 2,
+       "best": 3334,
+       "median": 3334
+      },
+      "counter hit": {
+       "n": 1,
+       "best": 3454,
+       "median": 3454
+      }
+     },
+     "flagged": {
+      "counter hit": 1,
+      "clean hit": 2
+     },
+     "max_dist": 1.46
+    }
+   }
+  },
+  {
    "route": "2MK > Fluttering Lark (2MK~HK) > Spinning Scythe (OD) > Rhino Horn (M) > SA3 Song of the Grasslands",
    "starter": "2MK",
    "position": "midscreen",
@@ -21309,6 +22226,161 @@
    }
   },
   {
+   "route": "2MK > 2MP > Moon Glider (L) > Moon Glider follow-up (L) > Critical Art",
+   "starter": "2MK",
+   "position": "corner",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 3614,
+     "median": 3614
+    },
+    "punish counter": {
+     "n": 3,
+     "best": 3614,
+     "median": 3614
+    }
+   },
+   "flagged": {
+    "punish counter": 3,
+    "counter hit": 2
+   },
+   "best": 3614,
+   "max_dist": 1.32,
+   "oki": null,
+   "composed_from": "2MK > 2MP > Moon Glider (L) > Moon Glider follow-up (L)",
+   "super_add": 1494,
+   "super_add_n": 2,
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 5
+   }
+  },
+  {
+   "route": "2MK > 2MP > Moon Glider (L) > Moon Glider follow-up (L) > Critical Art",
+   "starter": "2MK",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 3,
+     "best": 3494,
+     "median": 3494
+    },
+    "punish counter": {
+     "n": 3,
+     "best": 3614,
+     "median": 3614
+    }
+   },
+   "flagged": {
+    "clean hit": 3,
+    "punish counter": 3
+   },
+   "best": 3614,
+   "max_dist": 1.24,
+   "oki": null,
+   "composed_from": "2MK > 2MP > Moon Glider (L) > Moon Glider follow-up (L)",
+   "super_add": 1494,
+   "super_add_n": 2,
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 6
+   }
+  },
+  {
+   "route": "2MK > Fluttering Lark (2MK~HK) > Moon Glider (L) > Moon Glider follow-up (L) > Critical Art",
+   "starter": "2MK",
+   "position": "corner",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 5,
+     "best": 3334,
+     "median": 3334
+    },
+    "counter hit": {
+     "n": 8,
+     "best": 3454,
+     "median": 3454
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 3270,
+     "median": 3270
+    }
+   },
+   "flagged": {
+    "counter hit": 8,
+    "clean hit": 4,
+    "punish counter": 1
+   },
+   "best": 3454,
+   "max_dist": 1.61,
+   "oki": null,
+   "composed_from": "2MK > Fluttering Lark (2MK~HK) > Moon Glider (L) > Moon Glider follow-up (L)",
+   "super_add": 1494,
+   "super_add_n": 2,
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 13,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3454,
+     "damage": {
+      "clean hit": {
+       "n": 5,
+       "best": 3334,
+       "median": 3334
+      },
+      "counter hit": {
+       "n": 8,
+       "best": 3454,
+       "median": 3454
+      }
+     },
+     "flagged": {
+      "counter hit": 8,
+      "clean hit": 4
+     },
+     "max_dist": 1.61
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3270,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 3270,
+       "median": 3270
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.33
+    }
+   }
+  },
+  {
    "route": "2MK > 2LP > Spinning Scythe (L) > Critical Art",
    "starter": "2MK",
    "position": "midscreen",
@@ -21324,13 +22396,13 @@
      "median": 3276
     },
     "counter hit": {
-     "n": 10,
+     "n": 11,
      "best": 3396,
      "median": 3396
     }
    },
    "flagged": {
-    "counter hit": 10,
+    "counter hit": 11,
     "clean hit": 2
    },
    "best": 3396,
@@ -21342,7 +22414,7 @@
    "transition_seen": 5,
    "patches": {
     "20261013": 11,
-    "20261217": 1
+    "20261217": 2
    },
    "by_patch": {
     "20261013": {
@@ -21370,16 +22442,16 @@
     "20261217": {
      "seen": 0,
      "killed": 0,
-     "best": 3186,
+     "best": 3396,
      "damage": {
       "counter hit": {
-       "n": 1,
-       "best": 3186,
-       "median": 3186
+       "n": 2,
+       "best": 3396,
+       "median": 3291
       }
      },
      "flagged": {
-      "counter hit": 1
+      "counter hit": 2
      },
      "max_dist": 0.7
     }
@@ -23070,6 +24142,107 @@
    }
   },
   {
+   "route": "2MP > Moon Glider (L) > Moon Glider follow-up (L) > Critical Art",
+   "starter": "2MP",
+   "position": "corner",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 9,
+     "best": 3374,
+     "median": 3374
+    },
+    "counter hit": {
+     "n": 24,
+     "best": 3994,
+     "median": 3494
+    },
+    "punish counter": {
+     "n": 11,
+     "best": 3494,
+     "median": 3494
+    }
+   },
+   "flagged": {
+    "counter hit": 21,
+    "punish counter": 11,
+    "clean hit": 9
+   },
+   "best": 3994,
+   "max_dist": 1.58,
+   "oki": null,
+   "composed_from": "2MP > Moon Glider (L) > Moon Glider follow-up (L)",
+   "super_add": 1494,
+   "super_add_n": 2,
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 41,
+    "20261217": 3
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3994,
+     "damage": {
+      "clean hit": {
+       "n": 8,
+       "best": 3374,
+       "median": 3374
+      },
+      "counter hit": {
+       "n": 23,
+       "best": 3994,
+       "median": 3494
+      },
+      "punish counter": {
+       "n": 10,
+       "best": 3494,
+       "median": 3494
+      }
+     },
+     "flagged": {
+      "counter hit": 20,
+      "punish counter": 10,
+      "clean hit": 8
+     },
+     "max_dist": 1.52
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3494,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 3374,
+       "median": 3374
+      },
+      "counter hit": {
+       "n": 1,
+       "best": 3494,
+       "median": 3494
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 3494,
+       "median": 3494
+      }
+     },
+     "flagged": {
+      "counter hit": 1,
+      "punish counter": 1,
+      "clean hit": 1
+     },
+     "max_dist": 1.58
+    }
+   }
+  },
+  {
    "route": "2MP > DRC (burnout) > 5MK > 2HP > Spinning Scythe (H) > SA3 Song of the Grasslands",
    "starter": "2MP",
    "position": "midscreen",
@@ -23167,6 +24340,101 @@
       "punish counter": 1
      },
      "max_dist": 1.28
+    }
+   }
+  },
+  {
+   "route": "2MP > Moon Glider (L) > Moon Glider follow-up (L) > Critical Art",
+   "starter": "2MP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 12,
+     "best": 3374,
+     "median": 3374
+    },
+    "counter hit": {
+     "n": 30,
+     "best": 3494,
+     "median": 3494
+    },
+    "punish counter": {
+     "n": 16,
+     "best": 3494,
+     "median": 3494
+    }
+   },
+   "flagged": {
+    "counter hit": 28,
+    "punish counter": 16,
+    "clean hit": 12
+   },
+   "best": 3494,
+   "max_dist": 1.5,
+   "oki": null,
+   "composed_from": "2MP > Moon Glider (L) > Moon Glider follow-up (L)",
+   "super_add": 1494,
+   "super_add_n": 2,
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 56,
+    "20261217": 2
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3494,
+     "damage": {
+      "clean hit": {
+       "n": 11,
+       "best": 3374,
+       "median": 3374
+      },
+      "counter hit": {
+       "n": 29,
+       "best": 3494,
+       "median": 3494
+      },
+      "punish counter": {
+       "n": 16,
+       "best": 3494,
+       "median": 3494
+      }
+     },
+     "flagged": {
+      "counter hit": 27,
+      "punish counter": 16,
+      "clean hit": 11
+     },
+     "max_dist": 1.5
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3494,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 3374,
+       "median": 3374
+      },
+      "counter hit": {
+       "n": 1,
+       "best": 3494,
+       "median": 3494
+      }
+     },
+     "flagged": {
+      "counter hit": 1,
+      "clean hit": 1
+     },
+     "max_dist": 1.23
     }
    }
   },
@@ -23970,8 +25238,8 @@
     }
    },
    "flagged": {
-    "punish counter": 1,
-    "counter hit": 1
+    "counter hit": 1,
+    "punish counter": 1
    },
    "best": 5329,
    "max_dist": 1.41,
@@ -24016,8 +25284,8 @@
       }
      },
      "flagged": {
-      "punish counter": 1,
-      "counter hit": 1
+      "counter hit": 1,
+      "punish counter": 1
      },
      "max_dist": 1.41
     }
@@ -24333,8 +25601,8 @@
     }
    },
    "flagged": {
-    "punish counter": 1,
-    "counter hit": 1
+    "counter hit": 1,
+    "punish counter": 1
    },
    "best": 4260,
    "max_dist": 1.41,
@@ -24379,8 +25647,8 @@
       }
      },
      "flagged": {
-      "punish counter": 1,
-      "counter hit": 1
+      "counter hit": 1,
+      "punish counter": 1
      },
      "max_dist": 1.41
     }
@@ -24661,31 +25929,31 @@
    "damage": {
     "clean hit": {
      "n": 1,
-     "best": 3103,
-     "median": 3103
+     "best": 3047,
+     "median": 3047
     },
     "counter hit": {
      "n": 4,
-     "best": 3263,
-     "median": 3263
+     "best": 3207,
+     "median": 3207
     },
     "punish counter": {
      "n": 5,
-     "best": 3263,
-     "median": 2863
+     "best": 3207,
+     "median": 2807
     }
    },
    "flagged": {
     "counter hit": 3,
     "punish counter": 5
    },
-   "best": 3263,
+   "best": 3207,
    "max_dist": 1.98,
    "oki": null,
    "composed_from": "5HP > Turning Tail (5HP~HP)",
-   "super_add": 1503,
-   "super_add_n": 4,
-   "transition_seen": 8,
+   "super_add": 1447,
+   "super_add_n": 5,
+   "transition_seen": 10,
    "patches": {
     "20261013": 5,
     "20261217": 5
@@ -24694,22 +25962,22 @@
     "20261013": {
      "seen": 0,
      "killed": 0,
-     "best": 3263,
+     "best": 3207,
      "damage": {
       "clean hit": {
        "n": 1,
-       "best": 3103,
-       "median": 3103
+       "best": 3047,
+       "median": 3047
       },
       "counter hit": {
        "n": 2,
-       "best": 3263,
-       "median": 3063
+       "best": 3207,
+       "median": 3007
       },
       "punish counter": {
        "n": 2,
-       "best": 3263,
-       "median": 3063
+       "best": 3207,
+       "median": 3007
       }
      },
      "flagged": {
@@ -24721,17 +25989,17 @@
     "20261217": {
      "seen": 0,
      "killed": 0,
-     "best": 3263,
+     "best": 3207,
      "damage": {
       "counter hit": {
        "n": 2,
-       "best": 3263,
-       "median": 3263
+       "best": 3207,
+       "median": 3207
       },
       "punish counter": {
        "n": 3,
-       "best": 3263,
-       "median": 2763
+       "best": 3207,
+       "median": 2707
       }
      },
      "flagged": {
@@ -25024,6 +26292,77 @@
    "transition_seen": 13,
    "patches": {
     "20261013": 2
+   }
+  },
+  {
+   "route": "5LK > DRC > 2LP > 2HP > Spinning Scythe (H) > Rhino Horn (L) > SA3 Song of the Grasslands",
+   "starter": "5LK",
+   "position": "midscreen",
+   "drive": 3,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 4022,
+     "median": 4022
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 4022,
+     "median": 4022
+    }
+   },
+   "flagged": {
+    "counter hit": 1,
+    "punish counter": 1
+   },
+   "best": 4022,
+   "max_dist": 1.8,
+   "oki": null,
+   "composed_from": "5LK > DRC > 2LP > 2HP > Spinning Scythe (H) > Rhino Horn (L)",
+   "super_add": 2000,
+   "super_add_n": 2,
+   "transition_seen": 19,
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4022,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 4022,
+       "median": 4022
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 1.8
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4022,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 4022,
+       "median": 4022
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.54
+    }
    }
   },
   {
@@ -25367,6 +26706,77 @@
    }
   },
   {
+   "route": "5LK > DRC > 2LP > 2HP > Spinning Scythe (H) > Rhino Horn (L) > SA1 Meteor Volley",
+   "starter": "5LK",
+   "position": "midscreen",
+   "drive": 3,
+   "super": 1,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 2514,
+     "median": 2514
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 2514,
+     "median": 2514
+    }
+   },
+   "flagged": {
+    "counter hit": 1,
+    "punish counter": 1
+   },
+   "best": 2514,
+   "max_dist": 1.8,
+   "oki": null,
+   "composed_from": "5LK > DRC > 2LP > 2HP > Spinning Scythe (H) > Rhino Horn (L)",
+   "super_add": 492,
+   "super_add_n": 2,
+   "transition_seen": 6,
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 2514,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 2514,
+       "median": 2514
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 1.8
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 2514,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 2514,
+       "median": 2514
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.54
+    }
+   }
+  },
+  {
    "route": "5LK > Rhino Horn (L) > SA1 Meteor Volley",
    "starter": "5LK",
    "position": "midscreen",
@@ -25608,6 +27018,232 @@
      },
      "max_dist": 1.36
     }
+   }
+  },
+  {
+   "route": "5LP > 2MP > Moon Glider (L) > Moon Glider follow-up (L) > Critical Art",
+   "starter": "5LP",
+   "position": "corner",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 3254,
+     "median": 3254
+    },
+    "punish counter": {
+     "n": 2,
+     "best": 3254,
+     "median": 3254
+    }
+   },
+   "flagged": {
+    "punish counter": 2,
+    "counter hit": 1
+   },
+   "best": 3254,
+   "max_dist": 1.42,
+   "oki": null,
+   "composed_from": "5LP > 2MP > Moon Glider (L) > Moon Glider follow-up (L)",
+   "super_add": 1494,
+   "super_add_n": 2,
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 2,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3254,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 3254,
+       "median": 3254
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 3254,
+       "median": 3254
+      }
+     },
+     "flagged": {
+      "punish counter": 1,
+      "counter hit": 1
+     },
+     "max_dist": 1.42
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3254,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 3254,
+       "median": 3254
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 0.8
+    }
+   }
+  },
+  {
+   "route": "5LP > 2MP > Moon Glider (L) > Moon Glider follow-up (L) > Critical Art",
+   "starter": "5LP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 3,
+     "best": 3254,
+     "median": 3254
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 3254,
+     "median": 3254
+    }
+   },
+   "flagged": {
+    "counter hit": 3,
+    "punish counter": 1
+   },
+   "best": 3254,
+   "max_dist": 1.36,
+   "oki": null,
+   "composed_from": "5LP > 2MP > Moon Glider (L) > Moon Glider follow-up (L)",
+   "super_add": 1494,
+   "super_add_n": 2,
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 2,
+    "20261217": 2
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3254,
+     "damage": {
+      "counter hit": {
+       "n": 2,
+       "best": 3254,
+       "median": 3254
+      }
+     },
+     "flagged": {
+      "counter hit": 2
+     },
+     "max_dist": 1.07
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3254,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 3254,
+       "median": 3254
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 3254,
+       "median": 3254
+      }
+     },
+     "flagged": {
+      "punish counter": 1,
+      "counter hit": 1
+     },
+     "max_dist": 1.36
+    }
+   }
+  },
+  {
+   "route": "5LP > 2LP > Spinning Scythe (L) > Critical Art",
+   "starter": "5LP",
+   "position": "corner",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 3156,
+     "median": 3156
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 2826,
+     "median": 2826
+    }
+   },
+   "flagged": {
+    "punish counter": 1,
+    "counter hit": 1
+   },
+   "best": 3156,
+   "max_dist": 0.75,
+   "oki": null,
+   "composed_from": "5LP > 2LP > Spinning Scythe (L)",
+   "super_add": 1806,
+   "super_add_n": 5,
+   "transition_seen": 5,
+   "patches": {
+    "20261217": 2
+   }
+  },
+  {
+   "route": "5LP > 2LP > Spinning Scythe (L) > SA3 Song of the Grasslands",
+   "starter": "5LP",
+   "position": "corner",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 3064,
+     "median": 3064
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 2734,
+     "median": 2734
+    }
+   },
+   "flagged": {
+    "punish counter": 1,
+    "counter hit": 1
+   },
+   "best": 3064,
+   "max_dist": 0.75,
+   "oki": null,
+   "composed_from": "5LP > 2LP > Spinning Scythe (L)",
+   "super_add": 1714,
+   "super_add_n": 8,
+   "transition_seen": 11,
+   "patches": {
+    "20261217": 2
    }
   },
   {
@@ -26707,6 +28343,69 @@
       "punish counter": 1
      },
      "max_dist": 1.44
+    }
+   }
+  },
+  {
+   "route": "5MK > Hind Kick (5MK~HK) > Moon Glider (L) > Moon Glider follow-up (L) > Critical Art",
+   "starter": "5MK",
+   "position": "corner",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 3554,
+     "median": 3554
+    }
+   },
+   "flagged": {
+    "counter hit": 1
+   },
+   "best": 3554,
+   "max_dist": 1.3,
+   "oki": null,
+   "composed_from": "5MK > Hind Kick (5MK~HK) > Moon Glider (L) > Moon Glider follow-up (L)",
+   "super_add": 1494,
+   "super_add_n": 2,
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3554,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 3554,
+       "median": 3554
+      }
+     },
+     "flagged": {},
+     "max_dist": 0.99
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3554,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 3554,
+       "median": 3554
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 1.3
     }
    }
   },
@@ -29327,6 +31026,66 @@
    }
   },
   {
+   "route": "Drive Impact > 5HP > Turning Tail (5HP~HP) > SA2 Revival Dance",
+   "starter": "Drive Impact",
+   "position": "corner",
+   "drive": 0,
+   "super": 2,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 2,
+     "best": 3698,
+     "median": 3474
+    }
+   },
+   "flagged": {
+    "clean hit": 2
+   },
+   "best": 3698,
+   "max_dist": 0.79,
+   "oki": null,
+   "composed_from": "Drive Impact > 5HP > Turning Tail (5HP~HP)",
+   "super_add": 1538,
+   "super_add_n": 5,
+   "transition_seen": 10,
+   "patches": {
+    "20261217": 2
+   }
+  },
+  {
+   "route": "Drive Impact > 5HP > Turning Tail (5HP~HP) > SA3 Song of the Grasslands",
+   "starter": "Drive Impact",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 3,
+     "best": 3600,
+     "median": 3232
+    }
+   },
+   "flagged": {
+    "clean hit": 3
+   },
+   "best": 3600,
+   "max_dist": 0.74,
+   "oki": null,
+   "composed_from": "Drive Impact > 5HP > Turning Tail (5HP~HP)",
+   "super_add": 1440,
+   "super_add_n": 2,
+   "transition_seen": 2,
+   "patches": {
+    "20261217": 3
+   }
+  },
+  {
    "route": "Drive Impact > 5HP > Turning Tail (5HP~HP) > SA3 Song of the Grasslands",
    "starter": "Drive Impact",
    "position": "corner",
@@ -29352,66 +31111,6 @@
    "super_add": 1440,
    "super_add_n": 2,
    "transition_seen": 2,
-   "patches": {
-    "20261217": 2
-   }
-  },
-  {
-   "route": "Drive Impact > 5HP > Turning Tail (5HP~HP) > SA3 Song of the Grasslands",
-   "starter": "Drive Impact",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 2,
-     "best": 3600,
-     "median": 3416
-    }
-   },
-   "flagged": {
-    "clean hit": 2
-   },
-   "best": 3600,
-   "max_dist": 0.74,
-   "oki": null,
-   "composed_from": "Drive Impact > 5HP > Turning Tail (5HP~HP)",
-   "super_add": 1440,
-   "super_add_n": 2,
-   "transition_seen": 2,
-   "patches": {
-    "20261217": 2
-   }
-  },
-  {
-   "route": "Drive Impact > 5HP > Turning Tail (5HP~HP) > SA2 Revival Dance",
-   "starter": "Drive Impact",
-   "position": "corner",
-   "drive": 0,
-   "super": 2,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 2,
-     "best": 3514,
-     "median": 3290
-    }
-   },
-   "flagged": {
-    "clean hit": 2
-   },
-   "best": 3514,
-   "max_dist": 0.79,
-   "oki": null,
-   "composed_from": "Drive Impact > 5HP > Turning Tail (5HP~HP)",
-   "super_add": 1354,
-   "super_add_n": 4,
-   "transition_seen": 8,
    "patches": {
     "20261217": 2
    }
@@ -30217,6 +31916,81 @@
    }
   },
   {
+   "route": "Moon Glider (L) > Moon Glider follow-up (L) > Critical Art",
+   "starter": "Moon Glider (L)",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 3054,
+     "median": 3054
+    },
+    "punish counter": {
+     "n": 5,
+     "best": 3054,
+     "median": 3054
+    }
+   },
+   "flagged": {
+    "punish counter": 5
+   },
+   "best": 3054,
+   "max_dist": 1.64,
+   "oki": null,
+   "composed_from": "Moon Glider (L) > Moon Glider follow-up (L)",
+   "super_add": 1494,
+   "super_add_n": 2,
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 5,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3054,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 3054,
+       "median": 3054
+      },
+      "punish counter": {
+       "n": 4,
+       "best": 3054,
+       "median": 3054
+      }
+     },
+     "flagged": {
+      "punish counter": 4
+     },
+     "max_dist": 1.64
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3054,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 3054,
+       "median": 3054
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.09
+    }
+   }
+  },
+  {
    "route": "Starling Beak (5MP~MP) > DRC > 2LP > 2LK > 2LP > Rhino Horn (L) > SA3 Song of the Grasslands",
    "starter": "Starling Beak (5MP~MP)",
    "position": "midscreen",
@@ -30312,6 +32086,36 @@
    }
   },
   {
+   "route": "Starling Beak (5MP~MP) > Moon Glider (L) > Moon Glider follow-up (L) > Critical Art",
+   "starter": "Starling Beak (5MP~MP)",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 3,
+     "best": 3254,
+     "median": 3254
+    }
+   },
+   "flagged": {
+    "counter hit": 3
+   },
+   "best": 3254,
+   "max_dist": 1.37,
+   "oki": null,
+   "composed_from": "Starling Beak (5MP~MP) > Moon Glider (L) > Moon Glider follow-up (L)",
+   "super_add": 1494,
+   "super_add_n": 2,
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 3
+   }
+  },
+  {
    "route": "Starling Beak (5MP~MP) > DRC > 2LP > 2LK > 2LP > Rhino Horn (L) > SA1 Meteor Volley",
    "starter": "Starling Beak (5MP~MP)",
    "position": "midscreen",
@@ -30387,16 +32191,16 @@
    "killed": 0,
    "damage": {
     "punish counter": {
-     "n": 2,
+     "n": 3,
      "best": 2863,
      "median": 2863
     }
    },
    "flagged": {
-    "punish counter": 2
+    "punish counter": 3
    },
    "best": 2863,
-   "max_dist": 1.14,
+   "max_dist": 1.54,
    "oki": null,
    "composed_from": "j.HK > 2MP",
    "super_add": 1783,
@@ -30404,7 +32208,7 @@
    "transition_seen": 2,
    "patches": {
     "20261013": 1,
-    "20261217": 1
+    "20261217": 2
    },
    "by_patch": {
     "20261013": {
@@ -30429,15 +32233,15 @@
      "best": 2863,
      "damage": {
       "punish counter": {
-       "n": 1,
+       "n": 2,
        "best": 2863,
        "median": 2863
       }
      },
      "flagged": {
-      "punish counter": 1
+      "punish counter": 2
      },
-     "max_dist": 1.14
+     "max_dist": 1.54
     }
    }
   },
@@ -30861,6 +32665,95 @@
       "counter hit": 1
      },
      "max_dist": 0.78
+    }
+   }
+  },
+  {
+   "route": "j.HP > 2MP > Moon Glider (L) > Moon Glider follow-up (L) > Critical Art",
+   "starter": "j.HP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 3954,
+     "median": 3954
+    },
+    "counter hit": {
+     "n": 1,
+     "best": 4114,
+     "median": 4114
+    },
+    "punish counter": {
+     "n": 6,
+     "best": 4114,
+     "median": 4114
+    }
+   },
+   "flagged": {
+    "punish counter": 6,
+    "counter hit": 1,
+    "clean hit": 1
+   },
+   "best": 4114,
+   "max_dist": 1.62,
+   "oki": null,
+   "composed_from": "j.HP > 2MP > Moon Glider (L) > Moon Glider follow-up (L)",
+   "super_add": 1494,
+   "super_add_n": 2,
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 5,
+    "20261217": 3
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4114,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 4114,
+       "median": 4114
+      },
+      "punish counter": {
+       "n": 4,
+       "best": 4114,
+       "median": 4114
+      }
+     },
+     "flagged": {
+      "punish counter": 4,
+      "counter hit": 1
+     },
+     "max_dist": 1.62
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4114,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 3954,
+       "median": 3954
+      },
+      "punish counter": {
+       "n": 2,
+       "best": 4114,
+       "median": 4114
+      }
+     },
+     "flagged": {
+      "punish counter": 2,
+      "clean hit": 1
+     },
+     "max_dist": 1.22
     }
    }
   },
@@ -31337,6 +33230,78 @@
      },
      "max_dist": 0.35
     }
+   }
+  },
+  {
+   "route": "j.MK > 2MP > Moon Glider (L) > Moon Glider follow-up (L) > SA3 Song of the Grasslands",
+   "starter": "j.MK",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 3840,
+     "median": 3840
+    },
+    "punish counter": {
+     "n": 2,
+     "best": 3940,
+     "median": 3940
+    }
+   },
+   "flagged": {
+    "punish counter": 2,
+    "clean hit": 1
+   },
+   "best": 3940,
+   "max_dist": 1.54,
+   "oki": null,
+   "composed_from": "j.MK > 2MP > Moon Glider (L) > Moon Glider follow-up (L)",
+   "super_add": 1680,
+   "super_add_n": 11,
+   "transition_seen": 13,
+   "patches": {
+    "20261217": 3
+   }
+  },
+  {
+   "route": "j.MK > 2MP > Moon Glider (L) > Moon Glider follow-up (L) > Critical Art",
+   "starter": "j.MK",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 3654,
+     "median": 3654
+    },
+    "punish counter": {
+     "n": 2,
+     "best": 3754,
+     "median": 3754
+    }
+   },
+   "flagged": {
+    "punish counter": 2,
+    "clean hit": 1
+   },
+   "best": 3754,
+   "max_dist": 1.54,
+   "oki": null,
+   "composed_from": "j.MK > 2MP > Moon Glider (L) > Moon Glider follow-up (L)",
+   "super_add": 1494,
+   "super_add_n": 2,
+   "transition_seen": 3,
+   "patches": {
+    "20261217": 3
    }
   },
   {

@@ -1,7 +1,7 @@
 {
  "character": "Ryu",
- "built_from": "sf6.db combo_routes (11862 combos, routes seen 2+ times)",
- "notes": "Groups every combo that character landed by route and starter type (clean hit / counter hit / punish counter), and writes\ntools/combos/<char>.json: for each route its starter, the Drive and super it needs (from its steps: DRC 3 bars, DR 1 bar, each\nOD move 2 bars; SA1/SA2/SA3 and CA 1/2/3/3 super bars), where it was landed (corner when the victim started within 2.5 of the\nwall), how often, best and median damage per starter type, how often it killed, and the farthest players' distance at the\nfirst hit it was landed from (max_dist; the lethal check only offers a route inside that range), and the oki it leaves when it\ndoesn't kill (oki: the median frame advantage when both players are free again, hits.kd_adv, its range, how many combos it's\nmeasured on, and the most common way the victim got up: hard knockdown, back recovery, normal recovery or none; 2026-11-30).\nMai: route steps tagged \"(Homura)\" are powered-up specials; `stocks` is how many flame stocks the route uses (2026-12-01).\nKimberly (T-136, 2026-12-18): `stocks` is how many spray cans the route throws (a 'Spray can' step 1, 'Double Spray Cans' 2,\nkimberly_stocks.cans_in; a can that opened the combo counts, since combo_routes.stocks_before is read before its throw).\nA route seen fewer than MIN times is left out.\nThe 'hand' section of an existing file (hand-added routes, e.g. from the wiki) is kept as is.\nSuper levels (2026-12-08): every label style the analyzer uses counts: SA1-3, Critical Art / CA (3), \"Super Lv1\" / \"Super LV3\",\n\"Super 01\" / \"Super 2\", \"Misogi (level 2 super)\" (super_level). Before this, those unnamed styles counted as 0 bars.\nComposed super routes (2026-12-08, the 'composed' section): super-ending routes rarely repeat exactly (each one seen once), so\nnone reached MIN and the lethal check never offered a super. For each route in 'seen' without a super, ending in move X,\na \"route > S\" is added for each super S that the character has gone into from X at least TRANS_MIN times in any combo. Its\ndamage is the route's median plus the super's added damage: the median of (combo damage - the median damage of the same\ncombo without the super) over that character's combos ending X > S, grouped by the steps before the super (1-2, 3-4, 5+;\nfalls back to all lengths). Needs ADD_MIN such pairs. Composed routes carry seen 0, `composed_from` and `super_add`; the\nlethal check marks them 'likely'.\nCounter flags (2026-12-16, T-63): `flagged` per route is {starter type: uses} counted only in games whose capture has the\ncounter flags (shotokan/counterflags.py); lethal_check.drc_needs learns button > DRC > button links from it, since an older\ncapture's \"clean hit\" may have been a punish counter. `damage` keeps every game.\nStarters and max_dist (2026-12-17, T-104): a route's starter is the most common starter among its uses that the analyzer\nnamed; a raw action name (RAW_NAME: ASSAULT_ROLE, BAS_STD_CRH, 5220_DRD_ML_ST, 623K_START_OD, _237 ...) never is, and a route\nwhose every use has one is left out (the full move vocabulary is T-90). max_dist is the farthest first-hit distance among the\nuses that starter opened: a use labelled with another starter doesn't set it (Mai 2MP > Ryuuenbu (H) > Hissatsu Shinobi\nBachi (L) read 2.42 units from one use whose first hit was an OD Kachousen landing during a forward dash, starter\nBAS_FORWARD_START, the route read from the 2MP after it; the starter's other 47 uses reach 1.05).\nPatches (T-105, shog 2026-12-18, grill P2 / P4): every use carries its game's patch (games.patch, shotokan/patches.py).\n`patches` per route is {version: uses} (untagged games count only in the pooled fields); a route used on two or more\npatches also gets `by_patch` {version: {seen, killed, best, damage, flagged, max_dist}}, the same fields from that patch's\nuses only (one patch: the pooled fields are that patch's). The file's `patch_order` lists the versions oldest first (the\npatches table's go-lives). Readers ask for a patch's view (lethal_check.library(char, patch), route_view): a route counts\nfrom the newest patch at or before it that saw it (its basis); one whose basis is older is kept, marked stale (\"not seen\nsince the patch\": might have changed), and a route seen only on later patches is left out, so an old set is judged\nagainst its own patch's routes. No data threshold: the first use on a new patch makes a route current again. Composed\nroutes take their base route's `patches` / `by_patch` (the super's added damage is pooled over patches); hand routes have\nno `patches` and count on every patch, never stale.",
+ "built_from": "sf6.db combo_routes (11903 combos, routes seen 2+ times)",
+ "notes": "Groups every combo that character landed by route and starter type (clean hit / counter hit / punish counter), and writes\ntools/combos/<char>.json: for each route its starter, the Drive and super it needs (from its steps: DRC 3 bars, DR 1 bar, each\nOD move 2 bars; SA1/SA2/SA3 and CA 1/2/3/3 super bars), where it was landed (corner when the victim started within 2.5 of the\nwall), how often, best and median damage per starter type, how often it killed, and the farthest players' distance at the\nfirst hit it was landed from (max_dist; the lethal check only offers a route inside that range), and the oki it leaves when it\ndoesn't kill (oki: the median frame advantage when both players are free again, hits.kd_adv, its range, how many combos it's\nmeasured on, and the most common way the victim got up: hard knockdown, back recovery, normal recovery or none; 2026-11-30).\nMai: route steps tagged \"(Homura)\" are powered-up specials; `stocks` is how many flame stocks the route uses (2026-12-01).\nKimberly (T-136, 2026-12-18): `stocks` is how many spray cans the route throws (a 'Spray can' step 1, 'Double Spray Cans' 2,\nkimberly_stocks.cans_in; a can that opened the combo counts, since combo_routes.stocks_before is read before its throw).\nA route seen fewer than MIN times is left out.\nThe 'hand' section of an existing file (hand-added routes, e.g. from the wiki) is kept as is.\nSuper levels (2026-12-08): every label style the analyzer uses counts: SA1-3, Critical Art / CA (3), \"Super Lv1\" / \"Super LV3\",\n\"Super 01\" / \"Super 2\", \"Misogi (level 2 super)\" (super_level). Before this, those unnamed styles counted as 0 bars.\nComposed super routes (2026-12-08, the 'composed' section): super-ending routes rarely repeat exactly (each one seen once), so\nnone reached MIN and the lethal check never offered a super. For each route in 'seen' without a super, ending in move X,\na \"route > S\" is added for each super S that the character has gone into from X at least TRANS_MIN times in any combo. Its\ndamage is the route's median plus the super's added damage: the median of (combo damage - the median damage of the same\ncombo without the super) over that character's combos ending X > S, grouped by the steps before the super (1-2, 3-4, 5+;\nfalls back to all lengths). Needs ADD_MIN such pairs. Composed routes carry seen 0, `composed_from` and `super_add`; the\nlethal check marks them 'likely'.\nCounter flags (2026-12-16, T-63): `flagged` per route is {starter type: uses} counted only in games whose capture has the\ncounter flags (shotokan/counterflags.py), since an older capture's \"clean hit\" may have been a punish counter. `damage` keeps\nevery game.\nOpening links (T-238, 2026-12-25): the file's `links` is {opening ('X > Y', or 'X > DRC > Y'): {starter type: uses}} over every combo,\nthe ones seen once included, counted by combo_efficiency.link_uses: flagged captures only, and no oki, Drive Rush, perfect\nparry, install, stun or airborne start (those give more frames than the hit type says, or a juggle). lethal_check.links learns what\nan opening needs from it.\nStarters and max_dist (2026-12-17, T-104): a route's starter is the most common starter among its uses that the analyzer\nnamed; a raw action name (RAW_NAME: ASSAULT_ROLE, BAS_STD_CRH, 5220_DRD_ML_ST, 623K_START_OD, _237 ...) never is, and a route\nwhose every use has one is left out (the full move vocabulary is T-90). max_dist is the farthest first-hit distance among the\nuses that starter opened: a use labelled with another starter doesn't set it (Mai 2MP > Ryuuenbu (H) > Hissatsu Shinobi\nBachi (L) read 2.42 units from one use whose first hit was an OD Kachousen landing during a forward dash, starter\nBAS_FORWARD_START, the route read from the 2MP after it; the starter's other 47 uses reach 1.05).\nPatches (T-105, shog 2026-12-18, grill P2 / P4): every use carries its game's patch (games.patch, shotokan/patches.py).\n`patches` per route is {version: uses} (untagged games count only in the pooled fields); a route used on two or more\npatches also gets `by_patch` {version: {seen, killed, best, damage, flagged, max_dist}}, the same fields from that patch's\nuses only (one patch: the pooled fields are that patch's). The file's `patch_order` lists the versions oldest first (the\npatches table's go-lives). Readers ask for a patch's view (lethal_check.library(char, patch), route_view): a route counts\nfrom the newest patch at or before it that saw it (its basis); one whose basis is older is kept, marked stale (\"not seen\nsince the patch\": might have changed), and a route seen only on later patches is left out, so an old set is judged\nagainst its own patch's routes. No data threshold: the first use on a new patch makes a route current again. Composed\nroutes take their base route's `patches` / `by_patch` (the super's added damage is pooled over patches); hand routes have\nno `patches` and count on every patch, never stale.",
  "patch_order": [
   "20230724",
   "20230808",
@@ -27,6 +27,722 @@
   "20261013",
   "20261217"
  ],
+ "links": {
+  "2HP > DRC > 4HK": {
+   "counter hit": 1
+  },
+  "2HP > Hashogeki (H)": {
+   "punish counter": 4
+  },
+  "2HP > Tatsumaki (L)": {
+   "punish counter": 1
+  },
+  "2LK > 2LP": {
+   "punish counter": 1,
+   "clean hit": 3,
+   "counter hit": 1
+  },
+  "2LK > 2MP": {
+   "punish counter": 1
+  },
+  "2LK > 5LK": {
+   "counter hit": 1
+  },
+  "2LK > 5LP": {
+   "clean hit": 5,
+   "counter hit": 2
+  },
+  "2LP > 2LK": {
+   "clean hit": 1,
+   "counter hit": 1,
+   "punish counter": 2
+  },
+  "2LP > 2MK": {
+   "punish counter": 2
+  },
+  "2LP > 2MP": {
+   "counter hit": 21,
+   "punish counter": 12
+  },
+  "2LP > 5LK": {
+   "counter hit": 9,
+   "punish counter": 4
+  },
+  "2LP > 5LP": {
+   "punish counter": 10,
+   "counter hit": 24,
+   "clean hit": 1
+  },
+  "2LP > 5MP": {
+   "punish counter": 2,
+   "counter hit": 3
+  },
+  "2LP > Hadoken (L)": {
+   "counter hit": 1,
+   "punish counter": 2
+  },
+  "2LP > Hashogeki (L)": {
+   "counter hit": 8,
+   "clean hit": 1
+  },
+  "2LP > High Blade Kick (L)": {
+   "punish counter": 4,
+   "counter hit": 5
+  },
+  "2LP > Shoryuken (H)": {
+   "punish counter": 1
+  },
+  "2LP > Tatsumaki (L)": {
+   "counter hit": 7,
+   "punish counter": 1
+  },
+  "2LP > Tatsumaki (M)": {
+   "counter hit": 1
+  },
+  "2MK > DRC > 2HP": {
+   "counter hit": 6,
+   "clean hit": 12,
+   "punish counter": 3
+  },
+  "2MK > DRC > 2LK": {
+   "clean hit": 3,
+   "counter hit": 1
+  },
+  "2MK > DRC > 2LP": {
+   "counter hit": 1
+  },
+  "2MK > DRC > 2MP": {
+   "counter hit": 1,
+   "clean hit": 1
+  },
+  "2MK > DRC > 4HK": {
+   "punish counter": 1,
+   "clean hit": 1,
+   "counter hit": 1
+  },
+  "2MK > DRC > 5HK": {
+   "punish counter": 8,
+   "counter hit": 3
+  },
+  "2MK > DRC > 5HP": {
+   "clean hit": 43,
+   "counter hit": 48,
+   "punish counter": 32
+  },
+  "2MK > DRC > 5MP": {
+   "counter hit": 17,
+   "punish counter": 15,
+   "clean hit": 20
+  },
+  "2MK > Drive Impact": {
+   "punish counter": 1
+  },
+  "2MK > Hadoken (H)": {
+   "clean hit": 9,
+   "punish counter": 2,
+   "counter hit": 10
+  },
+  "2MK > Hadoken (L)": {
+   "counter hit": 3,
+   "clean hit": 2
+  },
+  "2MK > Hadoken (M)": {
+   "clean hit": 1,
+   "counter hit": 4,
+   "punish counter": 1
+  },
+  "2MK > Hashogeki (H)": {
+   "punish counter": 8,
+   "counter hit": 7,
+   "clean hit": 15
+  },
+  "2MK > Hashogeki (L)": {
+   "clean hit": 8,
+   "counter hit": 3,
+   "punish counter": 3
+  },
+  "2MK > Hashogeki (M)": {
+   "counter hit": 2
+  },
+  "2MK > Hashogeki (OD)": {
+   "counter hit": 2,
+   "clean hit": 1,
+   "punish counter": 1
+  },
+  "2MK > High Blade Kick (L)": {
+   "punish counter": 5
+  },
+  "2MK > High Blade Kick (M)": {
+   "punish counter": 10,
+   "counter hit": 14,
+   "clean hit": 15
+  },
+  "2MK > High Blade Kick (OD)": {
+   "punish counter": 3
+  },
+  "2MK > Tatsumaki (H)": {
+   "clean hit": 2,
+   "punish counter": 1
+  },
+  "2MK > Tatsumaki (M)": {
+   "punish counter": 1
+  },
+  "2MP > 2HK": {
+   "punish counter": 1
+  },
+  "2MP > 2MK": {
+   "punish counter": 2
+  },
+  "2MP > 5LK": {
+   "counter hit": 3,
+   "punish counter": 1
+  },
+  "2MP > 5MP": {
+   "counter hit": 1
+  },
+  "2MP > DRC > 2HP": {
+   "counter hit": 1
+  },
+  "2MP > DRC > 2MP": {
+   "counter hit": 1
+  },
+  "2MP > DRC > 5HK": {
+   "punish counter": 10,
+   "clean hit": 2,
+   "counter hit": 1
+  },
+  "2MP > DRC > 5HP": {
+   "punish counter": 19,
+   "counter hit": 25,
+   "clean hit": 5
+  },
+  "2MP > DRC > 5MP": {
+   "counter hit": 10,
+   "punish counter": 1,
+   "clean hit": 1
+  },
+  "2MP > Hadoken (H)": {
+   "counter hit": 4
+  },
+  "2MP > Hadoken (L)": {
+   "counter hit": 2
+  },
+  "2MP > Hashogeki (H)": {
+   "counter hit": 1
+  },
+  "2MP > Hashogeki (L)": {
+   "punish counter": 2,
+   "counter hit": 3
+  },
+  "2MP > Hashogeki (M)": {
+   "counter hit": 3
+  },
+  "2MP > Hashogeki (OD)": {
+   "counter hit": 10,
+   "clean hit": 2,
+   "punish counter": 2
+  },
+  "2MP > High Blade Kick (M)": {
+   "clean hit": 1,
+   "punish counter": 2,
+   "counter hit": 8
+  },
+  "2MP > High Blade Kick (OD)": {
+   "counter hit": 3,
+   "punish counter": 1
+  },
+  "2MP > SA1 Shinku Hadoken": {
+   "counter hit": 1
+  },
+  "2MP > Shoryuken (M)": {
+   "punish counter": 1
+  },
+  "2MP > Tatsumaki (M)": {
+   "counter hit": 1,
+   "punish counter": 1
+  },
+  "3HK > 2MP": {
+   "punish counter": 2
+  },
+  "3HK > 5LP": {
+   "counter hit": 2
+  },
+  "3HK > Air Tatsumaki": {
+   "counter hit": 7,
+   "punish counter": 3,
+   "clean hit": 1
+  },
+  "3HK > Air Tatsumaki (OD)": {
+   "punish counter": 1
+  },
+  "4HK > DRC > 5HK": {
+   "counter hit": 1
+  },
+  "4HK > DRC > 5LP": {
+   "clean hit": 1
+  },
+  "4HK > Drive Impact": {
+   "punish counter": 1
+  },
+  "4HK > High Blade Kick (M)": {
+   "clean hit": 1,
+   "counter hit": 1
+  },
+  "4HP > 5HP": {
+   "counter hit": 1
+  },
+  "4HP > DRC > 5HK": {
+   "clean hit": 1
+  },
+  "4HP > Hadoken (OD)": {
+   "counter hit": 1
+  },
+  "4HP > Shoryuken (OD)": {
+   "punish counter": 2
+  },
+  "5HK > 2HP": {
+   "punish counter": 16
+  },
+  "5HK > 2MK": {
+   "punish counter": 2,
+   "counter hit": 2
+  },
+  "5HK > 4HP": {
+   "punish counter": 3
+  },
+  "5HK > 5HP": {
+   "punish counter": 41
+  },
+  "5HK > 6HP": {
+   "punish counter": 1
+  },
+  "5HK > DR > 2HP": {
+   "punish counter": 2
+  },
+  "5HK > DR > 5HP": {
+   "punish counter": 1
+  },
+  "5HK > DR > 5LP": {
+   "punish counter": 1
+  },
+  "5HK > Shoryuken (OD)": {
+   "punish counter": 1
+  },
+  "5HP > 2HK": {
+   "counter hit": 1
+  },
+  "5HP > 2MK": {
+   "punish counter": 2
+  },
+  "5HP > 2MP": {
+   "counter hit": 3,
+   "punish counter": 3
+  },
+  "5HP > 5MP": {
+   "punish counter": 1
+  },
+  "5HP > DRC > 2HP": {
+   "punish counter": 2
+  },
+  "5HP > DRC > 4HK": {
+   "punish counter": 2
+  },
+  "5HP > DRC > 5HK": {
+   "punish counter": 33,
+   "counter hit": 13,
+   "clean hit": 3
+  },
+  "5HP > DRC > 5HP": {
+   "clean hit": 3,
+   "counter hit": 9,
+   "punish counter": 6
+  },
+  "5HP > DRC > 5MP": {
+   "clean hit": 2,
+   "counter hit": 2,
+   "punish counter": 6
+  },
+  "5HP > DRC > Shoryuken (H)": {
+   "counter hit": 1
+  },
+  "5HP > Hadoken (H)": {
+   "counter hit": 6,
+   "punish counter": 3,
+   "clean hit": 2
+  },
+  "5HP > Hadoken (L)": {
+   "counter hit": 3,
+   "clean hit": 2
+  },
+  "5HP > Hadoken (M)": {
+   "counter hit": 3,
+   "punish counter": 1
+  },
+  "5HP > Hadoken (OD)": {
+   "counter hit": 1
+  },
+  "5HP > Hashogeki (H)": {
+   "counter hit": 8,
+   "punish counter": 30,
+   "clean hit": 2
+  },
+  "5HP > Hashogeki (M)": {
+   "counter hit": 1,
+   "clean hit": 1
+  },
+  "5HP > Hashogeki (OD)": {
+   "clean hit": 1,
+   "counter hit": 1,
+   "punish counter": 2
+  },
+  "5HP > High Blade Kick (H)": {
+   "counter hit": 1,
+   "punish counter": 3
+  },
+  "5HP > High Blade Kick (M)": {
+   "clean hit": 3,
+   "counter hit": 5,
+   "punish counter": 1
+  },
+  "5HP > High Blade Kick (OD)": {
+   "punish counter": 3
+  },
+  "5HP > High Double Strike (5HP~HK)": {
+   "punish counter": 2,
+   "counter hit": 2,
+   "clean hit": 2
+  },
+  "5HP > SA2 Shin Hashogeki": {
+   "punish counter": 2,
+   "counter hit": 1
+  },
+  "5HP > SA3 Shin Shoryuken": {
+   "punish counter": 1
+  },
+  "5LK > 2LP": {
+   "counter hit": 1
+  },
+  "5LK > 2MP": {
+   "punish counter": 1
+  },
+  "5LK > 5LP": {
+   "counter hit": 1,
+   "punish counter": 2
+  },
+  "5LK > DRC > 2HP": {
+   "punish counter": 1
+  },
+  "5LK > DRC > 2LP": {
+   "punish counter": 1
+  },
+  "5LK > DRC > 4HP": {
+   "counter hit": 2
+  },
+  "5LK > DRC > 5LP": {
+   "counter hit": 12,
+   "clean hit": 2,
+   "punish counter": 1
+  },
+  "5LK > DRC > 5MK": {
+   "punish counter": 2
+  },
+  "5LK > DRC > 5MP": {
+   "counter hit": 8,
+   "punish counter": 4
+  },
+  "5LK > Hadoken (H)": {
+   "counter hit": 7,
+   "punish counter": 2,
+   "clean hit": 1
+  },
+  "5LK > Hadoken (L)": {
+   "punish counter": 1
+  },
+  "5LK > Hadoken (OD)": {
+   "counter hit": 1
+  },
+  "5LK > Hashogeki (L)": {
+   "counter hit": 4
+  },
+  "5LK > High Blade Kick (L)": {
+   "counter hit": 24,
+   "punish counter": 9,
+   "clean hit": 2
+  },
+  "5LK > High Blade Kick (M)": {
+   "punish counter": 4
+  },
+  "5LK > High Blade Kick (OD)": {
+   "punish counter": 4
+  },
+  "5LK > Tatsumaki (H)": {
+   "punish counter": 1
+  },
+  "5LK > Tatsumaki (L)": {
+   "counter hit": 5,
+   "punish counter": 1
+  },
+  "5LK > Tatsumaki (M)": {
+   "punish counter": 5
+  },
+  "5LP > 2LK": {
+   "clean hit": 1,
+   "counter hit": 1,
+   "punish counter": 1
+  },
+  "5LP > 2LP": {
+   "punish counter": 5,
+   "counter hit": 11,
+   "clean hit": 3
+  },
+  "5LP > 2MK": {
+   "punish counter": 3
+  },
+  "5LP > 2MP": {
+   "punish counter": 9,
+   "counter hit": 8
+  },
+  "5LP > 4HP": {
+   "punish counter": 1
+  },
+  "5LP > 5LK": {
+   "counter hit": 31,
+   "punish counter": 21,
+   "clean hit": 1
+  },
+  "5LP > 5MP": {
+   "punish counter": 5
+  },
+  "5LP > DR > 5MP": {
+   "counter hit": 1
+  },
+  "5LP > DRC > 5LP": {
+   "counter hit": 2,
+   "clean hit": 1
+  },
+  "5LP > Hadoken (OD)": {
+   "counter hit": 1
+  },
+  "5LP > Hashogeki (L)": {
+   "clean hit": 5,
+   "counter hit": 10,
+   "punish counter": 1
+  },
+  "5LP > Shoryuken (H)": {
+   "punish counter": 1,
+   "counter hit": 4,
+   "clean hit": 2
+  },
+  "5LP > Shoryuken (L)": {
+   "clean hit": 1
+  },
+  "5LP > Shoryuken (OD)": {
+   "counter hit": 1
+  },
+  "5LP > Tatsumaki (L)": {
+   "counter hit": 8,
+   "punish counter": 4,
+   "clean hit": 1
+  },
+  "5MK > 2LP": {
+   "counter hit": 1
+  },
+  "5MK > 2MK": {
+   "punish counter": 1
+  },
+  "5MK > 2MP": {
+   "counter hit": 3
+  },
+  "5MK > 5LK": {
+   "counter hit": 4
+  },
+  "5MK > 5MP": {
+   "counter hit": 1
+  },
+  "5MP > 2HP": {
+   "punish counter": 4
+  },
+  "5MP > 2LP": {
+   "counter hit": 1
+  },
+  "5MP > 2MK": {
+   "counter hit": 8,
+   "punish counter": 2
+  },
+  "5MP > 2MP": {
+   "punish counter": 4,
+   "counter hit": 7
+  },
+  "5MP > 4HP": {
+   "punish counter": 3
+  },
+  "5MP > 5HP": {
+   "punish counter": 4
+  },
+  "5MP > 5LK": {
+   "counter hit": 1
+  },
+  "5MP > 5LP": {
+   "clean hit": 1
+  },
+  "5MP > DRC > 2HP": {
+   "counter hit": 1
+  },
+  "5MP > DRC > 5HK": {
+   "counter hit": 1
+  },
+  "5MP > DRC > 5HP": {
+   "punish counter": 1
+  },
+  "5MP > DRC > 5MP": {
+   "punish counter": 3,
+   "counter hit": 1
+  },
+  "5MP > Fuwa Triple Strike (5MP~LK)": {
+   "clean hit": 1
+  },
+  "5MP > Hashogeki (H)": {
+   "punish counter": 1,
+   "counter hit": 1
+  },
+  "5MP > Hashogeki (M)": {
+   "counter hit": 1
+  },
+  "5MP > High Blade Kick (OD)": {
+   "punish counter": 1
+  },
+  "5MP > Tatsumaki (L)": {
+   "punish counter": 1
+  },
+  "5MP > Tatsumaki (M)": {
+   "punish counter": 1
+  },
+  "6HP > 2HP": {
+   "punish counter": 2
+  },
+  "6HP > 2MK": {
+   "counter hit": 10,
+   "punish counter": 1
+  },
+  "6HP > 2MP": {
+   "clean hit": 5,
+   "counter hit": 14,
+   "punish counter": 6
+  },
+  "6HP > 4HP": {
+   "counter hit": 1
+  },
+  "6HP > 5LP": {
+   "counter hit": 1
+  },
+  "6MP > 2MP": {
+   "clean hit": 1
+  },
+  "6MP > SA3 Shin Shoryuken": {
+   "clean hit": 1
+  },
+  "Drive Impact > 2HP": {
+   "clean hit": 30,
+   "counter hit": 1
+  },
+  "Drive Impact > 2MK": {
+   "clean hit": 1
+  },
+  "Drive Impact > 2MP": {
+   "clean hit": 3
+  },
+  "Drive Impact > 4HK": {
+   "clean hit": 3
+  },
+  "Drive Impact > 4HP": {
+   "clean hit": 8
+  },
+  "Drive Impact > 5HK": {
+   "clean hit": 12
+  },
+  "Drive Impact > 5HP": {
+   "clean hit": 42
+  },
+  "Drive Impact > 6HP": {
+   "clean hit": 7
+  },
+  "Drive Impact > SA1 Shinku Hadoken": {
+   "clean hit": 2
+  },
+  "Drive Impact > Shoryuken (H)": {
+   "clean hit": 2
+  },
+  "Drive Impact > Shoryuken (OD)": {
+   "clean hit": 2,
+   "counter hit": 1
+  },
+  "Drive Impact > Throw": {
+   "clean hit": 5
+  },
+  "Drive Impact > j.HP": {
+   "counter hit": 4
+  },
+  "Drive Impact > j.MP": {
+   "clean hit": 2
+  },
+  "Hadoken (L) > 5HP": {
+   "punish counter": 1
+  },
+  "Hadoken (OD) > 5LP": {
+   "punish counter": 3
+  },
+  "Hadoken (OD) > Denjin Charge": {
+   "punish counter": 6
+  },
+  "Hadoken (OD) > SA1 Shinku Hadoken": {
+   "clean hit": 1
+  },
+  "Hashogeki (H) > DR > 2HP": {
+   "counter hit": 2
+  },
+  "Hashogeki (H) > DR > 5HP": {
+   "counter hit": 2,
+   "clean hit": 1
+  },
+  "Hashogeki (H) > High Blade Kick (M)": {
+   "punish counter": 1
+  },
+  "Hashogeki (H) > Shoryuken (H)": {
+   "counter hit": 1
+  },
+  "Hashogeki (H) > Tatsumaki (M)": {
+   "counter hit": 1
+  },
+  "Hashogeki (L) > DR > 2MP": {
+   "punish counter": 1,
+   "counter hit": 17
+  },
+  "Hashogeki (L) > DR > 5LP": {
+   "counter hit": 1
+  },
+  "Hashogeki (L) > DR > 5MP": {
+   "counter hit": 1
+  },
+  "Hashogeki (L) > SA1 Shinku Hadoken": {
+   "counter hit": 1
+  },
+  "Hashogeki (L) > Shoryuken (H)": {
+   "counter hit": 1
+  },
+  "Hashogeki (L) > Tatsumaki (M)": {
+   "counter hit": 1
+  },
+  "Hashogeki (M) > DR > 2MP": {
+   "counter hit": 1
+  },
+  "Hashogeki (OD) > 5HP": {
+   "counter hit": 2,
+   "clean hit": 1
+  },
+  "High Blade Kick (H) > Hashogeki (H)": {
+   "punish counter": 1
+  }
+ },
  "seen": [
   {
    "route": "2HP > Hashogeki (H) > DR > 2HP > High Blade Kick (H)",
@@ -645,8 +1361,8 @@
       }
      },
      "flagged": {
-      "clean hit": 1,
-      "counter hit": 1
+      "counter hit": 1,
+      "clean hit": 1
      },
      "max_dist": 1.13
     }
@@ -2642,8 +3358,8 @@
       }
      },
      "flagged": {
-      "punish counter": 2,
-      "counter hit": 3
+      "counter hit": 3,
+      "punish counter": 2
      },
      "max_dist": 1.05
     }
@@ -2677,9 +3393,9 @@
    },
    "best": 1470,
    "flagged": {
-    "counter hit": 1,
     "reversal": 1,
-    "punish counter": 1
+    "punish counter": 1,
+    "counter hit": 1
    },
    "max_dist": 1.02,
    "oki": {
@@ -2735,9 +3451,9 @@
       }
      },
      "flagged": {
-      "counter hit": 1,
       "reversal": 1,
-      "punish counter": 1
+      "punish counter": 1,
+      "counter hit": 1
      },
      "max_dist": 1.02
     }
@@ -2981,9 +3697,9 @@
       }
      },
      "flagged": {
+      "counter hit": 1,
       "punish counter": 1,
-      "reversal": 1,
-      "counter hit": 1
+      "reversal": 1
      },
      "max_dist": 0.96
     }
@@ -3377,8 +4093,8 @@
       }
      },
      "flagged": {
-      "punish counter": 1,
-      "counter hit": 2
+      "counter hit": 2,
+      "punish counter": 1
      },
      "max_dist": 1.15
     }
@@ -3800,8 +4516,8 @@
    },
    "best": 810,
    "flagged": {
-    "reversal": 1,
-    "counter hit": 2
+    "counter hit": 2,
+    "reversal": 1
    },
    "max_dist": 1.09,
    "oki": {
@@ -4103,8 +4819,8 @@
    },
    "best": 3985,
    "flagged": {
-    "counter hit": 1,
-    "punish counter": 1
+    "punish counter": 1,
+    "counter hit": 1
    },
    "max_dist": 1.26,
    "oki": {
@@ -4150,8 +4866,8 @@
       }
      },
      "flagged": {
-      "counter hit": 1,
-      "punish counter": 1
+      "punish counter": 1,
+      "counter hit": 1
      },
      "max_dist": 1.18
     }
@@ -5562,8 +6278,8 @@
       }
      },
      "flagged": {
-      "punish counter": 1,
-      "counter hit": 1
+      "counter hit": 1,
+      "punish counter": 1
      },
      "max_dist": 1.33
     }
@@ -6834,8 +7550,8 @@
      },
      "flagged": {
       "punish counter": 8,
-      "counter hit": 3,
-      "clean hit": 5
+      "clean hit": 5,
+      "counter hit": 3
      },
      "max_dist": 1.62
     }
@@ -7828,8 +8544,8 @@
       }
      },
      "flagged": {
-      "clean hit": 4,
       "counter hit": 8,
+      "clean hit": 4,
       "punish counter": 2
      },
      "max_dist": 1.71
@@ -8009,8 +8725,8 @@
       }
      },
      "flagged": {
-      "counter hit": 2,
-      "clean hit": 2
+      "clean hit": 2,
+      "counter hit": 2
      },
      "max_dist": 1.34
     }
@@ -9693,8 +10409,8 @@
    "best": 2711,
    "flagged": {
     "punish counter": 2,
-    "counter hit": 1,
-    "clean hit": 1
+    "clean hit": 1,
+    "counter hit": 1
    },
    "max_dist": 1.5,
    "oki": {
@@ -9742,8 +10458,8 @@
       }
      },
      "flagged": {
-      "counter hit": 1,
-      "clean hit": 1
+      "clean hit": 1,
+      "counter hit": 1
      },
      "max_dist": 1.5
     }
@@ -11607,7 +12323,7 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 39,
+   "seen": 40,
    "killed": 0,
    "damage": {
     "clean hit": {
@@ -11616,7 +12332,7 @@
      "median": 1860
     },
     "counter hit": {
-     "n": 5,
+     "n": 6,
      "best": 1860,
      "median": 1860
     },
@@ -11628,7 +12344,7 @@
    },
    "best": 1998,
    "flagged": {
-    "counter hit": 5,
+    "counter hit": 6,
     "punish counter": 1,
     "clean hit": 1
    },
@@ -11637,12 +12353,12 @@
     "adv": 48,
     "min": 38,
     "max": 54,
-    "n": 38,
+    "n": 39,
     "knockdown": "back recovery"
    },
    "patches": {
     "20261013": 35,
-    "20261217": 4
+    "20261217": 5
    },
    "by_patch": {
     "20261013": {
@@ -11674,18 +12390,18 @@
      "max_dist": 1.6
     },
     "20261217": {
-     "seen": 4,
+     "seen": 5,
      "killed": 0,
      "best": 1860,
      "damage": {
       "counter hit": {
-       "n": 4,
+       "n": 5,
        "best": 1860,
        "median": 1860
       }
      },
      "flagged": {
-      "counter hit": 4
+      "counter hit": 5
      },
      "max_dist": 1.54
     }
@@ -16979,8 +17695,8 @@
       }
      },
      "flagged": {
-      "counter hit": 5,
       "clean hit": 2,
+      "counter hit": 5,
       "punish counter": 1
      },
      "max_dist": 1.56
@@ -18342,8 +19058,8 @@
       }
      },
      "flagged": {
-      "punish counter": 6,
-      "counter hit": 6
+      "counter hit": 6,
+      "punish counter": 6
      },
      "max_dist": 1.83
     }
@@ -18521,9 +19237,9 @@
       }
      },
      "flagged": {
-      "punish counter": 1,
       "clean hit": 1,
-      "counter hit": 1
+      "counter hit": 1,
+      "punish counter": 1
      },
      "max_dist": 1.7
     }
@@ -19109,8 +19825,8 @@
       }
      },
      "flagged": {
-      "counter hit": 4,
-      "punish counter": 1
+      "punish counter": 1,
+      "counter hit": 4
      },
      "max_dist": 1.67
     }
@@ -21211,8 +21927,8 @@
       }
      },
      "flagged": {
-      "punish counter": 2,
-      "counter hit": 4
+      "counter hit": 4,
+      "punish counter": 2
      },
      "max_dist": 1.32
     }
@@ -21443,8 +22159,8 @@
    },
    "best": 1044,
    "flagged": {
-    "counter hit": 2,
-    "reversal": 1
+    "reversal": 1,
+    "counter hit": 2
    },
    "max_dist": 1.1,
    "oki": {
@@ -21490,8 +22206,8 @@
       }
      },
      "flagged": {
-      "counter hit": 2,
-      "reversal": 1
+      "reversal": 1,
+      "counter hit": 2
      },
      "max_dist": 1.1
     }
@@ -21623,7 +22339,7 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 4,
+   "seen": 5,
    "killed": 1,
    "damage": {
     "counter hit": {
@@ -21632,14 +22348,15 @@
      "median": 840
     },
     "punish counter": {
-     "n": 1,
+     "n": 2,
      "best": 840,
      "median": 840
     }
    },
    "best": 840,
    "flagged": {
-    "counter hit": 2
+    "counter hit": 2,
+    "punish counter": 1
    },
    "max_dist": 1.43,
    "oki": {
@@ -21651,7 +22368,7 @@
    },
    "patches": {
     "20261013": 2,
-    "20261217": 2
+    "20261217": 3
    },
    "by_patch": {
     "20261013": {
@@ -21674,7 +22391,7 @@
      "max_dist": 1.23
     },
     "20261217": {
-     "seen": 2,
+     "seen": 3,
      "killed": 0,
      "best": 840,
      "damage": {
@@ -21682,10 +22399,16 @@
        "n": 2,
        "best": 840,
        "median": 840
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 840,
+       "median": 840
       }
      },
      "flagged": {
-      "counter hit": 2
+      "counter hit": 2,
+      "punish counter": 1
      },
      "max_dist": 1.43
     }
@@ -22438,29 +23161,70 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 2,
+   "seen": 3,
    "killed": 0,
    "damage": {
     "counter hit": {
      "n": 2,
      "best": 2440,
      "median": 2440
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 1060,
+     "median": 1060
     }
    },
    "best": 2440,
    "flagged": {
-    "counter hit": 1
+    "counter hit": 1,
+    "punish counter": 1
    },
-   "max_dist": 0.88,
+   "max_dist": 0.91,
    "oki": {
     "adv": 37,
     "min": 37,
     "max": 38,
-    "n": 2,
+    "n": 3,
     "knockdown": "hard knockdown"
    },
    "patches": {
-    "20261013": 2
+    "20261013": 2,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 2,
+     "killed": 0,
+     "best": 2440,
+     "damage": {
+      "counter hit": {
+       "n": 2,
+       "best": 2440,
+       "median": 2440
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 0.88
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 1060,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 1060,
+       "median": 1060
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 0.91
+    }
    }
   },
   {
@@ -22630,11 +23394,11 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 10,
+   "seen": 11,
    "killed": 1,
    "damage": {
     "counter hit": {
-     "n": 9,
+     "n": 10,
      "best": 2180,
      "median": 2180
     },
@@ -22646,7 +23410,7 @@
    },
    "best": 2180,
    "flagged": {
-    "counter hit": 2,
+    "counter hit": 3,
     "punish counter": 1
    },
    "max_dist": 1.42,
@@ -22654,11 +23418,52 @@
     "adv": 40,
     "min": 40,
     "max": 50,
-    "n": 9,
+    "n": 10,
     "knockdown": "back recovery"
    },
    "patches": {
-    "20261013": 10
+    "20261013": 10,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 10,
+     "killed": 1,
+     "best": 2180,
+     "damage": {
+      "counter hit": {
+       "n": 9,
+       "best": 2180,
+       "median": 2180
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 1090,
+       "median": 1090
+      }
+     },
+     "flagged": {
+      "counter hit": 2,
+      "punish counter": 1
+     },
+     "max_dist": 1.42
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 2180,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 2180,
+       "median": 2180
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 1.14
+    }
    }
   },
   {
@@ -23221,8 +24026,8 @@
    },
    "best": 1220,
    "flagged": {
-    "punish counter": 1,
-    "counter hit": 1
+    "counter hit": 1,
+    "punish counter": 1
    },
    "max_dist": 1.51,
    "oki": {
@@ -23268,8 +24073,8 @@
       }
      },
      "flagged": {
-      "punish counter": 1,
-      "counter hit": 1
+      "counter hit": 1,
+      "punish counter": 1
      },
      "max_dist": 1.51
     }
@@ -24045,30 +24850,30 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 2,
+   "seen": 3,
    "killed": 0,
    "damage": {
     "counter hit": {
-     "n": 2,
+     "n": 3,
      "best": 2360,
      "median": 2360
     }
    },
    "best": 2360,
    "flagged": {
-    "counter hit": 2
+    "counter hit": 3
    },
    "max_dist": 0.75,
    "oki": {
     "adv": 23,
     "min": 23,
     "max": 23,
-    "n": 2,
+    "n": 3,
     "knockdown": "hard knockdown"
    },
    "patches": {
     "20261013": 1,
-    "20261217": 1
+    "20261217": 2
    },
    "by_patch": {
     "20261013": {
@@ -24088,18 +24893,18 @@
      "max_dist": 0.7
     },
     "20261217": {
-     "seen": 1,
+     "seen": 2,
      "killed": 0,
      "best": 2360,
      "damage": {
       "counter hit": {
-       "n": 1,
+       "n": 2,
        "best": 2360,
        "median": 2360
       }
      },
      "flagged": {
-      "counter hit": 1
+      "counter hit": 2
      },
      "max_dist": 0.75
     }
@@ -24928,7 +25733,7 @@
     "min": 41,
     "max": 44,
     "n": 2,
-    "knockdown": "back recovery"
+    "knockdown": "hard knockdown"
    },
    "patches": {
     "20261217": 2
@@ -25258,8 +26063,8 @@
       }
      },
      "flagged": {
-      "clean hit": 1,
-      "counter hit": 1
+      "counter hit": 1,
+      "clean hit": 1
      },
      "max_dist": 1.27
     }
@@ -27801,6 +28606,38 @@
    }
   },
   {
+   "route": "Hashogeki (L) > Shoryuken (H)",
+   "starter": "Hashogeki (L)",
+   "position": "corner",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 1820,
+     "median": 1820
+    }
+   },
+   "best": 1820,
+   "flagged": {
+    "counter hit": 2
+   },
+   "max_dist": 0.94,
+   "oki": {
+    "adv": 38,
+    "min": 38,
+    "max": 38,
+    "n": 1,
+    "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261217": 2
+   }
+  },
+  {
    "route": "Hashogeki (M) > DR > 2MP > Tatsumaki (M)",
    "starter": "Hashogeki (M)",
    "position": "midscreen",
@@ -28822,8 +29659,8 @@
    "best": 2560,
    "flagged": {
     "punish counter": 2,
-    "counter hit": 1,
-    "clean hit": 1
+    "clean hit": 1,
+    "counter hit": 1
    },
    "max_dist": 1.54,
    "oki": {
@@ -28876,9 +29713,9 @@
       }
      },
      "flagged": {
+      "clean hit": 1,
       "punish counter": 1,
-      "counter hit": 1,
-      "clean hit": 1
+      "counter hit": 1
      },
      "max_dist": 1.45
     }
@@ -29018,8 +29855,8 @@
    },
    "best": 2400,
    "flagged": {
-    "punish counter": 2,
-    "counter hit": 1
+    "counter hit": 1,
+    "punish counter": 2
    },
    "max_dist": 1.5,
    "oki": {
@@ -31148,8 +31985,8 @@
    },
    "best": 1450,
    "flagged": {
-    "counter hit": 2,
-    "punish counter": 1
+    "punish counter": 1,
+    "counter hit": 2
    },
    "max_dist": 1.07,
    "oki": {
@@ -31195,8 +32032,8 @@
       }
      },
      "flagged": {
-      "counter hit": 2,
-      "punish counter": 1
+      "punish counter": 1,
+      "counter hit": 2
      },
      "max_dist": 1.07
     }
@@ -31521,7 +32358,7 @@
    "composed_from": "2HP > Hashogeki (H) > DR > 2HP > High Blade Kick (H)",
    "super_add": 2000,
    "super_add_n": 10,
-   "transition_seen": 25,
+   "transition_seen": 26,
    "patches": {
     "20261013": 2
    }
@@ -31863,7 +32700,7 @@
    "composed_from": "2LK > 5LP > Shoryuken (H)",
    "super_add": 2000,
    "super_add_n": 27,
-   "transition_seen": 129,
+   "transition_seen": 130,
    "patches": {
     "20261013": 4,
     "20261217": 1
@@ -31939,7 +32776,7 @@
    "composed_from": "2LK > 2LP > 5LP > Shoryuken (H)",
    "super_add": 2000,
    "super_add_n": 27,
-   "transition_seen": 129,
+   "transition_seen": 130,
    "patches": {
     "20261013": 4
    }
@@ -31980,7 +32817,7 @@
    "composed_from": "2LK > 5LP > Shoryuken (H)",
    "super_add": 2000,
    "super_add_n": 27,
-   "transition_seen": 129,
+   "transition_seen": 130,
    "patches": {
     "20261013": 4,
     "20261217": 2
@@ -32024,8 +32861,8 @@
       }
      },
      "flagged": {
-      "clean hit": 1,
-      "counter hit": 1
+      "counter hit": 1,
+      "clean hit": 1
      },
      "max_dist": 1.13
     }
@@ -32062,7 +32899,7 @@
    "composed_from": "2LK > 2LP > 5LP > Shoryuken (H)",
    "super_add": 2000,
    "super_add_n": 27,
-   "transition_seen": 129,
+   "transition_seen": 130,
    "patches": {
     "20261013": 11
    }
@@ -32378,7 +33215,7 @@
    "composed_from": "2LP > Shoryuken (H)",
    "super_add": 2800,
    "super_add_n": 5,
-   "transition_seen": 129,
+   "transition_seen": 130,
    "patches": {
     "20261013": 3
    }
@@ -32418,7 +33255,7 @@
    "composed_from": "2LP > Shoryuken (H)",
    "super_add": 2800,
    "super_add_n": 5,
-   "transition_seen": 129,
+   "transition_seen": 130,
    "patches": {
     "20261013": 3,
     "20261217": 1
@@ -32590,7 +33427,7 @@
    "composed_from": "2LP > 2MP > Shoryuken (H)",
    "super_add": 2000,
    "super_add_n": 27,
-   "transition_seen": 129,
+   "transition_seen": 130,
    "patches": {
     "20261013": 2
    }
@@ -32626,7 +33463,7 @@
    "composed_from": "2LP > 5LP > Shoryuken (H)",
    "super_add": 2000,
    "super_add_n": 27,
-   "transition_seen": 129,
+   "transition_seen": 130,
    "patches": {
     "20261013": 4,
     "20261217": 2
@@ -32772,7 +33609,7 @@
    "composed_from": "2LP > 2LK > 5LP > Shoryuken (H)",
    "super_add": 2000,
    "super_add_n": 27,
-   "transition_seen": 129,
+   "transition_seen": 130,
    "patches": {
     "20261013": 3
    }
@@ -32807,7 +33644,7 @@
    "composed_from": "2LP > 2LK > 5LP > Shoryuken (H)",
    "super_add": 2000,
    "super_add_n": 27,
-   "transition_seen": 129,
+   "transition_seen": 130,
    "patches": {
     "20261013": 4
    }
@@ -33034,8 +33871,8 @@
       }
      },
      "flagged": {
-      "punish counter": 2,
-      "counter hit": 3
+      "counter hit": 3,
+      "punish counter": 2
      },
      "max_dist": 1.05
     }
@@ -33068,9 +33905,9 @@
     }
    },
    "flagged": {
-    "counter hit": 1,
     "reversal": 1,
-    "punish counter": 1
+    "punish counter": 1,
+    "counter hit": 1
    },
    "best": 3294,
    "max_dist": 1.02,
@@ -33125,9 +33962,9 @@
       }
      },
      "flagged": {
-      "counter hit": 1,
       "reversal": 1,
-      "punish counter": 1
+      "punish counter": 1,
+      "counter hit": 1
      },
      "max_dist": 1.02
     }
@@ -33551,8 +34388,8 @@
     }
    },
    "flagged": {
-    "reversal": 1,
-    "counter hit": 2
+    "counter hit": 2,
+    "reversal": 1
    },
    "best": 2210,
    "max_dist": 1.09,
@@ -33804,7 +34641,7 @@
    "composed_from": "2MK > DRC > 5HP > Hashogeki (H) > DR > 4HP > DRC (burnout) > 4HP > High Blade Kick (H)",
    "super_add": 2000,
    "super_add_n": 10,
-   "transition_seen": 25,
+   "transition_seen": 26,
    "patches": {
     "20261013": 1,
     "20261217": 2
@@ -34097,8 +34934,8 @@
      },
      "flagged": {
       "punish counter": 8,
-      "counter hit": 3,
-      "clean hit": 5
+      "clean hit": 5,
+      "counter hit": 3
      },
      "max_dist": 1.62
     }
@@ -34127,7 +34964,7 @@
    "composed_from": "2MK > Hashogeki (H) > DR > 5HP > Hashogeki (M) > Shoryuken (H)",
    "super_add": 1841,
    "super_add_n": 33,
-   "transition_seen": 129,
+   "transition_seen": 130,
    "patches": {
     "20261013": 2
    }
@@ -34264,7 +35101,7 @@
    "composed_from": "2MK > Hashogeki (H) > DR > 2HP > High Blade Kick (H)",
    "super_add": 2000,
    "super_add_n": 10,
-   "transition_seen": 25,
+   "transition_seen": 26,
    "patches": {
     "20261013": 3,
     "20261217": 2
@@ -34389,7 +35226,7 @@
    "composed_from": "2MK > Hashogeki (H) > DR > 2HP > High Blade Kick (H)",
    "super_add": 2000,
    "super_add_n": 10,
-   "transition_seen": 25,
+   "transition_seen": 26,
    "patches": {
     "20261013": 3
    }
@@ -34626,7 +35463,7 @@
    "composed_from": "2MK > DRC > 5HP > 4HP > High Blade Kick (H)",
    "super_add": 2000,
    "super_add_n": 10,
-   "transition_seen": 25,
+   "transition_seen": 26,
    "patches": {
     "20261013": 4,
     "20261217": 1
@@ -34792,7 +35629,7 @@
    "composed_from": "2MK > DRC > 5HP > 4HP > High Blade Kick (H)",
    "super_add": 2000,
    "super_add_n": 10,
-   "transition_seen": 25,
+   "transition_seen": 26,
    "patches": {
     "20261013": 16,
     "20261217": 1
@@ -34867,7 +35704,7 @@
    "composed_from": "2MK > Hashogeki (H) > DR > 5HP > Shoryuken (H)",
    "super_add": 1841,
    "super_add_n": 33,
-   "transition_seen": 129,
+   "transition_seen": 130,
    "patches": {
     "20261013": 2
    }
@@ -34938,7 +35775,7 @@
    "composed_from": "2MK > DRC > 5HK > 2HP > Shoryuken (H)",
    "super_add": 1841,
    "super_add_n": 33,
-   "transition_seen": 129,
+   "transition_seen": 130,
    "patches": {
     "20261013": 2
    }
@@ -34980,7 +35817,7 @@
    "composed_from": "2MK > DRC > 5HP > 4HP > Shoryuken (H)",
    "super_add": 1841,
    "super_add_n": 33,
-   "transition_seen": 129,
+   "transition_seen": 130,
    "patches": {
     "20261013": 5,
     "20261217": 1
@@ -35187,7 +36024,7 @@
    "composed_from": "2MK > DRC > 5MP > 4HP > High Blade Kick (H)",
    "super_add": 2000,
    "super_add_n": 10,
-   "transition_seen": 25,
+   "transition_seen": 26,
    "patches": {
     "20261013": 23,
     "20261217": 2
@@ -35299,7 +36136,7 @@
    "composed_from": "2MK > DRC (burnout) > 5MP > 4HP > High Blade Kick (H)",
    "super_add": 2000,
    "super_add_n": 10,
-   "transition_seen": 25,
+   "transition_seen": 26,
    "patches": {
     "20261013": 5
    }
@@ -35335,7 +36172,7 @@
    "composed_from": "2MK > DRC (burnout) > 5HP > 4HP > Shoryuken (H)",
    "super_add": 1841,
    "super_add_n": 33,
-   "transition_seen": 129,
+   "transition_seen": 130,
    "patches": {
     "20261013": 1,
     "20261217": 3
@@ -35412,7 +36249,7 @@
    "composed_from": "2MK > DRC > 5MP > 4HP > Shoryuken (H)",
    "super_add": 1841,
    "super_add_n": 33,
-   "transition_seen": 129,
+   "transition_seen": 130,
    "patches": {
     "20261217": 2
    }
@@ -35445,7 +36282,7 @@
    "composed_from": "2MK > DRC > 2MP > 5MP > Shoryuken (H)",
    "super_add": 1841,
    "super_add_n": 33,
-   "transition_seen": 129,
+   "transition_seen": 130,
    "patches": {
     "20261013": 2
    }
@@ -35473,7 +36310,7 @@
    "composed_from": "2MK > DRC > 2MP > 5MP > Shoryuken (H)",
    "super_add": 1841,
    "super_add_n": 33,
-   "transition_seen": 129,
+   "transition_seen": 130,
    "patches": {
     "20261013": 2
    }
@@ -35607,7 +36444,7 @@
    "composed_from": "2MK > DRC > 2LK > 2LP > Shoryuken (H)",
    "super_add": 1841,
    "super_add_n": 33,
-   "transition_seen": 129,
+   "transition_seen": 130,
    "patches": {
     "20261013": 3
    }
@@ -35640,41 +36477,6 @@
    "transition_seen": 5,
    "patches": {
     "20261013": 3
-   }
-  },
-  {
-   "route": "2MK > DRC > 5MP > 2HP > SA1 Shinku Hadoken",
-   "starter": "2MK",
-   "position": "midscreen",
-   "drive": 3,
-   "super": 1,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 4,
-     "best": 3205,
-     "median": 3205
-    },
-    "counter hit": {
-     "n": 4,
-     "best": 3305,
-     "median": 3305
-    }
-   },
-   "flagged": {
-    "counter hit": 1
-   },
-   "best": 3305,
-   "max_dist": 1.21,
-   "oki": null,
-   "composed_from": "2MK > DRC > 5MP > 2HP",
-   "super_add": 1825,
-   "super_add_n": 3,
-   "transition_seen": 5,
-   "patches": {
-    "20261013": 8
    }
   },
   {
@@ -36054,6 +36856,41 @@
    "transition_seen": 6,
    "patches": {
     "20261013": 3
+   }
+  },
+  {
+   "route": "2MK > DRC > 5MP > 2HP > SA1 Shinku Hadoken",
+   "starter": "2MK",
+   "position": "midscreen",
+   "drive": 3,
+   "super": 1,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 4,
+     "best": 2802,
+     "median": 2802
+    },
+    "counter hit": {
+     "n": 4,
+     "best": 2902,
+     "median": 2902
+    }
+   },
+   "flagged": {
+    "counter hit": 1
+   },
+   "best": 2902,
+   "max_dist": 1.21,
+   "oki": null,
+   "composed_from": "2MK > DRC > 5MP > 2HP",
+   "super_add": 1422,
+   "super_add_n": 4,
+   "transition_seen": 6,
+   "patches": {
+    "20261013": 8
    }
   },
   {
@@ -36568,7 +37405,7 @@
    "composed_from": "2MP > Hashogeki (OD) > 5HP > Shoryuken (H)",
    "super_add": 2000,
    "super_add_n": 27,
-   "transition_seen": 129,
+   "transition_seen": 130,
    "patches": {
     "20261013": 2
    }
@@ -36628,7 +37465,7 @@
    "composed_from": "2MP > Hashogeki (OD) > 2HP > High Blade Kick (H)",
    "super_add": 2000,
    "super_add_n": 12,
-   "transition_seen": 25,
+   "transition_seen": 26,
    "patches": {
     "20261013": 3
    }
@@ -36977,7 +37814,7 @@
    "composed_from": "2MP > DRC > 5MP > 4HP > High Blade Kick (H)",
    "super_add": 2000,
    "super_add_n": 10,
-   "transition_seen": 25,
+   "transition_seen": 26,
    "patches": {
     "20261013": 2,
     "20261217": 3
@@ -37050,8 +37887,8 @@
    },
    "flagged": {
     "punish counter": 2,
-    "counter hit": 1,
-    "clean hit": 1
+    "clean hit": 1,
+    "counter hit": 1
    },
    "best": 4711,
    "max_dist": 1.5,
@@ -37098,8 +37935,8 @@
       }
      },
      "flagged": {
-      "counter hit": 1,
-      "clean hit": 1
+      "clean hit": 1,
+      "counter hit": 1
      },
      "max_dist": 1.5
     }
@@ -37133,8 +37970,8 @@
    },
    "flagged": {
     "punish counter": 2,
-    "counter hit": 1,
-    "clean hit": 1
+    "clean hit": 1,
+    "counter hit": 1
    },
    "best": 4711,
    "max_dist": 1.5,
@@ -37142,7 +37979,7 @@
    "composed_from": "2MP > DRC > 5HP > 4HP > High Blade Kick (H)",
    "super_add": 2000,
    "super_add_n": 10,
-   "transition_seen": 25,
+   "transition_seen": 26,
    "patches": {
     "20261013": 2,
     "20261217": 2
@@ -37181,8 +38018,8 @@
       }
      },
      "flagged": {
-      "counter hit": 1,
-      "clean hit": 1
+      "clean hit": 1,
+      "counter hit": 1
      },
      "max_dist": 1.5
     }
@@ -37255,7 +38092,7 @@
    "composed_from": "2MP > DRC > 5HP > 4HP > High Blade Kick (H)",
    "super_add": 2000,
    "super_add_n": 10,
-   "transition_seen": 25,
+   "transition_seen": 26,
    "patches": {
     "20261013": 7
    }
@@ -37297,7 +38134,7 @@
    "composed_from": "2MP > DRC > 5HP > 4HP > Shoryuken (H)",
    "super_add": 1841,
    "super_add_n": 33,
-   "transition_seen": 129,
+   "transition_seen": 130,
    "patches": {
     "20261013": 8,
     "20261217": 1
@@ -37416,7 +38253,7 @@
    "composed_from": "2MP > DRC > 5MP > 4HP > Shoryuken (H)",
    "super_add": 1841,
    "super_add_n": 33,
-   "transition_seen": 129,
+   "transition_seen": 130,
    "patches": {
     "20261013": 1,
     "20261217": 2
@@ -37579,7 +38416,7 @@
    "composed_from": "2MP > 5LK > Shoryuken (H)",
    "super_add": 2000,
    "super_add_n": 27,
-   "transition_seen": 129,
+   "transition_seen": 130,
    "patches": {
     "20261217": 2
    }
@@ -38175,7 +39012,7 @@
    "composed_from": "3HK > Air Tatsumaki (OD) > Shoryuken (H)",
    "super_add": 2000,
    "super_add_n": 27,
-   "transition_seen": 129,
+   "transition_seen": 130,
    "patches": {
     "20261013": 6
    }
@@ -38238,7 +39075,7 @@
    "composed_from": "3HK > 5LP > Shoryuken (H)",
    "super_add": 2000,
    "super_add_n": 27,
-   "transition_seen": 129,
+   "transition_seen": 130,
    "patches": {
     "20261013": 1,
     "20261217": 1
@@ -38306,7 +39143,7 @@
    "composed_from": "4HK > Shoryuken (H)",
    "super_add": 2800,
    "super_add_n": 5,
-   "transition_seen": 129,
+   "transition_seen": 130,
    "patches": {
     "20261013": 3
    }
@@ -38513,7 +39350,7 @@
    "composed_from": "5HK > 5HP > DRC > 5HP > 4HP > DRC (burnout) > 5HP > 4HP > High Blade Kick (H)",
    "super_add": 2000,
    "super_add_n": 10,
-   "transition_seen": 25,
+   "transition_seen": 26,
    "patches": {
     "20261013": 1,
     "20261217": 1
@@ -38621,7 +39458,7 @@
    "composed_from": "5HK > 5HP > High Double Strike (5HP~HK) > Shoryuken (H)",
    "super_add": 2000,
    "super_add_n": 27,
-   "transition_seen": 129,
+   "transition_seen": 130,
    "patches": {
     "20261013": 3
    }
@@ -38656,7 +39493,7 @@
    "composed_from": "5HK > 5HP > DRC > 5HK > 5HP > Shoryuken (H)",
    "super_add": 1841,
    "super_add_n": 33,
-   "transition_seen": 129,
+   "transition_seen": 130,
    "patches": {
     "20261013": 3
    }
@@ -38686,7 +39523,7 @@
    "composed_from": "5HK > 2HP > Hashogeki (L) > Shoryuken (H)",
    "super_add": 2000,
    "super_add_n": 27,
-   "transition_seen": 129,
+   "transition_seen": 130,
    "patches": {
     "20261013": 1,
     "20261217": 1
@@ -38891,7 +39728,7 @@
    "composed_from": "5HK > 5HP > High Blade Kick (H)",
    "super_add": 2000,
    "super_add_n": 12,
-   "transition_seen": 25,
+   "transition_seen": 26,
    "patches": {
     "20261013": 2
    }
@@ -39539,7 +40376,7 @@
    "composed_from": "5HP > Shoryuken (H)",
    "super_add": 2800,
    "super_add_n": 5,
-   "transition_seen": 129,
+   "transition_seen": 130,
    "patches": {
     "20261013": 4,
     "20261217": 1
@@ -39731,7 +40568,7 @@
    "composed_from": "5HP > Hashogeki (H) > DR > 5HP > High Double Strike (5HP~HK) > Shoryuken (H)",
    "super_add": 1841,
    "super_add_n": 33,
-   "transition_seen": 129,
+   "transition_seen": 130,
    "patches": {
     "20261013": 4
    }
@@ -39871,7 +40708,7 @@
    "composed_from": "5HP > Hashogeki (H) > DR > 2HP > Hashogeki (M) > Shoryuken (H)",
    "super_add": 1841,
    "super_add_n": 33,
-   "transition_seen": 129,
+   "transition_seen": 130,
    "patches": {
     "20261013": 2
    }
@@ -39899,7 +40736,7 @@
    "composed_from": "5HP > Hashogeki (H) > DR > 5HP > Hashogeki (M) > Shoryuken (H)",
    "super_add": 1841,
    "super_add_n": 33,
-   "transition_seen": 129,
+   "transition_seen": 130,
    "patches": {
     "20261013": 5
    }
@@ -39960,7 +40797,7 @@
    "composed_from": "5HP > Shoryuken (H)",
    "super_add": 2800,
    "super_add_n": 5,
-   "transition_seen": 129,
+   "transition_seen": 130,
    "patches": {
     "20261013": 2
    }
@@ -40085,7 +40922,7 @@
    "composed_from": "5HP > Hashogeki (H) > DR > 2HP > High Blade Kick (H)",
    "super_add": 2000,
    "super_add_n": 10,
-   "transition_seen": 25,
+   "transition_seen": 26,
    "patches": {
     "20261013": 7,
     "20261217": 1
@@ -40161,7 +40998,7 @@
    "composed_from": "5HP > DRC > 5HK > 5HP > DRC (burnout) > 5HP > Shoryuken (H)",
    "super_add": 1841,
    "super_add_n": 33,
-   "transition_seen": 129,
+   "transition_seen": 130,
    "patches": {
     "20261013": 2
    }
@@ -40194,7 +41031,7 @@
    "composed_from": "5HP > Hashogeki (H) > DR > 5HP > Shoryuken (H)",
    "super_add": 1841,
    "super_add_n": 33,
-   "transition_seen": 129,
+   "transition_seen": 130,
    "patches": {
     "20261013": 2
    }
@@ -40230,7 +41067,7 @@
    "composed_from": "5HP > Hashogeki (H) > DR > 2HP > Shoryuken (H)",
    "super_add": 1841,
    "super_add_n": 33,
-   "transition_seen": 129,
+   "transition_seen": 130,
    "patches": {
     "20261013": 5
    }
@@ -40265,7 +41102,7 @@
    "composed_from": "5HP > DRC (burnout) > 5HK > 2HP > Shoryuken (H)",
    "super_add": 1841,
    "super_add_n": 33,
-   "transition_seen": 129,
+   "transition_seen": 130,
    "patches": {
     "20261013": 2
    }
@@ -40305,7 +41142,7 @@
    "composed_from": "5HP > DRC > 5HK > 5HP > Shoryuken (H)",
    "super_add": 1841,
    "super_add_n": 33,
-   "transition_seen": 129,
+   "transition_seen": 130,
    "patches": {
     "20261013": 5
    }
@@ -40341,7 +41178,7 @@
    "composed_from": "5HP > DRC > 5HK > 5HP > Shoryuken (H)",
    "super_add": 1841,
    "super_add_n": 33,
-   "transition_seen": 129,
+   "transition_seen": 130,
    "patches": {
     "20261013": 4,
     "20261217": 3
@@ -40424,7 +41261,7 @@
    "composed_from": "5HP > DRC > 5HK > 2HP > Shoryuken (H)",
    "super_add": 1841,
    "super_add_n": 33,
-   "transition_seen": 129,
+   "transition_seen": 130,
    "patches": {
     "20261013": 2,
     "20261217": 4
@@ -40675,7 +41512,7 @@
    "composed_from": "5HP > DRC > 5HP > 4HP > Shoryuken (H)",
    "super_add": 1841,
    "super_add_n": 33,
-   "transition_seen": 129,
+   "transition_seen": 130,
    "patches": {
     "20261013": 2
    }
@@ -40809,7 +41646,7 @@
    "composed_from": "5HP > DRC > 5MP > 4HP > Shoryuken (H)",
    "super_add": 1841,
    "super_add_n": 33,
-   "transition_seen": 129,
+   "transition_seen": 130,
    "patches": {
     "20261217": 3
    }
@@ -40947,7 +41784,7 @@
    "composed_from": "5HP > DRC > 2MP > 5MP > Shoryuken (H)",
    "super_add": 1841,
    "super_add_n": 33,
-   "transition_seen": 129,
+   "transition_seen": 130,
    "patches": {
     "20261013": 2
    }
@@ -41082,7 +41919,7 @@
    "composed_from": "5HP > DRC (burnout) > 4HK > High Blade Kick (H)",
    "super_add": 2000,
    "super_add_n": 12,
-   "transition_seen": 25,
+   "transition_seen": 26,
    "patches": {
     "20261013": 2
    }
@@ -41349,7 +42186,7 @@
    "composed_from": "5HP > High Double Strike (5HP~HK) > Shoryuken (H)",
    "super_add": 2000,
    "super_add_n": 27,
-   "transition_seen": 129,
+   "transition_seen": 130,
    "patches": {
     "20261217": 2
    }
@@ -41456,7 +42293,7 @@
    "composed_from": "5HP > High Blade Kick (H)",
    "super_add": 2000,
    "super_add_n": 12,
-   "transition_seen": 25,
+   "transition_seen": 26,
    "patches": {
     "20261013": 1,
     "20261217": 1
@@ -41604,7 +42441,7 @@
    "composed_from": "5HP > High Blade Kick (H)",
    "super_add": 2000,
    "super_add_n": 12,
-   "transition_seen": 25,
+   "transition_seen": 26,
    "patches": {
     "20261013": 2,
     "20261217": 1
@@ -41648,34 +42485,6 @@
      },
      "max_dist": 1.04
     }
-   }
-  },
-  {
-   "route": "5HP > DRC > 5HK > 2HP > SA1 Shinku Hadoken",
-   "starter": "5HP",
-   "position": "midscreen",
-   "drive": 3,
-   "super": 1,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 2,
-     "best": 4094,
-     "median": 4035
-    }
-   },
-   "flagged": {},
-   "best": 4094,
-   "max_dist": 1.5,
-   "oki": null,
-   "composed_from": "5HP > DRC > 5HK > 2HP",
-   "super_add": 1825,
-   "super_add_n": 3,
-   "transition_seen": 5,
-   "patches": {
-    "20261013": 2
    }
   },
   {
@@ -42102,6 +42911,34 @@
    }
   },
   {
+   "route": "5HP > DRC > 5HK > 2HP > SA1 Shinku Hadoken",
+   "starter": "5HP",
+   "position": "midscreen",
+   "drive": 3,
+   "super": 1,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 3691,
+     "median": 3632
+    }
+   },
+   "flagged": {},
+   "best": 3691,
+   "max_dist": 1.5,
+   "oki": null,
+   "composed_from": "5HP > DRC > 5HK > 2HP",
+   "super_add": 1422,
+   "super_add_n": 4,
+   "transition_seen": 6,
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
    "route": "5HP > Hadoken (OD) > SA1 Shinku Hadoken",
    "starter": "5HP",
    "position": "midscreen",
@@ -42516,7 +43353,7 @@
    "composed_from": "5LK > DRC > 5MK > 4HP > High Blade Kick (H)",
    "super_add": 2000,
    "super_add_n": 10,
-   "transition_seen": 25,
+   "transition_seen": 26,
    "patches": {
     "20261013": 1,
     "20261217": 1
@@ -42623,7 +43460,7 @@
    "composed_from": "5LK > DRC > 5MP > 4HP > High Blade Kick (H)",
    "super_add": 2000,
    "super_add_n": 10,
-   "transition_seen": 25,
+   "transition_seen": 26,
    "patches": {
     "20261013": 2
    }
@@ -42651,7 +43488,7 @@
    "composed_from": "5LK > DRC > 2MP > 4HP > Shoryuken (H)",
    "super_add": 1841,
    "super_add_n": 33,
-   "transition_seen": 129,
+   "transition_seen": 130,
    "patches": {
     "20261013": 4
    }
@@ -42679,7 +43516,7 @@
    "composed_from": "5LK > DRC > 2MP > 2HP > Shoryuken (H)",
    "super_add": 1841,
    "super_add_n": 33,
-   "transition_seen": 129,
+   "transition_seen": 130,
    "patches": {
     "20261013": 2
    }
@@ -42739,7 +43576,7 @@
    "composed_from": "5LK > DRC > 5LP > 4HP > High Blade Kick (H)",
    "super_add": 2000,
    "super_add_n": 10,
-   "transition_seen": 25,
+   "transition_seen": 26,
    "patches": {
     "20261013": 4
    }
@@ -42775,7 +43612,7 @@
    "composed_from": "5LK > DRC > 5LP > 4HP > Shoryuken (H)",
    "super_add": 1841,
    "super_add_n": 33,
-   "transition_seen": 129,
+   "transition_seen": 130,
    "patches": {
     "20261013": 1,
     "20261217": 1
@@ -42838,7 +43675,7 @@
    "composed_from": "5LK > DRC > 2LP > 4HP > Shoryuken (H)",
    "super_add": 1841,
    "super_add_n": 33,
-   "transition_seen": 129,
+   "transition_seen": 130,
    "patches": {
     "20261013": 2
    }
@@ -43069,8 +43906,8 @@
       }
      },
      "flagged": {
-      "punish counter": 6,
-      "counter hit": 6
+      "counter hit": 6,
+      "punish counter": 6
      },
      "max_dist": 1.83
     }
@@ -43169,9 +44006,9 @@
       }
      },
      "flagged": {
-      "punish counter": 1,
       "clean hit": 1,
-      "counter hit": 1
+      "counter hit": 1,
+      "punish counter": 1
      },
      "max_dist": 1.7
     }
@@ -43428,7 +44265,7 @@
    "composed_from": "5LP > Shoryuken (H)",
    "super_add": 2800,
    "super_add_n": 5,
-   "transition_seen": 129,
+   "transition_seen": 130,
    "patches": {
     "20261013": 2,
     "20261217": 7
@@ -43520,7 +44357,7 @@
    "composed_from": "5LP > Shoryuken (H)",
    "super_add": 2800,
    "super_add_n": 5,
-   "transition_seen": 129,
+   "transition_seen": 130,
    "patches": {
     "20261013": 10,
     "20261217": 1
@@ -43849,7 +44686,7 @@
    "composed_from": "5LP > 4HP > High Blade Kick (H)",
    "super_add": 2000,
    "super_add_n": 12,
-   "transition_seen": 25,
+   "transition_seen": 26,
    "patches": {
     "20261013": 1,
     "20261217": 1
@@ -43919,7 +44756,7 @@
    "composed_from": "5LP > 2LP > 5LP > Shoryuken (H)",
    "super_add": 2000,
    "super_add_n": 27,
-   "transition_seen": 129,
+   "transition_seen": 130,
    "patches": {
     "20261013": 1,
     "20261217": 1
@@ -43988,7 +44825,7 @@
    "composed_from": "5LP > 2LP > 5LP > Shoryuken (H)",
    "super_add": 2000,
    "super_add_n": 27,
-   "transition_seen": 129,
+   "transition_seen": 130,
    "patches": {
     "20261013": 5
    }
@@ -44018,7 +44855,7 @@
    "composed_from": "5LP > 5LK > Shoryuken (H)",
    "super_add": 2000,
    "super_add_n": 27,
-   "transition_seen": 129,
+   "transition_seen": 130,
    "patches": {
     "20261013": 2
    }
@@ -44054,7 +44891,7 @@
    "composed_from": "5LP > 2LK > 5LP > Shoryuken (H)",
    "super_add": 2000,
    "super_add_n": 27,
-   "transition_seen": 129,
+   "transition_seen": 130,
    "patches": {
     "20261013": 3,
     "20261217": 1
@@ -44130,7 +44967,7 @@
    "composed_from": "5LP > 2LK > 5LP > Shoryuken (H)",
    "super_add": 2000,
    "super_add_n": 27,
-   "transition_seen": 129,
+   "transition_seen": 130,
    "patches": {
     "20261013": 1,
     "20261217": 2
@@ -44697,13 +45534,14 @@
      "median": 3000
     },
     "punish counter": {
-     "n": 1,
+     "n": 2,
      "best": 3000,
      "median": 3000
     }
    },
    "flagged": {
-    "counter hit": 2
+    "counter hit": 2,
+    "punish counter": 1
    },
    "best": 3000,
    "max_dist": 1.43,
@@ -44714,7 +45552,7 @@
    "transition_seen": 2,
    "patches": {
     "20261013": 2,
-    "20261217": 2
+    "20261217": 3
    },
    "by_patch": {
     "20261013": {
@@ -44745,10 +45583,16 @@
        "n": 2,
        "best": 3000,
        "median": 3000
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 3000,
+       "median": 3000
       }
      },
      "flagged": {
-      "counter hit": 2
+      "counter hit": 2,
+      "punish counter": 1
      },
      "max_dist": 1.43
     }
@@ -44770,13 +45614,14 @@
      "median": 2440
     },
     "punish counter": {
-     "n": 1,
+     "n": 2,
      "best": 2440,
      "median": 2440
     }
    },
    "flagged": {
-    "counter hit": 2
+    "counter hit": 2,
+    "punish counter": 1
    },
    "best": 2440,
    "max_dist": 1.43,
@@ -44787,7 +45632,7 @@
    "transition_seen": 9,
    "patches": {
     "20261013": 2,
-    "20261217": 2
+    "20261217": 3
    },
    "by_patch": {
     "20261013": {
@@ -44818,10 +45663,16 @@
        "n": 2,
        "best": 2440,
        "median": 2440
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 2440,
+       "median": 2440
       }
      },
      "flagged": {
-      "counter hit": 2
+      "counter hit": 2,
+      "punish counter": 1
      },
      "max_dist": 1.43
     }
@@ -44899,20 +45750,61 @@
      "n": 2,
      "best": 5240,
      "median": 5240
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 3860,
+     "median": 3860
     }
    },
    "flagged": {
-    "counter hit": 1
+    "counter hit": 1,
+    "punish counter": 1
    },
    "best": 5240,
-   "max_dist": 0.88,
+   "max_dist": 0.91,
    "oki": null,
    "composed_from": "5MP > Shoryuken (H)",
    "super_add": 2800,
    "super_add_n": 5,
-   "transition_seen": 129,
+   "transition_seen": 130,
    "patches": {
-    "20261013": 2
+    "20261013": 2,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 5240,
+     "damage": {
+      "counter hit": {
+       "n": 2,
+       "best": 5240,
+       "median": 5240
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 0.88
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3860,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 3860,
+       "median": 3860
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 0.91
+    }
    }
   },
   {
@@ -44982,7 +45874,7 @@
    "composed_from": "5MP > 2MP > DRC > 5HK > 5HP > Shoryuken (H)",
    "super_add": 1841,
    "super_add_n": 33,
-   "transition_seen": 129,
+   "transition_seen": 130,
    "patches": {
     "20261013": 2
    }
@@ -44998,7 +45890,7 @@
    "killed": 0,
    "damage": {
     "counter hit": {
-     "n": 9,
+     "n": 10,
      "best": 4937,
      "median": 4937
     },
@@ -45009,7 +45901,7 @@
     }
    },
    "flagged": {
-    "counter hit": 2,
+    "counter hit": 3,
     "punish counter": 1
    },
    "best": 4937,
@@ -45020,7 +45912,48 @@
    "super_add_n": 7,
    "transition_seen": 19,
    "patches": {
-    "20261013": 10
+    "20261013": 10,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4937,
+     "damage": {
+      "counter hit": {
+       "n": 9,
+       "best": 4937,
+       "median": 4937
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 3847,
+       "median": 3847
+      }
+     },
+     "flagged": {
+      "counter hit": 2,
+      "punish counter": 1
+     },
+     "max_dist": 1.42
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4937,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 4937,
+       "median": 4937
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 1.14
+    }
    }
   },
   {
@@ -45111,7 +46044,7 @@
    "composed_from": "5MP > 2MP > High Blade Kick (OD) > 4HK > Shoryuken (H)",
    "super_add": 1841,
    "super_add_n": 33,
-   "transition_seen": 129,
+   "transition_seen": 130,
    "patches": {
     "20261013": 1,
     "20261217": 1
@@ -45209,7 +46142,7 @@
    "composed_from": "5MP > 5HP > Shoryuken (H)",
    "super_add": 2000,
    "super_add_n": 27,
-   "transition_seen": 129,
+   "transition_seen": 130,
    "patches": {
     "20261013": 2
    }
@@ -45244,7 +46177,7 @@
    "composed_from": "5MP > 5HP > Shoryuken (H)",
    "super_add": 2000,
    "super_add_n": 27,
-   "transition_seen": 129,
+   "transition_seen": 130,
    "patches": {
     "20261013": 2
    }
@@ -45678,8 +46611,8 @@
     }
    },
    "flagged": {
-    "punish counter": 1,
-    "counter hit": 1
+    "counter hit": 1,
+    "punish counter": 1
    },
    "best": 2580,
    "max_dist": 1.51,
@@ -45724,8 +46657,8 @@
       }
      },
      "flagged": {
-      "punish counter": 1,
-      "counter hit": 1
+      "counter hit": 1,
+      "punish counter": 1
      },
      "max_dist": 1.51
     }
@@ -45761,7 +46694,7 @@
    "composed_from": "6HP > 2MP > Tatsumaki (OD) > Shoryuken (H)",
    "super_add": 2000,
    "super_add_n": 27,
-   "transition_seen": 129,
+   "transition_seen": 130,
    "patches": {
     "20261013": 2,
     "20261217": 1
@@ -45854,7 +46787,7 @@
    "composed_from": "6HP > 2MP > DRC > 5HP > 4HP > High Blade Kick (H)",
    "super_add": 2000,
    "super_add_n": 10,
-   "transition_seen": 25,
+   "transition_seen": 26,
    "patches": {
     "20261013": 2
    }
@@ -45924,7 +46857,7 @@
    "composed_from": "6HP > 2MP > DRC (burnout) > 5HP > 4HP > High Blade Kick (H)",
    "super_add": 2000,
    "super_add_n": 10,
-   "transition_seen": 25,
+   "transition_seen": 26,
    "patches": {
     "20261013": 2
    }
@@ -45984,7 +46917,7 @@
    "composed_from": "6HP > 2MP > DRC > 5HK > 5HP > Shoryuken (H)",
    "super_add": 1841,
    "super_add_n": 33,
-   "transition_seen": 129,
+   "transition_seen": 130,
    "patches": {
     "20261013": 2
    }
@@ -46014,7 +46947,7 @@
    "composed_from": "6HP > 2MK > High Blade Kick (OD) > 4HK > Shoryuken (H)",
    "super_add": 1841,
    "super_add_n": 33,
-   "transition_seen": 129,
+   "transition_seen": 130,
    "patches": {
     "20261013": 2
    }
@@ -46044,7 +46977,7 @@
    "composed_from": "6HP > 4HP > Shoryuken (H)",
    "super_add": 2000,
    "super_add_n": 27,
-   "transition_seen": 129,
+   "transition_seen": 130,
    "patches": {
     "20261013": 2
    }
@@ -46080,7 +47013,7 @@
    "composed_from": "6HP > 2MP > Shoryuken (H)",
    "super_add": 2000,
    "super_add_n": 27,
-   "transition_seen": 129,
+   "transition_seen": 130,
    "patches": {
     "20261013": 1,
     "20261217": 2
@@ -46357,7 +47290,7 @@
    "composed_from": "6MP > 4HP > Shoryuken (H)",
    "super_add": 2000,
    "super_add_n": 27,
-   "transition_seen": 129,
+   "transition_seen": 130,
    "patches": {
     "20261013": 7
    }
@@ -46461,7 +47394,7 @@
    "composed_from": "6MP > 2LP > Shoryuken (H)",
    "super_add": 2000,
    "super_add_n": 27,
-   "transition_seen": 129,
+   "transition_seen": 130,
    "patches": {
     "20261013": 2
    }
@@ -46750,7 +47683,7 @@
    "composed_from": "Drive Impact > 5HK > 2MK > Shoryuken (H)",
    "super_add": 2000,
    "super_add_n": 27,
-   "transition_seen": 129,
+   "transition_seen": 130,
    "patches": {
     "20261013": 6,
     "20261217": 1
@@ -46821,7 +47754,7 @@
    "composed_from": "Drive Impact > 5HP > Shoryuken (H)",
    "super_add": 2000,
    "super_add_n": 27,
-   "transition_seen": 129,
+   "transition_seen": 130,
    "patches": {
     "20261013": 1,
     "20261217": 2
@@ -46860,8 +47793,8 @@
       }
      },
      "flagged": {
-      "clean hit": 1,
-      "counter hit": 1
+      "counter hit": 1,
+      "clean hit": 1
      },
      "max_dist": 1.27
     }
@@ -46890,7 +47823,7 @@
    "composed_from": "Drive Impact > 5HP > DRC (burnout) > 5HK > 5HP > Shoryuken (H)",
    "super_add": 1841,
    "super_add_n": 33,
-   "transition_seen": 129,
+   "transition_seen": 130,
    "patches": {
     "20261013": 2
    }
@@ -46920,7 +47853,7 @@
    "composed_from": "Drive Impact > Shoryuken (H)",
    "super_add": 2800,
    "super_add_n": 5,
-   "transition_seen": 129,
+   "transition_seen": 130,
    "patches": {
     "20261013": 3,
     "20261217": 2
@@ -46985,7 +47918,7 @@
    "composed_from": "Drive Impact > 5HK > 2MK > Shoryuken (H)",
    "super_add": 2000,
    "super_add_n": 27,
-   "transition_seen": 129,
+   "transition_seen": 130,
    "patches": {
     "20261013": 2
    }
@@ -47078,7 +48011,7 @@
    "composed_from": "Drive Impact > 4HP > High Blade Kick (H)",
    "super_add": 2000,
    "super_add_n": 12,
-   "transition_seen": 25,
+   "transition_seen": 26,
    "patches": {
     "20261013": 1,
     "20261217": 1
@@ -47204,7 +48137,7 @@
    "composed_from": "Drive Impact > 5HP > Shoryuken (H)",
    "super_add": 2000,
    "super_add_n": 27,
-   "transition_seen": 129,
+   "transition_seen": 130,
    "patches": {
     "20261013": 6,
     "20261217": 2
@@ -47390,7 +48323,7 @@
    "composed_from": "Drive Impact > 2HP > High Blade Kick (H)",
    "super_add": 2000,
    "super_add_n": 12,
-   "transition_seen": 25,
+   "transition_seen": 26,
    "patches": {
     "20261013": 1,
     "20261217": 3
@@ -47520,7 +48453,7 @@
    "composed_from": "Drive Impact > 4HP > High Blade Kick (H)",
    "super_add": 2000,
    "super_add_n": 12,
-   "transition_seen": 25,
+   "transition_seen": 26,
    "patches": {
     "20261013": 1,
     "20261217": 2
@@ -47650,7 +48583,7 @@
    "composed_from": "Drive Impact > 2HP > High Blade Kick (H)",
    "super_add": 2000,
    "super_add_n": 12,
-   "transition_seen": 25,
+   "transition_seen": 26,
    "patches": {
     "20261013": 1,
     "20261217": 6
@@ -48067,7 +49000,7 @@
    "composed_from": "Drive Impact > 2HP",
    "super_add": 1850,
    "super_add_n": 2,
-   "transition_seen": 5,
+   "transition_seen": 6,
    "patches": {
     "20261013": 3
    }
@@ -48393,7 +49326,7 @@
    "composed_from": "Hadoken (OD) > Shoryuken (H)",
    "super_add": 2800,
    "super_add_n": 5,
-   "transition_seen": 129,
+   "transition_seen": 130,
    "patches": {
     "20261013": 5
    }
@@ -48421,7 +49354,7 @@
    "composed_from": "Hadoken (OD) > DR > 5HP > Hashogeki (M) > Shoryuken (H)",
    "super_add": 1841,
    "super_add_n": 33,
-   "transition_seen": 129,
+   "transition_seen": 130,
    "patches": {
     "20261013": 2
    }
@@ -48622,7 +49555,7 @@
    "composed_from": "Hashogeki (H) > DR > 5HP > Shoryuken (H)",
    "super_add": 2000,
    "super_add_n": 27,
-   "transition_seen": 129,
+   "transition_seen": 130,
    "patches": {
     "20261013": 1,
     "20261217": 1
@@ -48661,6 +49594,36 @@
    }
   },
   {
+   "route": "Hashogeki (L) > Shoryuken (H) > SA3 Shin Shoryuken",
+   "starter": "Hashogeki (L)",
+   "position": "corner",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 4620,
+     "median": 4620
+    }
+   },
+   "flagged": {
+    "counter hit": 2
+   },
+   "best": 4620,
+   "max_dist": 0.94,
+   "oki": null,
+   "composed_from": "Hashogeki (L) > Shoryuken (H)",
+   "super_add": 2800,
+   "super_add_n": 5,
+   "transition_seen": 130,
+   "patches": {
+    "20261217": 2
+   }
+  },
+  {
    "route": "Hashogeki (L) > DR > 2MP > Shoryuken (H) > SA3 Shin Shoryuken",
    "starter": "Hashogeki (L)",
    "position": "midscreen",
@@ -48690,7 +49653,7 @@
    "composed_from": "Hashogeki (L) > DR > 2MP > Shoryuken (H)",
    "super_add": 2000,
    "super_add_n": 27,
-   "transition_seen": 129,
+   "transition_seen": 130,
    "patches": {
     "20261013": 1,
     "20261217": 2
@@ -48793,7 +49756,7 @@
    "composed_from": "Hashogeki (L) > DR > 2MP > High Blade Kick (H)",
    "super_add": 2000,
    "super_add_n": 12,
-   "transition_seen": 25,
+   "transition_seen": 26,
    "patches": {
     "20261013": 2
    }
@@ -48875,7 +49838,7 @@
    "composed_from": "Hashogeki (L) > DR > 2MP > High Blade Kick (H)",
    "super_add": 2000,
    "super_add_n": 12,
-   "transition_seen": 25,
+   "transition_seen": 26,
    "patches": {
     "20261013": 7
    }
@@ -48903,7 +49866,7 @@
    "composed_from": "Hashogeki (OD) > 5LP > Shoryuken (H)",
    "super_add": 2000,
    "super_add_n": 27,
-   "transition_seen": 129,
+   "transition_seen": 130,
    "patches": {
     "20261013": 2
    }
@@ -49021,7 +49984,7 @@
    "composed_from": "j.HK > 5HP > DRC > 5HP > 4HP > High Blade Kick (H)",
    "super_add": 2000,
    "super_add_n": 10,
-   "transition_seen": 25,
+   "transition_seen": 26,
    "patches": {
     "20261217": 2
    }
@@ -49054,7 +50017,7 @@
    "composed_from": "j.HK > 5HP > Hashogeki (H) > DR > 5HP > Shoryuken (H)",
    "super_add": 1841,
    "super_add_n": 33,
-   "transition_seen": 129,
+   "transition_seen": 130,
    "patches": {
     "20261013": 2
    }
@@ -49333,7 +50296,7 @@
    "composed_from": "j.HK > 5HP > DRC > 4HK > High Blade Kick (H)",
    "super_add": 2000,
    "super_add_n": 10,
-   "transition_seen": 25,
+   "transition_seen": 26,
    "patches": {
     "20261013": 3
    }
@@ -49360,8 +50323,8 @@
     }
    },
    "flagged": {
-    "punish counter": 2,
-    "counter hit": 1
+    "counter hit": 1,
+    "punish counter": 2
    },
    "best": 4800,
    "max_dist": 1.5,
@@ -49614,7 +50577,7 @@
    "composed_from": "j.HP > 5HP > Tatsumaki (OD) > Shoryuken (H)",
    "super_add": 2000,
    "super_add_n": 27,
-   "transition_seen": 129,
+   "transition_seen": 130,
    "patches": {
     "20261217": 3
    }
@@ -49644,7 +50607,7 @@
    "composed_from": "j.HP > 5HP > DRC > 5HK > 5HP > Shoryuken (H)",
    "super_add": 1841,
    "super_add_n": 33,
-   "transition_seen": 129,
+   "transition_seen": 130,
    "patches": {
     "20261013": 2,
     "20261217": 1
@@ -49714,7 +50677,7 @@
    "composed_from": "j.HP > 5HP > Shoryuken (H)",
    "super_add": 2000,
    "super_add_n": 27,
-   "transition_seen": 129,
+   "transition_seen": 130,
    "patches": {
     "20261013": 4
    }
@@ -49749,7 +50712,7 @@
    "composed_from": "j.HP > 5HP > Shoryuken (H)",
    "super_add": 2000,
    "super_add_n": 27,
-   "transition_seen": 129,
+   "transition_seen": 130,
    "patches": {
     "20261013": 6
    }
@@ -50054,7 +51017,7 @@
    "composed_from": "j.HP > 2HP",
    "super_add": 1850,
    "super_add_n": 2,
-   "transition_seen": 5,
+   "transition_seen": 6,
    "patches": {
     "20261013": 3
    }
@@ -50225,7 +51188,7 @@
    "composed_from": "j.LK > 2LK > 2LP > 5LP > Shoryuken (H)",
    "super_add": 1841,
    "super_add_n": 33,
-   "transition_seen": 129,
+   "transition_seen": 130,
    "patches": {
     "20261013": 8
    }
@@ -50379,7 +51342,7 @@
    "composed_from": "j.MK > 5MP > 2MP > Shoryuken (H)",
    "super_add": 2000,
    "super_add_n": 27,
-   "transition_seen": 129,
+   "transition_seen": 130,
    "patches": {
     "20261013": 2
    }

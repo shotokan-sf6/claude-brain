@@ -13,12 +13,13 @@ For each combo (a hits row with a combo_routes row; throws and reversals left ou
     (combo_routes.attacker_hp_before, 2026-12-01; NULL = unknown, so no CA routes) and had 3 bars (the route's super);
   - do enough damage: the route's median damage for the same starter type (counter hit / punish counter fall back to clean hit,
     the lower scaling) is at least the victim's life before the combo.
-  - have links the start allows (2026-12-03): the route's needs (combo_efficiency: the first link from wiki frame data,
-    link_need, plus the known links in REQUIRES; a button > DRC > button opening learned from the library) can't exceed the
-    combo's start: clean hit < counter hit (+2) < punish counter (+4) < Drive Rush / meaty. A raw Drive Rush or perfect parry
+  - have links the start allows (2026-12-03): what the route's opening link needs (combo_efficiency.Links.need, T-238: the
+    known links in REQUIRES; the frame data for links and cancels; the library's `links`, where the opening was landed, for
+    what the frame data can't tell and for button > DRC > button) can't exceed the combo's start: clean hit < counter hit (+2) < punish counter (+4) < Drive Rush / meaty. A raw Drive Rush or perfect parry
     within 2 timer ticks before the hit, or an okizeme hit, counts as Drive Rush / meaty (as in combo_efficiency.py); a
     jump-in as a clean hit. E.g. Cammy 5LP > 5HP needs a punish counter (5LP +5, 5HP 8f startup), so a counter-hit 5LP
-    doesn't get it, however the library labelled the one time it was landed.
+    doesn't get it, however the library labelled the one time it was landed; Terry 2MP > Power Charge (H) needs one too (4 frames
+    more startup than the hitstun left at the cancel).
 A lone cancelable 2MK (the combo was the 2MK alone) is never a missed lethal: its cancel can't be hit-confirmed, it has to be
 buffered blind (the 2MK hit-confirm coaching rule). The same goes for a lone light (5LP, 2LP, 5LK, 2LK, j.LP, j.LK), a lone fireball and a lone Drive Impact (shog, 2026-12-08).
 Exception (T-53, shog 2026-12-16): a lone light that landed as a punish counter can be a missed lethal (a confirmed hit with a
@@ -66,14 +67,15 @@ import json, os, re, sqlite3, sys, collections as C
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-import combo_efficiency as E   # noqa: E402  link rules (COND_ORDER, REQUIRES, link_need)
+import combo_efficiency as E   # noqa: E402  link rules (COND_ORDER, Links)
 from combo_library import CA_RE, route_view   # noqa: E402  Critical Art labels (CA_HIT, CAA, ...; 2026-12-08); a route on one patch (T-105)
-_drc = {}   # char -> {"X > DRC > Y": need}, learned from the library like character_combos.learn_drc_links
+_links = {}   # char -> combo_efficiency.Links: what its opening links need (T-238)
 CORNER = 2.5
 CA_HP = 2500   # Critical Art: the attacker at 25% of 10,000 life or less
 # Tables: shotokan/store/schema.sql (2026-12-10). STORE.ensure(con) creates them.
 _lib = {}   # (char, patch) -> routes (T-105: one view per patch)
 _raw = {}   # char -> (routes, patch_order) as stored
+_uses = {}   # char -> the file's `links` (None: built before T-238)
 LONE_OK = re.compile(r'^(j\.)?[25]?L[PK]( \(1\+ drink\))?$|^2MK$')   # a lone light or 2MK: can't be confirmed, never a missed lethal
 LIGHT = re.compile(r'^(j\.)?[25]?L[PK]( \(1\+ drink\))?$')
 LONE_LIGHT_PC = True    # T-53 (shog, 2026-12-16): a lone punish-counter light can be a missed lethal (captures with counter flags)
@@ -109,6 +111,7 @@ def _load(char):
         d = json.load(open(p, encoding='utf-8')) if os.path.exists(p) else {}
         _raw[char] = ((d.get('seen') or []) + (d.get('composed') or []) + (d.get('hand') or []),   # composed super routes: 2026-12-08
                       list(d.get('patch_order') or []))
+        _uses[char] = d.get('links')
     return _raw[char]
 
 
@@ -122,37 +125,24 @@ def library(char, patch=None):
     return _lib[(char, patch)]
 
 
-def _drc_key(route):
-    steps = [re.sub(r'^DRC.*', 'DRC', x) for x in route.split(' > ')]
-    return ' > '.join(steps[:3]) if len(steps) > 2 and steps[1] == 'DRC' else None
-
-
-def drc_needs(char):
-    """What a button > DRC > button opening needs: natural when the library has it on a clean hit 2+ times and in 10%+ of
-    its uses; else counter hit when seen on one; else punish counter (character_combos.learn_drc_links, from the library).
-    Clean and counter hits count only from captures with the counter flags (2026-12-16, T-63: the library's `flagged` uses;
-    the rest of a route's uses count as punish counters). A route without `flagged` (hand-added) counts as before."""
-    if char not in _drc:
-        cnt = C.defaultdict(C.Counter)
-        for r in library(char):
-            k = _drc_key(r['route'])
-            if not k: continue
-            for kind, v in (r.get('damage') or {}).items():
-                n = v.get('n') or 0
-                f = min(n, (r['flagged'] or {}).get(kind, 0)) if 'flagged' in r else n
-                cnt[k][kind] += f
-                cnt[k]['punish counter' if kind in ('clean hit', 'counter hit') else kind] += n - f
-        _drc[char] = {k: ('natural' if c['clean hit'] >= 2 and c['clean hit'] >= 0.1 * sum(c.values()) else 'CH' if c['counter hit'] else 'PC')
-                      for k, c in cnt.items()}
-    return _drc[char]
+def links(char):
+    """The character's opening links (combo_efficiency.Links, T-238), from the library file's `links`: where each opening was landed
+    in captures with the counter flags, starts that give extra frames left out. A file built before T-238 has none: its
+    routes' `flagged` uses stand in. A hand-added route's uses count as they are given."""
+    if char not in _links:
+        routes = library(char)
+        uses = C.defaultdict(C.Counter, {k: C.Counter(v) for k, v in (_uses.get(char) or {}).items()})
+        for r in routes:
+            if 'composed_from' in r or ('flagged' in r and _uses.get(char) is not None) or not E.link_key(r['route']): continue
+            n = r['flagged'] if 'flagged' in r else {k: v.get('n') or 0 for k, v in (r.get('damage') or {}).items()}
+            uses[E.link_key(r['route'])].update({k: v for k, v in (n or {}).items() if k in E.LINK_KINDS})
+        _links[char] = E.Links(char, uses)
+    return _links[char]
 
 
 def route_need(char, route):
-    """The weakest start the route's links work from (E.COND_ORDER)."""
-    rq = 'natural'
-    for need in [n for pat, n in E.REQUIRES.get(char, []) if re.search(pat, route)] + [E.link_need(char, route), drc_needs(char).get(_drc_key(route))]:
-        if need and E.COND_ORDER.index(need) > E.COND_ORDER.index(rq): rq = need
-    return rq
+    """The weakest start the route's links work from (E.COND_ORDER): the one rule is combo_efficiency.Links.need (T-238)."""
+    return links(char).need(route)
 
 
 def route_damage(r, kind):
@@ -197,7 +187,8 @@ def check(con, set_keys, commit=True):
         con.execute('DELETE FROM lethal_chances WHERE set_key=?', (sk,))
         rush = {(r_, n_, p_, t_) for r_, n_, p_, t_ in con.execute("SELECT replay_id, round, player_id, round_timer FROM events WHERE set_key=? AND type IN ('raw drive rush', 'perfect parry')", (sk,))}
         sit_of = dict(con.execute('SELECT hit_id, situation FROM hits WHERE set_key=?', (sk,)))
-        fl = CF.flagged(con, set_key=sk)   # games whose capture has the counter flags (T-53 lone-light exception)
+        # games whose capture has the counter flags (T-53 lone-light exception); by replay ID, game_stats' key: by set it scans the table
+        fl = CF.flagged(con, replay_ids=[r for r, in con.execute('SELECT replay_id FROM games WHERE set_key=?', (sk,))])
         rows = con.execute('''SELECT h.hit_id, h.replay_id, h.attacker_id, h.victim_id, h.round, h.round_timer, h.starter, h.hit_kind, h.damage,
                                      h.attacker_char, r.route, r.drive_before, r.super_before, r.victim_hp_before, r.killed, r.corner_dist_start, r.dist_start, r.stocks_before, r.attacker_hp_before,
                                      g.patch

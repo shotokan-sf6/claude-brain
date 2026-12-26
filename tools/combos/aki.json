@@ -1,7 +1,7 @@
 {
  "character": "AKI",
- "built_from": "sf6.db combo_routes (6285 combos, routes seen 2+ times)",
- "notes": "Groups every combo that character landed by route and starter type (clean hit / counter hit / punish counter), and writes\ntools/combos/<char>.json: for each route its starter, the Drive and super it needs (from its steps: DRC 3 bars, DR 1 bar, each\nOD move 2 bars; SA1/SA2/SA3 and CA 1/2/3/3 super bars), where it was landed (corner when the victim started within 2.5 of the\nwall), how often, best and median damage per starter type, how often it killed, and the farthest players' distance at the\nfirst hit it was landed from (max_dist; the lethal check only offers a route inside that range), and the oki it leaves when it\ndoesn't kill (oki: the median frame advantage when both players are free again, hits.kd_adv, its range, how many combos it's\nmeasured on, and the most common way the victim got up: hard knockdown, back recovery, normal recovery or none; 2026-11-30).\nMai: route steps tagged \"(Homura)\" are powered-up specials; `stocks` is how many flame stocks the route uses (2026-12-01).\nKimberly (T-136, 2026-12-18): `stocks` is how many spray cans the route throws (a 'Spray can' step 1, 'Double Spray Cans' 2,\nkimberly_stocks.cans_in; a can that opened the combo counts, since combo_routes.stocks_before is read before its throw).\nA route seen fewer than MIN times is left out.\nThe 'hand' section of an existing file (hand-added routes, e.g. from the wiki) is kept as is.\nSuper levels (2026-12-08): every label style the analyzer uses counts: SA1-3, Critical Art / CA (3), \"Super Lv1\" / \"Super LV3\",\n\"Super 01\" / \"Super 2\", \"Misogi (level 2 super)\" (super_level). Before this, those unnamed styles counted as 0 bars.\nComposed super routes (2026-12-08, the 'composed' section): super-ending routes rarely repeat exactly (each one seen once), so\nnone reached MIN and the lethal check never offered a super. For each route in 'seen' without a super, ending in move X,\na \"route > S\" is added for each super S that the character has gone into from X at least TRANS_MIN times in any combo. Its\ndamage is the route's median plus the super's added damage: the median of (combo damage - the median damage of the same\ncombo without the super) over that character's combos ending X > S, grouped by the steps before the super (1-2, 3-4, 5+;\nfalls back to all lengths). Needs ADD_MIN such pairs. Composed routes carry seen 0, `composed_from` and `super_add`; the\nlethal check marks them 'likely'.\nCounter flags (2026-12-16, T-63): `flagged` per route is {starter type: uses} counted only in games whose capture has the\ncounter flags (shotokan/counterflags.py); lethal_check.drc_needs learns button > DRC > button links from it, since an older\ncapture's \"clean hit\" may have been a punish counter. `damage` keeps every game.\nStarters and max_dist (2026-12-17, T-104): a route's starter is the most common starter among its uses that the analyzer\nnamed; a raw action name (RAW_NAME: ASSAULT_ROLE, BAS_STD_CRH, 5220_DRD_ML_ST, 623K_START_OD, _237 ...) never is, and a route\nwhose every use has one is left out (the full move vocabulary is T-90). max_dist is the farthest first-hit distance among the\nuses that starter opened: a use labelled with another starter doesn't set it (Mai 2MP > Ryuuenbu (H) > Hissatsu Shinobi\nBachi (L) read 2.42 units from one use whose first hit was an OD Kachousen landing during a forward dash, starter\nBAS_FORWARD_START, the route read from the 2MP after it; the starter's other 47 uses reach 1.05).\nPatches (T-105, shog 2026-12-18, grill P2 / P4): every use carries its game's patch (games.patch, shotokan/patches.py).\n`patches` per route is {version: uses} (untagged games count only in the pooled fields); a route used on two or more\npatches also gets `by_patch` {version: {seen, killed, best, damage, flagged, max_dist}}, the same fields from that patch's\nuses only (one patch: the pooled fields are that patch's). The file's `patch_order` lists the versions oldest first (the\npatches table's go-lives). Readers ask for a patch's view (lethal_check.library(char, patch), route_view): a route counts\nfrom the newest patch at or before it that saw it (its basis); one whose basis is older is kept, marked stale (\"not seen\nsince the patch\": might have changed), and a route seen only on later patches is left out, so an old set is judged\nagainst its own patch's routes. No data threshold: the first use on a new patch makes a route current again. Composed\nroutes take their base route's `patches` / `by_patch` (the super's added damage is pooled over patches); hand routes have\nno `patches` and count on every patch, never stale.",
+ "built_from": "sf6.db combo_routes (6287 combos, routes seen 2+ times)",
+ "notes": "Groups every combo that character landed by route and starter type (clean hit / counter hit / punish counter), and writes\ntools/combos/<char>.json: for each route its starter, the Drive and super it needs (from its steps: DRC 3 bars, DR 1 bar, each\nOD move 2 bars; SA1/SA2/SA3 and CA 1/2/3/3 super bars), where it was landed (corner when the victim started within 2.5 of the\nwall), how often, best and median damage per starter type, how often it killed, and the farthest players' distance at the\nfirst hit it was landed from (max_dist; the lethal check only offers a route inside that range), and the oki it leaves when it\ndoesn't kill (oki: the median frame advantage when both players are free again, hits.kd_adv, its range, how many combos it's\nmeasured on, and the most common way the victim got up: hard knockdown, back recovery, normal recovery or none; 2026-11-30).\nMai: route steps tagged \"(Homura)\" are powered-up specials; `stocks` is how many flame stocks the route uses (2026-12-01).\nKimberly (T-136, 2026-12-18): `stocks` is how many spray cans the route throws (a 'Spray can' step 1, 'Double Spray Cans' 2,\nkimberly_stocks.cans_in; a can that opened the combo counts, since combo_routes.stocks_before is read before its throw).\nA route seen fewer than MIN times is left out.\nThe 'hand' section of an existing file (hand-added routes, e.g. from the wiki) is kept as is.\nSuper levels (2026-12-08): every label style the analyzer uses counts: SA1-3, Critical Art / CA (3), \"Super Lv1\" / \"Super LV3\",\n\"Super 01\" / \"Super 2\", \"Misogi (level 2 super)\" (super_level). Before this, those unnamed styles counted as 0 bars.\nComposed super routes (2026-12-08, the 'composed' section): super-ending routes rarely repeat exactly (each one seen once), so\nnone reached MIN and the lethal check never offered a super. For each route in 'seen' without a super, ending in move X,\na \"route > S\" is added for each super S that the character has gone into from X at least TRANS_MIN times in any combo. Its\ndamage is the route's median plus the super's added damage: the median of (combo damage - the median damage of the same\ncombo without the super) over that character's combos ending X > S, grouped by the steps before the super (1-2, 3-4, 5+;\nfalls back to all lengths). Needs ADD_MIN such pairs. Composed routes carry seen 0, `composed_from` and `super_add`; the\nlethal check marks them 'likely'.\nCounter flags (2026-12-16, T-63): `flagged` per route is {starter type: uses} counted only in games whose capture has the\ncounter flags (shotokan/counterflags.py), since an older capture's \"clean hit\" may have been a punish counter. `damage` keeps\nevery game.\nOpening links (T-238, 2026-12-25): the file's `links` is {opening ('X > Y', or 'X > DRC > Y'): {starter type: uses}} over every combo,\nthe ones seen once included, counted by combo_efficiency.link_uses: flagged captures only, and no oki, Drive Rush, perfect\nparry, install, stun or airborne start (those give more frames than the hit type says, or a juggle). lethal_check.links learns what\nan opening needs from it.\nStarters and max_dist (2026-12-17, T-104): a route's starter is the most common starter among its uses that the analyzer\nnamed; a raw action name (RAW_NAME: ASSAULT_ROLE, BAS_STD_CRH, 5220_DRD_ML_ST, 623K_START_OD, _237 ...) never is, and a route\nwhose every use has one is left out (the full move vocabulary is T-90). max_dist is the farthest first-hit distance among the\nuses that starter opened: a use labelled with another starter doesn't set it (Mai 2MP > Ryuuenbu (H) > Hissatsu Shinobi\nBachi (L) read 2.42 units from one use whose first hit was an OD Kachousen landing during a forward dash, starter\nBAS_FORWARD_START, the route read from the 2MP after it; the starter's other 47 uses reach 1.05).\nPatches (T-105, shog 2026-12-18, grill P2 / P4): every use carries its game's patch (games.patch, shotokan/patches.py).\n`patches` per route is {version: uses} (untagged games count only in the pooled fields); a route used on two or more\npatches also gets `by_patch` {version: {seen, killed, best, damage, flagged, max_dist}}, the same fields from that patch's\nuses only (one patch: the pooled fields are that patch's). The file's `patch_order` lists the versions oldest first (the\npatches table's go-lives). Readers ask for a patch's view (lethal_check.library(char, patch), route_view): a route counts\nfrom the newest patch at or before it that saw it (its basis); one whose basis is older is kept, marked stale (\"not seen\nsince the patch\": might have changed), and a route seen only on later patches is left out, so an old set is judged\nagainst its own patch's routes. No data threshold: the first use on a new patch makes a route current again. Composed\nroutes take their base route's `patches` / `by_patch` (the super's added damage is pooled over patches); hand routes have\nno `patches` and count on every patch, never stale.",
  "patch_order": [
   "20230724",
   "20230808",
@@ -27,6 +27,418 @@
   "20261013",
   "20261217"
  ],
+ "links": {
+  "2HK > 2HP": {
+   "counter hit": 3
+  },
+  "2HK > DR > 2LP": {
+   "punish counter": 1
+  },
+  "2HK > DR > 5LK": {
+   "punish counter": 27
+  },
+  "2HK > SA1 Deadly Implication": {
+   "counter hit": 5,
+   "punish counter": 2
+  },
+  "2HK > SA2 Tainted Talons": {
+   "counter hit": 1
+  },
+  "2HK > SA3 Claws of Ya Zi": {
+   "counter hit": 1
+  },
+  "2HK > Serpent Lash (H)": {
+   "punish counter": 1
+  },
+  "2HK > Serpent Lash (L)": {
+   "punish counter": 6
+  },
+  "2HK > Toxic Wreath": {
+   "punish counter": 2
+  },
+  "2LK > 2LP": {
+   "punish counter": 1,
+   "clean hit": 1
+  },
+  "2LP > 2LK": {
+   "clean hit": 1
+  },
+  "2LP > 5LK": {
+   "punish counter": 4,
+   "counter hit": 4,
+   "clean hit": 1
+  },
+  "2LP > 5LP": {
+   "punish counter": 9,
+   "counter hit": 11,
+   "clean hit": 2
+  },
+  "2LP > 5MK": {
+   "punish counter": 2
+  },
+  "2LP > 5MP": {
+   "counter hit": 18,
+   "punish counter": 12
+  },
+  "2LP > Serpent Lash (H)": {
+   "counter hit": 17,
+   "punish counter": 7,
+   "clean hit": 5
+  },
+  "2LP > Serpent Lash (L)": {
+   "punish counter": 1,
+   "counter hit": 1
+  },
+  "2LP > Serpent Lash (M)": {
+   "counter hit": 1
+  },
+  "2LP > Toxic Wreath": {
+   "punish counter": 1,
+   "counter hit": 1
+  },
+  "2MK > 2LK": {
+   "counter hit": 1
+  },
+  "2MK > 2MP": {
+   "counter hit": 6
+  },
+  "2MK > 5HK": {
+   "punish counter": 6
+  },
+  "2MK > 5LK": {
+   "counter hit": 1,
+   "punish counter": 1
+  },
+  "2MK > 5MK": {
+   "punish counter": 1
+  },
+  "2MK > 5MP": {
+   "counter hit": 9,
+   "punish counter": 3
+  },
+  "2MK > DRC > 5MK": {
+   "counter hit": 1
+  },
+  "2MP > DRC > 2MK": {
+   "clean hit": 1,
+   "punish counter": 2,
+   "counter hit": 1
+  },
+  "2MP > DRC > 5HK": {
+   "punish counter": 1
+  },
+  "2MP > DRC > 5MK": {
+   "punish counter": 2,
+   "counter hit": 7,
+   "clean hit": 5
+  },
+  "2MP > DRC > 5MP": {
+   "punish counter": 2
+  },
+  "2MP > DRC > 6HK": {
+   "punish counter": 1
+  },
+  "2MP > Heel Strike (Sinister Slide)": {
+   "punish counter": 2,
+   "counter hit": 2
+  },
+  "2MP > Nightshade Pulse (L)": {
+   "counter hit": 1
+  },
+  "2MP > Nightshade Pulse (OD)": {
+   "punish counter": 1
+  },
+  "2MP > Serpent Lash (L)": {
+   "punish counter": 2
+  },
+  "2MP > Serpent Lash (OD)": {
+   "counter hit": 1,
+   "punish counter": 2
+  },
+  "3MP > 5MP": {
+   "clean hit": 1
+  },
+  "5HK > 5LK": {
+   "punish counter": 1
+  },
+  "5HK > Cruel Fate (H)": {
+   "punish counter": 30
+  },
+  "5HK > Cruel Fate (OD)": {
+   "counter hit": 2,
+   "punish counter": 1
+  },
+  "5HK > DRC > 5HK": {
+   "punish counter": 1
+  },
+  "5HK > Heel Strike (Sinister Slide)": {
+   "counter hit": 4,
+   "clean hit": 1
+  },
+  "5HK > Nightshade Pulse (OD)": {
+   "punish counter": 1
+  },
+  "5HK > Serpent Lash (L)": {
+   "counter hit": 1,
+   "punish counter": 3
+  },
+  "5HK > Serpent Lash (OD)": {
+   "punish counter": 2
+  },
+  "5HK > Venomous Fang (Sinister Slide)": {
+   "punish counter": 20
+  },
+  "5HP > Qiong Qi (5HP~HP)": {
+   "counter hit": 8,
+   "punish counter": 12,
+   "clean hit": 7
+  },
+  "5LK > 2LP": {
+   "punish counter": 1
+  },
+  "5LK > 2MK": {
+   "punish counter": 1
+  },
+  "5LK > 2MP": {
+   "punish counter": 6
+  },
+  "5LK > 5MP": {
+   "punish counter": 1
+  },
+  "5LK > DRC > 2LP": {
+   "punish counter": 1
+  },
+  "5LK > Serpent Lash (L)": {
+   "counter hit": 4
+  },
+  "5LK > Serpent Lash (M)": {
+   "counter hit": 1
+  },
+  "5LK > Toxic Wreath": {
+   "clean hit": 1
+  },
+  "5LP > 2LP": {
+   "counter hit": 2,
+   "punish counter": 1,
+   "clean hit": 1
+  },
+  "5LP > 5MP": {
+   "punish counter": 1
+  },
+  "5LP > Hun Dun (5LP~LP)": {
+   "punish counter": 4,
+   "counter hit": 4,
+   "clean hit": 2
+  },
+  "5MK > 2HP": {
+   "punish counter": 10
+  },
+  "5MK > 2MP": {
+   "counter hit": 9,
+   "punish counter": 1
+  },
+  "5MK > 5HK": {
+   "punish counter": 1
+  },
+  "5MK > 5MP": {
+   "counter hit": 5
+  },
+  "5MK > Serpent Lash (L)": {
+   "counter hit": 1
+  },
+  "5MP > 2LP": {
+   "punish counter": 9,
+   "counter hit": 7
+  },
+  "5MP > 2MK": {
+   "punish counter": 1
+  },
+  "5MP > 2MP": {
+   "punish counter": 5
+  },
+  "5MP > 5LK": {
+   "counter hit": 3
+  },
+  "5MP > 5LP": {
+   "counter hit": 5,
+   "punish counter": 1
+  },
+  "5MP > DRC > 2MK": {
+   "counter hit": 1,
+   "punish counter": 1
+  },
+  "5MP > DRC > 5HK": {
+   "counter hit": 3,
+   "punish counter": 2
+  },
+  "5MP > DRC > 5LP": {
+   "counter hit": 1
+  },
+  "5MP > DRC > 5MK": {
+   "counter hit": 14,
+   "punish counter": 7,
+   "clean hit": 6
+  },
+  "5MP > DRC > 5MP": {
+   "punish counter": 1
+  },
+  "5MP > Heel Strike (Sinister Slide)": {
+   "counter hit": 3,
+   "punish counter": 1
+  },
+  "5MP > Nightshade Pulse (L)": {
+   "counter hit": 2,
+   "punish counter": 1
+  },
+  "5MP > Nightshade Pulse (OD)": {
+   "counter hit": 1
+  },
+  "5MP > Serpent Lash (H)": {
+   "punish counter": 1
+  },
+  "5MP > Serpent Lash (L)": {
+   "counter hit": 1
+  },
+  "5MP > Serpent Lash (M)": {
+   "counter hit": 1
+  },
+  "5MP > Toxic Wreath": {
+   "counter hit": 1
+  },
+  "6HK > 5LK": {
+   "clean hit": 1
+  },
+  "6HK > 5LP": {
+   "counter hit": 1
+  },
+  "6HK > 5MP": {
+   "counter hit": 5
+  },
+  "6HP > SA1 Deadly Implication": {
+   "clean hit": 1
+  },
+  "Cruel Fate (H) > 2LP": {
+   "clean hit": 13,
+   "counter hit": 14,
+   "punish counter": 12
+  },
+  "Cruel Fate (H) > Serpent Lash (H)": {
+   "counter hit": 4
+  },
+  "Cruel Fate (L) > 2LP": {
+   "punish counter": 2,
+   "counter hit": 2
+  },
+  "Cruel Fate (OD) > DR > 5HK": {
+   "counter hit": 1
+  },
+  "Cruel Fate (OD) > DR > 6HK": {
+   "clean hit": 1
+  },
+  "Cruel Fate (OD) > Serpent Lash (H)": {
+   "counter hit": 1
+  },
+  "Drive Impact > 2HP": {
+   "clean hit": 1
+  },
+  "Drive Impact > 2LP": {
+   "clean hit": 1
+  },
+  "Drive Impact > 2MP": {
+   "clean hit": 2
+  },
+  "Drive Impact > 5HK": {
+   "clean hit": 66,
+   "counter hit": 2
+  },
+  "Drive Impact > Serpent Lash (H)": {
+   "clean hit": 3
+  },
+  "Drive Impact > j.HK": {
+   "clean hit": 1
+  },
+  "Drive Impact > j.HP": {
+   "counter hit": 3,
+   "clean hit": 1
+  },
+  "Entrapment (whiff) > 5LK": {
+   "clean hit": 1
+  },
+  "Heel Strike (Sinister Slide) > 2LP": {
+   "counter hit": 6,
+   "punish counter": 2,
+   "clean hit": 1
+  },
+  "Heel Strike (Sinister Slide) > 5LK": {
+   "counter hit": 2
+  },
+  "Heel Strike (Sinister Slide) > 5MK": {
+   "punish counter": 1
+  },
+  "Heel Strike (Sinister Slide) > 5MP": {
+   "counter hit": 3
+  },
+  "Hun Dun (5LP~LP) > Toxic Wreath": {
+   "clean hit": 1
+  },
+  "Nightshade Pulse (L) > Nightshade Chaser": {
+   "punish counter": 3,
+   "counter hit": 8,
+   "clean hit": 1
+  },
+  "Nightshade Pulse (OD) > DR > 5HK": {
+   "punish counter": 2
+  },
+  "Nightshade Pulse (OD) > DR > 5MP": {
+   "counter hit": 1
+  },
+  "Nightshade Pulse (OD) > Nightshade Chaser (OD)": {
+   "clean hit": 1,
+   "punish counter": 2
+  },
+  "Serpent Lash (H) > DR > 2MP": {
+   "punish counter": 2,
+   "counter hit": 1
+  },
+  "Serpent Lash (H) > DR > 5HK": {
+   "counter hit": 4,
+   "punish counter": 1
+  },
+  "Serpent Lash (H) > Serpent Lash (L)": {
+   "counter hit": 1
+  },
+  "Serpent Lash (H) > Serpent Lash (M)": {
+   "counter hit": 1
+  },
+  "Serpent Lash (L) > Critical Art (Claws of Ya Zi)": {
+   "punish counter": 1
+  },
+  "Serpent Lash (L) > DR > 2LK": {
+   "punish counter": 2
+  },
+  "Serpent Lash (L) > Serpent Lash (M)": {
+   "counter hit": 1
+  },
+  "Serpent Lash (M) > 5LP": {
+   "punish counter": 1
+  },
+  "Serpent Lash (OD) > 2LP": {
+   "counter hit": 1
+  },
+  "Serpent Lash (OD) > Serpent Lash (H)": {
+   "counter hit": 1
+  },
+  "Snake Step (OD) > 2MK": {
+   "punish counter": 1
+  },
+  "Venomous Fang (Sinister Slide) > 5HK": {
+   "punish counter": 2,
+   "counter hit": 2
+  },
+  "Venomous Fang (Sinister Slide) > Nightshade Pulse (L)": {
+   "punish counter": 2
+  }
+ },
  "seen": [
   {
    "route": "2HK > SA3 Claws of Ya Zi",
@@ -2272,8 +2684,8 @@
       }
      },
      "flagged": {
-      "reversal": 1,
-      "counter hit": 2
+      "counter hit": 2,
+      "reversal": 1
      },
      "max_dist": 1.27
     }
@@ -10259,8 +10671,8 @@
    },
    "best": 2561,
    "flagged": {
-    "clean hit": 1,
-    "punish counter": 1
+    "punish counter": 1,
+    "clean hit": 1
    },
    "max_dist": 0.93,
    "oki": {
@@ -10268,7 +10680,7 @@
     "min": 44,
     "max": 44,
     "n": 2,
-    "knockdown": "hard knockdown"
+    "knockdown": "back recovery"
    },
    "patches": {
     "20261217": 2
@@ -11292,8 +11704,8 @@
       }
      },
      "flagged": {
-      "punish counter": 2,
-      "counter hit": 1
+      "counter hit": 1,
+      "punish counter": 2
      },
      "max_dist": 1.07
     }
@@ -12454,8 +12866,8 @@
    "best": 1457,
    "flagged": {
     "counter hit": 1,
-    "punish counter": 1,
-    "clean hit": 1
+    "clean hit": 1,
+    "punish counter": 1
    },
    "max_dist": 0.93,
    "oki": {
@@ -14898,8 +15310,8 @@
    },
    "best": 2321,
    "flagged": {
-    "counter hit": 1,
-    "clean hit": 1
+    "clean hit": 1,
+    "counter hit": 1
    },
    "max_dist": 1.97,
    "oki": {
@@ -14945,8 +15357,8 @@
       }
      },
      "flagged": {
-      "counter hit": 1,
-      "clean hit": 1
+      "clean hit": 1,
+      "counter hit": 1
      },
      "max_dist": 1.13
     }
@@ -16057,8 +16469,8 @@
    "best": 1622,
    "flagged": {
     "clean hit": 1,
-    "punish counter": 1,
-    "counter hit": 1
+    "counter hit": 1,
+    "punish counter": 1
    },
    "max_dist": 0.66,
    "oki": {
@@ -16106,8 +16518,8 @@
       }
      },
      "flagged": {
-      "punish counter": 1,
-      "counter hit": 1
+      "counter hit": 1,
+      "punish counter": 1
      },
      "max_dist": 0.66
     }
@@ -26595,8 +27007,8 @@
     }
    },
    "flagged": {
-    "clean hit": 1,
-    "punish counter": 1
+    "punish counter": 1,
+    "clean hit": 1
    },
    "best": 4762,
    "max_dist": 0.93,
@@ -26714,8 +27126,8 @@
     }
    },
    "flagged": {
-    "clean hit": 1,
-    "punish counter": 1
+    "punish counter": 1,
+    "clean hit": 1
    },
    "best": 4586,
    "max_dist": 0.93,
@@ -27570,8 +27982,8 @@
       }
      },
      "flagged": {
-      "punish counter": 2,
-      "counter hit": 1
+      "counter hit": 1,
+      "punish counter": 2
      },
      "max_dist": 1.07
     }
@@ -27974,8 +28386,8 @@
       }
      },
      "flagged": {
-      "punish counter": 2,
-      "counter hit": 1
+      "counter hit": 1,
+      "punish counter": 2
      },
      "max_dist": 1.07
     }
@@ -32104,8 +32516,8 @@
     }
    },
    "flagged": {
-    "counter hit": 1,
-    "clean hit": 1
+    "clean hit": 1,
+    "counter hit": 1
    },
    "best": 3252,
    "max_dist": 1.97,
@@ -32150,8 +32562,8 @@
       }
      },
      "flagged": {
-      "counter hit": 1,
-      "clean hit": 1
+      "clean hit": 1,
+      "counter hit": 1
      },
      "max_dist": 1.13
     }

@@ -1,7 +1,7 @@
 {
  "character": "JP",
  "built_from": "sf6.db combo_routes (3964 combos, routes seen 2+ times)",
- "notes": "Groups every combo that character landed by route and starter type (clean hit / counter hit / punish counter), and writes\ntools/combos/<char>.json: for each route its starter, the Drive and super it needs (from its steps: DRC 3 bars, DR 1 bar, each\nOD move 2 bars; SA1/SA2/SA3 and CA 1/2/3/3 super bars), where it was landed (corner when the victim started within 2.5 of the\nwall), how often, best and median damage per starter type, how often it killed, and the farthest players' distance at the\nfirst hit it was landed from (max_dist; the lethal check only offers a route inside that range), and the oki it leaves when it\ndoesn't kill (oki: the median frame advantage when both players are free again, hits.kd_adv, its range, how many combos it's\nmeasured on, and the most common way the victim got up: hard knockdown, back recovery, normal recovery or none; 2026-11-30).\nMai: route steps tagged \"(Homura)\" are powered-up specials; `stocks` is how many flame stocks the route uses (2026-12-01).\nKimberly (T-136, 2026-12-18): `stocks` is how many spray cans the route throws (a 'Spray can' step 1, 'Double Spray Cans' 2,\nkimberly_stocks.cans_in; a can that opened the combo counts, since combo_routes.stocks_before is read before its throw).\nA route seen fewer than MIN times is left out.\nThe 'hand' section of an existing file (hand-added routes, e.g. from the wiki) is kept as is.\nSuper levels (2026-12-08): every label style the analyzer uses counts: SA1-3, Critical Art / CA (3), \"Super Lv1\" / \"Super LV3\",\n\"Super 01\" / \"Super 2\", \"Misogi (level 2 super)\" (super_level). Before this, those unnamed styles counted as 0 bars.\nComposed super routes (2026-12-08, the 'composed' section): super-ending routes rarely repeat exactly (each one seen once), so\nnone reached MIN and the lethal check never offered a super. For each route in 'seen' without a super, ending in move X,\na \"route > S\" is added for each super S that the character has gone into from X at least TRANS_MIN times in any combo. Its\ndamage is the route's median plus the super's added damage: the median of (combo damage - the median damage of the same\ncombo without the super) over that character's combos ending X > S, grouped by the steps before the super (1-2, 3-4, 5+;\nfalls back to all lengths). Needs ADD_MIN such pairs. Composed routes carry seen 0, `composed_from` and `super_add`; the\nlethal check marks them 'likely'.\nCounter flags (2026-12-16, T-63): `flagged` per route is {starter type: uses} counted only in games whose capture has the\ncounter flags (shotokan/counterflags.py); lethal_check.drc_needs learns button > DRC > button links from it, since an older\ncapture's \"clean hit\" may have been a punish counter. `damage` keeps every game.\nStarters and max_dist (2026-12-17, T-104): a route's starter is the most common starter among its uses that the analyzer\nnamed; a raw action name (RAW_NAME: ASSAULT_ROLE, BAS_STD_CRH, 5220_DRD_ML_ST, 623K_START_OD, _237 ...) never is, and a route\nwhose every use has one is left out (the full move vocabulary is T-90). max_dist is the farthest first-hit distance among the\nuses that starter opened: a use labelled with another starter doesn't set it (Mai 2MP > Ryuuenbu (H) > Hissatsu Shinobi\nBachi (L) read 2.42 units from one use whose first hit was an OD Kachousen landing during a forward dash, starter\nBAS_FORWARD_START, the route read from the 2MP after it; the starter's other 47 uses reach 1.05).\nPatches (T-105, shog 2026-12-18, grill P2 / P4): every use carries its game's patch (games.patch, shotokan/patches.py).\n`patches` per route is {version: uses} (untagged games count only in the pooled fields); a route used on two or more\npatches also gets `by_patch` {version: {seen, killed, best, damage, flagged, max_dist}}, the same fields from that patch's\nuses only (one patch: the pooled fields are that patch's). The file's `patch_order` lists the versions oldest first (the\npatches table's go-lives). Readers ask for a patch's view (lethal_check.library(char, patch), route_view): a route counts\nfrom the newest patch at or before it that saw it (its basis); one whose basis is older is kept, marked stale (\"not seen\nsince the patch\": might have changed), and a route seen only on later patches is left out, so an old set is judged\nagainst its own patch's routes. No data threshold: the first use on a new patch makes a route current again. Composed\nroutes take their base route's `patches` / `by_patch` (the super's added damage is pooled over patches); hand routes have\nno `patches` and count on every patch, never stale.",
+ "notes": "Groups every combo that character landed by route and starter type (clean hit / counter hit / punish counter), and writes\ntools/combos/<char>.json: for each route its starter, the Drive and super it needs (from its steps: DRC 3 bars, DR 1 bar, each\nOD move 2 bars; SA1/SA2/SA3 and CA 1/2/3/3 super bars), where it was landed (corner when the victim started within 2.5 of the\nwall), how often, best and median damage per starter type, how often it killed, and the farthest players' distance at the\nfirst hit it was landed from (max_dist; the lethal check only offers a route inside that range), and the oki it leaves when it\ndoesn't kill (oki: the median frame advantage when both players are free again, hits.kd_adv, its range, how many combos it's\nmeasured on, and the most common way the victim got up: hard knockdown, back recovery, normal recovery or none; 2026-11-30).\nMai: route steps tagged \"(Homura)\" are powered-up specials; `stocks` is how many flame stocks the route uses (2026-12-01).\nKimberly (T-136, 2026-12-18): `stocks` is how many spray cans the route throws (a 'Spray can' step 1, 'Double Spray Cans' 2,\nkimberly_stocks.cans_in; a can that opened the combo counts, since combo_routes.stocks_before is read before its throw).\nA route seen fewer than MIN times is left out.\nThe 'hand' section of an existing file (hand-added routes, e.g. from the wiki) is kept as is.\nSuper levels (2026-12-08): every label style the analyzer uses counts: SA1-3, Critical Art / CA (3), \"Super Lv1\" / \"Super LV3\",\n\"Super 01\" / \"Super 2\", \"Misogi (level 2 super)\" (super_level). Before this, those unnamed styles counted as 0 bars.\nComposed super routes (2026-12-08, the 'composed' section): super-ending routes rarely repeat exactly (each one seen once), so\nnone reached MIN and the lethal check never offered a super. For each route in 'seen' without a super, ending in move X,\na \"route > S\" is added for each super S that the character has gone into from X at least TRANS_MIN times in any combo. Its\ndamage is the route's median plus the super's added damage: the median of (combo damage - the median damage of the same\ncombo without the super) over that character's combos ending X > S, grouped by the steps before the super (1-2, 3-4, 5+;\nfalls back to all lengths). Needs ADD_MIN such pairs. Composed routes carry seen 0, `composed_from` and `super_add`; the\nlethal check marks them 'likely'.\nCounter flags (2026-12-16, T-63): `flagged` per route is {starter type: uses} counted only in games whose capture has the\ncounter flags (shotokan/counterflags.py), since an older capture's \"clean hit\" may have been a punish counter. `damage` keeps\nevery game.\nOpening links (T-238, 2026-12-25): the file's `links` is {opening ('X > Y', or 'X > DRC > Y'): {starter type: uses}} over every combo,\nthe ones seen once included, counted by combo_efficiency.link_uses: flagged captures only, and no oki, Drive Rush, perfect\nparry, install, stun or airborne start (those give more frames than the hit type says, or a juggle). lethal_check.links learns what\nan opening needs from it.\nStarters and max_dist (2026-12-17, T-104): a route's starter is the most common starter among its uses that the analyzer\nnamed; a raw action name (RAW_NAME: ASSAULT_ROLE, BAS_STD_CRH, 5220_DRD_ML_ST, 623K_START_OD, _237 ...) never is, and a route\nwhose every use has one is left out (the full move vocabulary is T-90). max_dist is the farthest first-hit distance among the\nuses that starter opened: a use labelled with another starter doesn't set it (Mai 2MP > Ryuuenbu (H) > Hissatsu Shinobi\nBachi (L) read 2.42 units from one use whose first hit was an OD Kachousen landing during a forward dash, starter\nBAS_FORWARD_START, the route read from the 2MP after it; the starter's other 47 uses reach 1.05).\nPatches (T-105, shog 2026-12-18, grill P2 / P4): every use carries its game's patch (games.patch, shotokan/patches.py).\n`patches` per route is {version: uses} (untagged games count only in the pooled fields); a route used on two or more\npatches also gets `by_patch` {version: {seen, killed, best, damage, flagged, max_dist}}, the same fields from that patch's\nuses only (one patch: the pooled fields are that patch's). The file's `patch_order` lists the versions oldest first (the\npatches table's go-lives). Readers ask for a patch's view (lethal_check.library(char, patch), route_view): a route counts\nfrom the newest patch at or before it that saw it (its basis); one whose basis is older is kept, marked stale (\"not seen\nsince the patch\": might have changed), and a route seen only on later patches is left out, so an old set is judged\nagainst its own patch's routes. No data threshold: the first use on a new patch makes a route current again. Composed\nroutes take their base route's `patches` / `by_patch` (the super's added damage is pooled over patches); hand routes have\nno `patches` and count on every patch, never stale.",
  "patch_order": [
   "20230724",
   "20230808",
@@ -27,6 +27,646 @@
   "20261013",
   "20261217"
  ],
+ "links": {
+  "2HK > 2MK": {
+   "clean hit": 2
+  },
+  "2HP > 4HK": {
+   "counter hit": 1
+  },
+  "2HP > Departure (H)": {
+   "counter hit": 1,
+   "clean hit": 1,
+   "punish counter": 1
+  },
+  "2HP > Stribog (H)": {
+   "punish counter": 7
+  },
+  "2HP > Torbalan (L)": {
+   "punish counter": 1
+  },
+  "2HP > Torbalan (M)": {
+   "clean hit": 1
+  },
+  "2LK > 2LP": {
+   "clean hit": 3,
+   "counter hit": 2
+  },
+  "2LK > 4HK": {
+   "counter hit": 1,
+   "clean hit": 1
+  },
+  "2LK > 5LP": {
+   "clean hit": 3,
+   "counter hit": 3
+  },
+  "2LP > 2LK": {
+   "counter hit": 2,
+   "punish counter": 1
+  },
+  "2LP > 2MK": {
+   "counter hit": 1
+  },
+  "2LP > 2MP": {
+   "punish counter": 3
+  },
+  "2LP > 3MK": {
+   "clean hit": 1
+  },
+  "2LP > 4HK": {
+   "punish counter": 1,
+   "counter hit": 2
+  },
+  "2LP > 5HP": {
+   "counter hit": 1
+  },
+  "2LP > 5LP": {
+   "counter hit": 32,
+   "punish counter": 13,
+   "clean hit": 4
+  },
+  "2LP > 5MK": {
+   "punish counter": 43
+  },
+  "2LP > DRC > 2LP": {
+   "counter hit": 3,
+   "clean hit": 1,
+   "punish counter": 1
+  },
+  "2LP > DRC > Grom Strelka (4MP)": {
+   "counter hit": 1
+  },
+  "2LP > Departure (H)": {
+   "punish counter": 1
+  },
+  "2LP > Grom Strelka (4MP)": {
+   "punish counter": 5
+  },
+  "2LP > Stribog (H)": {
+   "punish counter": 2
+  },
+  "2LP > Stribog (L)": {
+   "counter hit": 29,
+   "clean hit": 7,
+   "punish counter": 3
+  },
+  "2LP > Stribog (M)": {
+   "punish counter": 2
+  },
+  "2LP > Torbalan (OD)": {
+   "counter hit": 1
+  },
+  "2LP > j.LK": {
+   "punish counter": 1
+  },
+  "2MK > 2HP": {
+   "clean hit": 1
+  },
+  "2MK > 2LP": {
+   "counter hit": 14
+  },
+  "2MK > 2MP": {
+   "punish counter": 12,
+   "counter hit": 1,
+   "clean hit": 1
+  },
+  "2MK > 4HK": {
+   "counter hit": 2,
+   "clean hit": 7,
+   "punish counter": 3
+  },
+  "2MK > 5HK": {
+   "clean hit": 4,
+   "counter hit": 2
+  },
+  "2MK > 5HP": {
+   "clean hit": 2,
+   "counter hit": 2
+  },
+  "2MK > 5LK": {
+   "counter hit": 31,
+   "punish counter": 1
+  },
+  "2MK > DR > 4HK": {
+   "clean hit": 1
+  },
+  "2MK > Departure (H)": {
+   "clean hit": 17,
+   "punish counter": 2
+  },
+  "2MK > Departure: Shadow": {
+   "counter hit": 1
+  },
+  "2MK > Departure: Shadow (H)": {
+   "clean hit": 4,
+   "counter hit": 3
+  },
+  "2MK > Departure: Window (M)": {
+   "clean hit": 1
+  },
+  "2MK > Stribog (H)": {
+   "clean hit": 3,
+   "counter hit": 2
+  },
+  "2MK > Stribog (L)": {
+   "punish counter": 1
+  },
+  "2MK > Stribog (M)": {
+   "clean hit": 1
+  },
+  "2MP > 2LP": {
+   "clean hit": 1
+  },
+  "2MP > 2MK": {
+   "punish counter": 2,
+   "counter hit": 1,
+   "clean hit": 1
+  },
+  "2MP > 4HK": {
+   "punish counter": 1
+  },
+  "2MP > 5MK": {
+   "counter hit": 12,
+   "punish counter": 6
+  },
+  "2MP > DRC > 2HP": {
+   "counter hit": 26,
+   "punish counter": 15,
+   "clean hit": 1
+  },
+  "2MP > DRC > 4HK": {
+   "counter hit": 3,
+   "punish counter": 1
+  },
+  "2MP > DRC > 5HK": {
+   "counter hit": 1
+  },
+  "2MP > DRC > 5HP": {
+   "punish counter": 3,
+   "counter hit": 1
+  },
+  "2MP > Departure: Shadow": {
+   "counter hit": 1
+  },
+  "2MP > Departure: Shadow (H)": {
+   "clean hit": 1,
+   "counter hit": 1
+  },
+  "2MP > Stribog (L)": {
+   "counter hit": 1,
+   "clean hit": 1
+  },
+  "2MP > Stribog (M)": {
+   "punish counter": 4,
+   "counter hit": 4
+  },
+  "2MP > Stribog (OD)": {
+   "punish counter": 1,
+   "counter hit": 2
+  },
+  "3MK > 2HP": {
+   "clean hit": 1
+  },
+  "3MK > 2MK": {
+   "clean hit": 2
+  },
+  "3MK > 4HK": {
+   "clean hit": 4
+  },
+  "3MK > Stribog (H)": {
+   "clean hit": 5
+  },
+  "4HK > 5HP": {
+   "counter hit": 1
+  },
+  "4HK > DRC > 5HK": {
+   "counter hit": 1
+  },
+  "4HK > DRC > 5HP": {
+   "counter hit": 4
+  },
+  "4HK > Stribog (H)": {
+   "punish counter": 1
+  },
+  "4HK > Stribog (M)": {
+   "punish counter": 3,
+   "counter hit": 1,
+   "clean hit": 1
+  },
+  "4HK > Stribog (OD)": {
+   "punish counter": 2,
+   "counter hit": 1
+  },
+  "4HK > Torbalan (H)": {
+   "punish counter": 6,
+   "counter hit": 1
+  },
+  "4HK > Torbalan (L)": {
+   "counter hit": 1
+  },
+  "4HK > Triglav (L)": {
+   "clean hit": 1,
+   "punish counter": 3
+  },
+  "4HK > Triglav (M)": {
+   "punish counter": 2,
+   "counter hit": 3,
+   "clean hit": 1
+  },
+  "4HK > Triglav (OD)": {
+   "punish counter": 2,
+   "counter hit": 2
+  },
+  "5HK > 2MP": {
+   "clean hit": 3,
+   "counter hit": 8
+  },
+  "5HK > 4HK": {
+   "punish counter": 6
+  },
+  "5HK > 5MK": {
+   "counter hit": 10
+  },
+  "5HK > Stribog (H)": {
+   "punish counter": 1
+  },
+  "5HK > Zilant (5HK~HP)": {
+   "clean hit": 3,
+   "counter hit": 13,
+   "punish counter": 4
+  },
+  "5HP > 2HP": {
+   "punish counter": 1
+  },
+  "5HP > 5HK": {
+   "punish counter": 1
+  },
+  "5HP > 5MK": {
+   "punish counter": 1
+  },
+  "5HP > DR > 2HP": {
+   "punish counter": 6
+  },
+  "5HP > DR > 4HK": {
+   "punish counter": 4
+  },
+  "5HP > DR > 5HK": {
+   "punish counter": 2
+  },
+  "5HP > DR > 5HP": {
+   "punish counter": 10
+  },
+  "5HP > DRC > 2HP": {
+   "punish counter": 3,
+   "counter hit": 4
+  },
+  "5HP > DRC > 2MK": {
+   "clean hit": 1
+  },
+  "5HP > DRC > 2MP": {
+   "punish counter": 1
+  },
+  "5HP > DRC > 4HK": {
+   "punish counter": 2
+  },
+  "5HP > DRC > 5HK": {
+   "counter hit": 1,
+   "punish counter": 4
+  },
+  "5HP > DRC > 5HP": {
+   "punish counter": 2
+  },
+  "5HP > DRC > Grom Strelka (4MP)": {
+   "clean hit": 1
+  },
+  "5HP > Departure (H)": {
+   "punish counter": 1
+  },
+  "5HP > Drive Impact": {
+   "clean hit": 1
+  },
+  "5HP > Embrace (command grab) (OD)": {
+   "punish counter": 1
+  },
+  "5HP > Stribog (H)": {
+   "punish counter": 14,
+   "counter hit": 1
+  },
+  "5HP > Stribog (L)": {
+   "punish counter": 2,
+   "counter hit": 1
+  },
+  "5HP > Stribog (M)": {
+   "counter hit": 1,
+   "punish counter": 1
+  },
+  "5HP > Torbalan": {
+   "counter hit": 2,
+   "clean hit": 1,
+   "punish counter": 3
+  },
+  "5HP > Torbalan (H)": {
+   "clean hit": 1,
+   "punish counter": 2
+  },
+  "5HP > Torbalan (L)": {
+   "counter hit": 8,
+   "punish counter": 2
+  },
+  "5HP > Torbalan (M)": {
+   "counter hit": 4
+  },
+  "5HP > Torbalan (OD)": {
+   "counter hit": 4,
+   "punish counter": 5,
+   "clean hit": 1
+  },
+  "5HP > Triglav (L)": {
+   "punish counter": 1
+  },
+  "5HP > Triglav (M)": {
+   "punish counter": 1
+  },
+  "5LK > Stribog (L)": {
+   "counter hit": 6
+  },
+  "5LP > 2LP": {
+   "counter hit": 10,
+   "punish counter": 1,
+   "clean hit": 1
+  },
+  "5LP > 5MK": {
+   "punish counter": 1
+  },
+  "5LP > DRC > Grom Strelka (4MP)": {
+   "punish counter": 1
+  },
+  "5LP > Stribog (L)": {
+   "punish counter": 1,
+   "counter hit": 12,
+   "clean hit": 1
+  },
+  "5MK > DRC > 2HP": {
+   "punish counter": 7,
+   "counter hit": 3,
+   "clean hit": 1
+  },
+  "5MK > DRC > 4HK": {
+   "punish counter": 2
+  },
+  "5MK > DRC > 5HK": {
+   "counter hit": 1,
+   "punish counter": 1
+  },
+  "5MK > Stribog (L)": {
+   "counter hit": 4,
+   "clean hit": 3
+  },
+  "5MK > Stribog (M)": {
+   "clean hit": 2,
+   "counter hit": 4,
+   "punish counter": 2
+  },
+  "5MK > Torbalan (L)": {
+   "counter hit": 1
+  },
+  "5MK > Torbalan (OD)": {
+   "counter hit": 3
+  },
+  "5MP > Departure: Shadow (H)": {
+   "counter hit": 3,
+   "clean hit": 2
+  },
+  "Amnesia (counter) (OD) > 5HP": {
+   "punish counter": 1
+  },
+  "Departure (H) > 4HK": {
+   "punish counter": 1
+  },
+  "Departure (H) > 5HK": {
+   "punish counter": 1,
+   "counter hit": 1
+  },
+  "Departure (H) > Triglav (H)": {
+   "punish counter": 1
+  },
+  "Departure: Shadow (H) > 4HK": {
+   "clean hit": 3,
+   "counter hit": 1
+  },
+  "Departure: Shadow (H) > 5HP": {
+   "punish counter": 1,
+   "clean hit": 1
+  },
+  "Departure: Shadow (H) > DR > 4HK": {
+   "counter hit": 2,
+   "clean hit": 2
+  },
+  "Departure: Shadow (H) > Stribog (H)": {
+   "counter hit": 1
+  },
+  "Departure: Shadow (H) > Triglav (H)": {
+   "counter hit": 8,
+   "punish counter": 4
+  },
+  "Departure: Shadow (H) > Triglav (M)": {
+   "clean hit": 1
+  },
+  "Departure: Shadow (H) > Triglav (OD)": {
+   "counter hit": 1
+  },
+  "Departure: Shadow (OD) > Triglav (H)": {
+   "clean hit": 1
+  },
+  "Departure: Shadow > Triglav (H)": {
+   "counter hit": 1
+  },
+  "Departure: Window (H) > 5HK": {
+   "punish counter": 1
+  },
+  "Departure: Window (L) > 4HK": {
+   "counter hit": 1
+  },
+  "Departure: Window (M) > j.LK": {
+   "clean hit": 1
+  },
+  "Drive Impact > 2HP": {
+   "clean hit": 1
+  },
+  "Drive Impact > 2LP": {
+   "clean hit": 11
+  },
+  "Drive Impact > 5HK": {
+   "clean hit": 9,
+   "counter hit": 1
+  },
+  "Drive Impact > 5HP": {
+   "clean hit": 15,
+   "counter hit": 1,
+   "punish counter": 1
+  },
+  "Drive Impact > 5LK": {
+   "clean hit": 1
+  },
+  "Drive Impact > 5LP": {
+   "clean hit": 1
+  },
+  "Drive Impact > SA3 Interdiction": {
+   "clean hit": 1
+  },
+  "Drive Impact > Stribog (H)": {
+   "clean hit": 1
+  },
+  "Drive Impact > Stribog (M)": {
+   "counter hit": 1
+  },
+  "Drive Impact > j.HK": {
+   "clean hit": 2
+  },
+  "Drive Impact > j.MK": {
+   "clean hit": 1
+  },
+  "Grom Strelka (4MP) > 2MK": {
+   "counter hit": 1
+  },
+  "Grom Strelka (4MP) > 2MP": {
+   "counter hit": 1
+  },
+  "Grom Strelka (4MP) > 4HK": {
+   "counter hit": 1
+  },
+  "Grom Strelka (4MP) > Grom Strelka (4MP~MP)": {
+   "counter hit": 3,
+   "clean hit": 1,
+   "punish counter": 1
+  },
+  "Grom Strelka (4MP) > Stribog (M)": {
+   "punish counter": 1
+  },
+  "Grom Strelka (4MP~MP) > Torbalan (M)": {
+   "counter hit": 1
+  },
+  "SA2 Lovushka > 2HP": {
+   "counter hit": 1
+  },
+  "SA2 Lovushka > 2MK": {
+   "clean hit": 1
+  },
+  "SA2 Lovushka > 5HP": {
+   "counter hit": 1
+  },
+  "SA2 Lovushka > Departure (H)": {
+   "punish counter": 1
+  },
+  "Stribog (H) > 5HP": {
+   "punish counter": 2
+  },
+  "Stribog (H) > Torbalan (M)": {
+   "punish counter": 3
+  },
+  "Stribog (L) > Critical Art (Interdiction)": {
+   "counter hit": 1
+  },
+  "Stribog (OD) > 5HP": {
+   "counter hit": 1
+  },
+  "Stribog (OD) > Triglav (H)": {
+   "counter hit": 2
+  },
+  "Stribog (OD) > Triglav (OD)": {
+   "counter hit": 1
+  },
+  "Torbalan (H) > 4HK": {
+   "clean hit": 4
+  },
+  "Torbalan (H) > Stribog (H)": {
+   "clean hit": 2
+  },
+  "Torbalan (H) > Triglav (H)": {
+   "clean hit": 1
+  },
+  "Torbalan (L) > 4HK": {
+   "punish counter": 1,
+   "clean hit": 1
+  },
+  "Torbalan (L) > Triglav (H)": {
+   "punish counter": 1
+  },
+  "Torbalan (L) > Triglav (OD)": {
+   "clean hit": 1
+  },
+  "Torbalan (M) > 2LP": {
+   "clean hit": 1
+  },
+  "Torbalan (M) > 2MP": {
+   "clean hit": 1
+  },
+  "Torbalan (M) > 4HK": {
+   "clean hit": 1
+  },
+  "Torbalan (M) > 5LP": {
+   "clean hit": 1
+  },
+  "Torbalan (M) > 5MK": {
+   "clean hit": 4
+  },
+  "Torbalan (M) > Stribog (H)": {
+   "clean hit": 1
+  },
+  "Torbalan (M) > Triglav (H)": {
+   "clean hit": 1
+  },
+  "Torbalan (OD) > 2HK": {
+   "punish counter": 1
+  },
+  "Torbalan (OD) > 3HP": {
+   "counter hit": 1
+  },
+  "Torbalan (OD) > Triglav (H)": {
+   "punish counter": 5,
+   "clean hit": 1,
+   "counter hit": 3
+  },
+  "Torbalan (OD) > Triglav (M)": {
+   "counter hit": 1
+  },
+  "Triglav (H) > 2HK": {
+   "counter hit": 1,
+   "punish counter": 1
+  },
+  "Triglav (H) > 2LK": {
+   "clean hit": 1
+  },
+  "Triglav (H) > 5HP": {
+   "punish counter": 1
+  },
+  "Triglav (M) > 4HK": {
+   "counter hit": 1
+  },
+  "Triglav (M) > Departure (H)": {
+   "clean hit": 1
+  },
+  "Triglav (OD) > Critical Art (Interdiction)": {
+   "clean hit": 1
+  },
+  "Triglav (OD) > Triglav (H)": {
+   "punish counter": 2,
+   "clean hit": 13,
+   "counter hit": 12
+  },
+  "Zilant Low (5HK~HP~HK) > 4HK": {
+   "clean hit": 1
+  },
+  "Zilant Low (5HK~HP~HK) > 5HP": {
+   "clean hit": 1
+  },
+  "Zilant Mid (5HK~HP~HP) > 4HK": {
+   "clean hit": 1
+  },
+  "Zilant Mid (5HK~HP~HP) > Stribog (L)": {
+   "clean hit": 1
+  }
+ },
  "seen": [
   {
    "route": "2HP > Stribog (H) > Torbalan (M) > Triglav (H)",
@@ -1869,8 +2509,8 @@
    },
    "best": 3200,
    "flagged": {
-    "counter hit": 1,
-    "clean hit": 1
+    "clean hit": 1,
+    "counter hit": 1
    },
    "max_dist": 1.35,
    "oki": {
@@ -1878,7 +2518,7 @@
     "min": 42,
     "max": 44,
     "n": 2,
-    "knockdown": "hard knockdown"
+    "knockdown": "back recovery"
    },
    "patches": {
     "20261217": 2
@@ -3864,8 +4504,8 @@
       }
      },
      "flagged": {
-      "counter hit": 2,
-      "punish counter": 2
+      "punish counter": 2,
+      "counter hit": 2
      },
      "max_dist": 1.75
     }
@@ -4241,8 +4881,8 @@
    },
    "best": 2800,
    "flagged": {
-    "clean hit": 1,
-    "punish counter": 1
+    "punish counter": 1,
+    "clean hit": 1
    },
    "max_dist": 0.89,
    "oki": {
@@ -4250,7 +4890,7 @@
     "min": 49,
     "max": 49,
     "n": 2,
-    "knockdown": "hard knockdown"
+    "knockdown": "back recovery"
    },
    "patches": {
     "20261217": 2
@@ -12350,8 +12990,8 @@
     }
    },
    "flagged": {
-    "counter hit": 1,
-    "clean hit": 1
+    "clean hit": 1,
+    "counter hit": 1
    },
    "best": 5140,
    "max_dist": 1.35,
@@ -13382,8 +14022,8 @@
       }
      },
      "flagged": {
-      "counter hit": 2,
-      "punish counter": 2
+      "punish counter": 2,
+      "counter hit": 2
      },
      "max_dist": 1.75
     }
@@ -13506,8 +14146,8 @@
     }
    },
    "flagged": {
-    "clean hit": 1,
-    "punish counter": 1
+    "punish counter": 1,
+    "clean hit": 1
    },
    "best": 4745,
    "max_dist": 0.89,

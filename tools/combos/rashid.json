@@ -1,7 +1,7 @@
 {
  "character": "Rashid",
- "built_from": "sf6.db combo_routes (3450 combos, routes seen 2+ times)",
- "notes": "Groups every combo that character landed by route and starter type (clean hit / counter hit / punish counter), and writes\ntools/combos/<char>.json: for each route its starter, the Drive and super it needs (from its steps: DRC 3 bars, DR 1 bar, each\nOD move 2 bars; SA1/SA2/SA3 and CA 1/2/3/3 super bars), where it was landed (corner when the victim started within 2.5 of the\nwall), how often, best and median damage per starter type, how often it killed, and the farthest players' distance at the\nfirst hit it was landed from (max_dist; the lethal check only offers a route inside that range), and the oki it leaves when it\ndoesn't kill (oki: the median frame advantage when both players are free again, hits.kd_adv, its range, how many combos it's\nmeasured on, and the most common way the victim got up: hard knockdown, back recovery, normal recovery or none; 2026-11-30).\nMai: route steps tagged \"(Homura)\" are powered-up specials; `stocks` is how many flame stocks the route uses (2026-12-01).\nKimberly (T-136, 2026-12-18): `stocks` is how many spray cans the route throws (a 'Spray can' step 1, 'Double Spray Cans' 2,\nkimberly_stocks.cans_in; a can that opened the combo counts, since combo_routes.stocks_before is read before its throw).\nA route seen fewer than MIN times is left out.\nThe 'hand' section of an existing file (hand-added routes, e.g. from the wiki) is kept as is.\nSuper levels (2026-12-08): every label style the analyzer uses counts: SA1-3, Critical Art / CA (3), \"Super Lv1\" / \"Super LV3\",\n\"Super 01\" / \"Super 2\", \"Misogi (level 2 super)\" (super_level). Before this, those unnamed styles counted as 0 bars.\nComposed super routes (2026-12-08, the 'composed' section): super-ending routes rarely repeat exactly (each one seen once), so\nnone reached MIN and the lethal check never offered a super. For each route in 'seen' without a super, ending in move X,\na \"route > S\" is added for each super S that the character has gone into from X at least TRANS_MIN times in any combo. Its\ndamage is the route's median plus the super's added damage: the median of (combo damage - the median damage of the same\ncombo without the super) over that character's combos ending X > S, grouped by the steps before the super (1-2, 3-4, 5+;\nfalls back to all lengths). Needs ADD_MIN such pairs. Composed routes carry seen 0, `composed_from` and `super_add`; the\nlethal check marks them 'likely'.\nCounter flags (2026-12-16, T-63): `flagged` per route is {starter type: uses} counted only in games whose capture has the\ncounter flags (shotokan/counterflags.py); lethal_check.drc_needs learns button > DRC > button links from it, since an older\ncapture's \"clean hit\" may have been a punish counter. `damage` keeps every game.\nStarters and max_dist (2026-12-17, T-104): a route's starter is the most common starter among its uses that the analyzer\nnamed; a raw action name (RAW_NAME: ASSAULT_ROLE, BAS_STD_CRH, 5220_DRD_ML_ST, 623K_START_OD, _237 ...) never is, and a route\nwhose every use has one is left out (the full move vocabulary is T-90). max_dist is the farthest first-hit distance among the\nuses that starter opened: a use labelled with another starter doesn't set it (Mai 2MP > Ryuuenbu (H) > Hissatsu Shinobi\nBachi (L) read 2.42 units from one use whose first hit was an OD Kachousen landing during a forward dash, starter\nBAS_FORWARD_START, the route read from the 2MP after it; the starter's other 47 uses reach 1.05).\nPatches (T-105, shog 2026-12-18, grill P2 / P4): every use carries its game's patch (games.patch, shotokan/patches.py).\n`patches` per route is {version: uses} (untagged games count only in the pooled fields); a route used on two or more\npatches also gets `by_patch` {version: {seen, killed, best, damage, flagged, max_dist}}, the same fields from that patch's\nuses only (one patch: the pooled fields are that patch's). The file's `patch_order` lists the versions oldest first (the\npatches table's go-lives). Readers ask for a patch's view (lethal_check.library(char, patch), route_view): a route counts\nfrom the newest patch at or before it that saw it (its basis); one whose basis is older is kept, marked stale (\"not seen\nsince the patch\": might have changed), and a route seen only on later patches is left out, so an old set is judged\nagainst its own patch's routes. No data threshold: the first use on a new patch makes a route current again. Composed\nroutes take their base route's `patches` / `by_patch` (the super's added damage is pooled over patches); hand routes have\nno `patches` and count on every patch, never stale.",
+ "built_from": "sf6.db combo_routes (3482 combos, routes seen 2+ times)",
+ "notes": "Groups every combo that character landed by route and starter type (clean hit / counter hit / punish counter), and writes\ntools/combos/<char>.json: for each route its starter, the Drive and super it needs (from its steps: DRC 3 bars, DR 1 bar, each\nOD move 2 bars; SA1/SA2/SA3 and CA 1/2/3/3 super bars), where it was landed (corner when the victim started within 2.5 of the\nwall), how often, best and median damage per starter type, how often it killed, and the farthest players' distance at the\nfirst hit it was landed from (max_dist; the lethal check only offers a route inside that range), and the oki it leaves when it\ndoesn't kill (oki: the median frame advantage when both players are free again, hits.kd_adv, its range, how many combos it's\nmeasured on, and the most common way the victim got up: hard knockdown, back recovery, normal recovery or none; 2026-11-30).\nMai: route steps tagged \"(Homura)\" are powered-up specials; `stocks` is how many flame stocks the route uses (2026-12-01).\nKimberly (T-136, 2026-12-18): `stocks` is how many spray cans the route throws (a 'Spray can' step 1, 'Double Spray Cans' 2,\nkimberly_stocks.cans_in; a can that opened the combo counts, since combo_routes.stocks_before is read before its throw).\nA route seen fewer than MIN times is left out.\nThe 'hand' section of an existing file (hand-added routes, e.g. from the wiki) is kept as is.\nSuper levels (2026-12-08): every label style the analyzer uses counts: SA1-3, Critical Art / CA (3), \"Super Lv1\" / \"Super LV3\",\n\"Super 01\" / \"Super 2\", \"Misogi (level 2 super)\" (super_level). Before this, those unnamed styles counted as 0 bars.\nComposed super routes (2026-12-08, the 'composed' section): super-ending routes rarely repeat exactly (each one seen once), so\nnone reached MIN and the lethal check never offered a super. For each route in 'seen' without a super, ending in move X,\na \"route > S\" is added for each super S that the character has gone into from X at least TRANS_MIN times in any combo. Its\ndamage is the route's median plus the super's added damage: the median of (combo damage - the median damage of the same\ncombo without the super) over that character's combos ending X > S, grouped by the steps before the super (1-2, 3-4, 5+;\nfalls back to all lengths). Needs ADD_MIN such pairs. Composed routes carry seen 0, `composed_from` and `super_add`; the\nlethal check marks them 'likely'.\nCounter flags (2026-12-16, T-63): `flagged` per route is {starter type: uses} counted only in games whose capture has the\ncounter flags (shotokan/counterflags.py), since an older capture's \"clean hit\" may have been a punish counter. `damage` keeps\nevery game.\nOpening links (T-238, 2026-12-25): the file's `links` is {opening ('X > Y', or 'X > DRC > Y'): {starter type: uses}} over every combo,\nthe ones seen once included, counted by combo_efficiency.link_uses: flagged captures only, and no oki, Drive Rush, perfect\nparry, install, stun or airborne start (those give more frames than the hit type says, or a juggle). lethal_check.links learns what\nan opening needs from it.\nStarters and max_dist (2026-12-17, T-104): a route's starter is the most common starter among its uses that the analyzer\nnamed; a raw action name (RAW_NAME: ASSAULT_ROLE, BAS_STD_CRH, 5220_DRD_ML_ST, 623K_START_OD, _237 ...) never is, and a route\nwhose every use has one is left out (the full move vocabulary is T-90). max_dist is the farthest first-hit distance among the\nuses that starter opened: a use labelled with another starter doesn't set it (Mai 2MP > Ryuuenbu (H) > Hissatsu Shinobi\nBachi (L) read 2.42 units from one use whose first hit was an OD Kachousen landing during a forward dash, starter\nBAS_FORWARD_START, the route read from the 2MP after it; the starter's other 47 uses reach 1.05).\nPatches (T-105, shog 2026-12-18, grill P2 / P4): every use carries its game's patch (games.patch, shotokan/patches.py).\n`patches` per route is {version: uses} (untagged games count only in the pooled fields); a route used on two or more\npatches also gets `by_patch` {version: {seen, killed, best, damage, flagged, max_dist}}, the same fields from that patch's\nuses only (one patch: the pooled fields are that patch's). The file's `patch_order` lists the versions oldest first (the\npatches table's go-lives). Readers ask for a patch's view (lethal_check.library(char, patch), route_view): a route counts\nfrom the newest patch at or before it that saw it (its basis); one whose basis is older is kept, marked stale (\"not seen\nsince the patch\": might have changed), and a route seen only on later patches is left out, so an old set is judged\nagainst its own patch's routes. No data threshold: the first use on a new patch makes a route current again. Composed\nroutes take their base route's `patches` / `by_patch` (the super's added damage is pooled over patches); hand routes have\nno `patches` and count on every patch, never stale.",
  "patch_order": [
   "20230724",
   "20230808",
@@ -27,6 +27,557 @@
   "20261013",
   "20261217"
  ],
+ "links": {
+  "2HP > 2HK": {
+   "punish counter": 3
+  },
+  "2HP > 2MK": {
+   "counter hit": 7
+  },
+  "2HP > 5HP": {
+   "punish counter": 2
+  },
+  "2HP > SA1 Super Rashid Kick": {
+   "punish counter": 1,
+   "counter hit": 1
+  },
+  "2HP > SA2 Ysaar": {
+   "clean hit": 2,
+   "counter hit": 3,
+   "punish counter": 2
+  },
+  "2LK > 2LP": {
+   "counter hit": 2,
+   "clean hit": 3,
+   "punish counter": 1
+  },
+  "2LK > 5LP": {
+   "clean hit": 11
+  },
+  "2LP > 2LK": {
+   "counter hit": 2
+  },
+  "2LP > 2MK": {
+   "counter hit": 17,
+   "punish counter": 10
+  },
+  "2LP > 2MP": {
+   "punish counter": 1
+  },
+  "2LP > 5HP": {
+   "punish counter": 10
+  },
+  "2LP > 5LP": {
+   "counter hit": 8,
+   "punish counter": 3,
+   "clean hit": 2
+  },
+  "2LP > 5MK": {
+   "punish counter": 1
+  },
+  "2LP > 5MP": {
+   "counter hit": 3,
+   "punish counter": 1
+  },
+  "2LP > 6MP": {
+   "counter hit": 1,
+   "punish counter": 1
+  },
+  "2LP > DRC > 5LP": {
+   "counter hit": 2
+  },
+  "2LP > DRC > 5MP": {
+   "counter hit": 1
+  },
+  "2LP > Spinning Mixer (L)": {
+   "counter hit": 3,
+   "punish counter": 5
+  },
+  "2LP > Spinning Mixer (M)": {
+   "clean hit": 1,
+   "counter hit": 1,
+   "punish counter": 1
+  },
+  "2MK > Arabian Cyclone (L)": {
+   "counter hit": 5,
+   "punish counter": 2,
+   "clean hit": 11
+  },
+  "2MK > Arabian Cyclone (M)": {
+   "clean hit": 1
+  },
+  "2MK > Arabian Cyclone (OD)": {
+   "punish counter": 1
+  },
+  "2MK > DRC > 2HP": {
+   "punish counter": 48
+  },
+  "2MK > DRC > 2MP": {
+   "counter hit": 7,
+   "punish counter": 1
+  },
+  "2MK > DRC > 5HP": {
+   "punish counter": 1
+  },
+  "2MK > DRC > 5LP": {
+   "clean hit": 2
+  },
+  "2MK > DRC > 5MK": {
+   "counter hit": 39,
+   "clean hit": 38,
+   "punish counter": 6
+  },
+  "2MK > DRC > 5MP": {
+   "counter hit": 5,
+   "clean hit": 2,
+   "punish counter": 6
+  },
+  "2MK > DRC > 6MP": {
+   "clean hit": 1
+  },
+  "2MK > Eagle Spike (L)": {
+   "counter hit": 3,
+   "clean hit": 1
+  },
+  "2MK > Eagle Spike (M)": {
+   "punish counter": 11
+  },
+  "2MK > Eagle Spike (OD)": {
+   "punish counter": 1
+  },
+  "2MK > Spinning Mixer (L)": {
+   "counter hit": 13,
+   "punish counter": 2,
+   "clean hit": 8
+  },
+  "2MK > Spinning Mixer (M)": {
+   "punish counter": 2
+  },
+  "2MK > Spinning Mixer (OD)": {
+   "punish counter": 1
+  },
+  "2MK > Whirlwind Shot (L)": {
+   "clean hit": 1
+  },
+  "2MP > 2MK": {
+   "punish counter": 2,
+   "counter hit": 1
+  },
+  "2MP > 5LK": {
+   "counter hit": 1
+  },
+  "2MP > 5LP": {
+   "counter hit": 1
+  },
+  "2MP > 5MP": {
+   "counter hit": 9,
+   "punish counter": 2
+  },
+  "2MP > 6MP": {
+   "punish counter": 1,
+   "counter hit": 6
+  },
+  "2MP > DRC > 2HP": {
+   "punish counter": 2
+  },
+  "2MP > Eagle Spike (H)": {
+   "punish counter": 2
+  },
+  "3HK > 5LP": {
+   "counter hit": 2
+  },
+  "3HK > 5MP": {
+   "clean hit": 1,
+   "punish counter": 2
+  },
+  "3HK > 6MP": {
+   "counter hit": 1
+  },
+  "5HK > 6MP": {
+   "punish counter": 17,
+   "counter hit": 2
+  },
+  "5HK > Arabian Cyclone (L)": {
+   "punish counter": 1
+  },
+  "5HK > SA1 Super Rashid Kick": {
+   "punish counter": 2
+  },
+  "5HK > Spinning Mixer (H)": {
+   "punish counter": 1
+  },
+  "5HP > Arabian Cyclone (H)": {
+   "punish counter": 13
+  },
+  "5HP > Arabian Cyclone (L)": {
+   "counter hit": 1,
+   "punish counter": 2
+  },
+  "5HP > Arabian Cyclone (M)": {
+   "counter hit": 5,
+   "punish counter": 1
+  },
+  "5HP > Arabian Cyclone (OD)": {
+   "punish counter": 2
+  },
+  "5HP > DRC > 2HP": {
+   "counter hit": 12,
+   "punish counter": 14,
+   "clean hit": 3
+  },
+  "5HP > DRC > 5HP": {
+   "counter hit": 1,
+   "punish counter": 1
+  },
+  "5HP > DRC > 5MK": {
+   "counter hit": 1
+  },
+  "5HP > Drive Impact": {
+   "punish counter": 4
+  },
+  "5HP > Eagle Spike (H)": {
+   "punish counter": 14
+  },
+  "5HP > Eagle Spike (L)": {
+   "punish counter": 1
+  },
+  "5HP > Eagle Spike (M)": {
+   "punish counter": 3,
+   "clean hit": 1
+  },
+  "5HP > Eagle Spike (OD)": {
+   "punish counter": 4
+  },
+  "5HP > Spinning Mixer (L)": {
+   "punish counter": 1,
+   "counter hit": 1
+  },
+  "5HP > Whirlwind Shot (L)": {
+   "clean hit": 1,
+   "counter hit": 1
+  },
+  "5LK > 5LP": {
+   "counter hit": 3
+  },
+  "5LK > Spinning Mixer (M)": {
+   "counter hit": 1
+  },
+  "5LP > 2LP": {
+   "counter hit": 3,
+   "punish counter": 2,
+   "clean hit": 2
+  },
+  "5LP > 2MK": {
+   "punish counter": 2
+  },
+  "5LP > 2MP": {
+   "counter hit": 2
+  },
+  "5LP > 5HK": {
+   "punish counter": 1
+  },
+  "5LP > 5MP": {
+   "counter hit": 8,
+   "punish counter": 12
+  },
+  "5LP > 6MP": {
+   "counter hit": 7,
+   "punish counter": 2
+  },
+  "5LP > Arabian Cyclone (L)": {
+   "counter hit": 10
+  },
+  "5LP > DRC > 5LP": {
+   "counter hit": 4,
+   "punish counter": 2
+  },
+  "5LP > DRC > 5MP": {
+   "punish counter": 3,
+   "counter hit": 1
+  },
+  "5LP > Eagle Spike (L)": {
+   "punish counter": 1
+  },
+  "5LP > Spinning Mixer (L)": {
+   "counter hit": 17,
+   "clean hit": 3,
+   "punish counter": 1
+  },
+  "5LP > Spinning Mixer (M)": {
+   "counter hit": 3
+  },
+  "5MK > 2HK": {
+   "punish counter": 12
+  },
+  "5MK > 2MK": {
+   "counter hit": 3
+  },
+  "5MK > 2MP": {
+   "punish counter": 1
+  },
+  "5MK > 5HP": {
+   "punish counter": 3
+  },
+  "5MK > 5LP": {
+   "counter hit": 1
+  },
+  "5MK > 5MP": {
+   "punish counter": 1,
+   "counter hit": 4,
+   "clean hit": 1
+  },
+  "5MK > 6MP": {
+   "counter hit": 8,
+   "punish counter": 6
+  },
+  "5MP > 2MK": {
+   "counter hit": 8,
+   "punish counter": 1
+  },
+  "5MP > 2MP": {
+   "punish counter": 1
+  },
+  "5MP > 5HP": {
+   "punish counter": 28
+  },
+  "5MP > 5LP": {
+   "punish counter": 1,
+   "clean hit": 1,
+   "counter hit": 1
+  },
+  "5MP > Arabian Cyclone (M)": {
+   "punish counter": 3,
+   "clean hit": 1
+  },
+  "5MP > DRC > 2HP": {
+   "punish counter": 1
+  },
+  "5MP > Eagle Spike (H)": {
+   "counter hit": 1
+  },
+  "5MP > Eagle Spike (L)": {
+   "punish counter": 1
+  },
+  "5MP > Eagle Spike (M)": {
+   "punish counter": 1,
+   "counter hit": 2
+  },
+  "5MP > Rising Kick (5MP~HK)": {
+   "counter hit": 3,
+   "punish counter": 3,
+   "clean hit": 2
+  },
+  "5MP > Spinning Mixer (L)": {
+   "counter hit": 2,
+   "punish counter": 3
+  },
+  "6HP > 5LK": {
+   "counter hit": 1
+  },
+  "6HP > 5LP": {
+   "counter hit": 4
+  },
+  "6HP > 5MP": {
+   "punish counter": 1
+  },
+  "6HP > Eagle Spike (L)": {
+   "punish counter": 1,
+   "clean hit": 1
+  },
+  "6MP > Arabian Cyclone (M)": {
+   "clean hit": 1
+  },
+  "6MP > DRC > 2HP": {
+   "clean hit": 3,
+   "punish counter": 4,
+   "counter hit": 9
+  },
+  "6MP > DRC > 2LP": {
+   "clean hit": 1
+  },
+  "6MP > DRC > 5HP": {
+   "punish counter": 1
+  },
+  "6MP > DRC > 5LK": {
+   "counter hit": 1
+  },
+  "6MP > DRC > 5MK": {
+   "counter hit": 1
+  },
+  "6MP > Eagle Spike (L)": {
+   "counter hit": 1
+  },
+  "Arabian Cyclone (H) > Rolling Assault (Arabian Cyclone~6K)": {
+   "counter hit": 3,
+   "clean hit": 1
+  },
+  "Arabian Cyclone (L) > 5LP": {
+   "counter hit": 4
+  },
+  "Arabian Cyclone (L) > Eagle Spike (L)": {
+   "counter hit": 1
+  },
+  "Arabian Cyclone (L) > Spinning Mixer (OD)": {
+   "counter hit": 1,
+   "punish counter": 1
+  },
+  "Arabian Cyclone (M) > 5MP": {
+   "punish counter": 1
+  },
+  "Backup (66~6P) > 2HK": {
+   "punish counter": 1
+  },
+  "Backup (66~6P) > 6MP": {
+   "punish counter": 2
+  },
+  "Backup (66~6P) > SA1 Super Rashid Kick": {
+   "counter hit": 2,
+   "punish counter": 2
+  },
+  "Drive Impact > 2LP": {
+   "clean hit": 1
+  },
+  "Drive Impact > 5HP": {
+   "clean hit": 16,
+   "counter hit": 1
+  },
+  "Drive Impact > 5MP": {
+   "clean hit": 7
+  },
+  "Drive Impact > Blitz Strike (j.2HP)": {
+   "counter hit": 1,
+   "clean hit": 1
+  },
+  "Drive Impact > Spinning Mixer (H)": {
+   "clean hit": 2
+  },
+  "Drive Impact > Throw": {
+   "counter hit": 1,
+   "clean hit": 1
+  },
+  "Drive Impact > Whirlwind Shot (H)": {
+   "counter hit": 3
+  },
+  "Drive Impact > Whirlwind Shot (L)": {
+   "counter hit": 1
+  },
+  "Drive Impact > j.HK": {
+   "clean hit": 9
+  },
+  "Drive Impact > j.HK (neutral)": {
+   "clean hit": 4
+  },
+  "Drive Reversal > Eagle Spike (M)": {
+   "punish counter": 1
+  },
+  "Eagle Spike (L) > Spinning Mixer (H)": {
+   "punish counter": 1,
+   "counter hit": 1
+  },
+  "Eagle Spike (OD) > Spinning Mixer (H)": {
+   "punish counter": 1
+  },
+  "Rolling Assault (Arabian Cyclone~6K) > 5HK": {
+   "clean hit": 1,
+   "counter hit": 1
+  },
+  "Rolling Assault (Arabian Cyclone~6K) > Spinning Mixer (OD)": {
+   "counter hit": 1
+  },
+  "SA2 Ysaar > Arabian Cyclone (L)": {
+   "punish counter": 1,
+   "counter hit": 1
+  },
+  "SA2 Ysaar > Eagle Spike (M)": {
+   "punish counter": 1
+  },
+  "SA2 Ysaar > Eagle Spike (OD)": {
+   "punish counter": 1
+  },
+  "SA2 Ysaar > Spinning Mixer (M)": {
+   "counter hit": 1
+  },
+  "SA2 Ysaar > Spinning Mixer (OD)": {
+   "counter hit": 1,
+   "clean hit": 1
+  },
+  "Spinning Mixer (H) > Spinning Mixer (L)": {
+   "punish counter": 1
+  },
+  "Spinning Mixer (L) > 5LK": {
+   "counter hit": 10,
+   "clean hit": 2
+  },
+  "Spinning Mixer (L) > 5LP": {
+   "counter hit": 18,
+   "punish counter": 1,
+   "clean hit": 2
+  },
+  "Spinning Mixer (L) > 5MP": {
+   "counter hit": 2,
+   "punish counter": 11
+  },
+  "Spinning Mixer (M) > Spinning Mixer (OD)": {
+   "counter hit": 2
+  },
+  "Spinning Mixer (OD) > Arabian Skyhigh (L)": {
+   "counter hit": 1,
+   "punish counter": 4
+  },
+  "Spinning Mixer (OD) > Arabian Skyhigh (OD)": {
+   "punish counter": 1,
+   "counter hit": 2
+  },
+  "Tempest Moon (66~6K) > 2LP": {
+   "counter hit": 1
+  },
+  "Tempest Moon (66~6K) > SA2 Ysaar": {
+   "counter hit": 1
+  },
+  "Whirlwind Shot (H) > DR > 5HK": {
+   "counter hit": 1
+  },
+  "Whirlwind Shot (H) > DR > 5MK": {
+   "counter hit": 1
+  },
+  "Whirlwind Shot (H) > DR > 5MP": {
+   "punish counter": 1
+  },
+  "Whirlwind Shot (L) > 5HP": {
+   "counter hit": 1
+  },
+  "Whirlwind Shot (L) > 5LP": {
+   "punish counter": 1
+  },
+  "Whirlwind Shot (L) > Spinning Mixer (L)": {
+   "punish counter": 2,
+   "counter hit": 1
+  },
+  "Whirlwind Shot (OD) > Backup (66~6P)": {
+   "counter hit": 1
+  },
+  "Whirlwind Shot (OD) > DR > 2MK": {
+   "counter hit": 1
+  },
+  "Whirlwind Shot (OD) > DR > 5HK": {
+   "counter hit": 1
+  },
+  "Whirlwind Shot (OD) > DR > 5HP": {
+   "counter hit": 2
+  },
+  "Whirlwind Shot (OD) > DR > 5MK": {
+   "counter hit": 1
+  },
+  "Whirlwind Shot (OD) > Eagle Spike (H)": {
+   "punish counter": 2
+  },
+  "Whirlwind Shot (OD) > Rolling Assault (Arabian Cyclone~6K)": {
+   "clean hit": 3
+  },
+  "Wing Stroke > Eagle Spike (L)": {
+   "counter hit": 1
+  }
+ },
  "seen": [
   {
    "route": "2HP > SA1 Super Rashid Kick",
@@ -315,11 +866,11 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 5,
+   "seen": 6,
    "killed": 0,
    "damage": {
     "clean hit": {
-     "n": 3,
+     "n": 4,
      "best": 1590,
      "median": 1590
     },
@@ -336,7 +887,7 @@
    },
    "best": 1630,
    "flagged": {
-    "clean hit": 3,
+    "clean hit": 4,
     "counter hit": 1,
     "punish counter": 1
    },
@@ -345,11 +896,58 @@
     "adv": 52,
     "min": 52,
     "max": 52,
-    "n": 4,
+    "n": 5,
     "knockdown": "hard knockdown"
    },
    "patches": {
-    "20261013": 5
+    "20261013": 5,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 5,
+     "killed": 0,
+     "best": 1630,
+     "damage": {
+      "clean hit": {
+       "n": 3,
+       "best": 1590,
+       "median": 1590
+      },
+      "counter hit": {
+       "n": 1,
+       "best": 1630,
+       "median": 1630
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 1630,
+       "median": 1630
+      }
+     },
+     "flagged": {
+      "clean hit": 3,
+      "counter hit": 1,
+      "punish counter": 1
+     },
+     "max_dist": 1.14
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 1590,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 1590,
+       "median": 1590
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 0.94
+    }
    }
   },
   {
@@ -442,8 +1040,8 @@
       }
      },
      "flagged": {
-      "clean hit": 1,
-      "counter hit": 1
+      "counter hit": 1,
+      "clean hit": 1
      },
      "max_dist": 1.08
     }
@@ -477,9 +1075,9 @@
    },
    "best": 970,
    "flagged": {
+    "counter hit": 1,
     "clean hit": 1,
-    "punish counter": 1,
-    "counter hit": 1
+    "punish counter": 1
    },
    "max_dist": 0.97,
    "oki": {
@@ -604,13 +1202,13 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 3,
+   "seen": 4,
    "killed": 0,
    "damage": {
     "clean hit": {
-     "n": 2,
+     "n": 3,
      "best": 650,
-     "median": 545
+     "median": 440
     },
     "counter hit": {
      "n": 1,
@@ -621,19 +1219,19 @@
    "best": 650,
    "flagged": {
     "counter hit": 1,
-    "clean hit": 2
+    "clean hit": 3
    },
-   "max_dist": 0.8,
+   "max_dist": 0.89,
    "oki": {
-    "adv": -7,
+    "adv": -6,
     "min": -7,
-    "max": -7,
-    "n": 1,
+    "max": -5,
+    "n": 2,
     "knockdown": "none"
    },
    "patches": {
     "20261013": 2,
-    "20261217": 1
+    "20261217": 2
    },
    "by_patch": {
     "20261013": {
@@ -659,20 +1257,20 @@
      "max_dist": 0.8
     },
     "20261217": {
-     "seen": 1,
+     "seen": 2,
      "killed": 0,
      "best": 440,
      "damage": {
       "clean hit": {
-       "n": 1,
+       "n": 2,
        "best": 440,
        "median": 440
       }
      },
      "flagged": {
-      "clean hit": 1
+      "clean hit": 2
      },
-     "max_dist": 0.8
+     "max_dist": 0.89
     }
    }
   },
@@ -3148,6 +3746,73 @@
    }
   },
   {
+   "route": "2MK > DRC > 5MK > 5HP",
+   "starter": "2MK",
+   "position": "corner",
+   "drive": 3,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 2,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 933,
+     "median": 933
+    },
+    "counter hit": {
+     "n": 1,
+     "best": 1233,
+     "median": 1233
+    }
+   },
+   "best": 1233,
+   "flagged": {
+    "clean hit": 1,
+    "counter hit": 1
+   },
+   "max_dist": 1.38,
+   "oki": null,
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 1,
+     "killed": 1,
+     "best": 933,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 933,
+       "median": 933
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 1.38
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 1,
+     "best": 1233,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 1233,
+       "median": 1233
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 1.14
+    }
+   }
+  },
+  {
    "route": "2MK > Spinning Mixer (L)",
    "starter": "2MK",
    "position": "midscreen",
@@ -3241,9 +3906,9 @@
       }
      },
      "flagged": {
-      "clean hit": 6,
       "counter hit": 8,
-      "punish counter": 2
+      "punish counter": 2,
+      "clean hit": 6
      },
      "max_dist": 1.63
     }
@@ -6746,6 +7411,38 @@
    }
   },
   {
+   "route": "5LP > 2MK",
+   "starter": "5LP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "punish counter": {
+     "n": 2,
+     "best": 760,
+     "median": 760
+    }
+   },
+   "best": 760,
+   "flagged": {
+    "punish counter": 2
+   },
+   "max_dist": 1.4,
+   "oki": {
+    "adv": 12,
+    "min": -1,
+    "max": 26,
+    "n": 2,
+    "knockdown": "none"
+   },
+   "patches": {
+    "20261217": 2
+   }
+  },
+  {
    "route": "5MK > 5MP > DRC > 2HP > 5HP > Eagle Spike (M)",
    "starter": "5MK",
    "position": "midscreen",
@@ -7030,7 +7727,7 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 9,
+   "seen": 10,
    "killed": 0,
    "damage": {
     "counter hit": {
@@ -7039,7 +7736,7 @@
      "median": 2060
     },
     "punish counter": {
-     "n": 3,
+     "n": 4,
      "best": 2060,
      "median": 2060
     }
@@ -7047,7 +7744,7 @@
    "best": 2060,
    "flagged": {
     "counter hit": 5,
-    "punish counter": 3
+    "punish counter": 4
    },
    "max_dist": 1.33,
    "oki": {
@@ -7059,7 +7756,7 @@
    },
    "patches": {
     "20261013": 7,
-    "20261217": 2
+    "20261217": 3
    },
    "by_patch": {
     "20261013": {
@@ -7085,7 +7782,7 @@
      "max_dist": 1.33
     },
     "20261217": {
-     "seen": 2,
+     "seen": 3,
      "killed": 0,
      "best": 2060,
      "damage": {
@@ -7093,10 +7790,16 @@
        "n": 2,
        "best": 2060,
        "median": 2060
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 2060,
+       "median": 2060
       }
      },
      "flagged": {
-      "counter hit": 2
+      "counter hit": 2,
+      "punish counter": 1
      },
      "max_dist": 1.06
     }
@@ -8912,8 +9615,8 @@
       }
      },
      "flagged": {
-      "clean hit": 1,
-      "counter hit": 1
+      "counter hit": 1,
+      "clean hit": 1
      },
      "max_dist": 1.48
     }
@@ -9903,7 +10606,7 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 8,
+   "seen": 9,
    "killed": 0,
    "damage": {
     "clean hit": {
@@ -9912,14 +10615,14 @@
      "median": 1810
     },
     "counter hit": {
-     "n": 3,
-     "best": 1710,
+     "n": 4,
+     "best": 1730,
      "median": 1710
     }
    },
    "best": 1810,
    "flagged": {
-    "counter hit": 3,
+    "counter hit": 4,
     "clean hit": 3
    },
    "max_dist": 1.3,
@@ -9927,12 +10630,12 @@
     "adv": 30,
     "min": 30,
     "max": 149,
-    "n": 8,
+    "n": 9,
     "knockdown": "back recovery"
    },
    "patches": {
     "20261013": 6,
-    "20261217": 2
+    "20261217": 3
    },
    "by_patch": {
     "20261013": {
@@ -9958,7 +10661,7 @@
      "max_dist": 1.3
     },
     "20261217": {
-     "seen": 2,
+     "seen": 3,
      "killed": 0,
      "best": 1810,
      "damage": {
@@ -9968,14 +10671,14 @@
        "median": 1810
       },
       "counter hit": {
-       "n": 1,
-       "best": 1710,
-       "median": 1710
+       "n": 2,
+       "best": 1730,
+       "median": 1720
       }
      },
      "flagged": {
       "clean hit": 1,
-      "counter hit": 1
+      "counter hit": 2
      },
      "max_dist": 1.29
     }
@@ -11754,8 +12457,8 @@
       }
      },
      "flagged": {
-      "clean hit": 1,
-      "counter hit": 1
+      "counter hit": 1,
+      "clean hit": 1
      },
      "max_dist": 1.08
     }
@@ -11849,8 +12552,8 @@
       }
      },
      "flagged": {
-      "clean hit": 1,
-      "counter hit": 1
+      "counter hit": 1,
+      "clean hit": 1
      },
      "max_dist": 1.08
     }
@@ -12840,6 +13543,77 @@
    "transition_seen": 14,
    "patches": {
     "20261013": 4
+   }
+  },
+  {
+   "route": "2MK > DRC > 5MK > 5HP > SA1 Super Rashid Kick",
+   "starter": "2MK",
+   "position": "corner",
+   "drive": 3,
+   "super": 1,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 2089,
+     "median": 2089
+    },
+    "counter hit": {
+     "n": 1,
+     "best": 2389,
+     "median": 2389
+    }
+   },
+   "flagged": {
+    "clean hit": 1,
+    "counter hit": 1
+   },
+   "best": 2389,
+   "max_dist": 1.38,
+   "oki": null,
+   "composed_from": "2MK > DRC > 5MK > 5HP",
+   "super_add": 1156,
+   "super_add_n": 3,
+   "transition_seen": 14,
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 2089,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 2089,
+       "median": 2089
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 1.38
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 2389,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 2389,
+       "median": 2389
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 1.14
+    }
    }
   },
   {
@@ -14681,13 +15455,13 @@
      "median": 4290
     },
     "counter hit": {
-     "n": 3,
-     "best": 4190,
+     "n": 4,
+     "best": 4210,
      "median": 4190
     }
    },
    "flagged": {
-    "counter hit": 3,
+    "counter hit": 4,
     "clean hit": 3
    },
    "best": 4290,
@@ -14699,7 +15473,7 @@
    "transition_seen": 22,
    "patches": {
     "20261013": 6,
-    "20261217": 2
+    "20261217": 3
    },
    "by_patch": {
     "20261013": {
@@ -14735,14 +15509,14 @@
        "median": 4290
       },
       "counter hit": {
-       "n": 1,
-       "best": 4190,
-       "median": 4190
+       "n": 2,
+       "best": 4210,
+       "median": 4200
       }
      },
      "flagged": {
       "clean hit": 1,
-      "counter hit": 1
+      "counter hit": 2
      },
      "max_dist": 1.29
     }
@@ -14794,13 +15568,13 @@
      "median": 3706
     },
     "counter hit": {
-     "n": 3,
-     "best": 3606,
+     "n": 4,
+     "best": 3626,
      "median": 3606
     }
    },
    "flagged": {
-    "counter hit": 3,
+    "counter hit": 4,
     "clean hit": 3
    },
    "best": 3706,
@@ -14812,7 +15586,7 @@
    "transition_seen": 4,
    "patches": {
     "20261013": 6,
-    "20261217": 2
+    "20261217": 3
    },
    "by_patch": {
     "20261013": {
@@ -14848,14 +15622,14 @@
        "median": 3706
       },
       "counter hit": {
-       "n": 1,
-       "best": 3606,
-       "median": 3606
+       "n": 2,
+       "best": 3626,
+       "median": 3616
       }
      },
      "flagged": {
       "clean hit": 1,
-      "counter hit": 1
+      "counter hit": 2
      },
      "max_dist": 1.29
     }

@@ -41,8 +41,8 @@ The analyzer reads every frame value through lookup (T-188, 2026-12-23): block a
 the block-punish check, strings, after-block), startup and active frames (shared_core_turns: gap, frame traps, oki first-press
 timing, pokes; shared_core_whiffs: whiff windows and the punisher's buttons), the poke rule's block advantage, the punish
 starters' startup (punish.startup, before startup_measured.json), the minus-light throw check's jab (spots.jab_startup), the
-first link of a combo route (combo_efficiency.link_need: hit advantage and startup) and the whiff-front report. The wiki's
-lists still decide which moves are looked at (frames: whiff windows; hit: link_need's ground normals); invincibility (FAT / the
+first link of a combo route (combo_efficiency.link_frames: hit advantage and startup, for a cancel active and recovery too) and the whiff-front report. The
+wiki's lists still decide which moves are looked at (frames: whiff windows; hit: link_frames' ground normals); invincibility (FAT / the
 wiki's notes), the wiki's stand notes and the sweeps' knockdown mark stay as they were (Capcom has no such columns and none is
 measured yet). SHOTOKAN_FRAME_REF moves the measured and Capcom files' folder (tests point it at an empty temp folder, so
 an older test sees the wiki values it injects).

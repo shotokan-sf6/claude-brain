@@ -19,8 +19,9 @@ Start condition of each combo (what made the route possible):
   CH         counter hit (+2 on the starter)        PC   punish counter (+4)
   DR/meaty   raw Drive Rush starter (+4 on hit) or a hit in oki (likely meaty)     jump-in  starter is a jump attack
 Route requirement: the weakest condition the route has been seen to work from (natural needs 2+ natural uses and 10%+ of
-its uses), raised by the first link's frame data (link_need: hit advantage vs the next button's startup, measured > Capcom > wiki, T-188) and REQUIRES
-(known links, from shog). Link learning uses the counter flags (T-63, 2026-12-16): a natural or counter-hit use counts as
+its uses), raised by what the opening link needs (Links.need, T-238: the frame data, a button's hit advantage or the hitstun
+left at the cancel vs the next move's startup, measured > Capcom > wiki, T-188, checked against where the link has been landed)
+and REQUIRES (known links, from shog). Link learning uses the counter flags (T-63, 2026-12-16): a natural or counter-hit use counts as
 such only in a game whose capture has them (shotokan/counterflags.py); in an older capture it proves at most a punish counter
 (the estimate there misses most punish counters), so link_cond() counts it as PC. standing_only: a move in the route
 whiffs on crouching opponents and nothing before it forces stand (wiki Notes, frame_data "stand").
@@ -97,34 +98,188 @@ def standing_only(ch, route):
     return False
 
 
-def link_need(ch, route):
-    """What the route's first link needs, from frame data (shog, 2026-12-01; measured > Capcom > wiki since T-188): a normal into a normal links when the
-    first one's hit advantage is at least the second's startup; 1-2 frames short needs a counter hit (+2), 3-4 a punish
-    counter or Drive Rush (+4). Chains (lights), target combos and cancels into specials or supers are natural. Later
-    links can't use the starter's counter hit, so only the first link is checked. None when the data can't tell."""
+def _cancel_short(ch, a, b, wiki):
+    """How many frames b's startup is over the hitstun left when a is cancelled on its first active frame (None: a value is missing)."""
+    from shotokan import framedata as FD
+    v = [FD.lookup(ch, a, 'hit_adv', fd=wiki)[0], FD.lookup(ch, a, 'active')[0], FD.lookup(ch, a, 'recovery')[0], FD.lookup(ch, b, 'startup')[0]]
+    return None if None in v else v[3] - (v[0] + v[1] - 1 + v[2])
+
+
+def continues(ch, a, b):
+    """True when b only comes out of a: a special's own follow-up ("Rising Uppercut (OD)" > "Slam Dunk (Rising Uppercut~PP)",
+    movelabels.parents) or the next hit of a target combo already started ("(5MP~MP)" > "(5MP~MP~MP)"). An input is compared without
+    its hold and, for a motion, its strength ("214PP" goes on into "214P~6P")."""
+    from shotokan import movelabels as MV
+    if MV.move_name(a) in MV.parents(ch, b): return True
+    ia, ib = (re.sub(r'^(j\.)?(\d\d+)(?:[LMH]([PK])|([PK])\4)', lambda m: f"{m[1] or ''}{m[2]}{m[3] or m[4]}", re.sub(r'[\[\]]', '', step_input(ch, x))) for x in (a, b))
+    return ib.startswith(ia + '~')
+
+
+def link_frames(ch, route):
+    """(kind, short) of the route's first link from the frame data (T-238; measured > Capcom > wiki through framedata.lookup):
+      'sure', None    a chain (lights), C. Viper's super jump cancel or a cancel into a super: works on any hit (a super's startup
+                      counts its freeze, which stops the opponent too, so it says nothing about the link); a special's own
+                      follow-up and a target combo's later hits (continues)
+      'link', n       a button into a button: the second one's startup is n frames longer than the first one's hit advantage
+      'special', n    the same for a button into a special when the button can't be cancelled into one
+      'cancel', n     a button cancelled into a special: its startup is n frames longer than the hitstun left when the cancel
+                      starts, which is the button's hit advantage + the frames the cancel skips (active - 1 + recovery)
+      'target', n     the same for a target combo's second button (it can come out later than a cancel, so there may be less room);
+                      'sure' when a value is missing
+      None, None      the data can't tell (a special or command move first, a missing value, a button that knocks down, a
+                      special out of a stance: its startup leaves out the stance; a Drive Rush: how early it's cancelled)"""
+    from combo_library import super_level
+    from shotokan import framedata as FD
     H = hit_table(ch)
     steps = route.split(' > ')
-    if len(steps) < 2 or not H: return None
+    if len(steps) < 2: return None, None
     a, b = steps[0], steps[1]
-    if a not in H or b.startswith(('DR', 'Drive Rush')): return None
-    if b == 'SJC': return 'natural'   # C. Viper's super jump cancel: from any grounded normal (but sweep, overhead, 6HK) on hit or block
-    tc = re.search(r'\(([1-9][A-Z]+)~', b)   # "Target combo (5HP~HK)": continues from 5HP
-    if tc:
-        if tc.group(1) == a: return 'natural'
-        b = tc.group(1)
-    if b not in H:   # a special or super: cancel rules
-        return 'natural' if re.search(r'\b(Sp|SA)\b', H[a][3]) else None
-    sa, adv, kd, can = H[a]
+    if b.startswith(('DR', 'Drive Rush')): return None, None
+    if a not in H and super_level(b): return 'sure', None
+    if b == 'SJC': return 'sure', None   # C. Viper's super jump cancel: from any grounded normal (but sweep, overhead, 6HK) or her Seismic Hammer, on hit or block
+    if continues(ch, a, b):
+        short = _cancel_short(ch, a, b, {'hit': H}) if a in H and not H[a][2] else None   # only a target combo's second hit is timed
+        return ('sure', None) if short is None else ('target', short)
+    tc = re.search(r'\(([1-9][A-Z]+)~', b)   # "Target combo (5HP~HK)": the link is into its 5HP
+    if tc: b = tc.group(1)
+    if a not in H: return None, None
     # T-188: the hit advantage and the startup through framedata.lookup (measured > Capcom > this wiki table); the knockdown
     # mark, the cancel column and which buttons are ground normals stay the wiki's
-    from shotokan import framedata as FD
     wiki = {'hit': H}
-    adv = FD.lookup(ch, a, 'hit_adv', fd=wiki)[0]
-    sb = FD.lookup(ch, b, 'startup', fd=wiki)[0]
-    if kd or adv is None or sb is None: return None
-    if 'Chn' in can and b[-2:] in ('LP', 'LK'): return 'natural'
-    short = sb - adv
+    kd, can = H[a][2], H[a][3] or ''
+    look = lambda mv, field: FD.lookup(ch, mv, field, fd=wiki)[0]
+    adv = look(a, 'hit_adv')
+    if b in H:   # button > button
+        sb = look(b, 'startup')
+        if kd or adv is None or sb is None: return None, None
+        if 'Chn' in can and b[-2:] in ('LP', 'LK'): return 'sure', None
+        return 'link', sb - adv
+    if super_level(b): return ('sure', None) if re.search(r'\b(Sp|SA)\b', can) else (None, None)
+    sb = FD.lookup(ch, b, 'startup')[0]
+    if kd or adv is None or sb is None or '~' in b: return None, None
+    if re.search(r'\bSp\b', can):
+        short = _cancel_short(ch, a, b, wiki)
+        return (None, None) if short is None else ('cancel', short)
+    return ('special', sb - adv) if can.strip() in ('-', '', 'SA') else (None, None)   # any other column: a cancel we can't time
+
+
+def link_need(ch, route):
+    """What the route's first link needs, from frame data alone (shog, 2026-12-01; measured > Capcom > wiki since T-188; cancels
+    timed since T-238, link_frames): fits as it is: natural; 1-2 frames short needs a counter hit (+2), 3-4 a punish counter
+    or Drive Rush (+4). Later links can't use the starter's counter hit, so only the first link is checked. None when the
+    data can't tell or the link is more than 4 frames short (Links.need then goes by the uses)."""
+    kind, short = link_frames(ch, route)
+    if kind == 'sure': return 'natural'
+    if kind is None: return None
     return 'natural' if short <= 0 else 'CH' if short <= 2 else 'PC' if short <= 4 else None
+
+
+# What an opening link needs, learned from where it has been landed and checked against the frame data (T-238, 2026-12-25)
+LINK_KINDS = ('clean hit', 'counter hit', 'punish counter')
+LINK_PROOF = 2      # a start is proved by this many uses on it (or a weaker one)
+LINK_SHARE = 0.1    # and this share of the uses: links the frame data puts 3+ frames short still show a counter hit in up to 10%
+LINK_CLEAN = (3, 0.05)   # a clean hit from this many uses at this share too: such links show one in up to 5%, and links known to be
+                    # natural are often landed on one only 8% of the time (Cammy 5HP > DRC > 2HP); 2 uses at 5-10% are too thin
+LINK_MIN = 8        # uses before "only ever seen on a counter hit / punish counter" counts where the frame data can't tell
+LINK_EXPECT = 3     # frame data says it just fits: uses to expect on that start, going by the button's other combos, before
+                    # "never seen on it" counts instead (3 expected and none seen: about 1 in 20 by chance)
+LINK_TIGHT = 1      # "just fits": at most this many frames to spare (the values' own margin)
+# timer ticks after which a hit may still come out of the event. The database has whole seconds: a rush's button lands 20 to 50
+# frames after the rush starts, so within a tick. Checked on the analyzer's frames (T-238): of 1,046 starts out of a pressure or
+# whiff rush 1,044 are caught, with 808 that came later in the string. A combo's own Drive Rush cancel never comes before its first
+# hit's tick, so one from the tick before belongs to a combo that dropped.
+RUSH_TICKS = {'raw drive rush': (0, 1, 2), 'perfect parry': (0, 1, 2), 'pressure drive rush cancel': (0, 1), 'whiff drive rush cancel': (0, 1), 'combo drive rush cancel': (1,)}
+AIRBORNE = ('JUMP', 'JUMP_NORM', 'SJUMP', 'TJUMP', 'DAMAGE')   # victim states whose hit starts a juggle, not a grounded link
+
+
+def link_key(route):
+    """A route's opening as the uses are counted: 'X > Y', or 'X > DRC > Y' ('X > DR > Y') when a Drive Rush is between."""
+    steps = [re.sub(r'^DRC.*', 'DRC', x) for x in route.split(' > ')]
+    return None if len(steps) < 2 else ' > '.join(steps[:3] if steps[1] in ('DRC', 'DR') else steps[:2])
+
+
+def link_uses(con, char=None):
+    """{character: {link_key: {hit kind: uses}}}: where each opening link has been landed, counting only uses that say something
+    about it on that hit: a grounded opponent, in a game whose capture has the counter flags (an older capture's hit type is an
+    estimate, shotokan/counterflags.py), not in oki or within 2 timer ticks of the attacker's raw Drive Rush or perfect parry (more
+    frames) or out of a Drive Rush cancelled from an earlier button (+4 too),
+    not with an install running and not on a stunned opponent. Combos that killed count (T-238)."""
+    rush = {(rid, rnd, p, t - i) for rid, rnd, p, t, typ in con.execute("""SELECT replay_id, round, player_id, round_timer, type FROM events
+                WHERE round_timer IS NOT NULL AND (type IN ('raw drive rush', 'perfect parry')
+                      OR type LIKE '%drive rush cancel' AND COALESCE(note, '') NOT LIKE '%; 0 damage in %')""")   # led to no hit
+            for i in RUSH_TICKS.get(typ, ())}
+    out = C.defaultdict(lambda: C.defaultdict(C.Counter))
+    q = f"""SELECT r.attacker_char, r.route, h.hit_kind, h.replay_id, h.round, h.attacker_id, h.round_timer
+            FROM combo_routes r JOIN hits h USING (hit_id) JOIN sets s ON s.set_key = h.set_key
+            WHERE {X} AND h.hit_kind IN ('clean hit', 'counter hit', 'punish counter') AND r.route LIKE '% > %' AND r.route NOT LIKE 'j.%'
+              AND COALESCE(h.situation, '') != 'oki' AND COALESCE(r.install, 0) = 0 AND COALESCE(r.stun, 0) = 0
+              AND COALESCE(h.victim_state, '') NOT IN ({','.join('?' * len(AIRBORNE))}) AND {CF.flagged_sql('h.replay_id')}"""
+    for ch, route, kind, rid, rnd, att, t in con.execute(q + (' AND r.attacker_char = ?' if char else ''), (*AIRBORNE, *([char] if char else []))):
+        if (rid, rnd, att, t) in rush: continue
+        out[ch][link_key(route)][kind] += 1
+    return {ch: {k: dict(v) for k, v in d.items()} for ch, d in out.items()}
+
+
+class Links:
+    """What each opening link of one character needs, from its uses (link_uses) and the frame data. need(route) is the one rule
+    behind the lethal check, the light confirms, the efficiency table and the combo sheets (T-238):
+      1. shog's known links (REQUIRES) and, for button > button, the frame data stand as they are.
+      2. 'sure' links (chains, supers, a special's own follow-up, a target combo's later hits) are natural however they've been
+         landed.
+      3. A button into a special (cancelled or linked) or a target combo: the frame data; lowered to the weakest start its uses
+         prove (proved: a held or powered-up version the label doesn't show); raised when it only just fits (LINK_TIGHT) and
+         was never landed on that start where LINK_EXPECT uses were to be expected. A cancel that fits with room to spare
+         stays natural however often it's been landed on a punish counter: players may just confirm it there. A target combo's
+         room isn't known (its second button can come out late), so LINK_EXPECT alone decides there.
+      4. More than 4 frames short: the weakest start its uses prove, else a punish counter.
+      5. The frame data can't tell: the weakest start its uses prove once there are LINK_MIN, natural below that.
+      6. Button > Drive Rush cancel > button: the weakest start seen, else a punish counter (T-63); one counter hit is enough."""
+
+    def __init__(self, char, uses=None):
+        self.char, self.uses, self._need = char, uses or {}, {}
+        self.opener = C.defaultdict(C.Counter)   # the first move's uses over all its combos
+        for k, c in self.uses.items(): self.opener[k.split(' > ')[0]].update(c)
+
+    def _counts(self, key):
+        c = self.uses.get(key) or {}
+        return tuple(c.get(k, 0) for k in LINK_KINDS)
+
+    def proved(self, key, ch_min=LINK_PROOF):
+        """The weakest start the uses prove: 'natural', 'CH', or None (punish counters only, or too few)."""
+        cl, ch, pc = self._counts(key)
+        tot = cl + ch + pc
+        if any(cl >= n and cl >= share * tot for n, share in ((LINK_PROOF, LINK_SHARE), LINK_CLEAN)): return 'natural'
+        return 'CH' if cl + ch >= ch_min and cl + ch >= LINK_SHARE * tot else None
+
+    def _absent(self, key, need):
+        """Never landed on `need` (or weaker) although LINK_EXPECT uses were to be expected from how the button's other combos start."""
+        c = self._counts(key)
+        o = tuple(self.opener[key.split(' > ')[0]][k] - n for k, n in zip(LINK_KINDS, c))
+        if need == 'natural': return not c[0] and sum(o) and sum(c) * o[0] / sum(o) >= LINK_EXPECT
+        return not c[0] + c[1] and o[1] + o[2] and c[2] * o[1] / (o[1] + o[2]) >= LINK_EXPECT
+
+    def _first(self, route):
+        key = link_key(route)
+        if not key: return None
+        steps = key.split(' > ')
+        if steps[1] == 'DRC': return (self.proved(key, 1) or 'PC') if len(steps) > 2 else None
+        kind, short = link_frames(self.char, route)
+        if kind is None: return (self.proved(key) or 'PC') if sum(self._counts(key)) >= LINK_MIN else None
+        need = link_need(self.char, route)
+        if need is None: return self.proved(key) or 'PC'
+        if kind in ('sure', 'link'): return need
+        seen = self.proved(key)
+        if seen and COND_ORDER.index(seen) < COND_ORDER.index(need): return seen
+        for at, spare in (('natural', -short), ('CH', 2 - short)):
+            if need == at and (spare <= LINK_TIGHT or kind == 'target') and self._absent(key, at): need = COND_ORDER[COND_ORDER.index(at) + 1]
+        return need
+
+    def need(self, route):
+        """The weakest start the route's links work from (COND_ORDER); 'natural' when nothing says otherwise."""
+        if route not in self._need:
+            known = [n for pat, n in REQUIRES.get(self.char, []) if re.search(pat, route)]
+            self._need[route] = max([n for n in known + [self._first(route)] if n] or ['natural'], key=COND_ORDER.index)
+        return self._need[route]
 
 
 REQUIRES = {'Cammy': [(r'^2HP > 4HK', 'CH'),      # 2HP is +7 on hit, 4HK starts on frame 9: needs +2 (CH), +4 (PC) or Drive Rush
@@ -203,7 +358,8 @@ def calibrate(con):
 def link_cond(r):
     """The start a combo proves for link learning (2026-12-16, T-63): clean-hit and counter-hit labels count only in games
     whose capture has the counter flags; in an older capture the hit may have been a punish counter, so it proves PC at most.
-    Jump-in and DR/meaty don't depend on the flags. Used by the route requirement here and character_combos.learn_drc_links."""
+    Jump-in and DR/meaty don't depend on the flags. Used by the route requirement here (the opening link has its own count,
+    link_uses: T-238)."""
     return r['cond'] if r.get('flagged') or r['cond'] not in ('natural', 'CH') else 'PC'
 
 
@@ -245,6 +401,8 @@ def build(con):
     # route requirement: weakest condition seen to work (natural: 2+ uses and 10%+ of them), then the known-link overrides;
     # natural / CH only from captures with the counter flags (2026-12-16, T-63: link_cond)
     uses = C.defaultdict(C.Counter)
+    lu = link_uses(con)
+    links = {ch: Links(ch, lu.get(ch)) for ch in {r['char'] for r in rows}}
     for r in rows: uses[(r['char'], r['route'])][link_cond(r)] += 1
     req = {}
     for (ch, route), cnt in uses.items():
@@ -252,9 +410,8 @@ def build(con):
         if cnt['jump-in'] == tot: rq = 'jump-in'
         elif cnt['natural'] >= 2 and cnt['natural'] >= 0.1 * tot: rq = 'natural'
         else: rq = next((c for c in COND_ORDER[1:] if cnt[c] >= 2), 'DR/meaty')
-        needs = [need for pat, need in REQUIRES.get(ch, []) if re.search(pat, route)] + [link_need(ch, route)]
-        for need in needs:
-            if need and COND_ORDER.index(need) > COND_ORDER.index(rq if rq in COND_ORDER else 'natural'): rq = need
+        need = links[ch].need(route)   # the opening link (T-238)
+        if COND_ORDER.index(need) > COND_ORDER.index(rq if rq in COND_ORDER else 'natural'): rq = need
         req[(ch, route)] = rq
     # route table: per character, condition of use, start position and route (3+ uses)
     groups = C.defaultdict(list)

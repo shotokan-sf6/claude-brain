@@ -1,7 +1,7 @@
 {
  "character": "Juri",
- "built_from": "sf6.db combo_routes (7741 combos, routes seen 2+ times)",
- "notes": "Groups every combo that character landed by route and starter type (clean hit / counter hit / punish counter), and writes\ntools/combos/<char>.json: for each route its starter, the Drive and super it needs (from its steps: DRC 3 bars, DR 1 bar, each\nOD move 2 bars; SA1/SA2/SA3 and CA 1/2/3/3 super bars), where it was landed (corner when the victim started within 2.5 of the\nwall), how often, best and median damage per starter type, how often it killed, and the farthest players' distance at the\nfirst hit it was landed from (max_dist; the lethal check only offers a route inside that range), and the oki it leaves when it\ndoesn't kill (oki: the median frame advantage when both players are free again, hits.kd_adv, its range, how many combos it's\nmeasured on, and the most common way the victim got up: hard knockdown, back recovery, normal recovery or none; 2026-11-30).\nMai: route steps tagged \"(Homura)\" are powered-up specials; `stocks` is how many flame stocks the route uses (2026-12-01).\nKimberly (T-136, 2026-12-18): `stocks` is how many spray cans the route throws (a 'Spray can' step 1, 'Double Spray Cans' 2,\nkimberly_stocks.cans_in; a can that opened the combo counts, since combo_routes.stocks_before is read before its throw).\nA route seen fewer than MIN times is left out.\nThe 'hand' section of an existing file (hand-added routes, e.g. from the wiki) is kept as is.\nSuper levels (2026-12-08): every label style the analyzer uses counts: SA1-3, Critical Art / CA (3), \"Super Lv1\" / \"Super LV3\",\n\"Super 01\" / \"Super 2\", \"Misogi (level 2 super)\" (super_level). Before this, those unnamed styles counted as 0 bars.\nComposed super routes (2026-12-08, the 'composed' section): super-ending routes rarely repeat exactly (each one seen once), so\nnone reached MIN and the lethal check never offered a super. For each route in 'seen' without a super, ending in move X,\na \"route > S\" is added for each super S that the character has gone into from X at least TRANS_MIN times in any combo. Its\ndamage is the route's median plus the super's added damage: the median of (combo damage - the median damage of the same\ncombo without the super) over that character's combos ending X > S, grouped by the steps before the super (1-2, 3-4, 5+;\nfalls back to all lengths). Needs ADD_MIN such pairs. Composed routes carry seen 0, `composed_from` and `super_add`; the\nlethal check marks them 'likely'.\nCounter flags (2026-12-16, T-63): `flagged` per route is {starter type: uses} counted only in games whose capture has the\ncounter flags (shotokan/counterflags.py); lethal_check.drc_needs learns button > DRC > button links from it, since an older\ncapture's \"clean hit\" may have been a punish counter. `damage` keeps every game.\nStarters and max_dist (2026-12-17, T-104): a route's starter is the most common starter among its uses that the analyzer\nnamed; a raw action name (RAW_NAME: ASSAULT_ROLE, BAS_STD_CRH, 5220_DRD_ML_ST, 623K_START_OD, _237 ...) never is, and a route\nwhose every use has one is left out (the full move vocabulary is T-90). max_dist is the farthest first-hit distance among the\nuses that starter opened: a use labelled with another starter doesn't set it (Mai 2MP > Ryuuenbu (H) > Hissatsu Shinobi\nBachi (L) read 2.42 units from one use whose first hit was an OD Kachousen landing during a forward dash, starter\nBAS_FORWARD_START, the route read from the 2MP after it; the starter's other 47 uses reach 1.05).\nPatches (T-105, shog 2026-12-18, grill P2 / P4): every use carries its game's patch (games.patch, shotokan/patches.py).\n`patches` per route is {version: uses} (untagged games count only in the pooled fields); a route used on two or more\npatches also gets `by_patch` {version: {seen, killed, best, damage, flagged, max_dist}}, the same fields from that patch's\nuses only (one patch: the pooled fields are that patch's). The file's `patch_order` lists the versions oldest first (the\npatches table's go-lives). Readers ask for a patch's view (lethal_check.library(char, patch), route_view): a route counts\nfrom the newest patch at or before it that saw it (its basis); one whose basis is older is kept, marked stale (\"not seen\nsince the patch\": might have changed), and a route seen only on later patches is left out, so an old set is judged\nagainst its own patch's routes. No data threshold: the first use on a new patch makes a route current again. Composed\nroutes take their base route's `patches` / `by_patch` (the super's added damage is pooled over patches); hand routes have\nno `patches` and count on every patch, never stale.",
+ "built_from": "sf6.db combo_routes (7773 combos, routes seen 2+ times)",
+ "notes": "Groups every combo that character landed by route and starter type (clean hit / counter hit / punish counter), and writes\ntools/combos/<char>.json: for each route its starter, the Drive and super it needs (from its steps: DRC 3 bars, DR 1 bar, each\nOD move 2 bars; SA1/SA2/SA3 and CA 1/2/3/3 super bars), where it was landed (corner when the victim started within 2.5 of the\nwall), how often, best and median damage per starter type, how often it killed, and the farthest players' distance at the\nfirst hit it was landed from (max_dist; the lethal check only offers a route inside that range), and the oki it leaves when it\ndoesn't kill (oki: the median frame advantage when both players are free again, hits.kd_adv, its range, how many combos it's\nmeasured on, and the most common way the victim got up: hard knockdown, back recovery, normal recovery or none; 2026-11-30).\nMai: route steps tagged \"(Homura)\" are powered-up specials; `stocks` is how many flame stocks the route uses (2026-12-01).\nKimberly (T-136, 2026-12-18): `stocks` is how many spray cans the route throws (a 'Spray can' step 1, 'Double Spray Cans' 2,\nkimberly_stocks.cans_in; a can that opened the combo counts, since combo_routes.stocks_before is read before its throw).\nA route seen fewer than MIN times is left out.\nThe 'hand' section of an existing file (hand-added routes, e.g. from the wiki) is kept as is.\nSuper levels (2026-12-08): every label style the analyzer uses counts: SA1-3, Critical Art / CA (3), \"Super Lv1\" / \"Super LV3\",\n\"Super 01\" / \"Super 2\", \"Misogi (level 2 super)\" (super_level). Before this, those unnamed styles counted as 0 bars.\nComposed super routes (2026-12-08, the 'composed' section): super-ending routes rarely repeat exactly (each one seen once), so\nnone reached MIN and the lethal check never offered a super. For each route in 'seen' without a super, ending in move X,\na \"route > S\" is added for each super S that the character has gone into from X at least TRANS_MIN times in any combo. Its\ndamage is the route's median plus the super's added damage: the median of (combo damage - the median damage of the same\ncombo without the super) over that character's combos ending X > S, grouped by the steps before the super (1-2, 3-4, 5+;\nfalls back to all lengths). Needs ADD_MIN such pairs. Composed routes carry seen 0, `composed_from` and `super_add`; the\nlethal check marks them 'likely'.\nCounter flags (2026-12-16, T-63): `flagged` per route is {starter type: uses} counted only in games whose capture has the\ncounter flags (shotokan/counterflags.py), since an older capture's \"clean hit\" may have been a punish counter. `damage` keeps\nevery game.\nOpening links (T-238, 2026-12-25): the file's `links` is {opening ('X > Y', or 'X > DRC > Y'): {starter type: uses}} over every combo,\nthe ones seen once included, counted by combo_efficiency.link_uses: flagged captures only, and no oki, Drive Rush, perfect\nparry, install, stun or airborne start (those give more frames than the hit type says, or a juggle). lethal_check.links learns what\nan opening needs from it.\nStarters and max_dist (2026-12-17, T-104): a route's starter is the most common starter among its uses that the analyzer\nnamed; a raw action name (RAW_NAME: ASSAULT_ROLE, BAS_STD_CRH, 5220_DRD_ML_ST, 623K_START_OD, _237 ...) never is, and a route\nwhose every use has one is left out (the full move vocabulary is T-90). max_dist is the farthest first-hit distance among the\nuses that starter opened: a use labelled with another starter doesn't set it (Mai 2MP > Ryuuenbu (H) > Hissatsu Shinobi\nBachi (L) read 2.42 units from one use whose first hit was an OD Kachousen landing during a forward dash, starter\nBAS_FORWARD_START, the route read from the 2MP after it; the starter's other 47 uses reach 1.05).\nPatches (T-105, shog 2026-12-18, grill P2 / P4): every use carries its game's patch (games.patch, shotokan/patches.py).\n`patches` per route is {version: uses} (untagged games count only in the pooled fields); a route used on two or more\npatches also gets `by_patch` {version: {seen, killed, best, damage, flagged, max_dist}}, the same fields from that patch's\nuses only (one patch: the pooled fields are that patch's). The file's `patch_order` lists the versions oldest first (the\npatches table's go-lives). Readers ask for a patch's view (lethal_check.library(char, patch), route_view): a route counts\nfrom the newest patch at or before it that saw it (its basis); one whose basis is older is kept, marked stale (\"not seen\nsince the patch\": might have changed), and a route seen only on later patches is left out, so an old set is judged\nagainst its own patch's routes. No data threshold: the first use on a new patch makes a route current again. Composed\nroutes take their base route's `patches` / `by_patch` (the super's added damage is pooled over patches); hand routes have\nno `patches` and count on every patch, never stale.",
  "patch_order": [
   "20230724",
   "20230808",
@@ -27,6 +27,501 @@
   "20261013",
   "20261217"
  ],
+ "links": {
+  "2HP > 2MK": {
+   "punish counter": 1
+  },
+  "2HP > 2MP": {
+   "punish counter": 1
+  },
+  "2HP > 4HK": {
+   "punish counter": 2
+  },
+  "2HP > Ankensatsu (236MK)": {
+   "punish counter": 1
+  },
+  "2HP > Ankensatsu (OD)": {
+   "punish counter": 2
+  },
+  "2HP > DRC > 2HP": {
+   "counter hit": 1
+  },
+  "2HP > Tensenrin (H)": {
+   "punish counter": 8,
+   "counter hit": 1
+  },
+  "2LK > 2LP": {
+   "counter hit": 1,
+   "clean hit": 3,
+   "punish counter": 2
+  },
+  "2LK > 5LP": {
+   "clean hit": 1,
+   "counter hit": 1
+  },
+  "2LP > 2LK": {
+   "counter hit": 3
+  },
+  "2LP > 2MK": {
+   "punish counter": 2
+  },
+  "2LP > 2MP": {
+   "punish counter": 22,
+   "counter hit": 20
+  },
+  "2LP > 5LK": {
+   "counter hit": 1
+  },
+  "2LP > 5LP": {
+   "clean hit": 4,
+   "punish counter": 1,
+   "counter hit": 2
+  },
+  "2LP > 5MP": {
+   "punish counter": 1,
+   "counter hit": 2
+  },
+  "2LP > DRC > 2LP": {
+   "punish counter": 4
+  },
+  "2LP > Fuhajin (M)": {
+   "counter hit": 33,
+   "punish counter": 56,
+   "clean hit": 9
+  },
+  "2LP > Fuhajin (OD)": {
+   "counter hit": 1
+  },
+  "2LP > Tensenrin (H)": {
+   "counter hit": 2
+  },
+  "2MK > Ankensatsu (236MK)": {
+   "punish counter": 1
+  },
+  "2MK > DRC > 2HP": {
+   "counter hit": 54,
+   "clean hit": 58,
+   "punish counter": 37
+  },
+  "2MK > DRC > 2LP": {
+   "counter hit": 2
+  },
+  "2MK > DRC > 2MK": {
+   "counter hit": 1
+  },
+  "2MK > DRC > 2MP": {
+   "punish counter": 1,
+   "counter hit": 2,
+   "clean hit": 2
+  },
+  "2MK > DRC > 5LP": {
+   "clean hit": 2
+  },
+  "2MK > DRC > 5MP": {
+   "punish counter": 2,
+   "clean hit": 9,
+   "counter hit": 5
+  },
+  "2MK > Fuhajin": {
+   "clean hit": 3,
+   "counter hit": 2
+  },
+  "2MK > Fuhajin (H)": {
+   "punish counter": 10
+  },
+  "2MK > Fuhajin (L)": {
+   "counter hit": 4,
+   "clean hit": 2
+  },
+  "2MK > Fuhajin (M)": {
+   "punish counter": 67,
+   "counter hit": 78,
+   "clean hit": 109
+  },
+  "2MK > Go Ohsatsu (236HK)": {
+   "punish counter": 6,
+   "clean hit": 2,
+   "counter hit": 3
+  },
+  "2MK > SA2 Feng Shui Engine": {
+   "punish counter": 1,
+   "counter hit": 1
+  },
+  "2MK > Saihasho (236LK)": {
+   "clean hit": 5,
+   "counter hit": 3,
+   "punish counter": 1
+  },
+  "2MK > Saihasho (OD)": {
+   "clean hit": 1,
+   "counter hit": 2,
+   "punish counter": 2
+  },
+  "2MP > 2LP": {
+   "punish counter": 2
+  },
+  "2MP > 2MK": {
+   "punish counter": 6
+  },
+  "2MP > 5MK": {
+   "punish counter": 1
+  },
+  "2MP > Ankensatsu (236MK)": {
+   "punish counter": 1
+  },
+  "2MP > DRC > 2HP": {
+   "punish counter": 23,
+   "counter hit": 25,
+   "clean hit": 8
+  },
+  "2MP > DRC > 2MP": {
+   "counter hit": 1
+  },
+  "2MP > DRC > 5HK": {
+   "punish counter": 1
+  },
+  "2MP > DRC > 5HP": {
+   "punish counter": 1
+  },
+  "2MP > DRC > 5MP": {
+   "punish counter": 1,
+   "counter hit": 1
+  },
+  "2MP > Fuhajin": {
+   "counter hit": 1
+  },
+  "2MP > Fuhajin (M)": {
+   "punish counter": 12,
+   "counter hit": 13,
+   "clean hit": 2
+  },
+  "2MP > Fuhajin (OD)": {
+   "counter hit": 5,
+   "punish counter": 2
+  },
+  "2MP > Go Ohsatsu (236HK)": {
+   "counter hit": 1
+  },
+  "2MP > SA1 Sakkai Fuhazan": {
+   "counter hit": 1
+  },
+  "2MP > Saihasho (236LK)": {
+   "counter hit": 4,
+   "punish counter": 1,
+   "clean hit": 1
+  },
+  "2MP > Saihasho (OD)": {
+   "counter hit": 2,
+   "clean hit": 1
+  },
+  "2MP > Tensenrin (M)": {
+   "clean hit": 1,
+   "counter hit": 1
+  },
+  "4HK > Fuhajin (M)": {
+   "punish counter": 1
+  },
+  "5HK > 2MK": {
+   "counter hit": 1
+  },
+  "5HK > 5HP": {
+   "counter hit": 1
+  },
+  "5HK > DR > 2LP": {
+   "punish counter": 3
+  },
+  "5HK > Tensenrin (H)": {
+   "punish counter": 11,
+   "counter hit": 2
+  },
+  "5HK > Tensenrin (L)": {
+   "punish counter": 2
+  },
+  "5HP > Ankensatsu (236MK)": {
+   "punish counter": 13,
+   "counter hit": 4,
+   "clean hit": 1
+  },
+  "5HP > Ankensatsu (OD)": {
+   "punish counter": 1,
+   "counter hit": 1
+  },
+  "5HP > DRC > 2HP": {
+   "punish counter": 41,
+   "counter hit": 24,
+   "clean hit": 6
+  },
+  "5HP > DRC > 2MP": {
+   "clean hit": 1,
+   "counter hit": 1,
+   "punish counter": 1
+  },
+  "5HP > DRC > 5MK": {
+   "punish counter": 1
+  },
+  "5HP > DRC > 5MP": {
+   "counter hit": 2,
+   "clean hit": 1
+  },
+  "5HP > DRC > 6HP": {
+   "punish counter": 4,
+   "counter hit": 1
+  },
+  "5HP > Fuhajin (H)": {
+   "counter hit": 3,
+   "punish counter": 13,
+   "clean hit": 1
+  },
+  "5HP > Fuhajin (L)": {
+   "counter hit": 2
+  },
+  "5HP > Fuhajin (M)": {
+   "punish counter": 14,
+   "clean hit": 4,
+   "counter hit": 19
+  },
+  "5HP > Go Ohsatsu (236HK)": {
+   "counter hit": 3,
+   "punish counter": 3
+  },
+  "5HP > Saihasho (236LK)": {
+   "counter hit": 9,
+   "clean hit": 5,
+   "punish counter": 7
+  },
+  "5HP > Saihasho (OD)": {
+   "punish counter": 1
+  },
+  "5LK > DRC > 5LP": {
+   "counter hit": 2,
+   "clean hit": 1
+  },
+  "5LK > Fuhajin (M)": {
+   "counter hit": 14,
+   "punish counter": 8
+  },
+  "5LP > 2LP": {
+   "clean hit": 1,
+   "counter hit": 6,
+   "punish counter": 7
+  },
+  "5LP > 2MP": {
+   "counter hit": 4,
+   "punish counter": 8
+  },
+  "5LP > 5LK": {
+   "counter hit": 2,
+   "clean hit": 1,
+   "punish counter": 1
+  },
+  "5LP > 5MP": {
+   "punish counter": 5,
+   "counter hit": 2
+  },
+  "5LP > Fuhajin (H)": {
+   "counter hit": 4
+  },
+  "5LP > Fuhajin (M)": {
+   "punish counter": 3
+  },
+  "5MK > Ankensatsu (236MK)": {
+   "punish counter": 2,
+   "counter hit": 6
+  },
+  "5MK > DRC > 2HP": {
+   "punish counter": 1,
+   "counter hit": 1
+  },
+  "5MK > Fuhajin (H)": {
+   "clean hit": 1
+  },
+  "5MK > Fuhajin (L)": {
+   "counter hit": 1
+  },
+  "5MK > Fuhajin (M)": {
+   "counter hit": 1
+  },
+  "5MK > Fuhajin (OD)": {
+   "clean hit": 1
+  },
+  "5MP > 2MK": {
+   "counter hit": 3,
+   "punish counter": 2
+  },
+  "5MP > 2MP": {
+   "counter hit": 15,
+   "punish counter": 18,
+   "clean hit": 6
+  },
+  "5MP > 5HP": {
+   "punish counter": 50
+  },
+  "5MP > 5LK": {
+   "punish counter": 2
+  },
+  "5MP > 5MK": {
+   "punish counter": 1,
+   "counter hit": 1
+  },
+  "5MP > DRC > 2HP": {
+   "clean hit": 1
+  },
+  "5MP > DRC > 2MP": {
+   "counter hit": 2
+  },
+  "5MP > Fuhajin (M)": {
+   "punish counter": 1
+  },
+  "5MP > Tensenrin (H)": {
+   "punish counter": 1
+  },
+  "6HP > 2MP": {
+   "punish counter": 3
+  },
+  "6HP > 5MP": {
+   "punish counter": 1
+  },
+  "6HP > Ankensatsu (236MK)": {
+   "punish counter": 7,
+   "counter hit": 1
+  },
+  "6HP > Ankensatsu (OD)": {
+   "counter hit": 2,
+   "punish counter": 3,
+   "clean hit": 1
+  },
+  "6HP > DRC > 2HP": {
+   "punish counter": 13,
+   "counter hit": 11,
+   "clean hit": 2
+  },
+  "6HP > DRC > 5MP": {
+   "punish counter": 2
+  },
+  "6HP > DRC > 6HP": {
+   "punish counter": 3
+  },
+  "6HP > Fuhajin": {
+   "clean hit": 1,
+   "counter hit": 6,
+   "punish counter": 2
+  },
+  "6HP > Fuhajin (H)": {
+   "punish counter": 4,
+   "counter hit": 2
+  },
+  "6HP > Fuhajin (L)": {
+   "punish counter": 1,
+   "counter hit": 2
+  },
+  "6HP > Fuhajin (M)": {
+   "punish counter": 2,
+   "clean hit": 3,
+   "counter hit": 5
+  },
+  "6HP > Fuhajin (OD)": {
+   "punish counter": 20,
+   "clean hit": 2
+  },
+  "6HP > SA3": {
+   "punish counter": 1,
+   "counter hit": 1
+  },
+  "6HP > Saihasho (236LK)": {
+   "counter hit": 1
+  },
+  "6MK > 5LP": {
+   "punish counter": 1
+  },
+  "6MK > 5MP": {
+   "counter hit": 1,
+   "clean hit": 1
+  },
+  "6MP > 2MP": {
+   "counter hit": 1,
+   "punish counter": 1
+  },
+  "6MP > DRC > 2HP": {
+   "punish counter": 2
+  },
+  "6MP > Fuhajin": {
+   "counter hit": 1,
+   "clean hit": 1
+  },
+  "6MP > Fuhajin (L)": {
+   "counter hit": 1
+  },
+  "Ankensatsu (236MK) > 2MP": {
+   "counter hit": 1
+  },
+  "Ankensatsu (236MK) > 6MP": {
+   "punish counter": 1
+  },
+  "Drive Impact > 2HP": {
+   "clean hit": 18
+  },
+  "Drive Impact > 4HK": {
+   "clean hit": 1
+  },
+  "Drive Impact > 5HP": {
+   "clean hit": 11
+  },
+  "Drive Impact > 5MP": {
+   "clean hit": 2
+  },
+  "Drive Impact > 6HP": {
+   "clean hit": 40,
+   "counter hit": 2
+  },
+  "Drive Impact > DR > 2HP": {
+   "counter hit": 2
+  },
+  "Drive Impact > Tensenrin (OD)": {
+   "clean hit": 1
+  },
+  "Drive Impact > Throw": {
+   "clean hit": 3
+  },
+  "Go Ohsatsu (236HK) > 5LK": {
+   "counter hit": 1
+  },
+  "Go Ohsatsu (236HK) > Ankensatsu (236MK)": {
+   "punish counter": 1,
+   "counter hit": 2,
+   "clean hit": 1
+  },
+  "Go Ohsatsu (236HK) > Saihasho (236LK)": {
+   "counter hit": 3,
+   "punish counter": 1,
+   "clean hit": 2
+  },
+  "Saihasho (236LK) > 2MK": {
+   "counter hit": 2,
+   "punish counter": 2
+  },
+  "Saihasho (236LK) > 2MP": {
+   "counter hit": 3
+  },
+  "Saihasho (236LK) > 5LK": {
+   "counter hit": 1
+  },
+  "Saihasho (OD) > DR > 2MP": {
+   "counter hit": 1
+  },
+  "Saihasho (OD) > DR > 6MP": {
+   "counter hit": 1,
+   "punish counter": 1
+  },
+  "Shiku-sen (dive kick) (OD) > Shiren-sen (Shiku-sen~K) (OD)": {
+   "punish counter": 2,
+   "clean hit": 1
+  },
+  "Shiku-sen (dive kick) > Shiren-sen (Shiku-sen~K)": {
+   "punish counter": 28,
+   "clean hit": 4,
+   "counter hit": 8
+  }
+ },
  "seen": [
   {
    "route": "2HP > Go Ohsatsu (236HK) > Tensenrin (H)",
@@ -321,6 +816,38 @@
      },
      "max_dist": 0.74
     }
+   }
+  },
+  {
+   "route": "2HP > Fuhajin (H) > Tensenrin (H)",
+   "starter": "2HP",
+   "position": "corner",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 2,
+     "best": 1888,
+     "median": 1744
+    }
+   },
+   "best": 1888,
+   "flagged": {
+    "clean hit": 2
+   },
+   "max_dist": 0.84,
+   "oki": {
+    "adv": 39,
+    "min": 28,
+    "max": 51,
+    "n": 2,
+    "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261217": 2
    }
   },
   {
@@ -670,9 +1197,9 @@
    },
    "best": 1050,
    "flagged": {
+    "counter hit": 3,
     "punish counter": 2,
-    "clean hit": 1,
-    "counter hit": 3
+    "clean hit": 1
    },
    "max_dist": 1.0,
    "oki": {
@@ -728,9 +1255,9 @@
       }
      },
      "flagged": {
+      "counter hit": 3,
       "punish counter": 2,
-      "clean hit": 1,
-      "counter hit": 3
+      "clean hit": 1
      },
      "max_dist": 1.0
     }
@@ -2043,10 +2570,10 @@
       }
      },
      "flagged": {
-      "counter hit": 2,
       "punish counter": 2,
       "clean hit": 1,
-      "reversal": 2
+      "reversal": 2,
+      "counter hit": 2
      },
      "max_dist": 0.82
     }
@@ -2957,8 +3484,8 @@
       }
      },
      "flagged": {
-      "counter hit": 1,
-      "clean hit": 1
+      "clean hit": 1,
+      "counter hit": 1
      },
      "max_dist": 1.51
     }
@@ -4501,18 +5028,24 @@
    "drive": 3,
    "super": 0,
    "stocks": 0,
-   "seen": 4,
-   "killed": 2,
+   "seen": 5,
+   "killed": 3,
    "damage": {
     "clean hit": {
      "n": 4,
      "best": 1772,
      "median": 1741
+    },
+    "reversal": {
+     "n": 1,
+     "best": 1560,
+     "median": 1560
     }
    },
    "best": 1772,
    "flagged": {
-    "clean hit": 3
+    "clean hit": 3,
+    "reversal": 1
    },
    "max_dist": 1.42,
    "oki": {
@@ -4524,7 +5057,7 @@
    },
    "patches": {
     "20261013": 2,
-    "20261217": 2
+    "20261217": 3
    },
    "by_patch": {
     "20261013": {
@@ -4544,18 +5077,24 @@
      "max_dist": 1.42
     },
     "20261217": {
-     "seen": 2,
-     "killed": 1,
+     "seen": 3,
+     "killed": 2,
      "best": 1772,
      "damage": {
       "clean hit": {
        "n": 2,
        "best": 1772,
        "median": 1656
+      },
+      "reversal": {
+       "n": 1,
+       "best": 1560,
+       "median": 1560
       }
      },
      "flagged": {
-      "clean hit": 2
+      "clean hit": 2,
+      "reversal": 1
      },
      "max_dist": 1.33
     }
@@ -4591,6 +5130,38 @@
    },
    "patches": {
     "20261013": 2
+   }
+  },
+  {
+   "route": "2MK > Saihasho (OD)",
+   "starter": "2MK",
+   "position": "midscreen",
+   "drive": 2,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "punish counter": {
+     "n": 2,
+     "best": 1690,
+     "median": 1465
+    }
+   },
+   "best": 1690,
+   "flagged": {
+    "punish counter": 2
+   },
+   "max_dist": 1.26,
+   "oki": {
+    "adv": 39,
+    "min": 39,
+    "max": 39,
+    "n": 2,
+    "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261217": 2
    }
   },
   {
@@ -5560,8 +6131,8 @@
       }
      },
      "flagged": {
-      "counter hit": 1,
-      "clean hit": 2
+      "clean hit": 2,
+      "counter hit": 1
      },
      "max_dist": 1.11
     }
@@ -5765,11 +6336,11 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 4,
+   "seen": 5,
    "killed": 0,
    "damage": {
     "clean hit": {
-     "n": 3,
+     "n": 4,
      "best": 980,
      "median": 980
     },
@@ -5782,19 +6353,19 @@
    "best": 980,
    "flagged": {
     "counter hit": 1,
-    "clean hit": 2
+    "clean hit": 3
    },
    "max_dist": 1.38,
    "oki": {
     "adv": 1,
     "min": -2,
-    "max": 1,
-    "n": 3,
+    "max": 6,
+    "n": 4,
     "knockdown": "none"
    },
    "patches": {
     "20261013": 1,
-    "20261217": 3
+    "20261217": 4
    },
    "by_patch": {
     "20261013": {
@@ -5812,12 +6383,12 @@
      "max_dist": 1.38
     },
     "20261217": {
-     "seen": 3,
+     "seen": 4,
      "killed": 0,
      "best": 980,
      "damage": {
       "clean hit": {
-       "n": 2,
+       "n": 3,
        "best": 980,
        "median": 980
       },
@@ -5829,9 +6400,9 @@
      },
      "flagged": {
       "counter hit": 1,
-      "clean hit": 2
+      "clean hit": 3
      },
-     "max_dist": 1.29
+     "max_dist": 1.38
     }
    }
   },
@@ -7498,9 +8069,9 @@
       }
      },
      "flagged": {
+      "clean hit": 1,
       "punish counter": 1,
-      "counter hit": 1,
-      "clean hit": 1
+      "counter hit": 1
      },
      "max_dist": 1.36
     }
@@ -8031,7 +8602,7 @@
     "min": 37,
     "max": 37,
     "n": 2,
-    "knockdown": "hard knockdown"
+    "knockdown": "back recovery"
    },
    "patches": {
     "20261217": 2
@@ -12042,7 +12613,7 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 8,
+   "seen": 9,
    "killed": 0,
    "damage": {
     "clean hit": {
@@ -12056,28 +12627,28 @@
      "median": 1620
     },
     "punish counter": {
-     "n": 2,
+     "n": 3,
      "best": 1620,
      "median": 1620
     }
    },
    "best": 1620,
    "flagged": {
-    "punish counter": 2,
+    "punish counter": 3,
     "counter hit": 3,
     "clean hit": 1
    },
-   "max_dist": 0.8,
+   "max_dist": 0.82,
    "oki": {
     "adv": 37,
     "min": 37,
     "max": 60,
-    "n": 8,
+    "n": 9,
     "knockdown": "back recovery"
    },
    "patches": {
     "20261013": 4,
-    "20261217": 4
+    "20261217": 5
    },
    "by_patch": {
     "20261013": {
@@ -12103,7 +12674,7 @@
      "max_dist": 0.8
     },
     "20261217": {
-     "seen": 4,
+     "seen": 5,
      "killed": 0,
      "best": 1620,
      "damage": {
@@ -12118,17 +12689,17 @@
        "median": 1620
       },
       "punish counter": {
-       "n": 1,
+       "n": 2,
        "best": 1620,
        "median": 1620
       }
      },
      "flagged": {
       "counter hit": 2,
-      "clean hit": 1,
-      "punish counter": 1
+      "punish counter": 2,
+      "clean hit": 1
      },
-     "max_dist": 0.72
+     "max_dist": 0.82
     }
    }
   },
@@ -12401,7 +12972,7 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 5,
+   "seen": 6,
    "killed": 0,
    "damage": {
     "clean hit": {
@@ -12410,23 +12981,63 @@
      "median": 1165
     },
     "counter hit": {
-     "n": 1,
+     "n": 2,
      "best": 1160,
      "median": 1160
     }
    },
    "best": 1230,
-   "flagged": {},
+   "flagged": {
+    "counter hit": 1
+   },
    "max_dist": 1.2,
    "oki": {
     "adv": 47,
     "min": 37,
     "max": 47,
-    "n": 5,
+    "n": 6,
     "knockdown": "back recovery"
    },
    "patches": {
-    "20261013": 5
+    "20261013": 5,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 5,
+     "killed": 0,
+     "best": 1230,
+     "damage": {
+      "clean hit": {
+       "n": 4,
+       "best": 1230,
+       "median": 1165
+      },
+      "counter hit": {
+       "n": 1,
+       "best": 1160,
+       "median": 1160
+      }
+     },
+     "flagged": {},
+     "max_dist": 1.2
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 1160,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 1160,
+       "median": 1160
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 1.19
+    }
    }
   },
   {
@@ -13304,7 +13915,7 @@
     "min": 39,
     "max": 39,
     "n": 2,
-    "knockdown": "back recovery"
+    "knockdown": "hard knockdown"
    },
    "patches": {
     "20261217": 2
@@ -15896,8 +16507,8 @@
       }
      },
      "flagged": {
-      "punish counter": 1,
-      "clean hit": 1
+      "clean hit": 1,
+      "punish counter": 1
      },
      "max_dist": 0.7
     }
@@ -20705,8 +21316,8 @@
       }
      },
      "flagged": {
-      "punish counter": 1,
-      "clean hit": 1
+      "clean hit": 1,
+      "punish counter": 1
      },
      "max_dist": 0.7
     }
@@ -23180,9 +23791,9 @@
       }
      },
      "flagged": {
-      "clean hit": 2,
+      "counter hit": 2,
       "punish counter": 7,
-      "counter hit": 2
+      "clean hit": 2
      },
      "max_dist": 1.1
     }
@@ -24588,7 +25199,7 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 10,
+   "seen": 11,
    "killed": 0,
    "damage": {
     "clean hit": {
@@ -24602,7 +25213,7 @@
      "median": 1960
     },
     "punish counter": {
-     "n": 2,
+     "n": 3,
      "best": 1960,
      "median": 1960
     }
@@ -24610,7 +25221,7 @@
    "best": 1960,
    "flagged": {
     "counter hit": 3,
-    "punish counter": 2,
+    "punish counter": 3,
     "clean hit": 1
    },
    "max_dist": 0.64,
@@ -24618,12 +25229,12 @@
     "adv": 34,
     "min": 29,
     "max": 43,
-    "n": 10,
+    "n": 11,
     "knockdown": "back recovery"
    },
    "patches": {
     "20261013": 7,
-    "20261217": 3
+    "20261217": 4
    },
    "by_patch": {
     "20261013": {
@@ -24649,7 +25260,7 @@
      "max_dist": 0.64
     },
     "20261217": {
-     "seen": 3,
+     "seen": 4,
      "killed": 0,
      "best": 1960,
      "damage": {
@@ -24664,13 +25275,13 @@
        "median": 1960
       },
       "punish counter": {
-       "n": 1,
+       "n": 2,
        "best": 1960,
        "median": 1960
       }
      },
      "flagged": {
-      "punish counter": 1,
+      "punish counter": 2,
       "clean hit": 1,
       "counter hit": 1
      },
@@ -25051,7 +25662,7 @@
    "composed_from": "2LK > 5MP > 2MP > Go Ohsatsu (236HK)",
    "super_add": 2000,
    "super_add_n": 5,
-   "transition_seen": 87,
+   "transition_seen": 88,
    "patches": {
     "20261013": 2,
     "20261217": 1
@@ -25122,7 +25733,7 @@
    "composed_from": "2LK > 5MP > 2MP > Go Ohsatsu (236HK)",
    "super_add": 2000,
    "super_add_n": 5,
-   "transition_seen": 87,
+   "transition_seen": 88,
    "patches": {
     "20261013": 2,
     "20261217": 2
@@ -25361,9 +25972,9 @@
     }
    },
    "flagged": {
+    "counter hit": 3,
     "punish counter": 2,
-    "clean hit": 1,
-    "counter hit": 3
+    "clean hit": 1
    },
    "best": 3050,
    "max_dist": 1.0,
@@ -25418,9 +26029,9 @@
       }
      },
      "flagged": {
+      "counter hit": 3,
       "punish counter": 2,
-      "clean hit": 1,
-      "counter hit": 3
+      "clean hit": 1
      },
      "max_dist": 1.0
     }
@@ -25536,9 +26147,9 @@
     }
    },
    "flagged": {
+    "counter hit": 3,
     "punish counter": 2,
-    "clean hit": 1,
-    "counter hit": 3
+    "clean hit": 1
    },
    "best": 2930,
    "max_dist": 1.0,
@@ -25593,9 +26204,9 @@
       }
      },
      "flagged": {
+      "counter hit": 3,
       "punish counter": 2,
-      "clean hit": 1,
-      "counter hit": 3
+      "clean hit": 1
      },
      "max_dist": 1.0
     }
@@ -25952,9 +26563,9 @@
     }
    },
    "flagged": {
+    "counter hit": 3,
     "punish counter": 2,
-    "clean hit": 1,
-    "counter hit": 3
+    "clean hit": 1
    },
    "best": 1462,
    "max_dist": 1.0,
@@ -26009,9 +26620,9 @@
       }
      },
      "flagged": {
+      "counter hit": 3,
       "punish counter": 2,
-      "clean hit": 1,
-      "counter hit": 3
+      "clean hit": 1
      },
      "max_dist": 1.0
     }
@@ -26308,7 +26919,7 @@
    "oki": null,
    "composed_from": "2LP > 2MP > Fuhajin (OD) > 6MP > Go Ohsatsu (236HK) > Ankensatsu (236MK)",
    "super_add": 2000,
-   "super_add_n": 15,
+   "super_add_n": 16,
    "transition_seen": 40,
    "patches": {
     "20261013": 4
@@ -26569,7 +27180,7 @@
    "composed_from": "2LP > 5MP > 2MP > Fuhajin (OD) > 6MP > Go Ohsatsu (236HK)",
    "super_add": 1849,
    "super_add_n": 25,
-   "transition_seen": 87,
+   "transition_seen": 88,
    "patches": {
     "20261013": 2
    }
@@ -26706,7 +27317,7 @@
    "composed_from": "2LP > 5MP > 2MP > Go Ohsatsu (236HK)",
    "super_add": 2000,
    "super_add_n": 5,
-   "transition_seen": 87,
+   "transition_seen": 88,
    "patches": {
     "20261013": 2,
     "20261217": 1
@@ -26781,7 +27392,7 @@
    "composed_from": "2LP > 2MP > Fuhajin (OD) > 6MP > Go Ohsatsu (236HK)",
    "super_add": 1849,
    "super_add_n": 25,
-   "transition_seen": 87,
+   "transition_seen": 88,
    "patches": {
     "20261013": 2,
     "20261217": 1
@@ -26850,7 +27461,7 @@
    "composed_from": "2LP > 2MP > Fuhajin (OD) > 6MP > Go Ohsatsu (236HK)",
    "super_add": 1849,
    "super_add_n": 25,
-   "transition_seen": 87,
+   "transition_seen": 88,
    "patches": {
     "20261013": 4,
     "20261217": 4
@@ -27077,10 +27688,10 @@
       }
      },
      "flagged": {
-      "counter hit": 2,
       "punish counter": 2,
       "clean hit": 1,
-      "reversal": 2
+      "reversal": 2,
+      "counter hit": 2
      },
      "max_dist": 0.82
     }
@@ -27318,7 +27929,7 @@
    "composed_from": "2LP > 2MP > Go Ohsatsu (236HK)",
    "super_add": 2000,
    "super_add_n": 5,
-   "transition_seen": 87,
+   "transition_seen": 88,
    "patches": {
     "20261013": 2,
     "20261217": 1
@@ -27720,10 +28331,10 @@
       }
      },
      "flagged": {
-      "counter hit": 2,
       "punish counter": 2,
       "clean hit": 1,
-      "reversal": 2
+      "reversal": 2,
+      "counter hit": 2
      },
      "max_dist": 0.82
     }
@@ -29472,10 +30083,10 @@
       }
      },
      "flagged": {
-      "counter hit": 2,
       "punish counter": 2,
       "clean hit": 1,
-      "reversal": 2
+      "reversal": 2,
+      "counter hit": 2
      },
      "max_dist": 0.82
     }
@@ -29757,7 +30368,7 @@
    "oki": null,
    "composed_from": "2MK > DRC > 2HP > 5MP > 2MP > Go Ohsatsu (236HK) > Ankensatsu (236MK)",
    "super_add": 2000,
-   "super_add_n": 15,
+   "super_add_n": 16,
    "transition_seen": 40,
    "patches": {
     "20261013": 4,
@@ -29845,7 +30456,7 @@
    "oki": null,
    "composed_from": "2MK > DRC > 2HP > 5MP > 2MP > Go Ohsatsu (236HK) > Ankensatsu (236MK)",
    "super_add": 2000,
-   "super_add_n": 15,
+   "super_add_n": 16,
    "transition_seen": 40,
    "patches": {
     "20261013": 5
@@ -30314,7 +30925,7 @@
    "composed_from": "2MK > 5HK > 5HP > Go Ohsatsu (236HK)",
    "super_add": 2000,
    "super_add_n": 5,
-   "transition_seen": 87,
+   "transition_seen": 88,
    "patches": {
     "20261013": 1,
     "20261217": 1
@@ -30458,7 +31069,7 @@
    "composed_from": "2MK > DRC > 2HP > 5MP > 2MP > Go Ohsatsu (236HK)",
    "super_add": 1849,
    "super_add_n": 25,
-   "transition_seen": 87,
+   "transition_seen": 88,
    "patches": {
     "20261013": 10,
     "20261217": 2
@@ -30547,7 +31158,7 @@
    "composed_from": "2MK > DRC > 2HP > 5MP > 2MP > Go Ohsatsu (236HK)",
    "super_add": 1849,
    "super_add_n": 25,
-   "transition_seen": 87,
+   "transition_seen": 88,
    "patches": {
     "20261013": 18,
     "20261217": 2
@@ -30636,7 +31247,7 @@
    "composed_from": "2MK > DRC (burnout) > 2HP > 5MP > 2MP > Go Ohsatsu (236HK)",
    "super_add": 1849,
    "super_add_n": 25,
-   "transition_seen": 87,
+   "transition_seen": 88,
    "patches": {
     "20261013": 2
    }
@@ -31523,10 +32134,16 @@
      "n": 4,
      "best": 3800,
      "median": 3769
+    },
+    "reversal": {
+     "n": 1,
+     "best": 3588,
+     "median": 3588
     }
    },
    "flagged": {
-    "clean hit": 3
+    "clean hit": 3,
+    "reversal": 1
    },
    "best": 3800,
    "max_dist": 1.42,
@@ -31537,7 +32154,7 @@
    "transition_seen": 2,
    "patches": {
     "20261013": 2,
-    "20261217": 2
+    "20261217": 3
    },
    "by_patch": {
     "20261013": {
@@ -31565,10 +32182,16 @@
        "n": 2,
        "best": 3800,
        "median": 3684
+      },
+      "reversal": {
+       "n": 1,
+       "best": 3588,
+       "median": 3588
       }
      },
      "flagged": {
-      "clean hit": 2
+      "clean hit": 2,
+      "reversal": 1
      },
      "max_dist": 1.33
     }
@@ -31773,10 +32396,16 @@
      "n": 4,
      "best": 3572,
      "median": 3541
+    },
+    "reversal": {
+     "n": 1,
+     "best": 3360,
+     "median": 3360
     }
    },
    "flagged": {
-    "clean hit": 3
+    "clean hit": 3,
+    "reversal": 1
    },
    "best": 3572,
    "max_dist": 1.42,
@@ -31787,7 +32416,7 @@
    "transition_seen": 4,
    "patches": {
     "20261013": 2,
-    "20261217": 2
+    "20261217": 3
    },
    "by_patch": {
     "20261013": {
@@ -31815,10 +32444,16 @@
        "n": 2,
        "best": 3572,
        "median": 3456
+      },
+      "reversal": {
+       "n": 1,
+       "best": 3360,
+       "median": 3360
       }
      },
      "flagged": {
-      "clean hit": 2
+      "clean hit": 2,
+      "reversal": 1
      },
      "max_dist": 1.33
     }
@@ -31836,18 +32471,18 @@
    "damage": {
     "clean hit": {
      "n": 3,
-     "best": 3389,
-     "median": 2829
+     "best": 3353,
+     "median": 2793
     },
     "counter hit": {
      "n": 2,
-     "best": 3489,
-     "median": 3289
+     "best": 3453,
+     "median": 3253
     },
     "punish counter": {
      "n": 1,
-     "best": 3329,
-     "median": 3329
+     "best": 3293,
+     "median": 3293
     }
    },
    "flagged": {
@@ -31855,13 +32490,13 @@
     "counter hit": 2,
     "clean hit": 2
    },
-   "best": 3489,
+   "best": 3453,
    "max_dist": 1.55,
    "oki": null,
    "composed_from": "2MK > Go Ohsatsu (236HK)",
-   "super_add": 1929,
-   "super_add_n": 30,
-   "transition_seen": 87,
+   "super_add": 1893,
+   "super_add_n": 31,
+   "transition_seen": 88,
    "patches": {
     "20261013": 4,
     "20261217": 2
@@ -31870,22 +32505,22 @@
     "20261013": {
      "seen": 0,
      "killed": 0,
-     "best": 3489,
+     "best": 3453,
      "damage": {
       "clean hit": {
        "n": 2,
-       "best": 2829,
-       "median": 2749
+       "best": 2793,
+       "median": 2713
       },
       "counter hit": {
        "n": 1,
-       "best": 3489,
-       "median": 3489
+       "best": 3453,
+       "median": 3453
       },
       "punish counter": {
        "n": 1,
-       "best": 3329,
-       "median": 3329
+       "best": 3293,
+       "median": 3293
       }
      },
      "flagged": {
@@ -31898,17 +32533,17 @@
     "20261217": {
      "seen": 0,
      "killed": 0,
-     "best": 3389,
+     "best": 3353,
      "damage": {
       "clean hit": {
        "n": 1,
-       "best": 3389,
-       "median": 3389
+       "best": 3353,
+       "median": 3353
       },
       "counter hit": {
        "n": 1,
-       "best": 3089,
-       "median": 3089
+       "best": 3053,
+       "median": 3053
       }
      },
      "flagged": {
@@ -32232,7 +32867,7 @@
    "oki": null,
    "composed_from": "2MK > Ankensatsu (236MK)",
    "super_add": 2000,
-   "super_add_n": 19,
+   "super_add_n": 20,
    "transition_seen": 40,
    "patches": {
     "20261217": 2
@@ -33598,7 +34233,7 @@
    "oki": null,
    "composed_from": "2MP > 6MP > Fuhajin (OD) > 4HK > Go Ohsatsu (236HK) > Ankensatsu (236MK)",
    "super_add": 2000,
-   "super_add_n": 15,
+   "super_add_n": 16,
    "transition_seen": 40,
    "patches": {
     "20261013": 4
@@ -33633,7 +34268,7 @@
    "oki": null,
    "composed_from": "2MP > 6MP > Fuhajin (OD) > 4HK > Go Ohsatsu (236HK) > Ankensatsu (236MK)",
    "super_add": 2000,
-   "super_add_n": 15,
+   "super_add_n": 16,
    "transition_seen": 40,
    "patches": {
     "20261013": 3
@@ -33675,7 +34310,7 @@
    "oki": null,
    "composed_from": "2MP > DRC > 2HP > 5MP > 2MP > Go Ohsatsu (236HK) > Ankensatsu (236MK)",
    "super_add": 2000,
-   "super_add_n": 15,
+   "super_add_n": 16,
    "transition_seen": 40,
    "patches": {
     "20261013": 5
@@ -33736,7 +34371,7 @@
    "oki": null,
    "composed_from": "2MP > 6MP > Fuhajin (OD) > 6MP > Go Ohsatsu (236HK) > Ankensatsu (236MK)",
    "super_add": 2000,
-   "super_add_n": 15,
+   "super_add_n": 16,
    "transition_seen": 40,
    "patches": {
     "20261013": 2
@@ -33766,7 +34401,7 @@
    "oki": null,
    "composed_from": "2MP > 5MP > 2MP > Go Ohsatsu (236HK) > Ankensatsu (236MK)",
    "super_add": 2000,
-   "super_add_n": 15,
+   "super_add_n": 16,
    "transition_seen": 40,
    "patches": {
     "20261013": 3
@@ -33796,7 +34431,7 @@
    "oki": null,
    "composed_from": "2MP > Fuhajin (OD) > 6MP > Go Ohsatsu (236HK) > Ankensatsu (236MK)",
    "super_add": 2000,
-   "super_add_n": 15,
+   "super_add_n": 16,
    "transition_seen": 40,
    "patches": {
     "20261013": 2
@@ -34052,7 +34687,7 @@
    "composed_from": "2MP > DRC > 2HP > 5MP > 2MP > Go Ohsatsu (236HK)",
    "super_add": 1849,
    "super_add_n": 25,
-   "transition_seen": 87,
+   "transition_seen": 88,
    "patches": {
     "20261013": 3,
     "20261217": 2
@@ -34129,7 +34764,7 @@
    "composed_from": "2MP > 5MP > 2MP > Fuhajin (OD) > 6MP > Go Ohsatsu (236HK)",
    "super_add": 1849,
    "super_add_n": 25,
-   "transition_seen": 87,
+   "transition_seen": 88,
    "patches": {
     "20261013": 3
    }
@@ -34165,7 +34800,7 @@
    "composed_from": "2MP > Fuhajin (OD) > 6MP > Go Ohsatsu (236HK)",
    "super_add": 2000,
    "super_add_n": 5,
-   "transition_seen": 87,
+   "transition_seen": 88,
    "patches": {
     "20261013": 2,
     "20261217": 2
@@ -34452,7 +35087,7 @@
    "composed_from": "2MP > 6MP > Fuhajin (OD) > 4HK > Go Ohsatsu (236HK)",
    "super_add": 1849,
    "super_add_n": 25,
-   "transition_seen": 87,
+   "transition_seen": 88,
    "patches": {
     "20261013": 3
    }
@@ -34488,7 +35123,7 @@
    "composed_from": "2MP > DRC > 2HP > 5MP > 2MP > Go Ohsatsu (236HK)",
    "super_add": 1849,
    "super_add_n": 25,
-   "transition_seen": 87,
+   "transition_seen": 88,
    "patches": {
     "20261013": 1,
     "20261217": 1
@@ -34626,7 +35261,7 @@
    "composed_from": "2MP > 5MP > 2MP > Go Ohsatsu (236HK)",
    "super_add": 2000,
    "super_add_n": 5,
-   "transition_seen": 87,
+   "transition_seen": 88,
    "patches": {
     "20261013": 2
    }
@@ -34656,7 +35291,7 @@
    "composed_from": "2MP > 5MP > 2MP > Go Ohsatsu (236HK)",
    "super_add": 2000,
    "super_add_n": 5,
-   "transition_seen": 87,
+   "transition_seen": 88,
    "patches": {
     "20261013": 2
    }
@@ -35022,69 +35657,6 @@
    }
   },
   {
-   "route": "2MP > Go Ohsatsu (236HK) > SA3",
-   "starter": "2MP",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 2,
-     "best": 4209,
-     "median": 4029
-    }
-   },
-   "flagged": {
-    "counter hit": 1
-   },
-   "best": 4209,
-   "max_dist": 1.52,
-   "oki": null,
-   "composed_from": "2MP > Go Ohsatsu (236HK)",
-   "super_add": 1929,
-   "super_add_n": 30,
-   "transition_seen": 87,
-   "patches": {
-    "20261013": 1,
-    "20261217": 1
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 0,
-     "killed": 0,
-     "best": 3849,
-     "damage": {
-      "counter hit": {
-       "n": 1,
-       "best": 3849,
-       "median": 3849
-      }
-     },
-     "flagged": {},
-     "max_dist": 1.52
-    },
-    "20261217": {
-     "seen": 0,
-     "killed": 0,
-     "best": 4209,
-     "damage": {
-      "counter hit": {
-       "n": 1,
-       "best": 4209,
-       "median": 4209
-      }
-     },
-     "flagged": {
-      "counter hit": 1
-     },
-     "max_dist": 0.85
-    }
-   }
-  },
-  {
    "route": "2MP > Fuhajin (M) > SA3",
    "starter": "2MP",
    "position": "corner",
@@ -35171,9 +35743,9 @@
       }
      },
      "flagged": {
+      "clean hit": 1,
       "punish counter": 1,
-      "counter hit": 1,
-      "clean hit": 1
+      "counter hit": 1
      },
      "max_dist": 1.36
     }
@@ -35276,6 +35848,69 @@
       "punish counter": 2
      },
      "max_dist": 1.52
+    }
+   }
+  },
+  {
+   "route": "2MP > Go Ohsatsu (236HK) > SA3",
+   "starter": "2MP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 4173,
+     "median": 3993
+    }
+   },
+   "flagged": {
+    "counter hit": 1
+   },
+   "best": 4173,
+   "max_dist": 1.52,
+   "oki": null,
+   "composed_from": "2MP > Go Ohsatsu (236HK)",
+   "super_add": 1893,
+   "super_add_n": 31,
+   "transition_seen": 88,
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3813,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 3813,
+       "median": 3813
+      }
+     },
+     "flagged": {},
+     "max_dist": 1.52
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4173,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 4173,
+       "median": 4173
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 0.85
     }
    }
   },
@@ -35396,9 +36031,9 @@
       }
      },
      "flagged": {
+      "clean hit": 1,
       "punish counter": 1,
-      "counter hit": 1,
-      "clean hit": 1
+      "counter hit": 1
      },
      "max_dist": 1.36
     }
@@ -36583,9 +37218,9 @@
       }
      },
      "flagged": {
+      "clean hit": 1,
       "punish counter": 1,
-      "counter hit": 1,
-      "clean hit": 1
+      "counter hit": 1
      },
      "max_dist": 1.36
     }
@@ -36882,7 +37517,7 @@
    "oki": null,
    "composed_from": "4HK > Fuhajin (OD) > 4HK > Go Ohsatsu (236HK) > Ankensatsu (236MK)",
    "super_add": 2000,
-   "super_add_n": 15,
+   "super_add_n": 16,
    "transition_seen": 40,
    "patches": {
     "20261013": 4
@@ -36912,7 +37547,7 @@
    "oki": null,
    "composed_from": "4HK > Fuhajin (OD) > 4HK > Go Ohsatsu (236HK) > Ankensatsu (236MK)",
    "super_add": 2000,
-   "super_add_n": 15,
+   "super_add_n": 16,
    "transition_seen": 40,
    "patches": {
     "20261013": 2
@@ -36973,7 +37608,7 @@
    "composed_from": "4HK > Ankensatsu (236MK) > 6MP > Go Ohsatsu (236HK)",
    "super_add": 2000,
    "super_add_n": 5,
-   "transition_seen": 87,
+   "transition_seen": 88,
    "patches": {
     "20261013": 2
    }
@@ -37555,7 +38190,7 @@
    "oki": null,
    "composed_from": "5HP > DRC > 2HP > 5MP > 2MP > Go Ohsatsu (236HK) > Ankensatsu (236MK)",
    "super_add": 2000,
-   "super_add_n": 15,
+   "super_add_n": 16,
    "transition_seen": 40,
    "patches": {
     "20261013": 4,
@@ -37635,7 +38270,7 @@
    "oki": null,
    "composed_from": "5HP > DRC > 2HP > 5MP > 2MP > Go Ohsatsu (236HK) > Ankensatsu (236MK)",
    "super_add": 2000,
-   "super_add_n": 15,
+   "super_add_n": 16,
    "transition_seen": 40,
    "patches": {
     "20261013": 3
@@ -37771,7 +38406,7 @@
    "composed_from": "5HP > DRC > 2HP > 5MP > 2MP > DRC (burnout) > 2HP > 5MP > 2MP > Go Ohsatsu (236HK)",
    "super_add": 1849,
    "super_add_n": 25,
-   "transition_seen": 87,
+   "transition_seen": 88,
    "patches": {
     "20261013": 2
    }
@@ -38105,7 +38740,7 @@
    "composed_from": "5HP > DRC > 2HP > 5MP > 2MP > Go Ohsatsu (236HK)",
    "super_add": 1849,
    "super_add_n": 25,
-   "transition_seen": 87,
+   "transition_seen": 88,
    "patches": {
     "20261013": 2
    }
@@ -38138,7 +38773,7 @@
    "composed_from": "5HP > Fuhajin (OD) > 6MP > Go Ohsatsu (236HK)",
    "super_add": 2000,
    "super_add_n": 5,
-   "transition_seen": 87,
+   "transition_seen": 88,
    "patches": {
     "20261013": 3
    }
@@ -39273,26 +39908,26 @@
    "damage": {
     "counter hit": {
      "n": 1,
-     "best": 3189,
-     "median": 3189
+     "best": 3153,
+     "median": 3153
     },
     "punish counter": {
      "n": 2,
-     "best": 4089,
-     "median": 3989
+     "best": 4053,
+     "median": 3953
     }
    },
    "flagged": {
     "counter hit": 1,
     "punish counter": 2
    },
-   "best": 4089,
+   "best": 4053,
    "max_dist": 1.44,
    "oki": null,
    "composed_from": "5HP > Go Ohsatsu (236HK)",
-   "super_add": 1929,
-   "super_add_n": 30,
-   "transition_seen": 87,
+   "super_add": 1893,
+   "super_add_n": 31,
+   "transition_seen": 88,
    "patches": {
     "20261013": 1,
     "20261217": 2
@@ -39301,12 +39936,12 @@
     "20261013": {
      "seen": 0,
      "killed": 0,
-     "best": 3189,
+     "best": 3153,
      "damage": {
       "counter hit": {
        "n": 1,
-       "best": 3189,
-       "median": 3189
+       "best": 3153,
+       "median": 3153
       }
      },
      "flagged": {
@@ -39317,12 +39952,12 @@
     "20261217": {
      "seen": 0,
      "killed": 0,
-     "best": 4089,
+     "best": 4053,
      "damage": {
       "punish counter": {
        "n": 2,
-       "best": 4089,
-       "median": 3989
+       "best": 4053,
+       "median": 3953
       }
      },
      "flagged": {
@@ -39725,7 +40360,7 @@
    "oki": null,
    "composed_from": "5HP > Ankensatsu (236MK)",
    "super_add": 2000,
-   "super_add_n": 19,
+   "super_add_n": 20,
    "transition_seen": 40,
    "patches": {
     "20261217": 3
@@ -41338,7 +41973,7 @@
    "composed_from": "5LP > 5MP > 2MP > Fuhajin (OD) > 6MP > Go Ohsatsu (236HK)",
    "super_add": 1849,
    "super_add_n": 25,
-   "transition_seen": 87,
+   "transition_seen": 88,
    "patches": {
     "20261013": 1,
     "20261217": 1
@@ -41406,7 +42041,7 @@
    "composed_from": "5LP > 5MP > 2MP > Go Ohsatsu (236HK)",
    "super_add": 2000,
    "super_add_n": 5,
-   "transition_seen": 87,
+   "transition_seen": 88,
    "patches": {
     "20261013": 2,
     "20261217": 1
@@ -41469,7 +42104,7 @@
    "composed_from": "5LP > 2MP > Fuhajin (OD) > 6MP > Go Ohsatsu (236HK)",
    "super_add": 1849,
    "super_add_n": 25,
-   "transition_seen": 87,
+   "transition_seen": 88,
    "patches": {
     "20261013": 2,
     "20261217": 1
@@ -41558,7 +42193,7 @@
    "composed_from": "5LP > 2MP > Go Ohsatsu (236HK)",
    "super_add": 2000,
    "super_add_n": 5,
-   "transition_seen": 87,
+   "transition_seen": 88,
    "patches": {
     "20261013": 2
    }
@@ -41659,18 +42294,18 @@
      "median": 3620
     },
     "punish counter": {
-     "n": 2,
+     "n": 3,
      "best": 3620,
      "median": 3620
     }
    },
    "flagged": {
-    "punish counter": 2,
+    "punish counter": 3,
     "counter hit": 3,
     "clean hit": 1
    },
    "best": 3620,
-   "max_dist": 0.8,
+   "max_dist": 0.82,
    "oki": null,
    "composed_from": "5LP > 5MP > 2MP > Fuhajin (M)",
    "super_add": 2000,
@@ -41678,7 +42313,7 @@
    "transition_seen": 36,
    "patches": {
     "20261013": 4,
-    "20261217": 4
+    "20261217": 5
    },
    "by_patch": {
     "20261013": {
@@ -41719,17 +42354,17 @@
        "median": 3620
       },
       "punish counter": {
-       "n": 1,
+       "n": 2,
        "best": 3620,
        "median": 3620
       }
      },
      "flagged": {
       "counter hit": 2,
-      "clean hit": 1,
-      "punish counter": 1
+      "punish counter": 2,
+      "clean hit": 1
      },
-     "max_dist": 0.72
+     "max_dist": 0.82
     }
    }
   },
@@ -41829,18 +42464,18 @@
      "median": 3500
     },
     "punish counter": {
-     "n": 2,
+     "n": 3,
      "best": 3500,
      "median": 3500
     }
    },
    "flagged": {
-    "punish counter": 2,
+    "punish counter": 3,
     "counter hit": 3,
     "clean hit": 1
    },
    "best": 3500,
-   "max_dist": 0.8,
+   "max_dist": 0.82,
    "oki": null,
    "composed_from": "5LP > 5MP > 2MP > Fuhajin (M)",
    "super_add": 1880,
@@ -41848,7 +42483,7 @@
    "transition_seen": 16,
    "patches": {
     "20261013": 4,
-    "20261217": 4
+    "20261217": 5
    },
    "by_patch": {
     "20261013": {
@@ -41889,17 +42524,17 @@
        "median": 3500
       },
       "punish counter": {
-       "n": 1,
+       "n": 2,
        "best": 3500,
        "median": 3500
       }
      },
      "flagged": {
       "counter hit": 2,
-      "clean hit": 1,
-      "punish counter": 1
+      "punish counter": 2,
+      "clean hit": 1
      },
-     "max_dist": 0.72
+     "max_dist": 0.82
     }
    }
   },
@@ -41957,12 +42592,14 @@
      "median": 3295
     },
     "counter hit": {
-     "n": 1,
+     "n": 2,
      "best": 3290,
      "median": 3290
     }
    },
-   "flagged": {},
+   "flagged": {
+    "counter hit": 1
+   },
    "best": 3360,
    "max_dist": 1.2,
    "oki": null,
@@ -41971,7 +42608,45 @@
    "super_add_n": 3,
    "transition_seen": 7,
    "patches": {
-    "20261013": 5
+    "20261013": 5,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3360,
+     "damage": {
+      "clean hit": {
+       "n": 4,
+       "best": 3360,
+       "median": 3295
+      },
+      "counter hit": {
+       "n": 1,
+       "best": 3290,
+       "median": 3290
+      }
+     },
+     "flagged": {},
+     "max_dist": 1.2
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3290,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 3290,
+       "median": 3290
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 1.19
+    }
    }
   },
   {
@@ -42936,18 +43611,18 @@
      "median": 2032
     },
     "punish counter": {
-     "n": 2,
+     "n": 3,
      "best": 2032,
      "median": 2032
     }
    },
    "flagged": {
-    "punish counter": 2,
+    "punish counter": 3,
     "counter hit": 3,
     "clean hit": 1
    },
    "best": 2032,
-   "max_dist": 0.8,
+   "max_dist": 0.82,
    "oki": null,
    "composed_from": "5LP > 5MP > 2MP > Fuhajin (M)",
    "super_add": 412,
@@ -42955,7 +43630,7 @@
    "transition_seen": 2,
    "patches": {
     "20261013": 4,
-    "20261217": 4
+    "20261217": 5
    },
    "by_patch": {
     "20261013": {
@@ -42996,17 +43671,17 @@
        "median": 2032
       },
       "punish counter": {
-       "n": 1,
+       "n": 2,
        "best": 2032,
        "median": 2032
       }
      },
      "flagged": {
       "counter hit": 2,
-      "clean hit": 1,
-      "punish counter": 1
+      "punish counter": 2,
+      "clean hit": 1
      },
-     "max_dist": 0.72
+     "max_dist": 0.82
     }
    }
   },
@@ -43375,7 +44050,7 @@
    "oki": null,
    "composed_from": "5MK > 5MP > 2MP > Fuhajin (OD) > 6MP > Go Ohsatsu (236HK) > Ankensatsu (236MK)",
    "super_add": 2000,
-   "super_add_n": 15,
+   "super_add_n": 16,
    "transition_seen": 40,
    "patches": {
     "20261013": 2,
@@ -43613,7 +44288,7 @@
    "composed_from": "5MK > 5MP > 2MP > Fuhajin (OD) > 6MP > Go Ohsatsu (236HK)",
    "super_add": 1849,
    "super_add_n": 25,
-   "transition_seen": 87,
+   "transition_seen": 88,
    "patches": {
     "20261013": 17,
     "20261217": 2
@@ -43793,7 +44468,7 @@
    "composed_from": "5MK > 5MP > 2MP > Go Ohsatsu (236HK)",
    "super_add": 2000,
    "super_add_n": 5,
-   "transition_seen": 87,
+   "transition_seen": 88,
    "patches": {
     "20261013": 1,
     "20261217": 3
@@ -43856,7 +44531,7 @@
    "composed_from": "5MK > 5MP > 2MP > Go Ohsatsu (236HK)",
    "super_add": 2000,
    "super_add_n": 5,
-   "transition_seen": 87,
+   "transition_seen": 88,
    "patches": {
     "20261217": 2
    }
@@ -43892,7 +44567,7 @@
    "composed_from": "5MK > 2MP > Fuhajin (OD) > 6MP > Go Ohsatsu (236HK)",
    "super_add": 1849,
    "super_add_n": 25,
-   "transition_seen": 87,
+   "transition_seen": 88,
    "patches": {
     "20261013": 1,
     "20261217": 1
@@ -45900,7 +46575,7 @@
    "oki": null,
    "composed_from": "5MP > 5HP > Fuhajin (OD) > 6MP > Go Ohsatsu (236HK) > Ankensatsu (236MK)",
    "super_add": 2000,
-   "super_add_n": 15,
+   "super_add_n": 16,
    "transition_seen": 40,
    "patches": {
     "20261013": 2
@@ -45942,7 +46617,7 @@
    "oki": null,
    "composed_from": "5MP > 2MP > Fuhajin (OD) > 6MP > Go Ohsatsu (236HK) > Ankensatsu (236MK)",
    "super_add": 2000,
-   "super_add_n": 15,
+   "super_add_n": 16,
    "transition_seen": 40,
    "patches": {
     "20261013": 5,
@@ -46276,7 +46951,7 @@
    "oki": null,
    "composed_from": "5MP > 2MP > Fuhajin (OD) > 4HK > Go Ohsatsu (236HK) > Ankensatsu (236MK)",
    "super_add": 2000,
-   "super_add_n": 15,
+   "super_add_n": 16,
    "transition_seen": 40,
    "patches": {
     "20261013": 9
@@ -46311,7 +46986,7 @@
    "oki": null,
    "composed_from": "5MP > 6MP > Fuhajin (OD) > 4HK > Go Ohsatsu (236HK) > Ankensatsu (236MK)",
    "super_add": 2000,
-   "super_add_n": 15,
+   "super_add_n": 16,
    "transition_seen": 40,
    "patches": {
     "20261013": 3
@@ -46346,7 +47021,7 @@
    "oki": null,
    "composed_from": "5MP > 6MP > Fuhajin (OD) > 4HK > Go Ohsatsu (236HK) > Ankensatsu (236MK)",
    "super_add": 2000,
-   "super_add_n": 15,
+   "super_add_n": 16,
    "transition_seen": 40,
    "patches": {
     "20261013": 5
@@ -46701,7 +47376,7 @@
    "composed_from": "5MP > 5HP > Ankensatsu (236MK) > 6MP > Fuhajin (OD) > 4HK > Go Ohsatsu (236HK)",
    "super_add": 1849,
    "super_add_n": 25,
-   "transition_seen": 87,
+   "transition_seen": 88,
    "patches": {
     "20261013": 2
    }
@@ -46799,7 +47474,7 @@
    "composed_from": "5MP > 5HP > Ankensatsu (OD) > 6MP > Go Ohsatsu (236HK)",
    "super_add": 1849,
    "super_add_n": 25,
-   "transition_seen": 87,
+   "transition_seen": 88,
    "patches": {
     "20261013": 2
    }
@@ -46970,7 +47645,7 @@
    "composed_from": "5MP > 5HP > Fuhajin (OD) > 4HK > Go Ohsatsu (236HK)",
    "super_add": 1849,
    "super_add_n": 25,
-   "transition_seen": 87,
+   "transition_seen": 88,
    "patches": {
     "20261013": 4
    }
@@ -47123,8 +47798,8 @@
       }
      },
      "flagged": {
-      "punish counter": 1,
-      "clean hit": 1
+      "clean hit": 1,
+      "punish counter": 1
      },
      "max_dist": 0.7
     }
@@ -47161,7 +47836,7 @@
    "composed_from": "5MP > 2MP > Fuhajin (OD) > 4HK > DRC (burnout) > 4HK > Go Ohsatsu (236HK)",
    "super_add": 1849,
    "super_add_n": 25,
-   "transition_seen": 87,
+   "transition_seen": 88,
    "patches": {
     "20261013": 1,
     "20261217": 1
@@ -47238,7 +47913,7 @@
    "composed_from": "5MP > 2MP > Fuhajin (OD) > 6MP > Go Ohsatsu (236HK)",
    "super_add": 1849,
    "super_add_n": 25,
-   "transition_seen": 87,
+   "transition_seen": 88,
    "patches": {
     "20261013": 8,
     "20261217": 10
@@ -47494,7 +48169,7 @@
    "composed_from": "5MP > 2MP > DRC > 2HP > DRC (burnout) > 2HP > Go Ohsatsu (236HK)",
    "super_add": 1849,
    "super_add_n": 25,
-   "transition_seen": 87,
+   "transition_seen": 88,
    "patches": {
     "20261013": 1,
     "20261217": 1
@@ -48019,7 +48694,7 @@
    "composed_from": "5MP > 2MP > Go Ohsatsu (236HK)",
    "super_add": 2000,
    "super_add_n": 5,
-   "transition_seen": 87,
+   "transition_seen": 88,
    "patches": {
     "20261013": 5,
     "20261217": 5
@@ -48321,7 +48996,7 @@
    "composed_from": "5MP > 2MP > Go Ohsatsu (236HK)",
    "super_add": 2000,
    "super_add_n": 5,
-   "transition_seen": 87,
+   "transition_seen": 88,
    "patches": {
     "20261013": 9,
     "20261217": 2
@@ -48512,7 +49187,7 @@
    "composed_from": "5MP > 2MP > Fuhajin (OD) > 6MP > Go Ohsatsu (236HK)",
    "super_add": 1849,
    "super_add_n": 25,
-   "transition_seen": 87,
+   "transition_seen": 88,
    "patches": {
     "20261013": 1,
     "20261217": 2
@@ -48551,8 +49226,8 @@
       }
      },
      "flagged": {
-      "punish counter": 1,
-      "clean hit": 1
+      "clean hit": 1,
+      "punish counter": 1
      },
      "max_dist": 0.7
     }
@@ -50117,8 +50792,8 @@
       }
      },
      "flagged": {
-      "punish counter": 1,
-      "clean hit": 1
+      "clean hit": 1,
+      "punish counter": 1
      },
      "max_dist": 0.7
     }
@@ -51357,7 +52032,7 @@
    "oki": null,
    "composed_from": "6HP > 2HP > Fuhajin (OD) > 4HK > Go Ohsatsu (236HK) > Ankensatsu (236MK)",
    "super_add": 2000,
-   "super_add_n": 15,
+   "super_add_n": 16,
    "transition_seen": 40,
    "patches": {
     "20261013": 2
@@ -51499,7 +52174,7 @@
    "oki": null,
    "composed_from": "6HP > DRC > 2HP > 5MP > 2MP > Go Ohsatsu (236HK) > Ankensatsu (236MK)",
    "super_add": 2000,
-   "super_add_n": 15,
+   "super_add_n": 16,
    "transition_seen": 40,
    "patches": {
     "20261013": 3
@@ -51529,7 +52204,7 @@
    "oki": null,
    "composed_from": "6HP > Fuhajin (OD) > 4HK > DRC > 4HK > Go Ohsatsu (236HK) > Ankensatsu (236MK)",
    "super_add": 2000,
-   "super_add_n": 15,
+   "super_add_n": 16,
    "transition_seen": 40,
    "patches": {
     "20261013": 2
@@ -51569,7 +52244,7 @@
    "oki": null,
    "composed_from": "6HP > Fuhajin (OD) > 4HK > Go Ohsatsu (236HK) > Ankensatsu (236MK)",
    "super_add": 2000,
-   "super_add_n": 15,
+   "super_add_n": 16,
    "transition_seen": 40,
    "patches": {
     "20261013": 10
@@ -51803,7 +52478,7 @@
    "composed_from": "6HP > Fuhajin (OD) > 4HK > Go Ohsatsu (236HK)",
    "super_add": 2000,
    "super_add_n": 5,
-   "transition_seen": 87,
+   "transition_seen": 88,
    "patches": {
     "20261013": 9
    }
@@ -51869,7 +52544,7 @@
    "composed_from": "6HP > Fuhajin (OD) > 6MP > Go Ohsatsu (236HK)",
    "super_add": 2000,
    "super_add_n": 5,
-   "transition_seen": 87,
+   "transition_seen": 88,
    "patches": {
     "20261013": 2
    }
@@ -53090,7 +53765,7 @@
    "composed_from": "6MK > 5MP > 2MP > Fuhajin (OD) > 6MP > Go Ohsatsu (236HK)",
    "super_add": 1849,
    "super_add_n": 25,
-   "transition_seen": 87,
+   "transition_seen": 88,
    "patches": {
     "20261013": 2,
     "20261217": 1
@@ -53232,7 +53907,7 @@
    "composed_from": "6MK > 5MP > 2MP > Go Ohsatsu (236HK)",
    "super_add": 2000,
    "super_add_n": 5,
-   "transition_seen": 87,
+   "transition_seen": 88,
    "patches": {
     "20261013": 4,
     "20261217": 1
@@ -53861,7 +54536,7 @@
    "composed_from": "6MP > 5MP > 2MP > Fuhajin (OD) > 6MP > Go Ohsatsu (236HK)",
    "super_add": 1849,
    "super_add_n": 25,
-   "transition_seen": 87,
+   "transition_seen": 88,
    "patches": {
     "20261013": 4
    }
@@ -53948,8 +54623,8 @@
       }
      },
      "flagged": {
-      "punish counter": 1,
-      "clean hit": 1
+      "clean hit": 1,
+      "punish counter": 1
      },
      "max_dist": 0.7
     }
@@ -54037,8 +54712,8 @@
       }
      },
      "flagged": {
-      "punish counter": 1,
-      "clean hit": 1
+      "clean hit": 1,
+      "punish counter": 1
      },
      "max_dist": 0.7
     }
@@ -54224,8 +54899,8 @@
       }
      },
      "flagged": {
-      "punish counter": 1,
-      "clean hit": 1
+      "clean hit": 1,
+      "punish counter": 1
      },
      "max_dist": 0.7
     }
@@ -54450,7 +55125,7 @@
    "oki": null,
    "composed_from": "Drive Impact > 6HP > Fuhajin (OD) > 4HK > Go Ohsatsu (236HK) > Ankensatsu (236MK)",
    "super_add": 2000,
-   "super_add_n": 15,
+   "super_add_n": 16,
    "transition_seen": 40,
    "patches": {
     "20261013": 2
@@ -54511,7 +55186,7 @@
    "composed_from": "Drive Impact > 6HP > Fuhajin (OD) > 4HK > Go Ohsatsu (236HK)",
    "super_add": 1849,
    "super_add_n": 25,
-   "transition_seen": 87,
+   "transition_seen": 88,
    "patches": {
     "20261013": 3
    }
@@ -54815,7 +55490,7 @@
    "oki": null,
    "composed_from": "Go Ohsatsu (236HK) > Ankensatsu (236MK)",
    "super_add": 2000,
-   "super_add_n": 19,
+   "super_add_n": 20,
    "transition_seen": 40,
    "patches": {
     "20261013": 4,
@@ -55687,7 +56362,7 @@
    "composed_from": "j.HK > 5MP > 2MP > DRC > 2HP > 5MP > 2MP > Go Ohsatsu (236HK)",
    "super_add": 1849,
    "super_add_n": 25,
-   "transition_seen": 87,
+   "transition_seen": 88,
    "patches": {
     "20261217": 2
    }
@@ -55779,9 +56454,9 @@
       }
      },
      "flagged": {
-      "clean hit": 2,
+      "counter hit": 2,
       "punish counter": 7,
-      "counter hit": 2
+      "clean hit": 2
      },
      "max_dist": 1.1
     }
@@ -55881,7 +56556,7 @@
    "composed_from": "j.HK > 2HP > Fuhajin (OD) > 4HK > Go Ohsatsu (236HK)",
    "super_add": 1849,
    "super_add_n": 25,
-   "transition_seen": 87,
+   "transition_seen": 88,
    "patches": {
     "20261013": 2
    }
@@ -55916,7 +56591,7 @@
    "oki": null,
    "composed_from": "j.HK > 5MP > 2MP > Go Ohsatsu (236HK) > Ankensatsu (236MK)",
    "super_add": 2000,
-   "super_add_n": 15,
+   "super_add_n": 16,
    "transition_seen": 40,
    "patches": {
     "20261013": 1,
@@ -56093,7 +56768,7 @@
    "composed_from": "j.HK > 5HP > Fuhajin (OD) > 4HK > Go Ohsatsu (236HK)",
    "super_add": 1849,
    "super_add_n": 25,
-   "transition_seen": 87,
+   "transition_seen": 88,
    "patches": {
     "20261013": 2,
     "20261217": 1
@@ -56211,7 +56886,7 @@
    "composed_from": "j.HK > 5MP > 2MP > Fuhajin (OD) > 6MP > Go Ohsatsu (236HK)",
    "super_add": 1849,
    "super_add_n": 25,
-   "transition_seen": 87,
+   "transition_seen": 88,
    "patches": {
     "20261013": 6,
     "20261217": 11
@@ -56261,9 +56936,9 @@
       }
      },
      "flagged": {
-      "clean hit": 2,
+      "counter hit": 2,
       "punish counter": 7,
-      "counter hit": 2
+      "clean hit": 2
      },
      "max_dist": 1.1
     }
@@ -56300,7 +56975,7 @@
    "composed_from": "j.HK > 5MP > 2MP > Fuhajin (OD) > 6MP > Go Ohsatsu (236HK)",
    "super_add": 1849,
    "super_add_n": 25,
-   "transition_seen": 87,
+   "transition_seen": 88,
    "patches": {
     "20261013": 1,
     "20261217": 1
@@ -56545,7 +57220,7 @@
    "composed_from": "j.HK > 5MP > 2MP > Go Ohsatsu (236HK)",
    "super_add": 2000,
    "super_add_n": 5,
-   "transition_seen": 87,
+   "transition_seen": 88,
    "patches": {
     "20261013": 3
    }
@@ -56960,9 +57635,9 @@
       }
      },
      "flagged": {
-      "clean hit": 2,
+      "counter hit": 2,
       "punish counter": 7,
-      "counter hit": 2
+      "clean hit": 2
      },
      "max_dist": 1.1
     }
@@ -57712,7 +58387,7 @@
    "oki": null,
    "composed_from": "j.MK > 5MP > 2MP > Fuhajin (OD) > 6MP > Go Ohsatsu (236HK) > Ankensatsu (236MK)",
    "super_add": 2000,
-   "super_add_n": 15,
+   "super_add_n": 16,
    "transition_seen": 40,
    "patches": {
     "20261013": 1,
@@ -57776,7 +58451,7 @@
    "composed_from": "j.MK > 5MP > 2MP > DRC > 2HP > 5MP > 2MP > Go Ohsatsu (236HK)",
    "super_add": 1849,
    "super_add_n": 25,
-   "transition_seen": 87,
+   "transition_seen": 88,
    "patches": {
     "20261013": 2
    }
@@ -57912,7 +58587,7 @@
    "composed_from": "j.MK > 5MP > 2MP > Fuhajin (OD) > 6MP > Go Ohsatsu (236HK)",
    "super_add": 1849,
    "super_add_n": 25,
-   "transition_seen": 87,
+   "transition_seen": 88,
    "patches": {
     "20261013": 2
    }
@@ -58054,7 +58729,7 @@
    "composed_from": "j.MK > 5MP > 2MP > Go Ohsatsu (236HK)",
    "super_add": 2000,
    "super_add_n": 5,
-   "transition_seen": 87,
+   "transition_seen": 88,
    "patches": {
     "20261013": 1,
     "20261217": 3
@@ -58124,7 +58799,7 @@
    "composed_from": "j.MK > 5MP > 2MP > Go Ohsatsu (236HK)",
    "super_add": 2000,
    "super_add_n": 5,
-   "transition_seen": 87,
+   "transition_seen": 88,
    "patches": {
     "20261013": 2
    }
@@ -58962,7 +59637,7 @@
    "oki": null,
    "composed_from": "j.MP > 5MP > 2MP > Fuhajin (OD) > 6MP > Go Ohsatsu (236HK) > Ankensatsu (236MK)",
    "super_add": 2000,
-   "super_add_n": 15,
+   "super_add_n": 16,
    "transition_seen": 40,
    "patches": {
     "20261013": 1,

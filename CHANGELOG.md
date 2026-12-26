@@ -2,6 +2,9 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.5.28 (2026-12-25, Lethal check: combos only on the hits they work from)
+- T-238: bundled tools: the lethal check and combo sheets only offer an opening link on the hit it works from (clean hit, counter hit, punish counter).
+
 ## 0.5.27 (2026-12-25, Every move by its own name, landed throws counted once, a stopped re-analysis counts as a failure)
 - T-219: bundled tools updated (move names by the game's move ids for all characters; Jamie's drink marks; Mexican Typhoon and DDT out of the throw and Drive Reversal counts); version bump.
 - T-221: bundled tools updated (Yasmine's rekka stages on patch 20261217); version bump.

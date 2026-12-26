@@ -1,7 +1,7 @@
 {
  "character": "Ingrid",
- "built_from": "sf6.db combo_routes (5553 combos, routes seen 2+ times)",
- "notes": "Groups every combo that character landed by route and starter type (clean hit / counter hit / punish counter), and writes\ntools/combos/<char>.json: for each route its starter, the Drive and super it needs (from its steps: DRC 3 bars, DR 1 bar, each\nOD move 2 bars; SA1/SA2/SA3 and CA 1/2/3/3 super bars), where it was landed (corner when the victim started within 2.5 of the\nwall), how often, best and median damage per starter type, how often it killed, and the farthest players' distance at the\nfirst hit it was landed from (max_dist; the lethal check only offers a route inside that range), and the oki it leaves when it\ndoesn't kill (oki: the median frame advantage when both players are free again, hits.kd_adv, its range, how many combos it's\nmeasured on, and the most common way the victim got up: hard knockdown, back recovery, normal recovery or none; 2026-11-30).\nMai: route steps tagged \"(Homura)\" are powered-up specials; `stocks` is how many flame stocks the route uses (2026-12-01).\nKimberly (T-136, 2026-12-18): `stocks` is how many spray cans the route throws (a 'Spray can' step 1, 'Double Spray Cans' 2,\nkimberly_stocks.cans_in; a can that opened the combo counts, since combo_routes.stocks_before is read before its throw).\nA route seen fewer than MIN times is left out.\nThe 'hand' section of an existing file (hand-added routes, e.g. from the wiki) is kept as is.\nSuper levels (2026-12-08): every label style the analyzer uses counts: SA1-3, Critical Art / CA (3), \"Super Lv1\" / \"Super LV3\",\n\"Super 01\" / \"Super 2\", \"Misogi (level 2 super)\" (super_level). Before this, those unnamed styles counted as 0 bars.\nComposed super routes (2026-12-08, the 'composed' section): super-ending routes rarely repeat exactly (each one seen once), so\nnone reached MIN and the lethal check never offered a super. For each route in 'seen' without a super, ending in move X,\na \"route > S\" is added for each super S that the character has gone into from X at least TRANS_MIN times in any combo. Its\ndamage is the route's median plus the super's added damage: the median of (combo damage - the median damage of the same\ncombo without the super) over that character's combos ending X > S, grouped by the steps before the super (1-2, 3-4, 5+;\nfalls back to all lengths). Needs ADD_MIN such pairs. Composed routes carry seen 0, `composed_from` and `super_add`; the\nlethal check marks them 'likely'.\nCounter flags (2026-12-16, T-63): `flagged` per route is {starter type: uses} counted only in games whose capture has the\ncounter flags (shotokan/counterflags.py); lethal_check.drc_needs learns button > DRC > button links from it, since an older\ncapture's \"clean hit\" may have been a punish counter. `damage` keeps every game.\nStarters and max_dist (2026-12-17, T-104): a route's starter is the most common starter among its uses that the analyzer\nnamed; a raw action name (RAW_NAME: ASSAULT_ROLE, BAS_STD_CRH, 5220_DRD_ML_ST, 623K_START_OD, _237 ...) never is, and a route\nwhose every use has one is left out (the full move vocabulary is T-90). max_dist is the farthest first-hit distance among the\nuses that starter opened: a use labelled with another starter doesn't set it (Mai 2MP > Ryuuenbu (H) > Hissatsu Shinobi\nBachi (L) read 2.42 units from one use whose first hit was an OD Kachousen landing during a forward dash, starter\nBAS_FORWARD_START, the route read from the 2MP after it; the starter's other 47 uses reach 1.05).\nPatches (T-105, shog 2026-12-18, grill P2 / P4): every use carries its game's patch (games.patch, shotokan/patches.py).\n`patches` per route is {version: uses} (untagged games count only in the pooled fields); a route used on two or more\npatches also gets `by_patch` {version: {seen, killed, best, damage, flagged, max_dist}}, the same fields from that patch's\nuses only (one patch: the pooled fields are that patch's). The file's `patch_order` lists the versions oldest first (the\npatches table's go-lives). Readers ask for a patch's view (lethal_check.library(char, patch), route_view): a route counts\nfrom the newest patch at or before it that saw it (its basis); one whose basis is older is kept, marked stale (\"not seen\nsince the patch\": might have changed), and a route seen only on later patches is left out, so an old set is judged\nagainst its own patch's routes. No data threshold: the first use on a new patch makes a route current again. Composed\nroutes take their base route's `patches` / `by_patch` (the super's added damage is pooled over patches); hand routes have\nno `patches` and count on every patch, never stale.",
+ "built_from": "sf6.db combo_routes (5597 combos, routes seen 2+ times)",
+ "notes": "Groups every combo that character landed by route and starter type (clean hit / counter hit / punish counter), and writes\ntools/combos/<char>.json: for each route its starter, the Drive and super it needs (from its steps: DRC 3 bars, DR 1 bar, each\nOD move 2 bars; SA1/SA2/SA3 and CA 1/2/3/3 super bars), where it was landed (corner when the victim started within 2.5 of the\nwall), how often, best and median damage per starter type, how often it killed, and the farthest players' distance at the\nfirst hit it was landed from (max_dist; the lethal check only offers a route inside that range), and the oki it leaves when it\ndoesn't kill (oki: the median frame advantage when both players are free again, hits.kd_adv, its range, how many combos it's\nmeasured on, and the most common way the victim got up: hard knockdown, back recovery, normal recovery or none; 2026-11-30).\nMai: route steps tagged \"(Homura)\" are powered-up specials; `stocks` is how many flame stocks the route uses (2026-12-01).\nKimberly (T-136, 2026-12-18): `stocks` is how many spray cans the route throws (a 'Spray can' step 1, 'Double Spray Cans' 2,\nkimberly_stocks.cans_in; a can that opened the combo counts, since combo_routes.stocks_before is read before its throw).\nA route seen fewer than MIN times is left out.\nThe 'hand' section of an existing file (hand-added routes, e.g. from the wiki) is kept as is.\nSuper levels (2026-12-08): every label style the analyzer uses counts: SA1-3, Critical Art / CA (3), \"Super Lv1\" / \"Super LV3\",\n\"Super 01\" / \"Super 2\", \"Misogi (level 2 super)\" (super_level). Before this, those unnamed styles counted as 0 bars.\nComposed super routes (2026-12-08, the 'composed' section): super-ending routes rarely repeat exactly (each one seen once), so\nnone reached MIN and the lethal check never offered a super. For each route in 'seen' without a super, ending in move X,\na \"route > S\" is added for each super S that the character has gone into from X at least TRANS_MIN times in any combo. Its\ndamage is the route's median plus the super's added damage: the median of (combo damage - the median damage of the same\ncombo without the super) over that character's combos ending X > S, grouped by the steps before the super (1-2, 3-4, 5+;\nfalls back to all lengths). Needs ADD_MIN such pairs. Composed routes carry seen 0, `composed_from` and `super_add`; the\nlethal check marks them 'likely'.\nCounter flags (2026-12-16, T-63): `flagged` per route is {starter type: uses} counted only in games whose capture has the\ncounter flags (shotokan/counterflags.py), since an older capture's \"clean hit\" may have been a punish counter. `damage` keeps\nevery game.\nOpening links (T-238, 2026-12-25): the file's `links` is {opening ('X > Y', or 'X > DRC > Y'): {starter type: uses}} over every combo,\nthe ones seen once included, counted by combo_efficiency.link_uses: flagged captures only, and no oki, Drive Rush, perfect\nparry, install, stun or airborne start (those give more frames than the hit type says, or a juggle). lethal_check.links learns what\nan opening needs from it.\nStarters and max_dist (2026-12-17, T-104): a route's starter is the most common starter among its uses that the analyzer\nnamed; a raw action name (RAW_NAME: ASSAULT_ROLE, BAS_STD_CRH, 5220_DRD_ML_ST, 623K_START_OD, _237 ...) never is, and a route\nwhose every use has one is left out (the full move vocabulary is T-90). max_dist is the farthest first-hit distance among the\nuses that starter opened: a use labelled with another starter doesn't set it (Mai 2MP > Ryuuenbu (H) > Hissatsu Shinobi\nBachi (L) read 2.42 units from one use whose first hit was an OD Kachousen landing during a forward dash, starter\nBAS_FORWARD_START, the route read from the 2MP after it; the starter's other 47 uses reach 1.05).\nPatches (T-105, shog 2026-12-18, grill P2 / P4): every use carries its game's patch (games.patch, shotokan/patches.py).\n`patches` per route is {version: uses} (untagged games count only in the pooled fields); a route used on two or more\npatches also gets `by_patch` {version: {seen, killed, best, damage, flagged, max_dist}}, the same fields from that patch's\nuses only (one patch: the pooled fields are that patch's). The file's `patch_order` lists the versions oldest first (the\npatches table's go-lives). Readers ask for a patch's view (lethal_check.library(char, patch), route_view): a route counts\nfrom the newest patch at or before it that saw it (its basis); one whose basis is older is kept, marked stale (\"not seen\nsince the patch\": might have changed), and a route seen only on later patches is left out, so an old set is judged\nagainst its own patch's routes. No data threshold: the first use on a new patch makes a route current again. Composed\nroutes take their base route's `patches` / `by_patch` (the super's added damage is pooled over patches); hand routes have\nno `patches` and count on every patch, never stale.",
  "patch_order": [
   "20230724",
   "20230808",
@@ -27,6 +27,543 @@
   "20261013",
   "20261217"
  ],
+ "links": {
+  "2HP > 5MK": {
+   "counter hit": 2,
+   "punish counter": 2
+  },
+  "2HP > DRC > 2HP": {
+   "counter hit": 13,
+   "punish counter": 10,
+   "clean hit": 10
+  },
+  "2HP > DRC > 5HK": {
+   "counter hit": 4,
+   "punish counter": 3
+  },
+  "2HP > DRC > 5HP": {
+   "punish counter": 1
+  },
+  "2HP > DRC > 5MP": {
+   "punish counter": 1,
+   "clean hit": 2
+  },
+  "2HP > Sun Flare (H, 1 stock)": {
+   "counter hit": 9,
+   "clean hit": 5,
+   "punish counter": 2
+  },
+  "2HP > Sun Flare (H, 2 stock)": {
+   "clean hit": 2,
+   "counter hit": 3,
+   "punish counter": 1
+  },
+  "2HP > Sun Flare (M)": {
+   "clean hit": 7,
+   "counter hit": 21,
+   "punish counter": 7
+  },
+  "2HP > Sun Flare (OD)": {
+   "clean hit": 1,
+   "punish counter": 6,
+   "counter hit": 4
+  },
+  "2HP > Sun Rise (H)": {
+   "punish counter": 9
+  },
+  "2HP > Sun Shot (H)": {
+   "counter hit": 1,
+   "punish counter": 1
+  },
+  "2HP > Sun Shot (L)": {
+   "punish counter": 1
+  },
+  "2LK > 2LP": {
+   "counter hit": 6,
+   "clean hit": 6
+  },
+  "2LP > 2LK": {
+   "counter hit": 3,
+   "punish counter": 2,
+   "clean hit": 1
+  },
+  "2LP > 2MK": {
+   "punish counter": 2
+  },
+  "2LP > 2MP": {
+   "punish counter": 4
+  },
+  "2LP > 5LK": {
+   "counter hit": 1,
+   "punish counter": 1
+  },
+  "2LP > 5LP": {
+   "counter hit": 4
+  },
+  "2LP > 5MK": {
+   "punish counter": 1
+  },
+  "2LP > 5MP": {
+   "punish counter": 9,
+   "counter hit": 7
+  },
+  "2LP > DRC > 2LP": {
+   "counter hit": 1,
+   "clean hit": 1,
+   "punish counter": 1
+  },
+  "2LP > Sun Rise (L)": {
+   "counter hit": 3,
+   "punish counter": 1
+  },
+  "2LP > Sun Rise (M)": {
+   "punish counter": 5,
+   "clean hit": 3,
+   "counter hit": 12
+  },
+  "2LP > Sun Rise (OD)": {
+   "counter hit": 3
+  },
+  "2MK > 4HP": {
+   "clean hit": 1
+  },
+  "2MK > DRC > 2HK": {
+   "punish counter": 1,
+   "counter hit": 1
+  },
+  "2MK > DRC > 2HP": {
+   "counter hit": 9,
+   "clean hit": 23,
+   "punish counter": 6
+  },
+  "2MK > DRC > 2LP": {
+   "counter hit": 1
+  },
+  "2MK > DRC > 2MP": {
+   "counter hit": 3
+  },
+  "2MK > DRC > 5HK": {
+   "clean hit": 33,
+   "punish counter": 12,
+   "counter hit": 25
+  },
+  "2MK > DRC > 5MK": {
+   "clean hit": 9,
+   "punish counter": 4,
+   "counter hit": 6
+  },
+  "2MK > DRC > 5MP": {
+   "counter hit": 1,
+   "clean hit": 2
+  },
+  "2MK > Sun Flare (H, 1 stock)": {
+   "counter hit": 4,
+   "clean hit": 3
+  },
+  "2MK > Sun Flare (H, 2 stock)": {
+   "counter hit": 2,
+   "clean hit": 2
+  },
+  "2MK > Sun Flare (M)": {
+   "counter hit": 22,
+   "punish counter": 4,
+   "clean hit": 39
+  },
+  "2MK > Sun Flare (OD)": {
+   "counter hit": 4,
+   "clean hit": 2,
+   "punish counter": 1
+  },
+  "2MK > Sun Rise (L)": {
+   "clean hit": 1
+  },
+  "2MK > Sun Rise (M)": {
+   "counter hit": 2,
+   "clean hit": 3,
+   "punish counter": 2
+  },
+  "2MK > Sun Rise (OD)": {
+   "punish counter": 4,
+   "clean hit": 10,
+   "counter hit": 1
+  },
+  "2MK > Sun Shot (L)": {
+   "counter hit": 2
+  },
+  "2MK > Sun Shot (M)": {
+   "punish counter": 1,
+   "counter hit": 1
+  },
+  "2MP > 2MK": {
+   "punish counter": 1
+  },
+  "2MP > 5MK": {
+   "counter hit": 2
+  },
+  "2MP > 5MP": {
+   "punish counter": 1
+  },
+  "2MP > DRC > 2HP": {
+   "counter hit": 3,
+   "clean hit": 2,
+   "punish counter": 1
+  },
+  "2MP > DRC > 5HK": {
+   "counter hit": 2
+  },
+  "2MP > DRC > 5MP": {
+   "clean hit": 1
+  },
+  "2MP > Sun Flare (H, 1 stock)": {
+   "punish counter": 1
+  },
+  "2MP > Sun Flare (M)": {
+   "clean hit": 2,
+   "counter hit": 7
+  },
+  "2MP > Sun Flare (OD)": {
+   "punish counter": 2,
+   "counter hit": 1
+  },
+  "2MP > Sun Rise (M)": {
+   "punish counter": 1
+  },
+  "2MP > Sun Rise (OD)": {
+   "counter hit": 1
+  },
+  "4HP > Luminous Uppercut 2 (4HP~HP)": {
+   "counter hit": 3
+  },
+  "4MK > 2LP": {
+   "counter hit": 1
+  },
+  "4MK > 5LK": {
+   "counter hit": 1
+  },
+  "4MK > 5MP": {
+   "counter hit": 1
+  },
+  "4MK > Glowing Touch 2 (4MK~HP)": {
+   "counter hit": 9,
+   "punish counter": 4
+  },
+  "5HK > 2HP": {
+   "counter hit": 1
+  },
+  "5HK > 2LP": {
+   "counter hit": 3
+  },
+  "5HK > 2MK": {
+   "clean hit": 1,
+   "punish counter": 1
+  },
+  "5HK > 2MP": {
+   "punish counter": 4,
+   "counter hit": 1
+  },
+  "5HK > 5LK": {
+   "counter hit": 1
+  },
+  "5HK > 5LP": {
+   "counter hit": 6,
+   "clean hit": 3,
+   "punish counter": 1
+  },
+  "5HK > 5MK": {
+   "punish counter": 29,
+   "counter hit": 5,
+   "clean hit": 3
+  },
+  "5HK > 5MP": {
+   "punish counter": 68,
+   "counter hit": 44,
+   "clean hit": 2
+  },
+  "5HK > SA1 Shining Sun": {
+   "counter hit": 1
+  },
+  "5HK > SA3 Cosmic Ray": {
+   "punish counter": 1
+  },
+  "5HP > 2HP": {
+   "punish counter": 4
+  },
+  "5HP > 6HP": {
+   "punish counter": 1
+  },
+  "5HP > DR > 2HP": {
+   "punish counter": 16
+  },
+  "5LK > 5LP": {
+   "counter hit": 1
+  },
+  "5LK > DRC > 2MP": {
+   "counter hit": 1
+  },
+  "5LK > DRC > 5HK": {
+   "punish counter": 1
+  },
+  "5LK > Sun Rise (M)": {
+   "counter hit": 3,
+   "punish counter": 3,
+   "clean hit": 1
+  },
+  "5LP > 2LP": {
+   "counter hit": 6,
+   "clean hit": 5,
+   "punish counter": 3
+  },
+  "5LP > 2MK": {
+   "punish counter": 1
+  },
+  "5LP > 2MP": {
+   "punish counter": 4,
+   "counter hit": 3
+  },
+  "5LP > 5LK": {
+   "counter hit": 16,
+   "clean hit": 1,
+   "punish counter": 3
+  },
+  "5LP > 5MK": {
+   "punish counter": 4
+  },
+  "5LP > 5MP": {
+   "punish counter": 8,
+   "counter hit": 7
+  },
+  "5LP > DRC > 5LP": {
+   "punish counter": 1,
+   "clean hit": 1
+  },
+  "5LP > Sun Rise (M)": {
+   "counter hit": 1,
+   "punish counter": 2
+  },
+  "5MK > 2MP": {
+   "punish counter": 1
+  },
+  "5MK > DRC > 2HK": {
+   "punish counter": 1
+  },
+  "5MK > DRC > 2HP": {
+   "punish counter": 12,
+   "counter hit": 8,
+   "clean hit": 3
+  },
+  "5MK > DRC > 2MP": {
+   "punish counter": 2
+  },
+  "5MK > DRC > 5HK": {
+   "punish counter": 5,
+   "counter hit": 9,
+   "clean hit": 5
+  },
+  "5MK > DRC > 5MK": {
+   "counter hit": 1
+  },
+  "5MK > DRC > 5MP": {
+   "counter hit": 1,
+   "clean hit": 1
+  },
+  "5MK > Sun Flare (H, 1 stock)": {
+   "punish counter": 1
+  },
+  "5MK > Sun Flare (M)": {
+   "counter hit": 13,
+   "punish counter": 2,
+   "clean hit": 1
+  },
+  "5MK > Sun Flare (OD)": {
+   "clean hit": 1,
+   "counter hit": 1,
+   "punish counter": 1
+  },
+  "5MK > Sun Rise (H)": {
+   "punish counter": 4
+  },
+  "5MK > Sun Rise (M)": {
+   "counter hit": 5,
+   "punish counter": 1
+  },
+  "5MK > Sun Shot (L)": {
+   "counter hit": 8
+  },
+  "5MK > Sun Shot (M)": {
+   "counter hit": 1
+  },
+  "5MP > DRC > 5MP": {
+   "punish counter": 1
+  },
+  "5MP > Pretty Heel Kick (5MP~MK)": {
+   "clean hit": 7,
+   "punish counter": 23,
+   "counter hit": 28
+  },
+  "5MP > Sun Flare (H, 1 stock)": {
+   "counter hit": 1
+  },
+  "5MP > Sun Flare (OD)": {
+   "punish counter": 4
+  },
+  "5MP > Sun Rise (L)": {
+   "punish counter": 4
+  },
+  "6HP > Solar Burst (M)": {
+   "punish counter": 1,
+   "counter hit": 3,
+   "clean hit": 1
+  },
+  "6HP > Solar Burst (OD)": {
+   "punish counter": 4,
+   "counter hit": 5,
+   "clean hit": 2
+  },
+  "6HP > Sun Flare (OD)": {
+   "clean hit": 1,
+   "punish counter": 1
+  },
+  "6MP > Sun Flare (L)": {
+   "clean hit": 1
+  },
+  "6MP > Sun Rise (H)": {
+   "clean hit": 1
+  },
+  "6MP > Sun Rise (L)": {
+   "clean hit": 1
+  },
+  "Drive Impact > 2HP": {
+   "clean hit": 11,
+   "counter hit": 2
+  },
+  "Drive Impact > 4HP": {
+   "clean hit": 9,
+   "counter hit": 1
+  },
+  "Drive Impact > 5HK": {
+   "clean hit": 3
+  },
+  "Drive Impact > 5MK": {
+   "clean hit": 2
+  },
+  "Drive Impact > 5MP": {
+   "clean hit": 12
+  },
+  "Drive Impact > 6HP": {
+   "clean hit": 4,
+   "counter hit": 3
+  },
+  "Drive Impact > DR > 5HK": {
+   "clean hit": 1
+  },
+  "Drive Impact > Sun Rise (H)": {
+   "clean hit": 5
+  },
+  "Drive Impact > Throw": {
+   "clean hit": 1
+  },
+  "Solar Burst (OD) > DR > 2HP": {
+   "counter hit": 2
+  },
+  "Solar Burst (OD) > Sun Flare (OD)": {
+   "clean hit": 1
+  },
+  "Sun Flare (H, 1 stock) > SA3 Cosmic Ray": {
+   "clean hit": 2,
+   "counter hit": 1
+  },
+  "Sun Flare (H, 1 stock) > Sun Rise (L)": {
+   "clean hit": 1
+  },
+  "Sun Flare (H, 1 stock) > Sun Shot (H)": {
+   "counter hit": 1
+  },
+  "Sun Flare (H, 2 stock) > Critical Art (Cosmic Ray)": {
+   "punish counter": 1
+  },
+  "Sun Flare (H, 2 stock) > Vanishing Sun (forward)": {
+   "clean hit": 9,
+   "counter hit": 5,
+   "punish counter": 2
+  },
+  "Sun Flare (OD) > Critical Art (Cosmic Ray)": {
+   "clean hit": 1
+  },
+  "Sun Flare (OD) > SA3 Cosmic Ray": {
+   "counter hit": 1
+  },
+  "Sun Flare (OD) > Sun Rise (L)": {
+   "clean hit": 1
+  },
+  "Sun Flare (OD) > Sun Rise (M)": {
+   "clean hit": 1
+  },
+  "Sun Flare (OD) > Vanishing Sun (forward)": {
+   "punish counter": 11,
+   "clean hit": 8,
+   "counter hit": 13
+  },
+  "Sun Flare (OD) > Vanishing Sun (up)": {
+   "clean hit": 4,
+   "punish counter": 8
+  },
+  "Sun Rise (L) > 2LP": {
+   "counter hit": 1
+  },
+  "Sun Rise (OD) > 2HP": {
+   "counter hit": 1
+  },
+  "Sun Rise (OD) > 5MK": {
+   "counter hit": 2
+  },
+  "Sun Rise (OD) > 5MP": {
+   "counter hit": 3,
+   "clean hit": 1
+  },
+  "Sun Rise (OD) > Sun Flare (L)": {
+   "punish counter": 1
+  },
+  "Sun Shot (H) > 2HP": {
+   "counter hit": 2
+  },
+  "Sun Shot (H) > 5HP": {
+   "counter hit": 1
+  },
+  "Sun Shot (H) > DR > 2HP": {
+   "counter hit": 1
+  },
+  "Sun Shot (H) > DR > 4MK": {
+   "counter hit": 1
+  },
+  "Sun Shot (H) > Sun Flare (OD)": {
+   "counter hit": 3
+  },
+  "Sun Shot (H) > j.HK": {
+   "counter hit": 1
+  },
+  "Sun Shot (H) > j.HP": {
+   "punish counter": 1
+  },
+  "Sun Shot (L) > 5HK": {
+   "counter hit": 1,
+   "punish counter": 1
+  },
+  "Sun Shot (L) > Sun Flare (L)": {
+   "counter hit": 1
+  },
+  "Sun Shot (L) > Sun Rise (L)": {
+   "counter hit": 2
+  },
+  "Sun Shot (M) > 5HK": {
+   "clean hit": 1
+  },
+  "Sun Shot (M) > Sun Rise (L)": {
+   "punish counter": 1
+  },
+  "Vanishing Sun (up) > Sun Rise (M)": {
+   "punish counter": 1
+  }
+ },
  "seen": [
   {
    "route": "2HP > Sun Rise (H) > j.MP > Sun Flare (OD) > Vanishing Sun (forward)",
@@ -193,8 +730,8 @@
    },
    "best": 3260,
    "flagged": {
-    "counter hit": 1,
-    "punish counter": 2
+    "punish counter": 2,
+    "counter hit": 1
    },
    "max_dist": 1.03,
    "oki": {
@@ -794,8 +1331,8 @@
       }
      },
      "flagged": {
-      "counter hit": 1,
-      "clean hit": 1
+      "clean hit": 1,
+      "counter hit": 1
      },
      "max_dist": 0.72
     }
@@ -866,9 +1403,9 @@
    },
    "best": 2310,
    "flagged": {
-    "clean hit": 1,
     "punish counter": 1,
-    "counter hit": 2
+    "counter hit": 2,
+    "clean hit": 1
    },
    "max_dist": 1.31,
    "oki": {
@@ -919,9 +1456,9 @@
       }
      },
      "flagged": {
-      "clean hit": 1,
       "punish counter": 1,
-      "counter hit": 2
+      "counter hit": 2,
+      "clean hit": 1
      },
      "max_dist": 1.31
     }
@@ -1160,9 +1697,9 @@
       }
      },
      "flagged": {
-      "clean hit": 3,
+      "punish counter": 2,
       "counter hit": 3,
-      "punish counter": 2
+      "clean hit": 3
      },
      "max_dist": 1.47
     }
@@ -1246,8 +1783,8 @@
       }
      },
      "flagged": {
-      "punish counter": 1,
-      "counter hit": 2
+      "counter hit": 2,
+      "punish counter": 1
      },
      "max_dist": 1.14
     }
@@ -1348,9 +1885,9 @@
       }
      },
      "flagged": {
-      "clean hit": 6,
       "counter hit": 15,
-      "punish counter": 4
+      "punish counter": 4,
+      "clean hit": 6
      },
      "max_dist": 1.45
     }
@@ -1609,29 +2146,29 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 2,
+   "seen": 3,
    "killed": 0,
    "damage": {
     "clean hit": {
-     "n": 2,
+     "n": 3,
      "best": 1600,
-     "median": 1540
+     "median": 1600
     }
    },
    "best": 1600,
    "flagged": {
-    "clean hit": 2
+    "clean hit": 3
    },
    "max_dist": 0.7,
    "oki": {
-    "adv": 38,
+    "adv": 39,
     "min": 38,
     "max": 39,
-    "n": 2,
+    "n": 3,
     "knockdown": "hard knockdown"
    },
    "patches": {
-    "20261217": 2
+    "20261217": 3
    }
   },
   {
@@ -2287,9 +2824,9 @@
       }
      },
      "flagged": {
-      "punish counter": 2,
       "reversal": 1,
-      "counter hit": 1
+      "counter hit": 1,
+      "punish counter": 2
      },
      "max_dist": 1.13
     }
@@ -2367,8 +2904,8 @@
       }
      },
      "flagged": {
-      "punish counter": 1,
-      "counter hit": 2
+      "counter hit": 2,
+      "punish counter": 1
      },
      "max_dist": 1.08
     }
@@ -3675,8 +4212,8 @@
      },
      "flagged": {
       "counter hit": 1,
-      "punish counter": 1,
-      "clean hit": 1
+      "clean hit": 1,
+      "punish counter": 1
      },
      "max_dist": 1.62
     }
@@ -4565,8 +5102,8 @@
       }
      },
      "flagged": {
-      "clean hit": 1,
-      "punish counter": 2
+      "punish counter": 2,
+      "clean hit": 1
      },
      "max_dist": 1.35
     }
@@ -4984,9 +5521,9 @@
    "best": 1480,
    "flagged": {
     "counter hit": 3,
+    "punish counter": 1,
     "clean hit": 2,
-    "reversal": 1,
-    "punish counter": 1
+    "reversal": 1
    },
    "max_dist": 1.42,
    "oki": {
@@ -5045,9 +5582,9 @@
      },
      "flagged": {
       "counter hit": 2,
+      "punish counter": 1,
       "clean hit": 2,
-      "reversal": 1,
-      "punish counter": 1
+      "reversal": 1
      },
      "max_dist": 1.3
     }
@@ -5747,7 +6284,7 @@
     "min": 37,
     "max": 37,
     "n": 2,
-    "knockdown": "back recovery"
+    "knockdown": "hard knockdown"
    },
    "patches": {
     "20261217": 3
@@ -7490,7 +8027,7 @@
    "drive": 2,
    "super": 0,
    "stocks": 0,
-   "seen": 2,
+   "seen": 3,
    "killed": 0,
    "damage": {
     "counter hit": {
@@ -7499,25 +8036,65 @@
      "median": 2450
     },
     "punish counter": {
-     "n": 1,
+     "n": 2,
      "best": 2930,
      "median": 2930
     }
    },
    "best": 2930,
    "flagged": {
-    "punish counter": 1
+    "punish counter": 2
    },
-   "max_dist": 1.12,
+   "max_dist": 1.22,
    "oki": {
-    "adv": 24,
+    "adv": 76,
     "min": -28,
     "max": 76,
-    "n": 2,
+    "n": 3,
     "knockdown": "hard knockdown"
    },
    "patches": {
-    "20261013": 2
+    "20261013": 2,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 2,
+     "killed": 0,
+     "best": 2930,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 2450,
+       "median": 2450
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 2930,
+       "median": 2930
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.12
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 2930,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 2930,
+       "median": 2930
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.22
+    }
    }
   },
   {
@@ -8109,6 +8686,73 @@
    },
    "patches": {
     "20261013": 2
+   }
+  },
+  {
+   "route": "5HK > 5MP > Pretty Heel Kick (5MP~MK)",
+   "starter": "5HK",
+   "position": "corner",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 2,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 1736,
+     "median": 1736
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 2110,
+     "median": 2110
+    }
+   },
+   "best": 2110,
+   "flagged": {
+    "clean hit": 1,
+    "punish counter": 1
+   },
+   "max_dist": 0.85,
+   "oki": null,
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 1,
+     "killed": 1,
+     "best": 1736,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 1736,
+       "median": 1736
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 0.85
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 1,
+     "best": 2110,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 2110,
+       "median": 2110
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 0.7
+    }
    }
   },
   {
@@ -9014,8 +9658,8 @@
    "flagged": {
     "punish counter": 4,
     "reversal": 1,
-    "counter hit": 1,
-    "clean hit": 1
+    "clean hit": 1,
+    "counter hit": 1
    },
    "max_dist": 1.19,
    "oki": {
@@ -9075,8 +9719,8 @@
      },
      "flagged": {
       "punish counter": 2,
-      "counter hit": 1,
-      "clean hit": 1
+      "clean hit": 1,
+      "counter hit": 1
      },
      "max_dist": 1.19
     }
@@ -9206,8 +9850,8 @@
    },
    "best": 1770,
    "flagged": {
-    "counter hit": 1,
-    "clean hit": 1
+    "clean hit": 1,
+    "counter hit": 1
    },
    "max_dist": 0.8,
    "oki": {
@@ -9215,7 +9859,7 @@
     "min": 42,
     "max": 42,
     "n": 2,
-    "knockdown": "back recovery"
+    "knockdown": "hard knockdown"
    },
    "patches": {
     "20261217": 2
@@ -9630,9 +10274,9 @@
    "best": 1440,
    "flagged": {
     "clean hit": 1,
+    "counter hit": 1,
     "punish counter": 1,
-    "reversal": 1,
-    "counter hit": 1
+    "reversal": 1
    },
    "max_dist": 1.02,
    "oki": {
@@ -9690,9 +10334,9 @@
       }
      },
      "flagged": {
+      "counter hit": 1,
       "punish counter": 1,
-      "reversal": 1,
-      "counter hit": 1
+      "reversal": 1
      },
      "max_dist": 0.8
     }
@@ -9781,9 +10425,14 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 2,
+   "seen": 3,
    "killed": 0,
    "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 540,
+     "median": 540
+    },
     "counter hit": {
      "n": 1,
      "best": 810,
@@ -9798,18 +10447,19 @@
    "best": 810,
    "flagged": {
     "counter hit": 1,
-    "punish counter": 1
+    "punish counter": 1,
+    "clean hit": 1
    },
    "max_dist": 0.93,
    "oki": {
     "adv": 4,
     "min": 4,
     "max": 4,
-    "n": 1,
+    "n": 2,
     "knockdown": "none"
    },
    "patches": {
-    "20261217": 2
+    "20261217": 3
    }
   },
   {
@@ -9976,8 +10626,8 @@
    },
    "best": 2845,
    "flagged": {
-    "clean hit": 1,
-    "counter hit": 2
+    "counter hit": 2,
+    "clean hit": 1
    },
    "max_dist": 1.27,
    "oki": {
@@ -10663,18 +11313,18 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 10,
+   "seen": 11,
    "killed": 2,
    "damage": {
     "counter hit": {
-     "n": 10,
+     "n": 11,
      "best": 1540,
      "median": 1540
     }
    },
    "best": 1540,
    "flagged": {
-    "counter hit": 9
+    "counter hit": 10
    },
    "max_dist": 1.22,
    "oki": {
@@ -10686,7 +11336,7 @@
    },
    "patches": {
     "20261013": 3,
-    "20261217": 7
+    "20261217": 8
    },
    "by_patch": {
     "20261013": {
@@ -10706,18 +11356,18 @@
      "max_dist": 1.22
     },
     "20261217": {
-     "seen": 7,
+     "seen": 8,
      "killed": 2,
      "best": 1540,
      "damage": {
       "counter hit": {
-       "n": 7,
+       "n": 8,
        "best": 1540,
        "median": 1540
       }
      },
      "flagged": {
-      "counter hit": 7
+      "counter hit": 8
      },
      "max_dist": 1.17
     }
@@ -11208,9 +11858,9 @@
       }
      },
      "flagged": {
-      "clean hit": 7,
+      "punish counter": 4,
       "counter hit": 4,
-      "punish counter": 4
+      "clean hit": 7
      },
      "max_dist": 1.36
     }
@@ -11447,8 +12097,8 @@
       }
      },
      "flagged": {
-      "counter hit": 8,
       "punish counter": 10,
+      "counter hit": 8,
       "clean hit": 4
      },
      "max_dist": 1.57
@@ -11928,8 +12578,8 @@
    },
    "best": 2050,
    "flagged": {
-    "counter hit": 4,
-    "punish counter": 2
+    "punish counter": 2,
+    "counter hit": 4
    },
    "max_dist": 1.5,
    "oki": {
@@ -11937,7 +12587,7 @@
     "min": -145,
     "max": 47,
     "n": 6,
-    "knockdown": "back recovery"
+    "knockdown": "hard knockdown"
    },
    "patches": {
     "20261217": 6
@@ -11950,35 +12600,35 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 2,
-   "killed": 0,
+   "seen": 4,
+   "killed": 1,
    "damage": {
     "counter hit": {
-     "n": 1,
+     "n": 2,
      "best": 2050,
      "median": 2050
     },
     "punish counter": {
-     "n": 1,
+     "n": 2,
      "best": 2050,
-     "median": 2050
+     "median": 2000
     }
    },
    "best": 2050,
    "flagged": {
-    "counter hit": 1,
-    "punish counter": 1
+    "counter hit": 2,
+    "punish counter": 2
    },
-   "max_dist": 1.04,
+   "max_dist": 1.4,
    "oki": {
-    "adv": 52,
+    "adv": 47,
     "min": 47,
     "max": 57,
-    "n": 2,
+    "n": 3,
     "knockdown": "hard knockdown"
    },
    "patches": {
-    "20261217": 2
+    "20261217": 4
    }
   },
   {
@@ -13757,8 +14407,8 @@
    },
    "best": 2840,
    "flagged": {
-    "clean hit": 1,
-    "counter hit": 1
+    "counter hit": 1,
+    "clean hit": 1
    },
    "max_dist": 2.24,
    "oki": null,
@@ -13853,8 +14503,8 @@
    },
    "best": 5000,
    "flagged": {
-    "clean hit": 1,
-    "punish counter": 1
+    "punish counter": 1,
+    "clean hit": 1
    },
    "max_dist": 4.52,
    "oki": {
@@ -14006,8 +14656,8 @@
    "best": 2050,
    "flagged": {
     "clean hit": 1,
-    "counter hit": 1,
-    "punish counter": 1
+    "punish counter": 1,
+    "counter hit": 1
    },
    "max_dist": 4.68,
    "oki": {
@@ -14055,8 +14705,8 @@
       }
      },
      "flagged": {
-      "counter hit": 1,
-      "punish counter": 1
+      "punish counter": 1,
+      "counter hit": 1
      },
      "max_dist": 4.68
     }
@@ -14237,8 +14887,8 @@
    "best": 3530,
    "flagged": {
     "counter hit": 2,
-    "clean hit": 2,
-    "punish counter": 3
+    "punish counter": 3,
+    "clean hit": 2
    },
    "max_dist": 4.9,
    "oki": {
@@ -14295,8 +14945,8 @@
      },
      "flagged": {
       "counter hit": 2,
-      "clean hit": 2,
-      "punish counter": 3
+      "punish counter": 3,
+      "clean hit": 2
      },
      "max_dist": 4.9
     }
@@ -15672,8 +16322,8 @@
    },
    "best": 1830,
    "flagged": {
-    "punish counter": 1,
-    "clean hit": 1
+    "clean hit": 1,
+    "punish counter": 1
    },
    "max_dist": 0.59,
    "oki": {
@@ -15681,7 +16331,7 @@
     "min": 38,
     "max": 38,
     "n": 2,
-    "knockdown": "back recovery"
+    "knockdown": "hard knockdown"
    },
    "patches": {
     "20261217": 2
@@ -15750,7 +16400,7 @@
     "min": 38,
     "max": 38,
     "n": 2,
-    "knockdown": "back recovery"
+    "knockdown": "hard knockdown"
    },
    "patches": {
     "20261217": 2
@@ -15823,44 +16473,6 @@
   {
    "route": "j.MK > 5MP > Pretty Heel Kick (5MP~MK) > Sun Rise (M)",
    "starter": "j.MK",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 4,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 1,
-     "best": 2480,
-     "median": 2480
-    },
-    "punish counter": {
-     "n": 3,
-     "best": 2480,
-     "median": 2480
-    }
-   },
-   "best": 2480,
-   "flagged": {
-    "punish counter": 3,
-    "counter hit": 1
-   },
-   "max_dist": 0.63,
-   "oki": {
-    "adv": 38,
-    "min": 38,
-    "max": 48,
-    "n": 4,
-    "knockdown": "hard knockdown"
-   },
-   "patches": {
-    "20261217": 4
-   }
-  },
-  {
-   "route": "j.MK > 5MP > Pretty Heel Kick (5MP~MK) > Sun Rise (M)",
-   "starter": "j.MK",
    "position": "corner",
    "drive": 0,
    "super": 0,
@@ -15890,10 +16502,48 @@
     "min": 38,
     "max": 38,
     "n": 2,
-    "knockdown": "back recovery"
+    "knockdown": "hard knockdown"
    },
    "patches": {
     "20261217": 3
+   }
+  },
+  {
+   "route": "j.MK > 5MP > Pretty Heel Kick (5MP~MK) > Sun Rise (M)",
+   "starter": "j.MK",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 4,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 2480,
+     "median": 2480
+    },
+    "punish counter": {
+     "n": 3,
+     "best": 2480,
+     "median": 2480
+    }
+   },
+   "best": 2480,
+   "flagged": {
+    "counter hit": 1,
+    "punish counter": 3
+   },
+   "max_dist": 0.63,
+   "oki": {
+    "adv": 38,
+    "min": 38,
+    "max": 48,
+    "n": 4,
+    "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261217": 4
    }
   },
   {
@@ -15932,6 +16582,38 @@
    },
    "patches": {
     "20261013": 2
+   }
+  },
+  {
+   "route": "j.MK > 5MP > Pretty Heel Kick (5MP~MK) > Sun Flare (M)",
+   "starter": "j.MK",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "punish counter": {
+     "n": 2,
+     "best": 2300,
+     "median": 2300
+    }
+   },
+   "best": 2300,
+   "flagged": {
+    "punish counter": 2
+   },
+   "max_dist": 0.76,
+   "oki": {
+    "adv": 47,
+    "min": 47,
+    "max": 47,
+    "n": 2,
+    "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261217": 2
    }
   },
   {
@@ -16054,8 +16736,8 @@
    },
    "best": 1970,
    "flagged": {
-    "counter hit": 1,
-    "clean hit": 1
+    "clean hit": 1,
+    "counter hit": 1
    },
    "max_dist": 0.46,
    "oki": {
@@ -16101,8 +16783,8 @@
       }
      },
      "flagged": {
-      "counter hit": 1,
-      "clean hit": 1
+      "clean hit": 1,
+      "counter hit": 1
      },
      "max_dist": 0.46
     }
@@ -16201,9 +16883,9 @@
     }
    },
    "flagged": {
-    "clean hit": 1,
     "punish counter": 1,
-    "counter hit": 2
+    "counter hit": 2,
+    "clean hit": 1
    },
    "best": 5710,
    "max_dist": 1.31,
@@ -16253,9 +16935,9 @@
       }
      },
      "flagged": {
-      "clean hit": 1,
       "punish counter": 1,
-      "counter hit": 2
+      "counter hit": 2,
+      "clean hit": 1
      },
      "max_dist": 1.31
     }
@@ -16409,8 +17091,8 @@
       }
      },
      "flagged": {
-      "punish counter": 1,
-      "counter hit": 2
+      "counter hit": 2,
+      "punish counter": 1
      },
      "max_dist": 1.14
     }
@@ -16522,111 +17204,10 @@
       }
      },
      "flagged": {
-      "counter hit": 1,
-      "clean hit": 1
+      "clean hit": 1,
+      "counter hit": 1
      },
      "max_dist": 0.72
-    }
-   }
-  },
-  {
-   "route": "2HP > Sun Flare (M) > SA3 Cosmic Ray",
-   "starter": "2HP",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 8,
-     "best": 3833,
-     "median": 3619
-    },
-    "counter hit": {
-     "n": 21,
-     "best": 3779,
-     "median": 3779
-    },
-    "punish counter": {
-     "n": 7,
-     "best": 3779,
-     "median": 3779
-    }
-   },
-   "flagged": {
-    "clean hit": 7,
-    "counter hit": 20,
-    "punish counter": 6
-   },
-   "best": 3833,
-   "max_dist": 1.5,
-   "oki": null,
-   "composed_from": "2HP > Sun Flare (M)",
-   "super_add": 1919,
-   "super_add_n": 2,
-   "transition_seen": 6,
-   "patches": {
-    "20261013": 11,
-    "20261217": 25
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 0,
-     "killed": 0,
-     "best": 3779,
-     "damage": {
-      "clean hit": {
-       "n": 2,
-       "best": 3619,
-       "median": 3619
-      },
-      "counter hit": {
-       "n": 6,
-       "best": 3779,
-       "median": 3779
-      },
-      "punish counter": {
-       "n": 3,
-       "best": 3779,
-       "median": 3779
-      }
-     },
-     "flagged": {
-      "clean hit": 1,
-      "counter hit": 5,
-      "punish counter": 2
-     },
-     "max_dist": 1.5
-    },
-    "20261217": {
-     "seen": 0,
-     "killed": 0,
-     "best": 3833,
-     "damage": {
-      "clean hit": {
-       "n": 6,
-       "best": 3833,
-       "median": 3619
-      },
-      "counter hit": {
-       "n": 15,
-       "best": 3779,
-       "median": 3779
-      },
-      "punish counter": {
-       "n": 4,
-       "best": 3779,
-       "median": 3779
-      }
-     },
-     "flagged": {
-      "clean hit": 6,
-      "counter hit": 15,
-      "punish counter": 4
-     },
-     "max_dist": 1.45
     }
    }
   },
@@ -16717,11 +17298,112 @@
       }
      },
      "flagged": {
-      "clean hit": 3,
+      "punish counter": 2,
       "counter hit": 3,
-      "punish counter": 2
+      "clean hit": 3
      },
      "max_dist": 1.47
+    }
+   }
+  },
+  {
+   "route": "2HP > Sun Flare (M) > SA3 Cosmic Ray",
+   "starter": "2HP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 8,
+     "best": 3752,
+     "median": 3538
+    },
+    "counter hit": {
+     "n": 21,
+     "best": 3698,
+     "median": 3698
+    },
+    "punish counter": {
+     "n": 7,
+     "best": 3698,
+     "median": 3698
+    }
+   },
+   "flagged": {
+    "clean hit": 7,
+    "counter hit": 20,
+    "punish counter": 6
+   },
+   "best": 3752,
+   "max_dist": 1.5,
+   "oki": null,
+   "composed_from": "2HP > Sun Flare (M)",
+   "super_add": 1838,
+   "super_add_n": 3,
+   "transition_seen": 8,
+   "patches": {
+    "20261013": 11,
+    "20261217": 25
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3698,
+     "damage": {
+      "clean hit": {
+       "n": 2,
+       "best": 3538,
+       "median": 3538
+      },
+      "counter hit": {
+       "n": 6,
+       "best": 3698,
+       "median": 3698
+      },
+      "punish counter": {
+       "n": 3,
+       "best": 3698,
+       "median": 3698
+      }
+     },
+     "flagged": {
+      "clean hit": 1,
+      "counter hit": 5,
+      "punish counter": 2
+     },
+     "max_dist": 1.5
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3752,
+     "damage": {
+      "clean hit": {
+       "n": 6,
+       "best": 3752,
+       "median": 3538
+      },
+      "counter hit": {
+       "n": 15,
+       "best": 3698,
+       "median": 3698
+      },
+      "punish counter": {
+       "n": 4,
+       "best": 3698,
+       "median": 3698
+      }
+     },
+     "flagged": {
+      "counter hit": 15,
+      "punish counter": 4,
+      "clean hit": 6
+     },
+     "max_dist": 1.45
     }
    }
   },
@@ -16737,18 +17419,18 @@
    "damage": {
     "clean hit": {
      "n": 4,
-     "best": 3619,
-     "median": 3619
+     "best": 3538,
+     "median": 3538
     },
     "counter hit": {
      "n": 6,
-     "best": 3779,
-     "median": 3779
+     "best": 3698,
+     "median": 3698
     },
     "punish counter": {
      "n": 2,
-     "best": 3779,
-     "median": 3557
+     "best": 3698,
+     "median": 3476
     }
    },
    "flagged": {
@@ -16756,13 +17438,13 @@
     "punish counter": 2,
     "clean hit": 4
    },
-   "best": 3779,
+   "best": 3698,
    "max_dist": 1.59,
    "oki": null,
    "composed_from": "2HP > Sun Flare (M)",
-   "super_add": 1919,
-   "super_add_n": 2,
-   "transition_seen": 6,
+   "super_add": 1838,
+   "super_add_n": 3,
+   "transition_seen": 8,
    "patches": {
     "20261013": 5,
     "20261217": 7
@@ -16771,22 +17453,22 @@
     "20261013": {
      "seen": 0,
      "killed": 0,
-     "best": 3779,
+     "best": 3698,
      "damage": {
       "clean hit": {
        "n": 1,
-       "best": 3619,
-       "median": 3619
+       "best": 3538,
+       "median": 3538
       },
       "counter hit": {
        "n": 2,
-       "best": 3779,
-       "median": 3779
+       "best": 3698,
+       "median": 3698
       },
       "punish counter": {
        "n": 2,
-       "best": 3779,
-       "median": 3557
+       "best": 3698,
+       "median": 3476
       }
      },
      "flagged": {
@@ -16799,17 +17481,17 @@
     "20261217": {
      "seen": 0,
      "killed": 0,
-     "best": 3779,
+     "best": 3698,
      "damage": {
       "clean hit": {
        "n": 3,
-       "best": 3619,
-       "median": 3619
+       "best": 3538,
+       "median": 3538
       },
       "counter hit": {
        "n": 4,
-       "best": 3779,
-       "median": 3779
+       "best": 3698,
+       "median": 3698
       }
      },
      "flagged": {
@@ -16896,8 +17578,8 @@
       }
      },
      "flagged": {
-      "punish counter": 1,
-      "counter hit": 2
+      "counter hit": 2,
+      "punish counter": 1
      },
      "max_dist": 1.14
     }
@@ -16979,8 +17661,8 @@
       }
      },
      "flagged": {
-      "punish counter": 1,
-      "counter hit": 2
+      "counter hit": 2,
+      "punish counter": 1
      },
      "max_dist": 1.14
     }
@@ -17176,18 +17858,18 @@
    "damage": {
     "clean hit": {
      "n": 5,
-     "best": 3980,
-     "median": 3980
+     "best": 3899,
+     "median": 3899
     },
     "counter hit": {
      "n": 2,
-     "best": 4080,
-     "median": 4080
+     "best": 3999,
+     "median": 3999
     },
     "punish counter": {
      "n": 3,
-     "best": 4080,
-     "median": 4080
+     "best": 3999,
+     "median": 3999
     }
    },
    "flagged": {
@@ -17195,13 +17877,13 @@
     "punish counter": 3,
     "clean hit": 4
    },
-   "best": 4080,
+   "best": 3999,
    "max_dist": 1.61,
    "oki": null,
    "composed_from": "2MK > DRC > 5HK > 5MP > Pretty Heel Kick (5MP~MK) > Sun Flare (M)",
-   "super_add": 1919,
-   "super_add_n": 2,
-   "transition_seen": 6,
+   "super_add": 1838,
+   "super_add_n": 3,
+   "transition_seen": 8,
    "patches": {
     "20261013": 7,
     "20261217": 3
@@ -17210,22 +17892,22 @@
     "20261013": {
      "seen": 0,
      "killed": 0,
-     "best": 4080,
+     "best": 3999,
      "damage": {
       "clean hit": {
        "n": 4,
-       "best": 3980,
-       "median": 3980
+       "best": 3899,
+       "median": 3899
       },
       "counter hit": {
        "n": 2,
-       "best": 4080,
-       "median": 4080
+       "best": 3999,
+       "median": 3999
       },
       "punish counter": {
        "n": 1,
-       "best": 4080,
-       "median": 4080
+       "best": 3999,
+       "median": 3999
       }
      },
      "flagged": {
@@ -17238,17 +17920,17 @@
     "20261217": {
      "seen": 0,
      "killed": 0,
-     "best": 4080,
+     "best": 3999,
      "damage": {
       "clean hit": {
        "n": 1,
-       "best": 3980,
-       "median": 3980
+       "best": 3899,
+       "median": 3899
       },
       "punish counter": {
        "n": 2,
-       "best": 4080,
-       "median": 4080
+       "best": 3999,
+       "median": 3999
       }
      },
      "flagged": {
@@ -17271,18 +17953,18 @@
    "damage": {
     "clean hit": {
      "n": 3,
-     "best": 3980,
-     "median": 3980
+     "best": 3899,
+     "median": 3899
     },
     "counter hit": {
      "n": 1,
-     "best": 4080,
-     "median": 4080
+     "best": 3999,
+     "median": 3999
     },
     "punish counter": {
      "n": 1,
-     "best": 4080,
-     "median": 4080
+     "best": 3999,
+     "median": 3999
     }
    },
    "flagged": {
@@ -17290,13 +17972,13 @@
     "punish counter": 1,
     "counter hit": 1
    },
-   "best": 4080,
+   "best": 3999,
    "max_dist": 1.36,
    "oki": null,
    "composed_from": "2MK > DRC > 5HK > 5MP > Pretty Heel Kick (5MP~MK) > Sun Flare (M)",
-   "super_add": 1919,
-   "super_add_n": 2,
-   "transition_seen": 6,
+   "super_add": 1838,
+   "super_add_n": 3,
+   "transition_seen": 8,
    "patches": {
     "20261013": 4,
     "20261217": 1
@@ -17305,22 +17987,22 @@
     "20261013": {
      "seen": 0,
      "killed": 0,
-     "best": 4080,
+     "best": 3999,
      "damage": {
       "clean hit": {
        "n": 2,
-       "best": 3980,
-       "median": 3980
+       "best": 3899,
+       "median": 3899
       },
       "counter hit": {
        "n": 1,
-       "best": 4080,
-       "median": 4080
+       "best": 3999,
+       "median": 3999
       },
       "punish counter": {
        "n": 1,
-       "best": 4080,
-       "median": 4080
+       "best": 3999,
+       "median": 3999
       }
      },
      "flagged": {
@@ -17333,12 +18015,12 @@
     "20261217": {
      "seen": 0,
      "killed": 0,
-     "best": 3980,
+     "best": 3899,
      "damage": {
       "clean hit": {
        "n": 1,
-       "best": 3980,
-       "median": 3980
+       "best": 3899,
+       "median": 3899
       }
      },
      "flagged": {
@@ -17426,155 +18108,6 @@
    }
   },
   {
-   "route": "2MK > Sun Flare (M) > SA3 Cosmic Ray",
-   "starter": "2MK",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 39,
-     "best": 3139,
-     "median": 3139
-    },
-    "counter hit": {
-     "n": 19,
-     "best": 3239,
-     "median": 3239
-    },
-    "punish counter": {
-     "n": 3,
-     "best": 3239,
-     "median": 3239
-    },
-    "reversal": {
-     "n": 1,
-     "best": 3139,
-     "median": 3139
-    }
-   },
-   "flagged": {
-    "punish counter": 3,
-    "counter hit": 19,
-    "clean hit": 39,
-    "reversal": 1
-   },
-   "best": 3239,
-   "max_dist": 1.51,
-   "oki": null,
-   "composed_from": "2MK > Sun Flare (M)",
-   "super_add": 1919,
-   "super_add_n": 2,
-   "transition_seen": 6,
-   "patches": {
-    "20261013": 3,
-    "20261217": 59
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 0,
-     "killed": 0,
-     "best": 3239,
-     "damage": {
-      "counter hit": {
-       "n": 1,
-       "best": 3239,
-       "median": 3239
-      },
-      "punish counter": {
-       "n": 2,
-       "best": 3239,
-       "median": 3239
-      }
-     },
-     "flagged": {
-      "punish counter": 2,
-      "counter hit": 1
-     },
-     "max_dist": 1.31
-    },
-    "20261217": {
-     "seen": 0,
-     "killed": 0,
-     "best": 3239,
-     "damage": {
-      "clean hit": {
-       "n": 39,
-       "best": 3139,
-       "median": 3139
-      },
-      "counter hit": {
-       "n": 18,
-       "best": 3239,
-       "median": 3239
-      },
-      "punish counter": {
-       "n": 1,
-       "best": 3095,
-       "median": 3095
-      },
-      "reversal": {
-       "n": 1,
-       "best": 3139,
-       "median": 3139
-      }
-     },
-     "flagged": {
-      "clean hit": 39,
-      "counter hit": 18,
-      "reversal": 1,
-      "punish counter": 1
-     },
-     "max_dist": 1.51
-    }
-   }
-  },
-  {
-   "route": "2MK > Sun Flare (M) > SA3 Cosmic Ray",
-   "starter": "2MK",
-   "position": "corner",
-   "drive": 0,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 7,
-     "best": 3139,
-     "median": 3139
-    },
-    "counter hit": {
-     "n": 4,
-     "best": 3239,
-     "median": 3167
-    },
-    "punish counter": {
-     "n": 3,
-     "best": 3239,
-     "median": 3239
-    }
-   },
-   "flagged": {
-    "clean hit": 7,
-    "punish counter": 3,
-    "counter hit": 4
-   },
-   "best": 3239,
-   "max_dist": 1.55,
-   "oki": null,
-   "composed_from": "2MK > Sun Flare (M)",
-   "super_add": 1919,
-   "super_add_n": 2,
-   "transition_seen": 6,
-   "patches": {
-    "20261217": 14
-   }
-  },
-  {
    "route": "2MK > Sun Flare (H, 1 stock) > SA3 Cosmic Ray",
    "starter": "2MK",
    "position": "corner",
@@ -17607,9 +18140,9 @@
    },
    "flagged": {
     "counter hit": 3,
+    "punish counter": 1,
     "clean hit": 2,
-    "reversal": 1,
-    "punish counter": 1
+    "reversal": 1
    },
    "best": 3220,
    "max_dist": 1.42,
@@ -17667,12 +18200,161 @@
      },
      "flagged": {
       "counter hit": 2,
+      "punish counter": 1,
       "clean hit": 2,
-      "reversal": 1,
-      "punish counter": 1
+      "reversal": 1
      },
      "max_dist": 1.3
     }
+   }
+  },
+  {
+   "route": "2MK > Sun Flare (M) > SA3 Cosmic Ray",
+   "starter": "2MK",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 39,
+     "best": 3058,
+     "median": 3058
+    },
+    "counter hit": {
+     "n": 19,
+     "best": 3158,
+     "median": 3158
+    },
+    "punish counter": {
+     "n": 3,
+     "best": 3158,
+     "median": 3158
+    },
+    "reversal": {
+     "n": 1,
+     "best": 3058,
+     "median": 3058
+    }
+   },
+   "flagged": {
+    "punish counter": 3,
+    "counter hit": 19,
+    "clean hit": 39,
+    "reversal": 1
+   },
+   "best": 3158,
+   "max_dist": 1.51,
+   "oki": null,
+   "composed_from": "2MK > Sun Flare (M)",
+   "super_add": 1838,
+   "super_add_n": 3,
+   "transition_seen": 8,
+   "patches": {
+    "20261013": 3,
+    "20261217": 59
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3158,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 3158,
+       "median": 3158
+      },
+      "punish counter": {
+       "n": 2,
+       "best": 3158,
+       "median": 3158
+      }
+     },
+     "flagged": {
+      "punish counter": 2,
+      "counter hit": 1
+     },
+     "max_dist": 1.31
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3158,
+     "damage": {
+      "clean hit": {
+       "n": 39,
+       "best": 3058,
+       "median": 3058
+      },
+      "counter hit": {
+       "n": 18,
+       "best": 3158,
+       "median": 3158
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 3014,
+       "median": 3014
+      },
+      "reversal": {
+       "n": 1,
+       "best": 3058,
+       "median": 3058
+      }
+     },
+     "flagged": {
+      "clean hit": 39,
+      "counter hit": 18,
+      "reversal": 1,
+      "punish counter": 1
+     },
+     "max_dist": 1.51
+    }
+   }
+  },
+  {
+   "route": "2MK > Sun Flare (M) > SA3 Cosmic Ray",
+   "starter": "2MK",
+   "position": "corner",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 7,
+     "best": 3058,
+     "median": 3058
+    },
+    "counter hit": {
+     "n": 4,
+     "best": 3158,
+     "median": 3086
+    },
+    "punish counter": {
+     "n": 3,
+     "best": 3158,
+     "median": 3158
+    }
+   },
+   "flagged": {
+    "clean hit": 7,
+    "punish counter": 3,
+    "counter hit": 4
+   },
+   "best": 3158,
+   "max_dist": 1.55,
+   "oki": null,
+   "composed_from": "2MK > Sun Flare (M)",
+   "super_add": 1838,
+   "super_add_n": 3,
+   "transition_seen": 8,
+   "patches": {
+    "20261217": 14
    }
   },
   {
@@ -17764,18 +18446,18 @@
    "damage": {
     "counter hit": {
      "n": 2,
-     "best": 3047,
-     "median": 3047
+     "best": 2986,
+     "median": 2986
     }
    },
    "flagged": {
     "counter hit": 1
    },
-   "best": 3047,
+   "best": 2986,
    "max_dist": 1.05,
    "oki": null,
    "composed_from": "2MK > DRC > 5HK > 5MP > Pretty Heel Kick (5MP~MK)",
-   "super_add": 1192,
+   "super_add": 1131,
    "super_add_n": 4,
    "transition_seen": 10,
    "patches": {
@@ -17786,12 +18468,12 @@
     "20261013": {
      "seen": 0,
      "killed": 0,
-     "best": 3047,
+     "best": 2986,
      "damage": {
       "counter hit": {
        "n": 1,
-       "best": 3047,
-       "median": 3047
+       "best": 2986,
+       "median": 2986
       }
      },
      "flagged": {},
@@ -17800,12 +18482,12 @@
     "20261217": {
      "seen": 0,
      "killed": 0,
-     "best": 3047,
+     "best": 2986,
      "damage": {
       "counter hit": {
        "n": 1,
-       "best": 3047,
-       "median": 3047
+       "best": 2986,
+       "median": 2986
       }
      },
      "flagged": {
@@ -17940,18 +18622,18 @@
    "damage": {
     "clean hit": {
      "n": 2,
-     "best": 3419,
-     "median": 3419
+     "best": 3338,
+     "median": 3338
     },
     "counter hit": {
      "n": 7,
-     "best": 3959,
-     "median": 3539
+     "best": 3878,
+     "median": 3458
     },
     "punish counter": {
      "n": 4,
-     "best": 3539,
-     "median": 3239
+     "best": 3458,
+     "median": 3158
     }
    },
    "flagged": {
@@ -17959,13 +18641,13 @@
     "counter hit": 6,
     "punish counter": 4
    },
-   "best": 3959,
+   "best": 3878,
    "max_dist": 1.38,
    "oki": null,
    "composed_from": "2MP > Sun Flare (M)",
-   "super_add": 1919,
-   "super_add_n": 2,
-   "transition_seen": 6,
+   "super_add": 1838,
+   "super_add_n": 3,
+   "transition_seen": 8,
    "patches": {
     "20261013": 3,
     "20261217": 10
@@ -17974,17 +18656,17 @@
     "20261013": {
      "seen": 0,
      "killed": 0,
-     "best": 3959,
+     "best": 3878,
      "damage": {
       "clean hit": {
        "n": 1,
-       "best": 3419,
-       "median": 3419
+       "best": 3338,
+       "median": 3338
       },
       "counter hit": {
        "n": 2,
-       "best": 3959,
-       "median": 3749
+       "best": 3878,
+       "median": 3668
       }
      },
      "flagged": {
@@ -17996,22 +18678,22 @@
     "20261217": {
      "seen": 0,
      "killed": 0,
-     "best": 3959,
+     "best": 3878,
      "damage": {
       "clean hit": {
        "n": 1,
-       "best": 3419,
-       "median": 3419
+       "best": 3338,
+       "median": 3338
       },
       "counter hit": {
        "n": 5,
-       "best": 3959,
-       "median": 3539
+       "best": 3878,
+       "median": 3458
       },
       "punish counter": {
        "n": 4,
-       "best": 3539,
-       "median": 3239
+       "best": 3458,
+       "median": 3158
       }
      },
      "flagged": {
@@ -18035,26 +18717,26 @@
    "damage": {
     "counter hit": {
      "n": 2,
-     "best": 3959,
-     "median": 3749
+     "best": 3878,
+     "median": 3668
     },
     "punish counter": {
      "n": 1,
-     "best": 3539,
-     "median": 3539
+     "best": 3458,
+     "median": 3458
     }
    },
    "flagged": {
     "punish counter": 1,
     "counter hit": 2
    },
-   "best": 3959,
+   "best": 3878,
    "max_dist": 1.3,
    "oki": null,
    "composed_from": "2MP > Sun Flare (M)",
-   "super_add": 1919,
-   "super_add_n": 2,
-   "transition_seen": 6,
+   "super_add": 1838,
+   "super_add_n": 3,
+   "transition_seen": 8,
    "patches": {
     "20261013": 1,
     "20261217": 2
@@ -18063,12 +18745,12 @@
     "20261013": {
      "seen": 0,
      "killed": 0,
-     "best": 3539,
+     "best": 3458,
      "damage": {
       "punish counter": {
        "n": 1,
-       "best": 3539,
-       "median": 3539
+       "best": 3458,
+       "median": 3458
       }
      },
      "flagged": {
@@ -18079,12 +18761,12 @@
     "20261217": {
      "seen": 0,
      "killed": 0,
-     "best": 3959,
+     "best": 3878,
      "damage": {
       "counter hit": {
        "n": 2,
-       "best": 3959,
-       "median": 3749
+       "best": 3878,
+       "median": 3668
       }
      },
      "flagged": {
@@ -18142,20 +18824,20 @@
    "damage": {
     "clean hit": {
      "n": 5,
-     "best": 3775,
-     "median": 3775
+     "best": 3694,
+     "median": 3694
     }
    },
    "flagged": {
     "clean hit": 5
    },
-   "best": 3775,
+   "best": 3694,
    "max_dist": 0.9,
    "oki": null,
    "composed_from": "4HP > Luminous Uppercut 2 (4HP~HP) > Sun Flare (M)",
-   "super_add": 1919,
-   "super_add_n": 2,
-   "transition_seen": 6,
+   "super_add": 1838,
+   "super_add_n": 3,
+   "transition_seen": 8,
    "patches": {
     "20261013": 1,
     "20261217": 4
@@ -18164,12 +18846,12 @@
     "20261013": {
      "seen": 0,
      "killed": 0,
-     "best": 3775,
+     "best": 3694,
      "damage": {
       "clean hit": {
        "n": 1,
-       "best": 3775,
-       "median": 3775
+       "best": 3694,
+       "median": 3694
       }
      },
      "flagged": {
@@ -18180,12 +18862,12 @@
     "20261217": {
      "seen": 0,
      "killed": 0,
-     "best": 3775,
+     "best": 3694,
      "damage": {
       "clean hit": {
        "n": 4,
-       "best": 3775,
-       "median": 3775
+       "best": 3694,
+       "median": 3694
       }
      },
      "flagged": {
@@ -18495,23 +19177,63 @@
      "median": 5208
     },
     "punish counter": {
-     "n": 1,
+     "n": 2,
      "best": 5688,
      "median": 5688
     }
    },
    "flagged": {
-    "punish counter": 1
+    "punish counter": 2
    },
    "best": 5688,
-   "max_dist": 1.12,
+   "max_dist": 1.22,
    "oki": null,
    "composed_from": "5HK > 5MP > Pretty Heel Kick (5MP~MK) > Sun Flare (OD)",
    "super_add": 2758,
    "super_add_n": 2,
    "transition_seen": 3,
    "patches": {
-    "20261013": 2
+    "20261013": 2,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 5688,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 5208,
+       "median": 5208
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 5688,
+       "median": 5688
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.12
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 5688,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 5688,
+       "median": 5688
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.22
+    }
    }
   },
   {
@@ -18843,183 +19565,6 @@
    }
   },
   {
-   "route": "5HK > 5MP > Pretty Heel Kick (5MP~MK) > Sun Flare (M) > SA3 Cosmic Ray",
-   "starter": "5HK",
-   "position": "corner",
-   "drive": 0,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 5,
-     "best": 4579,
-     "median": 4579
-    },
-    "punish counter": {
-     "n": 5,
-     "best": 4579,
-     "median": 4579
-    }
-   },
-   "flagged": {
-    "punish counter": 5,
-    "counter hit": 4
-   },
-   "best": 4579,
-   "max_dist": 1.39,
-   "oki": null,
-   "composed_from": "5HK > 5MP > Pretty Heel Kick (5MP~MK) > Sun Flare (M)",
-   "super_add": 1919,
-   "super_add_n": 2,
-   "transition_seen": 6,
-   "patches": {
-    "20261013": 4,
-    "20261217": 6
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 0,
-     "killed": 0,
-     "best": 4579,
-     "damage": {
-      "counter hit": {
-       "n": 2,
-       "best": 4579,
-       "median": 4579
-      },
-      "punish counter": {
-       "n": 2,
-       "best": 4579,
-       "median": 4579
-      }
-     },
-     "flagged": {
-      "punish counter": 2,
-      "counter hit": 1
-     },
-     "max_dist": 1.39
-    },
-    "20261217": {
-     "seen": 0,
-     "killed": 0,
-     "best": 4579,
-     "damage": {
-      "counter hit": {
-       "n": 3,
-       "best": 4579,
-       "median": 4579
-      },
-      "punish counter": {
-       "n": 3,
-       "best": 4579,
-       "median": 4579
-      }
-     },
-     "flagged": {
-      "counter hit": 3,
-      "punish counter": 3
-     },
-     "max_dist": 1.1
-    }
-   }
-  },
-  {
-   "route": "5HK > 5MP > Pretty Heel Kick (5MP~MK) > Sun Flare (M) > SA3 Cosmic Ray",
-   "starter": "5HK",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 1,
-     "best": 4419,
-     "median": 4419
-    },
-    "counter hit": {
-     "n": 5,
-     "best": 4579,
-     "median": 4579
-    },
-    "punish counter": {
-     "n": 7,
-     "best": 4579,
-     "median": 4579
-    }
-   },
-   "flagged": {
-    "punish counter": 7,
-    "clean hit": 1,
-    "counter hit": 3
-   },
-   "best": 4579,
-   "max_dist": 1.58,
-   "oki": null,
-   "composed_from": "5HK > 5MP > Pretty Heel Kick (5MP~MK) > Sun Flare (M)",
-   "super_add": 1919,
-   "super_add_n": 2,
-   "transition_seen": 6,
-   "patches": {
-    "20261013": 6,
-    "20261217": 7
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 0,
-     "killed": 0,
-     "best": 4579,
-     "damage": {
-      "clean hit": {
-       "n": 1,
-       "best": 4419,
-       "median": 4419
-      },
-      "counter hit": {
-       "n": 2,
-       "best": 4579,
-       "median": 4579
-      },
-      "punish counter": {
-       "n": 3,
-       "best": 4579,
-       "median": 4579
-      }
-     },
-     "flagged": {
-      "punish counter": 3,
-      "clean hit": 1
-     },
-     "max_dist": 1.58
-    },
-    "20261217": {
-     "seen": 0,
-     "killed": 0,
-     "best": 4579,
-     "damage": {
-      "counter hit": {
-       "n": 3,
-       "best": 4579,
-       "median": 4579
-      },
-      "punish counter": {
-       "n": 4,
-       "best": 4579,
-       "median": 4579
-      }
-     },
-     "flagged": {
-      "punish counter": 4,
-      "counter hit": 3
-     },
-     "max_dist": 1.52
-    }
-   }
-  },
-  {
    "route": "5HK > 5MP > Pretty Heel Kick (5MP~MK) > Sun Flare (OD) > SA1 Shining Sun",
    "starter": "5HK",
    "position": "midscreen",
@@ -19035,23 +19580,63 @@
      "median": 4052
     },
     "punish counter": {
-     "n": 1,
+     "n": 2,
      "best": 4532,
      "median": 4532
     }
    },
    "flagged": {
-    "punish counter": 1
+    "punish counter": 2
    },
    "best": 4532,
-   "max_dist": 1.12,
+   "max_dist": 1.22,
    "oki": null,
    "composed_from": "5HK > 5MP > Pretty Heel Kick (5MP~MK) > Sun Flare (OD)",
    "super_add": 1602,
    "super_add_n": 2,
    "transition_seen": 8,
    "patches": {
-    "20261013": 2
+    "20261013": 2,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4532,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 4052,
+       "median": 4052
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 4532,
+       "median": 4532
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.12
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4532,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 4532,
+       "median": 4532
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.22
+    }
    }
   },
   {
@@ -19118,6 +19703,183 @@
    }
   },
   {
+   "route": "5HK > 5MP > Pretty Heel Kick (5MP~MK) > Sun Flare (M) > SA3 Cosmic Ray",
+   "starter": "5HK",
+   "position": "corner",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 5,
+     "best": 4498,
+     "median": 4498
+    },
+    "punish counter": {
+     "n": 5,
+     "best": 4498,
+     "median": 4498
+    }
+   },
+   "flagged": {
+    "punish counter": 5,
+    "counter hit": 4
+   },
+   "best": 4498,
+   "max_dist": 1.39,
+   "oki": null,
+   "composed_from": "5HK > 5MP > Pretty Heel Kick (5MP~MK) > Sun Flare (M)",
+   "super_add": 1838,
+   "super_add_n": 3,
+   "transition_seen": 8,
+   "patches": {
+    "20261013": 4,
+    "20261217": 6
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4498,
+     "damage": {
+      "counter hit": {
+       "n": 2,
+       "best": 4498,
+       "median": 4498
+      },
+      "punish counter": {
+       "n": 2,
+       "best": 4498,
+       "median": 4498
+      }
+     },
+     "flagged": {
+      "punish counter": 2,
+      "counter hit": 1
+     },
+     "max_dist": 1.39
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4498,
+     "damage": {
+      "counter hit": {
+       "n": 3,
+       "best": 4498,
+       "median": 4498
+      },
+      "punish counter": {
+       "n": 3,
+       "best": 4498,
+       "median": 4498
+      }
+     },
+     "flagged": {
+      "counter hit": 3,
+      "punish counter": 3
+     },
+     "max_dist": 1.1
+    }
+   }
+  },
+  {
+   "route": "5HK > 5MP > Pretty Heel Kick (5MP~MK) > Sun Flare (M) > SA3 Cosmic Ray",
+   "starter": "5HK",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 4338,
+     "median": 4338
+    },
+    "counter hit": {
+     "n": 5,
+     "best": 4498,
+     "median": 4498
+    },
+    "punish counter": {
+     "n": 7,
+     "best": 4498,
+     "median": 4498
+    }
+   },
+   "flagged": {
+    "punish counter": 7,
+    "clean hit": 1,
+    "counter hit": 3
+   },
+   "best": 4498,
+   "max_dist": 1.58,
+   "oki": null,
+   "composed_from": "5HK > 5MP > Pretty Heel Kick (5MP~MK) > Sun Flare (M)",
+   "super_add": 1838,
+   "super_add_n": 3,
+   "transition_seen": 8,
+   "patches": {
+    "20261013": 6,
+    "20261217": 7
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4498,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 4338,
+       "median": 4338
+      },
+      "counter hit": {
+       "n": 2,
+       "best": 4498,
+       "median": 4498
+      },
+      "punish counter": {
+       "n": 3,
+       "best": 4498,
+       "median": 4498
+      }
+     },
+     "flagged": {
+      "punish counter": 3,
+      "clean hit": 1
+     },
+     "max_dist": 1.58
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4498,
+     "damage": {
+      "counter hit": {
+       "n": 3,
+       "best": 4498,
+       "median": 4498
+      },
+      "punish counter": {
+       "n": 4,
+       "best": 4498,
+       "median": 4498
+      }
+     },
+     "flagged": {
+      "punish counter": 4,
+      "counter hit": 3
+     },
+     "max_dist": 1.52
+    }
+   }
+  },
+  {
    "route": "5HK > 5MP > Pretty Heel Kick (5MP~MK) > Sun Flare (OD) > Vanishing Sun (up) > SA1 Shining Sun",
    "starter": "5HK",
    "position": "corner",
@@ -19148,6 +19910,77 @@
    }
   },
   {
+   "route": "5HK > 5MP > Pretty Heel Kick (5MP~MK) > SA1 Shining Sun",
+   "starter": "5HK",
+   "position": "corner",
+   "drive": 0,
+   "super": 1,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 2867,
+     "median": 2867
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 3241,
+     "median": 3241
+    }
+   },
+   "flagged": {
+    "clean hit": 1,
+    "punish counter": 1
+   },
+   "best": 3241,
+   "max_dist": 0.85,
+   "oki": null,
+   "composed_from": "5HK > 5MP > Pretty Heel Kick (5MP~MK)",
+   "super_add": 1131,
+   "super_add_n": 4,
+   "transition_seen": 10,
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 2867,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 2867,
+       "median": 2867
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 0.85
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3241,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 3241,
+       "median": 3241
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 0.7
+    }
+   }
+  },
+  {
    "route": "5LP > 2MP > Sun Flare (M) > SA3 Cosmic Ray",
    "starter": "5LP",
    "position": "corner",
@@ -19159,20 +19992,20 @@
    "damage": {
     "punish counter": {
      "n": 2,
-     "best": 3389,
-     "median": 3389
+     "best": 3308,
+     "median": 3308
     }
    },
    "flagged": {
     "punish counter": 2
    },
-   "best": 3389,
+   "best": 3308,
    "max_dist": 0.99,
    "oki": null,
    "composed_from": "5LP > 2MP > Sun Flare (M)",
-   "super_add": 1919,
-   "super_add_n": 2,
-   "transition_seen": 6,
+   "super_add": 1838,
+   "super_add_n": 3,
+   "transition_seen": 8,
    "patches": {
     "20261013": 2
    }
@@ -19189,24 +20022,24 @@
    "damage": {
     "counter hit": {
      "n": 1,
-     "best": 2522,
-     "median": 2522
+     "best": 2461,
+     "median": 2461
     },
     "punish counter": {
      "n": 1,
-     "best": 2522,
-     "median": 2522
+     "best": 2461,
+     "median": 2461
     }
    },
    "flagged": {
     "counter hit": 1,
     "punish counter": 1
    },
-   "best": 2522,
+   "best": 2461,
    "max_dist": 0.86,
    "oki": null,
    "composed_from": "5LP > 5MP > Pretty Heel Kick (5MP~MK)",
-   "super_add": 1192,
+   "super_add": 1131,
    "super_add_n": 4,
    "transition_seen": 10,
    "patches": {
@@ -19286,101 +20119,6 @@
    }
   },
   {
-   "route": "5MK > Sun Flare (M) > SA3 Cosmic Ray",
-   "starter": "5MK",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 4,
-     "best": 3519,
-     "median": 3519
-    },
-    "counter hit": {
-     "n": 15,
-     "best": 4123,
-     "median": 3659
-    },
-    "punish counter": {
-     "n": 1,
-     "best": 3659,
-     "median": 3659
-    }
-   },
-   "flagged": {
-    "counter hit": 9,
-    "punish counter": 1,
-    "clean hit": 4
-   },
-   "best": 4123,
-   "max_dist": 1.39,
-   "oki": null,
-   "composed_from": "5MK > Sun Flare (M)",
-   "super_add": 1919,
-   "super_add_n": 2,
-   "transition_seen": 6,
-   "patches": {
-    "20261013": 13,
-    "20261217": 7
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 0,
-     "killed": 0,
-     "best": 3659,
-     "damage": {
-      "clean hit": {
-       "n": 2,
-       "best": 3519,
-       "median": 3519
-      },
-      "counter hit": {
-       "n": 10,
-       "best": 3659,
-       "median": 3659
-      },
-      "punish counter": {
-       "n": 1,
-       "best": 3659,
-       "median": 3659
-      }
-     },
-     "flagged": {
-      "counter hit": 4,
-      "punish counter": 1,
-      "clean hit": 2
-     },
-     "max_dist": 1.39
-    },
-    "20261217": {
-     "seen": 0,
-     "killed": 0,
-     "best": 4123,
-     "damage": {
-      "clean hit": {
-       "n": 2,
-       "best": 3519,
-       "median": 3519
-      },
-      "counter hit": {
-       "n": 5,
-       "best": 4123,
-       "median": 3659
-      }
-     },
-     "flagged": {
-      "clean hit": 2,
-      "counter hit": 5
-     },
-     "max_dist": 1.24
-    }
-   }
-  },
-  {
    "route": "5MK > Sun Flare (OD) > SA3 Cosmic Ray",
    "starter": "5MK",
    "position": "corner",
@@ -19414,6 +20152,101 @@
    "transition_seen": 17,
    "patches": {
     "20261217": 2
+   }
+  },
+  {
+   "route": "5MK > Sun Flare (M) > SA3 Cosmic Ray",
+   "starter": "5MK",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 4,
+     "best": 3438,
+     "median": 3438
+    },
+    "counter hit": {
+     "n": 15,
+     "best": 4042,
+     "median": 3578
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 3578,
+     "median": 3578
+    }
+   },
+   "flagged": {
+    "counter hit": 9,
+    "punish counter": 1,
+    "clean hit": 4
+   },
+   "best": 4042,
+   "max_dist": 1.39,
+   "oki": null,
+   "composed_from": "5MK > Sun Flare (M)",
+   "super_add": 1838,
+   "super_add_n": 3,
+   "transition_seen": 8,
+   "patches": {
+    "20261013": 13,
+    "20261217": 7
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3578,
+     "damage": {
+      "clean hit": {
+       "n": 2,
+       "best": 3438,
+       "median": 3438
+      },
+      "counter hit": {
+       "n": 10,
+       "best": 3578,
+       "median": 3578
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 3578,
+       "median": 3578
+      }
+     },
+     "flagged": {
+      "counter hit": 4,
+      "punish counter": 1,
+      "clean hit": 2
+     },
+     "max_dist": 1.39
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4042,
+     "damage": {
+      "clean hit": {
+       "n": 2,
+       "best": 3438,
+       "median": 3438
+      },
+      "counter hit": {
+       "n": 5,
+       "best": 4042,
+       "median": 3578
+      }
+     },
+     "flagged": {
+      "clean hit": 2,
+      "counter hit": 5
+     },
+     "max_dist": 1.24
+    }
    }
   },
   {
@@ -19464,26 +20297,26 @@
    "damage": {
     "counter hit": {
      "n": 6,
-     "best": 3659,
-     "median": 3659
+     "best": 3578,
+     "median": 3578
     },
     "punish counter": {
      "n": 2,
-     "best": 3659,
-     "median": 3659
+     "best": 3578,
+     "median": 3578
     }
    },
    "flagged": {
     "counter hit": 6,
     "punish counter": 2
    },
-   "best": 3659,
+   "best": 3578,
    "max_dist": 1.22,
    "oki": null,
    "composed_from": "5MK > Sun Flare (M)",
-   "super_add": 1919,
-   "super_add_n": 2,
-   "transition_seen": 6,
+   "super_add": 1838,
+   "super_add_n": 3,
+   "transition_seen": 8,
    "patches": {
     "20261013": 4,
     "20261217": 4
@@ -19492,17 +20325,17 @@
     "20261013": {
      "seen": 0,
      "killed": 0,
-     "best": 3659,
+     "best": 3578,
      "damage": {
       "counter hit": {
        "n": 3,
-       "best": 3659,
-       "median": 3659
+       "best": 3578,
+       "median": 3578
       },
       "punish counter": {
        "n": 1,
-       "best": 3659,
-       "median": 3659
+       "best": 3578,
+       "median": 3578
       }
      },
      "flagged": {
@@ -19514,17 +20347,17 @@
     "20261217": {
      "seen": 0,
      "killed": 0,
-     "best": 3659,
+     "best": 3578,
      "damage": {
       "counter hit": {
        "n": 3,
-       "best": 3659,
-       "median": 3659
+       "best": 3578,
+       "median": 3578
       },
       "punish counter": {
        "n": 1,
-       "best": 3659,
-       "median": 3659
+       "best": 3578,
+       "median": 3578
       }
      },
      "flagged": {
@@ -19772,26 +20605,26 @@
    "damage": {
     "counter hit": {
      "n": 4,
-     "best": 3969,
-     "median": 3969
+     "best": 3888,
+     "median": 3888
     },
     "punish counter": {
      "n": 2,
-     "best": 3969,
-     "median": 3969
+     "best": 3888,
+     "median": 3888
     }
    },
    "flagged": {
-    "counter hit": 4,
-    "punish counter": 2
+    "punish counter": 2,
+    "counter hit": 4
    },
-   "best": 3969,
+   "best": 3888,
    "max_dist": 1.5,
    "oki": null,
    "composed_from": "5MP > Pretty Heel Kick (5MP~MK) > Sun Flare (M)",
-   "super_add": 1919,
-   "super_add_n": 2,
-   "transition_seen": 6,
+   "super_add": 1838,
+   "super_add_n": 3,
+   "transition_seen": 8,
    "patches": {
     "20261217": 6
    }
@@ -19807,29 +20640,29 @@
    "killed": 0,
    "damage": {
     "counter hit": {
-     "n": 1,
-     "best": 3969,
-     "median": 3969
+     "n": 2,
+     "best": 3888,
+     "median": 3888
     },
     "punish counter": {
-     "n": 1,
-     "best": 3969,
-     "median": 3969
+     "n": 2,
+     "best": 3888,
+     "median": 3838
     }
    },
    "flagged": {
-    "counter hit": 1,
-    "punish counter": 1
+    "counter hit": 2,
+    "punish counter": 2
    },
-   "best": 3969,
-   "max_dist": 1.04,
+   "best": 3888,
+   "max_dist": 1.4,
    "oki": null,
    "composed_from": "5MP > Pretty Heel Kick (5MP~MK) > Sun Flare (M)",
-   "super_add": 1919,
-   "super_add_n": 2,
-   "transition_seen": 6,
+   "super_add": 1838,
+   "super_add_n": 3,
+   "transition_seen": 8,
    "patches": {
-    "20261217": 2
+    "20261217": 4
    }
   },
   {
@@ -19986,18 +20819,18 @@
    "damage": {
     "clean hit": {
      "n": 2,
-     "best": 2492,
-     "median": 2492
+     "best": 2431,
+     "median": 2431
     },
     "counter hit": {
      "n": 5,
-     "best": 2612,
-     "median": 2352
+     "best": 2551,
+     "median": 2291
     },
     "punish counter": {
      "n": 2,
-     "best": 2604,
-     "median": 2253
+     "best": 2543,
+     "median": 2192
     }
    },
    "flagged": {
@@ -20005,11 +20838,11 @@
     "counter hit": 5,
     "punish counter": 2
    },
-   "best": 2612,
+   "best": 2551,
    "max_dist": 1.31,
    "oki": null,
    "composed_from": "5MP > Pretty Heel Kick (5MP~MK)",
-   "super_add": 1192,
+   "super_add": 1131,
    "super_add_n": 4,
    "transition_seen": 10,
    "patches": {
@@ -20020,17 +20853,17 @@
     "20261013": {
      "seen": 0,
      "killed": 0,
-     "best": 2492,
+     "best": 2431,
      "damage": {
       "clean hit": {
        "n": 2,
-       "best": 2492,
-       "median": 2492
+       "best": 2431,
+       "median": 2431
       },
       "counter hit": {
        "n": 1,
-       "best": 2218,
-       "median": 2218
+       "best": 2157,
+       "median": 2157
       }
      },
      "flagged": {
@@ -20042,17 +20875,17 @@
     "20261217": {
      "seen": 0,
      "killed": 0,
-     "best": 2612,
+     "best": 2551,
      "damage": {
       "counter hit": {
        "n": 4,
-       "best": 2612,
-       "median": 2482
+       "best": 2551,
+       "median": 2421
       },
       "punish counter": {
        "n": 2,
-       "best": 2604,
-       "median": 2253
+       "best": 2543,
+       "median": 2192
       }
      },
      "flagged": {
@@ -20378,25 +21211,25 @@
    "damage": {
     "clean hit": {
      "n": 2,
-     "best": 4219,
-     "median": 4219
+     "best": 4138,
+     "median": 4138
     },
     "counter hit": {
      "n": 1,
-     "best": 4339,
-     "median": 4339
+     "best": 4258,
+     "median": 4258
     }
    },
    "flagged": {
     "clean hit": 2
    },
-   "best": 4339,
+   "best": 4258,
    "max_dist": 0.75,
    "oki": null,
    "composed_from": "6MP > 5MP > Pretty Heel Kick (5MP~MK) > Sun Flare (M)",
-   "super_add": 1919,
-   "super_add_n": 2,
-   "transition_seen": 6,
+   "super_add": 1838,
+   "super_add_n": 3,
+   "transition_seen": 8,
    "patches": {
     "20261013": 2,
     "20261217": 1
@@ -20405,17 +21238,17 @@
     "20261013": {
      "seen": 0,
      "killed": 0,
-     "best": 4339,
+     "best": 4258,
      "damage": {
       "clean hit": {
        "n": 1,
-       "best": 4219,
-       "median": 4219
+       "best": 4138,
+       "median": 4138
       },
       "counter hit": {
        "n": 1,
-       "best": 4339,
-       "median": 4339
+       "best": 4258,
+       "median": 4258
       }
      },
      "flagged": {
@@ -20426,12 +21259,12 @@
     "20261217": {
      "seen": 0,
      "killed": 0,
-     "best": 4219,
+     "best": 4138,
      "damage": {
       "clean hit": {
        "n": 1,
-       "best": 4219,
-       "median": 4219
+       "best": 4138,
+       "median": 4138
       }
      },
      "flagged": {
@@ -20543,20 +21376,20 @@
    "damage": {
     "clean hit": {
      "n": 2,
-     "best": 4619,
-     "median": 4539
+     "best": 4538,
+     "median": 4458
     }
    },
    "flagged": {
     "clean hit": 2
    },
-   "best": 4619,
+   "best": 4538,
    "max_dist": 0.87,
    "oki": null,
    "composed_from": "Drive Impact > 4HP > Luminous Uppercut 2 (4HP~HP) > Sun Flare (M)",
-   "super_add": 1919,
-   "super_add_n": 2,
-   "transition_seen": 6,
+   "super_add": 1838,
+   "super_add_n": 3,
+   "transition_seen": 8,
    "patches": {
     "20261013": 1,
     "20261217": 1
@@ -20565,12 +21398,12 @@
     "20261013": {
      "seen": 0,
      "killed": 0,
-     "best": 4459,
+     "best": 4378,
      "damage": {
       "clean hit": {
        "n": 1,
-       "best": 4459,
-       "median": 4459
+       "best": 4378,
+       "median": 4378
       }
      },
      "flagged": {
@@ -20581,12 +21414,12 @@
     "20261217": {
      "seen": 0,
      "killed": 0,
-     "best": 4619,
+     "best": 4538,
      "damage": {
       "clean hit": {
        "n": 1,
-       "best": 4619,
-       "median": 4619
+       "best": 4538,
+       "median": 4538
       }
      },
      "flagged": {
@@ -20608,20 +21441,20 @@
    "damage": {
     "clean hit": {
      "n": 2,
-     "best": 4549,
-     "median": 4424
+     "best": 4468,
+     "median": 4343
     }
    },
    "flagged": {
     "clean hit": 2
    },
-   "best": 4549,
+   "best": 4468,
    "max_dist": 0.72,
    "oki": null,
    "composed_from": "Drive Impact > 5MP > Pretty Heel Kick (5MP~MK) > Sun Flare (M)",
-   "super_add": 1919,
-   "super_add_n": 2,
-   "transition_seen": 6,
+   "super_add": 1838,
+   "super_add_n": 3,
+   "transition_seen": 8,
    "patches": {
     "20261217": 2
    }
@@ -20881,28 +21714,58 @@
    "damage": {
     "counter hit": {
      "n": 1,
-     "best": 4219,
-     "median": 4219
+     "best": 4138,
+     "median": 4138
     },
     "punish counter": {
      "n": 1,
-     "best": 4219,
-     "median": 4219
+     "best": 4138,
+     "median": 4138
     }
    },
    "flagged": {
     "punish counter": 1,
     "counter hit": 1
    },
-   "best": 4219,
+   "best": 4138,
    "max_dist": 0.43,
    "oki": null,
    "composed_from": "j.MK > 5MP > Pretty Heel Kick (5MP~MK) > Sun Flare (M)",
-   "super_add": 1919,
-   "super_add_n": 2,
-   "transition_seen": 6,
+   "super_add": 1838,
+   "super_add_n": 3,
+   "transition_seen": 8,
    "patches": {
     "20261013": 2
+   }
+  },
+  {
+   "route": "j.MK > 5MP > Pretty Heel Kick (5MP~MK) > Sun Flare (M) > SA3 Cosmic Ray",
+   "starter": "j.MK",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "punish counter": {
+     "n": 2,
+     "best": 4138,
+     "median": 4138
+    }
+   },
+   "flagged": {
+    "punish counter": 2
+   },
+   "best": 4138,
+   "max_dist": 0.76,
+   "oki": null,
+   "composed_from": "j.MK > 5MP > Pretty Heel Kick (5MP~MK) > Sun Flare (M)",
+   "super_add": 1838,
+   "super_add_n": 3,
+   "transition_seen": 8,
+   "patches": {
+    "20261217": 2
    }
   }
  ],

@@ -1,7 +1,7 @@
 {
  "character": "Akuma",
- "built_from": "sf6.db combo_routes (6844 combos, routes seen 2+ times)",
- "notes": "Groups every combo that character landed by route and starter type (clean hit / counter hit / punish counter), and writes\ntools/combos/<char>.json: for each route its starter, the Drive and super it needs (from its steps: DRC 3 bars, DR 1 bar, each\nOD move 2 bars; SA1/SA2/SA3 and CA 1/2/3/3 super bars), where it was landed (corner when the victim started within 2.5 of the\nwall), how often, best and median damage per starter type, how often it killed, and the farthest players' distance at the\nfirst hit it was landed from (max_dist; the lethal check only offers a route inside that range), and the oki it leaves when it\ndoesn't kill (oki: the median frame advantage when both players are free again, hits.kd_adv, its range, how many combos it's\nmeasured on, and the most common way the victim got up: hard knockdown, back recovery, normal recovery or none; 2026-11-30).\nMai: route steps tagged \"(Homura)\" are powered-up specials; `stocks` is how many flame stocks the route uses (2026-12-01).\nKimberly (T-136, 2026-12-18): `stocks` is how many spray cans the route throws (a 'Spray can' step 1, 'Double Spray Cans' 2,\nkimberly_stocks.cans_in; a can that opened the combo counts, since combo_routes.stocks_before is read before its throw).\nA route seen fewer than MIN times is left out.\nThe 'hand' section of an existing file (hand-added routes, e.g. from the wiki) is kept as is.\nSuper levels (2026-12-08): every label style the analyzer uses counts: SA1-3, Critical Art / CA (3), \"Super Lv1\" / \"Super LV3\",\n\"Super 01\" / \"Super 2\", \"Misogi (level 2 super)\" (super_level). Before this, those unnamed styles counted as 0 bars.\nComposed super routes (2026-12-08, the 'composed' section): super-ending routes rarely repeat exactly (each one seen once), so\nnone reached MIN and the lethal check never offered a super. For each route in 'seen' without a super, ending in move X,\na \"route > S\" is added for each super S that the character has gone into from X at least TRANS_MIN times in any combo. Its\ndamage is the route's median plus the super's added damage: the median of (combo damage - the median damage of the same\ncombo without the super) over that character's combos ending X > S, grouped by the steps before the super (1-2, 3-4, 5+;\nfalls back to all lengths). Needs ADD_MIN such pairs. Composed routes carry seen 0, `composed_from` and `super_add`; the\nlethal check marks them 'likely'.\nCounter flags (2026-12-16, T-63): `flagged` per route is {starter type: uses} counted only in games whose capture has the\ncounter flags (shotokan/counterflags.py); lethal_check.drc_needs learns button > DRC > button links from it, since an older\ncapture's \"clean hit\" may have been a punish counter. `damage` keeps every game.\nStarters and max_dist (2026-12-17, T-104): a route's starter is the most common starter among its uses that the analyzer\nnamed; a raw action name (RAW_NAME: ASSAULT_ROLE, BAS_STD_CRH, 5220_DRD_ML_ST, 623K_START_OD, _237 ...) never is, and a route\nwhose every use has one is left out (the full move vocabulary is T-90). max_dist is the farthest first-hit distance among the\nuses that starter opened: a use labelled with another starter doesn't set it (Mai 2MP > Ryuuenbu (H) > Hissatsu Shinobi\nBachi (L) read 2.42 units from one use whose first hit was an OD Kachousen landing during a forward dash, starter\nBAS_FORWARD_START, the route read from the 2MP after it; the starter's other 47 uses reach 1.05).\nPatches (T-105, shog 2026-12-18, grill P2 / P4): every use carries its game's patch (games.patch, shotokan/patches.py).\n`patches` per route is {version: uses} (untagged games count only in the pooled fields); a route used on two or more\npatches also gets `by_patch` {version: {seen, killed, best, damage, flagged, max_dist}}, the same fields from that patch's\nuses only (one patch: the pooled fields are that patch's). The file's `patch_order` lists the versions oldest first (the\npatches table's go-lives). Readers ask for a patch's view (lethal_check.library(char, patch), route_view): a route counts\nfrom the newest patch at or before it that saw it (its basis); one whose basis is older is kept, marked stale (\"not seen\nsince the patch\": might have changed), and a route seen only on later patches is left out, so an old set is judged\nagainst its own patch's routes. No data threshold: the first use on a new patch makes a route current again. Composed\nroutes take their base route's `patches` / `by_patch` (the super's added damage is pooled over patches); hand routes have\nno `patches` and count on every patch, never stale.",
+ "built_from": "sf6.db combo_routes (6882 combos, routes seen 2+ times)",
+ "notes": "Groups every combo that character landed by route and starter type (clean hit / counter hit / punish counter), and writes\ntools/combos/<char>.json: for each route its starter, the Drive and super it needs (from its steps: DRC 3 bars, DR 1 bar, each\nOD move 2 bars; SA1/SA2/SA3 and CA 1/2/3/3 super bars), where it was landed (corner when the victim started within 2.5 of the\nwall), how often, best and median damage per starter type, how often it killed, and the farthest players' distance at the\nfirst hit it was landed from (max_dist; the lethal check only offers a route inside that range), and the oki it leaves when it\ndoesn't kill (oki: the median frame advantage when both players are free again, hits.kd_adv, its range, how many combos it's\nmeasured on, and the most common way the victim got up: hard knockdown, back recovery, normal recovery or none; 2026-11-30).\nMai: route steps tagged \"(Homura)\" are powered-up specials; `stocks` is how many flame stocks the route uses (2026-12-01).\nKimberly (T-136, 2026-12-18): `stocks` is how many spray cans the route throws (a 'Spray can' step 1, 'Double Spray Cans' 2,\nkimberly_stocks.cans_in; a can that opened the combo counts, since combo_routes.stocks_before is read before its throw).\nA route seen fewer than MIN times is left out.\nThe 'hand' section of an existing file (hand-added routes, e.g. from the wiki) is kept as is.\nSuper levels (2026-12-08): every label style the analyzer uses counts: SA1-3, Critical Art / CA (3), \"Super Lv1\" / \"Super LV3\",\n\"Super 01\" / \"Super 2\", \"Misogi (level 2 super)\" (super_level). Before this, those unnamed styles counted as 0 bars.\nComposed super routes (2026-12-08, the 'composed' section): super-ending routes rarely repeat exactly (each one seen once), so\nnone reached MIN and the lethal check never offered a super. For each route in 'seen' without a super, ending in move X,\na \"route > S\" is added for each super S that the character has gone into from X at least TRANS_MIN times in any combo. Its\ndamage is the route's median plus the super's added damage: the median of (combo damage - the median damage of the same\ncombo without the super) over that character's combos ending X > S, grouped by the steps before the super (1-2, 3-4, 5+;\nfalls back to all lengths). Needs ADD_MIN such pairs. Composed routes carry seen 0, `composed_from` and `super_add`; the\nlethal check marks them 'likely'.\nCounter flags (2026-12-16, T-63): `flagged` per route is {starter type: uses} counted only in games whose capture has the\ncounter flags (shotokan/counterflags.py), since an older capture's \"clean hit\" may have been a punish counter. `damage` keeps\nevery game.\nOpening links (T-238, 2026-12-25): the file's `links` is {opening ('X > Y', or 'X > DRC > Y'): {starter type: uses}} over every combo,\nthe ones seen once included, counted by combo_efficiency.link_uses: flagged captures only, and no oki, Drive Rush, perfect\nparry, install, stun or airborne start (those give more frames than the hit type says, or a juggle). lethal_check.links learns what\nan opening needs from it.\nStarters and max_dist (2026-12-17, T-104): a route's starter is the most common starter among its uses that the analyzer\nnamed; a raw action name (RAW_NAME: ASSAULT_ROLE, BAS_STD_CRH, 5220_DRD_ML_ST, 623K_START_OD, _237 ...) never is, and a route\nwhose every use has one is left out (the full move vocabulary is T-90). max_dist is the farthest first-hit distance among the\nuses that starter opened: a use labelled with another starter doesn't set it (Mai 2MP > Ryuuenbu (H) > Hissatsu Shinobi\nBachi (L) read 2.42 units from one use whose first hit was an OD Kachousen landing during a forward dash, starter\nBAS_FORWARD_START, the route read from the 2MP after it; the starter's other 47 uses reach 1.05).\nPatches (T-105, shog 2026-12-18, grill P2 / P4): every use carries its game's patch (games.patch, shotokan/patches.py).\n`patches` per route is {version: uses} (untagged games count only in the pooled fields); a route used on two or more\npatches also gets `by_patch` {version: {seen, killed, best, damage, flagged, max_dist}}, the same fields from that patch's\nuses only (one patch: the pooled fields are that patch's). The file's `patch_order` lists the versions oldest first (the\npatches table's go-lives). Readers ask for a patch's view (lethal_check.library(char, patch), route_view): a route counts\nfrom the newest patch at or before it that saw it (its basis); one whose basis is older is kept, marked stale (\"not seen\nsince the patch\": might have changed), and a route seen only on later patches is left out, so an old set is judged\nagainst its own patch's routes. No data threshold: the first use on a new patch makes a route current again. Composed\nroutes take their base route's `patches` / `by_patch` (the super's added damage is pooled over patches); hand routes have\nno `patches` and count on every patch, never stale.",
  "patch_order": [
   "20230724",
   "20230808",
@@ -27,6 +27,636 @@
   "20261013",
   "20261217"
  ],
+ "links": {
+  "2HP > Adamant Flame (H)": {
+   "punish counter": 4
+  },
+  "2HP > DRC > 6HP": {
+   "punish counter": 1
+  },
+  "2HP > Gou Hadoken (OD)": {
+   "punish counter": 1
+  },
+  "2HP > Gou Shoryuken (OD)": {
+   "counter hit": 1
+  },
+  "2LK > 2LP": {
+   "counter hit": 3,
+   "punish counter": 5,
+   "clean hit": 9
+  },
+  "2LK > 2MP": {
+   "punish counter": 1
+  },
+  "2LK > 5LK": {
+   "punish counter": 1
+  },
+  "2LK > 5LP": {
+   "counter hit": 1,
+   "clean hit": 2
+  },
+  "2LP > 2HP": {
+   "punish counter": 4
+  },
+  "2LP > 2LK": {
+   "counter hit": 1,
+   "clean hit": 2
+  },
+  "2LP > 2MK": {
+   "punish counter": 5
+  },
+  "2LP > 2MP": {
+   "counter hit": 22,
+   "punish counter": 23
+  },
+  "2LP > 5HP": {
+   "punish counter": 7
+  },
+  "2LP > 5LK": {
+   "clean hit": 12,
+   "counter hit": 55,
+   "punish counter": 23
+  },
+  "2LP > 5LP": {
+   "counter hit": 1,
+   "clean hit": 1,
+   "punish counter": 1
+  },
+  "2LP > 5MK": {
+   "punish counter": 1
+  },
+  "2LP > 5MP": {
+   "punish counter": 3,
+   "counter hit": 1
+  },
+  "2LP > Adamant Flame (L)": {
+   "counter hit": 6
+  },
+  "2LP > DRC > 2LP": {
+   "punish counter": 1,
+   "counter hit": 2
+  },
+  "2LP > DRC > 5LP": {
+   "punish counter": 1
+  },
+  "2LP > Gou Hadoken (H)": {
+   "punish counter": 1,
+   "counter hit": 2
+  },
+  "2LP > Gou Hadoken (OD)": {
+   "counter hit": 2,
+   "clean hit": 1
+  },
+  "2LP > Gou Shoryuken (H)": {
+   "counter hit": 1
+  },
+  "2LP > Tatsumaki Zanku-Kyaku (L)": {
+   "punish counter": 3,
+   "counter hit": 3
+  },
+  "2LP > Tatsumaki Zanku-Kyaku (M)": {
+   "counter hit": 6,
+   "clean hit": 1,
+   "punish counter": 3
+  },
+  "2MK > Adamant Flame (H)": {
+   "punish counter": 4
+  },
+  "2MK > Adamant Flame (M)": {
+   "punish counter": 4,
+   "clean hit": 1,
+   "counter hit": 1
+  },
+  "2MK > DRC > 2LP": {
+   "counter hit": 3,
+   "clean hit": 1,
+   "punish counter": 1
+  },
+  "2MK > DRC > 2MP": {
+   "punish counter": 34,
+   "clean hit": 78,
+   "counter hit": 78
+  },
+  "2MK > DRC > 5HP": {
+   "counter hit": 4,
+   "clean hit": 8,
+   "punish counter": 1
+  },
+  "2MK > DRC > 5MP": {
+   "counter hit": 19,
+   "clean hit": 12,
+   "punish counter": 4
+  },
+  "2MK > DRC > 6HP": {
+   "punish counter": 6
+  },
+  "2MK > Gou Hadoken (H)": {
+   "counter hit": 5,
+   "punish counter": 3,
+   "clean hit": 3
+  },
+  "2MK > Gou Hadoken (L)": {
+   "counter hit": 7,
+   "clean hit": 9
+  },
+  "2MK > Gou Hadoken (M)": {
+   "clean hit": 6,
+   "counter hit": 2
+  },
+  "2MK > Gou Hadoken (OD)": {
+   "clean hit": 3,
+   "counter hit": 1
+  },
+  "2MK > Tatsumaki Zanku-Kyaku (M)": {
+   "punish counter": 1
+  },
+  "2MP > 2HP": {
+   "punish counter": 8
+  },
+  "2MP > 2MK": {
+   "counter hit": 6,
+   "punish counter": 1
+  },
+  "2MP > 5HP": {
+   "punish counter": 29
+  },
+  "2MP > 5LK": {
+   "counter hit": 1
+  },
+  "2MP > 5MK": {
+   "punish counter": 1
+  },
+  "2MP > Adamant Flame (H)": {
+   "punish counter": 5
+  },
+  "2MP > Adamant Flame (L)": {
+   "punish counter": 1,
+   "counter hit": 1
+  },
+  "2MP > Adamant Flame (M)": {
+   "clean hit": 1,
+   "counter hit": 7,
+   "punish counter": 6
+  },
+  "2MP > Adamant Flame (OD)": {
+   "punish counter": 9
+  },
+  "2MP > DRC > 2MP": {
+   "punish counter": 15,
+   "counter hit": 11
+  },
+  "2MP > DRC > 5HK": {
+   "punish counter": 2
+  },
+  "2MP > DRC > 5HP": {
+   "counter hit": 1
+  },
+  "2MP > DRC > 5MK": {
+   "counter hit": 1
+  },
+  "2MP > DRC > 5MP": {
+   "punish counter": 1,
+   "clean hit": 1,
+   "counter hit": 4
+  },
+  "2MP > DRC > 6HP": {
+   "counter hit": 39,
+   "punish counter": 28,
+   "clean hit": 9
+  },
+  "2MP > Gou Hadoken (L)": {
+   "counter hit": 3,
+   "punish counter": 2
+  },
+  "2MP > Gou Hadoken (M)": {
+   "counter hit": 3,
+   "punish counter": 1
+  },
+  "2MP > Gou Hadoken (OD)": {
+   "counter hit": 1,
+   "punish counter": 1
+  },
+  "2MP > Gou Shoryuken (H)": {
+   "counter hit": 1
+  },
+  "2MP > Tatsumaki Zanku-Kyaku (L)": {
+   "punish counter": 1
+  },
+  "2MP > Tatsumaki Zanku-Kyaku (M)": {
+   "counter hit": 1
+  },
+  "4HK > Gou Hadoken (L)": {
+   "counter hit": 2
+  },
+  "5HK > 2HP": {
+   "punish counter": 40,
+   "counter hit": 2
+  },
+  "5HK > 2MK": {
+   "counter hit": 1
+  },
+  "5HK > 2MP": {
+   "counter hit": 10,
+   "punish counter": 2
+  },
+  "5HK > 5HP": {
+   "punish counter": 7,
+   "counter hit": 2
+  },
+  "5HK > 5MK": {
+   "punish counter": 3,
+   "counter hit": 7,
+   "clean hit": 2
+  },
+  "5HK > 5MP": {
+   "counter hit": 8,
+   "punish counter": 9,
+   "clean hit": 3
+  },
+  "5HK > Gou Shoryuken (H)": {
+   "counter hit": 1
+  },
+  "5HK > Tatsumaki Zanku-Kyaku (M)": {
+   "counter hit": 2
+  },
+  "5HP > 2LP": {
+   "counter hit": 1
+  },
+  "5HP > Adamant Flame (H)": {
+   "punish counter": 12,
+   "counter hit": 4,
+   "clean hit": 3
+  },
+  "5HP > Adamant Flame (OD)": {
+   "counter hit": 6,
+   "punish counter": 6
+  },
+  "5HP > DRC > 2HP": {
+   "punish counter": 1,
+   "counter hit": 1
+  },
+  "5HP > DRC > 2MP": {
+   "punish counter": 1,
+   "clean hit": 2
+  },
+  "5HP > DRC > 5HK": {
+   "punish counter": 1
+  },
+  "5HP > DRC > 5MP": {
+   "counter hit": 1,
+   "punish counter": 1
+  },
+  "5HP > DRC > 6HP": {
+   "counter hit": 10,
+   "punish counter": 14,
+   "clean hit": 3
+  },
+  "5HP > Gou Hadoken (H)": {
+   "punish counter": 2,
+   "counter hit": 3
+  },
+  "5HP > Gou Hadoken (L)": {
+   "counter hit": 2
+  },
+  "5HP > Gou Shoryuken (H)": {
+   "counter hit": 1
+  },
+  "5HP > SA1 Messatsu Gohado": {
+   "punish counter": 1
+  },
+  "5HP > SA2 Empyrean's End": {
+   "punish counter": 1
+  },
+  "5HP > Tatsumaki Zanku-Kyaku (L)": {
+   "counter hit": 1
+  },
+  "5HP > Tatsumaki Zanku-Kyaku (M)": {
+   "counter hit": 3,
+   "punish counter": 1
+  },
+  "5LK > Adamant Flame (L)": {
+   "punish counter": 7,
+   "clean hit": 1,
+   "counter hit": 8
+  },
+  "5LK > Adamant Flame (OD)": {
+   "punish counter": 1
+  },
+  "5LK > Aerial Tatsumaki Zanku-Kyaku (OD)": {
+   "counter hit": 1
+  },
+  "5LK > DRC > 2LP": {
+   "counter hit": 12,
+   "punish counter": 1,
+   "clean hit": 5
+  },
+  "5LK > DRC > 2MP": {
+   "punish counter": 2,
+   "counter hit": 2
+  },
+  "5LK > DRC > 5LP": {
+   "counter hit": 3,
+   "clean hit": 1
+  },
+  "5LK > DRC > 5MP": {
+   "counter hit": 5,
+   "punish counter": 4
+  },
+  "5LK > Gou Hadoken (H)": {
+   "counter hit": 7,
+   "clean hit": 2,
+   "punish counter": 2
+  },
+  "5LK > Gou Hadoken (L)": {
+   "counter hit": 2
+  },
+  "5LK > Gou Hadoken (M)": {
+   "counter hit": 1
+  },
+  "5LK > Gou Hadoken (OD)": {
+   "counter hit": 2
+  },
+  "5LK > Tatsumaki Zanku-Kyaku (L)": {
+   "punish counter": 1
+  },
+  "5LK > Tatsumaki Zanku-Kyaku (M)": {
+   "punish counter": 5
+  },
+  "5LP > 2LP": {
+   "counter hit": 5,
+   "punish counter": 7,
+   "clean hit": 5
+  },
+  "5LP > 2MK": {
+   "punish counter": 3
+  },
+  "5LP > 2MP": {
+   "counter hit": 11,
+   "punish counter": 6
+  },
+  "5LP > 5LK": {
+   "punish counter": 1,
+   "counter hit": 5
+  },
+  "5LP > 5MK": {
+   "punish counter": 1
+  },
+  "5LP > 5MP": {
+   "punish counter": 1,
+   "counter hit": 1
+  },
+  "5LP > DRC > 5LP": {
+   "punish counter": 1
+  },
+  "5LP > Gou Hadoken (H)": {
+   "counter hit": 1
+  },
+  "5LP > Gou Hadoken (OD)": {
+   "counter hit": 1
+  },
+  "5LP > Gou Shoryuken (H)": {
+   "counter hit": 1
+  },
+  "5LP > Tatsumaki Zanku-Kyaku (L)": {
+   "clean hit": 1,
+   "punish counter": 1
+  },
+  "5LP > Tatsumaki Zanku-Kyaku (M)": {
+   "counter hit": 1
+  },
+  "5MK > Adamant Flame (M)": {
+   "counter hit": 1
+  },
+  "5MK > Adamant Flame (OD)": {
+   "clean hit": 1
+  },
+  "5MK > Bone Crusher Axe Kick (5MK~HK)": {
+   "punish counter": 1
+  },
+  "5MK > DRC > 2MP": {
+   "clean hit": 1
+  },
+  "5MK > DRC > 5MP": {
+   "punish counter": 1
+  },
+  "5MK > DRC > 6HP": {
+   "counter hit": 2
+  },
+  "5MK > Gou Hadoken (L)": {
+   "counter hit": 1
+  },
+  "5MK > Tatsumaki Zanku-Kyaku (L)": {
+   "punish counter": 1
+  },
+  "5MP > 2LP": {
+   "counter hit": 2
+  },
+  "5MP > 2MP": {
+   "punish counter": 7,
+   "counter hit": 1
+  },
+  "5MP > Viscera Piercer (5MP~MP)": {
+   "punish counter": 2,
+   "clean hit": 3,
+   "counter hit": 1
+  },
+  "6HP > 2MK": {
+   "punish counter": 3
+  },
+  "6HP > 2MP": {
+   "punish counter": 7,
+   "counter hit": 13
+  },
+  "6HP > 5LP": {
+   "counter hit": 1
+  },
+  "6HP > 5MK": {
+   "punish counter": 1
+  },
+  "6HP > Kikoku Combination (6HP~6HP)": {
+   "punish counter": 11,
+   "counter hit": 8,
+   "clean hit": 6
+  },
+  "6MK > 5LK": {
+   "counter hit": 2
+  },
+  "6MP > 5LK": {
+   "counter hit": 1
+  },
+  "Adamant Flame (H) > 2HP": {
+   "punish counter": 22
+  },
+  "Adamant Flame (H) > 2MP": {
+   "punish counter": 1
+  },
+  "Adamant Flame (H) > 4HK": {
+   "punish counter": 7
+  },
+  "Adamant Flame (M) > 2LP": {
+   "counter hit": 5
+  },
+  "Adamant Flame (M) > 5HP": {
+   "punish counter": 1
+  },
+  "Adamant Flame (M) > 5LP": {
+   "counter hit": 1
+  },
+  "Demon Blade Kick (Demon Raid~K) (OD) > 5LP": {
+   "counter hit": 1
+  },
+  "Demon Blade Kick (Demon Raid~K) (OD) > 5MK": {
+   "punish counter": 1
+  },
+  "Demon Blade Kick (Demon Raid~K) (OD) > 5MP": {
+   "punish counter": 1
+  },
+  "Demon Blade Kick (Demon Raid~K) > 2LP": {
+   "clean hit": 4,
+   "punish counter": 10,
+   "counter hit": 4
+  },
+  "Demon Blade Kick (Demon Raid~K) > 2MP": {
+   "counter hit": 1,
+   "punish counter": 11
+  },
+  "Demon Blade Kick (Demon Raid~K) > 5LK": {
+   "punish counter": 1
+  },
+  "Demon Blade Kick (Demon Raid~K) > 5LP": {
+   "counter hit": 2
+  },
+  "Demon Blade Kick (Demon Raid~K) > 5MP": {
+   "punish counter": 1,
+   "counter hit": 1
+  },
+  "Drive Impact > 2HP": {
+   "clean hit": 11,
+   "counter hit": 1
+  },
+  "Drive Impact > 4HK": {
+   "clean hit": 10
+  },
+  "Drive Impact > 5HK": {
+   "clean hit": 18
+  },
+  "Drive Impact > 5HP": {
+   "clean hit": 3
+  },
+  "Drive Impact > Adamant Flame (OD)": {
+   "clean hit": 1
+  },
+  "Drive Impact > Gou Shoryuken (H)": {
+   "clean hit": 1
+  },
+  "Drive Impact > Gou Shoryuken (L)": {
+   "clean hit": 1
+  },
+  "Drive Impact > SA2 Empyrean's End": {
+   "clean hit": 1
+  },
+  "Drive Impact > Tatsumaki Zanku-Kyaku (M)": {
+   "clean hit": 1
+  },
+  "Drive Impact > Throw": {
+   "clean hit": 2
+  },
+  "Drive Impact > j.HK": {
+   "counter hit": 1
+  },
+  "Drive Impact > j.HP": {
+   "counter hit": 1
+  },
+  "Gou Hadoken (L) > 6HP": {
+   "counter hit": 1
+  },
+  "Gou Hadoken (OD) > 2HK": {
+   "counter hit": 1
+  },
+  "Gou Hadoken (OD) > Ashura Senku (forward)": {
+   "punish counter": 1
+  },
+  "Gou Hadoken (OD) > Gou Shoryuken (H)": {
+   "counter hit": 1
+  },
+  "Gou Shoryuken (L) > SA3 Sip of Calamity": {
+   "counter hit": 2,
+   "punish counter": 1
+  },
+  "Gou Shoryuken (OD) > Misogi (Gou Shoryuken follow-up)": {
+   "punish counter": 130,
+   "counter hit": 21,
+   "clean hit": 5
+  },
+  "SA2 Empyrean's End > 5HP": {
+   "punish counter": 1
+  },
+  "SA2 Empyrean's End > Adamant Flame (L)": {
+   "punish counter": 1
+  },
+  "Tenmaku Blade Kick (j.2MK) > 2LP": {
+   "punish counter": 2
+  },
+  "Tenmaku Blade Kick (j.2MK) > 2MP": {
+   "punish counter": 2
+  },
+  "Tenmaku Blade Kick (j.2MK) > 5LP": {
+   "punish counter": 1
+  },
+  "Tenmaku Blade Kick (j.2MK) > 5MP": {
+   "punish counter": 3
+  },
+  "Zanku Hadoken (H) > 2HK": {
+   "punish counter": 1
+  },
+  "Zanku Hadoken (H) > 2LP": {
+   "clean hit": 1
+  },
+  "Zanku Hadoken (H) > 2MP": {
+   "counter hit": 2
+  },
+  "Zanku Hadoken (H) > Gou Hadoken (H)": {
+   "punish counter": 1
+  },
+  "Zanku Hadoken (L) > 2LP": {
+   "clean hit": 1
+  },
+  "Zanku Hadoken (L) > 2MK": {
+   "punish counter": 2
+  },
+  "Zanku Hadoken (L) > 2MP": {
+   "punish counter": 2
+  },
+  "Zanku Hadoken (L) > 5LP": {
+   "punish counter": 1,
+   "counter hit": 1
+  },
+  "Zanku Hadoken (L) > 6MP": {
+   "punish counter": 1
+  },
+  "Zanku Hadoken (M) > 2MK": {
+   "punish counter": 1
+  },
+  "Zanku Hadoken (M) > 2MP": {
+   "punish counter": 2,
+   "counter hit": 1
+  },
+  "Zanku Hadoken (M) > 5LP": {
+   "punish counter": 1
+  },
+  "Zanku Hadoken (OD) > 5HK": {
+   "counter hit": 1
+  },
+  "Zanku Hadoken (OD) > DR > 2MP": {
+   "counter hit": 1
+  },
+  "Zanku Hadoken (OD) > DR > 5MK": {
+   "punish counter": 4
+  },
+  "Zanku Hadoken (OD) > Gou Shoryuken (OD)": {
+   "punish counter": 2
+  }
+ },
  "seen": [
   {
    "route": "2HP > Adamant Flame (H) > Adamant Flame follow-up (214P~6P) (H)",
@@ -8666,8 +9296,8 @@
       }
      },
      "flagged": {
-      "punish counter": 1,
-      "counter hit": 2
+      "counter hit": 2,
+      "punish counter": 1
      },
      "max_dist": 1.04
     }
@@ -12047,7 +12677,7 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 33,
+   "seen": 35,
    "killed": 0,
    "damage": {
     "clean hit": {
@@ -12056,7 +12686,7 @@
      "median": 2180
     },
     "counter hit": {
-     "n": 10,
+     "n": 12,
      "best": 2900,
      "median": 2340
     },
@@ -12070,19 +12700,19 @@
    "flagged": {
     "punish counter": 17,
     "clean hit": 3,
-    "counter hit": 7
+    "counter hit": 9
    },
    "max_dist": 1.56,
    "oki": {
     "adv": 47,
     "min": 43,
     "max": 57,
-    "n": 30,
+    "n": 32,
     "knockdown": "back recovery"
    },
    "patches": {
     "20261013": 19,
-    "20261217": 14
+    "20261217": 16
    },
    "by_patch": {
     "20261013": {
@@ -12114,7 +12744,7 @@
      "max_dist": 1.45
     },
     "20261217": {
-     "seen": 14,
+     "seen": 16,
      "killed": 0,
      "best": 2900,
      "damage": {
@@ -12124,7 +12754,7 @@
        "median": 2180
       },
       "counter hit": {
-       "n": 6,
+       "n": 8,
        "best": 2900,
        "median": 2340
       },
@@ -12136,7 +12766,7 @@
      },
      "flagged": {
       "punish counter": 7,
-      "counter hit": 6,
+      "counter hit": 8,
       "clean hit": 1
      },
      "max_dist": 1.56
@@ -12150,9 +12780,14 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 2,
-   "killed": 0,
+   "seen": 3,
+   "killed": 1,
    "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 2790,
+     "median": 2790
+    },
     "punish counter": {
      "n": 2,
      "best": 2890,
@@ -12161,9 +12796,10 @@
    },
    "best": 2890,
    "flagged": {
-    "punish counter": 2
+    "punish counter": 2,
+    "counter hit": 1
    },
-   "max_dist": 1.38,
+   "max_dist": 1.43,
    "oki": {
     "adv": 37,
     "min": 37,
@@ -12172,7 +12808,42 @@
     "knockdown": "hard knockdown"
    },
    "patches": {
-    "20261013": 2
+    "20261013": 2,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 2,
+     "killed": 0,
+     "best": 2890,
+     "damage": {
+      "punish counter": {
+       "n": 2,
+       "best": 2890,
+       "median": 2890
+      }
+     },
+     "flagged": {
+      "punish counter": 2
+     },
+     "max_dist": 1.38
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 1,
+     "best": 2790,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 2790,
+       "median": 2790
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 1.43
+    }
    }
   },
   {
@@ -12528,11 +13199,11 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 5,
+   "seen": 6,
    "killed": 0,
    "damage": {
     "counter hit": {
-     "n": 4,
+     "n": 5,
      "best": 2108,
      "median": 1660
     },
@@ -12544,19 +13215,19 @@
    },
    "best": 2108,
    "flagged": {
-    "counter hit": 3
+    "counter hit": 4
    },
    "max_dist": 1.36,
    "oki": {
     "adv": 5,
     "min": 0,
     "max": 8,
-    "n": 5,
+    "n": 6,
     "knockdown": "none"
    },
    "patches": {
     "20261013": 4,
-    "20261217": 1
+    "20261217": 2
    },
    "by_patch": {
     "20261013": {
@@ -12581,18 +13252,18 @@
      "max_dist": 1.36
     },
     "20261217": {
-     "seen": 1,
+     "seen": 2,
      "killed": 0,
      "best": 2108,
      "damage": {
       "counter hit": {
-       "n": 1,
+       "n": 2,
        "best": 2108,
-       "median": 2108
+       "median": 1884
       }
      },
      "flagged": {
-      "counter hit": 1
+      "counter hit": 2
      },
      "max_dist": 1.29
     }
@@ -13993,7 +14664,7 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 18,
+   "seen": 19,
    "killed": 0,
    "damage": {
     "clean hit": {
@@ -14002,7 +14673,7 @@
      "median": 860
     },
     "counter hit": {
-     "n": 12,
+     "n": 13,
      "best": 920,
      "median": 920
     },
@@ -14015,7 +14686,7 @@
    "best": 920,
    "flagged": {
     "clean hit": 2,
-    "counter hit": 6,
+    "counter hit": 7,
     "punish counter": 1
    },
    "max_dist": 1.52,
@@ -14023,12 +14694,12 @@
     "adv": -2,
     "min": -4,
     "max": 1,
-    "n": 18,
+    "n": 19,
     "knockdown": "none"
    },
    "patches": {
     "20261013": 17,
-    "20261217": 1
+    "20261217": 2
    },
    "by_patch": {
     "20261013": {
@@ -14060,20 +14731,26 @@
      "max_dist": 1.52
     },
     "20261217": {
-     "seen": 1,
+     "seen": 2,
      "killed": 0,
-     "best": 860,
+     "best": 920,
      "damage": {
       "clean hit": {
        "n": 1,
        "best": 860,
        "median": 860
+      },
+      "counter hit": {
+       "n": 1,
+       "best": 920,
+       "median": 920
       }
      },
      "flagged": {
-      "clean hit": 1
+      "clean hit": 1,
+      "counter hit": 1
      },
-     "max_dist": 1.34
+     "max_dist": 1.42
     }
    }
   },
@@ -14914,7 +15591,7 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 5,
+   "seen": 6,
    "killed": 0,
    "damage": {
     "counter hit": {
@@ -14923,14 +15600,14 @@
      "median": 600
     },
     "reversal": {
-     "n": 1,
+     "n": 2,
      "best": 810,
-     "median": 810
+     "median": 705
     }
    },
    "best": 810,
    "flagged": {
-    "reversal": 1,
+    "reversal": 2,
     "counter hit": 3
    },
    "max_dist": 1.02,
@@ -14938,11 +15615,52 @@
     "adv": 5,
     "min": -5,
     "max": 5,
-    "n": 4,
+    "n": 5,
     "knockdown": "none"
    },
    "patches": {
-    "20261013": 5
+    "20261013": 5,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 5,
+     "killed": 0,
+     "best": 810,
+     "damage": {
+      "counter hit": {
+       "n": 4,
+       "best": 600,
+       "median": 600
+      },
+      "reversal": {
+       "n": 1,
+       "best": 810,
+       "median": 810
+      }
+     },
+     "flagged": {
+      "reversal": 1,
+      "counter hit": 3
+     },
+     "max_dist": 1.02
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 600,
+     "damage": {
+      "reversal": {
+       "n": 1,
+       "best": 600,
+       "median": 600
+      }
+     },
+     "flagged": {
+      "reversal": 1
+     },
+     "max_dist": 0.7
+    }
    }
   },
   {
@@ -14952,7 +15670,7 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 4,
+   "seen": 5,
    "killed": 0,
    "damage": {
     "counter hit": {
@@ -14966,7 +15684,7 @@
      "median": 600
     },
     "reversal": {
-     "n": 1,
+     "n": 2,
      "best": 600,
      "median": 600
     }
@@ -14975,19 +15693,19 @@
    "flagged": {
     "punish counter": 1,
     "counter hit": 1,
-    "reversal": 1
+    "reversal": 2
    },
    "max_dist": 0.79,
    "oki": {
     "adv": 5,
     "min": -5,
     "max": 5,
-    "n": 4,
+    "n": 5,
     "knockdown": "none"
    },
    "patches": {
     "20261013": 2,
-    "20261217": 2
+    "20261217": 3
    },
    "by_patch": {
     "20261013": {
@@ -15012,7 +15730,7 @@
      "max_dist": 0.79
     },
     "20261217": {
-     "seen": 2,
+     "seen": 3,
      "killed": 0,
      "best": 600,
      "damage": {
@@ -15022,16 +15740,16 @@
        "median": 600
       },
       "reversal": {
-       "n": 1,
+       "n": 2,
        "best": 600,
        "median": 600
       }
      },
      "flagged": {
       "counter hit": 1,
-      "reversal": 1
+      "reversal": 2
      },
-     "max_dist": 0.73
+     "max_dist": 0.79
     }
    }
   },
@@ -23113,6 +23831,101 @@
    }
   },
   {
+   "route": "2LP > 5LK > Tatsumaki Zanku-Kyaku (L) > SA1 Messatsu Gohado",
+   "starter": "2LP",
+   "position": "corner",
+   "drive": 0,
+   "super": 1,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 2,
+     "best": 2616,
+     "median": 2291
+    },
+    "counter hit": {
+     "n": 5,
+     "best": 2026,
+     "median": 1876
+    },
+    "punish counter": {
+     "n": 5,
+     "best": 2676,
+     "median": 1876
+    }
+   },
+   "flagged": {
+    "counter hit": 4,
+    "punish counter": 5,
+    "clean hit": 2
+   },
+   "best": 2676,
+   "max_dist": 1.23,
+   "oki": null,
+   "composed_from": "2LP > 5LK > Tatsumaki Zanku-Kyaku (L)",
+   "super_add": 856,
+   "super_add_n": 2,
+   "transition_seen": 29,
+   "patches": {
+    "20261013": 10,
+    "20261217": 2
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 2676,
+     "damage": {
+      "clean hit": {
+       "n": 2,
+       "best": 2616,
+       "median": 2291
+      },
+      "counter hit": {
+       "n": 4,
+       "best": 2026,
+       "median": 1876
+      },
+      "punish counter": {
+       "n": 4,
+       "best": 2676,
+       "median": 2111
+      }
+     },
+     "flagged": {
+      "counter hit": 3,
+      "punish counter": 4,
+      "clean hit": 2
+     },
+     "max_dist": 1.23
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 1876,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 1876,
+       "median": 1876
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 1876,
+       "median": 1876
+      }
+     },
+     "flagged": {
+      "punish counter": 1,
+      "counter hit": 1
+     },
+     "max_dist": 0.79
+    }
+   }
+  },
+  {
    "route": "2LP > 2LK > 2LP > Tatsumaki Zanku-Kyaku (L) > SA3 Sip of Calamity",
    "starter": "2LP",
    "position": "corner",
@@ -23143,7 +23956,7 @@
    }
   },
   {
-   "route": "2LP > 5LK > Tatsumaki Zanku-Kyaku (L) > SA1 Messatsu Gohado",
+   "route": "2LP > 2LK > 2LP > Tatsumaki Zanku-Kyaku (L) > SA1 Messatsu Gohado",
    "starter": "2LP",
    "position": "corner",
    "drive": 0,
@@ -23154,87 +23967,22 @@
    "damage": {
     "clean hit": {
      "n": 2,
-     "best": 2170,
-     "median": 1845
-    },
-    "counter hit": {
-     "n": 5,
-     "best": 1580,
-     "median": 1430
-    },
-    "punish counter": {
-     "n": 5,
-     "best": 2230,
-     "median": 1430
+     "best": 2526,
+     "median": 2526
     }
    },
    "flagged": {
-    "counter hit": 4,
-    "punish counter": 5,
     "clean hit": 2
    },
-   "best": 2230,
-   "max_dist": 1.23,
+   "best": 2526,
+   "max_dist": 0.75,
    "oki": null,
-   "composed_from": "2LP > 5LK > Tatsumaki Zanku-Kyaku (L)",
-   "super_add": 410,
-   "super_add_n": 9,
-   "transition_seen": 27,
+   "composed_from": "2LP > 2LK > 2LP > Tatsumaki Zanku-Kyaku (L)",
+   "super_add": 856,
+   "super_add_n": 2,
+   "transition_seen": 29,
    "patches": {
-    "20261013": 10,
-    "20261217": 2
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 0,
-     "killed": 0,
-     "best": 2230,
-     "damage": {
-      "clean hit": {
-       "n": 2,
-       "best": 2170,
-       "median": 1845
-      },
-      "counter hit": {
-       "n": 4,
-       "best": 1580,
-       "median": 1430
-      },
-      "punish counter": {
-       "n": 4,
-       "best": 2230,
-       "median": 1665
-      }
-     },
-     "flagged": {
-      "counter hit": 3,
-      "punish counter": 4,
-      "clean hit": 2
-     },
-     "max_dist": 1.23
-    },
-    "20261217": {
-     "seen": 0,
-     "killed": 0,
-     "best": 1430,
-     "damage": {
-      "counter hit": {
-       "n": 1,
-       "best": 1430,
-       "median": 1430
-      },
-      "punish counter": {
-       "n": 1,
-       "best": 1430,
-       "median": 1430
-      }
-     },
-     "flagged": {
-      "punish counter": 1,
-      "counter hit": 1
-     },
-     "max_dist": 0.79
-    }
+    "20261013": 2
    }
   },
   {
@@ -23399,36 +24147,6 @@
    }
   },
   {
-   "route": "2LP > 2LK > 2LP > Tatsumaki Zanku-Kyaku (L) > SA1 Messatsu Gohado",
-   "starter": "2LP",
-   "position": "corner",
-   "drive": 0,
-   "super": 1,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 2,
-     "best": 2080,
-     "median": 2080
-    }
-   },
-   "flagged": {
-    "clean hit": 2
-   },
-   "best": 2080,
-   "max_dist": 0.75,
-   "oki": null,
-   "composed_from": "2LP > 2LK > 2LP > Tatsumaki Zanku-Kyaku (L)",
-   "super_add": 410,
-   "super_add_n": 9,
-   "transition_seen": 27,
-   "patches": {
-    "20261013": 2
-   }
-  },
-  {
    "route": "2LP > Tatsumaki Zanku-Kyaku (L) > SA2 Empyrean's End",
    "starter": "2LP",
    "position": "corner",
@@ -23505,23 +24223,23 @@
    "damage": {
     "clean hit": {
      "n": 2,
-     "best": 1370,
-     "median": 1370
+     "best": 1816,
+     "median": 1816
     },
     "counter hit": {
      "n": 4,
-     "best": 1580,
-     "median": 1430
+     "best": 2026,
+     "median": 1876
     },
     "punish counter": {
      "n": 1,
-     "best": 1580,
-     "median": 1580
+     "best": 2026,
+     "median": 2026
     },
     "reversal": {
      "n": 1,
-     "best": 1580,
-     "median": 1580
+     "best": 2026,
+     "median": 2026
     }
    },
    "flagged": {
@@ -23530,13 +24248,13 @@
     "reversal": 1,
     "punish counter": 1
    },
-   "best": 1580,
+   "best": 2026,
    "max_dist": 1.33,
    "oki": null,
    "composed_from": "2LP > 5LK > Tatsumaki Zanku-Kyaku (L)",
-   "super_add": 410,
-   "super_add_n": 9,
-   "transition_seen": 27,
+   "super_add": 856,
+   "super_add_n": 2,
+   "transition_seen": 29,
    "patches": {
     "20261013": 8
    }
@@ -23553,20 +24271,20 @@
    "damage": {
     "counter hit": {
      "n": 2,
-     "best": 1580,
-     "median": 1561
+     "best": 1631,
+     "median": 1612
     }
    },
    "flagged": {
     "counter hit": 2
    },
-   "best": 1580,
+   "best": 1631,
    "max_dist": 0.75,
    "oki": null,
    "composed_from": "2LP > Tatsumaki Zanku-Kyaku (L)",
-   "super_add": 410,
-   "super_add_n": 9,
-   "transition_seen": 27,
+   "super_add": 461,
+   "super_add_n": 10,
+   "transition_seen": 29,
    "patches": {
     "20261013": 1,
     "20261217": 1
@@ -23575,12 +24293,12 @@
     "20261013": {
      "seen": 0,
      "killed": 0,
-     "best": 1543,
+     "best": 1594,
      "damage": {
       "counter hit": {
        "n": 1,
-       "best": 1543,
-       "median": 1543
+       "best": 1594,
+       "median": 1594
       }
      },
      "flagged": {
@@ -23591,12 +24309,12 @@
     "20261217": {
      "seen": 0,
      "killed": 0,
-     "best": 1580,
+     "best": 1631,
      "damage": {
       "counter hit": {
        "n": 1,
-       "best": 1580,
-       "median": 1580
+       "best": 1631,
+       "median": 1631
       }
      },
      "flagged": {
@@ -24094,7 +24812,7 @@
    "composed_from": "2MK > DRC > 2MP > 2HP > Tatsumaki Zanku-Kyaku (L)",
    "super_add": 389,
    "super_add_n": 8,
-   "transition_seen": 27,
+   "transition_seen": 29,
    "patches": {
     "20261013": 3,
     "20261217": 1
@@ -24657,8 +25375,8 @@
       }
      },
      "flagged": {
-      "punish counter": 1,
-      "counter hit": 2
+      "counter hit": 2,
+      "punish counter": 1
      },
      "max_dist": 1.04
     }
@@ -25067,7 +25785,7 @@
    "composed_from": "2MP > DRC > 6HP > 2HP > Tatsumaki Zanku-Kyaku (L)",
    "super_add": 389,
    "super_add_n": 8,
-   "transition_seen": 27,
+   "transition_seen": 29,
    "patches": {
     "20261013": 2
    }
@@ -25097,7 +25815,7 @@
    "composed_from": "2MP > DRC (burnout) > 6HP > 2HP > Tatsumaki Zanku-Kyaku (L)",
    "super_add": 389,
    "super_add_n": 8,
-   "transition_seen": 27,
+   "transition_seen": 29,
    "patches": {
     "20261013": 2
    }
@@ -25724,6 +26442,36 @@
    }
   },
   {
+   "route": "5HK > 2HP > Tatsumaki Zanku-Kyaku (L) > SA1 Messatsu Gohado",
+   "starter": "5HK",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 1,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "punish counter": {
+     "n": 2,
+     "best": 4370,
+     "median": 3783
+    }
+   },
+   "flagged": {
+    "punish counter": 2
+   },
+   "best": 4370,
+   "max_dist": 0.96,
+   "oki": null,
+   "composed_from": "5HK > 2HP > Tatsumaki Zanku-Kyaku (L)",
+   "super_add": 856,
+   "super_add_n": 2,
+   "transition_seen": 29,
+   "patches": {
+    "20261217": 2
+   }
+  },
+  {
    "route": "5HK > 2HP > DRC > 6HP > 2HP > Tatsumaki Zanku-Kyaku (L) > SA1 Messatsu Gohado",
    "starter": "5HK",
    "position": "midscreen",
@@ -25748,7 +26496,7 @@
    "composed_from": "5HK > 2HP > DRC > 6HP > 2HP > Tatsumaki Zanku-Kyaku (L)",
    "super_add": 389,
    "super_add_n": 8,
-   "transition_seen": 27,
+   "transition_seen": 29,
    "patches": {
     "20261013": 1,
     "20261217": 1
@@ -25789,36 +26537,6 @@
    }
   },
   {
-   "route": "5HK > 2HP > Tatsumaki Zanku-Kyaku (L) > SA1 Messatsu Gohado",
-   "starter": "5HK",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 1,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "punish counter": {
-     "n": 2,
-     "best": 3924,
-     "median": 3337
-    }
-   },
-   "flagged": {
-    "punish counter": 2
-   },
-   "best": 3924,
-   "max_dist": 0.96,
-   "oki": null,
-   "composed_from": "5HK > 2HP > Tatsumaki Zanku-Kyaku (L)",
-   "super_add": 410,
-   "super_add_n": 9,
-   "transition_seen": 27,
-   "patches": {
-    "20261217": 2
-   }
-  },
-  {
    "route": "5HP > Adamant Flame (H) > Adamant Flame follow-up (214P~6P) (H) > SA3 Sip of Calamity",
    "starter": "5HP",
    "position": "midscreen",
@@ -25834,7 +26552,7 @@
      "median": 4525
     },
     "counter hit": {
-     "n": 10,
+     "n": 12,
      "best": 5245,
      "median": 4685
     },
@@ -25847,7 +26565,7 @@
    "flagged": {
     "punish counter": 17,
     "clean hit": 3,
-    "counter hit": 7
+    "counter hit": 9
    },
    "best": 5245,
    "max_dist": 1.56,
@@ -25858,7 +26576,7 @@
    "transition_seen": 38,
    "patches": {
     "20261013": 19,
-    "20261217": 14
+    "20261217": 16
    },
    "by_patch": {
     "20261013": {
@@ -25900,7 +26618,7 @@
        "median": 4525
       },
       "counter hit": {
-       "n": 6,
+       "n": 8,
        "best": 5245,
        "median": 4685
       },
@@ -25912,7 +26630,7 @@
      },
      "flagged": {
       "punish counter": 7,
-      "counter hit": 6,
+      "counter hit": 8,
       "clean hit": 1
      },
      "max_dist": 1.56
@@ -25929,6 +26647,11 @@
    "seen": 0,
    "killed": 0,
    "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 4830,
+     "median": 4830
+    },
     "punish counter": {
      "n": 2,
      "best": 4930,
@@ -25936,17 +26659,53 @@
     }
    },
    "flagged": {
-    "punish counter": 2
+    "punish counter": 2,
+    "counter hit": 1
    },
    "best": 4930,
-   "max_dist": 1.38,
+   "max_dist": 1.43,
    "oki": null,
    "composed_from": "5HP > Adamant Flame (H) > Adamant Flame follow-up (214P~6P) (H) > Gou Shoryuken (L)",
    "super_add": 2040,
    "super_add_n": 8,
    "transition_seen": 47,
    "patches": {
-    "20261013": 2
+    "20261013": 2,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4930,
+     "damage": {
+      "punish counter": {
+       "n": 2,
+       "best": 4930,
+       "median": 4930
+      }
+     },
+     "flagged": {
+      "punish counter": 2
+     },
+     "max_dist": 1.38
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4830,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 4830,
+       "median": 4830
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 1.43
+    }
    }
   },
   {
@@ -26155,7 +26914,7 @@
    "composed_from": "5HP > DRC > 6HP > 2HP > Tatsumaki Zanku-Kyaku (L)",
    "super_add": 389,
    "super_add_n": 8,
-   "transition_seen": 27,
+   "transition_seen": 29,
    "patches": {
     "20261013": 2
    }
@@ -26171,7 +26930,7 @@
    "killed": 0,
    "damage": {
     "counter hit": {
-     "n": 4,
+     "n": 5,
      "best": 3388,
      "median": 2940
     },
@@ -26182,7 +26941,7 @@
     }
    },
    "flagged": {
-    "counter hit": 3
+    "counter hit": 4
    },
    "best": 3388,
    "max_dist": 1.36,
@@ -26193,7 +26952,7 @@
    "transition_seen": 6,
    "patches": {
     "20261013": 4,
-    "20261217": 1
+    "20261217": 2
    },
    "by_patch": {
     "20261013": {
@@ -26223,13 +26982,13 @@
      "best": 3388,
      "damage": {
       "counter hit": {
-       "n": 1,
+       "n": 2,
        "best": 3388,
-       "median": 3388
+       "median": 3164
       }
      },
      "flagged": {
-      "counter hit": 1
+      "counter hit": 2
      },
      "max_dist": 1.29
     }
@@ -26664,26 +27423,26 @@
    "damage": {
     "clean hit": {
      "n": 1,
-     "best": 2690,
-     "median": 2690
+     "best": 2741,
+     "median": 2741
     },
     "punish counter": {
      "n": 1,
-     "best": 1250,
-     "median": 1250
+     "best": 1301,
+     "median": 1301
     }
    },
    "flagged": {
     "clean hit": 1,
     "punish counter": 1
    },
-   "best": 2690,
+   "best": 2741,
    "max_dist": 0.84,
    "oki": null,
    "composed_from": "5LP > Tatsumaki Zanku-Kyaku (L)",
-   "super_add": 410,
-   "super_add_n": 9,
-   "transition_seen": 27,
+   "super_add": 461,
+   "super_add_n": 10,
+   "transition_seen": 29,
    "patches": {
     "20261217": 2
    }
@@ -26704,13 +27463,13 @@
      "median": 2140
     },
     "reversal": {
-     "n": 1,
+     "n": 2,
      "best": 2350,
-     "median": 2350
+     "median": 2245
     }
    },
    "flagged": {
-    "reversal": 1,
+    "reversal": 2,
     "counter hit": 3
    },
    "best": 2350,
@@ -26721,7 +27480,48 @@
    "super_add_n": 2,
    "transition_seen": 2,
    "patches": {
-    "20261013": 5
+    "20261013": 5,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 2350,
+     "damage": {
+      "counter hit": {
+       "n": 4,
+       "best": 2140,
+       "median": 2140
+      },
+      "reversal": {
+       "n": 1,
+       "best": 2350,
+       "median": 2350
+      }
+     },
+     "flagged": {
+      "reversal": 1,
+      "counter hit": 3
+     },
+     "max_dist": 1.02
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 2140,
+     "damage": {
+      "reversal": {
+       "n": 1,
+       "best": 2140,
+       "median": 2140
+      }
+     },
+     "flagged": {
+      "reversal": 1
+     },
+     "max_dist": 0.7
+    }
    }
   },
   {
@@ -26745,7 +27545,7 @@
      "median": 2140
     },
     "reversal": {
-     "n": 1,
+     "n": 2,
      "best": 2140,
      "median": 2140
     }
@@ -26753,7 +27553,7 @@
    "flagged": {
     "punish counter": 1,
     "counter hit": 1,
-    "reversal": 1
+    "reversal": 2
    },
    "best": 2140,
    "max_dist": 0.79,
@@ -26764,7 +27564,7 @@
    "transition_seen": 2,
    "patches": {
     "20261013": 2,
-    "20261217": 2
+    "20261217": 3
    },
    "by_patch": {
     "20261013": {
@@ -26799,16 +27599,16 @@
        "median": 2140
       },
       "reversal": {
-       "n": 1,
+       "n": 2,
        "best": 2140,
        "median": 2140
       }
      },
      "flagged": {
       "counter hit": 1,
-      "reversal": 1
+      "reversal": 2
      },
-     "max_dist": 0.73
+     "max_dist": 0.79
     }
    }
   },
@@ -27358,6 +28158,82 @@
    }
   },
   {
+   "route": "5MP > 2LP > 5LK > Tatsumaki Zanku-Kyaku (L) > SA1 Messatsu Gohado",
+   "starter": "5MP",
+   "position": "corner",
+   "drive": 0,
+   "super": 1,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 3,
+     "best": 3216,
+     "median": 3216
+    },
+    "counter hit": {
+     "n": 4,
+     "best": 3836,
+     "median": 3336
+    }
+   },
+   "flagged": {
+    "clean hit": 2,
+    "counter hit": 1
+   },
+   "best": 3836,
+   "max_dist": 0.89,
+   "oki": null,
+   "composed_from": "5MP > 2LP > 5LK > Tatsumaki Zanku-Kyaku (L)",
+   "super_add": 856,
+   "super_add_n": 2,
+   "transition_seen": 29,
+   "patches": {
+    "20261013": 6,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3836,
+     "damage": {
+      "clean hit": {
+       "n": 3,
+       "best": 3216,
+       "median": 3216
+      },
+      "counter hit": {
+       "n": 3,
+       "best": 3836,
+       "median": 3336
+      }
+     },
+     "flagged": {
+      "clean hit": 2
+     },
+     "max_dist": 0.83
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3336,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 3336,
+       "median": 3336
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 0.89
+    }
+   }
+  },
+  {
    "route": "5MP > 2LP > Tatsumaki Zanku-Kyaku (L) > SA2 Empyrean's End",
    "starter": "5MP",
    "position": "corner",
@@ -27430,7 +28306,7 @@
    }
   },
   {
-   "route": "5MP > 2LP > 5LK > Tatsumaki Zanku-Kyaku (L) > SA1 Messatsu Gohado",
+   "route": "5MP > 2LP > Tatsumaki Zanku-Kyaku (L) > SA1 Messatsu Gohado",
    "starter": "5MP",
    "position": "corner",
    "drive": 0,
@@ -27440,69 +28316,29 @@
    "killed": 0,
    "damage": {
     "clean hit": {
-     "n": 3,
-     "best": 2770,
-     "median": 2770
+     "n": 4,
+     "best": 3196,
+     "median": 3196
     },
     "counter hit": {
      "n": 4,
-     "best": 3390,
-     "median": 2890
+     "best": 3316,
+     "median": 3316
     }
    },
    "flagged": {
-    "clean hit": 2,
-    "counter hit": 1
+    "counter hit": 4,
+    "clean hit": 4
    },
-   "best": 3390,
-   "max_dist": 0.89,
+   "best": 3316,
+   "max_dist": 0.99,
    "oki": null,
-   "composed_from": "5MP > 2LP > 5LK > Tatsumaki Zanku-Kyaku (L)",
-   "super_add": 410,
-   "super_add_n": 9,
-   "transition_seen": 27,
+   "composed_from": "5MP > 2LP > Tatsumaki Zanku-Kyaku (L)",
+   "super_add": 856,
+   "super_add_n": 2,
+   "transition_seen": 29,
    "patches": {
-    "20261013": 6,
-    "20261217": 1
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 0,
-     "killed": 0,
-     "best": 3390,
-     "damage": {
-      "clean hit": {
-       "n": 3,
-       "best": 2770,
-       "median": 2770
-      },
-      "counter hit": {
-       "n": 3,
-       "best": 3390,
-       "median": 2890
-      }
-     },
-     "flagged": {
-      "clean hit": 2
-     },
-     "max_dist": 0.83
-    },
-    "20261217": {
-     "seen": 0,
-     "killed": 0,
-     "best": 2890,
-     "damage": {
-      "counter hit": {
-       "n": 1,
-       "best": 2890,
-       "median": 2890
-      }
-     },
-     "flagged": {
-      "counter hit": 1
-     },
-     "max_dist": 0.89
-    }
+    "20261013": 8
    }
   },
   {
@@ -27571,42 +28407,6 @@
      },
      "max_dist": 1.18
     }
-   }
-  },
-  {
-   "route": "5MP > 2LP > Tatsumaki Zanku-Kyaku (L) > SA1 Messatsu Gohado",
-   "starter": "5MP",
-   "position": "corner",
-   "drive": 0,
-   "super": 1,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 4,
-     "best": 2750,
-     "median": 2750
-    },
-    "counter hit": {
-     "n": 4,
-     "best": 2870,
-     "median": 2870
-    }
-   },
-   "flagged": {
-    "counter hit": 4,
-    "clean hit": 4
-   },
-   "best": 2870,
-   "max_dist": 0.99,
-   "oki": null,
-   "composed_from": "5MP > 2LP > Tatsumaki Zanku-Kyaku (L)",
-   "super_add": 410,
-   "super_add_n": 9,
-   "transition_seen": 27,
-   "patches": {
-    "20261013": 8
    }
   },
   {
@@ -28269,26 +29069,26 @@
    "damage": {
     "clean hit": {
      "n": 1,
-     "best": 1800,
-     "median": 1800
+     "best": 2246,
+     "median": 2246
     },
     "punish counter": {
      "n": 1,
-     "best": 1940,
-     "median": 1940
+     "best": 2386,
+     "median": 2386
     }
    },
    "flagged": {
     "clean hit": 1,
     "punish counter": 1
    },
-   "best": 1940,
+   "best": 2386,
    "max_dist": 1.27,
    "oki": null,
    "composed_from": "Demon Blade Kick (Demon Raid~K) > 2LP > 5LK > Tatsumaki Zanku-Kyaku (L)",
-   "super_add": 410,
-   "super_add_n": 9,
-   "transition_seen": 27,
+   "super_add": 856,
+   "super_add_n": 2,
+   "transition_seen": 29,
    "patches": {
     "20261013": 2
    }
@@ -28571,7 +29371,7 @@
    "composed_from": "Drive Impact > 5HK > 5MP > Viscera Piercer (5MP~MP) > Tatsumaki Zanku-Kyaku (L)",
    "super_add": 389,
    "super_add_n": 8,
-   "transition_seen": 27,
+   "transition_seen": 29,
    "patches": {
     "20261013": 1,
     "20261217": 2
@@ -28636,7 +29436,7 @@
    "composed_from": "Drive Impact > 5HK > 5MP > Viscera Piercer (5MP~MP) > Tatsumaki Zanku-Kyaku (L)",
    "super_add": 389,
    "super_add_n": 8,
-   "transition_seen": 27,
+   "transition_seen": 29,
    "patches": {
     "20261217": 2
    }

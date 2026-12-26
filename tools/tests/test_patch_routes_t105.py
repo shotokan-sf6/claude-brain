@@ -80,7 +80,7 @@ def lib(monkeypatch):
     import lethal_check as LC
     monkeypatch.setattr(LC, '_raw', {CHAR: (LIB, [OLD, NEW])})
     monkeypatch.setattr(LC, '_lib', {})
-    monkeypatch.setattr(LC, '_drc', {})
+    monkeypatch.setattr(LC, '_links', {})
     return LC
 
 
@@ -153,7 +153,7 @@ def test_lethal_check_stale_route_stored(tiny_db, monkeypatch):
     import lethal_check as LC
     con, _ = tiny_db
     monkeypatch.setattr(LC, '_raw', {CHAR: ([_route('5HP > A', {OLD: 2})], [OLD, NEW])})
-    monkeypatch.setattr(LC, '_lib', {}); monkeypatch.setattr(LC, '_drc', {})
+    monkeypatch.setattr(LC, '_lib', {}); monkeypatch.setattr(LC, '_links', {})
     _seed_lethal(con, 'S-new', 'G-new', NEW, 1)
     _seed_lethal(con, 'S-untagged', 'G-untagged', None, 2)
     LC.check(con, ['S-new', 'S-untagged'], commit=False)

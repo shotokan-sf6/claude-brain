@@ -22,8 +22,12 @@ combo without the super) over that character's combos ending X > S, grouped by t
 falls back to all lengths). Needs ADD_MIN such pairs. Composed routes carry seen 0, `composed_from` and `super_add`; the
 lethal check marks them 'likely'.
 Counter flags (2026-12-16, T-63): `flagged` per route is {starter type: uses} counted only in games whose capture has the
-counter flags (shotokan/counterflags.py); lethal_check.drc_needs learns button > DRC > button links from it, since an older
-capture's "clean hit" may have been a punish counter. `damage` keeps every game.
+counter flags (shotokan/counterflags.py), since an older capture's "clean hit" may have been a punish counter. `damage` keeps
+every game.
+Opening links (T-238, 2026-12-25): the file's `links` is {opening ('X > Y', or 'X > DRC > Y'): {starter type: uses}} over every combo,
+the ones seen once included, counted by combo_efficiency.link_uses: flagged captures only, and no oki, Drive Rush, perfect
+parry, install, stun or airborne start (those give more frames than the hit type says, or a juggle). lethal_check.links learns what
+an opening needs from it.
 Starters and max_dist (2026-12-17, T-104): a route's starter is the most common starter among its uses that the analyzer
 named; a raw action name (RAW_NAME: ASSAULT_ROLE, BAS_STD_CRH, 5220_DRD_ML_ST, 623K_START_OD, _237 ...) never is, and a route
 whose every use has one is left out (the full move vocabulary is T-90). max_dist is the farthest first-hit distance among the
@@ -46,6 +50,7 @@ usage: combo_library.py DB CHARACTER|--all [--min 2]   (--all: every character w
 import json, os, re, sqlite3, statistics as S, sys, collections as C
 import os as _os_, sys as _sys_; _sys_.path.insert(0, _os_.path.dirname(_os_.path.abspath(__file__)))
 from shotokan import counterflags as CF   # noqa: E402  counter flags per game (T-63, 2026-12-16)
+import combo_efficiency as E   # noqa: E402  link_uses: where each opening link was landed (T-238)
 import kimberly_stocks   # noqa: E402  Kimberly's spray cans in a route (T-136)
 
 CORNER = 2.5
@@ -164,7 +169,7 @@ def build(con, char, mn, out_dir=None):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     hand = json.load(open(path, encoding='utf-8')).get('hand', []) if os.path.exists(path) else []
     json.dump(dict(character=char, built_from=f'sf6.db combo_routes ({len(rows)} combos, routes seen {mn}+ times)', notes=__doc__.split('\n\n')[1],
-                   patch_order=patch_order(con), seen=out, composed=composed, hand=hand), open(path, 'w', encoding='utf-8'), indent=1, ensure_ascii=False)
+                   patch_order=patch_order(con), links=dict(sorted(E.link_uses(con, char).get(char, {}).items())), seen=out, composed=composed, hand=hand), open(path, 'w', encoding='utf-8'), indent=1, ensure_ascii=False)
     print(f'{char}: {len(rows)} combos -> {len(out)} routes + {len(composed)} composed super routes -> {path}'
           + (f' ({raw_only} routes opened only by raw action names left out)' if raw_only else ''))
     return path
