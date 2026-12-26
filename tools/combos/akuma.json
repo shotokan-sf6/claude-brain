@@ -1,6 +1,6 @@
 {
  "character": "Akuma",
- "built_from": "sf6.db combo_routes (6882 combos, routes seen 2+ times)",
+ "built_from": "sf6.db combo_routes (7019 combos, routes seen 2+ times)",
  "notes": "Groups every combo that character landed by route and starter type (clean hit / counter hit / punish counter), and writes\ntools/combos/<char>.json: for each route its starter, the Drive and super it needs (from its steps: DRC 3 bars, DR 1 bar, each\nOD move 2 bars; SA1/SA2/SA3 and CA 1/2/3/3 super bars), where it was landed (corner when the victim started within 2.5 of the\nwall), how often, best and median damage per starter type, how often it killed, and the farthest players' distance at the\nfirst hit it was landed from (max_dist; the lethal check only offers a route inside that range), and the oki it leaves when it\ndoesn't kill (oki: the median frame advantage when both players are free again, hits.kd_adv, its range, how many combos it's\nmeasured on, and the most common way the victim got up: hard knockdown, back recovery, normal recovery or none; 2026-11-30).\nMai: route steps tagged \"(Homura)\" are powered-up specials; `stocks` is how many flame stocks the route uses (2026-12-01).\nKimberly (T-136, 2026-12-18): `stocks` is how many spray cans the route throws (a 'Spray can' step 1, 'Double Spray Cans' 2,\nkimberly_stocks.cans_in; a can that opened the combo counts, since combo_routes.stocks_before is read before its throw).\nA route seen fewer than MIN times is left out.\nThe 'hand' section of an existing file (hand-added routes, e.g. from the wiki) is kept as is.\nSuper levels (2026-12-08): every label style the analyzer uses counts: SA1-3, Critical Art / CA (3), \"Super Lv1\" / \"Super LV3\",\n\"Super 01\" / \"Super 2\", \"Misogi (level 2 super)\" (super_level). Before this, those unnamed styles counted as 0 bars.\nComposed super routes (2026-12-08, the 'composed' section): super-ending routes rarely repeat exactly (each one seen once), so\nnone reached MIN and the lethal check never offered a super. For each route in 'seen' without a super, ending in move X,\na \"route > S\" is added for each super S that the character has gone into from X at least TRANS_MIN times in any combo. Its\ndamage is the route's median plus the super's added damage: the median of (combo damage - the median damage of the same\ncombo without the super) over that character's combos ending X > S, grouped by the steps before the super (1-2, 3-4, 5+;\nfalls back to all lengths). Needs ADD_MIN such pairs. Composed routes carry seen 0, `composed_from` and `super_add`; the\nlethal check marks them 'likely'.\nCounter flags (2026-12-16, T-63): `flagged` per route is {starter type: uses} counted only in games whose capture has the\ncounter flags (shotokan/counterflags.py), since an older capture's \"clean hit\" may have been a punish counter. `damage` keeps\nevery game.\nOpening links (T-238, 2026-12-25): the file's `links` is {opening ('X > Y', or 'X > DRC > Y'): {starter type: uses}} over every combo,\nthe ones seen once included, counted by combo_efficiency.link_uses: flagged captures only, and no oki, Drive Rush, perfect\nparry, install, stun or airborne start (those give more frames than the hit type says, or a juggle). lethal_check.links learns what\nan opening needs from it.\nStarters and max_dist (2026-12-17, T-104): a route's starter is the most common starter among its uses that the analyzer\nnamed; a raw action name (RAW_NAME: ASSAULT_ROLE, BAS_STD_CRH, 5220_DRD_ML_ST, 623K_START_OD, _237 ...) never is, and a route\nwhose every use has one is left out (the full move vocabulary is T-90). max_dist is the farthest first-hit distance among the\nuses that starter opened: a use labelled with another starter doesn't set it (Mai 2MP > Ryuuenbu (H) > Hissatsu Shinobi\nBachi (L) read 2.42 units from one use whose first hit was an OD Kachousen landing during a forward dash, starter\nBAS_FORWARD_START, the route read from the 2MP after it; the starter's other 47 uses reach 1.05).\nPatches (T-105, shog 2026-12-18, grill P2 / P4): every use carries its game's patch (games.patch, shotokan/patches.py).\n`patches` per route is {version: uses} (untagged games count only in the pooled fields); a route used on two or more\npatches also gets `by_patch` {version: {seen, killed, best, damage, flagged, max_dist}}, the same fields from that patch's\nuses only (one patch: the pooled fields are that patch's). The file's `patch_order` lists the versions oldest first (the\npatches table's go-lives). Readers ask for a patch's view (lethal_check.library(char, patch), route_view): a route counts\nfrom the newest patch at or before it that saw it (its basis); one whose basis is older is kept, marked stale (\"not seen\nsince the patch\": might have changed), and a route seen only on later patches is left out, so an old set is judged\nagainst its own patch's routes. No data threshold: the first use on a new patch makes a route current again. Composed\nroutes take their base route's `patches` / `by_patch` (the super's added damage is pooled over patches); hand routes have\nno `patches` and count on every patch, never stale.",
  "patch_order": [
   "20230724",
@@ -29,7 +29,7 @@
  ],
  "links": {
   "2HP > Adamant Flame (H)": {
-   "punish counter": 4
+   "punish counter": 5
   },
   "2HP > DRC > 6HP": {
    "punish counter": 1
@@ -52,7 +52,7 @@
    "punish counter": 1
   },
   "2LK > 5LP": {
-   "counter hit": 1,
+   "counter hit": 2,
    "clean hit": 2
   },
   "2LP > 2HP": {
@@ -75,7 +75,7 @@
   "2LP > 5LK": {
    "clean hit": 12,
    "counter hit": 55,
-   "punish counter": 23
+   "punish counter": 24
   },
   "2LP > 5LP": {
    "counter hit": 1,
@@ -128,7 +128,7 @@
    "counter hit": 1
   },
   "2MK > DRC > 2LP": {
-   "counter hit": 3,
+   "counter hit": 4,
    "clean hit": 1,
    "punish counter": 1
   },
@@ -138,20 +138,20 @@
    "counter hit": 78
   },
   "2MK > DRC > 5HP": {
-   "counter hit": 4,
+   "counter hit": 6,
    "clean hit": 8,
    "punish counter": 1
   },
   "2MK > DRC > 5MP": {
    "counter hit": 19,
    "clean hit": 12,
-   "punish counter": 4
+   "punish counter": 5
   },
   "2MK > DRC > 6HP": {
-   "punish counter": 6
+   "punish counter": 7
   },
   "2MK > Gou Hadoken (H)": {
-   "counter hit": 5,
+   "counter hit": 6,
    "punish counter": 3,
    "clean hit": 3
   },
@@ -166,6 +166,9 @@
   "2MK > Gou Hadoken (OD)": {
    "clean hit": 3,
    "counter hit": 1
+  },
+  "2MK > Gou Shoryuken (H)": {
+   "punish counter": 1
   },
   "2MK > Tatsumaki Zanku-Kyaku (M)": {
    "punish counter": 1
@@ -196,7 +199,7 @@
   "2MP > Adamant Flame (M)": {
    "clean hit": 1,
    "counter hit": 7,
-   "punish counter": 6
+   "punish counter": 7
   },
   "2MP > Adamant Flame (OD)": {
    "punish counter": 9
@@ -221,7 +224,7 @@
   },
   "2MP > DRC > 6HP": {
    "counter hit": 39,
-   "punish counter": 28,
+   "punish counter": 29,
    "clean hit": 9
   },
   "2MP > Gou Hadoken (L)": {
@@ -249,7 +252,7 @@
    "counter hit": 2
   },
   "5HK > 2HP": {
-   "punish counter": 40,
+   "punish counter": 41,
    "counter hit": 2
   },
   "5HK > 2MK": {
@@ -288,7 +291,7 @@
    "clean hit": 3
   },
   "5HP > Adamant Flame (OD)": {
-   "counter hit": 6,
+   "counter hit": 7,
    "punish counter": 6
   },
   "5HP > DRC > 2HP": {
@@ -307,7 +310,7 @@
    "punish counter": 1
   },
   "5HP > DRC > 6HP": {
-   "counter hit": 10,
+   "counter hit": 11,
    "punish counter": 14,
    "clean hit": 3
   },
@@ -337,7 +340,7 @@
   "5LK > Adamant Flame (L)": {
    "punish counter": 7,
    "clean hit": 1,
-   "counter hit": 8
+   "counter hit": 9
   },
   "5LK > Adamant Flame (OD)": {
    "punish counter": 1
@@ -359,7 +362,7 @@
    "clean hit": 1
   },
   "5LK > DRC > 5MP": {
-   "counter hit": 5,
+   "counter hit": 6,
    "punish counter": 4
   },
   "5LK > Gou Hadoken (H)": {
@@ -381,6 +384,9 @@
   },
   "5LK > Tatsumaki Zanku-Kyaku (M)": {
    "punish counter": 5
+  },
+  "5LP > 2LK": {
+   "counter hit": 1
   },
   "5LP > 2LP": {
    "counter hit": 5,
@@ -409,7 +415,7 @@
    "punish counter": 1
   },
   "5LP > Gou Hadoken (H)": {
-   "counter hit": 1
+   "counter hit": 2
   },
   "5LP > Gou Hadoken (OD)": {
    "counter hit": 1
@@ -464,8 +470,8 @@
    "punish counter": 3
   },
   "6HP > 2MP": {
-   "punish counter": 7,
-   "counter hit": 13
+   "punish counter": 8,
+   "counter hit": 14
   },
   "6HP > 5LP": {
    "counter hit": 1
@@ -513,8 +519,8 @@
   },
   "Demon Blade Kick (Demon Raid~K) > 2LP": {
    "clean hit": 4,
-   "punish counter": 10,
-   "counter hit": 4
+   "punish counter": 11,
+   "counter hit": 5
   },
   "Demon Blade Kick (Demon Raid~K) > 2MP": {
    "counter hit": 1,
@@ -531,7 +537,7 @@
    "counter hit": 1
   },
   "Drive Impact > 2HP": {
-   "clean hit": 11,
+   "clean hit": 12,
    "counter hit": 1
   },
   "Drive Impact > 4HK": {
@@ -584,9 +590,9 @@
    "punish counter": 1
   },
   "Gou Shoryuken (OD) > Misogi (Gou Shoryuken follow-up)": {
-   "punish counter": 130,
+   "punish counter": 132,
    "counter hit": 21,
-   "clean hit": 5
+   "clean hit": 6
   },
   "SA2 Empyrean's End > 5HP": {
    "punish counter": 1
@@ -595,7 +601,8 @@
    "punish counter": 1
   },
   "Tenmaku Blade Kick (j.2MK) > 2LP": {
-   "punish counter": 2
+   "punish counter": 2,
+   "clean hit": 1
   },
   "Tenmaku Blade Kick (j.2MK) > 2MP": {
    "punish counter": 2
@@ -647,6 +654,9 @@
   "Zanku Hadoken (OD) > 5HK": {
    "counter hit": 1
   },
+  "Zanku Hadoken (OD) > Aerial Tatsumaki Zanku-Kyaku (OD)": {
+   "punish counter": 1
+  },
   "Zanku Hadoken (OD) > DR > 2MP": {
    "counter hit": 1
   },
@@ -665,30 +675,30 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 5,
+   "seen": 6,
    "killed": 0,
    "damage": {
     "punish counter": {
-     "n": 5,
+     "n": 6,
      "best": 2460,
      "median": 2460
     }
    },
    "best": 2460,
    "flagged": {
-    "punish counter": 5
+    "punish counter": 6
    },
    "max_dist": 0.99,
    "oki": {
     "adv": 47,
     "min": 47,
     "max": 57,
-    "n": 5,
+    "n": 6,
     "knockdown": "back recovery"
    },
    "patches": {
     "20261013": 2,
-    "20261217": 3
+    "20261217": 4
    },
    "by_patch": {
     "20261013": {
@@ -708,18 +718,18 @@
      "max_dist": 0.74
     },
     "20261217": {
-     "seen": 3,
+     "seen": 4,
      "killed": 0,
      "best": 2460,
      "damage": {
       "punish counter": {
-       "n": 3,
+       "n": 4,
        "best": 2460,
        "median": 2460
       }
      },
      "flagged": {
-      "punish counter": 3
+      "punish counter": 4
      },
      "max_dist": 0.99
     }
@@ -1500,6 +1510,79 @@
    }
   },
   {
+   "route": "2LK > 5LP > Gou Hadoken (H)",
+   "starter": "2LK",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 930,
+     "median": 930
+    },
+    "counter hit": {
+     "n": 1,
+     "best": 1030,
+     "median": 1030
+    }
+   },
+   "best": 1030,
+   "flagged": {
+    "clean hit": 1,
+    "counter hit": 1
+   },
+   "max_dist": 1.07,
+   "oki": {
+    "adv": -3,
+    "min": -3,
+    "max": -3,
+    "n": 2,
+    "knockdown": "none"
+   },
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 1,
+     "killed": 0,
+     "best": 930,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 930,
+       "median": 930
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 1.07
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 1030,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 1030,
+       "median": 1030
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 0.75
+    }
+   }
+  },
+  {
    "route": "2LK > 2LP",
    "starter": "2LK",
    "position": "corner",
@@ -2178,17 +2261,17 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 12,
+   "seen": 14,
    "killed": 2,
    "damage": {
     "clean hit": {
-     "n": 2,
+     "n": 3,
      "best": 1760,
-     "median": 1435
+     "median": 1760
     },
     "counter hit": {
-     "n": 5,
-     "best": 1170,
+     "n": 6,
+     "best": 1810,
      "median": 1020
     },
     "punish counter": {
@@ -2199,21 +2282,21 @@
    },
    "best": 1820,
    "flagged": {
-    "counter hit": 4,
+    "counter hit": 5,
     "punish counter": 5,
-    "clean hit": 2
+    "clean hit": 3
    },
    "max_dist": 1.23,
    "oki": {
     "adv": 50,
     "min": 32,
     "max": 50,
-    "n": 10,
+    "n": 12,
     "knockdown": "back recovery"
    },
    "patches": {
     "20261013": 10,
-    "20261217": 2
+    "20261217": 4
    },
    "by_patch": {
     "20261013": {
@@ -2245,14 +2328,19 @@
      "max_dist": 1.23
     },
     "20261217": {
-     "seen": 2,
+     "seen": 4,
      "killed": 0,
-     "best": 1020,
+     "best": 1810,
      "damage": {
-      "counter hit": {
+      "clean hit": {
        "n": 1,
-       "best": 1020,
-       "median": 1020
+       "best": 1760,
+       "median": 1760
+      },
+      "counter hit": {
+       "n": 2,
+       "best": 1810,
+       "median": 1415
       },
       "punish counter": {
        "n": 1,
@@ -2262,9 +2350,10 @@
      },
      "flagged": {
       "punish counter": 1,
-      "counter hit": 1
+      "counter hit": 2,
+      "clean hit": 1
      },
-     "max_dist": 0.79
+     "max_dist": 1.13
     }
    }
   },
@@ -3135,7 +3224,7 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 13,
+   "seen": 14,
    "killed": 0,
    "damage": {
     "clean hit": {
@@ -3149,28 +3238,28 @@
      "median": 1470
     },
     "punish counter": {
-     "n": 1,
-     "best": 1470,
-     "median": 1470
+     "n": 2,
+     "best": 1530,
+     "median": 1500
     }
    },
    "best": 1530,
    "flagged": {
     "counter hit": 7,
     "clean hit": 2,
-    "punish counter": 1
+    "punish counter": 2
    },
    "max_dist": 1.31,
    "oki": {
     "adv": 47,
     "min": 37,
     "max": 47,
-    "n": 13,
+    "n": 14,
     "knockdown": "back recovery"
    },
    "patches": {
     "20261013": 11,
-    "20261217": 2
+    "20261217": 3
    },
    "by_patch": {
     "20261013": {
@@ -3202,7 +3291,7 @@
      "max_dist": 1.31
     },
     "20261217": {
-     "seen": 2,
+     "seen": 3,
      "killed": 0,
      "best": 1530,
      "damage": {
@@ -3210,10 +3299,16 @@
        "n": 2,
        "best": 1530,
        "median": 1500
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 1530,
+       "median": 1530
       }
      },
      "flagged": {
-      "counter hit": 2
+      "counter hit": 2,
+      "punish counter": 1
      },
      "max_dist": 0.85
     }
@@ -5354,7 +5449,7 @@
    "drive": 3,
    "super": 0,
    "stocks": 0,
-   "seen": 10,
+   "seen": 11,
    "killed": 0,
    "damage": {
     "clean hit": {
@@ -5363,14 +5458,14 @@
      "median": 2299
     },
     "counter hit": {
-     "n": 3,
+     "n": 4,
      "best": 2399,
      "median": 2399
     }
    },
    "best": 2399,
    "flagged": {
-    "counter hit": 2,
+    "counter hit": 3,
     "clean hit": 5
    },
    "max_dist": 1.3,
@@ -5378,11 +5473,52 @@
     "adv": 34,
     "min": 34,
     "max": 34,
-    "n": 10,
+    "n": 11,
     "knockdown": "back recovery"
    },
    "patches": {
-    "20261013": 10
+    "20261013": 10,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 10,
+     "killed": 0,
+     "best": 2399,
+     "damage": {
+      "clean hit": {
+       "n": 7,
+       "best": 2299,
+       "median": 2299
+      },
+      "counter hit": {
+       "n": 3,
+       "best": 2399,
+       "median": 2399
+      }
+     },
+     "flagged": {
+      "counter hit": 2,
+      "clean hit": 5
+     },
+     "max_dist": 1.3
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 2399,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 2399,
+       "median": 2399
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 1.08
+    }
    }
   },
   {
@@ -6018,11 +6154,11 @@
    "drive": 3,
    "super": 0,
    "stocks": 0,
-   "seen": 2,
+   "seen": 3,
    "killed": 0,
    "damage": {
     "clean hit": {
-     "n": 1,
+     "n": 2,
      "best": 2150,
      "median": 2150
     },
@@ -6034,19 +6170,60 @@
    },
    "best": 2250,
    "flagged": {
-    "clean hit": 1,
+    "clean hit": 2,
     "punish counter": 1
    },
-   "max_dist": 1.16,
+   "max_dist": 1.21,
    "oki": {
     "adv": 47,
     "min": 47,
     "max": 47,
-    "n": 2,
+    "n": 3,
     "knockdown": "back recovery"
    },
    "patches": {
-    "20261013": 2
+    "20261013": 2,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 2,
+     "killed": 0,
+     "best": 2250,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 2150,
+       "median": 2150
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 2250,
+       "median": 2250
+      }
+     },
+     "flagged": {
+      "clean hit": 1,
+      "punish counter": 1
+     },
+     "max_dist": 1.16
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 2150,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 2150,
+       "median": 2150
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 1.21
+    }
    }
   },
   {
@@ -6056,7 +6233,7 @@
    "drive": 3,
    "super": 0,
    "stocks": 0,
-   "seen": 6,
+   "seen": 7,
    "killed": 0,
    "damage": {
     "clean hit": {
@@ -6068,24 +6245,30 @@
      "n": 2,
      "best": 2195,
      "median": 2195
+    },
+    "reversal": {
+     "n": 1,
+     "best": 2195,
+     "median": 2195
     }
    },
    "best": 2195,
    "flagged": {
     "clean hit": 2,
-    "counter hit": 1
+    "counter hit": 1,
+    "reversal": 1
    },
    "max_dist": 1.25,
    "oki": {
     "adv": 41,
     "min": 41,
     "max": 51,
-    "n": 6,
+    "n": 7,
     "knockdown": "back recovery"
    },
    "patches": {
     "20261013": 5,
-    "20261217": 1
+    "20261217": 2
    },
    "by_patch": {
     "20261013": {
@@ -6110,7 +6293,7 @@
      "max_dist": 1.25
     },
     "20261217": {
-     "seen": 1,
+     "seen": 2,
      "killed": 0,
      "best": 2195,
      "damage": {
@@ -6118,10 +6301,16 @@
        "n": 1,
        "best": 2195,
        "median": 2195
+      },
+      "reversal": {
+       "n": 1,
+       "best": 2195,
+       "median": 2195
       }
      },
      "flagged": {
-      "counter hit": 1
+      "counter hit": 1,
+      "reversal": 1
      },
      "max_dist": 0.7
     }
@@ -6134,29 +6323,64 @@
    "drive": 3,
    "super": 0,
    "stocks": 0,
-   "seen": 2,
+   "seen": 3,
    "killed": 0,
    "damage": {
     "punish counter": {
-     "n": 2,
+     "n": 3,
      "best": 2185,
      "median": 2185
     }
    },
    "best": 2185,
    "flagged": {
-    "punish counter": 1
+    "punish counter": 2
    },
    "max_dist": 1.56,
    "oki": {
     "adv": 41,
     "min": 41,
     "max": 41,
-    "n": 2,
+    "n": 3,
     "knockdown": "back recovery"
    },
    "patches": {
-    "20261013": 2
+    "20261013": 2,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 2,
+     "killed": 0,
+     "best": 2185,
+     "damage": {
+      "punish counter": {
+       "n": 2,
+       "best": 2185,
+       "median": 2185
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.56
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 2185,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 2185,
+       "median": 2185
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.29
+    }
    }
   },
   {
@@ -6324,6 +6548,44 @@
    },
    "patches": {
     "20261013": 2
+   }
+  },
+  {
+   "route": "2MK > DRC > 5MP > 2HP > Tatsumaki Zanku-Kyaku (M)",
+   "starter": "2MK",
+   "position": "midscreen",
+   "drive": 3,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 2049,
+     "median": 2049
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 2049,
+     "median": 2049
+    }
+   },
+   "best": 2049,
+   "flagged": {
+    "counter hit": 1,
+    "punish counter": 1
+   },
+   "max_dist": 1.09,
+   "oki": {
+    "adv": 41,
+    "min": 41,
+    "max": 41,
+    "n": 2,
+    "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261217": 2
    }
   },
   {
@@ -6975,7 +7237,7 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 25,
+   "seen": 26,
    "killed": 0,
    "damage": {
     "clean hit": {
@@ -6984,7 +7246,7 @@
      "median": 1060
     },
     "counter hit": {
-     "n": 7,
+     "n": 8,
      "best": 1160,
      "median": 1160
     },
@@ -6997,7 +7259,7 @@
    "best": 1160,
    "flagged": {
     "clean hit": 10,
-    "counter hit": 6,
+    "counter hit": 7,
     "punish counter": 3
    },
    "max_dist": 1.43,
@@ -7005,12 +7267,12 @@
     "adv": -4,
     "min": -4,
     "max": -2,
-    "n": 25,
+    "n": 26,
     "knockdown": "none"
    },
    "patches": {
     "20261013": 20,
-    "20261217": 5
+    "20261217": 6
    },
    "by_patch": {
     "20261013": {
@@ -7042,7 +7304,7 @@
      "max_dist": 1.31
     },
     "20261217": {
-     "seen": 5,
+     "seen": 6,
      "killed": 0,
      "best": 1160,
      "damage": {
@@ -7052,14 +7314,14 @@
        "median": 1060
       },
       "counter hit": {
-       "n": 2,
+       "n": 3,
        "best": 1160,
        "median": 1160
       }
      },
      "flagged": {
       "clean hit": 3,
-      "counter hit": 2
+      "counter hit": 3
      },
      "max_dist": 1.43
     }
@@ -7661,7 +7923,7 @@
    "drive": 4,
    "super": 0,
    "stocks": 0,
-   "seen": 8,
+   "seen": 9,
    "killed": 1,
    "damage": {
     "clean hit": {
@@ -7675,27 +7937,27 @@
      "median": 3900
     },
     "punish counter": {
-     "n": 5,
+     "n": 6,
      "best": 3900,
      "median": 3830
     }
    },
    "best": 3900,
    "flagged": {
-    "punish counter": 4,
+    "punish counter": 5,
     "clean hit": 2
    },
-   "max_dist": 1.37,
+   "max_dist": 1.45,
    "oki": {
     "adv": 31,
     "min": 31,
     "max": 31,
-    "n": 7,
+    "n": 8,
     "knockdown": "back recovery"
    },
    "patches": {
     "20261013": 6,
-    "20261217": 2
+    "20261217": 3
    },
    "by_patch": {
     "20261013": {
@@ -7726,7 +7988,7 @@
      "max_dist": 1.37
     },
     "20261217": {
-     "seen": 2,
+     "seen": 3,
      "killed": 0,
      "best": 3830,
      "damage": {
@@ -7736,16 +7998,16 @@
        "median": 3780
       },
       "punish counter": {
-       "n": 1,
+       "n": 2,
        "best": 3830,
        "median": 3830
       }
      },
      "flagged": {
-      "punish counter": 1,
+      "punish counter": 2,
       "clean hit": 1
      },
-     "max_dist": 1.13
+     "max_dist": 1.45
     }
    }
   },
@@ -8022,7 +8284,7 @@
    "drive": 3,
    "super": 0,
    "stocks": 0,
-   "seen": 17,
+   "seen": 18,
    "killed": 0,
    "damage": {
     "clean hit": {
@@ -8036,7 +8298,7 @@
      "median": 2956
     },
     "punish counter": {
-     "n": 4,
+     "n": 5,
      "best": 2956,
      "median": 2956
     }
@@ -8044,7 +8306,7 @@
    "best": 3211,
    "flagged": {
     "counter hit": 7,
-    "punish counter": 3,
+    "punish counter": 4,
     "clean hit": 3
    },
    "max_dist": 1.93,
@@ -8052,11 +8314,58 @@
     "adv": 34,
     "min": 34,
     "max": 34,
-    "n": 15,
+    "n": 16,
     "knockdown": "back recovery"
    },
    "patches": {
-    "20261013": 17
+    "20261013": 17,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 17,
+     "killed": 0,
+     "best": 3211,
+     "damage": {
+      "clean hit": {
+       "n": 3,
+       "best": 3091,
+       "median": 2836
+      },
+      "counter hit": {
+       "n": 10,
+       "best": 3211,
+       "median": 2956
+      },
+      "punish counter": {
+       "n": 4,
+       "best": 2956,
+       "median": 2956
+      }
+     },
+     "flagged": {
+      "counter hit": 7,
+      "punish counter": 3,
+      "clean hit": 3
+     },
+     "max_dist": 1.93
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 2956,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 2956,
+       "median": 2956
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.53
+    }
    }
   },
   {
@@ -9172,7 +9481,7 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 12,
+   "seen": 13,
    "killed": 0,
    "damage": {
     "clean hit": {
@@ -9186,7 +9495,7 @@
      "median": 2000
     },
     "punish counter": {
-     "n": 2,
+     "n": 3,
      "best": 2000,
      "median": 2000
     }
@@ -9195,18 +9504,65 @@
    "flagged": {
     "clean hit": 1,
     "counter hit": 7,
-    "punish counter": 2
+    "punish counter": 3
    },
    "max_dist": 1.82,
    "oki": {
     "adv": 32,
     "min": 32,
     "max": 42,
-    "n": 12,
+    "n": 13,
     "knockdown": "back recovery"
    },
    "patches": {
-    "20261013": 12
+    "20261013": 12,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 12,
+     "killed": 0,
+     "best": 2380,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 1880,
+       "median": 1880
+      },
+      "counter hit": {
+       "n": 9,
+       "best": 2380,
+       "median": 2000
+      },
+      "punish counter": {
+       "n": 2,
+       "best": 2000,
+       "median": 2000
+      }
+     },
+     "flagged": {
+      "clean hit": 1,
+      "counter hit": 7,
+      "punish counter": 2
+     },
+     "max_dist": 1.82
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 2000,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 2000,
+       "median": 2000
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.74
+    }
    }
   },
   {
@@ -9216,7 +9572,7 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 7,
+   "seen": 8,
    "killed": 0,
    "damage": {
     "clean hit": {
@@ -9230,14 +9586,14 @@
      "median": 2380
     },
     "punish counter": {
-     "n": 3,
+     "n": 4,
      "best": 2010,
      "median": 2000
     }
    },
    "best": 2380,
    "flagged": {
-    "punish counter": 3,
+    "punish counter": 4,
     "counter hit": 2
    },
    "max_dist": 1.34,
@@ -9245,12 +9601,12 @@
     "adv": 32,
     "min": 32,
     "max": 32,
-    "n": 6,
+    "n": 7,
     "knockdown": "hard knockdown"
    },
    "patches": {
     "20261013": 4,
-    "20261217": 3
+    "20261217": 4
    },
    "by_patch": {
     "20261013": {
@@ -9280,7 +9636,7 @@
      "max_dist": 1.34
     },
     "20261217": {
-     "seen": 3,
+     "seen": 4,
      "killed": 0,
      "best": 2380,
      "damage": {
@@ -9290,16 +9646,16 @@
        "median": 2380
       },
       "punish counter": {
-       "n": 1,
+       "n": 2,
        "best": 2010,
-       "median": 2010
+       "median": 1505
       }
      },
      "flagged": {
       "counter hit": 2,
-      "punish counter": 1
+      "punish counter": 2
      },
-     "max_dist": 1.04
+     "max_dist": 1.18
     }
    }
   },
@@ -10767,7 +11123,7 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 13,
+   "seen": 14,
    "killed": 2,
    "damage": {
     "clean hit": {
@@ -10781,14 +11137,14 @@
      "median": 2710
     },
     "punish counter": {
-     "n": 8,
+     "n": 9,
      "best": 3140,
      "median": 1570
     }
    },
    "best": 3140,
    "flagged": {
-    "punish counter": 8,
+    "punish counter": 9,
     "counter hit": 2
    },
    "max_dist": 0.97,
@@ -10796,12 +11152,12 @@
     "adv": 34,
     "min": 34,
     "max": 57,
-    "n": 11,
+    "n": 12,
     "knockdown": "back recovery"
    },
    "patches": {
     "20261013": 8,
-    "20261217": 5
+    "20261217": 6
    },
    "by_patch": {
     "20261013": {
@@ -10832,7 +11188,7 @@
      "max_dist": 0.97
     },
     "20261217": {
-     "seen": 5,
+     "seen": 6,
      "killed": 0,
      "best": 3140,
      "damage": {
@@ -10842,16 +11198,16 @@
        "median": 3140
       },
       "punish counter": {
-       "n": 4,
+       "n": 5,
        "best": 3140,
-       "median": 2355
+       "median": 1570
       }
      },
      "flagged": {
-      "punish counter": 4,
+      "punish counter": 5,
       "counter hit": 1
      },
-     "max_dist": 0.8
+     "max_dist": 0.93
     }
    }
   },
@@ -12186,11 +12542,11 @@
    "drive": 4,
    "super": 0,
    "stocks": 0,
-   "seen": 6,
+   "seen": 7,
    "killed": 0,
    "damage": {
     "counter hit": {
-     "n": 4,
+     "n": 5,
      "best": 4070,
      "median": 4070
     },
@@ -12203,19 +12559,19 @@
    "best": 4070,
    "flagged": {
     "punish counter": 2,
-    "counter hit": 3
+    "counter hit": 4
    },
-   "max_dist": 1.52,
+   "max_dist": 1.55,
    "oki": {
     "adv": 31,
     "min": 31,
     "max": 54,
-    "n": 6,
+    "n": 7,
     "knockdown": "hard knockdown"
    },
    "patches": {
     "20261013": 5,
-    "20261217": 1
+    "20261217": 2
    },
    "by_patch": {
     "20261013": {
@@ -12241,10 +12597,15 @@
      "max_dist": 1.52
     },
     "20261217": {
-     "seen": 1,
+     "seen": 2,
      "killed": 0,
      "best": 4070,
      "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 4070,
+       "median": 4070
+      },
       "punish counter": {
        "n": 1,
        "best": 4070,
@@ -12252,9 +12613,10 @@
       }
      },
      "flagged": {
-      "punish counter": 1
+      "punish counter": 1,
+      "counter hit": 1
      },
-     "max_dist": 1.27
+     "max_dist": 1.55
     }
    }
   },
@@ -12412,7 +12774,7 @@
    "drive": 3,
    "super": 0,
    "stocks": 0,
-   "seen": 10,
+   "seen": 11,
    "killed": 0,
    "damage": {
     "clean hit": {
@@ -12421,7 +12783,7 @@
      "median": 3036
     },
     "counter hit": {
-     "n": 4,
+     "n": 5,
      "best": 3196,
      "median": 3196
     },
@@ -12433,7 +12795,7 @@
    },
    "best": 3196,
    "flagged": {
-    "counter hit": 2,
+    "counter hit": 3,
     "punish counter": 4,
     "clean hit": 1
    },
@@ -12442,12 +12804,12 @@
     "adv": 34,
     "min": 34,
     "max": 44,
-    "n": 10,
+    "n": 11,
     "knockdown": "back recovery"
    },
    "patches": {
     "20261013": 9,
-    "20261217": 1
+    "20261217": 2
    },
    "by_patch": {
     "20261013": {
@@ -12479,10 +12841,15 @@
      "max_dist": 1.57
     },
     "20261217": {
-     "seen": 1,
+     "seen": 2,
      "killed": 0,
      "best": 3196,
      "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 3196,
+       "median": 3196
+      },
       "punish counter": {
        "n": 1,
        "best": 3196,
@@ -12490,9 +12857,10 @@
       }
      },
      "flagged": {
-      "punish counter": 1
+      "punish counter": 1,
+      "counter hit": 1
      },
-     "max_dist": 0.75
+     "max_dist": 1.54
     }
    }
   },
@@ -13942,29 +14310,64 @@
    "drive": 3,
    "super": 0,
    "stocks": 0,
-   "seen": 2,
+   "seen": 3,
    "killed": 0,
    "damage": {
     "counter hit": {
-     "n": 2,
+     "n": 3,
      "best": 1809,
      "median": 1809
     }
    },
    "best": 1809,
    "flagged": {
-    "counter hit": 2
+    "counter hit": 3
    },
-   "max_dist": 1.21,
+   "max_dist": 1.33,
    "oki": {
-    "adv": 46,
+    "adv": 41,
     "min": 41,
     "max": 51,
-    "n": 2,
+    "n": 3,
     "knockdown": "back recovery"
    },
    "patches": {
-    "20261013": 2
+    "20261013": 2,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 2,
+     "killed": 0,
+     "best": 1809,
+     "damage": {
+      "counter hit": {
+       "n": 2,
+       "best": 1809,
+       "median": 1809
+      }
+     },
+     "flagged": {
+      "counter hit": 2
+     },
+     "max_dist": 1.21
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 1809,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 1809,
+       "median": 1809
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 1.33
+    }
    }
   },
   {
@@ -14251,7 +14654,7 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 10,
+   "seen": 11,
    "killed": 0,
    "damage": {
     "clean hit": {
@@ -14260,7 +14663,7 @@
      "median": 1210
     },
     "counter hit": {
-     "n": 5,
+     "n": 6,
      "best": 1270,
      "median": 1270
     },
@@ -14274,19 +14677,19 @@
    "flagged": {
     "punish counter": 3,
     "clean hit": 2,
-    "counter hit": 2
+    "counter hit": 3
    },
    "max_dist": 1.79,
    "oki": {
     "adv": 3,
     "min": 3,
     "max": 3,
-    "n": 10,
+    "n": 11,
     "knockdown": "none"
    },
    "patches": {
     "20261013": 9,
-    "20261217": 1
+    "20261217": 2
    },
    "by_patch": {
     "20261013": {
@@ -14318,18 +14721,18 @@
      "max_dist": 1.79
     },
     "20261217": {
-     "seen": 1,
+     "seen": 2,
      "killed": 0,
      "best": 1270,
      "damage": {
       "counter hit": {
-       "n": 1,
+       "n": 2,
        "best": 1270,
        "median": 1270
       }
      },
      "flagged": {
-      "counter hit": 1
+      "counter hit": 2
      },
      "max_dist": 1.32
     }
@@ -15059,11 +15462,11 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 4,
+   "seen": 5,
    "killed": 0,
    "damage": {
     "counter hit": {
-     "n": 2,
+     "n": 3,
      "best": 1760,
      "median": 1760
     },
@@ -15076,18 +15479,59 @@
    "best": 1760,
    "flagged": {
     "punish counter": 2,
-    "counter hit": 2
+    "counter hit": 3
    },
    "max_dist": 1.37,
    "oki": {
     "adv": 32,
     "min": 32,
-    "max": 32,
-    "n": 4,
+    "max": 42,
+    "n": 5,
     "knockdown": "back recovery"
    },
    "patches": {
-    "20261013": 4
+    "20261013": 4,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 4,
+     "killed": 0,
+     "best": 1760,
+     "damage": {
+      "counter hit": {
+       "n": 2,
+       "best": 1760,
+       "median": 1760
+      },
+      "punish counter": {
+       "n": 2,
+       "best": 1760,
+       "median": 1760
+      }
+     },
+     "flagged": {
+      "punish counter": 2,
+      "counter hit": 2
+     },
+     "max_dist": 1.37
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 1760,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 1760,
+       "median": 1760
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 0.74
+    }
    }
   },
   {
@@ -15487,7 +15931,7 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 2,
+   "seen": 3,
    "killed": 0,
    "damage": {
     "clean hit": {
@@ -15496,25 +15940,65 @@
      "median": 1160
     },
     "counter hit": {
-     "n": 1,
+     "n": 2,
      "best": 920,
      "median": 920
     }
    },
    "best": 1160,
    "flagged": {
-    "counter hit": 1
+    "counter hit": 2
    },
-   "max_dist": 1.26,
+   "max_dist": 1.35,
    "oki": {
-    "adv": 19,
-    "min": -1,
+    "adv": -1,
+    "min": -4,
     "max": 39,
-    "n": 2,
+    "n": 3,
     "knockdown": "none"
    },
    "patches": {
-    "20261013": 2
+    "20261013": 2,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 2,
+     "killed": 0,
+     "best": 1160,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 1160,
+       "median": 1160
+      },
+      "counter hit": {
+       "n": 1,
+       "best": 920,
+       "median": 920
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 1.26
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 920,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 920,
+       "median": 920
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 1.35
+    }
    }
   },
   {
@@ -15818,6 +16302,38 @@
      },
      "max_dist": 1.31
     }
+   }
+  },
+  {
+   "route": "5LP > 2LK",
+   "starter": "5LP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 520,
+     "median": 520
+    }
+   },
+   "best": 520,
+   "flagged": {
+    "counter hit": 2
+   },
+   "max_dist": 0.81,
+   "oki": {
+    "adv": 3,
+    "min": 3,
+    "max": 3,
+    "n": 2,
+    "knockdown": "none"
+   },
+   "patches": {
+    "20261217": 2
    }
   },
   {
@@ -16280,11 +16796,11 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 19,
+   "seen": 20,
    "killed": 1,
    "damage": {
     "clean hit": {
-     "n": 14,
+     "n": 15,
      "best": 2420,
      "median": 2420
     },
@@ -16301,7 +16817,7 @@
    },
    "best": 2840,
    "flagged": {
-    "clean hit": 13,
+    "clean hit": 14,
     "counter hit": 4,
     "punish counter": 1
    },
@@ -16310,12 +16826,12 @@
     "adv": 34,
     "min": 34,
     "max": 44,
-    "n": 18,
+    "n": 19,
     "knockdown": "back recovery"
    },
    "patches": {
     "20261013": 16,
-    "20261217": 3
+    "20261217": 4
    },
    "by_patch": {
     "20261013": {
@@ -16341,12 +16857,12 @@
      "max_dist": 1.18
     },
     "20261217": {
-     "seen": 3,
+     "seen": 4,
      "killed": 0,
      "best": 2420,
      "damage": {
       "clean hit": {
-       "n": 2,
+       "n": 3,
        "best": 2420,
        "median": 2420
       },
@@ -16357,10 +16873,10 @@
       }
      },
      "flagged": {
-      "clean hit": 2,
+      "clean hit": 3,
       "punish counter": 1
      },
-     "max_dist": 0.86
+     "max_dist": 0.99
     }
    }
   },
@@ -16552,11 +17068,11 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 7,
+   "seen": 8,
    "killed": 0,
    "damage": {
     "counter hit": {
-     "n": 5,
+     "n": 6,
      "best": 2380,
      "median": 2380
     },
@@ -16568,7 +17084,7 @@
    },
    "best": 2380,
    "flagged": {
-    "counter hit": 4,
+    "counter hit": 5,
     "punish counter": 2
    },
    "max_dist": 1.12,
@@ -16576,12 +17092,12 @@
     "adv": 32,
     "min": 32,
     "max": 42,
-    "n": 7,
-    "knockdown": "hard knockdown"
+    "n": 8,
+    "knockdown": "back recovery"
    },
    "patches": {
     "20261013": 5,
-    "20261217": 2
+    "20261217": 3
    },
    "by_patch": {
     "20261013": {
@@ -16607,12 +17123,12 @@
      "max_dist": 1.12
     },
     "20261217": {
-     "seen": 2,
+     "seen": 3,
      "killed": 0,
      "best": 2380,
      "damage": {
       "counter hit": {
-       "n": 1,
+       "n": 2,
        "best": 2380,
        "median": 2380
       },
@@ -16623,7 +17139,7 @@
       }
      },
      "flagged": {
-      "counter hit": 1,
+      "counter hit": 2,
       "punish counter": 1
      },
      "max_dist": 0.97
@@ -17520,11 +18036,11 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 3,
+   "seen": 4,
    "killed": 0,
    "damage": {
     "counter hit": {
-     "n": 1,
+     "n": 2,
      "best": 2620,
      "median": 2620
     },
@@ -17537,19 +18053,19 @@
    "best": 2620,
    "flagged": {
     "punish counter": 2,
-    "counter hit": 1
+    "counter hit": 2
    },
-   "max_dist": 0.86,
+   "max_dist": 0.89,
    "oki": {
     "adv": 32,
     "min": 32,
     "max": 32,
-    "n": 3,
+    "n": 4,
     "knockdown": "back recovery"
    },
    "patches": {
     "20261013": 2,
-    "20261217": 1
+    "20261217": 2
    },
    "by_patch": {
     "20261013": {
@@ -17569,20 +18085,20 @@
      "max_dist": 0.86
     },
     "20261217": {
-     "seen": 1,
+     "seen": 2,
      "killed": 0,
      "best": 2620,
      "damage": {
       "counter hit": {
-       "n": 1,
+       "n": 2,
        "best": 2620,
        "median": 2620
       }
      },
      "flagged": {
-      "counter hit": 1
+      "counter hit": 2
      },
-     "max_dist": 0.75
+     "max_dist": 0.89
     }
    }
   },
@@ -17841,7 +18357,7 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 3,
+   "seen": 4,
    "killed": 0,
    "damage": {
     "clean hit": {
@@ -17850,7 +18366,7 @@
      "median": 2200
     },
     "counter hit": {
-     "n": 1,
+     "n": 2,
      "best": 2360,
      "median": 2360
     }
@@ -17858,19 +18374,19 @@
    "best": 2360,
    "flagged": {
     "clean hit": 2,
-    "counter hit": 1
+    "counter hit": 2
    },
    "max_dist": 0.75,
    "oki": {
     "adv": 41,
     "min": 41,
     "max": 41,
-    "n": 3,
+    "n": 4,
     "knockdown": "back recovery"
    },
    "patches": {
     "20261013": 1,
-    "20261217": 2
+    "20261217": 3
    },
    "by_patch": {
     "20261013": {
@@ -17890,7 +18406,7 @@
      "max_dist": 0.7
     },
     "20261217": {
-     "seen": 2,
+     "seen": 3,
      "killed": 0,
      "best": 2360,
      "damage": {
@@ -17900,13 +18416,13 @@
        "median": 2200
       },
       "counter hit": {
-       "n": 1,
+       "n": 2,
        "best": 2360,
        "median": 2360
       }
      },
      "flagged": {
-      "counter hit": 1,
+      "counter hit": 2,
       "clean hit": 1
      },
      "max_dist": 0.75
@@ -19269,6 +19785,79 @@
    }
   },
   {
+   "route": "Demon Blade Kick (Demon Raid~K) > 2LP > Tatsumaki Zanku-Kyaku (L)",
+   "starter": "Demon Blade Kick (Demon Raid~K)",
+   "position": "corner",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 2010,
+     "median": 2010
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 2050,
+     "median": 2050
+    }
+   },
+   "best": 2050,
+   "flagged": {
+    "counter hit": 1,
+    "punish counter": 1
+   },
+   "max_dist": 1.5,
+   "oki": {
+    "adv": 32,
+    "min": 32,
+    "max": 32,
+    "n": 2,
+    "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 1,
+     "killed": 0,
+     "best": 2010,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 2010,
+       "median": 2010
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 1.06
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 2050,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 2050,
+       "median": 2050
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.5
+    }
+   }
+  },
+  {
    "route": "Demon Blade Kick (Demon Raid~K) > 2LP > 5LK > Tatsumaki Zanku-Kyaku (H)",
    "starter": "Demon Blade Kick (Demon Raid~K)",
    "position": "midscreen",
@@ -20219,7 +20808,7 @@
    "drive": 2,
    "super": 0,
    "stocks": 0,
-   "seen": 137,
+   "seen": 139,
    "killed": 18,
    "damage": {
     "clean hit": {
@@ -20233,21 +20822,21 @@
      "median": 1760
     },
     "punish counter": {
-     "n": 61,
+     "n": 62,
      "best": 1885,
      "median": 1760
     },
     "reversal": {
-     "n": 58,
+     "n": 59,
      "best": 1760,
      "median": 1760
     }
    },
    "best": 2060,
    "flagged": {
-    "punish counter": 61,
+    "punish counter": 62,
     "counter hit": 7,
-    "reversal": 37,
+    "reversal": 38,
     "clean hit": 5
    },
    "max_dist": 1.62,
@@ -20255,12 +20844,12 @@
     "adv": 14,
     "min": 14,
     "max": 39,
-    "n": 118,
+    "n": 120,
     "knockdown": "back recovery"
    },
    "patches": {
     "20261013": 100,
-    "20261217": 37
+    "20261217": 39
    },
    "by_patch": {
     "20261013": {
@@ -20298,7 +20887,7 @@
      "max_dist": 1.62
     },
     "20261217": {
-     "seen": 37,
+     "seen": 39,
      "killed": 2,
      "best": 2060,
      "damage": {
@@ -20313,19 +20902,19 @@
        "median": 1760
       },
       "punish counter": {
-       "n": 20,
+       "n": 21,
        "best": 1885,
        "median": 1760
       },
       "reversal": {
-       "n": 11,
+       "n": 12,
        "best": 1760,
        "median": 1760
       }
      },
      "flagged": {
-      "punish counter": 20,
-      "reversal": 11,
+      "punish counter": 21,
+      "reversal": 12,
       "clean hit": 4,
       "counter hit": 2
      },
@@ -20340,11 +20929,11 @@
    "drive": 2,
    "super": 0,
    "stocks": 0,
-   "seen": 175,
+   "seen": 177,
    "killed": 11,
    "damage": {
     "clean hit": {
-     "n": 11,
+     "n": 12,
      "best": 1910,
      "median": 1760
     },
@@ -20354,7 +20943,7 @@
      "median": 1760
     },
     "punish counter": {
-     "n": 73,
+     "n": 74,
      "best": 1760,
      "median": 1760
     },
@@ -20366,22 +20955,22 @@
    },
    "best": 1910,
    "flagged": {
-    "punish counter": 73,
+    "punish counter": 74,
     "reversal": 52,
     "counter hit": 15,
-    "clean hit": 4
+    "clean hit": 5
    },
    "max_dist": 1.76,
    "oki": {
     "adv": 14,
     "min": 14,
     "max": 37,
-    "n": 164,
+    "n": 166,
     "knockdown": "back recovery"
    },
    "patches": {
     "20261013": 132,
-    "20261217": 43
+    "20261217": 45
    },
    "by_patch": {
     "20261013": {
@@ -20419,14 +21008,14 @@
      "max_dist": 1.76
     },
     "20261217": {
-     "seen": 43,
+     "seen": 45,
      "killed": 2,
      "best": 1910,
      "damage": {
       "clean hit": {
-       "n": 3,
+       "n": 4,
        "best": 1910,
-       "median": 1910
+       "median": 1885
       },
       "counter hit": {
        "n": 9,
@@ -20434,7 +21023,7 @@
        "median": 1760
       },
       "punish counter": {
-       "n": 16,
+       "n": 17,
        "best": 1760,
        "median": 1760
       },
@@ -20446,9 +21035,9 @@
      },
      "flagged": {
       "reversal": 15,
-      "punish counter": 16,
+      "punish counter": 17,
       "counter hit": 9,
-      "clean hit": 3
+      "clean hit": 4
      },
      "max_dist": 1.46
     }
@@ -20738,6 +21327,79 @@
    }
   },
   {
+   "route": "Zanku Hadoken (OD) > DR > 5HP > Tatsumaki Zanku-Kyaku (H)",
+   "starter": "Zanku Hadoken (OD)",
+   "position": "midscreen",
+   "drive": 3,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 2668,
+     "median": 2668
+    },
+    "counter hit": {
+     "n": 1,
+     "best": 2689,
+     "median": 2689
+    }
+   },
+   "best": 2689,
+   "flagged": {
+    "clean hit": 1,
+    "counter hit": 1
+   },
+   "max_dist": 1.99,
+   "oki": {
+    "adv": 34,
+    "min": 34,
+    "max": 35,
+    "n": 2,
+    "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 1,
+     "killed": 0,
+     "best": 2668,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 2668,
+       "median": 2668
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 1.49
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 2689,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 2689,
+       "median": 2689
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 1.99
+    }
+   }
+  },
+  {
    "route": "Zanku Hadoken (OD) > DR > 5MK > Bone Crusher Axe Kick (5MK~HK) > Tatsumaki Zanku-Kyaku (M)",
    "starter": "Zanku Hadoken (OD)",
    "position": "corner",
@@ -20837,6 +21499,38 @@
    },
    "patches": {
     "20261013": 2
+   }
+  },
+  {
+   "route": "j.HK > 4HK > Tatsumaki Zanku-Kyaku (M) > Gou Shoryuken (H)",
+   "starter": "j.HK",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "punish counter": {
+     "n": 2,
+     "best": 3460,
+     "median": 3460
+    }
+   },
+   "best": 3460,
+   "flagged": {
+    "punish counter": 2
+   },
+   "max_dist": 1.23,
+   "oki": {
+    "adv": 35,
+    "min": 30,
+    "max": 40,
+    "n": 2,
+    "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261217": 2
    }
   },
   {
@@ -21362,6 +22056,73 @@
    }
   },
   {
+   "route": "j.HP > 2HP > DRC > 6HP > 2HP > Tatsumaki Zanku-Kyaku (H)",
+   "starter": "j.HP",
+   "position": "midscreen",
+   "drive": 3,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 1,
+   "damage": {
+    "punish counter": {
+     "n": 2,
+     "best": 3751,
+     "median": 3506
+    }
+   },
+   "best": 3751,
+   "flagged": {
+    "punish counter": 2
+   },
+   "max_dist": 0.79,
+   "oki": {
+    "adv": 34,
+    "min": 34,
+    "max": 34,
+    "n": 1,
+    "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 1,
+     "killed": 0,
+     "best": 3751,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 3751,
+       "median": 3751
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 0.79
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 1,
+     "best": 3262,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 3262,
+       "median": 3262
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 0.77
+    }
+   }
+  },
+  {
    "route": "j.HP > 2HP > Adamant Flame (H) > Adamant Flame follow-up (214P~6P) (H) > Tatsumaki Zanku-Kyaku (H)",
    "starter": "j.HP",
    "position": "corner",
@@ -21572,7 +22333,7 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 4,
+   "seen": 5,
    "killed": 0,
    "damage": {
     "counter hit": {
@@ -21581,7 +22342,7 @@
      "median": 3000
     },
     "punish counter": {
-     "n": 3,
+     "n": 4,
      "best": 3000,
      "median": 3000
     }
@@ -21589,18 +22350,59 @@
    "best": 3000,
    "flagged": {
     "counter hit": 1,
-    "punish counter": 3
+    "punish counter": 4
    },
    "max_dist": 1.12,
    "oki": {
     "adv": 57,
     "min": 47,
     "max": 57,
-    "n": 4,
+    "n": 5,
     "knockdown": "back recovery"
    },
    "patches": {
-    "20261013": 4
+    "20261013": 4,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 4,
+     "killed": 0,
+     "best": 3000,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 3000,
+       "median": 3000
+      },
+      "punish counter": {
+       "n": 3,
+       "best": 3000,
+       "median": 3000
+      }
+     },
+     "flagged": {
+      "counter hit": 1,
+      "punish counter": 3
+     },
+     "max_dist": 1.12
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 3000,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 3000,
+       "median": 3000
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 0.84
+    }
    }
   },
   {
@@ -22351,6 +23153,79 @@
    }
   },
   {
+   "route": "j.MK > 2MP > Tatsumaki Zanku-Kyaku (M)",
+   "starter": "j.MK",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 3,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 2798,
+     "median": 2798
+    },
+    "punish counter": {
+     "n": 2,
+     "best": 2380,
+     "median": 2190
+    }
+   },
+   "best": 2798,
+   "flagged": {
+    "punish counter": 2,
+    "counter hit": 1
+   },
+   "max_dist": 1.25,
+   "oki": {
+    "adv": 41,
+    "min": 41,
+    "max": 41,
+    "n": 3,
+    "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 2,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 2,
+     "killed": 0,
+     "best": 2380,
+     "damage": {
+      "punish counter": {
+       "n": 2,
+       "best": 2380,
+       "median": 2190
+      }
+     },
+     "flagged": {
+      "punish counter": 2
+     },
+     "max_dist": 1.25
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 2798,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 2798,
+       "median": 2798
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 0.7
+    }
+   }
+  },
+  {
    "route": "j.MK > 5MP > Viscera Piercer (5MP~MP) > Tatsumaki Zanku-Kyaku (H)",
    "starter": "j.MK",
    "position": "midscreen",
@@ -22656,38 +23531,6 @@
    }
   },
   {
-   "route": "j.MK > 2MP > Tatsumaki Zanku-Kyaku (M)",
-   "starter": "j.MK",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 2,
-   "killed": 0,
-   "damage": {
-    "punish counter": {
-     "n": 2,
-     "best": 2380,
-     "median": 2190
-    }
-   },
-   "best": 2380,
-   "flagged": {
-    "punish counter": 2
-   },
-   "max_dist": 1.25,
-   "oki": {
-    "adv": 41,
-    "min": 41,
-    "max": 41,
-    "n": 2,
-    "knockdown": "back recovery"
-   },
-   "patches": {
-    "20261013": 2
-   }
-  },
-  {
    "route": "j.MK > 2LK > 2LP > Tatsumaki Zanku-Kyaku (M)",
    "starter": "j.MK",
    "position": "midscreen",
@@ -22808,13 +23651,13 @@
    "killed": 0,
    "damage": {
     "punish counter": {
-     "n": 5,
+     "n": 6,
      "best": 4805,
      "median": 4805
     }
    },
    "flagged": {
-    "punish counter": 5
+    "punish counter": 6
    },
    "best": 4805,
    "max_dist": 0.99,
@@ -22822,10 +23665,10 @@
    "composed_from": "2HP > Adamant Flame (H) > Adamant Flame follow-up (214P~6P) (H)",
    "super_add": 2345,
    "super_add_n": 2,
-   "transition_seen": 38,
+   "transition_seen": 39,
    "patches": {
     "20261013": 2,
-    "20261217": 3
+    "20261217": 4
    },
    "by_patch": {
     "20261013": {
@@ -22850,13 +23693,13 @@
      "best": 4805,
      "damage": {
       "punish counter": {
-       "n": 3,
+       "n": 4,
        "best": 4805,
        "median": 4805
       }
      },
      "flagged": {
-      "punish counter": 3
+      "punish counter": 4
      },
      "max_dist": 0.99
     }
@@ -22887,7 +23730,7 @@
    "composed_from": "2HP > Adamant Flame (H) > Adamant Flame follow-up (214P~6P) (H)",
    "super_add": 2345,
    "super_add_n": 2,
-   "transition_seen": 38,
+   "transition_seen": 39,
    "patches": {
     "20261013": 1,
     "20261217": 1
@@ -23224,7 +24067,7 @@
    "oki": null,
    "composed_from": "2LP > 2MP > Adamant Flame (M) > Adamant Flame follow-up (214P~6P) (M)",
    "super_add": 2000,
-   "super_add_n": 6,
+   "super_add_n": 7,
    "transition_seen": 11,
    "patches": {
     "20261013": 5,
@@ -23408,7 +24251,7 @@
    "oki": null,
    "composed_from": "2LP > 2MP > Adamant Flame (M) > Adamant Flame follow-up (214P~6P) (M)",
    "super_add": 2000,
-   "super_add_n": 6,
+   "super_add_n": 7,
    "transition_seen": 11,
    "patches": {
     "20261013": 9,
@@ -23621,13 +24464,13 @@
    "killed": 0,
    "damage": {
     "clean hit": {
-     "n": 2,
+     "n": 3,
      "best": 2785,
-     "median": 2460
+     "median": 2785
     },
     "counter hit": {
-     "n": 5,
-     "best": 2195,
+     "n": 6,
+     "best": 2835,
      "median": 2045
     },
     "punish counter": {
@@ -23637,9 +24480,9 @@
     }
    },
    "flagged": {
-    "counter hit": 4,
+    "counter hit": 5,
     "punish counter": 5,
-    "clean hit": 2
+    "clean hit": 3
    },
    "best": 2845,
    "max_dist": 1.23,
@@ -23650,7 +24493,7 @@
    "transition_seen": 24,
    "patches": {
     "20261013": 10,
-    "20261217": 2
+    "20261217": 4
    },
    "by_patch": {
     "20261013": {
@@ -23684,12 +24527,17 @@
     "20261217": {
      "seen": 0,
      "killed": 0,
-     "best": 2045,
+     "best": 2835,
      "damage": {
-      "counter hit": {
+      "clean hit": {
        "n": 1,
-       "best": 2045,
-       "median": 2045
+       "best": 2785,
+       "median": 2785
+      },
+      "counter hit": {
+       "n": 2,
+       "best": 2835,
+       "median": 2440
       },
       "punish counter": {
        "n": 1,
@@ -23699,9 +24547,10 @@
      },
      "flagged": {
       "punish counter": 1,
-      "counter hit": 1
+      "counter hit": 2,
+      "clean hit": 1
      },
-     "max_dist": 0.79
+     "max_dist": 1.13
     }
    }
   },
@@ -23716,13 +24565,13 @@
    "killed": 0,
    "damage": {
     "clean hit": {
-     "n": 2,
+     "n": 3,
      "best": 2752,
-     "median": 2427
+     "median": 2752
     },
     "counter hit": {
-     "n": 5,
-     "best": 2162,
+     "n": 6,
+     "best": 2802,
      "median": 2012
     },
     "punish counter": {
@@ -23732,9 +24581,9 @@
     }
    },
    "flagged": {
-    "counter hit": 4,
+    "counter hit": 5,
     "punish counter": 5,
-    "clean hit": 2
+    "clean hit": 3
    },
    "best": 2812,
    "max_dist": 1.23,
@@ -23745,7 +24594,7 @@
    "transition_seen": 5,
    "patches": {
     "20261013": 10,
-    "20261217": 2
+    "20261217": 4
    },
    "by_patch": {
     "20261013": {
@@ -23779,12 +24628,17 @@
     "20261217": {
      "seen": 0,
      "killed": 0,
-     "best": 2012,
+     "best": 2802,
      "damage": {
-      "counter hit": {
+      "clean hit": {
        "n": 1,
-       "best": 2012,
-       "median": 2012
+       "best": 2752,
+       "median": 2752
+      },
+      "counter hit": {
+       "n": 2,
+       "best": 2802,
+       "median": 2407
       },
       "punish counter": {
        "n": 1,
@@ -23794,9 +24648,10 @@
      },
      "flagged": {
       "punish counter": 1,
-      "counter hit": 1
+      "counter hit": 2,
+      "clean hit": 1
      },
-     "max_dist": 0.79
+     "max_dist": 1.13
     }
    }
   },
@@ -23841,13 +24696,13 @@
    "killed": 0,
    "damage": {
     "clean hit": {
-     "n": 2,
+     "n": 3,
      "best": 2616,
-     "median": 2291
+     "median": 2616
     },
     "counter hit": {
-     "n": 5,
-     "best": 2026,
+     "n": 6,
+     "best": 2666,
      "median": 1876
     },
     "punish counter": {
@@ -23857,9 +24712,9 @@
     }
    },
    "flagged": {
-    "counter hit": 4,
+    "counter hit": 5,
     "punish counter": 5,
-    "clean hit": 2
+    "clean hit": 3
    },
    "best": 2676,
    "max_dist": 1.23,
@@ -23870,7 +24725,7 @@
    "transition_seen": 29,
    "patches": {
     "20261013": 10,
-    "20261217": 2
+    "20261217": 4
    },
    "by_patch": {
     "20261013": {
@@ -23904,12 +24759,17 @@
     "20261217": {
      "seen": 0,
      "killed": 0,
-     "best": 1876,
+     "best": 2666,
      "damage": {
-      "counter hit": {
+      "clean hit": {
        "n": 1,
-       "best": 1876,
-       "median": 1876
+       "best": 2616,
+       "median": 2616
+      },
+      "counter hit": {
+       "n": 2,
+       "best": 2666,
+       "median": 2271
       },
       "punish counter": {
        "n": 1,
@@ -23919,9 +24779,10 @@
      },
      "flagged": {
       "punish counter": 1,
-      "counter hit": 1
+      "counter hit": 2,
+      "clean hit": 1
      },
-     "max_dist": 0.79
+     "max_dist": 1.13
     }
    }
   },
@@ -24355,7 +25216,7 @@
    "composed_from": "2MK > Adamant Flame (H) > Adamant Flame follow-up (214P~6P) (H)",
    "super_add": 2345,
    "super_add_n": 2,
-   "transition_seen": 38,
+   "transition_seen": 39,
    "patches": {
     "20261013": 5,
     "20261217": 1
@@ -24412,7 +25273,7 @@
    "killed": 0,
    "damage": {
     "clean hit": {
-     "n": 1,
+     "n": 2,
      "best": 3687,
      "median": 3687
     },
@@ -24423,18 +25284,59 @@
     }
    },
    "flagged": {
-    "clean hit": 1,
+    "clean hit": 2,
     "punish counter": 1
    },
    "best": 3787,
-   "max_dist": 1.16,
+   "max_dist": 1.21,
    "oki": null,
    "composed_from": "2MK > DRC > 5MP > 2HP > Adamant Flame (H) > Adamant Flame follow-up (214P~6P) (H)",
    "super_add": 1537,
    "super_add_n": 14,
-   "transition_seen": 38,
+   "transition_seen": 39,
    "patches": {
-    "20261013": 2
+    "20261013": 2,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3787,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 3687,
+       "median": 3687
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 3787,
+       "median": 3787
+      }
+     },
+     "flagged": {
+      "clean hit": 1,
+      "punish counter": 1
+     },
+     "max_dist": 1.16
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3687,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 3687,
+       "median": 3687
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 1.21
+    }
    }
   },
   {
@@ -24472,7 +25374,7 @@
    "oki": null,
    "composed_from": "2MK > Adamant Flame (M) > Adamant Flame follow-up (214P~6P) (M)",
    "super_add": 2000,
-   "super_add_n": 6,
+   "super_add_n": 7,
    "transition_seen": 11,
    "patches": {
     "20261013": 3,
@@ -25055,7 +25957,7 @@
    "composed_from": "2MP > 5HP > Adamant Flame (H) > Adamant Flame follow-up (214P~6P) (H)",
    "super_add": 2345,
    "super_add_n": 2,
-   "transition_seen": 38,
+   "transition_seen": 39,
    "patches": {
     "20261013": 14,
     "20261217": 1
@@ -25138,7 +26040,7 @@
    "composed_from": "2MP > Adamant Flame (H) > Adamant Flame follow-up (214P~6P) (H)",
    "super_add": 2345,
    "super_add_n": 2,
-   "transition_seen": 38,
+   "transition_seen": 39,
    "patches": {
     "20261013": 14,
     "20261217": 1
@@ -25208,7 +26110,7 @@
    "composed_from": "2MP > Adamant Flame (H) > Adamant Flame follow-up (214P~6P) (H)",
    "super_add": 2345,
    "super_add_n": 2,
-   "transition_seen": 38,
+   "transition_seen": 39,
    "patches": {
     "20261013": 4
    }
@@ -25243,7 +26145,7 @@
    "composed_from": "2MP > DRC > 6HP > 2HP > Adamant Flame (H) > Adamant Flame follow-up (214P~6P) (H)",
    "super_add": 1537,
    "super_add_n": 14,
-   "transition_seen": 38,
+   "transition_seen": 39,
    "patches": {
     "20261013": 2
    }
@@ -25269,7 +26171,7 @@
      "median": 4000
     },
     "punish counter": {
-     "n": 2,
+     "n": 3,
      "best": 4000,
      "median": 4000
     }
@@ -25277,17 +26179,64 @@
    "flagged": {
     "clean hit": 1,
     "counter hit": 7,
-    "punish counter": 2
+    "punish counter": 3
    },
    "best": 4380,
    "max_dist": 1.82,
    "oki": null,
    "composed_from": "2MP > Adamant Flame (M) > Adamant Flame follow-up (214P~6P) (M)",
    "super_add": 2000,
-   "super_add_n": 6,
+   "super_add_n": 7,
    "transition_seen": 11,
    "patches": {
-    "20261013": 12
+    "20261013": 12,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4380,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 3880,
+       "median": 3880
+      },
+      "counter hit": {
+       "n": 9,
+       "best": 4380,
+       "median": 4000
+      },
+      "punish counter": {
+       "n": 2,
+       "best": 4000,
+       "median": 4000
+      }
+     },
+     "flagged": {
+      "clean hit": 1,
+      "counter hit": 7,
+      "punish counter": 2
+     },
+     "max_dist": 1.82
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4000,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 4000,
+       "median": 4000
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.74
+    }
    }
   },
   {
@@ -25311,13 +26260,13 @@
      "median": 4380
     },
     "punish counter": {
-     "n": 3,
+     "n": 4,
      "best": 4010,
      "median": 4000
     }
    },
    "flagged": {
-    "punish counter": 3,
+    "punish counter": 4,
     "counter hit": 2
    },
    "best": 4380,
@@ -25325,11 +26274,11 @@
    "oki": null,
    "composed_from": "2MP > Adamant Flame (M) > Adamant Flame follow-up (214P~6P) (M)",
    "super_add": 2000,
-   "super_add_n": 6,
+   "super_add_n": 7,
    "transition_seen": 11,
    "patches": {
     "20261013": 4,
-    "20261217": 3
+    "20261217": 4
    },
    "by_patch": {
     "20261013": {
@@ -25369,16 +26318,16 @@
        "median": 4380
       },
       "punish counter": {
-       "n": 1,
+       "n": 2,
        "best": 4010,
-       "median": 4010
+       "median": 3505
       }
      },
      "flagged": {
       "counter hit": 2,
-      "punish counter": 1
+      "punish counter": 2
      },
-     "max_dist": 1.04
+     "max_dist": 1.18
     }
    }
   },
@@ -25407,7 +26356,7 @@
    "composed_from": "2MP > DRC > 2MP > 2HP > Adamant Flame (H) > Adamant Flame follow-up (214P~6P) (H)",
    "super_add": 1537,
    "super_add_n": 14,
-   "transition_seen": 38,
+   "transition_seen": 39,
    "patches": {
     "20261013": 2
    }
@@ -25437,7 +26386,7 @@
    "composed_from": "2MP > DRC (burnout) > 2MP > 2HP > Adamant Flame (H) > Adamant Flame follow-up (214P~6P) (H)",
    "super_add": 1537,
    "super_add_n": 14,
-   "transition_seen": 38,
+   "transition_seen": 39,
    "patches": {
     "20261013": 2
    }
@@ -25473,7 +26422,7 @@
    "composed_from": "2MP > DRC (burnout) > 5MP > 2HP > Adamant Flame (H) > Adamant Flame follow-up (214P~6P) (H)",
    "super_add": 1537,
    "super_add_n": 14,
-   "transition_seen": 38,
+   "transition_seen": 39,
    "patches": {
     "20261013": 2
    }
@@ -26017,7 +26966,7 @@
    "composed_from": "5HK > 2HP > Adamant Flame (H) > Adamant Flame follow-up (214P~6P) (H)",
    "super_add": 2345,
    "super_add_n": 2,
-   "transition_seen": 38,
+   "transition_seen": 39,
    "patches": {
     "20261013": 1,
     "20261217": 1
@@ -26086,7 +27035,7 @@
    "composed_from": "5HK > 5HP > Adamant Flame (H) > Adamant Flame follow-up (214P~6P) (H)",
    "super_add": 2345,
    "super_add_n": 2,
-   "transition_seen": 38,
+   "transition_seen": 39,
    "patches": {
     "20261013": 2
    }
@@ -26115,7 +27064,7 @@
    "oki": null,
    "composed_from": "5HK > 5MP > Viscera Piercer (5MP~MP) > Adamant Flame (M) > Adamant Flame follow-up (214P~6P) (M)",
    "super_add": 2000,
-   "super_add_n": 6,
+   "super_add_n": 7,
    "transition_seen": 11,
    "patches": {
     "20261217": 2
@@ -26210,7 +27159,7 @@
    "oki": null,
    "composed_from": "5HK > 2MP > Adamant Flame (M) > Adamant Flame follow-up (214P~6P) (M)",
    "super_add": 2000,
-   "super_add_n": 6,
+   "super_add_n": 7,
    "transition_seen": 11,
    "patches": {
     "20261013": 2
@@ -26573,7 +27522,7 @@
    "composed_from": "5HP > Adamant Flame (H) > Adamant Flame follow-up (214P~6P) (H)",
    "super_add": 2345,
    "super_add_n": 2,
-   "transition_seen": 38,
+   "transition_seen": 39,
    "patches": {
     "20261013": 19,
     "20261217": 16
@@ -26668,7 +27617,7 @@
    "composed_from": "5HP > Adamant Flame (H) > Adamant Flame follow-up (214P~6P) (H) > Gou Shoryuken (L)",
    "super_add": 2040,
    "super_add_n": 8,
-   "transition_seen": 47,
+   "transition_seen": 50,
    "patches": {
     "20261013": 2,
     "20261217": 1
@@ -26745,7 +27694,7 @@
    "composed_from": "5HP > Adamant Flame (H) > Adamant Flame follow-up (214P~6P) (H)",
    "super_add": 2345,
    "super_add_n": 2,
-   "transition_seen": 38,
+   "transition_seen": 39,
    "patches": {
     "20261013": 5
    }
@@ -26785,7 +27734,7 @@
    "composed_from": "5HP > DRC > 6HP > 2HP > Adamant Flame (H) > Adamant Flame follow-up (214P~6P) (H)",
    "super_add": 1537,
    "super_add_n": 14,
-   "transition_seen": 38,
+   "transition_seen": 39,
    "patches": {
     "20261013": 3
    }
@@ -27010,7 +27959,7 @@
      "median": 3120
     },
     "counter hit": {
-     "n": 5,
+     "n": 6,
      "best": 3180,
      "median": 3180
     },
@@ -27023,7 +27972,7 @@
    "flagged": {
     "punish counter": 3,
     "clean hit": 2,
-    "counter hit": 2
+    "counter hit": 3
    },
    "best": 3180,
    "max_dist": 1.79,
@@ -27034,7 +27983,7 @@
    "transition_seen": 7,
    "patches": {
     "20261013": 9,
-    "20261217": 1
+    "20261217": 2
    },
    "by_patch": {
     "20261013": {
@@ -27071,13 +28020,13 @@
      "best": 3180,
      "damage": {
       "counter hit": {
-       "n": 1,
+       "n": 2,
        "best": 3180,
        "median": 3180
       }
      },
      "flagged": {
-      "counter hit": 1
+      "counter hit": 2
      },
      "max_dist": 1.32
     }
@@ -27202,7 +28151,7 @@
    "oki": null,
    "composed_from": "5LP > 2MP > Adamant Flame (M) > Adamant Flame follow-up (214P~6P) (M)",
    "super_add": 2000,
-   "super_add_n": 6,
+   "super_add_n": 7,
    "transition_seen": 11,
    "patches": {
     "20261013": 3
@@ -27219,7 +28168,7 @@
    "killed": 0,
    "damage": {
     "counter hit": {
-     "n": 2,
+     "n": 3,
      "best": 3760,
      "median": 3760
     },
@@ -27231,17 +28180,58 @@
    },
    "flagged": {
     "punish counter": 2,
-    "counter hit": 2
+    "counter hit": 3
    },
    "best": 3760,
    "max_dist": 1.37,
    "oki": null,
    "composed_from": "5LP > 2MP > Adamant Flame (M) > Adamant Flame follow-up (214P~6P) (M)",
    "super_add": 2000,
-   "super_add_n": 6,
+   "super_add_n": 7,
    "transition_seen": 11,
    "patches": {
-    "20261013": 4
+    "20261013": 4,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3760,
+     "damage": {
+      "counter hit": {
+       "n": 2,
+       "best": 3760,
+       "median": 3760
+      },
+      "punish counter": {
+       "n": 2,
+       "best": 3760,
+       "median": 3760
+      }
+     },
+     "flagged": {
+      "punish counter": 2,
+      "counter hit": 2
+     },
+     "max_dist": 1.37
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3760,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 3760,
+       "median": 3760
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 0.74
+    }
    }
   },
   {
@@ -27268,7 +28258,7 @@
    "oki": null,
    "composed_from": "5LP > 2MK > Adamant Flame (M) > Adamant Flame follow-up (214P~6P) (M)",
    "super_add": 2000,
-   "super_add_n": 6,
+   "super_add_n": 7,
    "transition_seen": 11,
    "patches": {
     "20261013": 2
@@ -27637,7 +28627,7 @@
    "composed_from": "5MK > 5HP > Adamant Flame (H) > Adamant Flame follow-up (214P~6P) (H)",
    "super_add": 2345,
    "super_add_n": 2,
-   "transition_seen": 38,
+   "transition_seen": 39,
    "patches": {
     "20261217": 2
    }
@@ -27666,7 +28656,7 @@
    "oki": null,
    "composed_from": "5MK > Adamant Flame (M) > Adamant Flame follow-up (214P~6P) (M)",
    "super_add": 2000,
-   "super_add_n": 6,
+   "super_add_n": 7,
    "transition_seen": 11,
    "patches": {
     "20261013": 3
@@ -27683,7 +28673,7 @@
    "killed": 0,
    "damage": {
     "counter hit": {
-     "n": 5,
+     "n": 6,
      "best": 4380,
      "median": 4380
     },
@@ -27694,7 +28684,7 @@
     }
    },
    "flagged": {
-    "counter hit": 4,
+    "counter hit": 5,
     "punish counter": 2
    },
    "best": 4380,
@@ -27702,11 +28692,11 @@
    "oki": null,
    "composed_from": "5MP > 2MP > Adamant Flame (M) > Adamant Flame follow-up (214P~6P) (M)",
    "super_add": 2000,
-   "super_add_n": 6,
+   "super_add_n": 7,
    "transition_seen": 11,
    "patches": {
     "20261013": 5,
-    "20261217": 2
+    "20261217": 3
    },
    "by_patch": {
     "20261013": {
@@ -27737,7 +28727,7 @@
      "best": 4380,
      "damage": {
       "counter hit": {
-       "n": 1,
+       "n": 2,
        "best": 4380,
        "median": 4380
       },
@@ -27748,7 +28738,7 @@
       }
      },
      "flagged": {
-      "counter hit": 1,
+      "counter hit": 2,
       "punish counter": 1
      },
      "max_dist": 0.97
@@ -27790,7 +28780,7 @@
    "oki": null,
    "composed_from": "5MP > 2MP > Adamant Flame (M) > Adamant Flame follow-up (214P~6P) (M)",
    "super_add": 2000,
-   "super_add_n": 6,
+   "super_add_n": 7,
    "transition_seen": 11,
    "patches": {
     "20261013": 4,
@@ -27866,7 +28856,7 @@
    "oki": null,
    "composed_from": "5MP > Viscera Piercer (5MP~MP) > Adamant Flame (M) > Adamant Flame follow-up (214P~6P) (M)",
    "super_add": 2000,
-   "super_add_n": 6,
+   "super_add_n": 7,
    "transition_seen": 11,
    "patches": {
     "20261013": 3,
@@ -28420,7 +29410,7 @@
    "killed": 0,
    "damage": {
     "counter hit": {
-     "n": 1,
+     "n": 2,
      "best": 4620,
      "median": 4620
     },
@@ -28432,18 +29422,18 @@
    },
    "flagged": {
     "punish counter": 2,
-    "counter hit": 1
+    "counter hit": 2
    },
    "best": 4620,
-   "max_dist": 0.86,
+   "max_dist": 0.89,
    "oki": null,
    "composed_from": "6HP > 2MP > Adamant Flame (M) > Adamant Flame follow-up (214P~6P) (M)",
    "super_add": 2000,
-   "super_add_n": 6,
+   "super_add_n": 7,
    "transition_seen": 11,
    "patches": {
     "20261013": 2,
-    "20261217": 1
+    "20261217": 2
    },
    "by_patch": {
     "20261013": {
@@ -28468,15 +29458,15 @@
      "best": 4620,
      "damage": {
       "counter hit": {
-       "n": 1,
+       "n": 2,
        "best": 4620,
        "median": 4620
       }
      },
      "flagged": {
-      "counter hit": 1
+      "counter hit": 2
      },
-     "max_dist": 0.75
+     "max_dist": 0.89
     }
    }
   },
@@ -28510,7 +29500,7 @@
    "oki": null,
    "composed_from": "6HP > 2MP > Adamant Flame (M) > Adamant Flame follow-up (214P~6P) (M)",
    "super_add": 2000,
-   "super_add_n": 6,
+   "super_add_n": 7,
    "transition_seen": 11,
    "patches": {
     "20261013": 1,
@@ -28582,7 +29572,7 @@
    "composed_from": "6HP > Kikoku Combination (6HP~6HP) > Gou Shoryuken (L)",
    "super_add": 2040,
    "super_add_n": 8,
-   "transition_seen": 47,
+   "transition_seen": 50,
    "patches": {
     "20261013": 7,
     "20261217": 1
@@ -28711,7 +29701,7 @@
    "oki": null,
    "composed_from": "6MP > 5MK > Adamant Flame (M) > Adamant Flame follow-up (214P~6P) (M)",
    "super_add": 2000,
-   "super_add_n": 6,
+   "super_add_n": 7,
    "transition_seen": 11,
    "patches": {
     "20261013": 2
@@ -28742,7 +29732,7 @@
    "composed_from": "Adamant Flame (H) > 4HK > Gou Hadoken (L) > DR > 5HP > Adamant Flame (H) > Adamant Flame follow-up (214P~6P) (H)",
    "super_add": 1537,
    "super_add_n": 14,
-   "transition_seen": 38,
+   "transition_seen": 39,
    "patches": {
     "20261013": 3
    }
@@ -28874,7 +29864,7 @@
    "oki": null,
    "composed_from": "Demon Blade Kick (Demon Raid~K) > 2MP > Adamant Flame (M) > Adamant Flame follow-up (214P~6P) (M)",
    "super_add": 2000,
-   "super_add_n": 6,
+   "super_add_n": 7,
    "transition_seen": 11,
    "patches": {
     "20261013": 2,
@@ -28944,7 +29934,7 @@
    "oki": null,
    "composed_from": "Demon Blade Kick (Demon Raid~K) > 2MP > Adamant Flame (M) > Adamant Flame follow-up (214P~6P) (M)",
    "super_add": 2000,
-   "super_add_n": 6,
+   "super_add_n": 7,
    "transition_seen": 11,
    "patches": {
     "20261013": 1,
@@ -28982,6 +29972,219 @@
       "punish counter": 1
      },
      "max_dist": 1.21
+    }
+   }
+  },
+  {
+   "route": "Demon Blade Kick (Demon Raid~K) > 2LP > Tatsumaki Zanku-Kyaku (L) > SA2 Empyrean's End",
+   "starter": "Demon Blade Kick (Demon Raid~K)",
+   "position": "corner",
+   "drive": 0,
+   "super": 2,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 3035,
+     "median": 3035
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 3075,
+     "median": 3075
+    }
+   },
+   "flagged": {
+    "counter hit": 1,
+    "punish counter": 1
+   },
+   "best": 3075,
+   "max_dist": 1.5,
+   "oki": null,
+   "composed_from": "Demon Blade Kick (Demon Raid~K) > 2LP > Tatsumaki Zanku-Kyaku (L)",
+   "super_add": 1025,
+   "super_add_n": 2,
+   "transition_seen": 24,
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3035,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 3035,
+       "median": 3035
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 1.06
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3075,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 3075,
+       "median": 3075
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.5
+    }
+   }
+  },
+  {
+   "route": "Demon Blade Kick (Demon Raid~K) > 2LP > Tatsumaki Zanku-Kyaku (L) > SA3 Sip of Calamity",
+   "starter": "Demon Blade Kick (Demon Raid~K)",
+   "position": "corner",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 3002,
+     "median": 3002
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 3042,
+     "median": 3042
+    }
+   },
+   "flagged": {
+    "counter hit": 1,
+    "punish counter": 1
+   },
+   "best": 3042,
+   "max_dist": 1.5,
+   "oki": null,
+   "composed_from": "Demon Blade Kick (Demon Raid~K) > 2LP > Tatsumaki Zanku-Kyaku (L)",
+   "super_add": 992,
+   "super_add_n": 2,
+   "transition_seen": 5,
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3002,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 3002,
+       "median": 3002
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 1.06
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3042,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 3042,
+       "median": 3042
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.5
+    }
+   }
+  },
+  {
+   "route": "Demon Blade Kick (Demon Raid~K) > 2LP > Tatsumaki Zanku-Kyaku (L) > SA1 Messatsu Gohado",
+   "starter": "Demon Blade Kick (Demon Raid~K)",
+   "position": "corner",
+   "drive": 0,
+   "super": 1,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 2866,
+     "median": 2866
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 2906,
+     "median": 2906
+    }
+   },
+   "flagged": {
+    "counter hit": 1,
+    "punish counter": 1
+   },
+   "best": 2906,
+   "max_dist": 1.5,
+   "oki": null,
+   "composed_from": "Demon Blade Kick (Demon Raid~K) > 2LP > Tatsumaki Zanku-Kyaku (L)",
+   "super_add": 856,
+   "super_add_n": 2,
+   "transition_seen": 29,
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 2866,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 2866,
+       "median": 2866
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 1.06
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 2906,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 2906,
+       "median": 2906
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.5
     }
    }
   },
@@ -29118,7 +30321,7 @@
    "composed_from": "Drive Impact > 5HP > Adamant Flame (H) > Adamant Flame follow-up (214P~6P) (H)",
    "super_add": 2345,
    "super_add_n": 2,
-   "transition_seen": 38,
+   "transition_seen": 39,
    "patches": {
     "20261013": 1,
     "20261217": 1
@@ -29465,7 +30668,7 @@
    "oki": null,
    "composed_from": "Zanku Hadoken (H) > 2MP > Adamant Flame (M) > Adamant Flame follow-up (214P~6P) (M)",
    "super_add": 2000,
-   "super_add_n": 6,
+   "super_add_n": 7,
    "transition_seen": 11,
    "patches": {
     "20261013": 2
@@ -29501,7 +30704,7 @@
    "oki": null,
    "composed_from": "Zanku Hadoken (M) > 2MP > Adamant Flame (M) > Adamant Flame follow-up (214P~6P) (M)",
    "super_add": 2000,
-   "super_add_n": 6,
+   "super_add_n": 7,
    "transition_seen": 11,
    "patches": {
     "20261013": 2
@@ -29532,7 +30735,7 @@
    "composed_from": "j.HK > 2HP > Adamant Flame (H) > Adamant Flame follow-up (214P~6P) (H)",
    "super_add": 2345,
    "super_add_n": 2,
-   "transition_seen": 38,
+   "transition_seen": 39,
    "patches": {
     "20261013": 2,
     "20261217": 1
@@ -29597,7 +30800,7 @@
    "composed_from": "j.HK > 5HP > Adamant Flame (H) > Adamant Flame follow-up (214P~6P) (H)",
    "super_add": 2345,
    "super_add_n": 2,
-   "transition_seen": 38,
+   "transition_seen": 39,
    "patches": {
     "20261013": 2,
     "20261217": 1
@@ -29668,7 +30871,7 @@
    "composed_from": "j.HK > 5HP > Adamant Flame (H) > Adamant Flame follow-up (214P~6P) (H)",
    "super_add": 2345,
    "super_add_n": 2,
-   "transition_seen": 38,
+   "transition_seen": 39,
    "patches": {
     "20261013": 1,
     "20261217": 2
@@ -29760,14 +30963,14 @@
      "median": 5345
     },
     "punish counter": {
-     "n": 3,
+     "n": 4,
      "best": 5345,
      "median": 5345
     }
    },
    "flagged": {
     "counter hit": 1,
-    "punish counter": 3
+    "punish counter": 4
    },
    "best": 5345,
    "max_dist": 1.12,
@@ -29775,9 +30978,50 @@
    "composed_from": "j.HP > 2HP > Adamant Flame (H) > Adamant Flame follow-up (214P~6P) (H)",
    "super_add": 2345,
    "super_add_n": 2,
-   "transition_seen": 38,
+   "transition_seen": 39,
    "patches": {
-    "20261013": 4
+    "20261013": 4,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 5345,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 5345,
+       "median": 5345
+      },
+      "punish counter": {
+       "n": 3,
+       "best": 5345,
+       "median": 5345
+      }
+     },
+     "flagged": {
+      "counter hit": 1,
+      "punish counter": 3
+     },
+     "max_dist": 1.12
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 5345,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 5345,
+       "median": 5345
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 0.84
+    }
    }
   },
   {
@@ -29811,7 +31055,7 @@
    "composed_from": "j.HP > 5HP > Adamant Flame (H) > Adamant Flame follow-up (214P~6P) (H)",
    "super_add": 2345,
    "super_add_n": 2,
-   "transition_seen": 38,
+   "transition_seen": 39,
    "patches": {
     "20261217": 2
    }
@@ -30030,7 +31274,7 @@
    "oki": null,
    "composed_from": "j.MK > 2MP > Adamant Flame (M) > Adamant Flame follow-up (214P~6P) (M)",
    "super_add": 2000,
-   "super_add_n": 6,
+   "super_add_n": 7,
    "transition_seen": 11,
    "patches": {
     "20261013": 2,

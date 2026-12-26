@@ -14,10 +14,12 @@ Per combo:
   value      damage + (POSITION[back_dist_end] - POSITION[back_dist_start]) + oki
   cost       (drive_spent - drive_gained) * DRIVE_BAR + super_spent * SUPER_BAR   (damage-equivalents)
   net        value - cost (the aggregate)
-Start condition of each combo (what made the route possible):
-  natural    clean hit, not oki (meaty) and no raw Drive Rush / perfect parry by the attacker in the 2 s before
+Start condition of each combo (what made the route possible; start_cond + Links.cond, the one rule, T-239):
+  natural    clean hit, no raw Drive Rush / perfect parry by the attacker in the 2 s before and not a meaty link
   CH         counter hit (+2 on the starter)        PC   punish counter (+4)
-  DR/meaty   raw Drive Rush starter (+4 on hit) or a hit in oki (likely meaty)     jump-in  starter is a jump attack
+  DR/meaty   raw Drive Rush starter (+4 on hit), or a hit in oki (likely meaty) whose opening is a link: the button recovers
+             sooner after a late contact. A cancel (a Drive Rush cancel too) or a target combo's second hit starts at contact, so
+             in oki it only gets what the hit type gives      jump-in  starter is a jump attack
 Route requirement: the weakest condition the route has been seen to work from (natural needs 2+ natural uses and 10%+ of
 its uses), raised by what the opening link needs (Links.need, T-238: the frame data, a button's hit advantage or the hitstun
 left at the cancel vs the next move's startup, measured > Capcom > wiki, T-188, checked against where the link has been landed)
@@ -163,6 +165,24 @@ def link_frames(ch, route):
     return ('special', sb - adv) if can.strip() in ('-', '', 'SA') else (None, None)   # any other column: a cancel we can't time
 
 
+HIT_COND = {'clean hit': 'natural', 'counter hit': 'CH', 'punish counter': 'PC'}
+CONTACT = ('cancel', 'target')   # link_frames kinds that start when the first move makes contact
+
+
+def at_contact(ch, route):
+    """True when the route's opening starts at contact (a cancel into a special, a target combo's second hit, a Drive Rush cancel),
+    so a meaty hit gives it nothing. Links need the first move to recover; what link_frames can't tell keeps the meaty."""
+    return (link_key(route) or '').split(' > ')[1:2] == ['DRC'] or link_frames(ch, route)[0] in CONTACT
+
+
+def start_cond(starter, kind, situation, rush):
+    """(condition, meaty) a hit gives whatever the route: 'jump-in', 'DR/meaty' after a raw Drive Rush or perfect parry (rush),
+    else the hit type's. meaty: an okizeme hit without a rush, which gives links more (Links.cond; T-239)."""
+    if (starter or '').startswith('j.'): return 'jump-in', False
+    if rush: return 'DR/meaty', False
+    return HIT_COND.get(kind, 'DR/meaty'), situation == 'oki'
+
+
 def link_need(ch, route):
     """What the route's first link needs, from frame data alone (shog, 2026-12-01; measured > Capcom > wiki since T-188; cancels
     timed since T-238, link_frames): fits as it is: natural; 1-2 frames short needs a counter hit (+2), 3-4 a punish counter
@@ -202,7 +222,8 @@ def link_uses(con, char=None):
     """{character: {link_key: {hit kind: uses}}}: where each opening link has been landed, counting only uses that say something
     about it on that hit: a grounded opponent, in a game whose capture has the counter flags (an older capture's hit type is an
     estimate, shotokan/counterflags.py), not in oki or within 2 timer ticks of the attacker's raw Drive Rush or perfect parry (more
-    frames) or out of a Drive Rush cancelled from an earlier button (+4 too),
+    frames; a cancel in oki gets none, T-239, but the opponent there is often still getting up or jumping, so it proves nothing
+    either) or out of a Drive Rush cancelled from an earlier button (+4 too),
     not with an install running and not on a stunned opponent. Combos that killed count (T-238)."""
     rush = {(rid, rnd, p, t - i) for rid, rnd, p, t, typ in con.execute("""SELECT replay_id, round, player_id, round_timer, type FROM events
                 WHERE round_timer IS NOT NULL AND (type IN ('raw drive rush', 'perfect parry')
@@ -236,7 +257,7 @@ class Links:
       6. Button > Drive Rush cancel > button: the weakest start seen, else a punish counter (T-63); one counter hit is enough."""
 
     def __init__(self, char, uses=None):
-        self.char, self.uses, self._need = char, uses or {}, {}
+        self.char, self.uses, self._need, self._contact = char, uses or {}, {}, {}
         self.opener = C.defaultdict(C.Counter)   # the first move's uses over all its combos
         for k, c in self.uses.items(): self.opener[k.split(' > ')[0]].update(c)
 
@@ -280,6 +301,18 @@ class Links:
             known = [n for pat, n in REQUIRES.get(self.char, []) if re.search(pat, route)]
             self._need[route] = max([n for n in known + [self._first(route)] if n] or ['natural'], key=COND_ORDER.index)
         return self._need[route]
+
+    def cond(self, route, cond, meaty=False):
+        """What a hit (start_cond) gives this route's opening: DR/meaty on a meaty hit, unless the opening starts at contact."""
+        if not meaty: return cond
+        if route not in self._contact: self._contact[route] = at_contact(self.char, route)
+        return cond if self._contact[route] else 'DR/meaty'
+
+    def works(self, route, cond, meaty=False):
+        """Whether the opening works from this hit (start_cond's condition and meaty; a jump-in counts as a clean hit)."""
+        need = COND_ORDER.index(self.need(route))
+        if need <= COND_ORDER.index('natural' if cond == 'jump-in' else cond): return True
+        return meaty and need <= COND_ORDER.index(self.cond(route, cond, meaty))
 
 
 REQUIRES = {'Cammy': [(r'^2HP > 4HK', 'CH'),      # 2HP is +7 on hit, 4HK starts on frame 9: needs +2 (CH), +4 (PC) or Drive Rush
@@ -373,6 +406,8 @@ def build(con):
     rush = set()   # (replay, round, player, timer): raw Drive Rush or perfect parry (Drive Rush from parry is raw too)
     for rid, rnd, pid, t in con.execute("SELECT replay_id, round, player_id, round_timer FROM events WHERE type IN ('raw drive rush', 'perfect parry')"):
         rush.add((rid, rnd, pid, t))
+    lu = link_uses(con)
+    links = {ch: Links(ch, lu.get(ch)) for ch, in con.execute('SELECT DISTINCT attacker_char FROM hits')}
     rows = []
     for (hid, rid, rnd, t, aid, ch, st, kind, sit, dmg, ds, dg, ss, kn, kd, bs, be, carry, route, sw, dst, inst, stn, vstate, flg) in con.execute(f"""
             SELECT h.hit_id, h.replay_id, h.round, h.round_timer, h.attacker_id, h.attacker_char, h.starter, h.hit_kind, h.situation, h.damage,
@@ -381,9 +416,7 @@ def build(con):
             FROM hits h JOIN combo_routes r USING (hit_id) JOIN sets s ON s.set_key = h.set_key
             WHERE {X} AND h.hit_kind NOT IN ('throw', 'reversal') AND r.killed = 0 AND r.carry IS NOT NULL"""):
         ds, dg, ss = ds or 0, dg or 0, ss or 0
-        if (st or '').startswith('j.'): cond = 'jump-in'
-        elif any((rid, rnd, aid, t + i) in rush for i in range(3)) or sit == 'oki': cond = 'DR/meaty'
-        else: cond = {'clean hit': 'natural', 'counter hit': 'CH', 'punish counter': 'PC'}.get(kind, 'DR/meaty')
+        cond = links[ch].cond(route, *start_cond(st, kind, sit, any((rid, rnd, aid, t + i) in rush for i in range(3))))
         oki = oki_value(kn, kd)
         value = dmg + POS[pos_bucket(be)] - POS[pos_bucket(bs)] + oki
         db, sb = PER.get(ch, (DRIVE_BAR, SUPER_BAR))
@@ -401,8 +434,6 @@ def build(con):
     # route requirement: weakest condition seen to work (natural: 2+ uses and 10%+ of them), then the known-link overrides;
     # natural / CH only from captures with the counter flags (2026-12-16, T-63: link_cond)
     uses = C.defaultdict(C.Counter)
-    lu = link_uses(con)
-    links = {ch: Links(ch, lu.get(ch)) for ch in {r['char'] for r in rows}}
     for r in rows: uses[(r['char'], r['route'])][link_cond(r)] += 1
     req = {}
     for (ch, route), cnt in uses.items():

@@ -2,6 +2,10 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.5.29 (2026-12-26, Lethal check: okizeme helps links, not cancels; two coaching rules)
+- T-239: skills: `sf6-coach-shog` gets two rules (meaty buttons pay through links, not cancels; when to spend super that doesn't kill); `sf6-character-notes` gets `meaty-links.md`.
+- T-239: bundled tools: the lethal check and combo sheets don't give cancels extra frames on an okizeme hit; super left unspent counts only routes without a super.
+
 ## 0.5.28 (2026-12-25, Lethal check: combos only on the hits they work from)
 - T-238: bundled tools: the lethal check and combo sheets only offer an opening link on the hit it works from (clean hit, counter hit, punish counter).
 

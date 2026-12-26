@@ -1,6 +1,6 @@
 {
  "character": "AKI",
- "built_from": "sf6.db combo_routes (6287 combos, routes seen 2+ times)",
+ "built_from": "sf6.db combo_routes (6327 combos, routes seen 2+ times)",
  "notes": "Groups every combo that character landed by route and starter type (clean hit / counter hit / punish counter), and writes\ntools/combos/<char>.json: for each route its starter, the Drive and super it needs (from its steps: DRC 3 bars, DR 1 bar, each\nOD move 2 bars; SA1/SA2/SA3 and CA 1/2/3/3 super bars), where it was landed (corner when the victim started within 2.5 of the\nwall), how often, best and median damage per starter type, how often it killed, and the farthest players' distance at the\nfirst hit it was landed from (max_dist; the lethal check only offers a route inside that range), and the oki it leaves when it\ndoesn't kill (oki: the median frame advantage when both players are free again, hits.kd_adv, its range, how many combos it's\nmeasured on, and the most common way the victim got up: hard knockdown, back recovery, normal recovery or none; 2026-11-30).\nMai: route steps tagged \"(Homura)\" are powered-up specials; `stocks` is how many flame stocks the route uses (2026-12-01).\nKimberly (T-136, 2026-12-18): `stocks` is how many spray cans the route throws (a 'Spray can' step 1, 'Double Spray Cans' 2,\nkimberly_stocks.cans_in; a can that opened the combo counts, since combo_routes.stocks_before is read before its throw).\nA route seen fewer than MIN times is left out.\nThe 'hand' section of an existing file (hand-added routes, e.g. from the wiki) is kept as is.\nSuper levels (2026-12-08): every label style the analyzer uses counts: SA1-3, Critical Art / CA (3), \"Super Lv1\" / \"Super LV3\",\n\"Super 01\" / \"Super 2\", \"Misogi (level 2 super)\" (super_level). Before this, those unnamed styles counted as 0 bars.\nComposed super routes (2026-12-08, the 'composed' section): super-ending routes rarely repeat exactly (each one seen once), so\nnone reached MIN and the lethal check never offered a super. For each route in 'seen' without a super, ending in move X,\na \"route > S\" is added for each super S that the character has gone into from X at least TRANS_MIN times in any combo. Its\ndamage is the route's median plus the super's added damage: the median of (combo damage - the median damage of the same\ncombo without the super) over that character's combos ending X > S, grouped by the steps before the super (1-2, 3-4, 5+;\nfalls back to all lengths). Needs ADD_MIN such pairs. Composed routes carry seen 0, `composed_from` and `super_add`; the\nlethal check marks them 'likely'.\nCounter flags (2026-12-16, T-63): `flagged` per route is {starter type: uses} counted only in games whose capture has the\ncounter flags (shotokan/counterflags.py), since an older capture's \"clean hit\" may have been a punish counter. `damage` keeps\nevery game.\nOpening links (T-238, 2026-12-25): the file's `links` is {opening ('X > Y', or 'X > DRC > Y'): {starter type: uses}} over every combo,\nthe ones seen once included, counted by combo_efficiency.link_uses: flagged captures only, and no oki, Drive Rush, perfect\nparry, install, stun or airborne start (those give more frames than the hit type says, or a juggle). lethal_check.links learns what\nan opening needs from it.\nStarters and max_dist (2026-12-17, T-104): a route's starter is the most common starter among its uses that the analyzer\nnamed; a raw action name (RAW_NAME: ASSAULT_ROLE, BAS_STD_CRH, 5220_DRD_ML_ST, 623K_START_OD, _237 ...) never is, and a route\nwhose every use has one is left out (the full move vocabulary is T-90). max_dist is the farthest first-hit distance among the\nuses that starter opened: a use labelled with another starter doesn't set it (Mai 2MP > Ryuuenbu (H) > Hissatsu Shinobi\nBachi (L) read 2.42 units from one use whose first hit was an OD Kachousen landing during a forward dash, starter\nBAS_FORWARD_START, the route read from the 2MP after it; the starter's other 47 uses reach 1.05).\nPatches (T-105, shog 2026-12-18, grill P2 / P4): every use carries its game's patch (games.patch, shotokan/patches.py).\n`patches` per route is {version: uses} (untagged games count only in the pooled fields); a route used on two or more\npatches also gets `by_patch` {version: {seen, killed, best, damage, flagged, max_dist}}, the same fields from that patch's\nuses only (one patch: the pooled fields are that patch's). The file's `patch_order` lists the versions oldest first (the\npatches table's go-lives). Readers ask for a patch's view (lethal_check.library(char, patch), route_view): a route counts\nfrom the newest patch at or before it that saw it (its basis); one whose basis is older is kept, marked stale (\"not seen\nsince the patch\": might have changed), and a route seen only on later patches is left out, so an old set is judged\nagainst its own patch's routes. No data threshold: the first use on a new patch makes a route current again. Composed\nroutes take their base route's `patches` / `by_patch` (the super's added damage is pooled over patches); hand routes have\nno `patches` and count on every patch, never stale.",
  "patch_order": [
   "20230724",
@@ -35,7 +35,7 @@
    "punish counter": 1
   },
   "2HK > DR > 5LK": {
-   "punish counter": 27
+   "punish counter": 28
   },
   "2HK > SA1 Deadly Implication": {
    "counter hit": 5,
@@ -69,8 +69,8 @@
    "clean hit": 1
   },
   "2LP > 5LP": {
-   "punish counter": 9,
-   "counter hit": 11,
+   "punish counter": 10,
+   "counter hit": 12,
    "clean hit": 2
   },
   "2LP > 5MK": {
@@ -78,7 +78,7 @@
   },
   "2LP > 5MP": {
    "counter hit": 18,
-   "punish counter": 12
+   "punish counter": 13
   },
   "2LP > Serpent Lash (H)": {
    "counter hit": 17,
@@ -215,7 +215,8 @@
    "counter hit": 1
   },
   "5LK > Toxic Wreath": {
-   "clean hit": 1
+   "clean hit": 1,
+   "punish counter": 1
   },
   "5LP > 2LP": {
    "counter hit": 2,
@@ -231,11 +232,11 @@
    "clean hit": 2
   },
   "5MK > 2HP": {
-   "punish counter": 10
+   "punish counter": 11
   },
   "5MK > 2MP": {
    "counter hit": 9,
-   "punish counter": 1
+   "punish counter": 2
   },
   "5MK > 5HK": {
    "punish counter": 1
@@ -383,7 +384,7 @@
   },
   "Nightshade Pulse (L) > Nightshade Chaser": {
    "punish counter": 3,
-   "counter hit": 8,
+   "counter hit": 9,
    "clean hit": 1
   },
   "Nightshade Pulse (OD) > DR > 5HK": {
@@ -633,6 +634,65 @@
    },
    "patches": {
     "20261013": 2
+   }
+  },
+  {
+   "route": "2HK > DR > 5LK > Serpent Lash (M) > DR > 5HK > Cruel Fate (OD) > SA1 Deadly Implication",
+   "starter": "2HK",
+   "position": "corner",
+   "drive": 4,
+   "super": 1,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 2,
+   "damage": {
+    "punish counter": {
+     "n": 2,
+     "best": 3291,
+     "median": 3230
+    }
+   },
+   "best": 3291,
+   "flagged": {
+    "punish counter": 1
+   },
+   "max_dist": 1.77,
+   "oki": null,
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 1,
+     "killed": 1,
+     "best": 3170,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 3170,
+       "median": 3170
+      }
+     },
+     "flagged": {},
+     "max_dist": 1.63
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 1,
+     "best": 3291,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 3291,
+       "median": 3291
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.77
+    }
    }
   },
   {
@@ -1531,13 +1591,115 @@
    }
   },
   {
+   "route": "2LP > 5MP > Serpent Lash (H)",
+   "starter": "2LP",
+   "position": "corner",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 11,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 6,
+     "best": 1397,
+     "median": 1397
+    },
+    "punish counter": {
+     "n": 3,
+     "best": 1561,
+     "median": 1397
+    },
+    "reversal": {
+     "n": 2,
+     "best": 1397,
+     "median": 1397
+    }
+   },
+   "best": 1561,
+   "flagged": {
+    "counter hit": 3,
+    "punish counter": 3,
+    "reversal": 1
+   },
+   "max_dist": 1.3,
+   "oki": {
+    "adv": 44,
+    "min": 44,
+    "max": 67,
+    "n": 11,
+    "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 6,
+    "20261217": 5
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 6,
+     "killed": 0,
+     "best": 1397,
+     "damage": {
+      "counter hit": {
+       "n": 4,
+       "best": 1397,
+       "median": 1397
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 1397,
+       "median": 1397
+      },
+      "reversal": {
+       "n": 1,
+       "best": 1397,
+       "median": 1397
+      }
+     },
+     "flagged": {
+      "counter hit": 1,
+      "punish counter": 1
+     },
+     "max_dist": 1.2
+    },
+    "20261217": {
+     "seen": 5,
+     "killed": 0,
+     "best": 1561,
+     "damage": {
+      "counter hit": {
+       "n": 2,
+       "best": 1397,
+       "median": 1397
+      },
+      "punish counter": {
+       "n": 2,
+       "best": 1561,
+       "median": 1479
+      },
+      "reversal": {
+       "n": 1,
+       "best": 1397,
+       "median": 1397
+      }
+     },
+     "flagged": {
+      "punish counter": 2,
+      "counter hit": 2,
+      "reversal": 1
+     },
+     "max_dist": 1.3
+    }
+   }
+  },
+  {
    "route": "2LP > 5LP > Hun Dun (5LP~LP) > Serpent Lash (H)",
    "starter": "2LP",
    "position": "midscreen",
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 22,
+   "seen": 24,
    "killed": 0,
    "damage": {
     "clean hit": {
@@ -1546,12 +1708,12 @@
      "median": 1237
     },
     "counter hit": {
-     "n": 8,
+     "n": 9,
      "best": 1407,
-     "median": 1352
+     "median": 1297
     },
     "punish counter": {
-     "n": 4,
+     "n": 5,
      "best": 1407,
      "median": 1297
     },
@@ -1563,8 +1725,8 @@
    },
    "best": 1407,
    "flagged": {
-    "punish counter": 4,
-    "counter hit": 6,
+    "punish counter": 5,
+    "counter hit": 7,
     "reversal": 6,
     "clean hit": 1
    },
@@ -1573,12 +1735,12 @@
     "adv": 44,
     "min": 44,
     "max": 68,
-    "n": 19,
+    "n": 21,
     "knockdown": "back recovery"
    },
    "patches": {
     "20261013": 17,
-    "20261217": 5
+    "20261217": 7
    },
    "by_patch": {
     "20261013": {
@@ -1616,24 +1778,24 @@
      "max_dist": 0.95
     },
     "20261217": {
-     "seen": 5,
+     "seen": 7,
      "killed": 0,
      "best": 1407,
      "damage": {
       "counter hit": {
-       "n": 3,
+       "n": 4,
        "best": 1407,
-       "median": 1407
+       "median": 1352
       },
       "punish counter": {
-       "n": 2,
+       "n": 3,
        "best": 1297,
        "median": 1297
       }
      },
      "flagged": {
-      "counter hit": 3,
-      "punish counter": 2
+      "counter hit": 4,
+      "punish counter": 3
      },
      "max_dist": 0.94
     }
@@ -1824,101 +1986,6 @@
       "punish counter": 1
      },
      "max_dist": 1.15
-    }
-   }
-  },
-  {
-   "route": "2LP > 5MP > Serpent Lash (H)",
-   "starter": "2LP",
-   "position": "corner",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 9,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 6,
-     "best": 1397,
-     "median": 1397
-    },
-    "punish counter": {
-     "n": 2,
-     "best": 1397,
-     "median": 1397
-    },
-    "reversal": {
-     "n": 1,
-     "best": 1397,
-     "median": 1397
-    }
-   },
-   "best": 1397,
-   "flagged": {
-    "counter hit": 3,
-    "punish counter": 2
-   },
-   "max_dist": 1.3,
-   "oki": {
-    "adv": 44,
-    "min": 44,
-    "max": 67,
-    "n": 9,
-    "knockdown": "hard knockdown"
-   },
-   "patches": {
-    "20261013": 6,
-    "20261217": 3
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 6,
-     "killed": 0,
-     "best": 1397,
-     "damage": {
-      "counter hit": {
-       "n": 4,
-       "best": 1397,
-       "median": 1397
-      },
-      "punish counter": {
-       "n": 1,
-       "best": 1397,
-       "median": 1397
-      },
-      "reversal": {
-       "n": 1,
-       "best": 1397,
-       "median": 1397
-      }
-     },
-     "flagged": {
-      "counter hit": 1,
-      "punish counter": 1
-     },
-     "max_dist": 1.2
-    },
-    "20261217": {
-     "seen": 3,
-     "killed": 0,
-     "best": 1397,
-     "damage": {
-      "counter hit": {
-       "n": 2,
-       "best": 1397,
-       "median": 1397
-      },
-      "punish counter": {
-       "n": 1,
-       "best": 1397,
-       "median": 1397
-      }
-     },
-     "flagged": {
-      "punish counter": 1,
-      "counter hit": 2
-     },
-     "max_dist": 1.3
     }
    }
   },
@@ -6834,7 +6901,7 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 11,
+   "seen": 12,
    "killed": 0,
    "damage": {
     "clean hit": {
@@ -6848,26 +6915,26 @@
      "median": 3087
     },
     "punish counter": {
-     "n": 6,
+     "n": 7,
      "best": 3087,
      "median": 3007
     }
    },
    "best": 3087,
    "flagged": {
-    "punish counter": 6
+    "punish counter": 7
    },
-   "max_dist": 1.44,
+   "max_dist": 1.5,
    "oki": {
     "adv": 44,
     "min": 44,
     "max": 54,
-    "n": 11,
+    "n": 12,
     "knockdown": "hard knockdown"
    },
    "patches": {
     "20261013": 8,
-    "20261217": 3
+    "20261217": 4
    },
    "by_patch": {
     "20261013": {
@@ -6897,20 +6964,20 @@
      "max_dist": 1.44
     },
     "20261217": {
-     "seen": 3,
+     "seen": 4,
      "killed": 0,
      "best": 3087,
      "damage": {
       "punish counter": {
-       "n": 3,
+       "n": 4,
        "best": 3087,
-       "median": 3087
+       "median": 2332
       }
      },
      "flagged": {
-      "punish counter": 3
+      "punish counter": 4
      },
-     "max_dist": 0.96
+     "max_dist": 1.5
     }
    }
   },
@@ -7924,8 +7991,8 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 4,
-   "killed": 4,
+   "seen": 5,
+   "killed": 5,
    "damage": {
     "counter hit": {
      "n": 2,
@@ -7933,20 +8000,20 @@
      "median": 1181
     },
     "punish counter": {
-     "n": 2,
+     "n": 3,
      "best": 1566,
-     "median": 1396
+     "median": 1227
     }
    },
    "best": 1566,
    "flagged": {
-    "punish counter": 2
+    "punish counter": 3
    },
    "max_dist": 1.48,
    "oki": null,
    "patches": {
     "20261013": 2,
-    "20261217": 2
+    "20261217": 3
    },
    "by_patch": {
     "20261013": {
@@ -7964,20 +8031,20 @@
      "max_dist": 1.48
     },
     "20261217": {
-     "seen": 2,
-     "killed": 2,
+     "seen": 3,
+     "killed": 3,
      "best": 1566,
      "damage": {
       "punish counter": {
-       "n": 2,
+       "n": 3,
        "best": 1566,
-       "median": 1396
+       "median": 1227
       }
      },
      "flagged": {
-      "punish counter": 2
+      "punish counter": 3
      },
-     "max_dist": 0.79
+     "max_dist": 1.42
     }
    }
   },
@@ -8901,7 +8968,7 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 2,
+   "seen": 3,
    "killed": 0,
    "damage": {
     "clean hit": {
@@ -8913,23 +8980,29 @@
      "n": 1,
      "best": 942,
      "median": 942
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 942,
+     "median": 942
     }
    },
    "best": 942,
    "flagged": {
-    "clean hit": 1
+    "clean hit": 1,
+    "punish counter": 1
    },
-   "max_dist": 0.99,
+   "max_dist": 1.02,
    "oki": {
     "adv": 40,
     "min": 40,
-    "max": 40,
-    "n": 2,
+    "max": 50,
+    "n": 3,
     "knockdown": "back recovery"
    },
    "patches": {
     "20261013": 1,
-    "20261217": 1
+    "20261217": 2
    },
    "by_patch": {
     "20261013": {
@@ -8947,20 +9020,26 @@
      "max_dist": 0.99
     },
     "20261217": {
-     "seen": 1,
+     "seen": 2,
      "killed": 0,
-     "best": 882,
+     "best": 942,
      "damage": {
       "clean hit": {
        "n": 1,
        "best": 882,
        "median": 882
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 942,
+       "median": 942
       }
      },
      "flagged": {
-      "clean hit": 1
+      "clean hit": 1,
+      "punish counter": 1
      },
-     "max_dist": 0.85
+     "max_dist": 1.02
     }
    }
   },
@@ -9775,7 +9854,7 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 10,
+   "seen": 11,
    "killed": 0,
    "damage": {
     "counter hit": {
@@ -9784,26 +9863,26 @@
      "median": 1740
     },
     "punish counter": {
-     "n": 9,
+     "n": 10,
      "best": 2010,
      "median": 1740
     }
    },
    "best": 2010,
    "flagged": {
-    "punish counter": 7
+    "punish counter": 8
    },
    "max_dist": 1.97,
    "oki": {
     "adv": 27,
     "min": 27,
-    "max": 27,
-    "n": 9,
+    "max": 37,
+    "n": 10,
     "knockdown": "back recovery"
    },
    "patches": {
     "20261013": 7,
-    "20261217": 3
+    "20261217": 4
    },
    "by_patch": {
     "20261013": {
@@ -9828,18 +9907,18 @@
      "max_dist": 1.78
     },
     "20261217": {
-     "seen": 3,
+     "seen": 4,
      "killed": 0,
      "best": 2010,
      "damage": {
       "punish counter": {
-       "n": 3,
+       "n": 4,
        "best": 2010,
        "median": 1740
       }
      },
      "flagged": {
-      "punish counter": 3
+      "punish counter": 4
      },
      "max_dist": 1.97
     }
@@ -10300,30 +10379,36 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 4,
+   "seen": 6,
    "killed": 0,
    "damage": {
     "counter hit": {
-     "n": 4,
+     "n": 5,
+     "best": 2887,
+     "median": 2887
+    },
+    "punish counter": {
+     "n": 1,
      "best": 2887,
      "median": 2887
     }
    },
    "best": 2887,
    "flagged": {
-    "counter hit": 4
+    "counter hit": 5,
+    "punish counter": 1
    },
-   "max_dist": 0.96,
+   "max_dist": 1.08,
    "oki": {
     "adv": 54,
     "min": 44,
     "max": 54,
-    "n": 4,
-    "knockdown": "back recovery"
+    "n": 5,
+    "knockdown": "hard knockdown"
    },
    "patches": {
     "20261013": 3,
-    "20261217": 1
+    "20261217": 3
    },
    "by_patch": {
     "20261013": {
@@ -10343,20 +10428,26 @@
      "max_dist": 0.96
     },
     "20261217": {
-     "seen": 1,
+     "seen": 3,
      "killed": 0,
      "best": 2887,
      "damage": {
       "counter hit": {
+       "n": 2,
+       "best": 2887,
+       "median": 2887
+      },
+      "punish counter": {
        "n": 1,
        "best": 2887,
        "median": 2887
       }
      },
      "flagged": {
-      "counter hit": 1
+      "counter hit": 2,
+      "punish counter": 1
      },
-     "max_dist": 0.7
+     "max_dist": 1.08
     }
    }
   },
@@ -12188,6 +12279,73 @@
    },
    "patches": {
     "20261013": 2
+   }
+  },
+  {
+   "route": "6HK > 5LK > Serpent Lash (M) > 5HP > Qiong Qi (5HP~HP) > 2HP",
+   "starter": "6HK",
+   "position": "corner",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 2,
+     "best": 2736,
+     "median": 2736
+    }
+   },
+   "best": 2736,
+   "flagged": {
+    "clean hit": 2
+   },
+   "max_dist": 1.01,
+   "oki": {
+    "adv": 32,
+    "min": 32,
+    "max": 32,
+    "n": 2,
+    "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 1,
+     "killed": 0,
+     "best": 2736,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 2736,
+       "median": 2736
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 0.7
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 2736,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 2736,
+       "median": 2736
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 1.01
+    }
    }
   },
   {
@@ -14554,7 +14712,7 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 4,
+   "seen": 5,
    "killed": 0,
    "damage": {
     "clean hit": {
@@ -14563,25 +14721,65 @@
      "median": 1426
     },
     "counter hit": {
-     "n": 3,
+     "n": 4,
      "best": 1433,
-     "median": 1430
+     "median": 1428
     }
    },
    "best": 1433,
    "flagged": {
-    "counter hit": 3
+    "counter hit": 4
    },
-   "max_dist": 1.44,
+   "max_dist": 1.63,
    "oki": {
-    "adv": 43,
+    "adv": 48,
     "min": 38,
     "max": 48,
-    "n": 4,
+    "n": 5,
     "knockdown": "back recovery"
    },
    "patches": {
-    "20261013": 4
+    "20261013": 4,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 4,
+     "killed": 0,
+     "best": 1433,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 1426,
+       "median": 1426
+      },
+      "counter hit": {
+       "n": 3,
+       "best": 1433,
+       "median": 1430
+      }
+     },
+     "flagged": {
+      "counter hit": 3
+     },
+     "max_dist": 1.44
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 1420,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 1420,
+       "median": 1420
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 1.63
+    }
    }
   },
   {
@@ -17858,6 +18056,106 @@
    }
   },
   {
+   "route": "2LP > 5MP > Serpent Lash (H) > Critical Art (Claws of Ya Zi)",
+   "starter": "2LP",
+   "position": "corner",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 6,
+     "best": 3682,
+     "median": 3682
+    },
+    "punish counter": {
+     "n": 3,
+     "best": 3846,
+     "median": 3682
+    },
+    "reversal": {
+     "n": 2,
+     "best": 3682,
+     "median": 3682
+    }
+   },
+   "flagged": {
+    "counter hit": 3,
+    "punish counter": 3,
+    "reversal": 1
+   },
+   "best": 3846,
+   "max_dist": 1.3,
+   "oki": null,
+   "composed_from": "2LP > 5MP > Serpent Lash (H)",
+   "super_add": 2285,
+   "super_add_n": 6,
+   "transition_seen": 12,
+   "patches": {
+    "20261013": 6,
+    "20261217": 5
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3682,
+     "damage": {
+      "counter hit": {
+       "n": 4,
+       "best": 3682,
+       "median": 3682
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 3682,
+       "median": 3682
+      },
+      "reversal": {
+       "n": 1,
+       "best": 3682,
+       "median": 3682
+      }
+     },
+     "flagged": {
+      "counter hit": 1,
+      "punish counter": 1
+     },
+     "max_dist": 1.2
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3846,
+     "damage": {
+      "counter hit": {
+       "n": 2,
+       "best": 3682,
+       "median": 3682
+      },
+      "punish counter": {
+       "n": 2,
+       "best": 3846,
+       "median": 3764
+      },
+      "reversal": {
+       "n": 1,
+       "best": 3682,
+       "median": 3682
+      }
+     },
+     "flagged": {
+      "punish counter": 2,
+      "counter hit": 2,
+      "reversal": 1
+     },
+     "max_dist": 1.3
+    }
+   }
+  },
+  {
    "route": "2LP > 5LP > Hun Dun (5LP~LP) > Serpent Lash (H) > Critical Art (Claws of Ya Zi)",
    "starter": "2LP",
    "position": "midscreen",
@@ -17873,12 +18171,12 @@
      "median": 3522
     },
     "counter hit": {
-     "n": 8,
+     "n": 9,
      "best": 3692,
-     "median": 3637
+     "median": 3582
     },
     "punish counter": {
-     "n": 4,
+     "n": 5,
      "best": 3692,
      "median": 3582
     },
@@ -17889,8 +18187,8 @@
     }
    },
    "flagged": {
-    "punish counter": 4,
-    "counter hit": 6,
+    "punish counter": 5,
+    "counter hit": 7,
     "reversal": 6,
     "clean hit": 1
    },
@@ -17903,7 +18201,7 @@
    "transition_seen": 12,
    "patches": {
     "20261013": 17,
-    "20261217": 5
+    "20261217": 7
    },
    "by_patch": {
     "20261013": {
@@ -17946,19 +18244,19 @@
      "best": 3692,
      "damage": {
       "counter hit": {
-       "n": 3,
+       "n": 4,
        "best": 3692,
-       "median": 3692
+       "median": 3637
       },
       "punish counter": {
-       "n": 2,
+       "n": 3,
        "best": 3582,
        "median": 3582
       }
      },
      "flagged": {
-      "counter hit": 3,
-      "punish counter": 2
+      "counter hit": 4,
+      "punish counter": 3
      },
      "max_dist": 0.94
     }
@@ -18149,7 +18447,7 @@
    }
   },
   {
-   "route": "2LP > 5MP > Serpent Lash (H) > Critical Art (Claws of Ya Zi)",
+   "route": "2LP > 5MP > Serpent Lash (H) > SA3 Claws of Ya Zi",
    "starter": "2LP",
    "position": "corner",
    "drive": 0,
@@ -18160,55 +18458,56 @@
    "damage": {
     "counter hit": {
      "n": 6,
-     "best": 3682,
-     "median": 3682
+     "best": 3440,
+     "median": 3440
     },
     "punish counter": {
-     "n": 2,
-     "best": 3682,
-     "median": 3682
+     "n": 3,
+     "best": 3604,
+     "median": 3440
     },
     "reversal": {
-     "n": 1,
-     "best": 3682,
-     "median": 3682
+     "n": 2,
+     "best": 3440,
+     "median": 3440
     }
    },
    "flagged": {
     "counter hit": 3,
-    "punish counter": 2
+    "punish counter": 3,
+    "reversal": 1
    },
-   "best": 3682,
+   "best": 3604,
    "max_dist": 1.3,
    "oki": null,
    "composed_from": "2LP > 5MP > Serpent Lash (H)",
-   "super_add": 2285,
-   "super_add_n": 6,
-   "transition_seen": 12,
+   "super_add": 2043,
+   "super_add_n": 10,
+   "transition_seen": 32,
    "patches": {
     "20261013": 6,
-    "20261217": 3
+    "20261217": 5
    },
    "by_patch": {
     "20261013": {
      "seen": 0,
      "killed": 0,
-     "best": 3682,
+     "best": 3440,
      "damage": {
       "counter hit": {
        "n": 4,
-       "best": 3682,
-       "median": 3682
+       "best": 3440,
+       "median": 3440
       },
       "punish counter": {
        "n": 1,
-       "best": 3682,
-       "median": 3682
+       "best": 3440,
+       "median": 3440
       },
       "reversal": {
        "n": 1,
-       "best": 3682,
-       "median": 3682
+       "best": 3440,
+       "median": 3440
       }
      },
      "flagged": {
@@ -18220,22 +18519,28 @@
     "20261217": {
      "seen": 0,
      "killed": 0,
-     "best": 3682,
+     "best": 3604,
      "damage": {
       "counter hit": {
        "n": 2,
-       "best": 3682,
-       "median": 3682
+       "best": 3440,
+       "median": 3440
       },
       "punish counter": {
+       "n": 2,
+       "best": 3604,
+       "median": 3522
+      },
+      "reversal": {
        "n": 1,
-       "best": 3682,
-       "median": 3682
+       "best": 3440,
+       "median": 3440
       }
      },
      "flagged": {
-      "punish counter": 1,
-      "counter hit": 2
+      "punish counter": 2,
+      "counter hit": 2,
+      "reversal": 1
      },
      "max_dist": 1.3
     }
@@ -18539,99 +18844,6 @@
       "punish counter": 1
      },
      "max_dist": 1.15
-    }
-   }
-  },
-  {
-   "route": "2LP > 5MP > Serpent Lash (H) > SA3 Claws of Ya Zi",
-   "starter": "2LP",
-   "position": "corner",
-   "drive": 0,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 6,
-     "best": 3440,
-     "median": 3440
-    },
-    "punish counter": {
-     "n": 2,
-     "best": 3440,
-     "median": 3440
-    },
-    "reversal": {
-     "n": 1,
-     "best": 3440,
-     "median": 3440
-    }
-   },
-   "flagged": {
-    "counter hit": 3,
-    "punish counter": 2
-   },
-   "best": 3440,
-   "max_dist": 1.3,
-   "oki": null,
-   "composed_from": "2LP > 5MP > Serpent Lash (H)",
-   "super_add": 2043,
-   "super_add_n": 10,
-   "transition_seen": 32,
-   "patches": {
-    "20261013": 6,
-    "20261217": 3
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 0,
-     "killed": 0,
-     "best": 3440,
-     "damage": {
-      "counter hit": {
-       "n": 4,
-       "best": 3440,
-       "median": 3440
-      },
-      "punish counter": {
-       "n": 1,
-       "best": 3440,
-       "median": 3440
-      },
-      "reversal": {
-       "n": 1,
-       "best": 3440,
-       "median": 3440
-      }
-     },
-     "flagged": {
-      "counter hit": 1,
-      "punish counter": 1
-     },
-     "max_dist": 1.2
-    },
-    "20261217": {
-     "seen": 0,
-     "killed": 0,
-     "best": 3440,
-     "damage": {
-      "counter hit": {
-       "n": 2,
-       "best": 3440,
-       "median": 3440
-      },
-      "punish counter": {
-       "n": 1,
-       "best": 3440,
-       "median": 3440
-      }
-     },
-     "flagged": {
-      "punish counter": 1,
-      "counter hit": 2
-     },
-     "max_dist": 1.3
     }
    }
   },
@@ -23015,16 +23227,16 @@
      "median": 5288
     },
     "punish counter": {
-     "n": 6,
+     "n": 7,
      "best": 5288,
      "median": 5208
     }
    },
    "flagged": {
-    "punish counter": 6
+    "punish counter": 7
    },
    "best": 5288,
-   "max_dist": 1.44,
+   "max_dist": 1.5,
    "oki": null,
    "composed_from": "5HK > Cruel Fate (H) > 2LP > 5LP > Hun Dun (5LP~LP) > Serpent Lash (H)",
    "super_add": 2201,
@@ -23032,7 +23244,7 @@
    "transition_seen": 12,
    "patches": {
     "20261013": 8,
-    "20261217": 3
+    "20261217": 4
    },
    "by_patch": {
     "20261013": {
@@ -23067,15 +23279,15 @@
      "best": 5288,
      "damage": {
       "punish counter": {
-       "n": 3,
+       "n": 4,
        "best": 5288,
-       "median": 5288
+       "median": 4533
       }
      },
      "flagged": {
-      "punish counter": 3
+      "punish counter": 4
      },
-     "max_dist": 0.96
+     "max_dist": 1.5
     }
    }
   },
@@ -23236,16 +23448,16 @@
      "median": 5112
     },
     "punish counter": {
-     "n": 6,
+     "n": 7,
      "best": 5112,
      "median": 5032
     }
    },
    "flagged": {
-    "punish counter": 6
+    "punish counter": 7
    },
    "best": 5112,
-   "max_dist": 1.44,
+   "max_dist": 1.5,
    "oki": null,
    "composed_from": "5HK > Cruel Fate (H) > 2LP > 5LP > Hun Dun (5LP~LP) > Serpent Lash (H)",
    "super_add": 2025,
@@ -23253,7 +23465,7 @@
    "transition_seen": 32,
    "patches": {
     "20261013": 8,
-    "20261217": 3
+    "20261217": 4
    },
    "by_patch": {
     "20261013": {
@@ -23288,15 +23500,15 @@
      "best": 5112,
      "damage": {
       "punish counter": {
-       "n": 3,
+       "n": 4,
        "best": 5112,
-       "median": 5112
+       "median": 4357
       }
      },
      "flagged": {
-      "punish counter": 3
+      "punish counter": 4
      },
-     "max_dist": 0.96
+     "max_dist": 1.5
     }
    }
   },
@@ -24753,13 +24965,19 @@
      "n": 1,
      "best": 3623,
      "median": 3623
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 3623,
+     "median": 3623
     }
    },
    "flagged": {
-    "clean hit": 1
+    "clean hit": 1,
+    "punish counter": 1
    },
    "best": 3623,
-   "max_dist": 0.99,
+   "max_dist": 1.02,
    "oki": null,
    "composed_from": "5LK > Toxic Wreath",
    "super_add": 2681,
@@ -24767,7 +24985,7 @@
    "transition_seen": 3,
    "patches": {
     "20261013": 1,
-    "20261217": 1
+    "20261217": 2
    },
    "by_patch": {
     "20261013": {
@@ -24787,18 +25005,24 @@
     "20261217": {
      "seen": 0,
      "killed": 0,
-     "best": 3563,
+     "best": 3623,
      "damage": {
       "clean hit": {
        "n": 1,
        "best": 3563,
        "median": 3563
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 3623,
+       "median": 3623
       }
      },
      "flagged": {
-      "clean hit": 1
+      "clean hit": 1,
+      "punish counter": 1
      },
-     "max_dist": 0.85
+     "max_dist": 1.02
     }
    }
   },
@@ -26383,16 +26607,22 @@
    "killed": 0,
    "damage": {
     "counter hit": {
-     "n": 4,
+     "n": 5,
+     "best": 5088,
+     "median": 5088
+    },
+    "punish counter": {
+     "n": 1,
      "best": 5088,
      "median": 5088
     }
    },
    "flagged": {
-    "counter hit": 4
+    "counter hit": 5,
+    "punish counter": 1
    },
    "best": 5088,
-   "max_dist": 0.96,
+   "max_dist": 1.08,
    "oki": null,
    "composed_from": "5MP > 5HK > Heel Strike (Sinister Slide) > 2LP > 5LP > Hun Dun (5LP~LP) > Serpent Lash (H)",
    "super_add": 2201,
@@ -26400,7 +26630,7 @@
    "transition_seen": 12,
    "patches": {
     "20261013": 3,
-    "20261217": 1
+    "20261217": 3
    },
    "by_patch": {
     "20261013": {
@@ -26425,15 +26655,21 @@
      "best": 5088,
      "damage": {
       "counter hit": {
+       "n": 2,
+       "best": 5088,
+       "median": 5088
+      },
+      "punish counter": {
        "n": 1,
        "best": 5088,
        "median": 5088
       }
      },
      "flagged": {
-      "counter hit": 1
+      "counter hit": 2,
+      "punish counter": 1
      },
-     "max_dist": 0.7
+     "max_dist": 1.08
     }
    }
   },
@@ -26691,16 +26927,22 @@
    "killed": 0,
    "damage": {
     "counter hit": {
-     "n": 4,
+     "n": 5,
+     "best": 4912,
+     "median": 4912
+    },
+    "punish counter": {
+     "n": 1,
      "best": 4912,
      "median": 4912
     }
    },
    "flagged": {
-    "counter hit": 4
+    "counter hit": 5,
+    "punish counter": 1
    },
    "best": 4912,
-   "max_dist": 0.96,
+   "max_dist": 1.08,
    "oki": null,
    "composed_from": "5MP > 5HK > Heel Strike (Sinister Slide) > 2LP > 5LP > Hun Dun (5LP~LP) > Serpent Lash (H)",
    "super_add": 2025,
@@ -26708,7 +26950,7 @@
    "transition_seen": 32,
    "patches": {
     "20261013": 3,
-    "20261217": 1
+    "20261217": 3
    },
    "by_patch": {
     "20261013": {
@@ -26733,15 +26975,21 @@
      "best": 4912,
      "damage": {
       "counter hit": {
+       "n": 2,
+       "best": 4912,
+       "median": 4912
+      },
+      "punish counter": {
        "n": 1,
        "best": 4912,
        "median": 4912
       }
      },
      "flagged": {
-      "counter hit": 1
+      "counter hit": 2,
+      "punish counter": 1
      },
-     "max_dist": 0.7
+     "max_dist": 1.08
     }
    }
   },

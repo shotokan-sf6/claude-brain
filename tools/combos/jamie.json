@@ -1,6 +1,6 @@
 {
  "character": "Jamie",
- "built_from": "sf6.db combo_routes (4449 combos, routes seen 2+ times)",
+ "built_from": "sf6.db combo_routes (4535 combos, routes seen 2+ times)",
  "notes": "Groups every combo that character landed by route and starter type (clean hit / counter hit / punish counter), and writes\ntools/combos/<char>.json: for each route its starter, the Drive and super it needs (from its steps: DRC 3 bars, DR 1 bar, each\nOD move 2 bars; SA1/SA2/SA3 and CA 1/2/3/3 super bars), where it was landed (corner when the victim started within 2.5 of the\nwall), how often, best and median damage per starter type, how often it killed, and the farthest players' distance at the\nfirst hit it was landed from (max_dist; the lethal check only offers a route inside that range), and the oki it leaves when it\ndoesn't kill (oki: the median frame advantage when both players are free again, hits.kd_adv, its range, how many combos it's\nmeasured on, and the most common way the victim got up: hard knockdown, back recovery, normal recovery or none; 2026-11-30).\nMai: route steps tagged \"(Homura)\" are powered-up specials; `stocks` is how many flame stocks the route uses (2026-12-01).\nKimberly (T-136, 2026-12-18): `stocks` is how many spray cans the route throws (a 'Spray can' step 1, 'Double Spray Cans' 2,\nkimberly_stocks.cans_in; a can that opened the combo counts, since combo_routes.stocks_before is read before its throw).\nA route seen fewer than MIN times is left out.\nThe 'hand' section of an existing file (hand-added routes, e.g. from the wiki) is kept as is.\nSuper levels (2026-12-08): every label style the analyzer uses counts: SA1-3, Critical Art / CA (3), \"Super Lv1\" / \"Super LV3\",\n\"Super 01\" / \"Super 2\", \"Misogi (level 2 super)\" (super_level). Before this, those unnamed styles counted as 0 bars.\nComposed super routes (2026-12-08, the 'composed' section): super-ending routes rarely repeat exactly (each one seen once), so\nnone reached MIN and the lethal check never offered a super. For each route in 'seen' without a super, ending in move X,\na \"route > S\" is added for each super S that the character has gone into from X at least TRANS_MIN times in any combo. Its\ndamage is the route's median plus the super's added damage: the median of (combo damage - the median damage of the same\ncombo without the super) over that character's combos ending X > S, grouped by the steps before the super (1-2, 3-4, 5+;\nfalls back to all lengths). Needs ADD_MIN such pairs. Composed routes carry seen 0, `composed_from` and `super_add`; the\nlethal check marks them 'likely'.\nCounter flags (2026-12-16, T-63): `flagged` per route is {starter type: uses} counted only in games whose capture has the\ncounter flags (shotokan/counterflags.py), since an older capture's \"clean hit\" may have been a punish counter. `damage` keeps\nevery game.\nOpening links (T-238, 2026-12-25): the file's `links` is {opening ('X > Y', or 'X > DRC > Y'): {starter type: uses}} over every combo,\nthe ones seen once included, counted by combo_efficiency.link_uses: flagged captures only, and no oki, Drive Rush, perfect\nparry, install, stun or airborne start (those give more frames than the hit type says, or a juggle). lethal_check.links learns what\nan opening needs from it.\nStarters and max_dist (2026-12-17, T-104): a route's starter is the most common starter among its uses that the analyzer\nnamed; a raw action name (RAW_NAME: ASSAULT_ROLE, BAS_STD_CRH, 5220_DRD_ML_ST, 623K_START_OD, _237 ...) never is, and a route\nwhose every use has one is left out (the full move vocabulary is T-90). max_dist is the farthest first-hit distance among the\nuses that starter opened: a use labelled with another starter doesn't set it (Mai 2MP > Ryuuenbu (H) > Hissatsu Shinobi\nBachi (L) read 2.42 units from one use whose first hit was an OD Kachousen landing during a forward dash, starter\nBAS_FORWARD_START, the route read from the 2MP after it; the starter's other 47 uses reach 1.05).\nPatches (T-105, shog 2026-12-18, grill P2 / P4): every use carries its game's patch (games.patch, shotokan/patches.py).\n`patches` per route is {version: uses} (untagged games count only in the pooled fields); a route used on two or more\npatches also gets `by_patch` {version: {seen, killed, best, damage, flagged, max_dist}}, the same fields from that patch's\nuses only (one patch: the pooled fields are that patch's). The file's `patch_order` lists the versions oldest first (the\npatches table's go-lives). Readers ask for a patch's view (lethal_check.library(char, patch), route_view): a route counts\nfrom the newest patch at or before it that saw it (its basis); one whose basis is older is kept, marked stale (\"not seen\nsince the patch\": might have changed), and a route seen only on later patches is left out, so an old set is judged\nagainst its own patch's routes. No data threshold: the first use on a new patch makes a route current again. Composed\nroutes take their base route's `patches` / `by_patch` (the super's added damage is pooled over patches); hand routes have\nno `patches` and count on every patch, never stale.",
  "patch_order": [
   "20230724",
@@ -30,8 +30,8 @@
  "links": {
   "2HK > Phantom Sway (2HK~HK)": {
    "counter hit": 10,
-   "punish counter": 23,
-   "clean hit": 16
+   "punish counter": 24,
+   "clean hit": 17
   },
   "2HP > Bakkai (H)": {
    "punish counter": 3
@@ -59,22 +59,22 @@
    "clean hit": 1
   },
   "2LP > 2MK": {
-   "counter hit": 35,
-   "punish counter": 12
+   "counter hit": 36,
+   "punish counter": 13
   },
   "2LP > 2MP": {
    "punish counter": 5,
    "counter hit": 2
   },
   "2LP > 5LK": {
-   "punish counter": 4,
+   "punish counter": 5,
    "counter hit": 14,
    "clean hit": 2
   },
   "2LP > 5LP (1+ drink)": {
    "counter hit": 33,
    "clean hit": 15,
-   "punish counter": 18
+   "punish counter": 19
   },
   "2LP > 5MK": {
    "punish counter": 1
@@ -98,8 +98,8 @@
    "clean hit": 1
   },
   "2MK > DRC > 2MP": {
-   "punish counter": 8,
-   "counter hit": 7,
+   "punish counter": 9,
+   "counter hit": 8,
    "clean hit": 13
   },
   "2MK > DRC > 5HP": {
@@ -113,9 +113,9 @@
    "clean hit": 15
   },
   "2MK > DRC > Tensei Kick (2KK)": {
-   "clean hit": 17,
+   "clean hit": 18,
    "punish counter": 19,
-   "counter hit": 9
+   "counter hit": 12
   },
   "2MK > Freeflow Strikes (L)": {
    "counter hit": 6,
@@ -123,9 +123,9 @@
    "punish counter": 1
   },
   "2MK > Freeflow Strikes (M)": {
-   "punish counter": 16,
-   "counter hit": 31,
-   "clean hit": 35
+   "punish counter": 17,
+   "counter hit": 32,
+   "clean hit": 39
   },
   "2MK > Freeflow Strikes (OD)": {
    "counter hit": 5,
@@ -141,7 +141,8 @@
    "counter hit": 1
   },
   "2MK > Swagger Step (OD)": {
-   "counter hit": 1
+   "counter hit": 1,
+   "punish counter": 1
   },
   "2MP > 2HP": {
    "punish counter": 4
@@ -154,7 +155,7 @@
    "counter hit": 1
   },
   "2MP > 5MK": {
-   "punish counter": 8
+   "punish counter": 9
   },
   "2MP > Bakkai (L)": {
    "counter hit": 1
@@ -204,7 +205,7 @@
    "punish counter": 3
   },
   "5HK > 2HP": {
-   "punish counter": 56
+   "punish counter": 58
   },
   "5HK > 2MK": {
    "punish counter": 2,
@@ -220,6 +221,9 @@
    "counter hit": 1
   },
   "5HK > 6HK": {
+   "punish counter": 1
+  },
+  "5HK > Bakkai (H)": {
    "punish counter": 1
   },
   "5HK > Critical Art (Getsuga Saiho)": {
@@ -249,7 +253,7 @@
    "punish counter": 1
   },
   "5HK > DRC > 5MP": {
-   "counter hit": 7,
+   "counter hit": 9,
    "clean hit": 3
   },
   "5HK > DRC > Tensei Kick (2KK)": {
@@ -335,7 +339,7 @@
    "counter hit": 1
   },
   "5LP (1+ drink) > Bitter Strikes (5LP~LK) (requires 1+ drink)": {
-   "counter hit": 31,
+   "counter hit": 32,
    "clean hit": 2,
    "punish counter": 20
   },
@@ -411,11 +415,11 @@
    "clean hit": 1
   },
   "5MP > 2HK": {
-   "punish counter": 1
+   "punish counter": 2
   },
   "5MP > 2HP": {
    "counter hit": 2,
-   "punish counter": 6
+   "punish counter": 9
   },
   "5MP > 2MK": {
    "counter hit": 7,
@@ -441,14 +445,20 @@
    "punish counter": 6
   },
   "6HK > 2MP": {
-   "punish counter": 4
+   "punish counter": 5
+  },
+  "6HK > 5HK": {
+   "counter hit": 1
   },
   "6HK > 5LK": {
    "counter hit": 4
   },
   "6HK > 5LP (1+ drink)": {
-   "counter hit": 5,
+   "counter hit": 6,
    "punish counter": 1
+  },
+  "6HK > Freeflow Strikes (L)": {
+   "clean hit": 1
   },
   "6HK > Ransui Haze (6HK~4HK~P) (requires 4 drinks)": {
    "clean hit": 2,
@@ -483,7 +493,7 @@
    "clean hit": 1
   },
   "Drive Impact > 2HP": {
-   "clean hit": 13,
+   "clean hit": 14,
    "counter hit": 2
   },
   "Drive Impact > 5HK": {
@@ -563,7 +573,7 @@
   "Luminous Dive Kick (OD) > 2HK": {
    "punish counter": 14,
    "clean hit": 9,
-   "counter hit": 9
+   "counter hit": 10
   },
   "Luminous Dive Kick (OD) > 5HP": {
    "clean hit": 3,
@@ -746,11 +756,11 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 59,
+   "seen": 62,
    "killed": 1,
    "damage": {
     "clean hit": {
-     "n": 24,
+     "n": 25,
      "best": 1430,
      "median": 1170
     },
@@ -760,9 +770,9 @@
      "median": 1387
     },
     "punish counter": {
-     "n": 20,
+     "n": 22,
      "best": 1606,
-     "median": 1387
+     "median": 1350
     },
     "reversal": {
      "n": 1,
@@ -772,8 +782,8 @@
    },
    "best": 1606,
    "flagged": {
-    "punish counter": 20,
-    "clean hit": 18,
+    "punish counter": 22,
+    "clean hit": 19,
     "counter hit": 12,
     "reversal": 1
    },
@@ -782,12 +792,12 @@
     "adv": 4,
     "min": 4,
     "max": 27,
-    "n": 58,
+    "n": 61,
     "knockdown": "back recovery"
    },
    "patches": {
     "20261013": 34,
-    "20261217": 25
+    "20261217": 28
    },
    "by_patch": {
     "20261013": {
@@ -825,12 +835,12 @@
      "max_dist": 1.66
     },
     "20261217": {
-     "seen": 25,
+     "seen": 28,
      "killed": 0,
      "best": 1606,
      "damage": {
       "clean hit": {
-       "n": 11,
+       "n": 12,
        "best": 1300,
        "median": 1170
       },
@@ -840,15 +850,15 @@
        "median": 1350
       },
       "punish counter": {
-       "n": 8,
+       "n": 10,
        "best": 1606,
-       "median": 1387
+       "median": 1314
       }
      },
      "flagged": {
-      "clean hit": 11,
+      "clean hit": 12,
       "counter hit": 6,
-      "punish counter": 8
+      "punish counter": 10
      },
      "max_dist": 1.73
     }
@@ -1666,7 +1676,7 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 15,
+   "seen": 16,
    "killed": 0,
    "damage": {
     "clean hit": {
@@ -1675,9 +1685,9 @@
      "median": 1666
     },
     "counter hit": {
-     "n": 8,
-     "best": 1718,
-     "median": 1660
+     "n": 9,
+     "best": 1756,
+     "median": 1680
     },
     "punish counter": {
      "n": 3,
@@ -1693,7 +1703,7 @@
    "best": 1804,
    "flagged": {
     "clean hit": 2,
-    "counter hit": 7,
+    "counter hit": 8,
     "punish counter": 3,
     "reversal": 2
    },
@@ -1702,11 +1712,64 @@
     "adv": 42,
     "min": 42,
     "max": 52,
-    "n": 15,
+    "n": 16,
     "knockdown": "back recovery"
    },
    "patches": {
-    "20261013": 15
+    "20261013": 15,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 15,
+     "killed": 0,
+     "best": 1804,
+     "damage": {
+      "clean hit": {
+       "n": 2,
+       "best": 1703,
+       "median": 1666
+      },
+      "counter hit": {
+       "n": 8,
+       "best": 1718,
+       "median": 1660
+      },
+      "punish counter": {
+       "n": 3,
+       "best": 1804,
+       "median": 1640
+      },
+      "reversal": {
+       "n": 2,
+       "best": 1640,
+       "median": 1565
+      }
+     },
+     "flagged": {
+      "clean hit": 2,
+      "counter hit": 7,
+      "punish counter": 3,
+      "reversal": 2
+     },
+     "max_dist": 1.18
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 1756,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 1756,
+       "median": 1756
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 0.59
+    }
    }
   },
   {
@@ -1716,13 +1779,13 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 13,
+   "seen": 14,
    "killed": 1,
    "damage": {
     "clean hit": {
-     "n": 4,
+     "n": 5,
      "best": 1749,
-     "median": 1610
+     "median": 1630
     },
     "counter hit": {
      "n": 6,
@@ -1744,7 +1807,7 @@
    "flagged": {
     "reversal": 2,
     "counter hit": 6,
-    "clean hit": 4,
+    "clean hit": 5,
     "punish counter": 1
    },
    "max_dist": 1.26,
@@ -1752,12 +1815,12 @@
     "adv": 42,
     "min": 42,
     "max": 42,
-    "n": 12,
+    "n": 13,
     "knockdown": "back recovery"
    },
    "patches": {
     "20261013": 9,
-    "20261217": 4
+    "20261217": 5
    },
    "by_patch": {
     "20261013": {
@@ -1789,14 +1852,14 @@
      "max_dist": 1.26
     },
     "20261217": {
-     "seen": 4,
+     "seen": 5,
      "killed": 0,
      "best": 1756,
      "damage": {
       "clean hit": {
-       "n": 2,
+       "n": 3,
        "best": 1749,
-       "median": 1669
+       "median": 1749
       },
       "counter hit": {
        "n": 1,
@@ -1810,7 +1873,7 @@
       }
      },
      "flagged": {
-      "clean hit": 2,
+      "clean hit": 3,
       "counter hit": 1,
       "punish counter": 1
      },
@@ -2266,7 +2329,7 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 2,
+   "seen": 3,
    "killed": 0,
    "damage": {
     "counter hit": {
@@ -2275,7 +2338,7 @@
      "median": 1520
     },
     "punish counter": {
-     "n": 1,
+     "n": 2,
      "best": 1368,
      "median": 1368
     }
@@ -2283,19 +2346,19 @@
    "best": 1520,
    "flagged": {
     "counter hit": 1,
-    "punish counter": 1
+    "punish counter": 2
    },
-   "max_dist": 1.31,
+   "max_dist": 1.34,
    "oki": {
-    "adv": 42,
-    "min": 31,
+    "adv": 31,
+    "min": -14,
     "max": 54,
-    "n": 2,
+    "n": 3,
     "knockdown": "back recovery"
    },
    "patches": {
     "20261013": 1,
-    "20261217": 1
+    "20261217": 2
    },
    "by_patch": {
     "20261013": {
@@ -2315,20 +2378,20 @@
      "max_dist": 1.31
     },
     "20261217": {
-     "seen": 1,
+     "seen": 2,
      "killed": 0,
      "best": 1368,
      "damage": {
       "punish counter": {
-       "n": 1,
+       "n": 2,
        "best": 1368,
        "median": 1368
       }
      },
      "flagged": {
-      "punish counter": 1
+      "punish counter": 2
      },
-     "max_dist": 1.11
+     "max_dist": 1.34
     }
    }
   },
@@ -2339,11 +2402,11 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 10,
+   "seen": 11,
    "killed": 0,
    "damage": {
     "counter hit": {
-     "n": 7,
+     "n": 8,
      "best": 1410,
      "median": 1269
     },
@@ -2355,7 +2418,7 @@
    },
    "best": 1476,
    "flagged": {
-    "counter hit": 7,
+    "counter hit": 8,
     "punish counter": 3
    },
    "max_dist": 1.4,
@@ -2363,12 +2426,12 @@
     "adv": -1,
     "min": -1,
     "max": 32,
-    "n": 10,
+    "n": 11,
     "knockdown": "back recovery"
    },
    "patches": {
     "20261013": 5,
-    "20261217": 5
+    "20261217": 6
    },
    "by_patch": {
     "20261013": {
@@ -2394,12 +2457,12 @@
      "max_dist": 1.4
     },
     "20261217": {
-     "seen": 5,
+     "seen": 6,
      "killed": 0,
      "best": 1476,
      "damage": {
       "counter hit": {
-       "n": 3,
+       "n": 4,
        "best": 1410,
        "median": 1269
       },
@@ -2410,7 +2473,7 @@
       }
      },
      "flagged": {
-      "counter hit": 3,
+      "counter hit": 4,
       "punish counter": 2
      },
      "max_dist": 1.36
@@ -3623,6 +3686,79 @@
    }
   },
   {
+   "route": "2LP > 5LK",
+   "starter": "2LP",
+   "position": "corner",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 513,
+     "median": 513
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 513,
+     "median": 513
+    }
+   },
+   "best": 513,
+   "flagged": {
+    "counter hit": 1,
+    "punish counter": 1
+   },
+   "max_dist": 1.15,
+   "oki": {
+    "adv": 3,
+    "min": 3,
+    "max": 3,
+    "n": 2,
+    "knockdown": "none"
+   },
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 1,
+     "killed": 0,
+     "best": 513,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 513,
+       "median": 513
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 1.1
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 513,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 513,
+       "median": 513
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.15
+    }
+   }
+  },
+  {
    "route": "2LP > 5LP",
    "starter": "2LP",
    "position": "midscreen",
@@ -3812,16 +3948,16 @@
    "drive": 3,
    "super": 0,
    "stocks": 0,
-   "seen": 30,
+   "seen": 33,
    "killed": 0,
    "damage": {
     "clean hit": {
-     "n": 12,
+     "n": 13,
      "best": 2294,
      "median": 2054
     },
     "counter hit": {
-     "n": 9,
+     "n": 11,
      "best": 2503,
      "median": 2144
     },
@@ -3833,8 +3969,8 @@
    },
    "best": 2503,
    "flagged": {
-    "clean hit": 11,
-    "counter hit": 8,
+    "clean hit": 12,
+    "counter hit": 10,
     "punish counter": 9
    },
    "max_dist": 1.56,
@@ -3842,12 +3978,12 @@
     "adv": 4,
     "min": -53,
     "max": 4,
-    "n": 30,
+    "n": 33,
     "knockdown": "hard knockdown"
    },
    "patches": {
     "20261013": 26,
-    "20261217": 4
+    "20261217": 7
    },
    "by_patch": {
     "20261013": {
@@ -3879,14 +4015,19 @@
      "max_dist": 1.56
     },
     "20261217": {
-     "seen": 4,
+     "seen": 7,
      "killed": 0,
      "best": 2266,
      "damage": {
       "clean hit": {
-       "n": 3,
+       "n": 4,
        "best": 2171,
        "median": 2054
+      },
+      "counter hit": {
+       "n": 2,
+       "best": 2144,
+       "median": 2144
       },
       "punish counter": {
        "n": 1,
@@ -3895,8 +4036,9 @@
       }
      },
      "flagged": {
-      "clean hit": 3,
-      "punish counter": 1
+      "clean hit": 4,
+      "punish counter": 1,
+      "counter hit": 2
      },
      "max_dist": 1.51
     }
@@ -4043,6 +4185,44 @@
    },
    "patches": {
     "20261013": 5
+   }
+  },
+  {
+   "route": "2MK > Swagger Step (OD) > 2HK > Phantom Sway (2HK~HK)",
+   "starter": "2MK",
+   "position": "corner",
+   "drive": 2,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 2106,
+     "median": 2106
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 2340,
+     "median": 2340
+    }
+   },
+   "best": 2340,
+   "flagged": {
+    "counter hit": 1,
+    "punish counter": 1
+   },
+   "max_dist": 1.59,
+   "oki": {
+    "adv": 4,
+    "min": 4,
+    "max": 4,
+    "n": 2,
+    "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261217": 2
    }
   },
   {
@@ -4746,13 +4926,18 @@
    "drive": 3,
    "super": 0,
    "stocks": 0,
-   "seen": 3,
+   "seen": 4,
    "killed": 0,
    "damage": {
     "clean hit": {
      "n": 1,
      "best": 1939,
      "median": 1939
+    },
+    "counter hit": {
+     "n": 1,
+     "best": 1923,
+     "median": 1923
     },
     "punish counter": {
      "n": 2,
@@ -4763,19 +4948,20 @@
    "best": 1939,
    "flagged": {
     "clean hit": 1,
-    "punish counter": 2
+    "punish counter": 2,
+    "counter hit": 1
    },
    "max_dist": 1.32,
    "oki": {
     "adv": 42,
     "min": 42,
     "max": 42,
-    "n": 3,
+    "n": 4,
     "knockdown": "hard knockdown"
    },
    "patches": {
     "20261013": 1,
-    "20261217": 2
+    "20261217": 3
    },
    "by_patch": {
     "20261013": {
@@ -4795,10 +4981,15 @@
      "max_dist": 1.32
     },
     "20261217": {
-     "seen": 2,
+     "seen": 3,
      "killed": 0,
      "best": 1923,
      "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 1923,
+       "median": 1923
+      },
       "punish counter": {
        "n": 2,
        "best": 1923,
@@ -4806,7 +4997,8 @@
       }
      },
      "flagged": {
-      "punish counter": 2
+      "punish counter": 2,
+      "counter hit": 1
      },
      "max_dist": 1.23
     }
@@ -5846,11 +6038,11 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 61,
+   "seen": 65,
    "killed": 0,
    "damage": {
     "clean hit": {
-     "n": 29,
+     "n": 32,
      "best": 1395,
      "median": 1197
     },
@@ -5860,28 +6052,28 @@
      "median": 1293
     },
     "punish counter": {
-     "n": 15,
+     "n": 16,
      "best": 1500,
      "median": 1357
     }
    },
    "best": 1500,
    "flagged": {
-    "punish counter": 15,
+    "punish counter": 16,
     "counter hit": 17,
-    "clean hit": 23
+    "clean hit": 26
    },
    "max_dist": 1.64,
    "oki": {
     "adv": -1,
     "min": -70,
     "max": 32,
-    "n": 61,
+    "n": 65,
     "knockdown": "hard knockdown"
    },
    "patches": {
     "20261013": 34,
-    "20261217": 27
+    "20261217": 31
    },
    "by_patch": {
     "20261013": {
@@ -5913,12 +6105,12 @@
      "max_dist": 1.64
     },
     "20261217": {
-     "seen": 27,
+     "seen": 31,
      "killed": 0,
      "best": 1500,
      "damage": {
       "clean hit": {
-       "n": 10,
+       "n": 13,
        "best": 1395,
        "median": 1197
       },
@@ -5928,15 +6120,15 @@
        "median": 1325
       },
       "punish counter": {
-       "n": 5,
+       "n": 6,
        "best": 1500,
        "median": 1357
       }
      },
      "flagged": {
       "counter hit": 12,
-      "clean hit": 10,
-      "punish counter": 5
+      "clean hit": 13,
+      "punish counter": 6
      },
      "max_dist": 1.52
     }
@@ -5949,16 +6141,16 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 27,
+   "seen": 30,
    "killed": 0,
    "damage": {
     "clean hit": {
-     "n": 13,
+     "n": 14,
      "best": 1395,
      "median": 1262
     },
     "counter hit": {
-     "n": 13,
+     "n": 15,
      "best": 1500,
      "median": 1357
     },
@@ -5970,20 +6162,20 @@
    },
    "best": 1500,
    "flagged": {
-    "clean hit": 13,
-    "counter hit": 13
+    "clean hit": 14,
+    "counter hit": 15
    },
    "max_dist": 1.63,
    "oki": {
     "adv": -1,
     "min": -1,
     "max": 22,
-    "n": 27,
+    "n": 30,
     "knockdown": "hard knockdown"
    },
    "patches": {
     "20261013": 10,
-    "20261217": 17
+    "20261217": 20
    },
    "by_patch": {
     "20261013": {
@@ -6014,24 +6206,24 @@
      "max_dist": 1.5
     },
     "20261217": {
-     "seen": 17,
+     "seen": 20,
      "killed": 0,
      "best": 1500,
      "damage": {
       "clean hit": {
-       "n": 9,
+       "n": 10,
        "best": 1395,
        "median": 1262
       },
       "counter hit": {
-       "n": 8,
+       "n": 10,
        "best": 1500,
        "median": 1325
       }
      },
      "flagged": {
-      "clean hit": 9,
-      "counter hit": 8
+      "clean hit": 10,
+      "counter hit": 10
      },
      "max_dist": 1.63
     }
@@ -6716,6 +6908,73 @@
    },
    "patches": {
     "20261013": 4
+   }
+  },
+  {
+   "route": "2MP > 5MK > Bakkai (L)",
+   "starter": "2MP",
+   "position": "corner",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "punish counter": {
+     "n": 2,
+     "best": 2885,
+     "median": 2662
+    }
+   },
+   "best": 2885,
+   "flagged": {
+    "punish counter": 2
+   },
+   "max_dist": 1.17,
+   "oki": {
+    "adv": 42,
+    "min": 42,
+    "max": 42,
+    "n": 2,
+    "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 1,
+     "killed": 0,
+     "best": 2440,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 2440,
+       "median": 2440
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.17
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 2885,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 2885,
+       "median": 2885
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.0
+    }
    }
   },
   {
@@ -7505,13 +7764,77 @@
    }
   },
   {
+   "route": "5HK > 2HP > Swagger Step (OD) > DR > 2MP > DRC (burnout) > 2HP > Arrow Kick (H)",
+   "starter": "5HK",
+   "position": "corner",
+   "drive": 6,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 2,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 3732,
+     "median": 3732
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 3703,
+     "median": 3703
+    }
+   },
+   "best": 3732,
+   "flagged": {
+    "punish counter": 1
+   },
+   "max_dist": 0.95,
+   "oki": null,
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 1,
+     "killed": 1,
+     "best": 3732,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 3732,
+       "median": 3732
+      }
+     },
+     "flagged": {},
+     "max_dist": 0.75
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 1,
+     "best": 3703,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 3703,
+       "median": 3703
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 0.95
+    }
+   }
+  },
+  {
    "route": "5HK > 2HP > Swagger Step (OD) > 2HK > Phantom Sway (2HK~HK)",
    "starter": "5HK",
    "position": "corner",
    "drive": 2,
    "super": 0,
    "stocks": 0,
-   "seen": 10,
+   "seen": 11,
    "killed": 0,
    "damage": {
     "clean hit": {
@@ -7525,26 +7848,26 @@
      "median": 3600
     },
     "punish counter": {
-     "n": 6,
+     "n": 7,
      "best": 3416,
      "median": 3416
     }
    },
    "best": 3600,
    "flagged": {
-    "punish counter": 6
+    "punish counter": 7
    },
    "max_dist": 1.58,
    "oki": {
     "adv": 4,
     "min": 4,
     "max": 27,
-    "n": 10,
-    "knockdown": "hard knockdown"
+    "n": 11,
+    "knockdown": "back recovery"
    },
    "patches": {
     "20261013": 8,
-    "20261217": 2
+    "20261217": 3
    },
    "by_patch": {
     "20261013": {
@@ -7574,18 +7897,18 @@
      "max_dist": 1.58
     },
     "20261217": {
-     "seen": 2,
+     "seen": 3,
      "killed": 0,
      "best": 3416,
      "damage": {
       "punish counter": {
-       "n": 2,
+       "n": 3,
        "best": 3416,
-       "median": 2516
+       "median": 3240
       }
      },
      "flagged": {
-      "punish counter": 2
+      "punish counter": 3
      },
      "max_dist": 1.19
     }
@@ -8579,6 +8902,79 @@
       "punish counter": 2
      },
      "max_dist": 0.8
+    }
+   }
+  },
+  {
+   "route": "5HK > DRC > 2MP > 2HP > Freeflow Strikes (H) > Freeflow Kicks 2 (H) > Freeflow Kicks 3 (H)",
+   "starter": "5HK",
+   "position": "midscreen",
+   "drive": 3,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 2693,
+     "median": 2693
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 2584,
+     "median": 2584
+    }
+   },
+   "best": 2693,
+   "flagged": {
+    "punish counter": 1,
+    "clean hit": 1
+   },
+   "max_dist": 1.51,
+   "oki": {
+    "adv": 10,
+    "min": -1,
+    "max": 22,
+    "n": 2,
+    "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 1,
+     "killed": 0,
+     "best": 2584,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 2584,
+       "median": 2584
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 0.83
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 2693,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 2693,
+       "median": 2693
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 1.51
     }
    }
   },
@@ -9674,8 +10070,8 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 3,
-   "killed": 3,
+   "seen": 4,
+   "killed": 4,
    "damage": {
     "clean hit": {
      "n": 1,
@@ -9683,20 +10079,20 @@
      "median": 1436
     },
     "punish counter": {
-     "n": 2,
+     "n": 3,
      "best": 1794,
-     "median": 1731
+     "median": 1683
     }
    },
    "best": 1794,
    "flagged": {
-    "punish counter": 2
+    "punish counter": 3
    },
-   "max_dist": 0.87,
+   "max_dist": 1.21,
    "oki": null,
    "patches": {
     "20261013": 2,
-    "20261217": 1
+    "20261217": 2
    },
    "by_patch": {
     "20261013": {
@@ -9721,20 +10117,20 @@
      "max_dist": 0.87
     },
     "20261217": {
-     "seen": 1,
-     "killed": 1,
-     "best": 1668,
+     "seen": 2,
+     "killed": 2,
+     "best": 1683,
      "damage": {
       "punish counter": {
-       "n": 1,
-       "best": 1668,
-       "median": 1668
+       "n": 2,
+       "best": 1683,
+       "median": 1675
       }
      },
      "flagged": {
-      "punish counter": 1
+      "punish counter": 2
      },
-     "max_dist": 0.7
+     "max_dist": 1.21
     }
    }
   },
@@ -9993,6 +10389,79 @@
    },
    "patches": {
     "20261217": 2
+   }
+  },
+  {
+   "route": "5HK > DRC > 5MP",
+   "starter": "5HK",
+   "position": "corner",
+   "drive": 3,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 1,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 1310,
+     "median": 1310
+    },
+    "counter hit": {
+     "n": 1,
+     "best": 1162,
+     "median": 1162
+    }
+   },
+   "best": 1310,
+   "flagged": {
+    "counter hit": 1,
+    "clean hit": 1
+   },
+   "max_dist": 1.4,
+   "oki": {
+    "adv": 45,
+    "min": 45,
+    "max": 45,
+    "n": 1,
+    "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 1,
+     "killed": 1,
+     "best": 1162,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 1162,
+       "median": 1162
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 1.4
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 1310,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 1310,
+       "median": 1310
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 1.32
+    }
    }
   },
   {
@@ -10817,7 +11286,7 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 6,
+   "seen": 7,
    "killed": 0,
    "damage": {
     "clean hit": {
@@ -10826,7 +11295,7 @@
      "median": 2207
     },
     "counter hit": {
-     "n": 2,
+     "n": 3,
      "best": 2378,
      "median": 2378
     },
@@ -10839,7 +11308,7 @@
    "best": 2378,
    "flagged": {
     "punish counter": 3,
-    "counter hit": 2,
+    "counter hit": 3,
     "clean hit": 1
    },
    "max_dist": 1.27,
@@ -10847,12 +11316,12 @@
     "adv": 42,
     "min": 42,
     "max": 42,
-    "n": 6,
-    "knockdown": "back recovery"
+    "n": 7,
+    "knockdown": "hard knockdown"
    },
    "patches": {
     "20261013": 4,
-    "20261217": 2
+    "20261217": 3
    },
    "by_patch": {
     "20261013": {
@@ -10878,7 +11347,7 @@
      "max_dist": 1.27
     },
     "20261217": {
-     "seen": 2,
+     "seen": 3,
      "killed": 0,
      "best": 2378,
      "damage": {
@@ -10888,16 +11357,16 @@
        "median": 2207
       },
       "counter hit": {
-       "n": 1,
+       "n": 2,
        "best": 2378,
        "median": 2378
       }
      },
      "flagged": {
       "clean hit": 1,
-      "counter hit": 1
+      "counter hit": 2
      },
-     "max_dist": 1.09
+     "max_dist": 1.2
     }
    }
   },
@@ -12473,7 +12942,7 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 6,
+   "seen": 7,
    "killed": 0,
    "damage": {
     "clean hit": {
@@ -12482,7 +12951,7 @@
      "median": 1403
     },
     "counter hit": {
-     "n": 3,
+     "n": 4,
      "best": 1470,
      "median": 1394
     },
@@ -12495,20 +12964,20 @@
    "best": 1470,
    "flagged": {
     "punish counter": 1,
-    "counter hit": 3,
+    "counter hit": 4,
     "clean hit": 1
    },
-   "max_dist": 1.3,
+   "max_dist": 1.33,
    "oki": {
     "adv": 42,
     "min": 42,
-    "max": 42,
-    "n": 6,
+    "max": 52,
+    "n": 7,
     "knockdown": "back recovery"
    },
    "patches": {
     "20261013": 2,
-    "20261217": 4
+    "20261217": 5
    },
    "by_patch": {
     "20261013": {
@@ -12533,7 +13002,7 @@
      "max_dist": 1.26
     },
     "20261217": {
-     "seen": 4,
+     "seen": 5,
      "killed": 0,
      "best": 1470,
      "damage": {
@@ -12543,16 +13012,16 @@
        "median": 1337
       },
       "counter hit": {
-       "n": 3,
+       "n": 4,
        "best": 1470,
        "median": 1394
       }
      },
      "flagged": {
-      "counter hit": 3,
+      "counter hit": 4,
       "clean hit": 1
      },
-     "max_dist": 1.3
+     "max_dist": 1.33
     }
    }
   },
@@ -13814,11 +14283,11 @@
    "drive": 2,
    "super": 0,
    "stocks": 0,
-   "seen": 9,
+   "seen": 10,
    "killed": 0,
    "damage": {
     "clean hit": {
-     "n": 6,
+     "n": 7,
      "best": 2940,
      "median": 2789
     },
@@ -13830,7 +14299,7 @@
    },
    "best": 3060,
    "flagged": {
-    "clean hit": 6,
+    "clean hit": 7,
     "counter hit": 3
    },
    "max_dist": 0.86,
@@ -13838,12 +14307,12 @@
     "adv": 4,
     "min": 4,
     "max": 4,
-    "n": 9,
+    "n": 10,
     "knockdown": "back recovery"
    },
    "patches": {
     "20261013": 6,
-    "20261217": 3
+    "20261217": 4
    },
    "by_patch": {
     "20261013": {
@@ -13869,12 +14338,12 @@
      "max_dist": 0.86
     },
     "20261217": {
-     "seen": 3,
+     "seen": 4,
      "killed": 0,
      "best": 3060,
      "damage": {
       "clean hit": {
-       "n": 1,
+       "n": 2,
        "best": 2789,
        "median": 2789
       },
@@ -13885,7 +14354,7 @@
       }
      },
      "flagged": {
-      "clean hit": 1,
+      "clean hit": 2,
       "counter hit": 2
      },
      "max_dist": 0.7
@@ -14727,20 +15196,58 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 2,
+   "seen": 3,
    "killed": 0,
    "damage": {
     "counter hit": {
      "n": 2,
      "best": 1920,
      "median": 1824
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 1520,
+     "median": 1520
     }
    },
    "best": 1920,
    "flagged": {
-    "counter hit": 2
+    "counter hit": 2,
+    "punish counter": 1
    },
-   "max_dist": 0.83,
+   "max_dist": 1.12,
+   "oki": {
+    "adv": 4,
+    "min": 4,
+    "max": 4,
+    "n": 3,
+    "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261217": 3
+   }
+  },
+  {
+   "route": "6HK > 2MP > Swagger Step (OD) > 2HK > Phantom Sway (2HK~HK)",
+   "starter": "6HK",
+   "position": "corner",
+   "drive": 2,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "punish counter": {
+     "n": 2,
+     "best": 3245,
+     "median": 3245
+    }
+   },
+   "best": 3245,
+   "flagged": {
+    "punish counter": 2
+   },
+   "max_dist": 0.89,
    "oki": {
     "adv": 4,
     "min": 4,
@@ -14749,7 +15256,42 @@
     "knockdown": "hard knockdown"
    },
    "patches": {
-    "20261217": 2
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 1,
+     "killed": 0,
+     "best": 3245,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 3245,
+       "median": 3245
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 0.7
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 3245,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 3245,
+       "median": 3245
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 0.89
+    }
    }
   },
   {
@@ -16671,7 +17213,7 @@
    "drive": 2,
    "super": 0,
    "stocks": 0,
-   "seen": 26,
+   "seen": 27,
    "killed": 0,
    "damage": {
     "clean hit": {
@@ -16680,9 +17222,9 @@
      "median": 1698
     },
     "counter hit": {
-     "n": 8,
+     "n": 9,
      "best": 1950,
-     "median": 1800
+     "median": 1843
     },
     "punish counter": {
      "n": 10,
@@ -16694,19 +17236,19 @@
    "flagged": {
     "clean hit": 8,
     "punish counter": 10,
-    "counter hit": 8
+    "counter hit": 9
    },
    "max_dist": 1.3,
    "oki": {
     "adv": 4,
     "min": 4,
     "max": 14,
-    "n": 26,
+    "n": 27,
     "knockdown": "hard knockdown"
    },
    "patches": {
     "20261013": 17,
-    "20261217": 9
+    "20261217": 10
    },
    "by_patch": {
     "20261013": {
@@ -16738,7 +17280,7 @@
      "max_dist": 1.3
     },
     "20261217": {
-     "seen": 9,
+     "seen": 10,
      "killed": 0,
      "best": 1877,
      "damage": {
@@ -16748,9 +17290,9 @@
        "median": 1790
       },
       "counter hit": {
-       "n": 4,
-       "best": 1843,
-       "median": 1669
+       "n": 5,
+       "best": 1850,
+       "median": 1709
       },
       "punish counter": {
        "n": 2,
@@ -16759,7 +17301,7 @@
       }
      },
      "flagged": {
-      "counter hit": 4,
+      "counter hit": 5,
       "clean hit": 3,
       "punish counter": 2
      },
@@ -17665,29 +18207,64 @@
    "drive": 3,
    "super": 0,
    "stocks": 0,
-   "seen": 3,
+   "seen": 4,
    "killed": 0,
    "damage": {
     "punish counter": {
-     "n": 3,
+     "n": 4,
      "best": 3463,
-     "median": 3278
+     "median": 3370
     }
    },
    "best": 3463,
    "flagged": {
-    "punish counter": 3
+    "punish counter": 4
    },
-   "max_dist": 0.72,
+   "max_dist": 1.09,
    "oki": {
     "adv": 4,
     "min": 4,
     "max": 4,
-    "n": 2,
+    "n": 3,
     "knockdown": "back recovery"
    },
    "patches": {
-    "20261013": 3
+    "20261013": 3,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 3,
+     "killed": 0,
+     "best": 3463,
+     "damage": {
+      "punish counter": {
+       "n": 3,
+       "best": 3463,
+       "median": 3278
+      }
+     },
+     "flagged": {
+      "punish counter": 3
+     },
+     "max_dist": 0.72
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 3463,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 3463,
+       "median": 3463
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.09
+    }
    }
   },
   {
@@ -18221,7 +18798,7 @@
    "drive": 3,
    "super": 0,
    "stocks": 0,
-   "seen": 4,
+   "seen": 5,
    "killed": 0,
    "damage": {
     "clean hit": {
@@ -18230,14 +18807,14 @@
      "median": 2844
     },
     "punish counter": {
-     "n": 3,
+     "n": 4,
      "best": 3322,
-     "median": 3012
+     "median": 2928
     }
    },
    "best": 3322,
    "flagged": {
-    "punish counter": 3
+    "punish counter": 4
    },
    "max_dist": 0.64,
    "oki": {
@@ -18248,7 +18825,47 @@
     "knockdown": "back recovery"
    },
    "patches": {
-    "20261013": 4
+    "20261013": 4,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 4,
+     "killed": 0,
+     "best": 3322,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 2844,
+       "median": 2844
+      },
+      "punish counter": {
+       "n": 3,
+       "best": 3322,
+       "median": 3012
+      }
+     },
+     "flagged": {
+      "punish counter": 3
+     },
+     "max_dist": 0.64
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 2844,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 2844,
+       "median": 2844
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 0.06
+    }
    }
   },
   {
@@ -18632,6 +19249,77 @@
  ],
  "composed": [
   {
+   "route": "2HP > Bakkai (H) > Critical Art (Getsuga Saiho)",
+   "starter": "2HP",
+   "position": "corner",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 3975,
+     "median": 3975
+    },
+    "punish counter": {
+     "n": 2,
+     "best": 4620,
+     "median": 4549
+    }
+   },
+   "flagged": {
+    "punish counter": 2,
+    "clean hit": 1
+   },
+   "best": 4620,
+   "max_dist": 1.09,
+   "oki": null,
+   "composed_from": "2HP > Bakkai (H)",
+   "super_add": 1599,
+   "super_add_n": 2,
+   "transition_seen": 7,
+   "patches": {
+    "20261013": 2,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4620,
+     "damage": {
+      "punish counter": {
+       "n": 2,
+       "best": 4620,
+       "median": 4549
+      }
+     },
+     "flagged": {
+      "punish counter": 2
+     },
+     "max_dist": 1.09
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3975,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 3975,
+       "median": 3975
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 0.95
+    }
+   }
+  },
+  {
    "route": "2LP > 2HP > Bakkai (L) > Critical Art (Getsuga Saiho)",
    "starter": "2LP",
    "position": "midscreen",
@@ -18643,27 +19331,128 @@
    "damage": {
     "counter hit": {
      "n": 2,
-     "best": 4080,
-     "median": 3981
+     "best": 4257,
+     "median": 4158
     },
     "punish counter": {
      "n": 1,
-     "best": 3882,
-     "median": 3882
+     "best": 4059,
+     "median": 4059
     }
    },
    "flagged": {
     "punish counter": 1
    },
-   "best": 4080,
+   "best": 4257,
    "max_dist": 0.96,
    "oki": null,
    "composed_from": "2LP > 2HP > Bakkai (L)",
-   "super_add": 1882,
-   "super_add_n": 2,
-   "transition_seen": 3,
+   "super_add": 2059,
+   "super_add_n": 3,
+   "transition_seen": 4,
    "patches": {
     "20261013": 3
+   }
+  },
+  {
+   "route": "2LP > 5LP (1+ drink) > Bitter Strikes (5LP~LK) (requires 1+ drink) > Bitter Strikes (5LP~LK~MP) (requires 1+ drink) > Bakkai (L) > Critical Art (Getsuga Saiho)",
+   "starter": "2LP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 2,
+     "best": 3672,
+     "median": 3635
+    },
+    "counter hit": {
+     "n": 9,
+     "best": 3725,
+     "median": 3649
+    },
+    "punish counter": {
+     "n": 3,
+     "best": 3773,
+     "median": 3609
+    },
+    "reversal": {
+     "n": 2,
+     "best": 3609,
+     "median": 3534
+    }
+   },
+   "flagged": {
+    "clean hit": 2,
+    "counter hit": 8,
+    "punish counter": 3,
+    "reversal": 2
+   },
+   "best": 3773,
+   "max_dist": 1.18,
+   "oki": null,
+   "composed_from": "2LP > 5LP (1+ drink) > Bitter Strikes (5LP~LK) (requires 1+ drink) > Bitter Strikes (5LP~LK~MP) (requires 1+ drink) > Bakkai (L)",
+   "super_add": 1969,
+   "super_add_n": 2,
+   "transition_seen": 4,
+   "patches": {
+    "20261013": 15,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3773,
+     "damage": {
+      "clean hit": {
+       "n": 2,
+       "best": 3672,
+       "median": 3635
+      },
+      "counter hit": {
+       "n": 8,
+       "best": 3687,
+       "median": 3629
+      },
+      "punish counter": {
+       "n": 3,
+       "best": 3773,
+       "median": 3609
+      },
+      "reversal": {
+       "n": 2,
+       "best": 3609,
+       "median": 3534
+      }
+     },
+     "flagged": {
+      "clean hit": 2,
+      "counter hit": 7,
+      "punish counter": 3,
+      "reversal": 2
+     },
+     "max_dist": 1.18
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3725,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 3725,
+       "median": 3725
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 0.59
+    }
    }
   },
   {
@@ -18682,17 +19471,17 @@
      "median": 3767
     },
     "punish counter": {
-     "n": 1,
+     "n": 2,
      "best": 3615,
      "median": 3615
     }
    },
    "flagged": {
     "counter hit": 1,
-    "punish counter": 1
+    "punish counter": 2
    },
    "best": 3767,
-   "max_dist": 1.31,
+   "max_dist": 1.34,
    "oki": null,
    "composed_from": "2LP > 2MK > Freeflow Strikes (M) > Freeflow Strikes 2 (M) > Freeflow Strikes 3 (M)",
    "super_add": 2247,
@@ -18700,7 +19489,7 @@
    "transition_seen": 2,
    "patches": {
     "20261013": 1,
-    "20261217": 1
+    "20261217": 2
    },
    "by_patch": {
     "20261013": {
@@ -18725,170 +19514,15 @@
      "best": 3615,
      "damage": {
       "punish counter": {
-       "n": 1,
+       "n": 2,
        "best": 3615,
        "median": 3615
       }
      },
      "flagged": {
-      "punish counter": 1
+      "punish counter": 2
      },
-     "max_dist": 1.11
-    }
-   }
-  },
-  {
-   "route": "2LP > 5LP (1+ drink) > Bitter Strikes (5LP~LK) (requires 1+ drink) > Bitter Strikes (5LP~LK~MP) (requires 1+ drink) > Bakkai (L) > Critical Art (Getsuga Saiho)",
-   "starter": "2LP",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 2,
-     "best": 3585,
-     "median": 3548
-    },
-    "counter hit": {
-     "n": 8,
-     "best": 3600,
-     "median": 3542
-    },
-    "punish counter": {
-     "n": 3,
-     "best": 3686,
-     "median": 3522
-    },
-    "reversal": {
-     "n": 2,
-     "best": 3522,
-     "median": 3447
-    }
-   },
-   "flagged": {
-    "clean hit": 2,
-    "counter hit": 7,
-    "punish counter": 3,
-    "reversal": 2
-   },
-   "best": 3686,
-   "max_dist": 1.18,
-   "oki": null,
-   "composed_from": "2LP > 5LP (1+ drink) > Bitter Strikes (5LP~LK) (requires 1+ drink) > Bitter Strikes (5LP~LK~MP) (requires 1+ drink) > Bakkai (L)",
-   "super_add": 1882,
-   "super_add_n": 2,
-   "transition_seen": 3,
-   "patches": {
-    "20261013": 15
-   }
-  },
-  {
-   "route": "2LP > 5LP (1+ drink) > Bitter Strikes (5LP~LK) (requires 1+ drink) > Bitter Strikes (5LP~LK~MP) (requires 1+ drink) > Bakkai (L) > Critical Art (Getsuga Saiho)",
-   "starter": "2LP",
-   "position": "corner",
-   "drive": 0,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 4,
-     "best": 3631,
-     "median": 3492
-    },
-    "counter hit": {
-     "n": 6,
-     "best": 3562,
-     "median": 3522
-    },
-    "punish counter": {
-     "n": 1,
-     "best": 3638,
-     "median": 3638
-    },
-    "reversal": {
-     "n": 2,
-     "best": 3522,
-     "median": 3415
-    }
-   },
-   "flagged": {
-    "reversal": 2,
-    "counter hit": 6,
-    "clean hit": 4,
-    "punish counter": 1
-   },
-   "best": 3638,
-   "max_dist": 1.26,
-   "oki": null,
-   "composed_from": "2LP > 5LP (1+ drink) > Bitter Strikes (5LP~LK) (requires 1+ drink) > Bitter Strikes (5LP~LK~MP) (requires 1+ drink) > Bakkai (L)",
-   "super_add": 1882,
-   "super_add_n": 2,
-   "transition_seen": 3,
-   "patches": {
-    "20261013": 9,
-    "20261217": 4
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 0,
-     "killed": 0,
-     "best": 3562,
-     "damage": {
-      "clean hit": {
-       "n": 2,
-       "best": 3512,
-       "median": 3442
-      },
-      "counter hit": {
-       "n": 5,
-       "best": 3562,
-       "median": 3522
-      },
-      "reversal": {
-       "n": 2,
-       "best": 3522,
-       "median": 3415
-      }
-     },
-     "flagged": {
-      "reversal": 2,
-      "counter hit": 5,
-      "clean hit": 2
-     },
-     "max_dist": 1.26
-    },
-    "20261217": {
-     "seen": 0,
-     "killed": 0,
-     "best": 3638,
-     "damage": {
-      "clean hit": {
-       "n": 2,
-       "best": 3631,
-       "median": 3551
-      },
-      "counter hit": {
-       "n": 1,
-       "best": 3562,
-       "median": 3562
-      },
-      "punish counter": {
-       "n": 1,
-       "best": 3638,
-       "median": 3638
-      }
-     },
-     "flagged": {
-      "clean hit": 2,
-      "counter hit": 1,
-      "punish counter": 1
-     },
-     "max_dist": 1.26
+     "max_dist": 1.34
     }
    }
   },
@@ -18904,28 +19538,135 @@
    "damage": {
     "counter hit": {
      "n": 1,
-     "best": 3562,
-     "median": 3562
+     "best": 3739,
+     "median": 3739
     },
     "punish counter": {
      "n": 1,
-     "best": 3562,
-     "median": 3562
+     "best": 3739,
+     "median": 3739
     }
    },
    "flagged": {
     "punish counter": 1,
     "counter hit": 1
    },
-   "best": 3562,
+   "best": 3739,
    "max_dist": 1.32,
    "oki": null,
    "composed_from": "2LP > 2MK > Bakkai (L)",
-   "super_add": 1882,
-   "super_add_n": 2,
-   "transition_seen": 3,
+   "super_add": 2059,
+   "super_add_n": 3,
+   "transition_seen": 4,
    "patches": {
     "20261013": 2
+   }
+  },
+  {
+   "route": "2LP > 5LP (1+ drink) > Bitter Strikes (5LP~LK) (requires 1+ drink) > Bitter Strikes (5LP~LK~MP) (requires 1+ drink) > Bakkai (L) > Critical Art (Getsuga Saiho)",
+   "starter": "2LP",
+   "position": "corner",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 5,
+     "best": 3718,
+     "median": 3599
+    },
+    "counter hit": {
+     "n": 6,
+     "best": 3649,
+     "median": 3609
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 3725,
+     "median": 3725
+    },
+    "reversal": {
+     "n": 2,
+     "best": 3609,
+     "median": 3502
+    }
+   },
+   "flagged": {
+    "reversal": 2,
+    "counter hit": 6,
+    "clean hit": 5,
+    "punish counter": 1
+   },
+   "best": 3725,
+   "max_dist": 1.26,
+   "oki": null,
+   "composed_from": "2LP > 5LP (1+ drink) > Bitter Strikes (5LP~LK) (requires 1+ drink) > Bitter Strikes (5LP~LK~MP) (requires 1+ drink) > Bakkai (L)",
+   "super_add": 1969,
+   "super_add_n": 2,
+   "transition_seen": 4,
+   "patches": {
+    "20261013": 9,
+    "20261217": 5
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3649,
+     "damage": {
+      "clean hit": {
+       "n": 2,
+       "best": 3599,
+       "median": 3529
+      },
+      "counter hit": {
+       "n": 5,
+       "best": 3649,
+       "median": 3609
+      },
+      "reversal": {
+       "n": 2,
+       "best": 3609,
+       "median": 3502
+      }
+     },
+     "flagged": {
+      "reversal": 2,
+      "counter hit": 5,
+      "clean hit": 2
+     },
+     "max_dist": 1.26
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3725,
+     "damage": {
+      "clean hit": {
+       "n": 3,
+       "best": 3718,
+       "median": 3718
+      },
+      "counter hit": {
+       "n": 1,
+       "best": 3649,
+       "median": 3649
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 3725,
+       "median": 3725
+      }
+     },
+     "flagged": {
+      "clean hit": 3,
+      "counter hit": 1,
+      "punish counter": 1
+     },
+     "max_dist": 1.26
+    }
    }
   },
   {
@@ -18979,9 +19720,9 @@
      "median": 2710
     },
     "counter hit": {
-     "n": 8,
-     "best": 2762,
-     "median": 2704
+     "n": 9,
+     "best": 2800,
+     "median": 2724
     },
     "punish counter": {
      "n": 3,
@@ -18996,7 +19737,7 @@
    },
    "flagged": {
     "clean hit": 2,
-    "counter hit": 7,
+    "counter hit": 8,
     "punish counter": 3,
     "reversal": 2
    },
@@ -19008,7 +19749,60 @@
    "super_add_n": 3,
    "transition_seen": 9,
    "patches": {
-    "20261013": 15
+    "20261013": 15,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 2848,
+     "damage": {
+      "clean hit": {
+       "n": 2,
+       "best": 2747,
+       "median": 2710
+      },
+      "counter hit": {
+       "n": 8,
+       "best": 2762,
+       "median": 2704
+      },
+      "punish counter": {
+       "n": 3,
+       "best": 2848,
+       "median": 2684
+      },
+      "reversal": {
+       "n": 2,
+       "best": 2684,
+       "median": 2609
+      }
+     },
+     "flagged": {
+      "clean hit": 2,
+      "counter hit": 7,
+      "punish counter": 3,
+      "reversal": 2
+     },
+     "max_dist": 1.18
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 2800,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 2800,
+       "median": 2800
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 0.59
+    }
    }
   },
   {
@@ -19022,9 +19816,9 @@
    "killed": 0,
    "damage": {
     "clean hit": {
-     "n": 4,
+     "n": 5,
      "best": 2793,
-     "median": 2654
+     "median": 2674
     },
     "counter hit": {
      "n": 6,
@@ -19045,7 +19839,7 @@
    "flagged": {
     "reversal": 2,
     "counter hit": 6,
-    "clean hit": 4,
+    "clean hit": 5,
     "punish counter": 1
    },
    "best": 2800,
@@ -19057,7 +19851,7 @@
    "transition_seen": 9,
    "patches": {
     "20261013": 9,
-    "20261217": 4
+    "20261217": 5
    },
    "by_patch": {
     "20261013": {
@@ -19094,9 +19888,9 @@
      "best": 2800,
      "damage": {
       "clean hit": {
-       "n": 2,
+       "n": 3,
        "best": 2793,
-       "median": 2713
+       "median": 2793
       },
       "counter hit": {
        "n": 1,
@@ -19110,7 +19904,7 @@
       }
      },
      "flagged": {
-      "clean hit": 2,
+      "clean hit": 3,
       "counter hit": 1,
       "punish counter": 1
      },
@@ -19243,26 +20037,26 @@
    "damage": {
     "clean hit": {
      "n": 1,
-     "best": 4033,
-     "median": 4033
+     "best": 4120,
+     "median": 4120
     },
     "counter hit": {
      "n": 4,
-     "best": 4236,
-     "median": 4133
+     "best": 4323,
+     "median": 4220
     }
    },
    "flagged": {
     "counter hit": 3,
     "clean hit": 1
    },
-   "best": 4236,
+   "best": 4323,
    "max_dist": 1.31,
    "oki": null,
    "composed_from": "2MK > DRC > 2MP > 2HP > Bakkai (L)",
-   "super_add": 1882,
+   "super_add": 1969,
    "super_add_n": 2,
-   "transition_seen": 3,
+   "transition_seen": 4,
    "patches": {
     "20261013": 5
    }
@@ -19279,28 +20073,164 @@
    "damage": {
     "clean hit": {
      "n": 1,
-     "best": 3959,
-     "median": 3959
+     "best": 4046,
+     "median": 4046
     },
     "counter hit": {
      "n": 1,
-     "best": 4059,
-     "median": 4059
+     "best": 4146,
+     "median": 4146
     }
    },
    "flagged": {
     "clean hit": 1,
     "counter hit": 1
    },
-   "best": 4059,
+   "best": 4146,
    "max_dist": 1.4,
    "oki": null,
    "composed_from": "2MK > DRC > 5HP > 5LP (1+ drink) > Bitter Strikes (5LP~LK) (requires 1+ drink) > Bitter Strikes (5LP~LK~MP) (requires 1+ drink) > Bakkai (L)",
-   "super_add": 1882,
+   "super_add": 1969,
    "super_add_n": 2,
-   "transition_seen": 3,
+   "transition_seen": 4,
    "patches": {
     "20261217": 2
+   }
+  },
+  {
+   "route": "2MK > DRC > 5MP > 2HP > Bakkai (H) > Critical Art (Getsuga Saiho)",
+   "starter": "2MK",
+   "position": "corner",
+   "drive": 3,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 4053,
+     "median": 3867
+    }
+   },
+   "flagged": {
+    "counter hit": 2
+   },
+   "best": 4053,
+   "max_dist": 1.19,
+   "oki": null,
+   "composed_from": "2MK > DRC > 5MP > 2HP > Bakkai (H)",
+   "super_add": 1599,
+   "super_add_n": 2,
+   "transition_seen": 7,
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3682,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 3682,
+       "median": 3682
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 1.08
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4053,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 4053,
+       "median": 4053
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 1.19
+    }
+   }
+  },
+  {
+   "route": "2MK > Bakkai (L) > Critical Art (Getsuga Saiho)",
+   "starter": "2MK",
+   "position": "corner",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 2882,
+     "median": 2882
+    },
+    "punish counter": {
+     "n": 2,
+     "best": 3865,
+     "median": 3822
+    }
+   },
+   "flagged": {
+    "punish counter": 2,
+    "counter hit": 1
+   },
+   "best": 3865,
+   "max_dist": 1.44,
+   "oki": null,
+   "composed_from": "2MK > Bakkai (L)",
+   "super_add": 2059,
+   "super_add_n": 3,
+   "transition_seen": 4,
+   "patches": {
+    "20261013": 2,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3865,
+     "damage": {
+      "punish counter": {
+       "n": 2,
+       "best": 3865,
+       "median": 3822
+      }
+     },
+     "flagged": {
+      "punish counter": 2
+     },
+     "max_dist": 1.44
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 2882,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 2882,
+       "median": 2882
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 1.21
+    }
    }
   },
   {
@@ -19407,77 +20337,6 @@
   {
    "route": "2MK > Bakkai (L) > Critical Art (Getsuga Saiho)",
    "starter": "2MK",
-   "position": "corner",
-   "drive": 0,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 1,
-     "best": 2705,
-     "median": 2705
-    },
-    "punish counter": {
-     "n": 2,
-     "best": 3688,
-     "median": 3645
-    }
-   },
-   "flagged": {
-    "punish counter": 2,
-    "counter hit": 1
-   },
-   "best": 3688,
-   "max_dist": 1.44,
-   "oki": null,
-   "composed_from": "2MK > Bakkai (L)",
-   "super_add": 1882,
-   "super_add_n": 2,
-   "transition_seen": 3,
-   "patches": {
-    "20261013": 2,
-    "20261217": 1
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 0,
-     "killed": 0,
-     "best": 3688,
-     "damage": {
-      "punish counter": {
-       "n": 2,
-       "best": 3688,
-       "median": 3645
-      }
-     },
-     "flagged": {
-      "punish counter": 2
-     },
-     "max_dist": 1.44
-    },
-    "20261217": {
-     "seen": 0,
-     "killed": 0,
-     "best": 2705,
-     "damage": {
-      "counter hit": {
-       "n": 1,
-       "best": 2705,
-       "median": 2705
-      }
-     },
-     "flagged": {
-      "counter hit": 1
-     },
-     "max_dist": 1.21
-    }
-   }
-  },
-  {
-   "route": "2MK > Bakkai (L) > Critical Art (Getsuga Saiho)",
-   "starter": "2MK",
    "position": "midscreen",
    "drive": 0,
    "super": 3,
@@ -19487,26 +20346,26 @@
    "damage": {
     "counter hit": {
      "n": 2,
-     "best": 3602,
-     "median": 3490
+     "best": 3779,
+     "median": 3667
     },
     "punish counter": {
      "n": 3,
-     "best": 3602,
-     "median": 3602
+     "best": 3779,
+     "median": 3779
     }
    },
    "flagged": {
     "punish counter": 3,
     "counter hit": 2
    },
-   "best": 3602,
+   "best": 3779,
    "max_dist": 1.71,
    "oki": null,
    "composed_from": "2MK > Bakkai (L)",
-   "super_add": 1882,
-   "super_add_n": 2,
-   "transition_seen": 3,
+   "super_add": 2059,
+   "super_add_n": 3,
+   "transition_seen": 4,
    "patches": {
     "20261013": 3,
     "20261217": 2
@@ -19515,17 +20374,17 @@
     "20261013": {
      "seen": 0,
      "killed": 0,
-     "best": 3602,
+     "best": 3779,
      "damage": {
       "counter hit": {
        "n": 1,
-       "best": 3602,
-       "median": 3602
+       "best": 3779,
+       "median": 3779
       },
       "punish counter": {
        "n": 2,
-       "best": 3602,
-       "median": 3602
+       "best": 3779,
+       "median": 3779
       }
      },
      "flagged": {
@@ -19537,17 +20396,17 @@
     "20261217": {
      "seen": 0,
      "killed": 0,
-     "best": 3378,
+     "best": 3555,
      "damage": {
       "counter hit": {
        "n": 1,
-       "best": 3378,
-       "median": 3378
+       "best": 3555,
+       "median": 3555
       },
       "punish counter": {
        "n": 1,
-       "best": 3378,
-       "median": 3378
+       "best": 3555,
+       "median": 3555
       }
      },
      "flagged": {
@@ -19921,6 +20780,71 @@
    }
   },
   {
+   "route": "2MP > 5MK > Bakkai (L) > Critical Art (Getsuga Saiho)",
+   "starter": "2MP",
+   "position": "corner",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "punish counter": {
+     "n": 2,
+     "best": 4944,
+     "median": 4721
+    }
+   },
+   "flagged": {
+    "punish counter": 2
+   },
+   "best": 4944,
+   "max_dist": 1.17,
+   "oki": null,
+   "composed_from": "2MP > 5MK > Bakkai (L)",
+   "super_add": 2059,
+   "super_add_n": 3,
+   "transition_seen": 4,
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4499,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 4499,
+       "median": 4499
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.17
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4944,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 4944,
+       "median": 4944
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.0
+    }
+   }
+  },
+  {
    "route": "2MP > 2MK > Bakkai (L) > Critical Art (Getsuga Saiho)",
    "starter": "2MP",
    "position": "corner",
@@ -19932,22 +20856,87 @@
    "damage": {
     "punish counter": {
      "n": 2,
-     "best": 4339,
-     "median": 4280
+     "best": 4516,
+     "median": 4457
     }
    },
    "flagged": {
     "punish counter": 2
    },
-   "best": 4339,
+   "best": 4516,
    "max_dist": 1.36,
    "oki": null,
    "composed_from": "2MP > 2MK > Bakkai (L)",
-   "super_add": 1882,
-   "super_add_n": 2,
-   "transition_seen": 3,
+   "super_add": 2059,
+   "super_add_n": 3,
+   "transition_seen": 4,
    "patches": {
     "20261013": 2
+   }
+  },
+  {
+   "route": "2MP > 5MK > Bakkai (L) > SA3 Getsuga Saiho",
+   "starter": "2MP",
+   "position": "corner",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "punish counter": {
+     "n": 2,
+     "best": 3722,
+     "median": 3499
+    }
+   },
+   "flagged": {
+    "punish counter": 2
+   },
+   "best": 3722,
+   "max_dist": 1.17,
+   "oki": null,
+   "composed_from": "2MP > 5MK > Bakkai (L)",
+   "super_add": 837,
+   "super_add_n": 2,
+   "transition_seen": 9,
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3277,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 3277,
+       "median": 3277
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.17
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3722,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 3722,
+       "median": 3722
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.0
+    }
    }
   },
   {
@@ -20046,6 +21035,101 @@
    }
   },
   {
+   "route": "4HP > Intoxicated Assault (4HP~HP) (requires 3+ drinks) > Intoxicated Assault (4HP~HP~HK) (requires 3+ drinks) > 5HP > DRC > 2HP > DRC (burnout) > 2HP > Bakkai (H) > Critical Art (Getsuga Saiho)",
+   "starter": "4HP",
+   "position": "corner",
+   "drive": 6,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "punish counter": {
+     "n": 2,
+     "best": 5201,
+     "median": 5159
+    }
+   },
+   "flagged": {
+    "punish counter": 2
+   },
+   "best": 5201,
+   "max_dist": 1.1,
+   "oki": null,
+   "composed_from": "4HP > Intoxicated Assault (4HP~HP) (requires 3+ drinks) > Intoxicated Assault (4HP~HP~HK) (requires 3+ drinks) > 5HP > DRC > 2HP > DRC (burnout) > 2HP > Bakkai (H)",
+   "super_add": 1599,
+   "super_add_n": 2,
+   "transition_seen": 7,
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
+   "route": "5HK > 2HP > Bakkai (H) > Critical Art (Getsuga Saiho)",
+   "starter": "5HK",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "punish counter": {
+     "n": 4,
+     "best": 5064,
+     "median": 4981
+    }
+   },
+   "flagged": {
+    "punish counter": 4
+   },
+   "best": 5064,
+   "max_dist": 0.83,
+   "oki": null,
+   "composed_from": "5HK > 2HP > Bakkai (H)",
+   "super_add": 1599,
+   "super_add_n": 2,
+   "transition_seen": 7,
+   "patches": {
+    "20261013": 2,
+    "20261217": 2
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 5064,
+     "damage": {
+      "punish counter": {
+       "n": 2,
+       "best": 5064,
+       "median": 4422
+      }
+     },
+     "flagged": {
+      "punish counter": 2
+     },
+     "max_dist": 0.83
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 5064,
+     "damage": {
+      "punish counter": {
+       "n": 2,
+       "best": 5064,
+       "median": 4981
+      }
+     },
+     "flagged": {
+      "punish counter": 2
+     },
+     "max_dist": 0.7
+    }
+   }
+  },
+  {
    "route": "5HK > DR > Tensei Kick (2KK) > j.HK > 5HP > Bakkai (L) > Critical Art (Getsuga Saiho)",
    "starter": "5HK",
    "position": "midscreen",
@@ -20057,20 +21141,20 @@
    "damage": {
     "punish counter": {
      "n": 2,
-     "best": 4667,
-     "median": 4667
+     "best": 4754,
+     "median": 4754
     }
    },
    "flagged": {
     "punish counter": 2
    },
-   "best": 4667,
+   "best": 4754,
    "max_dist": 1.47,
    "oki": null,
    "composed_from": "5HK > DR > Tensei Kick (2KK) > j.HK > 5HP > Bakkai (L)",
-   "super_add": 1882,
+   "super_add": 1969,
    "super_add_n": 2,
-   "transition_seen": 3,
+   "transition_seen": 4,
    "patches": {
     "20261013": 1,
     "20261217": 1
@@ -20079,12 +21163,12 @@
     "20261013": {
      "seen": 0,
      "killed": 0,
-     "best": 4667,
+     "best": 4754,
      "damage": {
       "punish counter": {
        "n": 1,
-       "best": 4667,
-       "median": 4667
+       "best": 4754,
+       "median": 4754
       }
      },
      "flagged": {
@@ -20095,12 +21179,12 @@
     "20261217": {
      "seen": 0,
      "killed": 0,
-     "best": 4667,
+     "best": 4754,
      "damage": {
       "punish counter": {
        "n": 1,
-       "best": 4667,
-       "median": 4667
+       "best": 4754,
+       "median": 4754
       }
      },
      "flagged": {
@@ -20484,44 +21568,44 @@
    "damage": {
     "clean hit": {
      "n": 1,
-     "best": 2801,
-     "median": 2801
+     "best": 2825,
+     "median": 2825
     },
     "punish counter": {
-     "n": 2,
-     "best": 3159,
-     "median": 3096
+     "n": 3,
+     "best": 3183,
+     "median": 3072
     }
    },
    "flagged": {
-    "punish counter": 2
+    "punish counter": 3
    },
-   "best": 3159,
-   "max_dist": 0.87,
+   "best": 3183,
+   "max_dist": 1.21,
    "oki": null,
    "composed_from": "5HK > 2HP",
-   "super_add": 1365,
+   "super_add": 1389,
    "super_add_n": 2,
    "transition_seen": 12,
    "patches": {
     "20261013": 2,
-    "20261217": 1
+    "20261217": 2
    },
    "by_patch": {
     "20261013": {
      "seen": 0,
      "killed": 0,
-     "best": 3159,
+     "best": 3183,
      "damage": {
       "clean hit": {
        "n": 1,
-       "best": 2801,
-       "median": 2801
+       "best": 2825,
+       "median": 2825
       },
       "punish counter": {
        "n": 1,
-       "best": 3159,
-       "median": 3159
+       "best": 3183,
+       "median": 3183
       }
      },
      "flagged": {
@@ -20532,18 +21616,18 @@
     "20261217": {
      "seen": 0,
      "killed": 0,
-     "best": 3033,
+     "best": 3072,
      "damage": {
       "punish counter": {
-       "n": 1,
-       "best": 3033,
-       "median": 3033
+       "n": 2,
+       "best": 3072,
+       "median": 3064
       }
      },
      "flagged": {
-      "punish counter": 1
+      "punish counter": 2
      },
-     "max_dist": 0.7
+     "max_dist": 1.21
     }
    }
   },
@@ -20749,20 +21833,20 @@
    "damage": {
     "counter hit": {
      "n": 4,
-     "best": 4942,
-     "median": 4822
+     "best": 5029,
+     "median": 4909
     }
    },
    "flagged": {
     "counter hit": 4
    },
-   "best": 4942,
+   "best": 5029,
    "max_dist": 1.08,
    "oki": null,
    "composed_from": "5HP > 2MP > 5LP (1+ drink) > Bitter Strikes (5LP~LK) (requires 1+ drink) > Bitter Strikes (5LP~LK~MP) (requires 1+ drink) > Bakkai (L)",
-   "super_add": 1882,
+   "super_add": 1969,
    "super_add_n": 2,
-   "transition_seen": 3,
+   "transition_seen": 4,
    "patches": {
     "20261013": 2,
     "20261217": 2
@@ -20771,12 +21855,12 @@
     "20261013": {
      "seen": 0,
      "killed": 0,
-     "best": 4822,
+     "best": 4909,
      "damage": {
       "counter hit": {
        "n": 2,
-       "best": 4822,
-       "median": 4762
+       "best": 4909,
+       "median": 4849
       }
      },
      "flagged": {
@@ -20787,12 +21871,12 @@
     "20261217": {
      "seen": 0,
      "killed": 0,
-     "best": 4942,
+     "best": 5029,
      "damage": {
       "counter hit": {
        "n": 2,
-       "best": 4942,
-       "median": 4882
+       "best": 5029,
+       "median": 4969
       }
      },
      "flagged": {
@@ -20814,18 +21898,18 @@
    "damage": {
     "clean hit": {
      "n": 2,
-     "best": 4285,
-     "median": 4278
+     "best": 4372,
+     "median": 4365
     },
     "counter hit": {
      "n": 1,
-     "best": 4719,
-     "median": 4719
+     "best": 4806,
+     "median": 4806
     },
     "punish counter": {
      "n": 2,
-     "best": 4593,
-     "median": 4592
+     "best": 4680,
+     "median": 4679
     }
    },
    "flagged": {
@@ -20833,13 +21917,13 @@
     "punish counter": 2,
     "counter hit": 1
    },
-   "best": 4719,
+   "best": 4806,
    "max_dist": 1.3,
    "oki": null,
    "composed_from": "5HP > 2LP > 5LP (1+ drink) > Bitter Strikes (5LP~LK) (requires 1+ drink) > Bitter Strikes (5LP~LK~MP) (requires 1+ drink) > Bakkai (L)",
-   "super_add": 1882,
+   "super_add": 1969,
    "super_add_n": 2,
-   "transition_seen": 3,
+   "transition_seen": 4,
    "patches": {
     "20261013": 3,
     "20261217": 2
@@ -20848,17 +21932,17 @@
     "20261013": {
      "seen": 0,
      "killed": 0,
-     "best": 4593,
+     "best": 4680,
      "damage": {
       "clean hit": {
        "n": 2,
-       "best": 4285,
-       "median": 4278
+       "best": 4372,
+       "median": 4365
       },
       "punish counter": {
        "n": 1,
-       "best": 4593,
-       "median": 4593
+       "best": 4680,
+       "median": 4680
       }
      },
      "flagged": {
@@ -20870,17 +21954,17 @@
     "20261217": {
      "seen": 0,
      "killed": 0,
-     "best": 4719,
+     "best": 4806,
      "damage": {
       "counter hit": {
        "n": 1,
-       "best": 4719,
-       "median": 4719
+       "best": 4806,
+       "median": 4806
       },
       "punish counter": {
        "n": 1,
-       "best": 4592,
-       "median": 4592
+       "best": 4679,
+       "median": 4679
       }
      },
      "flagged": {
@@ -20903,18 +21987,18 @@
    "damage": {
     "clean hit": {
      "n": 2,
-     "best": 4432,
-     "median": 3839
+     "best": 4519,
+     "median": 3926
     },
     "counter hit": {
      "n": 1,
-     "best": 4596,
-     "median": 4596
+     "best": 4683,
+     "median": 4683
     },
     "punish counter": {
      "n": 1,
-     "best": 4612,
-     "median": 4612
+     "best": 4699,
+     "median": 4699
     }
    },
    "flagged": {
@@ -20922,13 +22006,13 @@
     "clean hit": 1,
     "punish counter": 1
    },
-   "best": 4612,
+   "best": 4699,
    "max_dist": 1.24,
    "oki": null,
    "composed_from": "5HP > 5LP (1+ drink) > Bitter Strikes (5LP~LK) (requires 1+ drink) > Bitter Strikes (5LP~LK~MP) (requires 1+ drink) > Bakkai (L)",
-   "super_add": 1882,
+   "super_add": 1969,
    "super_add_n": 2,
-   "transition_seen": 3,
+   "transition_seen": 4,
    "patches": {
     "20261013": 3,
     "20261217": 1
@@ -20937,17 +22021,17 @@
     "20261013": {
      "seen": 0,
      "killed": 0,
-     "best": 4596,
+     "best": 4683,
      "damage": {
       "clean hit": {
        "n": 2,
-       "best": 4432,
-       "median": 3839
+       "best": 4519,
+       "median": 3926
       },
       "counter hit": {
        "n": 1,
-       "best": 4596,
-       "median": 4596
+       "best": 4683,
+       "median": 4683
       }
      },
      "flagged": {
@@ -20959,12 +22043,12 @@
     "20261217": {
      "seen": 0,
      "killed": 0,
-     "best": 4612,
+     "best": 4699,
      "damage": {
       "punish counter": {
        "n": 1,
-       "best": 4612,
-       "median": 4612
+       "best": 4699,
+       "median": 4699
       }
      },
      "flagged": {
@@ -20986,26 +22070,26 @@
    "damage": {
     "clean hit": {
      "n": 2,
-     "best": 4432,
-     "median": 4382
+     "best": 4519,
+     "median": 4469
     },
     "punish counter": {
      "n": 1,
-     "best": 3379,
-     "median": 3379
+     "best": 3466,
+     "median": 3466
     }
    },
    "flagged": {
     "punish counter": 1,
     "clean hit": 2
    },
-   "best": 4432,
+   "best": 4519,
    "max_dist": 1.04,
    "oki": null,
    "composed_from": "5HP > 5LP (1+ drink) > Bitter Strikes (5LP~LK) (requires 1+ drink) > Bitter Strikes (5LP~LK~MP) (requires 1+ drink) > Bakkai (L)",
-   "super_add": 1882,
+   "super_add": 1969,
    "super_add_n": 2,
-   "transition_seen": 3,
+   "transition_seen": 4,
    "patches": {
     "20261013": 1,
     "20261217": 2
@@ -21014,12 +22098,12 @@
     "20261013": {
      "seen": 0,
      "killed": 0,
-     "best": 3379,
+     "best": 3466,
      "damage": {
       "punish counter": {
        "n": 1,
-       "best": 3379,
-       "median": 3379
+       "best": 3466,
+       "median": 3466
       }
      },
      "flagged": {
@@ -21030,12 +22114,12 @@
     "20261217": {
      "seen": 0,
      "killed": 0,
-     "best": 4432,
+     "best": 4519,
      "damage": {
       "clean hit": {
        "n": 2,
-       "best": 4432,
-       "median": 4382
+       "best": 4519,
+       "median": 4469
       }
      },
      "flagged": {
@@ -21484,6 +22568,180 @@
    }
   },
   {
+   "route": "5LP (1+ drink) > Bitter Strikes (5LP~LK) (requires 1+ drink) > Bitter Strikes (5LP~LK~MP) (requires 1+ drink) > Bakkai (L) > Critical Art (Getsuga Saiho)",
+   "starter": "5LP (1+ drink)",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 3850,
+     "median": 3850
+    },
+    "counter hit": {
+     "n": 4,
+     "best": 3892,
+     "median": 3769
+    },
+    "punish counter": {
+     "n": 3,
+     "best": 3850,
+     "median": 3601
+    }
+   },
+   "flagged": {
+    "counter hit": 4,
+    "punish counter": 3
+   },
+   "best": 3892,
+   "max_dist": 1.4,
+   "oki": null,
+   "composed_from": "5LP (1+ drink) > Bitter Strikes (5LP~LK) (requires 1+ drink) > Bitter Strikes (5LP~LK~MP) (requires 1+ drink) > Bakkai (L)",
+   "super_add": 2059,
+   "super_add_n": 3,
+   "transition_seen": 4,
+   "patches": {
+    "20261013": 4,
+    "20261217": 4
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3892,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 3850,
+       "median": 3850
+      },
+      "counter hit": {
+       "n": 3,
+       "best": 3892,
+       "median": 3769
+      }
+     },
+     "flagged": {
+      "counter hit": 3
+     },
+     "max_dist": 1.4
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3850,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 3769,
+       "median": 3769
+      },
+      "punish counter": {
+       "n": 3,
+       "best": 3850,
+       "median": 3601
+      }
+     },
+     "flagged": {
+      "counter hit": 1,
+      "punish counter": 3
+     },
+     "max_dist": 1.3
+    }
+   }
+  },
+  {
+   "route": "5LP (1+ drink) > Bitter Strikes (5LP~LK) (requires 1+ drink) > Bitter Strikes (5LP~LK~MP) (requires 1+ drink) > Bakkai (L) > Critical Art (Getsuga Saiho)",
+   "starter": "5LP (1+ drink)",
+   "position": "corner",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 3769,
+     "median": 3769
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 3850,
+     "median": 3850
+    },
+    "reversal": {
+     "n": 1,
+     "best": 3769,
+     "median": 3769
+    }
+   },
+   "flagged": {
+    "counter hit": 2,
+    "punish counter": 1
+   },
+   "best": 3850,
+   "max_dist": 1.31,
+   "oki": null,
+   "composed_from": "5LP (1+ drink) > Bitter Strikes (5LP~LK) (requires 1+ drink) > Bitter Strikes (5LP~LK~MP) (requires 1+ drink) > Bakkai (L)",
+   "super_add": 2059,
+   "super_add_n": 3,
+   "transition_seen": 4,
+   "patches": {
+    "20261013": 3,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3850,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 3769,
+       "median": 3769
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 3850,
+       "median": 3850
+      },
+      "reversal": {
+       "n": 1,
+       "best": 3769,
+       "median": 3769
+      }
+     },
+     "flagged": {
+      "counter hit": 1,
+      "punish counter": 1
+     },
+     "max_dist": 1.25
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3769,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 3769,
+       "median": 3769
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 1.31
+    }
+   }
+  },
+  {
    "route": "5LP (1+ drink) > Bitter Strikes (5LP~LK) (requires 1+ drink) > Bitter Strikes (5LP~LK~MP) (requires 1+ drink) > Freeflow Strikes (M) > Freeflow Strikes 2 (M) > Freeflow Strikes 3 (M) > Critical Art (Getsuga Saiho)",
    "starter": "5LP (1+ drink)",
    "position": "corner",
@@ -21556,180 +22814,6 @@
    }
   },
   {
-   "route": "5LP (1+ drink) > Bitter Strikes (5LP~LK) (requires 1+ drink) > Bitter Strikes (5LP~LK~MP) (requires 1+ drink) > Bakkai (L) > Critical Art (Getsuga Saiho)",
-   "starter": "5LP (1+ drink)",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 1,
-     "best": 3673,
-     "median": 3673
-    },
-    "counter hit": {
-     "n": 4,
-     "best": 3715,
-     "median": 3592
-    },
-    "punish counter": {
-     "n": 3,
-     "best": 3673,
-     "median": 3424
-    }
-   },
-   "flagged": {
-    "counter hit": 4,
-    "punish counter": 3
-   },
-   "best": 3715,
-   "max_dist": 1.4,
-   "oki": null,
-   "composed_from": "5LP (1+ drink) > Bitter Strikes (5LP~LK) (requires 1+ drink) > Bitter Strikes (5LP~LK~MP) (requires 1+ drink) > Bakkai (L)",
-   "super_add": 1882,
-   "super_add_n": 2,
-   "transition_seen": 3,
-   "patches": {
-    "20261013": 4,
-    "20261217": 4
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 0,
-     "killed": 0,
-     "best": 3715,
-     "damage": {
-      "clean hit": {
-       "n": 1,
-       "best": 3673,
-       "median": 3673
-      },
-      "counter hit": {
-       "n": 3,
-       "best": 3715,
-       "median": 3592
-      }
-     },
-     "flagged": {
-      "counter hit": 3
-     },
-     "max_dist": 1.4
-    },
-    "20261217": {
-     "seen": 0,
-     "killed": 0,
-     "best": 3673,
-     "damage": {
-      "counter hit": {
-       "n": 1,
-       "best": 3592,
-       "median": 3592
-      },
-      "punish counter": {
-       "n": 3,
-       "best": 3673,
-       "median": 3424
-      }
-     },
-     "flagged": {
-      "counter hit": 1,
-      "punish counter": 3
-     },
-     "max_dist": 1.3
-    }
-   }
-  },
-  {
-   "route": "5LP (1+ drink) > Bitter Strikes (5LP~LK) (requires 1+ drink) > Bitter Strikes (5LP~LK~MP) (requires 1+ drink) > Bakkai (L) > Critical Art (Getsuga Saiho)",
-   "starter": "5LP (1+ drink)",
-   "position": "corner",
-   "drive": 0,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 2,
-     "best": 3592,
-     "median": 3592
-    },
-    "punish counter": {
-     "n": 1,
-     "best": 3673,
-     "median": 3673
-    },
-    "reversal": {
-     "n": 1,
-     "best": 3592,
-     "median": 3592
-    }
-   },
-   "flagged": {
-    "counter hit": 2,
-    "punish counter": 1
-   },
-   "best": 3673,
-   "max_dist": 1.31,
-   "oki": null,
-   "composed_from": "5LP (1+ drink) > Bitter Strikes (5LP~LK) (requires 1+ drink) > Bitter Strikes (5LP~LK~MP) (requires 1+ drink) > Bakkai (L)",
-   "super_add": 1882,
-   "super_add_n": 2,
-   "transition_seen": 3,
-   "patches": {
-    "20261013": 3,
-    "20261217": 1
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 0,
-     "killed": 0,
-     "best": 3673,
-     "damage": {
-      "counter hit": {
-       "n": 1,
-       "best": 3592,
-       "median": 3592
-      },
-      "punish counter": {
-       "n": 1,
-       "best": 3673,
-       "median": 3673
-      },
-      "reversal": {
-       "n": 1,
-       "best": 3592,
-       "median": 3592
-      }
-     },
-     "flagged": {
-      "counter hit": 1,
-      "punish counter": 1
-     },
-     "max_dist": 1.25
-    },
-    "20261217": {
-     "seen": 0,
-     "killed": 0,
-     "best": 3592,
-     "damage": {
-      "counter hit": {
-       "n": 1,
-       "best": 3592,
-       "median": 3592
-      }
-     },
-     "flagged": {
-      "counter hit": 1
-     },
-     "max_dist": 1.31
-    }
-   }
-  },
-  {
    "route": "5LP (1+ drink) > Bitter Strikes (5LP~LK) (requires 1+ drink) > Bitter Strikes (5LP~LK~MP) (requires 1+ drink) > DRC (burnout) > 5MP > 2HP > SA1",
    "starter": "5LP (1+ drink)",
    "position": "midscreen",
@@ -21741,18 +22825,18 @@
    "damage": {
     "punish counter": {
      "n": 2,
-     "best": 3069,
-     "median": 2957
+     "best": 3093,
+     "median": 2981
     }
    },
    "flagged": {
     "punish counter": 2
    },
-   "best": 3069,
+   "best": 3093,
    "max_dist": 1.18,
    "oki": null,
    "composed_from": "5LP (1+ drink) > Bitter Strikes (5LP~LK) (requires 1+ drink) > Bitter Strikes (5LP~LK~MP) (requires 1+ drink) > DRC (burnout) > 5MP > 2HP",
-   "super_add": 1365,
+   "super_add": 1389,
    "super_add_n": 2,
    "transition_seen": 12,
    "patches": {
@@ -21763,12 +22847,12 @@
     "20261013": {
      "seen": 0,
      "killed": 0,
-     "best": 2846,
+     "best": 2870,
      "damage": {
       "punish counter": {
        "n": 1,
-       "best": 2846,
-       "median": 2846
+       "best": 2870,
+       "median": 2870
       }
      },
      "flagged": {
@@ -21779,12 +22863,12 @@
     "20261217": {
      "seen": 0,
      "killed": 0,
-     "best": 3069,
+     "best": 3093,
      "damage": {
       "punish counter": {
        "n": 1,
-       "best": 3069,
-       "median": 3069
+       "best": 3093,
+       "median": 3093
       }
      },
      "flagged": {
@@ -22037,6 +23121,41 @@
    }
   },
   {
+   "route": "5MK > Bakkai (L) > Critical Art (Getsuga Saiho)",
+   "starter": "5MK",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 3119,
+     "median": 3119
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 4179,
+     "median": 4179
+    }
+   },
+   "flagged": {
+    "punish counter": 1
+   },
+   "best": 4179,
+   "max_dist": 1.66,
+   "oki": null,
+   "composed_from": "5MK > Bakkai (L)",
+   "super_add": 2059,
+   "super_add_n": 3,
+   "transition_seen": 4,
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
    "route": "5MK > Freeflow Strikes (M) > Freeflow Strikes 2 (M) > Freeflow Strikes 3 (M) > Critical Art (Getsuga Saiho)",
    "starter": "5MK",
    "position": "corner",
@@ -22111,41 +23230,6 @@
      },
      "max_dist": 1.56
     }
-   }
-  },
-  {
-   "route": "5MK > Bakkai (L) > Critical Art (Getsuga Saiho)",
-   "starter": "5MK",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 1,
-     "best": 2942,
-     "median": 2942
-    },
-    "punish counter": {
-     "n": 1,
-     "best": 4002,
-     "median": 4002
-    }
-   },
-   "flagged": {
-    "punish counter": 1
-   },
-   "best": 4002,
-   "max_dist": 1.66,
-   "oki": null,
-   "composed_from": "5MK > Bakkai (L)",
-   "super_add": 1882,
-   "super_add_n": 2,
-   "transition_seen": 3,
-   "patches": {
-    "20261013": 2
    }
   },
   {
@@ -22267,20 +23351,20 @@
    "damage": {
     "punish counter": {
      "n": 2,
-     "best": 4622,
-     "median": 4005
+     "best": 4799,
+     "median": 4182
     }
    },
    "flagged": {
     "punish counter": 2
    },
-   "best": 4622,
+   "best": 4799,
    "max_dist": 0.75,
    "oki": null,
    "composed_from": "5MP > 2HP > Bakkai (L)",
-   "super_add": 1882,
-   "super_add_n": 2,
-   "transition_seen": 3,
+   "super_add": 2059,
+   "super_add_n": 3,
+   "transition_seen": 4,
    "patches": {
     "20261013": 1,
     "20261217": 1
@@ -22289,12 +23373,12 @@
     "20261013": {
      "seen": 0,
      "killed": 0,
-     "best": 3389,
+     "best": 3566,
      "damage": {
       "punish counter": {
        "n": 1,
-       "best": 3389,
-       "median": 3389
+       "best": 3566,
+       "median": 3566
       }
      },
      "flagged": {
@@ -22305,12 +23389,12 @@
     "20261217": {
      "seen": 0,
      "killed": 0,
-     "best": 4622,
+     "best": 4799,
      "damage": {
       "punish counter": {
        "n": 1,
-       "best": 4622,
-       "median": 4622
+       "best": 4799,
+       "median": 4799
       }
      },
      "flagged": {
@@ -22332,18 +23416,18 @@
    "damage": {
     "clean hit": {
      "n": 2,
-     "best": 4240,
-     "median": 4240
+     "best": 4327,
+     "median": 4327
     },
     "counter hit": {
      "n": 5,
-     "best": 4489,
-     "median": 4366
+     "best": 4576,
+     "median": 4453
     },
     "punish counter": {
      "n": 1,
-     "best": 4489,
-     "median": 4489
+     "best": 4576,
+     "median": 4576
     }
    },
    "flagged": {
@@ -22351,13 +23435,13 @@
     "counter hit": 5,
     "punish counter": 1
    },
-   "best": 4489,
+   "best": 4576,
    "max_dist": 0.96,
    "oki": null,
    "composed_from": "5MP > 5LP (1+ drink) > Bitter Strikes (5LP~LK) (requires 1+ drink) > Bitter Strikes (5LP~LK~MP) (requires 1+ drink) > Bakkai (L)",
-   "super_add": 1882,
+   "super_add": 1969,
    "super_add_n": 2,
-   "transition_seen": 3,
+   "transition_seen": 4,
    "patches": {
     "20261013": 1,
     "20261217": 7
@@ -22366,12 +23450,12 @@
     "20261013": {
      "seen": 0,
      "killed": 0,
-     "best": 4240,
+     "best": 4327,
      "damage": {
       "clean hit": {
        "n": 1,
-       "best": 4240,
-       "median": 4240
+       "best": 4327,
+       "median": 4327
       }
      },
      "flagged": {
@@ -22382,22 +23466,22 @@
     "20261217": {
      "seen": 0,
      "killed": 0,
-     "best": 4489,
+     "best": 4576,
      "damage": {
       "clean hit": {
        "n": 1,
-       "best": 4240,
-       "median": 4240
+       "best": 4327,
+       "median": 4327
       },
       "counter hit": {
        "n": 5,
-       "best": 4489,
-       "median": 4366
+       "best": 4576,
+       "median": 4453
       },
       "punish counter": {
        "n": 1,
-       "best": 4489,
-       "median": 4489
+       "best": 4576,
+       "median": 4576
       }
      },
      "flagged": {
@@ -22700,20 +23784,20 @@
    "damage": {
     "counter hit": {
      "n": 2,
-     "best": 4612,
-     "median": 4612
+     "best": 4699,
+     "median": 4699
     }
    },
    "flagged": {
     "counter hit": 1
    },
-   "best": 4612,
+   "best": 4699,
    "max_dist": 1.11,
    "oki": null,
    "composed_from": "6HK > 5LP (1+ drink) > Bitter Strikes (5LP~LK) (requires 1+ drink) > Bitter Strikes (5LP~LK~MP) (requires 1+ drink) > Bakkai (L)",
-   "super_add": 1882,
+   "super_add": 1969,
    "super_add_n": 2,
-   "transition_seen": 3,
+   "transition_seen": 4,
    "patches": {
     "20261013": 2
    }
@@ -22749,10 +23833,10 @@
    }
   },
   {
-   "route": "Drive Impact > 2HP > Bakkai (OD) > SA3 Getsuga Saiho",
+   "route": "Drive Impact > 2HP > Bakkai (H) > Critical Art (Getsuga Saiho)",
    "starter": "Drive Impact",
-   "position": "corner",
-   "drive": 2,
+   "position": "midscreen",
+   "drive": 0,
    "super": 3,
    "stocks": 0,
    "seen": 0,
@@ -22760,22 +23844,55 @@
    "damage": {
     "clean hit": {
      "n": 2,
-     "best": 3632,
-     "median": 3442
+     "best": 4939,
+     "median": 4839
     }
    },
    "flagged": {
     "clean hit": 1
    },
-   "best": 3632,
-   "max_dist": 0.8,
+   "best": 4939,
+   "max_dist": 0.81,
    "oki": null,
-   "composed_from": "Drive Impact > 2HP > Bakkai (OD)",
-   "super_add": 829,
+   "composed_from": "Drive Impact > 2HP > Bakkai (H)",
+   "super_add": 1599,
    "super_add_n": 2,
-   "transition_seen": 2,
+   "transition_seen": 7,
    "patches": {
-    "20261013": 2
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4739,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 4739,
+       "median": 4739
+      }
+     },
+     "flagged": {},
+     "max_dist": 0.76
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4939,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 4939,
+       "median": 4939
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 0.81
+    }
    }
   },
   {
@@ -23028,25 +24145,25 @@
    "damage": {
     "clean hit": {
      "n": 1,
-     "best": 3962,
-     "median": 3962
+     "best": 4139,
+     "median": 4139
     },
     "punish counter": {
      "n": 2,
-     "best": 3962,
-     "median": 3962
+     "best": 4139,
+     "median": 4139
     }
    },
    "flagged": {
     "punish counter": 2
    },
-   "best": 3962,
+   "best": 4139,
    "max_dist": 0.25,
    "oki": null,
    "composed_from": "Luminous Dive Kick (OD) > Bakkai (L)",
-   "super_add": 1882,
-   "super_add_n": 2,
-   "transition_seen": 3,
+   "super_add": 2059,
+   "super_add_n": 3,
+   "transition_seen": 4,
    "patches": {
     "20261013": 3
    }
@@ -23371,74 +24488,6 @@
       "punish counter": 1
      },
      "max_dist": 0.7
-    }
-   }
-  },
-  {
-   "route": "j.HP > 2HP > Bakkai (OD) > SA3 Getsuga Saiho",
-   "starter": "j.HP",
-   "position": "corner",
-   "drive": 2,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 1,
-     "best": 2840,
-     "median": 2840
-    },
-    "punish counter": {
-     "n": 1,
-     "best": 2813,
-     "median": 2813
-    }
-   },
-   "flagged": {
-    "punish counter": 1
-   },
-   "best": 2840,
-   "max_dist": 0.89,
-   "oki": null,
-   "composed_from": "j.HP > 2HP > Bakkai (OD)",
-   "super_add": 829,
-   "super_add_n": 2,
-   "transition_seen": 2,
-   "patches": {
-    "20261013": 1,
-    "20261217": 1
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 0,
-     "killed": 0,
-     "best": 2840,
-     "damage": {
-      "clean hit": {
-       "n": 1,
-       "best": 2840,
-       "median": 2840
-      }
-     },
-     "flagged": {},
-     "max_dist": 0.6
-    },
-    "20261217": {
-     "seen": 0,
-     "killed": 0,
-     "best": 2813,
-     "damage": {
-      "punish counter": {
-       "n": 1,
-       "best": 2813,
-       "median": 2813
-      }
-     },
-     "flagged": {
-      "punish counter": 1
-     },
-     "max_dist": 0.89
     }
    }
   }

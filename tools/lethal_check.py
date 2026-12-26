@@ -16,8 +16,9 @@ For each combo (a hits row with a combo_routes row; throws and reversals left ou
   - have links the start allows (2026-12-03): what the route's opening link needs (combo_efficiency.Links.need, T-238: the
     known links in REQUIRES; the frame data for links and cancels; the library's `links`, where the opening was landed, for
     what the frame data can't tell and for button > DRC > button) can't exceed the combo's start: clean hit < counter hit (+2) < punish counter (+4) < Drive Rush / meaty. A raw Drive Rush or perfect parry
-    within 2 timer ticks before the hit, or an okizeme hit, counts as Drive Rush / meaty (as in combo_efficiency.py); a
-    jump-in as a clean hit. E.g. Cammy 5LP > 5HP needs a punish counter (5LP +5, 5HP 8f startup), so a counter-hit 5LP
+    within 2 timer ticks before the hit counts as Drive Rush / meaty, an okizeme hit only for a link: a cancel (Drive Rush cancel too) or a target combo
+    starts at contact, so there it gets what the hit type gives (combo_efficiency.start_cond / Links.works, T-239); a jump-in
+    counts as a clean hit. E.g. Cammy 5LP > 5HP needs a punish counter (5LP +5, 5HP 8f startup), so a counter-hit 5LP
     doesn't get it, however the library labelled the one time it was landed; Terry 2MP > Power Charge (H) needs one too (4 frames
     more startup than the hitstun left at the cancel).
 A lone cancelable 2MK (the combo was the 2MK alone) is never a missed lethal: its cancel can't be hit-confirmed, it has to be
@@ -96,7 +97,7 @@ def lone_ok(route, char, kind=None, flagged=False):
 LC_COLS = ('hit_id,set_key,replay_id,attacker_id,victim_id,round,round_timer,starter,hit_kind,victim_hp,drive_before,super_before,position,'
            'converted,damage,route_taken,lethal_route,lethal_route_damage,confidence,lethal_route_oki,miss_kind,super_unspent,route_patch,route_stale')
 METRICS = ('lethal_chances', 'lethals_converted', 'lethal_missed_confirm', 'lethal_wrong_route', 'lethal_super_unspent', 'lethal_missed_burnout')
-SUPER_RE = re.compile(r'(SA[123]|Super|Critical Art|CA)')   # a route step that spends super bars
+SUPER_RE = re.compile(r'\b(SA[123]|Super|Critical Art|CA)\b')   # a route step that spends super bars
 
 
 def super_unspent(route_taken, lethal_route, lethal_super):
@@ -160,16 +161,17 @@ def affordable(r, drive, sup, stocks=None):
     return 'DRC' in r['route'] and drive > 0 and drive + 1e-6 >= need - 3 + 0.01   # last DRC on what's left (burns out)
 
 
-def best_lethal(char, starter, kind, pos, drive, sup, hp, dist, stocks=None, att_hp=None, cond='natural', patch=None):
+def best_lethal(char, starter, kind, pos, drive, sup, hp, dist, stocks=None, att_hp=None, cond='natural', patch=None, meaty=False):
     """The cheapest library route that kills from this start (see the module notes), on the game's patch (T-105: patch None =
-    the pooled library). -> (route view, damage, uses, key) or None."""
+    the pooled library). cond, meaty: combo_efficiency.start_cond; what a meaty gives depends on the route (Links.works, T-239).
+    -> (route view, damage, uses, key) or None."""
     ca_ok = att_hp is not None and 0 < att_hp <= CA_HP
     best = None
     for r in library(char, patch):
         if r.get('starter') != starter or r.get('position') != pos or not r['route'].startswith(starter): continue
         if dist is None or r.get('max_dist') is None or dist > r['max_dist'] + 0.1: continue
         if (CA_RE.search(r['route']) and not ca_ok) or not affordable(r, drive, sup, stocks): continue
-        if E.COND_ORDER.index(route_need(char, r['route'])) > E.COND_ORDER.index(cond): continue   # a link this start can't make
+        if not links(char).works(r['route'], cond, meaty): continue   # a link this start can't make
         d, n = route_damage(r, kind)
         if d is None or d < hp: continue
         key = (r.get('super') or 0, r.get('drive') or 0, -(r.get('seen') or 0), -d)   # cheapest route that kills, then the most proven
@@ -199,10 +201,8 @@ def check(con, set_keys, commit=True):
             gpatch = gpatch if gpatch and gpatch != 'mixed' else None   # T-105: the game's patch picks the library's view
             if not hp or hp <= 0 or drive is None or sup is None: continue
             pos = 'corner' if cd is not None and cd <= CORNER else 'midscreen'
-            if (starter or '').startswith('j.'): cond = 'natural'   # jump-in
-            elif any((rid, rnd, a, timer + i) in rush for i in range(3)) or sit_of.get(hid) == 'oki': cond = 'DR/meaty'
-            else: cond = {'clean hit': 'natural', 'counter hit': 'CH', 'punish counter': 'PC'}.get(kind, 'natural')
-            b = None if (lone_ok(route, char, kind, rid in fl) and not killed) else best_lethal(char, starter, kind, pos, drive, sup, hp, dist, stocks, att_hp, cond, gpatch)
+            cond, meaty = E.start_cond(starter, kind, sit_of.get(hid), any((rid, rnd, a, timer + i) in rush for i in range(3)))
+            b = None if (lone_ok(route, char, kind, rid in fl) and not killed) else best_lethal(char, starter, kind, pos, drive, sup, hp, dist, stocks, att_hp, cond, gpatch, meaty)
             if not killed and not b: continue
             conf = None
             if b: conf = 'seen killing' if (b[0].get('killed') and b[2] > 1) else 'likely'
@@ -245,14 +245,13 @@ def _combo_route_exists(char, starter, pos, drive, sup, dist, stocks, att_hp, co
         if dist is None or r.get('max_dist') is None or dist > r['max_dist'] + 0.1: continue
         if (CA_RE.search(r['route']) and not ca_ok) or not affordable(r, drive, sup, stocks): continue
         need = route_need(char, r['route'])
-        if E.COND_ORDER.index(need) > E.COND_ORDER.index(cond): continue
+        if not links(char).works(r['route'], cond): continue
         anyr = True; chr_ = chr_ or need == 'CH'
         if chr_: break
     return anyr, chr_
 
 
 GROUND_LIGHTS = ('5LP', '2LP', '5LK', '2LK', '5LP (1+ drink)')   # the last: Jamie's 5LP with drinks (T-219)
-KIND_COND = {'clean hit': 'natural', 'counter hit': 'CH', 'punish counter': 'PC'}
 # Light confirms per player (T-66, 2026-12-16): set_stats / game_stats counters written with the lethal check, read by the
 # registry's ch_light_confirm_pct, pc_light_confirm_pct, clean_light_confirm_pct and ch_route_pct
 LIGHT_TAG = {'counter hit': 'ch', 'punish counter': 'pc', 'clean hit': 'clean'}
@@ -285,9 +284,10 @@ def light_confirm(row, rush):
     route needing a counter hit (or more)."""
     _sk, rid, a, rnd, timer, starter, kind, sit, char, route, drive, sup, cd, dist, stocks, att_hp = row[:16]
     gpatch = row[16] if len(row) > 16 and row[16] != 'mixed' else None   # the game's patch (T-105; _light_rows' last column)
-    if drive is None or sup is None or sit == 'oki' or any((rid, rnd, a, (timer or 0) + i) in rush for i in range(3)): return None
+    cond, meaty = E.start_cond(starter, kind, sit, any((rid, rnd, a, (timer or 0) + i) in rush for i in range(3)))
+    if drive is None or sup is None or meaty or cond == 'DR/meaty': return None
     pos = 'corner' if cd is not None and cd <= CORNER else 'midscreen'
-    anyr, chr_ = _combo_route_exists(char, starter, pos, drive, sup, dist, stocks, att_hp, KIND_COND[kind], gpatch)
+    anyr, chr_ = _combo_route_exists(char, starter, pos, drive, sup, dist, stocks, att_hp, cond, gpatch)
     if not anyr: return None
     combo = any(not LIGHT.match(x) for x in (route or '').split(' > ')[1:])
     ch_route = kind == 'counter hit' and chr_

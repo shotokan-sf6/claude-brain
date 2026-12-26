@@ -102,6 +102,7 @@ One file per character in `skill-refs\sf6-character-notes\` (mirror: the skill's
 - **Manon**: `manon.md`
 - **Marisa**: `marisa.md`
 - **Rekkas and rekka-like follow-ups** (cross-character: Jamie, Yasmine, E. Honda, Arjun, Sagat, Ken): `rekkas.md`
+- **Meaty links** (cross-character: Cammy, Luke, Rashid, Elena, Chun-Li, M. Bison, Ryu): `meaty-links.md`
 - **Ryu**: `ryu.md`
 - **Terry**: `terry.md`
 - **JP**: no file. (suggested) Zoner: high neutral jumps, Drive Impact use above average, high special counts.
