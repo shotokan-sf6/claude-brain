@@ -73,7 +73,8 @@ def counters(con, set_key=None):
         if sit in SITUATIONS: out[k][f'econ_dealt: {sit}'] += dmg or 0
     # both players' decision presses in the game (game_stats), else the set's (set_stats) for a set without game rows
     dp = {(r[0], r[1]): r[2] or 0 for r in con.execute(
-        f"SELECT replay_id, player_id, value FROM game_stats {w} AND metric = 'decision_presses'", a)}
+        f"SELECT replay_id, player_id, value FROM game_stats {w} AND metric = 'decision_presses'"
+        + (' AND replay_id IN (SELECT replay_id FROM games WHERE set_key = ?)' if set_key else ''), (*a, set_key) if set_key else a)}   # T-245: by the key's first column
     for (sk, rid, p, ch), d in out.items():
         o = opp.get((rid, p))
         if (rid, p) in dp:
@@ -85,7 +86,9 @@ def _write(con, rows, set_key=None):
     """rows: counters(). Replaces every economy counter of the set (every set when set_key is None)."""
     ph = ','.join('?' * len(KEYS))
     for t in ('set_stats', 'game_stats'):
-        if set_key: con.execute(f'DELETE FROM {t} WHERE set_key = ? AND metric IN ({ph})', (set_key, *KEYS))
+        if set_key:   # T-245: game_stats by replay ID (its key's first column), not a scan of the whole table
+            con.execute(f'DELETE FROM {t} WHERE set_key = ? AND metric IN ({ph})' + (' AND replay_id IN (SELECT replay_id FROM games WHERE set_key = ?)' if t == 'game_stats' else ''),
+                        (set_key, *KEYS) + ((set_key,) if t == 'game_stats' else ()))
         else: con.execute(f'DELETE FROM {t} WHERE metric IN ({ph})', KEYS)
     srow, grow = C.defaultdict(lambda: C.defaultdict(float)), []
     for (sk, rid, p, ch), d in rows.items():

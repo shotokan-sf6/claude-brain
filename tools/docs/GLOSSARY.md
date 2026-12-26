@@ -148,6 +148,10 @@ A move charged by holding the button, a move of its own beside the tapped one: 4
 **Drink mark**:
 On Jamie's moves: "(1+ drink)" on the 5LP Jamie has after a drink, a different move from the plain 5LP (-3 instead of +4 on block), and "(requires 1+ drink)" on a target combo that needs drinks. Shown for the reader; the move's input and frame data are those of the name without it.
 
+**Denjin mark**:
+"(Denjin)" in the name of a Ryu move done with a Denjin Charge, as in "Hashogeki (Denjin) (H)". It is a different move from the plain one, with its own startup and block advantage. Only Hadoken and Hashogeki (H and OD), SA1 and SA2 have one.
+_Avoid_: "(charged)", which is a held button (see Held version)
+
 **Throw landed**:
 A throw that connected: a normal throw or a command grab, Marisa's Enfold (Scutum~LPLK) included. A command grab can't be teched, so it is never a throw attempt or a throw tech; Scutum's other endings are hits.
 _Avoid_: reading "throws landed" as normal throws only

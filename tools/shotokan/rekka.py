@@ -450,7 +450,7 @@ def _write(con, set_key, rows, charof):
     con.executemany(f"INSERT INTO rekka_chains ({','.join(COLS)}) VALUES ({','.join('?' * len(COLS))})",
                     [tuple(r.get(c) for c in COLS) for r in rows])
     q = ','.join('?' * len(KEYS))
-    con.execute(f'DELETE FROM game_stats WHERE set_key = ? AND metric IN ({q})', (set_key, *KEYS))
+    con.execute(f'DELETE FROM game_stats WHERE set_key = ? AND metric IN ({q}) AND replay_id IN (SELECT replay_id FROM games WHERE set_key = ?)', (set_key, *KEYS, set_key))   # T-245: no table scan
     con.execute(f'DELETE FROM set_stats WHERE set_key = ? AND metric IN ({q})', (set_key, *KEYS))
     if not charof: return
     per_game = counters(rows)

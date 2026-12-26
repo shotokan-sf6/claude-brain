@@ -382,6 +382,7 @@ def _norm_name(s):
     """A move name for matching: no super level, strength or brackets; a charged / held version keeps 'charged'."""
     from .invuln import _norm
     state = ''
+    if ' (Denjin)' in (s or ''): s = '[Denjin Charge]' + s.replace(' (Denjin)', '')   # T-242: ours as Capcom writes it
     m = re.match(r'^\[([^\]]+)\]\s*(.*)$', s or '')   # '[Lightning Beast] L Rolling Attack': a state version, kept apart
     if m: state, s = '@' + _norm(m.group(1)), m.group(2)
     s = re.sub(r'^(SA[123]|CA|Critical Art)\b', '', s or '').strip()
@@ -510,6 +511,13 @@ def match_move(char, entry, cc_dir=None):
     inp, lab = entry.get('input'), MV.ref_label(entry.get('label'))   # T-219
     if not inp: inp = MV.input_of(entry.get('label'))   # the input the label gives ('Drake Fang (2MK~6MP)')
     if not inp and lab in by_inp: inp = lab   # a label that is an input ('3HK' with no input filled)
+
+    if MV.charged(lab):   # T-242: the plain version has the same input, so only a [Denjin Charge] row answers (SA2: its first, Lv1)
+        n, st, od, lvl = _label_key(lab)
+        name, state = n.split('@')
+        hits = [i for i, m in enumerate(cc['moves']) for x, _, y in [_norm_name(m['name']).partition('@')]
+                if y == state and x.startswith(name) and m.get('strength') == st and bool(m.get('od')) == od and _super_level(m['name']) == lvl]
+        return (hits[0], 'name') if hits else (None, None)
 
     air = bool(re.match(r'^j\.', inp or '') or re.search(r'\b(air|aerial|jump)', lab or '', re.I))
 

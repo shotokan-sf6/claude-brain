@@ -13,7 +13,7 @@ One SQLite file, `history\sf6.db`, defined by `tools/shotokan/store/schema.sql` 
 | facts | what the analyzer saw in each capture; rebuilt from replays\ |
 | aggregates | numbers computed from the facts; rebuilt from facts |
 
-Precious (hand-written, never dropped or rebuilt): `capture_queue`, `patches`, `predictions`, `review_docs`, `matchup_notes`, `player_archetype_override`, `player_flags`.
+Precious (hand-written, never dropped or rebuilt): `capture_queue`, `review_lists`, `review_list_ids`, `patches`, `predictions`, `review_docs`, `matchup_notes`, `player_archetype_override`, `player_flags`.
 
 ## meta
 
@@ -37,7 +37,7 @@ Precious (hand-written, never dropped or rebuilt): `capture_queue`, `patches`, `
 
 | Table | Written by | Rebuilt from | What | Columns |
 |---|---|---|---|---|
-| `captures` | intake (cli.py inbox import / batch_record sidecars) | sidecars <ID>.meta.json | every capture file: where and when it was recorded, Buckler time, source bundle | replay_id, path, sha256, bytes, machine, recorded_at, uploaded_at, played_order, battle_type, source, bundle_id, capture_version, video, imported_at, note |
+| `captures` | intake (cli.py inbox import / inbox pull / batch_record sidecars) | sidecars <ID>.meta.json | every capture file: where and when it was recorded, Buckler time, source bundle | replay_id, path, sha256, bytes, machine, recorded_at, uploaded_at, played_order, battle_type, source, bundle_id, capture_version, video, imported_at, note |
 | `sets` | ingest | meta.json + captures | one row per set | set_key, played_date, ranked, format, review, focus_player_id, opp_player_id, focus_char, opp_char, focus_games, opp_games, winner_player_id, focus_mr_start, games_missing, note, dashboard, analyzer, ingested_at, opp_mr_start, focus_mr_end, opp_mr_end, reviewed_at, excluded, patch, code_version |
 | `games` | ingest | captures | one row per game: rounds, MR, LP; patch from the patches table (ingest step patch) | replay_id, set_key, game_no, played_time, p1_player_id, p2_player_id, p1_char, p2_char, p1_control, p2_control, p1_mr, p2_mr, winner_player_id, round_score, round_winners, capture_file, p1_lp, p2_lp, p1_rank, p2_rank, p1_mr_change, p2_mr_change, mr_change_source, battle_version, patch, patch_source |
 | `dashboard_sets` | ingest | meta.json | stable "Set N" numbering per dashboard | dashboard, set_key, set_no |
@@ -47,6 +47,8 @@ Precious (hand-written, never dropped or rebuilt): `capture_queue`, `patches`, `
 | Table | Written by | Rebuilt from | What | Columns |
 |---|---|---|---|---|
 | `capture_queue` | cli.py wanted (add / sync / drop) | - | replays wanted for capture: list, priority, status (wanted, recorded, failed, expired, dropped) | replay_id, list, pos, player, uploaded_at, battle_type, note, priority, status, attempts, last_error, added_at, updated_at |
+| `review_lists` | cli.py review-lists (approve / hold / release / cancel) and inbox pull (held / done) | - | replay lists approved for automatic Quick reviews: the approval in words, the focus players, status (approved, held, done, cancelled) (T-244) | list, note, focus, focus_char, status, why, released, run_dir, run_started, approved_at, updated_at |
+| `review_list_ids` | cli.py review-lists approve | - | the games of each approved list: order, Buckler time, players, and why one is left to a person (T-244) | list, replay_id, pos, uploaded_at, battle_type, note, left_out |
 | `patches` | shotokan/patches.py (seed, cli.py patches set / add / import) | - | SF6 patches: version, title, go-live (UTC); games.patch / sets.patch come from these (T-65, 2026-12-16). Go-lives are hand-set; the seed is patches.SEED | version, title, version_date, go_live_utc, approx, note, source, updated_at |
 | `predictions` | shared_core_db predict | - | blind pre-set predictions, stored before the analyzer runs | prediction_id, replay_ids, set_key, written_at, stored_at, manifest, body, grade, graded_at |
 | `review_docs` | ingest (meta.json review_docs) | meta.json | hand-written review content per set | set_key, dataset, rows, updated |

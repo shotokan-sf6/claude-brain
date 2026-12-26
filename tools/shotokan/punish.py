@@ -479,14 +479,15 @@ def recount(con, set_key, stored=False):
     return {k: tuple(v) for k, v in tot.items()}
 
 
-def rescore(db, only=None, quiet=False):
-    """Every set (or one) from the database: the verdict columns and pst_* counters, and (T-104) the window counters
+def rescore(db, only=None, quiet=False, sets=None):
+    """Every set (only: the ones whose key starts so; sets: these keys, T-242) from the database: the verdict columns and pst_* counters, and (T-104) the window counters
     recounted from the stored punish_windows rows (recount), then the audit file. Back up first (the CLI does).
     Run it after a combo library rebuild or a frame data change: both move the verdicts and the counted windows."""
     import sqlite3
     from . import store as STORE
     con = sqlite3.connect(db); STORE.ensure(con, db)
     keys = [r[0] for r in con.execute('SELECT set_key FROM sets' + (' WHERE set_key LIKE ?' if only else ''), ((only + '%',) if only else ()))]
+    if sets: keys = [k for k in keys if k in set(sets)]
     tot = {k: [0, 0] for k in PW_KEYS + MV_KEYS}
     from .store import chunk as _chunk   # T-150: clean points for the writer lock (a waiting short job gets in)
     for n, k in enumerate(keys, 1):

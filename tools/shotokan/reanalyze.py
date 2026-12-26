@@ -208,18 +208,22 @@ def job(con, key, out_root, facts=True):
     if g:
         side = 'p1' if g[0][1] == s[0] else 'p2' if g[0][2] == s[0] else None
     ids = [r[0] for r in g]
-    return dict(key=key, ids=ids, caps=caps, missing=miss if g else ['no games stored'], side=side, fmt=s[1] or 'FT2',
+    extras = behavior = ()
+    if facts:   # only what the ingest would read itself (T-245): games whose extras or behaviour counts aren't current
+        import capture_extras as CE, spectra_backfill as SB
+        extras = {r[1] for r in CE.pending(con, [key])}; behavior = {r for r in ids if SB._stale(r)}
+    return dict(key=key, extras=extras, behavior=behavior, ids=ids, caps=caps, missing=miss if g else ['no games stored'], side=side, fmt=s[1] or 'FT2',
                 out=os.path.join(out_root, f'{ids[0] if ids else key[:12]}_{len(ids)}g'), facts=facts)
 
 
 def _work(j):
-    """Worker process: the analyzer on the set's captures, then the capture info blocks and step facts. Reads no database."""
+    """Worker process: the analyzer on the set's captures, then the capture info blocks and step facts (capturefacts.of_set, T-245).
+    Reads no database."""
     t0 = time.time()
     try:
         import paths  # noqa: F401  loads tools\.env (SF6_MOVES) before the analyzer reads it
         import shared_core_analyze as A
-        from . import reversal as RV, burnout as BO, safejump as SJ, install as IN, timeline as TL, rekka as RK, moveframes as MF
-        infos, facts = {}, {'reversal': {}, 'burnout': {}, 'timeline': {}, 'safejump': {}, 'install': {}, 'rekka': {}, 'moveframes': {}}
+        from . import capturefacts as CF
         first = A.load_capture(j['caps'][0])
         focus = (first.get('info') or {}).get(f"{j['side']}_name") if j['side'] else None
         if not focus:
@@ -231,25 +235,11 @@ def _work(j):
         if r.returncode:
             return dict(key=j['key'], ok=False, err='analyzer: ' + (r.stderr or r.stdout)[-1200:], secs=time.time() - t0)
         t_an = time.time() - t0
-        for n, (rid, cap) in enumerate(zip(j['ids'], j['caps'])):
-            d = first if n == 0 else A.load_capture(cap)
-            infos[rid] = copy.deepcopy(d['info'])
-            if not j['facts']:
-                break   # the dry run needs only the focus name
-            char, mn = A.label_capture(d)
-            ld = (d, char, mn)
-            wakes, exp, _ = RV.facts_from_capture(cap, ld); facts['reversal'][rid] = (wakes, exp)
-            facts['burnout'][rid] = BO.facts_from_capture(cap, ld)
-            facts['timeline'][rid] = TL.facts_from_capture(cap, ld)
-            facts['safejump'][rid] = SJ.facts_from_capture(cap, ld)[0]
-            if {infos[rid].get('p1_char'), infos[rid].get('p2_char')} & set(IN.INSTALLS):
-                facts['install'][rid] = IN.facts_from_capture(cap, ld)
-            if any(RK.is_rekka_char(c) for c in char.values()):   # T-110: rekka chains (Jamie)
-                facts['rekka'][rid] = RK.facts_from_capture(cap, ld)
-            facts['moveframes'][rid] = MF.facts_from_capture(cap, ld)   # T-114: the move property observations
-            first = d = ld = None
-        return dict(key=j['key'], ok=True, focus=focus, infos=infos, facts=facts if j['facts'] else None, out=j['out'],
-                    secs=time.time() - t0, analyze_secs=t_an)
+        if j['facts']:
+            infos, facts = CF.of_set(j['ids'], j['caps'], extras=j['extras'], behavior=j['behavior'], strict=True, first=first)
+        else:   # the dry run needs only the focus name
+            infos, facts = {j['ids'][0]: copy.deepcopy(first['info'])}, None
+        return dict(key=j['key'], ok=True, focus=focus, infos=infos, facts=facts, out=j['out'], secs=time.time() - t0, analyze_secs=t_an)
     except Exception as e:
         import traceback
         return dict(key=j['key'], ok=False, err=f'{type(e).__name__}: {e}\n' + traceback.format_exc()[-1200:], secs=time.time() - t0)
@@ -567,7 +557,7 @@ def per_set(db, R, label, sets, limit, workers, resume, max_errors, code=None):
     from . import store
     from .store import lock
     from .review.ingest import ingest, NEW_SET_ONLY   # NEW_SET_ONLY (T-190): steps a re-ingest of stored sets skips
-    import paths
+    import paths, spectra_backfill as SB
     st = _state(R.d) if resume else {}
     con = _ro(db)
     if not st:
@@ -641,6 +631,7 @@ def per_set(db, R, label, sets, limit, workers, resume, max_errors, code=None):
                     meta = build_meta(k, snap, res, dict(zip(j['ids'], j['caps'])))
                     R.progress(key=k, status='started', players={g['replay_id']: [g['p1_player_id'], g['p2_player_id']] for g in snap['games']})
                     report = []
+                    SB.keep(res['facts'].pop('behavior', None)); SB.flush(every=25)
                     with contextlib.redirect_stdout(io.StringIO()):   # spectra_backfill prints per set even with quiet
                         ingest(res['out'], meta, db, skip=GLOBAL_STEPS + tuple(NEW_SET_ONLY), quiet=True, facts=res['facts'], backup=False, report=report)
                     wcon = store.connect(db)
@@ -694,6 +685,7 @@ def per_set(db, R, label, sets, limit, workers, resume, max_errors, code=None):
                 inflight = {}
                 break
             fill()
+    SB.flush()
     shutil.rmtree(tmp_reads, ignore_errors=True)
     st.update(per_set_secs=round(time.time() - t0), stopped=stopped, finished_sets=T.datetime.now().isoformat(timespec='seconds'),
               timing=dict(sets=n_ok, wall_per_set=round((time.time() - t0) / max(1, n_ok + fails), 2),

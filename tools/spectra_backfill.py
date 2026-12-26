@@ -46,6 +46,23 @@ def _save(new):
         print(f'beh_cache not saved ({e}); the counts are kept for this run', file=sys.stderr)
 
 
+_UNSAVED, _SETS = {}, [0]   # counts kept in memory and not in beh_cache.json yet, and the keep() calls since the last save
+
+
+def keep(new):
+    """Behaviour counts a worker read (T-245, capturefacts.py: {replay_id: counts with _v}) into spectra's copy; entries that
+    are already current stay. Saved by flush(), so a batch writes the 9 MB cache once per 25 sets, not per set. Until then only
+    this process knows them: the reads must run here too (review/queue.py _reads). Lost in a crash, they are recounted."""
+    new = {r: c for r, c in (new or {}).items() if _stale(r)}
+    SP.BEH.update(new); _UNSAVED.update(new); _SETS[0] += 1
+
+
+def flush(every=1):
+    """Save what keep() took, once at least `every` calls came in."""
+    if _UNSAVED and _SETS[0] >= every:
+        _save(dict(_UNSAVED)); _UNSAVED.clear(); _SETS[0] = 0
+
+
 def ensure_behavior(con, key, local=None):
     """Add the set's replays to beh_cache.json (and spectra's in-memory copy) if they're missing or counted by an older
     behavior.VERSION (2026-12-17)."""

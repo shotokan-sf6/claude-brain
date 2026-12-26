@@ -83,6 +83,22 @@ CREATE TABLE IF NOT EXISTS capture_queue (   -- replays wanted for capture, from
   attempts INTEGER DEFAULT 0, last_error TEXT,  -- failed recorder attempts (batch_record.log)
   added_at TEXT, updated_at TEXT);
 CREATE INDEX IF NOT EXISTS ix_capture_queue_status ON capture_queue(status, priority, list, pos);
+CREATE TABLE IF NOT EXISTS review_lists (     -- replay lists approved for automatic Quick reviews (T-244, 2026-12-26; intake/review_lists.py, cli.py review-lists)
+  list TEXT PRIMARY KEY,                      -- the IDs file's name
+  note TEXT NOT NULL,                         -- the approval: who said yes, when, ticket
+  focus TEXT, focus_char TEXT,                -- the players to review (CFN IDs, comma separated), or whoever plays this character
+  status TEXT NOT NULL DEFAULT 'approved',    -- approved | held | done | cancelled; only 'approved' starts a review
+  why TEXT,                                   -- why it is held
+  released INTEGER DEFAULT 0,                 -- 1: review also the sets with a missing game (review-lists release)
+  run_dir TEXT, run_started TEXT,             -- the last run's folder; run_started is empty again when the run was closed
+  approved_at TEXT, updated_at TEXT);
+CREATE TABLE IF NOT EXISTS review_list_ids (  -- the games of an approved list, from its IDs file (T-244); never results
+  list TEXT, replay_id TEXT, pos INTEGER,     -- pos: position in the file
+  uploaded_at TEXT, battle_type TEXT,         -- Buckler time ('YYYY-MM-DD HH:MM') and type
+  note TEXT,                                  -- the file's comment (players and characters)
+  left_out TEXT,                              -- why no automatic review takes it: own | nofocus | hand
+  PRIMARY KEY (list, replay_id));
+CREATE INDEX IF NOT EXISTS ix_review_list_ids_replay ON review_list_ids(replay_id);
 
 CREATE TABLE IF NOT EXISTS patches (          -- SF6 patches (T-65, 2026-12-16; shotokan/patches.py, cli.py patches): games.patch comes from these
   version TEXT PRIMARY KEY,                   -- Buckler's battle_change version id (e.g. '20261217'; '202506' for month-only versions)

@@ -2,6 +2,13 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.5.30 (2026-12-26, Automatic import from a second PC, faster reviews, Ryu's Denjin Charge)
+- T-242: bundled tools: Ryu's Denjin moves have their own names, frame data and routes, and the lethal check knows whether Ryu had the charge.
+- T-244: bundled tools: import from a second PC over the network, and reviews of approved lists.
+- T-244: batch-record-replays: how captures from a second PC arrive.
+- Bundled tools: the faster `queue run` and `queue finish` (T-245).
+- Bundled tools: `queue run --workers` (T-245).
+
 ## 0.5.29 (2026-12-26, Lethal check: okizeme helps links, not cancels; two coaching rules)
 - T-239: skills: `sf6-coach-shog` gets two rules (meaty buttons pay through links, not cancels; when to spend super that doesn't kill); `sf6-character-notes` gets `meaty-links.md`.
 - T-239: bundled tools: the lethal check and combo sheets don't give cancels extra frames on an okizeme hit; super left unspent counts only routes without a super.

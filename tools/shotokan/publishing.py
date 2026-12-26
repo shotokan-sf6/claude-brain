@@ -14,6 +14,7 @@ r"""Publishing the site from the command line (2026-12-15).
                    manual publishes). Never prompts, commits, pushes or rebuilds the server container. Defers, logging
                    "code not approved: <files>", while tools\ differs from the approved code (codegate.py, T-83), and
                    "publish hold: ..." while a `code finish` run hasn't ended well (publishhold.py, T-223).
+                   A queue run that stopped before its once-per-batch steps (globalsteps.py, T-245): they run here first.
 
 State: tools\batch\publish_auto.json (the fingerprint of the last upload, auto or manual through `cli.py publish`, and of
 recent builds). Log: tools\batch\publish_auto.log, one line per run; the full output of the latest run in
@@ -512,6 +513,28 @@ def _snapshot_sets(snap):
         con.close()
 
 
+def _due_rebuild(check=False):
+    """T-245 (globalsteps.py): None when no batch owes its once-per-batch steps. A batch still running defers the hour; one
+    that stopped gets its rebuild here, under the writer lock, before anything is built. (result, exit code) to stop with."""
+    from shotokan import globalsteps as GS, store
+    from shotokan.store import lock as DBL
+    d = GS.read(paths.DB)
+    if not d:
+        return None
+    line = GS.text(paths.DB)
+    if check:
+        print(line); return None
+    if GS.live(d):
+        return f'deferred ({line})', 0
+    try:
+        DBL.hold('publish auto', paths.DB)
+    except DBL.Locked as e:
+        return f'deferred ({line}; {str(e).splitlines()[0][:200]})', 0
+    print(line); print('backup:', store.backup_recent(paths.DB, 'publish-auto'))
+    bad = GS.run(paths.DB)
+    return (f"failed once-per-batch steps ({'; '.join(f'{s}: {m}' for s, m in bad)[:200]})", 1) if bad else None
+
+
 def _auto(force=False, combos=False, check=False):
     """(result text, exit code). check: say what the fingerprint sees and stop."""
     cfg = _cfg()
@@ -535,6 +558,9 @@ def _auto(force=False, combos=False, check=False):
     why = busy(known=known)
     if why and not check:
         return f'deferred ({why})', 0
+    due = _due_rebuild(check)   # T-245: never the tables of a batch that hasn't done its once-per-batch steps
+    if due:
+        return due
     if not force and pub.get('stat') and pub['stat'] == quick_stat(cfg) and not check:
         return 'no changes', 0
     t = time.time(); fp = fingerprint(cfg)
@@ -581,6 +607,9 @@ def _auto(force=False, combos=False, check=False):
             held = publishhold.text(paths.DB)   # T-223: a run that began since the check above may be in the copy
             if held:
                 return f'deferred (publish hold: {held})', 0
+            from shotokan import globalsteps
+            if globalsteps.read(paths.DB):   # T-245: a batch began since the check above
+                return f'deferred ({globalsteps.text(paths.DB)})', 0
             code, out = _run([sys.executable, PUBLISH_PY, '--source', src, '--config', CONFIG, '--dry-run'], BUILD_TIMEOUT); print(out)
         if 'VALIDATION FAILED' in out:
             return 'failed validation', 1

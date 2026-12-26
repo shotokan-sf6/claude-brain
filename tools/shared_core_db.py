@@ -311,6 +311,9 @@ def resource_row(k, r, names):
             b.get('Super Jump'))
 
 
+_VERSIONS = {}   # {file: (its mtime and size, {replay_id: battle_version})}: a batch reads each battle log once (T-245)
+
+
 def battle_versions(ids):
     """replay_id -> Buckler battle_version, from the battle logs buckler_replays.py saves (tools/batch/*_replays.json; the field
     is kept since 2026-12-02). Replays in no saved log are left out."""
@@ -318,10 +321,14 @@ def battle_versions(ids):
     want, out = set(ids), {}
     here = os.path.dirname(os.path.abspath(__file__))   # batch/ sits next to this script locally, at the repo root in the tools repo
     for f in glob.glob(os.path.join(here, 'batch', '*_replays.json')) + glob.glob(os.path.join(here, '..', 'batch', '*_replays.json')):
-        try: rows = json.load(open(f, encoding='utf-8'))
+        try:
+            st = os.stat(f); sig = (st.st_mtime_ns, st.st_size)
+            if _VERSIONS.get(f, (None,))[0] != sig:
+                rows = json.load(open(f, encoding='utf-8'))
+                _VERSIONS[f] = (sig, {r['replay_id']: r['battle_version'] for r in (rows if isinstance(rows, list) else [])
+                                      if isinstance(r, dict) and r.get('replay_id') and r.get('battle_version') is not None})
         except (OSError, ValueError): continue
-        for r in rows if isinstance(rows, list) else []:
-            if isinstance(r, dict) and r.get('replay_id') in want and r.get('battle_version') is not None: out[r['replay_id']] = r['battle_version']
+        out.update((i, v) for i, v in _VERSIONS[f][1].items() if i in want)
     return out
 
 
@@ -399,6 +406,7 @@ def ingest_set(con, outdir, meta, commit=True):
     prev_reviewed, prev_excluded = cur.execute('SELECT reviewed_at, excluded FROM sets WHERE set_key = ?', (k,)).fetchone() or (None, None)
     prev_version = dict(cur.execute('SELECT replay_id, battle_version FROM games WHERE set_key = ? AND battle_version IS NOT NULL', (k,)).fetchall())
     stored = stored_sides(con, [g['game_id'] for g in games])   # before the delete: the games rows go with the set
+    set_ids = {r for (r,) in cur.execute('SELECT replay_id FROM games WHERE set_key = ?', (k,))} | {g['game_id'] for g in games} | set(k.split('_'))   # every game the set has or had
     cur.execute('DELETE FROM sets WHERE set_key = ?', (k,))
     seen = meta.get('played_date')
     names = set_player_ids(con, games, infos, stored, seen)
@@ -539,7 +547,7 @@ def ingest_set(con, outdir, meta, commit=True):
         if prj_games: m.update(PJ.metrics([x for x in prj if x['game_id'] in prj_games], next((n for n, i in names.items() if i == pid), None),
                                           sum(g.get('projectile_short_rounds') or 0 for g in games if g['game_id'] in prj_games)))
         cur.executemany('INSERT INTO set_stats VALUES (?,?,?,?)', [(k, pid, a, b) for a, b in m.items()])
-    cur.execute('DELETE FROM game_stats WHERE set_key=?', (k,))
+    cur.executemany('DELETE FROM game_stats WHERE replay_id = ? AND set_key = ?', [(r, k) for r in set_ids])   # T-245: by the key's first column, not a table scan
     for g in games:   # per game too, so a player's stats can be split by character (and a mid-set character switch is split correctly)
         gid = g['game_id']; only = lambda rows: [x for x in rows if x.get('game_id') == gid]
         for name, pid in names.items():
@@ -736,8 +744,11 @@ def history(con, opp=None, opp_char=None, player=None, my_char=None, before=None
     before = (before or datetime.datetime.now().isoformat(timespec='seconds')).replace('T', ' ')
     day, tm = before[:10], (before[11:] if len(before) > 10 else None)
     ex = set(i.upper() for i in exclude)
+    played = {}   # set_key -> its games' stored times: one query, not one per set (T-245)
+    for sk_, t_ in con.execute('SELECT set_key, played_time FROM games WHERE played_time IS NOT NULL AND played_time<>""'):
+        played.setdefault(sk_, []).append(t_)
     def started(sk, date, ing):
-        ts = [t for (t,) in con.execute('SELECT played_time FROM games WHERE set_key=? AND played_time IS NOT NULL AND played_time<>""', (sk,))]
+        ts = played.get(sk, [])
         ts = [t if len(t) > 8 else f'{date} {t}' for t in ts]   # some older rows store only 'HH:MM'
         return min(ts) if ts else (ing or '').replace('T', ' ')
     def earlier(sk, date, ing):
@@ -776,11 +787,20 @@ def history(con, opp=None, opp_char=None, player=None, my_char=None, before=None
 
 
 def load_info(path):
-    """Just the capture's info block (plain or .gz)."""
-    if path.endswith('.gz'):
-        import gzip
-        with gzip.open(path, 'rt', encoding='utf-8') as f: return json.load(f)['info']
-    return json.load(open(path, encoding='utf-8'))['info']
+    """Just the capture's info block (plain or .gz): raw_decode from the "info" key, about 4x faster than the whole capture
+    (T-175, here since T-245 for the queue, the blind manifest and the ingest); the whole capture when that fails."""
+    import gzip
+    with (gzip.open if path.endswith('.gz') else open)(path, 'rb') as f:
+        raw = f.read()
+    k = raw.find(b'"info"')
+    if k >= 0:
+        try:
+            info = json.JSONDecoder().raw_decode(raw[raw.index(b'{', k):].decode('utf-8'))[0]
+            if isinstance(info, dict) and 'p1_cfn_id' in info and 'battle_type' in info:
+                return info
+        except ValueError:
+            pass
+    return json.loads(raw)['info']
 
 
 if __name__ == '__main__':

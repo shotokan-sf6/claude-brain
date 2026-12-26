@@ -7,6 +7,7 @@ usage: shared_core_analyze.py OUTDIR FOCUS_NAME SET_FORMAT capture1.json [captur
 """
 import json, os, re, sys, collections as C
 import mai_stocks   # Mai flame stocks (Homura) from action IDs, 2026-12-01
+import denjin_charge   # Ryu's Denjin Charge from action IDs (T-242, 2026-12-26)
 import kimberly_stocks   # Kimberly's spray cans from action IDs, names and can hits (T-136, 2026-12-18)
 import shared_core_antiair   # jump-ins, and the neutral-skip moves (2026-12-01)
 from shotokan import movelabels as MV   # names by the game's move ids, and the names shown for them (T-219)
@@ -2075,6 +2076,8 @@ def analyze(path, game_no, focus):
     STK = {s_: mai_stocks.timeline(fr, s_, 'p2' if s_ == 'p1' else 'p1') for s_ in ('p1', 'p2') if mai_stocks.is_mai(side_char[s_])}
     CANSTK = {s_: kimberly_stocks.timeline(fr, s_) for s_ in CANS}   # Kimberly's spray cans (T-136): route steps 'Spray can' / 'Double Spray Cans'
 
+    DENJIN = {s_: denjin_charge.timeline(fr, s_) for s_ in ('p1', 'p2') if denjin_charge.is_ryu(side_char[s_])}   # Ryu's charge (T-242)
+
     def combo_route(a, ks, ke_, starter, hit_ks=(), cans=()):
         """Route steps between frames ks..ke_: move labels, DR (1-bar Drive Rush from a Drive Parry) / DRC (Drive Rush cancel,
         3 bars; 'DRC (burnout)' when it drains the gauge), SJC (C. Viper's super jump cancel, 1 bar; 2026-12-16), the Drive
@@ -2204,12 +2207,14 @@ def analyze(path, game_no, focus):
         r['super_before'] = round((before[a].get('super') or 0) / 10000, 2)
         r['victim_hp_before'] = before[v].get('hp')
         r['attacker_hp_before'] = before[a].get('hp')   # Critical Art needs the attacker at 25% life or less (lethal check, 2026-12-01)
-        if a in STK or a in CANSTK:   # stocks in hand when the starter began: walk back through an opening special so its own stock counts
+        if a in STK or a in CANSTK or a in DENJIN:   # stocks in hand when the starter began: walk back through an opening special so its own stock counts
             js = max(0, k0 - 1)
             while js > 0 and k0 - js < 90 and fr[js][a].get('act_st_name') in ('SPECIAL', 'SUPER') and fr[js - 1]['round'] == fr[js]['round']:
                 js -= 1
             if cans_: js = min([js] + [x[2] for x in cans_])   # before the throw of a can that hit in it, so that can counts (T-136)
-            r['stocks_before'] = (STK.get(a) or CANSTK[a])[js]
+            if a in DENJIN:   # no walk back: it would pass a Denjin Charge the starter came right out of; before() knows a starter that used it
+                r['stocks_before'] = denjin_charge.before(r['route'] or r['starter'], DENJIN[a][max(0, k0 - 1)])
+            else: r['stocks_before'] = (STK.get(a) or CANSTK.get(a))[js]
         else:
             r['stocks_before'] = None
         end_ = fr[min(len(fr) - 1, kv or ke)]

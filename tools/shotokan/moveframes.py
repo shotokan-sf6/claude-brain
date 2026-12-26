@@ -2074,6 +2074,7 @@ def build(con=None, patches=None, folder=FRAME_DATA, write_files=True, write_tab
             knd = kind_of(name, A, ch)
             inp, how = assign_input(ch, name, label, st, od, e.get('button'), mot, pnames, fd, knd)   # T-132
             before = notation_t114(ch, name, label, st, od, e.get('button'), mot, pnames, fd.get('aliases'))
+            if before and MV.charged(label): before = 'D.' + before   # T-242: checked against the wiki's own row, never the plain one's
             full = label
             if knd == 'normal' and inp:
                 label = common_name(fd, inp, knd, label)   # T-132: the name the site shows on hover (6HK: its common name)
@@ -2126,7 +2127,7 @@ def build(con=None, patches=None, folder=FRAME_DATA, write_files=True, write_tab
             one_move(mvs, ch)                                 # ... except a move that is one whatever the button (shog)
             seen = {}
             for mv in sorted(mvs, key=lambda m: -m['starts']):
-                key = (mv['input'], super_level(mv['label']) if mv['kind'] == 'super' else None)
+                key = (mv['input'], super_level(mv['label']) if mv['kind'] == 'super' else None, *(['charged'] if MV.charged(mv['label']) else []))   # T-242: Ryu's 214HP with a Denjin Charge is a move of its own
                 if mv.get('_variant_to'):
                     continue   # fill_strengths made it a variant: never the leader
                 if mv['input'] and key in seen:

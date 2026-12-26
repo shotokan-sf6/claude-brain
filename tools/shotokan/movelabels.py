@@ -21,6 +21,7 @@ A follow-up is written 'Name (Parent~K)', target combos 'Name (5LP~LK)'. The par
   plain(label)          the label without the marks that only inform the reader ('(1+ drink)', '(requires 2+ drinks)'): what
                         matching, folding and the frame-data lookups compare. Jamie's '5LP (1+ drink)' keeps it there:
                         it is a different move from 5LP (-3 / +4 on block)
+  charged / uncharged   Ryu's moves done with a Denjin Charge, 'Hashogeki (Denjin) (H)': a move of its own (T-242)
   ref_label(label)      as Capcom's and FAT's rows are matched ('Sprint > Shadow Slide'); alias_label: as frame_data aliases are keyed
   input_of(label)       the input written in it ('5LP~LK'), drink mark or not
   parents(char, label)  the specials a follow-up comes out of, named in its label or in FOLLOWS (T-238)
@@ -81,7 +82,12 @@ IDS = {
     'Rashid': {**_many('ATK_8HK', 659, 660, 673, 687), 678: 'ATK_88HK', 967: 'SPA_SPINING_MIXER_M_START', 47: 'BAS_JUMP_WALL', 48: 'BAS_JUMP_WALL', 639: 'ATK_2HK_PART', 996: 'SPA_BACKUP_G_PART', 1015: 'SPA_TEMPEST_MOON_PART', **_many('ATK_82HP_PART', 675, 676, 680, 681),
                701: 'ATK_6KK_PART', 702: 'ATK_6KK_PART', 703: 'ATK_6KK_PART'},
     'Ryu': {645: 'ATK_2HK_PART', 618: 'ATK_5HK_PART', 663: 'ATK_4HP', 664: 'ATK_4HP_PART', 630: 'ATK_2HP', 632: 'ATK_2HP_PART',
-            685: 'ATK_5HP_HK', 687: 'ATK_5MP_LK', 689: 'ATK_5MP_LK_HK'},
+            685: 'ATK_5HP_HK', 687: 'ATK_5MP_LK', 689: 'ATK_5MP_LK_HK',
+            # with a Denjin Charge (T-242): the H / OD versions, SA1 and SA2 are moves of their own (denjin_charge.py)
+            # HADODENJIN is one token on purpose: the strength and OD passes group a special's parts by it (special_base), so a plain
+            # one done right after a charged one is a new move and takes its own strength
+            1052: 'SPA_HADODENJIN_H', 1053: 'SPA_HADODENJIN_OD', **_many('SPA_HADOSHODENJIN_H', 1061, 1062), 1066: 'SPA_HADOSHODENJIN_OD',
+            1201: 'SAA_HADOUKEN_DENJIN', 1214: 'SAA_HADOSHO_DENJIN_START', **_many('SAA_HADOSHO_DENJIN_END', 1220, 1221, 1222)},
     'Sagat': {615: 'ATK_5MK_HK'},
     'Terry': {627: 'ATK_2HP', 628: 'ATK_2HP_PART', 607: 'ATK_5HP_PART', 608: 'ATK_5HP_PART'},
     # Lipad ng Agila: 989-991 are the OD one (start, rise, hit), 992 / 995 the landing every strength shares
@@ -233,7 +239,9 @@ ROWS = {
                ('SPA_Scutum_Step', 'Scutum step!'), ('SPA_Scutum_P', 'Tonitrus (Scutum~P)'), ('SPA_Scutum_K', 'Procella (Scutum~K)'), ('SPA_Scutum_NGA', 'Enfold (Scutum~LPLK)')],
     'Rashid': [('SPA_ASSAULT_ROLE', 'Rolling Assault (Arabian Cyclone~6K)'), ('SPA_ASSAULT_NAIL', 'Nail Assault (Rolling Assault~K)'), ('SPA_BACKUP', 'Backup (66~6P)'),
                ('SPA_TEMPEST_MOON', 'Tempest Moon (66~6K)'), ('ATK_6KK', 'Side Flip (6KK)'), ('ATK_82HP', 'Blitz Strike (j.2HP)'), ('ATK_MPHK', 'Rising Kick (5MP~HK)')],
-    'Ryu': [('ATK_5MP_LK', 'Fuwa Triple Strike (5MP~LK)'), ('ATK_5MP_LK_HK', 'Fuwa Triple Strike (5MP~LK~HK)'), ('ATK_5HP_HK', 'High Double Strike (5HP~HK)')],
+    'Ryu': [('ATK_5MP_LK', 'Fuwa Triple Strike (5MP~LK)'), ('ATK_5MP_LK_HK', 'Fuwa Triple Strike (5MP~LK~HK)'), ('ATK_5HP_HK', 'High Double Strike (5HP~HK)'),
+            ('SPA_HADODENJIN', 'Hadoken (Denjin)*'), ('SPA_HADOSHODENJIN', 'Hashogeki (Denjin)*'),   # T-242: input as the plain one, 236HP / 214HP
+            ('SAA_HADOUKEN_DENJIN', 'SA1 Shinku Hadoken (Denjin)'), ('SAA_HADOSHO_DENJIN', 'SA2 Shin Hashogeki (Denjin)')],
     'Sagat': [('ATK_5MK_HK', 'Middle Step Kick (5MK~HK)'), ('SPA_3_L_HIT', 'Mighty Tiger (Tiger Nexus~6LK)'), ('SPA_3_HIT_L', 'Mighty Tiger (Tiger Nexus~6LK)'),
               ('SPA_3_M_HIT', 'Greedy Tiger (Tiger Nexus~6MK)'), ('SPA_3_HIT_M', 'Greedy Tiger (Tiger Nexus~6MK)'), ('SPA_3_H_HIT', 'Nova Tiger (Tiger Nexus~6HK)'),
               ('SPA_3_HIT_H', 'Nova Tiger (Tiger Nexus~6HK)')],
@@ -348,6 +356,16 @@ def drink_mark(lab):
     return bool(_MARK.search(lab or ''))
 
 
+def charged(lab):
+    """True for the version of a move Ryu does with a Denjin Charge: 'Hashogeki (Denjin) (H)' (T-242)."""
+    return ' (Denjin)' in (lab or '')
+
+
+def uncharged(lab):
+    """The plain version's label: another move with the same input, so never its frame data."""
+    return (lab or '').replace(' (Denjin)', '')
+
+
 def bare(lab):
     """The bare normal input a label is ('5LP', 'j.HK' for 'j.HK (neutral)'), else None. '5LP (1+ drink)' is no bare 5LP: its frames differ."""
     n = re.sub(r' \(neutral\)$', '', lab or '')
@@ -384,8 +402,8 @@ def ref_label(lab):
 
 
 def alias_label(lab):
-    """The key a label has in a character file's aliases: no drink mark, no strength."""
-    return re.sub(r' \((L|M|H|OD)\)$', '', plain(lab) or '')
+    """The key a label has in a character file's aliases: no drink mark, no strength, no charge (the same input: 214P)."""
+    return uncharged(re.sub(r' \((L|M|H|OD)\)$', '', plain(lab) or ''))
 
 
 def input_of(lab):

@@ -33,6 +33,7 @@ import collections as C, datetime, json, os, re, sqlite3, statistics as S, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import combo_efficiency as E   # noqa: E402
+import denjin_charge   # noqa: E402  Ryu's Denjin Charge (T-242)
 from shotokan import movelabels as MV   # noqa: E402
 from combo_library import needs   # noqa: E402
 
@@ -59,6 +60,16 @@ def base_of(ch, st):
     """The starter's base damage; a held or marked button without a row of its own counts as the plain one (a floor)."""
     t = BASE.get(ch, {})
     return t.get(st) or t.get(MV.button(st))
+
+
+# the character resource with its own section on the combo page: its title, and what its routes spend
+STOCKS = {'Mai': dict(label='Flame stock (Homura) routes', resource='flame stocks'),
+          'Ryu': dict(label='Denjin routes', resource='a Denjin Charge')}   # T-242 (shog 2026-12-26)
+
+
+def spent(route):
+    """How many steps of a route use that resource: Mai's powered specials, Ryu's moves done with a Denjin Charge."""
+    return route.count('(Homura)') + route.count(denjin_charge.MARK)
 
 
 DRIVE_CLASSES = [('0', 'No Drive'), ('od', '1 OD (2 Drive)'), ('drc', '1 DRC (3 Drive or less)'), ('od2', '2 OD (4 Drive)'),
@@ -119,7 +130,7 @@ def group(picks, member_keys):
         rnd = lambda k, v: round(v, 2) if k == 'carry' else round(v) if isinstance(v, float) else v
         out.append(dict(after=t, starters=[dict(starter=st, **{k: rnd(k, r[k]) for k in member_keys}) for st, r in xs],
                         **{k: rnd(k, top[k]) for k in ('drive', 'super', 'requires', 'standing_only', 'corner_only') if k in top},
-                        stocks=top['route'].count('(Homura)'),
+                        stocks=spent(top['route']),
                         low_starter=any(E.LOW.match(st) for st, _ in xs)))
     return out
 
@@ -224,7 +235,7 @@ def route_info(ch, route, xs):
     kd = [x['kd_adv'] for x in xs if x['kd_adv'] is not None]
     drive, sup = needs(route)
     return dict(route=route, after=tail(route), n=len(xs), damage=round(S.median(d)), best=max(d), kd_adv=round(S.median(kd)) if kd else None,
-                drive=drive, super=sup, stocks=route.count('(Homura)'), standing_only=E.standing_only(ch, route),
+                drive=drive, super=sup, stocks=spent(route), standing_only=E.standing_only(ch, route),
                 corner_only=corner_only(ch, route), requires=requires(ch, route))
 
 
@@ -305,8 +316,8 @@ def lethal_from(ch, starters, lethal_rows):
             for cls, label in DRIVE_CLASSES:
                 for with_super in (False, True):
                     row = [c for c in cands if c['position'] == pos and c['start'] == start and c['cls'] == cls and bool(c['super']) == with_super]
-                    for stocks in sorted({c['route'].count('(Homura)') for c in row}):   # Mai: a row per flame stock count (shog, 2026-12-02)
-                        cs = [c for c in row if c['route'].count('(Homura)') == stocks]
+                    for stocks in sorted({spent(c['route']) for c in row}):   # Mai: a row per flame stock count (shog, 2026-12-02)
+                        cs = [c for c in row if spent(c['route']) == stocks]
                         lethal[pos].append(dict(start=start, start_label=slabel, cls=cls, label=label, with_super=with_super, stocks=stocks,
                                                 groups=with_crouch_alts(cs, ('route', 'n', 'best', 'median', 'counter_best', 'bonus', 'n_clean', 'n_ch', 'n_pc', 'kills', 'super'), best_lethal)))
     return lethal
@@ -370,7 +381,7 @@ def lethal_grid(ch, lethal_rows):
         cands.append(dict(position=pos, route=route, after=tail(route), starter=st, strength=strength_of(st), sup=sup, dcat=dc, drive=drive,
                           needs_pc=needs_pc, normal=None if needs_pc or not normal else max(normal), pc=max(pc) if pc else None,
                           est_pc=not (kinds['counter hit'] + kinds['punish counter']), est_normal=not kinds['clean hit'],
-                          n=len(xs), kills=sum(x['killed'] for x in xs), stocks=route.count('(Homura)'),
+                          n=len(xs), kills=sum(x['killed'] for x in xs), stocks=spent(route),
                           standing_only=E.standing_only(ch, route), corner_only=corner_only(ch, route), key=key_dmg))
     out = {}
     for pos, _ in POSITIONS:
@@ -426,9 +437,9 @@ def build_char(ch, rows, table, lethal_rows):
     for t in T: t['sort'] = t['net']
     for t in T: t['few_uses'] = t['n'] < USES_TIERS[0]
     keys = ('route', 'n', 'few_uses', 'damage', 'net', 'carry', 'kd_adv', 'oki', 'side_switch', 'kd')
-    # routes that spend Mai's flame stocks go in their own section (shog, 2026-12-02); the main tables use the rest
-    T_stock = [t for t in T if '(Homura)' in t['route']]
-    T = [t for t in T if '(Homura)' not in t['route']]
+    # routes that spend Mai's flame stocks (shog, 2026-12-02) or Ryu's Denjin Charge (T-242) go in their own section; the main tables use the rest
+    T_stock = [t for t in T if spent(t['route'])]
+    T = [t for t in T if not spent(t['route'])]
     efficient = {}
     for pos, _ in POSITIONS:
         efficient[pos] = {}
@@ -483,10 +494,10 @@ def build_char(ch, rows, table, lethal_rows):
                                 for keep in [[m for m in g['starters'] if m['net'] > main_net.get(m['starter'], -1e9)]] if keep]
         for key, *_ in CELLS:
             se['corner'][key] = corner_only_new(se['corner'][key], se['midscreen'][key])
-        stocks = dict(label='Flame stock (Homura) routes', resource='flame stocks', efficient=se, lethal_budget=stock_lethal,
-                      lethal=lethal_grid(ch, [r for r in lethal_rows if r['char'] == ch and '(Homura)' in r['route'] and not r.get('install')]))
+        stocks = dict(**STOCKS.get(ch, STOCKS['Mai']), efficient=se, lethal_budget=stock_lethal,
+                      lethal=lethal_grid(ch, [r for r in lethal_rows if r['char'] == ch and spent(r['route']) and not r.get('install')]))
     mine = [r for r in rows if r['char'] == ch and r['starter']]
-    di = [r for r in mine if di_type(r) and '(Homura)' not in r['route'] and not r.get('install')]
+    di = [r for r in mine if di_type(r) and not spent(r['route']) and not r.get('install')]
     drive_impact = None
     if di:
         drive_impact = dict(label='Drive Impact and stun combos', combos=len(di),
@@ -494,11 +505,11 @@ def build_char(ch, rows, table, lethal_rows):
                                         common=build_common(ch, [dict(r, position='midscreen') if t in AT_WALL else r for r in di if di_type(r) == t], 1, ALL_CAT),
                                         at_wall=t in AT_WALL)   # stuns and wall splats only happen at the wall: one list (shog, 2026-12-02)
                                    for t, lab in DI_TYPES if any(di_type(r) == t for r in di)])
-    plain = [r for r in mine if '(Homura)' not in r['route'] and not r.get('install') and not di_type(r)]
+    plain = [r for r in mine if not spent(r['route']) and not r.get('install') and not di_type(r)]
     common = build_common(ch, [r for r in plain if not is_jump(r['starter'])])
     jr = [r for r in plain if is_jump(r['starter'])]
     jump = dict(label='Jump-in combos', combos=len(jr), common=build_common(ch, jr),
-                lethal=lethal_grid(ch, [r for r in lethal_rows if r['char'] == ch and r.get('jump') and '(Homura)' not in r['route'] and not r.get('install')])) if jr else None
+                lethal=lethal_grid(ch, [r for r in lethal_rows if r['char'] == ch and r.get('jump') and not spent(r['route']) and not r.get('install')])) if jr else None
     install = None
     inst = [r for r in mine if r.get('install')]
     if inst:   # level 2 install / mode running at the first hit (shog, 2026-12-02): its own section
@@ -506,10 +517,10 @@ def build_char(ch, rows, table, lethal_rows):
         install = dict(label=INSTALL_LABEL.get(ch, 'Level 2 install routes'), resource='the install', combos=len(inst),
                        common=build_common(ch, inst, 1), lethal=il)   # few install combos so far: routes seen once count
     if stocks is not None:
-        stocks['common'] = build_common(ch, [r for r in mine if '(Homura)' in r['route'] and not r.get('install')])
+        stocks['common'] = build_common(ch, [r for r in mine if spent(r['route']) and not r.get('install')])
     return dict(char=ch, slug=slug(ch), starters=[dict(starter=s, n=cnt[s]) for s in starters], combos=sum(cnt.values()), common=common, jump=jump, drive_impact=drive_impact, install=install, lethal_budget=lethal,
                 efficient=efficient, drive_rush=drive_rush, utility=dict(side_switch=side), stocks=stocks,
-                lethal=lethal_grid(ch, [r for r in lethal_rows if r['char'] == ch and '(Homura)' not in r['route'] and not r.get('install') and not r.get('jump')]))
+                lethal=lethal_grid(ch, [r for r in lethal_rows if r['char'] == ch and not spent(r['route']) and not r.get('install') and not r.get('jump')]))
 
 
 def lethal_source(con):

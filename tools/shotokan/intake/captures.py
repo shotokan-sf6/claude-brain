@@ -15,8 +15,10 @@ On the capture PC:  py -m shotokan bundle export --since 2026-12-10 --out D:\\tr
 On the main PC:     py -m shotokan inbox import D:\\transfer\\bundle-CAPTURE-PC-20261210-1803.zip
 Import checks each file's hash, gzips captures (verified), files them in the replays folder and records each one in
 sf6.db's `captures` table (machine, times, bundle), so a set's played order and origin survive the move.
+Over the network instead (T-244): `cli.py inbox pull` (intake/pull.py). Both check, name and register a capture with the same
+functions here: verified(), filled(), put() / rename_new() (never over an existing capture), write_json(), register(), after_import().
 """
-import datetime, glob, gzip, hashlib, json, os, shutil, socket, sys, zipfile
+import datetime, glob, gzip, hashlib, json, os, shutil, socket, sys, zipfile, zlib
 
 TOOLS = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 if TOOLS not in sys.path:
@@ -45,6 +47,89 @@ def raw_bytes(path):
     """A capture's JSON bytes, whether the file is .json or .json.gz (hashes are of these, so gzipping keeps them)."""
     with (gzip.open(path, 'rb') if path.endswith('.gz') else open(path, 'rb')) as f:
         return f.read()
+
+
+class BadCapture(RuntimeError):
+    """a capture that can't be taken: it doesn't unpack, or it isn't what its sidecar says"""
+
+
+def verified(path, sc=None):
+    """(bytes, hash) of a capture that unpacks and has the size and hash its sidecar names (where it names them), else
+    BadCapture. Reads nothing inside the capture: this runs before the blind prediction (T-244)."""
+    try:
+        raw = raw_bytes(path)
+    except (EOFError, zlib.error, gzip.BadGzipFile) as e:
+        raise BadCapture(f'does not unpack ({type(e).__name__}): cut off or damaged on the way')
+    h = hashlib.sha256(raw).hexdigest(); sc = sc or {}
+    if sc.get('capture_sha256') and sc['capture_sha256'] != h:
+        raise BadCapture('does not match its sidecar hash (damaged on the way?)')
+    if sc.get('capture_bytes') and sc['capture_bytes'] != len(raw):
+        raise BadCapture('does not have the size its sidecar says')
+    return raw, h
+
+
+def rename_new(src, dst):
+    """Rename src to dst, never over an existing file (FileExistsError)."""
+    if os.path.exists(dst):
+        raise FileExistsError(dst)
+    os.rename(src, dst)   # on Windows it refuses an existing dst by itself too
+
+
+def put(rid, src, keep_json=False):
+    """A checked capture -> replays\\<ID>.json.gz, through a temporary name: a copy that is cut off never looks like a
+    capture, and an existing capture is never overwritten. Returns its path."""
+    gz = src.endswith('.gz')
+    dst = os.path.join(paths.REPLAYS, rid + ('.json.gz' if gz or not keep_json else '.json'))
+    part = tmp = os.path.join(paths.REPLAYS, f'{rid}.json.part')
+    try:
+        shutil.copy2(src, part)
+        if not gz and not keep_json:
+            tmp = gzip_verified(part)
+        rename_new(tmp, dst)
+    finally:
+        for f in (part, part + '.gz'):
+            if os.path.exists(f):
+                os.remove(f)
+    return dst
+
+
+def write_json(path, d):
+    """Written whole or not at all."""
+    with open(path + '.tmp', 'w', encoding='utf-8') as f:
+        json.dump(d, f, ensure_ascii=False, indent=1)
+    os.replace(path + '.tmp', path)
+
+
+def filled(rid, sc, size, h, times, bundle_id=None, **default):
+    """The sidecar a capture is filed with: its own, the checked hash and size, and where it has none the Buckler time and
+    battle type this PC knows (times: battle_log_times()) and the defaults given."""
+    sc = dict(sc or {}, replay_id=rid, capture_sha256=h, capture_bytes=size)
+    if bundle_id:
+        sc['bundle_id'] = bundle_id
+    ut, bt = times.get(rid, (None, None))
+    for k, v in dict(default, uploaded_at=ut, battle_type=bt).items():
+        if v and not sc.get(k):
+            sc[k] = v
+    return sc
+
+
+def after_import(con, ids, say=print):
+    """What follows an import and never fails it: the capture queue synced (another PC's captures are recorded now, not at the
+    next publish; 2026-12-15) and the patch check (T-65: Buckler time vs recording time across a go-live). Returns the IDs flagged."""
+    try:
+        from . import wanted
+        say(f"capture queue synced: {dict(wanted.sync(con)) or 'no changes'}")
+    except Exception as e:   # bookkeeping, as in batch_record.py
+        say(f'capture queue not synced ({e})')
+    try:
+        from .. import patches
+        res = patches.check(con, ids)
+        say('patch check: ' + (patches.format_check(res) if res['flags'] else f"{len(ids)} captures, no flags"
+                               + (f"; within the go-live window: {res['near']}" if res['near'] else '')))
+        return sorted({f['replay_id'] for f in res['flags']})
+    except Exception as e:
+        say(f'patch check not run ({e})')
+    return []
 
 
 def sidecar_path(rid, folder=None):
@@ -146,8 +231,14 @@ def _bt(v):
 
 def bundle_export(out_dir, ids=None, since=None, videos=False, folder=None):
     """Zip captures + sidecars (and videos when asked) for another machine. ids: replay IDs; else every capture in the
-    replays folder whose sidecar recorded_at (or file time) is on or after `since` (YYYY-MM-DD). Returns the zip path."""
-    folder = folder or paths.REPLAYS
+    replays folder whose sidecar recorded_at (or file time) is on or after `since` (YYYY-MM-DD). Returns the zip path.
+    folder (T-230): where the captures are when that isn't this command's replays folder (the recorder reads
+    tools\\batch\\.env, the command line only tools\\.env). Nothing found is an error, not an empty zip."""
+    folder = os.path.abspath(folder or paths.REPLAYS)
+    hint = "pass --folder DIR: the recorder's replays folder (SHOTOKAN_REPLAYS in tools\\batch\\.env)"
+    print(f'captures from {folder}')
+    if not os.path.isdir(folder):
+        raise SystemExit(f'no folder {folder}; {hint}')
     if ids is None:
         ids = []
         for p in sorted(glob.glob(os.path.join(folder, '*.json')) + glob.glob(os.path.join(folder, '*.json.gz'))):
@@ -159,6 +250,9 @@ def bundle_export(out_dir, ids=None, since=None, videos=False, folder=None):
             when = sc.get('recorded_at') or datetime.datetime.fromtimestamp(os.path.getmtime(p)).isoformat(timespec='seconds')
             if not since or when[:10] >= since:
                 ids.append(rid)
+    caps = {rid: paths.find_capture(rid, extra=[folder]) for rid in ids}
+    if not any(caps.values()):
+        raise SystemExit(f"0 captures in {folder}{f' since {since}' if since else ''}: no zip written. If they are somewhere else, {hint}")
     times = battle_log_times()
     stamp = datetime.datetime.now().strftime('%Y%m%d-%H%M')
     bid = f'bundle-{machine()}-{stamp}'
@@ -167,7 +261,7 @@ def bundle_export(out_dir, ids=None, since=None, videos=False, folder=None):
     entries = []
     with zipfile.ZipFile(zp, 'w', zipfile.ZIP_DEFLATED) as z:
         for rid in ids:
-            cap = paths.find_capture(rid, extra=[folder])
+            cap = caps[rid]
             if not cap:
                 print(f'{rid}: no capture, skipped'); continue
             ut, bt = times.get(rid, (None, None))
@@ -189,7 +283,8 @@ def bundle_export(out_dir, ids=None, since=None, videos=False, folder=None):
 
 def inbox_import(src, db=None, keep_json=False):
     """Import a bundle zip, or a folder / zip of loose captures (with or without sidecars), into the replays folder and
-    sf6.db's captures table. Existing identical captures are skipped; a different capture under the same ID stops it."""
+    sf6.db's captures table. Existing identical captures are skipped; a different capture under the same ID is left where it
+    is, and so is one that doesn't unpack or match its sidecar ('bad'; since T-244 it no longer stops the others)."""
     from .. import store
     tmp = None
     if zipfile.is_zipfile(src):
@@ -214,16 +309,17 @@ def inbox_import(src, db=None, keep_json=False):
     db = db or store.default_db()
     store.backup(db, 'inbox')
     con = store.connect(db)
-    n = dict(imported=0, same=0, conflict=0)
+    n = dict(imported=0, same=0, conflict=0, bad=0)
     for p in sorted(glob.glob(os.path.join(folder, '*.json')) + glob.glob(os.path.join(folder, '*.json.gz'))):
         name = os.path.basename(p)
         if name.endswith('.meta.json') or name == 'bundle.json':
             continue
         rid = name.split('.')[0]
-        raw = raw_bytes(p); h = hashlib.sha256(raw).hexdigest()
         sc = read_sidecar(rid, folder) or {}
-        if sc.get('capture_sha256') and sc['capture_sha256'] != h:
-            raise RuntimeError(f'{rid}: capture does not match its sidecar hash (damaged in transfer?)')
+        try:
+            raw, h = verified(p, sc)
+        except BadCapture as e:
+            n['bad'] += 1; print(f'{rid}: {e}; left in {folder}'); continue
         have = paths.find_capture(rid)
         if have:
             if hashlib.sha256(raw_bytes(have)).hexdigest() == h:
@@ -232,43 +328,23 @@ def inbox_import(src, db=None, keep_json=False):
                 n['conflict'] += 1; print(f'{rid}: a different capture is already in replays ({have}); left in {folder}')
                 continue
         else:
-            dst = os.path.join(paths.REPLAYS, rid + ('.json.gz' if name.endswith('.gz') else '.json'))
-            shutil.copy2(p, dst)
-            if not keep_json:
-                dst = gzip_verified(dst)
+            put(rid, p, keep_json)
             n['imported'] += 1
             for ext in ('.mp4',):
                 v = os.path.join(folder, rid + ext)
                 if os.path.exists(v) and not os.path.exists(os.path.join(paths.REPLAYS, rid + ext)):
                     shutil.copy2(v, os.path.join(paths.REPLAYS, rid + ext))
-        ut, bt = times.get(rid, (None, None))
-        sc = dict(sc, replay_id=rid, capture_sha256=h, capture_bytes=len(raw), bundle_id=bid)
-        sc.setdefault('machine', bundle.get('machine'))
-        sc.setdefault('recorded_at', datetime.datetime.fromtimestamp(os.path.getmtime(p)).isoformat(timespec='seconds'))
-        if ut: sc.setdefault('uploaded_at', ut)
-        if bt: sc.setdefault('battle_type', bt)
-        sc.setdefault('source', os.path.basename(src))
-        json.dump(sc, open(sidecar_path(rid), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+        sc = filled(rid, sc, len(raw), h, times, bid, machine=bundle.get('machine'), source=os.path.basename(src),
+                    recorded_at=datetime.datetime.fromtimestamp(os.path.getmtime(p)).isoformat(timespec='seconds'))
+        write_json(sidecar_path(rid), sc)
         register(con, rid, paths.find_capture(rid), sc, bid)
     con.commit()
-    try:   # capture queue (2026-12-15): another PC's captures are recorded now, not at the next publish (covered by the backup above)
-        from . import wanted
-        print(f"capture queue synced: {dict(wanted.sync(con)) or 'no changes'}")
-    except Exception as e:   # bookkeeping, as in batch_record.py: never fail an import over it
-        print(f'capture queue not synced ({e})')
-    try:   # patch sanity check (T-65, 2026-12-16): Buckler time vs recording time across a go-live, for what came in
-        from .. import patches
-        got = [os.path.basename(p).split('.')[0] for p in glob.glob(os.path.join(folder, '*.json*'))
-               if not p.endswith('.meta.json') and os.path.basename(p) != 'bundle.json']
-        res = patches.check(con, got)
-        print('patch check: ' + (patches.format_check(res) if res['flags'] else f"{len(got)} captures, no flags"
-                                 + (f"; within the go-live window: {res['near']}" if res['near'] else '')))
-    except Exception as e:   # bookkeeping: never fail an import over it
-        print(f'patch check not run ({e})')
+    after_import(con, [os.path.basename(p).split('.')[0] for p in glob.glob(os.path.join(folder, '*.json*'))
+                       if not p.endswith('.meta.json') and os.path.basename(p) != 'bundle.json'])
     con.close()
-    if tmp and not n['conflict']:
+    if tmp and not n['conflict'] and not n['bad']:
         shutil.rmtree(tmp, ignore_errors=True)
-    print(f"{bid}: {n['imported']} imported, {n['same']} already here, {n['conflict']} conflicts")
+    print(f"{bid}: {n['imported']} imported, {n['same']} already here, {n['conflict']} conflicts" + (f", {n['bad']} BAD" if n['bad'] else ''))
     return n
 
 

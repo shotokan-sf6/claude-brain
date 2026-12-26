@@ -2,10 +2,13 @@
 
   plan(ids, out, focus=None, before=None)   group the captures into sets (played order) -> <out>\\sets.json;
                                             per player pair, a run ends at a gap or the ranked cap (group(), T-175)
-  run(sets_file, first=1, last=None)        from a frozen copy of the code in <sets.json folder>\\code (T-84);
+  run(sets_file, first=1, last=None, workers=3)   from a frozen copy of the code in <sets.json folder>\\code (T-84);
                                             per set, in order: blind manifest (first game only) + pre-set history ->
                                             prediction stored -> analyzer -> generated note + grade -> meta.json ->
-                                            ingest (Quick) -> quick_review_reads -> gzip captures
+                                            ingest (Quick) -> quick_review_reads -> gzip captures;
+                                            after the last set, or when the run stops on an error or Ctrl-C: the three
+                                            whole-database steps once (T-245, shotokan\\globalsteps.py)
+  finish()                                  that rebuild by hand, when a killed run left it due
                                             A set counts as done only when its games are in sf6.db; a rerun after a
                                             failed ingest reuses the blind prediction already stored (2026-12-16).
 
@@ -13,7 +16,7 @@ Rules it keeps (shared-core-review): one manifest at a time, right before that s
 result is read before its prediction is stored; ranked sets that need splitting stop for a human; incomplete sets stay
 incomplete with no grade. Played order comes from intake.played_order (Buckler time, else recording time).
 """
-import collections as C, datetime as T, json, math, os, sqlite3, subprocess, sys
+import collections as C, datetime as T, json, math, os, sqlite3, sys
 
 TOOLS = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 if TOOLS not in sys.path:
@@ -60,25 +63,15 @@ CHAR_PLAN = {
     'Elena': 'Elena long legs, Scratch Wheel, healing super',
     'Blanka': 'Blanka Blanka-chan dolls, ball pressure and crossups',
 }
+WORKERS = 3   # `queue run --workers`: processes that analyze sets (T-245); 0 = one set at a time
+LIMIT_SET, LIMIT_GAME = 300, 60   # seconds a set's worker may take, plus per game (_limit)
 gen = lambda c: CHAR_PLAN.get(c, f"{c}: the character's main neutral tools and pressure")
 
 
 def _info(rid):
-    """A capture's info block. Read with raw_decode from the "info" key (about 4x faster than loading the whole capture,
-    T-175: queue regroup reads thousands); the whole capture when that fails."""
-    import gzip
-    p = FD.capture_path(rid)
-    raw = (gzip.open(p) if p.endswith('.gz') else open(p, 'rb')).read()
-    k = raw.find(b'"info"')
-    if k >= 0:
-        try:
-            i = raw.index(b'{', k)
-            info = json.JSONDecoder().raw_decode(raw[i:].decode('utf-8'))[0]
-            if isinstance(info, dict) and 'p1_cfn_id' in info and 'battle_type' in info:
-                return info
-        except ValueError:
-            pass
-    return json.loads(raw)['info']
+    """A capture's info block, without loading the whole capture (T-175; shared_core_db.load_info)."""
+    import shared_core_db as DB
+    return DB.load_info(FD.capture_path(rid))
 
 
 # T-175 (shog 2026-12-22): sets are grouped per player pair, not by adjacency in the global played order (a mixed-player
@@ -302,20 +295,21 @@ def _note_and_grade(s, D, pred, opp, F):
     return note, grade, done, actual, verdict
 
 
-def run(sets_file, first=1, last=None, source=None):
-    """Quick-review a batch. Child steps (quick_review_reads) run as separate processes, so the run holds a session
+def run(sets_file, first=1, last=None, source=None, workers=WORKERS):
+    """Quick-review a batch. The analyzer runs as a separate process, so the run holds a session
     writer lock and passes it to them through SHOTOKAN_SESSION (2026-12-16); a session the caller already holds is reused.
     T-150: the run waits in the lock's wait list while another job holds sf6.db, backs up once for its lock window, and
     after each set offers the lock to a waiting short job every 25 sets / 10 minutes (store.chunk).
     Frozen code (T-84 H2, 2026-12-17): the run first copies the code into <sets.json folder>\\code (shotokan\\freeze.py) and
     runs from that copy in a new process, so the analyzer (folder.analyze), every ingest step and quick_review_reads use
     one version for the whole batch; <sets.json folder>\\runs.jsonl gets the fingerprint and code version per run, and each
-    set's sets.code_version says which code ingested it."""
+    set's sets.code_version says which code ingested it.
+    workers (T-245): processes that analyze sets while this one predicts and ingests in order (_sets); 0 = one at a time."""
     from .. import freeze
     if not freeze.active():
         sets_file = os.path.abspath(sets_file)
         rc = freeze.rerun(os.path.dirname(sets_file), 'shotokan.review.queue', 'run',
-                          dict(sets_file=sets_file, first=first, last=last, source=source), label='queue-run')
+                          dict(sets_file=sets_file, first=first, last=last, source=source, workers=workers), label='queue-run')
         from .. import phasemr
         phasemr.after_ingest()   # T-190: the background Buckler pull of the players the run's ingests queued (never raises)
         if rc:
@@ -323,14 +317,14 @@ def run(sets_file, first=1, last=None, source=None):
         return None
     from ..store import lock
     if os.environ.get(lock.SESSION_ENV):
-        return _run(sets_file, first, last, source)
+        return _run(sets_file, first, last, source, workers)
     label = f'queue-run-{os.getpid()}'
     # T-150 (shog 2026-12-19): a second long job waits for the running one to end (the lock file's wait list); a short job
     # (db lock acquire --short --wait) gets in at this run's next chunk boundary (store.chunk after each set)
     lock.acquire(label, kind='session', hours=12, session=label, bind_pid=True, wait=True, say=lambda m: print(m, flush=True))
     os.environ[lock.SESSION_ENV] = label
     try:
-        return _run(sets_file, first, last, source)
+        return _run(sets_file, first, last, source, workers)
     finally:
         os.environ.pop(lock.SESSION_ENV, None)
         try:
@@ -339,60 +333,294 @@ def run(sets_file, first=1, last=None, source=None):
             pass
 
 
-def _run(sets_file, first=1, last=None, source=None):
-    from .ingest import ingest
-    from .. import codegate
-    print(f'code: {codegate.version()} (frozen copy {TOOLS})', flush=True)
-    sets = L(sets_file); last = last or len(sets)
-    source = source or f"Quick review, Claude Code session {T.date.today().isoformat()} (queue {os.path.basename(os.path.dirname(os.path.abspath(sets_file)))})"
-    backed_up = False   # T-97: one backup before the run's first ingest (backup_recent reuses one only while sf6.db is unchanged)
-    for n in range(first, last + 1):
-        s = sets[n - 1]; F = s['focus']; t0 = s['times'][0] if s['times'] else None
-        con = sqlite3.connect(f'file:{paths.DB}?mode=ro', uri=True)
-        seen = con.execute(f"SELECT COUNT(*) FROM games WHERE replay_id IN ({','.join('?' * len(s['ids']))})", s['ids']).fetchone()[0]; con.close()
-        if seen:
-            print(f"##### set {n}: already in sf6.db ({F} vs {s['opp']}), skipped", flush=True); continue
-        day = (t0 or s['before'])[:10]; tag = t0[11:].replace(':', '') if t0 else f'q{n:03d}'
-        # The configured player's own sets are named after the opponent (reviews\<month>\<date>_<type>_<opponent>), a
-        # batch of other players' sets after the focus player (2026-12-14).
-        own = paths.PLAYER_CFN and s['focus_cfn'] == str(paths.PLAYER_CFN)
-        safe = ''.join(ch for ch in (s['opp'] if own else F) if ch.isalnum() or ch in '_-') or (s['opp_cfn'] if own else s['focus_cfn'])
-        D = os.path.join(paths.HOME, 'reviews', day[:7], f"{day}_{'ranked' if s['ranked'] else 'training'}_{safe}_{tag}")
-        os.makedirs(D, exist_ok=True)
-        print(f"##### set {n}: {t0 or 'untimed'} {F} {s['fc']} vs {s['opp']} ({s['oc']}) {len(s['ids'])} games", flush=True)
-        # "already ingested" comes from sf6.db (above), never from meta.json: a set whose ingest failed left meta.json behind
-        # and was skipped on the rerun with nothing in sf6.db (2026-12-16).
-        if os.path.exists(os.path.join(D, 'meta.json')):
-            print('  meta.json from an earlier run, set not in sf6.db: running it again', flush=True)
-        pred, opp = _predict(s, D, F)
-        FD.analyze(D, F, 'FT2' if s['ranked'] else f"Custom room ({len(s['ids'])} games)", s['ids'])
+def _reads(D, set_key):
+    """The set's generated reads and habits (quick_review_reads --write-reads --set), in this process (T-245; was a child
+    process per set). The module's own state is put back as a fresh process would have it."""
+    import contextlib, gc, io, traceback
+    import quick_review_reads as R
+    con, R.ME, failed = R.SP.CON, paths.PLAYER, None
+    try:
+        with contextlib.redirect_stdout(io.StringIO()):
+            R.main(paths.DB, os.path.join(D, 'quick'), True, [set_key])
+    except (Exception, SystemExit) as e:
+        failed = f'quick_review_reads failed:\n{traceback.format_exc()[-1500:]}' if isinstance(e, Exception) else f'quick_review_reads failed: {e}'
+    finally:
+        R.SP.CON = con
+    if failed:   # after the except block, and collected: the traceback keeps R.main's connection and open write alive,
+        gc.collect()   # and the rebuild right after this would find sf6.db locked
+        sys.exit(failed)
+
+
+def _rebuild(say=lambda m: print(m, flush=True)):
+    """The once-per-batch steps, when due (T-245). True when nothing is left to do."""
+    from .. import globalsteps as GS
+    return not GS.run(paths.DB, say=say)
+
+
+def finish(say=lambda m: print(m, flush=True)):
+    """`cli.py queue finish`: the rebuild a stopped batch left due. Refuses while that batch still runs."""
+    from .. import globalsteps as GS
+    from ..store import lock
+    d = GS.read(paths.DB)
+    if not d:
+        say('nothing due: no batch left a rebuild'); return True
+    if GS.live(d):
+        say('not now: ' + GS.text(paths.DB)); return False
+    say(GS.text(paths.DB))
+    with lock.writer('queue finish', paths.DB):
+        return _rebuild(say)
+
+
+def _run(sets_file, first=1, last=None, source=None, workers=0):
+    """The batch, then the once-per-batch steps (T-245): also after an error or Ctrl-C, so the sets already in sf6.db are in
+    the tables too. A run that is killed leaves the marker (globalsteps.py) and the rebuild is due."""
+    try:
+        _sets(sets_file, first, last, source, workers)
+    except BaseException:
         try:
-            note, grade, done, actual, verdict = _note_and_grade(s, D, pred, opp, F)
-        except Split as e:
-            print(f'  {e} -- skipped, handle by hand', flush=True); continue
-        caps = {}
-        for rid in s['ids']:
-            caps[rid] = K.gzip_verified(FD.capture_path(rid)).replace('\\', '/')
-        meta = dict(set_key='_'.join(s['ids']), focus=F, played_date=day, ranked=int(s['ranked']), review='Quick',
-                    format='Ranked FT2' if s['ranked'] else (f"Casual ({len(s['ids'])} games)" if s['bt'] == 2 else f"Custom room ({len(s['ids'])} games)"),
-                    focus_mr=[next(p['mr'] for p in pred['manifest']['players'] if p['name'] == F)], captures=caps, captures_local=caps,
-                    game_times=s['times'], note=note, source=source, review_docs=dict(prediction=[grade]))
-        if not done:
-            meta['incomplete'] = True
-        if not s['times']:
-            meta['note'] += f" Played on or before {s['before'][:10]} (no battle log covers it; no game times)."
-        tmp = os.path.join(D, 'meta.json.tmp')   # written whole or not at all; kept for a manual `review ingest` if the ingest fails
-        with open(tmp, 'w', encoding='utf-8') as fh:
-            json.dump(meta, fh, ensure_ascii=False, indent=1)
-        os.replace(tmp, os.path.join(D, 'meta.json'))
-        if not backed_up:
-            from .. import store
-            print('  backup:', store.backup_recent(paths.DB, 'queue-run'), flush=True); backed_up = True
-        ingest(os.path.join(D, 'review'), meta, quiet=True, backup=False)
-        r = subprocess.run([sys.executable, os.path.join(TOOLS, 'quick_review_reads.py'), paths.DB, os.path.join(D, 'quick'), '--write-reads', '--set', meta['set_key'], '--no-backup'],
-                           capture_output=True, text=True, encoding='utf-8', errors='replace', env=dict(os.environ, PYTHONUTF8='1'))
-        if r.returncode:
-            sys.exit(f'quick_review_reads failed:\n{r.stderr[-1500:]}')
-        print(f"  INGESTED | {actual} | {verdict}", flush=True)
-        from .. import store
-        store.chunk(db=paths.DB, say=lambda m: print('  ' + m, flush=True))   # T-150: a clean point between sets
+            _rebuild()
+        except BaseException as e:   # a second Ctrl-C: the marker stays; the first error is the one to report
+            print(f'  once-per-batch steps not finished ({type(e).__name__}); still due', flush=True)
+        raise
+    if not _rebuild():
+        sys.exit('the sets are ingested, but the once-per-batch steps failed (above); after a fix: py tools\\cli.py queue finish')
+
+
+class _Item:
+    """One set on its way: predicted, being analyzed, or ready to ingest."""
+    def __init__(self, n, s, D, pred, opp):
+        self.n, self.s, self.D, self.pred, self.opp, self.future = n, s, D, pred, opp, None
+
+
+def _set_folder(n, s):
+    F = s['focus']; t0 = s['times'][0] if s['times'] else None
+    day = (t0 or s['before'])[:10]; tag = t0[11:].replace(':', '') if t0 else f'q{n:03d}'
+    # The configured player's own sets are named after the opponent (reviews\<month>\<date>_<type>_<opponent>), a
+    # batch of other players' sets after the focus player (2026-12-14).
+    own = paths.PLAYER_CFN and s['focus_cfn'] == str(paths.PLAYER_CFN)
+    safe = ''.join(ch for ch in (s['opp'] if own else F) if ch.isalnum() or ch in '_-') or (s['opp_cfn'] if own else s['focus_cfn'])
+    return os.path.join(paths.HOME, 'reviews', day[:7], f"{day}_{'ranked' if s['ranked'] else 'training'}_{safe}_{tag}")
+
+
+def _note(text):
+    """A line for the person reading the log. No results in it: review_lists.safe_line keeps these in run.log."""
+    print('  NOTE: ' + text, flush=True)
+
+
+def _in_db(s):
+    con = sqlite3.connect(f'file:{paths.DB}?mode=ro', uri=True)
+    try:
+        return con.execute(f"SELECT COUNT(*) FROM games WHERE replay_id IN ({','.join('?' * len(s['ids']))})", s['ids']).fetchone()[0]
+    finally:
+        con.close()
+
+
+def _taken(it):
+    """True when someone else ingested the set (or one of its games) since its prediction: a short job gets the lock between
+    two sets (store.chunk), and a Full review must not be replaced by this Quick one."""
+    if not _in_db(it.s):
+        return False
+    _note(f'set {it.n} was added to sf6.db by someone else meanwhile; left as it is')
+    return True
+
+
+def _start(n, s):
+    """Set n up to its stored blind prediction. None when it is in sf6.db already."""
+    F = s['focus']; t0 = s['times'][0] if s['times'] else None
+    if _in_db(s):
+        print(f"##### set {n}: already in sf6.db ({F} vs {s['opp']}), skipped", flush=True); return None
+    D = _set_folder(n, s)
+    os.makedirs(D, exist_ok=True)
+    print(f"##### set {n}: {t0 or 'untimed'} {F} {s['fc']} vs {s['opp']} ({s['oc']}) {len(s['ids'])} games", flush=True)
+    # "already ingested" comes from sf6.db (above), never from meta.json: a set whose ingest failed left meta.json behind
+    # and was skipped on the rerun with nothing in sf6.db (2026-12-16).
+    if os.path.exists(os.path.join(D, 'meta.json')):
+        print('  meta.json from an earlier run, set not in sf6.db: running it again', flush=True)
+    pred, opp = _predict(s, D, F)
+    return _Item(n, s, D, pred, opp)
+
+
+def _fmt(s):
+    return 'FT2' if s['ranked'] else f"Custom room ({len(s['ids'])} games)"
+
+
+def _finish(it, B, infos=None, facts=None):
+    """The analyzed set into sf6.db: note + grade, meta.json, ingest, reads. B: the batch (source, label, backed_up). infos,
+    facts: what a worker read from the captures (capturefacts.py); None = the steps read them."""
+    from .ingest import ingest
+    from .. import globalsteps as GS, store
+    s, D, pred = it.s, it.D, it.pred; F = s['focus']
+    day = (s['times'][0] if s['times'] else s['before'])[:10]
+    if _taken(it):   # before its meta.json too; from here to the ingest this process keeps the lock
+        return
+    try:
+        note, grade, done, actual, verdict = _note_and_grade(s, D, pred, it.opp, F)
+    except Split as e:
+        print(f"  {f'set {it.n}: ' if facts is not None else ''}{e} -- skipped, handle by hand", flush=True); return
+    caps = {}
+    for rid in s['ids']:
+        caps[rid] = K.gzip_verified(FD.capture_path(rid)).replace('\\', '/')
+    meta = dict(set_key='_'.join(s['ids']), focus=F, played_date=day, ranked=int(s['ranked']), review='Quick',
+                format='Ranked FT2' if s['ranked'] else (f"Casual ({len(s['ids'])} games)" if s['bt'] == 2 else f"Custom room ({len(s['ids'])} games)"),
+                focus_mr=[next(p['mr'] for p in pred['manifest']['players'] if p['name'] == F)], captures=caps, captures_local=caps,
+                game_times=s['times'], note=note, source=B['source'], review_docs=dict(prediction=[grade]))
+    if not done:
+        meta['incomplete'] = True
+    if not s['times']:
+        meta['note'] += f" Played on or before {s['before'][:10]} (no battle log covers it; no game times)."
+    tmp = os.path.join(D, 'meta.json.tmp')   # written whole or not at all; kept for a manual `review ingest` if the ingest fails
+    with open(tmp, 'w', encoding='utf-8') as fh:
+        json.dump(meta, fh, ensure_ascii=False, indent=1)
+    os.replace(tmp, os.path.join(D, 'meta.json'))
+    if not B['backed_up']:   # T-97: one backup before the run's first ingest (backup_recent reuses one only while sf6.db is unchanged)
+        print('  backup:', store.backup_recent(paths.DB, 'queue-run'), flush=True); B['backed_up'] = True
+    GS.begin([meta['set_key']], [s['fc'], s['oc']], paths.DB, label=B['label'])
+    if facts is None:
+        ingest(os.path.join(D, 'review'), meta, quiet=True, backup=False, skip=GS.GLOBAL_STEPS)
+    else:
+        import spectra_backfill as SB
+        SB.keep(facts.get('behavior'))   # saved to beh_cache.json in batches (SB.flush); _reads and the ingest run in this process
+        ingest(os.path.join(D, 'review'), dict(meta, capture_infos=infos), quiet=True, backup=False, skip=GS.GLOBAL_STEPS, facts=facts)
+    _reads(D, meta['set_key'])
+    print(f"  INGESTED | {actual} | {verdict}" + (f' | set {it.n}' if facts is not None else ''), flush=True)
+    store.chunk(db=paths.DB, say=lambda m: print('  ' + m, flush=True))   # T-150: a clean point between sets
+
+
+def _must_wait(n, s, pend):
+    """True when set n's prediction has to wait for a set still on its way: its opponent is in it (the prediction names how
+    many earlier sets sf6.db holds against them), or they share a game or a review folder."""
+    D = _set_folder(n, s)
+    return any(s['opp_cfn'] in (p.s['opp_cfn'], p.s['focus_cfn']) or set(s['ids']) & set(p.s['ids']) or p.D == D for p in pend)
+
+
+def _limit(s):
+    """Seconds this process waits for a set's worker; a set takes 1 to 3 seconds a game."""
+    return LIMIT_SET + LIMIT_GAME * len(s['ids'])
+
+
+class _Pool:
+    """The worker processes. One that hangs or dies takes the pool with it (a ProcessPoolExecutor can't replace a worker), so
+    they are all ended and a new pool gets the sets still on their way; RESTARTS times a run."""
+    RESTARTS = 2
+
+    def __init__(self, n):
+        self.n, self.left, self.ex = n, self.RESTARTS, None
+        self._open()
+
+    def _open(self):
+        from concurrent.futures import ProcessPoolExecutor
+        from .. import capturefacts as CF
+        self.ex = ProcessPoolExecutor(self.n, initializer=CF.start_worker)
+
+    def submit(self, it):
+        from concurrent.futures import Future
+        from concurrent.futures.process import BrokenProcessPool
+        from .. import capturefacts as CF
+        s = it.s
+        try:
+            it.future = self.ex.submit(CF.quick_set, dict(folder=it.D, focus=s['focus'], fmt=_fmt(s), ids=s['ids'], db=paths.DB))
+        except BrokenProcessPool as e:
+            it.future = Future(); it.future.set_exception(e)   # its turn comes after the sets before it (_worker_result)
+
+    def restart(self, items):
+        """False when the run has used its restarts."""
+        self.stop(kill=True)
+        if not self.left:
+            return False
+        self.left -= 1
+        self._open()
+        for it in items:
+            f = it.future
+            if not (f.done() and not f.cancelled() and f.exception() is None):
+                self.submit(it)
+        return True
+
+    def stop(self, kill=False):
+        """kill: don't wait for them; each worker with the analyzer it started."""
+        import subprocess
+        procs = list((getattr(self.ex, '_processes', None) or {}).values()) if kill else []
+        for p in procs:
+            if p.is_alive():
+                if os.name == 'nt':
+                    subprocess.run(['taskkill', '/PID', str(p.pid), '/T', '/F'], capture_output=True)
+                else:
+                    p.kill()
+        self.ex.shutdown(wait=not kill, cancel_futures=True)
+        for p in procs:
+            p.join(10)
+
+
+def _worker_result(it, pool, pend):
+    """(infos, facts) of a set from its worker; pend: the sets behind it. None: no answer within _limit, the set is left out
+    and the run goes on. (None, None): its worker died and the pool's restarts are used up, so it was analyzed here. A set
+    whose worker refused or whose analyzer failed stops the run, as a failed analyzer always did."""
+    from concurrent.futures.process import BrokenProcessPool
+    while True:
+        try:
+            r = it.future.result(timeout=_limit(it.s)); break
+        except TimeoutError:
+            _note(f"set {it.n} FAILED: its worker gave no result in {_limit(it.s)} s and was stopped; the set is not in sf6.db")
+            if not pool.restart(pend):
+                raise RuntimeError(f'set {it.n}: the workers failed {pool.RESTARTS + 1} times, the run stops')
+            return None
+        except BrokenProcessPool:
+            again = pool.restart([it, *pend])
+            _note(f'set {it.n}: a worker process died; ' + ('new workers started' if again else 'no more restarts, analyzing one set at a time'))
+            if not again:
+                FD.analyze(it.D, it.s['focus'], _fmt(it.s), it.s['ids'])
+                return None, None
+    if not r['ok']:
+        raise RuntimeError(f"set {it.n}: {r['err']}")
+    return r['infos'], r['facts']
+
+
+def _sets(sets_file, first, last, source, workers=0):
+    """The batch's sets, always ingested in order by this process, the only one that writes sf6.db. Manifests and predictions
+    too are made here, one at a time in order: the next manifest is opened only after the last prediction is stored.
+    workers 0: each set analyzed here, one at a time. workers N (T-245): N processes analyze the predicted sets
+    (capturefacts.quick_set), up to N x 2 ahead of the ingest."""
+    from .. import codegate, globalsteps as GS
+    print(f'code: {codegate.version()} (frozen copy {TOOLS})' + (f'; {workers} workers' if workers else ''), flush=True)
+    if GS.read(paths.DB):
+        print('an earlier run left its once-per-batch steps; this run does them at its end', flush=True)
+    sets = L(sets_file); last = last or len(sets)
+    name = os.path.basename(os.path.dirname(os.path.abspath(sets_file)))
+    B = dict(source=source or f"Quick review, Claude Code session {T.date.today().isoformat()} (queue {name})", label=f'queue run {name}', backed_up=False)
+    if not workers:
+        for n in range(first, last + 1):
+            it = _start(n, sets[n - 1])
+            if it:
+                FD.analyze(it.D, it.s['focus'], _fmt(it.s), it.s['ids'])
+                _finish(it, B)
+        return
+    import spectra_backfill as SB
+    pend, failed = C.deque(), []
+
+    def finish():
+        it = pend.popleft()
+        if _taken(it):
+            return
+        got = _worker_result(it, pool, pend)
+        if got is None:
+            failed.append(it.n); return
+        _finish(it, B, *got)
+        SB.flush(every=25)
+    pool = _Pool(min(workers, max(1, last - first + 1)))
+    done = False
+    try:
+        for n in range(first, last + 1):
+            s = sets[n - 1]
+            while pend and (len(pend) >= workers * 2 or _must_wait(n, s, pend)):
+                finish()
+            it = _start(n, s)
+            if not it:
+                continue
+            pool.submit(it); pend.append(it)
+        while pend:
+            finish()
+        done = True
+    finally:
+        pool.stop(kill=not done)   # after an error a worker behind this set may hang too: don't wait for it
+        SB.flush()
+    if failed:   # not 0: a run that left a set out for no reason of its own isn't finished
+        sys.exit(f"set(s) {', '.join(map(str, failed))} not in sf6.db: no result from the worker in time; run it again")

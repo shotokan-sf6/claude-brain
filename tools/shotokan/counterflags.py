@@ -62,7 +62,7 @@ def flagged(con, set_key=None, replay_ids=None):
     """The replay IDs (of one set, or of the given IDs, or all) whose capture has the counter flags."""
     q = f"SELECT DISTINCT replay_id FROM game_stats WHERE metric = '{FACT}' AND value > 0"
     if set_key is not None:
-        return {r[0] for r in con.execute(q + ' AND set_key = ?', (set_key,))}
+        return {r[0] for r in con.execute(q + ' AND set_key = ? AND replay_id IN (SELECT replay_id FROM games WHERE set_key = ?)', (set_key, set_key))}   # T-245: no table scan
     if replay_ids is not None:
         ids = list(replay_ids)
         return {r[0] for i in range(0, len(ids), 500) for r in con.execute(q + f" AND replay_id IN ({','.join('?' * len(ids[i:i + 500]))})", ids[i:i + 500])}

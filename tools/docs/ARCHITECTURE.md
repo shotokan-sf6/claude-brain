@@ -10,7 +10,7 @@ Diagrams (Mermaid, render on GitHub): [architecture-diagram.md](architecture-dia
  capture PC(s)                         main PC (coaching folder)  
  ─────────────                         ─────────────────────────────────────────────────────────────────────────
  wanted next N ─► IDs file              wanted add <IDs file> ─► capture_queue (wanted / recorded / failed / expired) ─► snapshot ─► MCP capture_queue
- batch_record.py ─► <ID>.json(.gz)     inbox import ─► replays\  (+ captures table: machine, times, bundle)
+ batch_record.py ─► <ID>.json(.gz)     inbox import (zip) / inbox pull (shared folder, T-244) ─► replays\  (+ captures table: machine, times, bundle)
                     <ID>.meta.json  ──►                    │
                     <ID>.mp4          bundle zip           ▼
                                        review folder  reviews\<YYYY-MM>\<date>_<kind>_<opponent>\
@@ -44,12 +44,16 @@ registry (`metrics.py`, copied into sf6.db `metric_defs` and the site snapshot),
 | `tools\shotokan\store\` | `schema.sql` (every table, view, index), `layers.py` (each table's layer, writer, rebuild source), `migrations\` (numbered data fixes), `export.py` (review layer as files), `lock.py` (the sf6.db writer lock, 2026-12-15: see "Agent workflow"), `ensure()` / `check()` / `backup()` |
 | `tools\shotokan\metrics.py` | the metrics registry: every number shown anywhere, with label, group, numerator / denominator and scaling |
 | `tools\shotokan\intake\captures.py` | sidecars, bundle export / inbox import (which syncs the capture queue, 2026-12-15, and runs the patch check on what it imported, T-65), the `captures` table, played order; `battle_log_times` (Buckler times from the battle logs and every `ids_*.txt` in `tools\batch` and its subfolders, plus an IDs file given by path, T-176) |
+| `tools\shotokan\intake\pull.py` | `cli.py inbox pull` (T-244, 2026-12-26): finished captures from another PC's shared folder, checked against their sidecars and filed; every 10 minutes by Task Scheduler (`tools\batch\pc2_import.ps1`); see "Captures from the second PC" |
+| `tools\shotokan\intake\review_lists.py` | `cli.py review-lists` (T-244): the replay lists approved for automatic Quick reviews (`review_lists`, `review_list_ids`), what each one waits for, and starting `queue plan` / `queue run` for it |
 | `tools\shotokan\intake\replace.py` | `cli.py captures replace` (T-197): captures of replays recorded again, checked against the old ones and swapped in |
 | `tools\shotokan\intake\wanted.py` | the capture queue (`capture_queue`, `cli.py wanted`): which replays are still to record, from the IDs files added to it; synced from `replays\` and `batch_record.log`, by `batch_record.py` at the end of each run, by `inbox import` and by `cli.py publish` before the snapshot (2026-12-15); copied into the snapshot for the MCP tool `capture_queue` |
 | `tools\shotokan\review\folder.py` | one review folder: manifest, predict, analyze, meta.json + grade, ingest, digest, Full review |
 | `tools\shotokan\findings.py` | `cli.py findings recount` (2026-12-13): the publish findings recount (winners vs losers, spectra, higher MR, predictions, notables, notables vs their same-set opponents; since T-107, 2026-12-18, also spectra by MR band, lens damage, style labels, player archetypes and set styles; since T-161, 2026-12-20, `--by-patch`: winner vs loser per patch era and the measures that moved between eras) from the registry; replaced the work\ meta scripts (see "Findings recount") |
 | `tools\shotokan\review\ingest.py` | the ingest pipeline (`STEPS`): the only way a set gets into sf6.db; `ingest(..., facts=, backup=, report=)` (2026-12-16): capture facts read beforehand for the reversal / burnout / safejump / install steps, no 2-hour backup for a caller that took its own, and (step, message, ok) per step so a caller sees a skipped optional step; since T-85 (2026-12-17) every step runs in its own SAVEPOINT on one connection, a failed optional step is rolled back (no partial rows), logged to `history\ingest-failures.log` and the set goes on; since T-84 the `set` step writes `sets.code_version` (see Rule 4 and Rule 12) |
-| `tools\shotokan\review\queue.py` | batches: group captures into sets (`group`: per player pair, T-175), Quick-review them one at a time; `queue run` runs from a frozen copy of the code in the `sets.json` folder's `code\` (T-84, `shotokan\freeze.py`) |
+| `tools\shotokan\review\queue.py` | batches: group captures into sets (`group`: per player pair, T-175), Quick-review them one at a time; `queue run` runs from a frozen copy of the code in the `sets.json` folder's `code\` (T-84, `shotokan\freeze.py`), with the whole-database steps once at its end (T-245, `globalsteps.py`) and N worker processes analyzing predicted sets ahead (T-245, `--workers`, 3 by default) |
+| `tools\shotokan\capturefacts.py` | one set's captures read once, in a worker process (2026-12-26, T-245; was `reanalyze._work`): `of_set` (info blocks and the facts of every capture-reading ingest step, the extras, the behaviour counts), `quick_set` (the worker of `queue run`: refuses a set without a stored prediction, then the analyzer and `of_set`); used by `queue run` and `reanalyze` |
+| `tools\shotokan\globalsteps.py` | the ingest's whole-database steps once per batch (2026-12-26, T-245): `GLOBAL_STEPS` (baseline, combos, archetypes), the marker `history\sf6.db.global-pending` (`begin` before each batch ingest, `run` after the last set, `settle` after a single ingest, `live` / `text`); see "The whole-database steps, once per batch" |
 | `tools\shotokan\review\regroup.py` | `queue regroup` (T-175): re-plan an ingested run with the per-pair rule; dry run lists the sets whose grouping changes (`regroup.json`), `--apply` exports and deletes the old sets and writes `regroup\sets.json` for `queue run` |
 | `tools\shotokan\reports\` | modular reports: `TEMPLATES` (formats: player, mr-band, character, head-to-head, progress, session, matchups, free), data `sections.py` (sections and comparison groups), `coaching.py` (2026-12-12: the mr-band coaching sections `neutral`, `oki`, `hardest_matchups`, `matchup`, `matchup_buttons`, also printed as text by `cli.py report evidence`), `strings.py` (2026-12-13: section `strings`, pressure / oki string tables by comparison group), `winrate.py` (2026-12-16: section `win_vs_expected`, actual win rate against the MR-expected win rate binned by any registry metric), `drc.py` (2026-12-16: section `drc`, the 2MK~Drive Rush break-even per character, win split, per-player split and (T-47) the MR-band / notable split from the stored `drc_*` counters, from `shotokan\drc.py`), `render.py` (blocks; 2026-12-17: `flow`, a flow chart as inline SVG, no scripts), shared `style.css`; how to write each format: the `shotokan-report` skill |
 | `tools\shotokan\focus.py` | `cli.py focus` (2026-12-15): the focus tracker, the coaching fixes in `feedback\focus.json` per set against the earlier sets and a target; `review_check()` for the review step (see "Feedback loop") |
@@ -113,7 +117,7 @@ both applied by `prepare()` to a temp copy of the stage that the compile check, 
 | `tools\shotokan\manual.py` | `cli.py manual check / build / status / tag / restore` (2026-12-15): the site's `/manual`, collected from the web repo's `docs\` and this folder's docs, anonymized, leak-checked and versioned by content in `manual\` (see "The manual") |
 | `tools\spectra.py` | the behaviour spectra (2026-12-17 after the T-71 audit: 14 kept visible, 2 internal, 2 qualifiers; names and meanings in `tools\docs\GLOSSARY.md`): `raw()` / `score()` / `spectra()`, `style_labels()`, `store()` (the one writer of `spectra`, `spectra_raw`, `style_labels`), `profile_line()` (the player page's trait line; the report section `profile`); `spectra_backfill.py` (the ingest step `spectra`), `spectra_calibrate.py` (cut points and character means; `reanalyze --post --steps spectra`) (see "Spectra after the T-71 audit") |
 | `tools\*.py` | the analyzer (`shared_core_analyze.py` + `shared_core_*` helpers), the steps the pipeline calls (`shared_core_db.py`, `lethal_check.py` (lethal chances, and since T-66 the per-player light confirms `lcf_*`, each game judged against its own patch's routes since T-105), `shared_core_structure.py`, `spectra_backfill.py`, `player_baseline.py`, `capture_extras.py`, `player_archetype.py`), recounts (`mr_band_gaps.py`, `character_baselines.py`, ...), and older backfills (`*_backfill.py`, kept for rebuilding old sets) |
-| `tools\batch\` | Buckler pulls (`buckler_replays.py`; `buckler_phase_mr.py`, T-190: recent and highest MR per phase, the POST routes through `buckler_replays.post` and `buckler_ranking.Puller.call`, called by `shotokan\phasemr.py`), recording (`batch_record.py`, writes sidecars; `--no-obs` records fast and `capture_check.py` checks every capture, T-193; `--hands-off` starts and closes SF6 around the batch with `hands_off.py`, T-201; `--start menu` uses an optional local add-on, T-207), and the 12-hour rankings pull (`buckler_ranking.py` via `rankings_hourly.ps1`: `rankings.json` to the site and the `shotokan-local` Docker volume, read by the Rankings page and the MCP tool `buckler_rankings`; not part of sf6.db or the snapshot); `publish_auto.ps1` (2026-12-15) runs `cli.py publish auto` for the scheduled task "SHOTOKAN hourly publish", with its state `publish_auto.json` and logs `publish_auto.log` / `publish_auto_last.log` / `publish_auto_failures.log` |
+| `tools\batch\` | Buckler pulls (`buckler_replays.py`; `buckler_phase_mr.py`, T-190: recent and highest MR per phase, the POST routes through `buckler_replays.post` and `buckler_ranking.Puller.call`, called by `shotokan\phasemr.py`), recording (`batch_record.py`, writes sidecars; `--no-obs` records fast and `capture_check.py` checks every capture, T-193; `--hands-off` starts and closes SF6 around the batch with `hands_off.py`, T-201; `--start menu` uses an optional local add-on, T-207), and the 12-hour rankings pull (`buckler_ranking.py` via `rankings_hourly.ps1`: `rankings.json` to the site and the `shotokan-local` Docker volume, read by the Rankings page and the MCP tool `buckler_rankings`; not part of sf6.db or the snapshot); `publish_auto.ps1` (2026-12-15) runs `cli.py publish auto` for the scheduled task "SHOTOKAN hourly publish", with its state `publish_auto.json` and logs `publish_auto.log` / `publish_auto_last.log` / `publish_auto_failures.log`; `pc2_import.ps1` (T-244) runs `cli.py inbox pull` for the task "SHOTOKAN PC2 import" |
 | `history\sf6.db` | the database; `history\review-export\` the review layer as files; `sf6.db.bak-<date>-<label>.gz` its backups, `sf6.db.backups.json` their content markers (T-97, Rule 8), `sf6.db.lock` the writer lock |
 | `history\code-approved.json` | the approved code fingerprint (2026-12-17, T-80 / T-83; `codegate.APPROVED`): fingerprint, time, how (`land` / `approve`), ticket, note, the files landed, a hash per code file, and the last 100 approvals; written by `code land` and `code approve`, read by `code status` and the gates; in `history\`, not `tools\`, so landing code never changes it by copy; not synced to the repos |
 | `history\code-ship.json` | `code ship`'s state (T-138 A6): the commit trailer (`code ship --set-trailer-file F`) and, per work folder, the hash of the changelog.md text shipped, when, and the commits; not synced |
@@ -226,7 +230,7 @@ both applied by `prepare()` to a temp copy of the stage that the compile check, 
    UPDATE in place that keeps every count (a rescore), which is why the 2-hour cap stays; such a write is recomputable.
    PRAGMA `data_version` isn't persistent and the file change counter isn't kept in WAL mode, so neither could be used.
    Because an ingest changes the marker, `queue run` takes one backup before its first ingest and then ingests with
-   `backup=False` (and runs `quick_review_reads.py --no-backup`), as `reanalyze` does (its pre / post backups are
+   `backup=False`, as `reanalyze` does (its pre / post backups are
    `backup_recent` too, so they count as the window's); a single `review ingest` takes none (T-150). Outside any lock
    window (a command that backs up before its first write takes the lock) the T-97 rule above applies alone.
    **Retention (T-150 Q5, shog 2026-12-19; replaces 2026-12-14's).** Every backup from today; the last 3 of each of the
@@ -322,7 +326,62 @@ py tools\cli.py review full DIR full.json [--dry]                 # Full review:
 A set is done only when its games are in sf6.db (never because `meta.json` exists; `meta.json` is written whole, via a temp
 file). Rerunning after a failed set picks it up again and reuses the blind prediction already stored for exactly those
 replay IDs (`review\folder.py stored_prediction`): it was stored before the analyzer ran, so it stays blind and is never
-replaced (2026-12-16). Every review script reads and writes its JSON and text as UTF-8 (`shared_core_db.read_json` for the
+replaced (2026-12-16).
+
+**Workers (T-245 stage 2, shog 2026-12-26; `queue run --workers N`, 3 by default, `--workers 0` = one set at a time as before):**
+```
+this process, in set order   manifest 1 > predict 1 > store 1 > hand over 1 > manifest 2 > predict 2 > store 2 > hand over 2 ...
+N workers (no sf6.db write)  the analyzer into reviews\...\review\, then each capture's facts (capturefacts.py)
+this process, same order     wait for 1 > note + grade > meta.json > ingest(facts=, capture_infos) > reads > wait for 2 ...
+```
+- *One writer.* Only this process writes sf6.db, under the lock it holds; sets are ingested strictly in order however the workers
+  finish, so the tables are the ones a one-at-a-time run gives (row numbers too). At most N x 2 sets are on their way.
+- *The blind rule.* Manifests and predictions stay one at a time in order: the next manifest is opened only after the last
+  prediction is stored. A worker looks its set's prediction up in sf6.db itself and refuses without one, or when the set is
+  already ingested. A prediction names how many earlier sets sf6.db holds against the opponent, so a set waits until every set
+  of the batch with that opponent is in (`queue._must_wait`; also for a shared review folder or game).
+- *Facts.* What `ingest(facts=)` gets is what the step would read itself; a fact that raised in the worker is left out, so the
+  step reads that capture and fails or not as before. The extras carry the characters they were read with and are used only
+  when sf6.db has the same (`capture_extras.process(facts=)`). `reanalyze` uses the same reader and now also gets Drive
+  Impacts, and the extras and behaviour counts of the games that need them; there a fact that raises still fails the set
+  before its re-ingest (`strict=True`), except those three: their step warns and the set goes in, as before.
+- *Behaviour counts* go into this process's copy (`spectra_backfill.keep`) and are saved to beh_cache.json every 25 sets and at
+  the end (`flush`), not per set. The reads must therefore run in this process (`queue._reads`): the prototype's child process
+  read the older file and lost spectra values. A crash loses only counts that are recounted when next needed.
+- *When something fails.* A failed analyzer or a refusal stops the run at that set's turn: the sets before it are in, the ones
+  after it keep their stored predictions for the rerun. A worker that gives no result in 5 minutes plus 1 a game is stopped, its set is
+  left out and the run goes on; it exits non-zero at the end, naming the sets, and a rerun does them. A worker process that dies
+  gets its set done again. Both start new workers, twice a run; after that a dead worker's set and the ones after it are analyzed
+  here one at a time, and a hang stops the run. These lines start with `NOTE: ` and are kept in `run.log`. A ranked set to split is skipped as before. A killed run's workers end with it (`start_worker`).
+- *Someone else's ingest.* A short job may ingest a set between two of the batch's (`store.chunk`), perhaps as a Full review, so
+  each set is looked up again before its result is used and right before its ingest; one that is there is left as it is.
+- *Leave a stopped run's folders alone.* The workers are ahead of the ingest, so a stopped or killed run can leave up to N x 2
+  sets (about 6) that are predicted and analyzed but not in sf6.db. Their `review\` folders show the results. Don't open them and
+  don't regroup those games first: run the same `queue run` again, which reuses the stored blind predictions and ingests them.
+Tests: `test_queue_workers_t245.py` (made-up captures through the real analyzer, ingest and worker processes: 0 and 2 workers
+give the same tables).
+
+**The whole-database steps, once per batch (T-245, shog 2026-12-26; `shotokan\globalsteps.py`):** `baseline`, `combos` and
+`archetypes` rebuild their tables (player_baseline, character_combos for the given characters, player_archetypes) from every
+stored set, so in a batch only the last rebuild counts. `queue run` ingests with `skip=GLOBAL_STEPS` and runs the three once
+after its last set, for the characters of all its sets; also when it stops on an error, SystemExit or Ctrl-C (`freeze.rerun`
+waits up to 240 s for that; a second Ctrl-C stops it at once). A single `review ingest` still runs them itself.
+Before a batch's first ingest the marker `history\sf6.db.global-pending` is written (sets, characters, the process ID) and it
+goes when all three ran. It is *live* while that process runs and touched it in the last 2 hours; otherwise the rebuild is
+*due* (a killed run, a failed step, a restart; a failed step is also in `ingest-failures.log`, only the failed ones stay due,
+and `queue run` exits non-zero naming the command). Whichever comes first does a due rebuild: the next `queue run` at its end
+(also when it had nothing to ingest), a single `review ingest` (its own steps, plus the combo sheets of the due characters),
+`publish auto` before it builds (under the writer lock, after a backup), or `py tools\cli.py queue finish` by hand. A marker
+that can't be read counts as due for every character. The site never shows the half-way state: `publish auto` defers while
+the batch runs, looks again once its copy was made and doesn't build when the rebuild fails; a manual `publish` refuses
+without `--force`. A short job's single ingest between two sets of a running batch does its own three steps and leaves the marker.
+The rest of a Quick set got cheaper the same day, with the same results: quick_review_reads runs in the queue's process
+(`queue._reads`; its focus player and connection reset per set), `shared_core_db.history()` reads the played times in one query
+instead of one per set, per-set statements on `game_stats` name the set's replay IDs (the first column of its key; without
+them SQLite reads all 9.5 million rows), `load_info` reads only a capture's info block (also for the blind manifest and the ingest), and
+`battle_versions()` reads a battle log again only when the file changed. Tests: `test_batch_once_t245.py`.
+
+Every review script reads and writes its JSON and text as UTF-8 (`shared_core_db.read_json` for the
 analyzer output), so nothing depends on `PYTHONUTF8=1` (2026-12-16).
 
 **Re-write the generated Quick reads (T-154, shog 2026-12-19; `shotokan\readsregen.py`):** a Quick set's player reads and
@@ -348,8 +407,43 @@ and the backup); 2,008 'Counter hits in pressure' rows removed and 306 changed, 
 Drive Impact leaks added (T-154 B2), 4,756 reads rows changed (the evidence label).
 After a run: `py tools\cli.py db export-review` (history\review-export), then the next publish.
 
-**Captures from the second PC:** on that PC, `py tools\cli.py bundle export --out <folder> --since 2026-12-10`
-(add `--videos` to carry the mp4s); move the zip; on the main PC, `py tools\cli.py inbox import <zip>`. The import
+**Captures from the second PC, by themselves (T-244, 2026-12-26):** `py tools\cli.py inbox pull` copies what is new and
+finished from the PC's shared folder (`"capture_shares": ["\\\\<pc>\\<share>"]` in `shotokan.json`; read-only, with the sign-in
+Windows saved) and files it. The scheduled task "SHOTOKAN PC2 import" runs it every 10 minutes, only while shog is logged on;
+the task's commands are at the bottom of `tools\batch\pc2_import.ps1`.
+- **Finished** = a sidecar at least 2 minutes old with the capture's hash and size (the recorder writes it last). The copy goes to
+  `replays\_inbox\pull\<ID>.part`, is unpacked, compared with the sidecar, gzipped and checked again, and only then gets a
+  capture's name. A bad copy is tried in 3 rounds, then listed until its file changes. One bad file never stops the others.
+- **Never** written, renamed or deleted over there (files are opened so that PC can still do both). **Never** over a capture that
+  is here (a sidecar left without its capture is kept as `<ID>.meta.json.old-<time>.bak`): where the two differ it is only listed (`inbox pull --differs`); one recorded later over there is also copied once to
+  `replays\_inbox\pull-again\` for `captures replace` (T-197), by hand.
+- **Off, asleep, gone in the middle of a copy:** one log line, next round again. Every read has a time limit (60 s without an
+  answer), so a round can't hang. A refused sign-in: no try for 6 hours, so the account can't lock.
+- **sf6.db:** filing is one short job (T-150 / T-151: up to 15 minutes in the wait list, a batch lets it in at its boundary, no full
+  backup). Not granted: the checked copies stay in the holding folder for the next round. The lock is given back at the end of the
+  block (`review_lists.short_hold`), because the review started next is another process. Rows are rebuilt with `captures backfill`.
+- **Blind rule:** the import reads names, sizes, hashes and sidecars, nothing inside a capture.
+- **Not run** on unapproved code (`codegate`), under 20 GB free, while another pull runs (an OS lock) or with the switch off:
+  `inbox pull --off` / `--on`; `--reviews-off` / `--reviews-on` for the reviews only. `--status` says what waits and why, `--dry`
+  only looks. Beside sf6.db: `pc2-import.log`, `pc2-import.json`, `pc2-import.off`, `pc2-import.reviews-off`.
+
+**Automatic Quick reviews of approved lists (T-244, shog 2026-12-26).** An approval is a record: `py tools\cli.py review-lists approve
+FILE --note "who, when, ticket" --focus CFN,CFN` (or `--focus-char`), entered by the coordinator after shog's yes. After each import the
+approved lists that are complete go through the normal `queue plan` and `queue run` (blind prediction first, frozen code, one backup)
+in `work\queue-<date>-auto-<list>\`. Everything else is imported and waits.
+- A list with games missing: after 2 hours without a new capture its complete sets run (`queue.group` on the list's own players and
+  times); a set with a missing game waits for it, or for `review-lists release LIST`. A game without a Buckler time holds its whole list.
+- One run a round. The next round, up to 10 minutes later, looks at the share and reads the lists again, so a `cancel` or `hold` given
+  during a run counts. A pull is one process: nothing is imported while its review runs (minutes since T-245), and the next round catches up.
+- Left to a person: shog's own games, a game without a focus player, a set the run skips (to be split), a set the patch check flags,
+  a set with games in two lists (a request cut into batches: put the files together, cancel the parts, approve the whole), every Full review. `review-lists status` names them.
+- A run that stops with an error or is cut off puts the list on `held`; `release` goes on with the rest (stored predictions are used again).
+- `queue run` prints results, so only lines known to be harmless get into `run.log` (`review_lists.safe_line`).
+
+**Captures from the second PC as a bundle** (no shared folder, or with videos): on that PC, `py tools\cli.py bundle export --out <folder> --since 2026-12-10`
+(add `--videos` to carry the mp4s; `--folder` when the captures aren't in this command's replays folder: the recorder reads
+`tools\batch\.env`, the command line only `tools\.env`, T-230; nothing found is an error); move the zip; on the main PC,
+`py tools\cli.py inbox import <zip>`. The import
 checks hashes, gzips, files the captures, records machine / times / bundle in `captures` and syncs the capture queue
 (2026-12-15: the imported replays become `recorded`). Replays that are already here and were recorded again: `captures replace`
 instead (T-197). Set `SHOTOKAN_MACHINE` on
@@ -525,6 +619,8 @@ of `punish_windows_close|mid` / `punishes_landed_*` (shared_core_db set_stats, t
 
 **Kimberly's spray cans (2026-12-18, T-136, shog approved with grill notes K1-K4; modelled on Mai's flame stocks):** `tools\kimberly_stocks.py` (beside `mai_stocks.py`). **The count (K1)** is inferred from her action IDs; the capture has no field for it, so it is "likely" everywhere: she starts the game with 2 cans and they carry over between rounds; 22K Genius at Play ("Refill Spray Cans", action 973) adds one, 22KK ("OD Refill Spray Cans", 974, 2 Drive bars) fills to 3; 22P Shuriken Bomb ("Spray Can", 975-980, L / M / H by how far it is thrown) uses one when the can leaves her hand (the throw's 17th frame), 22PP Shuriken Bomb Spread ("Double Spray Cans", 981-983, no Drive) two; an interrupted throw or refill (before frame 17 / 30) does nothing, and a Kimberly held by a grab (her ids in HOLD) throws nothing. Checked on all 327 Kimberly games (patches 2026-10-13 and 2026-12-17, ids unchanged): no game used more than 2 cans before its first refill (112 used exactly 2), no throw needed more cans than the count (0 of 456), a refill came at full 3 times (cap 3 is the lowest that fits; an OD refill of +2 would leave 2 throws short), and every double put two objects in the projectile log (152; 3 older captures logged none). `timeline()` / `events()` / `audit()` give the count per frame, the throws and refills, and anything that breaks the rules. **Names (K2, the cache's move names):** `kimberly_stocks.rename` (run by `label_capture` for a Kimberly side) gives 973 / 974 and 981-983 their own raw names, so the refill reads "Refill Spray Cans" / "Refill Spray Cans (OD)" (it read "Spray can (L)" from its LK input) and the double "Double Spray Cans (L/M/H)" (it read "Spray can (H)"). `SPA_SpraySmoke` (965 / 966 / 970), labelled "Spray can (smoke)", is her 214P teleport Hidden Variable (input 2-3-6 / 2-1-4, no can used) and is now named so. **A can's hit (K3):** the hit log names the action she is in when a can lands, so a can that opened a combo was credited to that action (before T-136 no `hits` row had a Spray starter; of 28 can-opened combos, the starters were raw states such as `_232`, `BAS_JUMP_F_AIR`, a getting-up or block animation, once 4HK). `capture_throws` matches each can in the projectile log to its throw; a hit on a can's contact frame is the can's (`hits.starter` 'Spray can (H)' / 'Double Spray Cans (M)' ...). In `combo_routes.route` each can that hit in the combo is a step where it landed (123 can hits extend combos other moves started), and its hit doesn't keep the button she was in as a step. **Strings (K3, shog: cans sit in pressure and oki strings):** `shared_core_turns` takes the cans (`cans=`, `can_index`): a can thrown in a string is a press whose `result` is the can's own outcome whenever it lands (hit / blocked / parried / whiff; absorbed reads blocked) and doesn't end the turn while another press follows within 120 frames; a can thrown before the string that lands in it (from the opener, or from 40 frames before the wake-up for oki) gets a row of its own, `kind` 'can'; a can's contact is never another press's result (also for pokes); a blocked or hitting can between two presses keeps the turn (`follow` 'can') and the next press is judged against the can's blockstun (blockstring / frame trap / gapped); a can that hits ends the string with `end_reason` 'can hit' on the last row (or 'hit' on the can's own row). No schema change: the string tables take the new values in their existing columns. **Routes and lethals (K4):** `combo_routes.stocks_before` holds the cans for Kimberly (the count before the throw of any can that hit in the combo, so that can counts; Mai's walk-back otherwise), `combo_library.route_stocks` counts a route's cans (1 per 'Spray can' step, 2 per 'Double Spray Cans') into the library's `stocks` beside Mai's '(Homura)' steps, and `lethal_check.affordable` (and `punish` through it) never offers a route with more cans than she held. `character_combos.py` (the Combos page) still splits stock routes on '(Homura)' only: Kimberly's can routes stay in its main tables. After landing: re-analyze the Kimberly sets (`work\t136\sets.txt`, `reanalyze --live --sets ...`), then `combo_library.py history\sf6.db Kimberly` and `character_combos.py history\sf6.db --char Kimberly`, then `lethal_check.py` for those sets (or the re-ingest's lethal step) and `cli.py frames build`.
 
+**Ryu's Denjin Charge (T-242, 2026-12-26, shog):** Ryu's moves done with a charge have their own action ids, which the game names like the plain ones, so both shared a label (and one block advantage and startup). *Labels:* `movelabels.IDS` names them: Hadoken (Denjin) (H) 1052 / (OD) 1053, Hashogeki (Denjin) (H) 1061 (its second part 1062) / (OD) 1066, SA1 Shinku Hadoken (Denjin) 1201, SA2 Shin Hashogeki (Denjin) 1214 (1220-1222). The L / M versions and SA3 have no charged version. A step's displayed input stays 214HP (`alias_label` drops the mark). *Values:* `framedata.lookup` never answers a charged label with the plain move's value or the other way round: the measured row is found by the label (not by the shared input), Capcom's by its '[Denjin Charge]' rows, the wiki's by its 'D.' keys; `moveframes` keeps a row per version. Hashogeki (H) starts up in 20 frames instead of 30, Hadoken (H) is -1 on block instead of -9. *The charge:* the capture has no field for it; `tools\denjin_charge.py` (beside `mai_stocks.py`) reads it from the ids: gained at action frame 49 of Denjin Charge (1049-1051), one at most, used up by a charged move, kept through hits, gone at the end of the round. `audit` lists what breaks that. *Routes and lethals:* `combo_routes.stocks_before` is 0 / 1 for Ryu (no migration), `combo_library.route_stocks` counts the charge a route needs from outside (none when the route has its own Denjin Charge step first), and `lethal_check.affordable` (and `punish` through it) offers a charged route only with the charge and, with it in hand, never a route with the plain version (`denjin_charge.route_fits`; `carry._fits` asks it too): the game always does the charged one then. `stocks_before` is the charge on the frame before the first hit, with no walk back through an opening special (Mai's rule), which would pass a Denjin Charge the starter came right out of. `character_combos.STOCKS` gives Ryu's sheet a 'Denjin routes' section beside Mai's flame stocks (Kimberly's can routes stay in her main tables). `punish rescore --sets KEY,...` scores only those sets' windows. How often Ryu charges and what it earned aren't counted yet. Tests: `tests\test_denjin_t242.py`. After landing: `frames build`, re-analysis of the Ryu sets with a charge, Ryu's route library, lethal check and punish rescore on the Ryu sets, `reanalyze --post` (`work\t242\after.md`).
+
 **The manual (2026-12-15, shog):** the site's `/manual` explains the features, pages, metrics and architecture and keeps
 track of them over time. `shotokan\manual.py` collects (in `sources()` order) the web repo's `docs\overview.md`,
 `docs\pages\*.md`, `docs\data-model.md`, `architecture.md`, `analysis-methods.md` and `situations.md`, and this folder's
@@ -562,6 +658,8 @@ hidden; no second instance) runs `tools\batch\publish_auto.ps1`, which runs `py 
    And (2026-12-24, T-223): defer, logging `deferred (publish hold: <label> since <time>: <why>)`, while a publish hold is on
    (`publishhold.py`), looked at here and once more after the copy was made; `--force` doesn't skip it either. A manual publish
    refuses under a hold without `--force`. Other writers aren't held: the hold is about publishing only.
+   And (2026-12-26, T-245): a queue run's whole-database steps not done yet (`globalsteps.py`): deferred while that run is
+   alive, rebuilt here first when it stopped (a failed rebuild ends the run with exit 1, nothing built); `--check` only prints it.
 2. **Change detection.** `fingerprint()` hashes what a snapshot is built from: every sf6.db table `publish.py` copies (its
    `SOURCE` / `SOURCE_ONLY`, read from its source; only the kept columns, `settings` only the kept keys), read-only so the
    WAL isn't touched; the folders `publish.json` names (observations `*.md`, reports `*.html`, frame data and combo library
@@ -1537,7 +1635,7 @@ is atomic (O_CREAT | O_EXCL), so two writers can't both have it.
   whose pid is no longer running is stale and is taken over (moved to `sf6.db.lock.stale`, or handed to the next waiter,
   T-150). A refused writer is told it can queue as a short job (`db lock acquire LABEL --short --wait`); the single-set writers
   queue by themselves (T-151, below).
-- **Session lock taken by `queue run` (2026-12-16).** `queue run` starts child processes (quick_review_reads), which can't share
+- **Session lock taken by `queue run` (2026-12-16).** `queue run` starts child processes (the analyzer; until T-245 also quick_review_reads), which can't share
   the parent's process lock, so unless the caller already holds a session (`SHOTOKAN_SESSION` set) it takes a session lock
   `queue-run-<pid>` (12 h, `bind_pid`: it also goes stale as soon as that process dies), passes it to its children through
   `SHOTOKAN_SESSION`, and releases it at the end. Since T-150 it waits in the wait list when the lock is held (below)

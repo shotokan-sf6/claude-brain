@@ -85,6 +85,7 @@ if TOOLS not in sys.path:
 
 from corner_time import CORNER_ZONE   # noqa: E402  one corner definition (1.5 units), as round_states pN_cornered
 from shotokan import winchance as WC  # noqa: E402
+import denjin_charge as DC   # noqa: E402
 
 GAP = 300          # damage: flag only when the carry route is worth this much more (T-155 C3)
 MIN_USES = 3       # uses before a route counts as an alternative (combo_efficiency.MIN_USES)
@@ -250,7 +251,7 @@ def _fits(rt, u):
         return False
     if rt['stocks'] and rt['stocks'] > (u['stocks_before'] or 0):
         return False
-    return True
+    return DC.route_fits(rt['route'], u['stocks_before'])   # T-242: not the plain version of a move Ryu's charge changes, as lethal_check.affordable
 
 
 def _first(route):
@@ -336,8 +337,8 @@ def _games(con, set_key=None):
 
 def _rounds(con, set_key=None):
     """{(replay_id, player_id): rounds} from game_stats 'rounds'."""
-    q = "SELECT replay_id, player_id, value FROM game_stats WHERE metric = 'rounds'" + (' AND set_key = ?' if set_key else '')
-    return {(r, p): v or 0 for r, p, v in con.execute(q, ((set_key,) if set_key else ()))}
+    q = "SELECT replay_id, player_id, value FROM game_stats WHERE metric = 'rounds'" + (' AND set_key = ? AND replay_id IN (SELECT replay_id FROM games WHERE set_key = ?)' if set_key else '')   # T-245: no table scan
+    return {(r, p): v or 0 for r, p, v in con.execute(q, ((set_key, set_key) if set_key else ()))}
 
 
 def _write(con, games, flags, rounds):
@@ -349,7 +350,8 @@ def _write(con, games, flags, rounds):
         part = keys[i:i + 500]
         ph = ','.join('?' * len(part))
         for t in ('set_stats', 'game_stats'):
-            con.execute(f'DELETE FROM {t} WHERE metric IN (?, ?) AND set_key IN ({ph})', (KEY, BASE, *part))
+            by_game = f' AND replay_id IN (SELECT replay_id FROM games WHERE set_key IN ({ph}))' if t == 'game_stats' else ''   # T-245: no table scan
+            con.execute(f'DELETE FROM {t} WHERE metric IN (?, ?) AND set_key IN ({ph}){by_game}', (KEY, BASE, *part, *(part if by_game else ())))
     srow, grow = C.Counter(), []
     sr = C.Counter()
     for sk, rid, p1, p2, c1, c2 in games:

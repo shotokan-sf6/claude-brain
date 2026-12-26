@@ -9,6 +9,8 @@ For each combo (a hits row with a combo_routes row; throws and reversals left ou
   - for Mai, use no more flame stocks (route steps tagged "(Homura)") than she had (combo_routes.stocks_before; NULL counts
     as none, 2026-12-01); for Kimberly, no more spray cans ('Spray can' 1, 'Double Spray Cans' 2; the library's `stocks`)
     than she held (T-136, 2026-12-18: the same stocks_before, from kimberly_stocks.timeline; likely, the game shows no count);
+    for Ryu, a '(Denjin)' step needs the Denjin Charge, and with one in hand the plain H / OD version, SA1 and SA2 aren't there to be
+    chosen (T-242, 2026-12-26: denjin_charge.route_fits; the same stocks_before, 0 / 1);
   - use Critical Art (labelled 'CA' or 'Critical Art') only when the attacker was at 25% life or less (CA_HP) before the combo
     (combo_routes.attacker_hp_before, 2026-12-01; NULL = unknown, so no CA routes) and had 3 bars (the route's super);
   - do enough damage: the route's median damage for the same starter type (counter hit / punish counter fall back to clean hit,
@@ -69,6 +71,7 @@ import json, os, re, sqlite3, sys, collections as C
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import combo_efficiency as E   # noqa: E402  link rules (COND_ORDER, Links)
+import denjin_charge as DC   # noqa: E402  Ryu's Denjin Charge (T-242)
 from combo_library import CA_RE, route_view   # noqa: E402  Critical Art labels (CA_HIT, CAA, ...; 2026-12-08); a route on one patch (T-105)
 _links = {}   # char -> combo_efficiency.Links: what its opening links need (T-238)
 CORNER = 2.5
@@ -155,7 +158,8 @@ def route_damage(r, kind):
 
 def affordable(r, drive, sup, stocks=None):
     if (r.get('super') or 0) > int(sup + 1e-6): return False
-    if (r.get('stocks') or 0) > (stocks or 0): return False   # Mai's flame stocks / Kimberly's spray cans (T-136): the route needs that many
+    if (r.get('stocks') or 0) > (stocks or 0): return False   # Mai's flame stocks / Kimberly's spray cans (T-136) / Ryu's charge (T-242): the route needs that many
+    if not DC.route_fits(r['route'], stocks): return False   # T-242: the plain version of a move Ryu's charge would change
     need = r.get('drive') or 0
     if drive + 1e-6 >= need: return True
     return 'DRC' in r['route'] and drive > 0 and drive + 1e-6 >= need - 3 + 0.01   # last DRC on what's left (burns out)

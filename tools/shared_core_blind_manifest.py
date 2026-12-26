@@ -10,15 +10,18 @@ Captures can be given in any order; the earliest is found by its timestamp, then
 """
 import json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import shared_core_analyze as A
+from shared_core_db import load_info, mr_odds
 
 KEEP = ('name', 'cfn_id', 'char', 'char_id', 'control', 'mr', 'lp')
 
 
 def first_game(paths):
+    if len(paths) == 1:   # T-245: nothing to compare, so don't read it twice
+        return paths[0]
+
     def key(p):
         try:
-            inf = A.load_capture(p)['info']
+            inf = load_info(p)
             for k in ('played_at', 'uploaded_at', 'date', 'time', 'timestamp'):
                 if inf.get(k): return (0, str(inf[k]))
         except Exception:
@@ -28,7 +31,7 @@ def first_game(paths):
 
 
 def manifest(paths):
-    inf = A.load_capture(first_game(paths))['info']
+    inf = load_info(first_game(paths))
     out = {'battle_type': inf.get('battle_type'), 'players': []}
     for s in ('p1', 'p2'):
         out['players'].append({k: inf.get(f'{s}_{k}') for k in KEEP})
@@ -37,7 +40,6 @@ def manifest(paths):
         # MR at stake and win chances from the MR gap (shared_core_db.mr_odds: sfbuff's Elo, K=16). In sf6.db (117 ranked
         # sets, 2026-11-25) small gaps (FT2 odds under 0.6) played like coin flips and bigger gaps favoured the higher MR
         # more than the formula says (0.65 expected -> 0.84 won, 0.81 -> 0.93).
-        from shared_core_db import mr_odds
         out['mr_odds'] = {x['name']: mr_odds(x['mr'], y['mr']) for x, y in ((ps[0], ps[1]), (ps[1], ps[0]))}
     out['withheld'] = 'round results, later games\' MR/LP, number of games, frame data'
     return out

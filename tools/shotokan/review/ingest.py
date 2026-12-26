@@ -4,8 +4,8 @@
 
 A single-set ingest queues by itself while a batch holds sf6.db (T-151; store/lock.py short_job).
 
-facts (2026-12-16, `cli.py reanalyze`): {'reversal' | 'burnout' | 'timeline' | 'driveimpact' | 'safejump' | 'install' | 'rekka' | 'moveframes': {replay_id: capture facts}}, read
-from the captures beforehand (in worker processes) so those steps don't read each capture again; a replay missing from it
+facts (2026-12-16, `cli.py reanalyze`; `queue run` since T-245; capturefacts.py): {'reversal' | 'burnout' | 'timeline' | 'driveimpact' | 'safejump' | 'install' | 'rekka' | 'moveframes' |
+'extras': {replay_id: capture facts}}, read from the captures beforehand (in worker processes) so those steps don't read each capture again; a replay missing from it
 is read as usual. A single-set ingest is a short job (T-150 Q4, shog 2026-12-19): it takes no full backup (its review
 export, the `export` step, is its restore path; a batch backs up once per lock window). backup=False says so outright (a
 caller that took its own, e.g. reanalyze, the queue run). report: a list
@@ -28,6 +28,9 @@ the transaction to the ingest (`commit=False` on the helpers that also run on th
 link_prediction, lethal_check.check; corner_time.store no longer calls ensure()). The steps in OWN_CONNECTION open their own
 connection by path and commit once at their end (spectra, baseline, extras, combos, archetypes; export reads only), so
 they are atomic per set the same way; they run after `commit`, when ctx['con'] holds no transaction.
+
+A batch (`queue run`, T-245) passes skip=globalsteps.GLOBAL_STEPS (baseline, combos, archetypes: whole-database rebuilds) and
+runs those once after its last set; a single ingest runs them itself, and catches up a stopped batch's (globalsteps.py).
 
 The set's code version (T-84): the `set` step writes codegate.version() into sets.code_version (the approved code
 fingerprint, or 'unapproved:<fingerprint>'; in a frozen run, the run's copy).
@@ -203,7 +206,7 @@ def _baseline(ctx):
 
 def _extras(ctx):
     import capture_extras
-    n, sk, _ = capture_extras.process(ctx['db'], [ctx['key']], quiet=True)
+    n, sk, _ = capture_extras.process(ctx['db'], [ctx['key']], quiet=True, facts=ctx['facts'].get('extras'))
     return f'capture extras: {n} games, {sk} skipped'
 
 
@@ -363,7 +366,8 @@ def ingest(outdir, meta, db=None, skip=(), quiet=False, facts=None, backup=True,
 
 
 def _ingest(outdir, meta, db, skip, quiet, facts, backup, report):
-    from .. import store, codegate
+    from .. import store, codegate, globalsteps
+    done = set()   # the steps that ran
     if isinstance(meta, str):
         meta = json.load(open(meta, encoding='utf-8'))
     if backup:
@@ -384,6 +388,8 @@ def _ingest(outdir, meta, db, skip, quiet, facts, backup, report):
                 con.rollback(); con.close(); ctx['con'] = None   # nothing of the set is kept, as before T-85
                 raise
             ok, msg = False, f'{name} skipped (rolled back): {type(ex).__name__}: {ex}' + (NOT_AUTHORIZED_HINT if 'not authorized' in str(ex) else '')
+        if ok:
+            done.add(name)
         if report is not None:
             report.append((name, msg, ok))
         if msg and not quiet:
@@ -395,6 +401,11 @@ def _ingest(outdir, meta, db, skip, quiet, facts, backup, report):
         except lock.Locked:
             ctx['con'].rollback(); ctx['con'].close(); raise
         ctx['con'].commit(); ctx['con'].close()
+    if not any(s in skip for s in globalsteps.GLOBAL_STEPS):   # T-245: a stopped batch's rebuild, if one is due (a batch skips these steps)
+        try:
+            globalsteps.settle(db, done, say=print)
+        except Exception as ex:   # the set is in: a catch-up that fails stays due, it doesn't fail the ingest
+            _log_failure(ctx, 'catch-up', ex, False)
     if os.path.exists(db + '-journal'):
         raise RuntimeError(f'{db}-journal left behind')
     return ctx.get('key')

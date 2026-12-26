@@ -4,7 +4,17 @@
 
 Capture intake
   inbox import <zip|folder>               captures (+ sidecars) from another PC -> replays\\ + captures table
-  bundle export --out DIR [--since DATE] [--ids A,B] [--videos]     on the capture PC: zip captures + sidecars
+  inbox pull [--dry | --status | --differs] [--share DIR]   finished captures from the other PC's shared folder (shotokan.json
+                                          capture_shares) -> replays\\ + captures table, then Quick reviews of approved lists
+                                          (T-244; every 10 minutes by Task Scheduler, tools\\batch\\pc2_import.ps1); never writes there
+  inbox pull --off | --on | --reviews-off | --reviews-on    stop / start everything, or only the automatic reviews
+  inbox pull --videos ID,ID ...           also fetch these videos (never by itself)
+  review-lists approve IDS_FILE --note "who said yes, when, ticket" (--focus CFN,CFN | --focus-char CHAR)
+                                          let inbox pull start the Quick reviews of this list by itself (coordinator, after shog's yes)
+  review-lists status | hold LIST | release LIST | cancel LIST    release: a held list goes on; an approved one is
+                                          reviewed without its missing games
+  bundle export --out DIR [--since DATE] [--ids A,B] [--videos] [--folder DIR]   on the capture PC: zip captures + sidecars
+                                          (--folder: where they are, when that isn't this command's replays folder; T-230)
   captures replace <zip|folder> [--apply]  replays recorded again: checked against the old capture, old files kept;
                                           dry run without --apply; prints the sets to analyze again (T-197).
                                           --apply is refused while a long job holds or waits for sf6.db.
@@ -41,8 +51,13 @@ One set (in this order; see docs\\ARCHITECTURE.md "Review a set")
 
 Batches
   queue plan OUT (--ids-file F | --ids A,B | --zip Z | --since DATE) [--focus CFN|NAME | --focus-char CHAR] [--before "YYYY-MM-DD HH:MM"]
-  queue run SETS.json [FIRST [LAST]]      Quick-review each set in order (from a frozen copy of the code in the
-                                          SETS.json folder's code\\, T-84; runs.jsonl there records its version)
+  queue run SETS.json [FIRST [LAST]] [--workers N]   Quick-review each set in order (from a frozen copy of the code in the
+                                          SETS.json folder's code\\, T-84; runs.jsonl there records its version); the
+                                          personal baseline, combo sheets and archetypes are rebuilt once, at its end (T-245);
+                                          N (3) processes analyze predicted sets ahead, sets are still predicted and
+                                          stored in order by one process; --workers 0: one set at a time
+  queue finish                            that rebuild by hand, when a killed run left it due (sf6.db.global-pending; the next
+                                          queue run, review ingest or publish auto does it too)
   queue regroup RUN_DIR [--apply] | --scan [RUN_DIR ...] [--held-out FILE]
                                           (T-175) re-plan an ingested run with the per-pair rule: the dry run lists the
                                           sets whose grouping changes (RUN_DIR\\regroup.json); --scan: the runs given
@@ -209,7 +224,7 @@ Database and outputs
   tickthrow backfill [--set KEY]          tick-throw economy and throw share of turns counters (set_stats tt_*, ts_*) from the database (backs up first; after turns_backfill.py)
   tickthrow show SET_KEY [--player NAME]  one set's tick throws, frame traps / delayed buttons and their exchange values (for a review)
   punish backfill [--set KEY] [--workers N]  punish windows from the captures (measured advantage, reach, frame-exact punish link), startup calibration, then rescore (backs up first)
-  punish rescore [--set KEY]              punish starter verdicts and set_stats pst_*, and the window counters punish_windows_* / punishes_landed_* recounted
+  punish rescore [--set KEY | --sets KEY,...] punish starter verdicts and set_stats pst_*, and the window counters punish_windows_* / punishes_landed_* recounted
                                           from the stored punish_windows rows, from the database (after a combo library or frame data change; backs up first; T-104)
   punish audit                            library routes landed past their starter's reach (suspect max_dist) and starters with no startup -> history\\punish-reach-audit.txt
   punish show SET_KEY [--player NAME]     one set's punishes: whose move, the advantage, the starter used vs the best available, the damage gap
@@ -319,7 +334,7 @@ Database and outputs
   publish auto [--check] [--force] [--combos]   hourly data-only publish (shotokan/publishing.py; Task Scheduler runs
                                           tools\\batch\\publish_auto.ps1): only when the inputs changed since the last upload; defers
                                           while sf6.db was written in the last 10 min or the code is not approved (--force
-                                          doesn't skip that); build, validate, upload, health check, prune;
+                                          doesn't skip that); first does the rebuild a stopped queue run left due; build, validate, upload, health check, prune;
                                           one line per run in tools\\batch\\publish_auto.log. --check: say what changed, do nothing
   publish hold [--clear [LABEL]]          show the publish hold, or take it away by hand (T-223, shotokan/publishhold.py):
                                           `code finish` sets it before its first lock step and clears it when all steps ran;
@@ -450,11 +465,14 @@ def _main(argv=None):
     if cmd in ('inbox', 'bundle', 'captures'):
         from shotokan.intake import captures as K
         if cmd == 'inbox' and sub == 'import':
-            K.inbox_import(rest[0])
+            if K.inbox_import(rest[0])['bad']: sys.exit(1)
+        elif cmd == 'inbox' and sub == 'pull':   # T-244 (2026-12-26): over the network, by itself every 10 minutes
+            from shotokan.intake import pull as PL
+            sys.exit(PL.main(rest))
         elif cmd == 'bundle' and sub == 'export':
             ap = argparse.ArgumentParser(prog='bundle export'); ap.add_argument('--out', required=True); ap.add_argument('--since')
-            ap.add_argument('--ids'); ap.add_argument('--videos', action='store_true'); a = ap.parse_args(rest)
-            K.bundle_export(a.out, ids=_ids(a.ids) or None, since=a.since, videos=a.videos)
+            ap.add_argument('--ids'); ap.add_argument('--videos', action='store_true'); ap.add_argument('--folder'); a = ap.parse_args(rest)
+            K.bundle_export(a.out, ids=_ids(a.ids) or None, since=a.since, videos=a.videos, folder=a.folder)
         elif cmd == 'captures' and sub == 'replace':
             from shotokan.intake import replace as RP
             ap = argparse.ArgumentParser(prog='cli.py captures replace'); ap.add_argument('source'); ap.add_argument('--apply', action='store_true')
@@ -607,6 +625,10 @@ def _main(argv=None):
                      '| clean [--dry] | stages [--archive] | finish T-NN [--dry] | ship [--commit]')
         return
 
+    if cmd == 'review-lists':   # T-244: the lists inbox pull may review by itself
+        from shotokan.intake import review_lists as RL
+        sys.exit(RL.main(argv[1:]))
+
     if cmd == 'wanted':
         from shotokan.intake import wanted as W
         if sub == 'add':
@@ -651,7 +673,11 @@ def _main(argv=None):
                         ids.append(os.path.basename(p).split('.')[0])
             Q.plan(list(dict.fromkeys(ids)), a.out, focus=a.focus, before=a.before, focus_char=a.focus_char, ids_file=a.ids_file)   # T-176: its comments' times
         elif sub == 'run':
-            Q.run(rest[0], int(rest[1]) if len(rest) > 1 else 1, int(rest[2]) if len(rest) > 2 else None)
+            ap = argparse.ArgumentParser(prog='queue run'); ap.add_argument('sets'); ap.add_argument('first', nargs='?', type=int, default=1)
+            ap.add_argument('last', nargs='?', type=int); ap.add_argument('--workers', type=int, default=Q.WORKERS, choices=range(0, 9), metavar='N')   # T-245
+            a = ap.parse_args(rest); Q.run(a.sets, a.first, a.last, workers=a.workers)
+        elif sub == 'finish':   # T-245: a stopped run's once-per-batch steps
+            sys.exit(0 if Q.finish() else 1)
         elif sub == 'regroup':   # T-175 (shog 2026-12-22, Q5 / Q7): runs split by the old planner
             from shotokan.review import regroup as RG
             ap = argparse.ArgumentParser(prog='queue regroup'); ap.add_argument('runs', nargs='*'); ap.add_argument('--apply', action='store_true')
@@ -1239,16 +1265,16 @@ def _main(argv=None):
             print('backup:', store.backup_recent(db, 'punish-backfill'))
             print(PU.backfill(db, a.set, a.workers))
         elif sub == 'rescore':
-            ap = argparse.ArgumentParser(prog='cli.py punish rescore'); ap.add_argument('--set'); a = ap.parse_args(rest)
+            ap = argparse.ArgumentParser(prog='cli.py punish rescore'); ap.add_argument('--set'); ap.add_argument('--sets'); a = ap.parse_args(rest)   # --sets: T-242
             print('backup:', store.backup_recent(db, 'punish-rescore'))
-            print(PU.rescore(db, a.set))
+            print(PU.rescore(db, a.set, sets=_ids(a.sets) if a.sets else None))
         elif sub == 'audit':   # T-104: suspect route max_dist and starters with no startup (no database write)
             print(PU.audit())
         elif sub == 'show':
             ap = argparse.ArgumentParser(prog='cli.py punish show'); ap.add_argument('set_key'); ap.add_argument('--player'); a = ap.parse_args(rest)
             con = store.connect(readonly=True); print(PU.show(con, a.set_key, a.player)); con.close()
         else:
-            sys.exit('punish backfill [--set KEY] [--workers N] | rescore [--set KEY] | audit | show SET_KEY [--player NAME|CFN]')
+            sys.exit('punish backfill [--set KEY] [--workers N] | rescore [--set KEY | --sets KEY,...] | audit | show SET_KEY [--player NAME|CFN]')
         return
     if cmd == 'spots':   # 2026-12-16: coaching spots (shotokan/spots.py): set_stats glp_* / kr_* / mlt_*, from the database
         from shotokan import store, spots as SP
@@ -1545,6 +1571,12 @@ def _main(argv=None):
             print(f'WARNING: publish hold: {held}')
             if '--force' not in a:
                 sys.exit('refused: finish that run first (or py tools\\cli.py publish hold --clear), or rerun with --force')
+        from shotokan import globalsteps as GS   # T-245: a batch's sets are in, its once-per-batch tables aren't rebuilt yet
+        due = GS.text(paths.DB)
+        if due:
+            print(f'WARNING: {due}')
+            if '--force' not in a:
+                sys.exit('refused: wait for that run, or py tools\\cli.py queue finish; or rerun with --force')
         a = [x for x in a if x != '--force']
         if not any(x in a for x in ('--upload', '--target', '--dry-run')):
             a.append('--dry-run')

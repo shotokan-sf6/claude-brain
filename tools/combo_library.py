@@ -10,6 +10,8 @@ measured on, and the most common way the victim got up: hard knockdown, back rec
 Mai: route steps tagged "(Homura)" are powered-up specials; `stocks` is how many flame stocks the route uses (2026-12-01).
 Kimberly (T-136, 2026-12-18): `stocks` is how many spray cans the route throws (a 'Spray can' step 1, 'Double Spray Cans' 2,
 kimberly_stocks.cans_in; a can that opened the combo counts, since combo_routes.stocks_before is read before its throw).
+Ryu (T-242, 2026-12-26): `stocks` is 1 when a step is a move done with a Denjin Charge ('Hashogeki (Denjin) (H)') that the route didn't
+charge itself (denjin_charge.charges_in).
 A route seen fewer than MIN times is left out.
 The 'hand' section of an existing file (hand-added routes, e.g. from the wiki) is kept as is.
 Super levels (2026-12-08): every label style the analyzer uses counts: SA1-3, Critical Art / CA (3), "Super Lv1" / "Super LV3",
@@ -52,6 +54,7 @@ import os as _os_, sys as _sys_; _sys_.path.insert(0, _os_.path.dirname(_os_.pat
 from shotokan import counterflags as CF   # noqa: E402  counter flags per game (T-63, 2026-12-16)
 import combo_efficiency as E   # noqa: E402  link_uses: where each opening link was landed (T-238)
 import kimberly_stocks   # noqa: E402  Kimberly's spray cans in a route (T-136)
+import denjin_charge     # noqa: E402  Ryu's Denjin Charge in a route (T-242)
 
 CORNER = 2.5
 SUPER = {'SA1': 1, 'SA2': 2, 'SA3': 3, 'CA': 3, 'Critical Art': 3}   # the analyzer labels CA 'Critical Art' (fix 2026-12-01)
@@ -73,8 +76,9 @@ def super_level(step):
 
 def route_stocks(route):
     """The character resource a route spends, matched against combo_routes.stocks_before: Mai's flame stocks ('(Homura)'
-    steps) or Kimberly's spray cans (T-136). The step labels are each character's own, so one count serves both."""
-    return (route or '').count('(Homura)') + kimberly_stocks.cans_in(route)
+    steps), Kimberly's spray cans (T-136) or Ryu's Denjin Charge (T-242). The step labels are each character's own, so one count
+    serves them all."""
+    return (route or '').count('(Homura)') + kimberly_stocks.cans_in(route) + denjin_charge.charges_in(route)
 
 
 def needs(route):
@@ -240,9 +244,10 @@ def compose(g, out):
             if len(inc) < ADD_MIN: inc = add.get((x, s, 'all'), [])
             if len(inc) < ADD_MIN: continue
             a = int(S.median(inc))
+            if denjin_charge.charges_in(route) > 1 or not denjin_charge.route_fits(route, denjin_charge.charges_in(route)): continue   # T-242: one charge at most
             drive, sup = needs(route)
             dmg = {k: dict(n=v['n'], best=v['best'] + a, median=v['median'] + a) for k, v in r['damage'].items()}
-            res.append(dict(route=route, starter=r['starter'], position=r['position'], drive=drive, super=sup, stocks=r['stocks'],
+            res.append(dict(route=route, starter=r['starter'], position=r['position'], drive=drive, super=sup, stocks=route_stocks(route),
                             seen=0, killed=0, damage=dmg, flagged=r['flagged'], best=r['best'] + a, max_dist=r['max_dist'], oki=None,
                             composed_from=r['route'], super_add=a, super_add_n=len(inc), transition_seen=n))
             if 'patches' in r:   # T-105: the base route's patches; per patch its damage + the (pooled) super increment

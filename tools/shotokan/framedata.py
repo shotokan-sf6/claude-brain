@@ -175,7 +175,7 @@ def wiki_key(fd, label):
     if '?' in t:
         if not st: return None
         t = re.sub(r'\?([PK])', lambda x: x.group(1) * 2, t) if st == 'OD' else t.replace('?', st)
-    return t
+    return 'D.' + t if MV.charged(label) else t   # T-242: the wiki lists the Denjin versions as D.214HP
 
 
 def _wiki_field(fd, key, field):
@@ -269,6 +269,8 @@ def lookup(char, move, field, mf=None, cc_dir=None, frame_dir=None, sources=SOUR
         if v is not None: return v, 'measured' if src == STARTED else src
         if src in (NO_HITBOX, NO_ANSWER): return None, None
     if 'wiki' in sources:
+        from . import movelabels as MV
+        if MV.charged(move): inps = ()   # T-242: its input is the plain version's too
         w = fd if fd is not None else _wiki_file(frame_dir or FRAME_DATA, _slug(char))
         for keys in ((move,), inps, (wiki_key(w, move),)):   # the wiki is keyed by input
             got = {_wiki_field(w, k, field) for k in keys if k} - {None}

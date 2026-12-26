@@ -1,7 +1,7 @@
 r"""One fixed copy of the code for a long run (T-84 H2, shog 2026-12-17; audit finding F36).
 
-`cli.py reanalyze` (not --dry) and `cli.py queue run` start a subprocess per set (the analyzer, quick_review_reads, the
-reanalyze workers) and import ingest steps lazily, so an edit to tools\ in the middle of a run used to split the run
+`cli.py reanalyze` (not --dry) and `cli.py queue run` start a subprocess per set (the analyzer, the reanalyze
+workers) and import ingest steps lazily, so an edit to tools\ in the middle of a run used to split the run
 across two code versions. Now the run starts by freezing the code into its own output folder and runs everything from
 there:
 
@@ -157,7 +157,7 @@ def rerun(dest, module, func, kwargs, label, log=lambda m: print(m, flush=True))
                 rc = p.wait()
             except KeyboardInterrupt:   # the child got the same Ctrl-C and stops at its own pace; a second one kills it
                 try:
-                    rc = p.wait(timeout=60)
+                    rc = p.wait(timeout=240)   # T-245: a stopped queue run still does its once-per-batch rebuild (about 1 min)
                 except (KeyboardInterrupt, subprocess.TimeoutExpired):
                     p.kill(); rc = p.wait()
     finally:

@@ -62,23 +62,39 @@ def pending(con, set_keys=None, everything=False, force=False, replay_ids=None):
             if (force or done.get(g[1]) != (VERSION, labels_of(g[5], g[6]))) and (replay_ids is None or g[1] in replay_ids)]
 
 
-def process(db, set_keys=None, everything=False, limit=None, replays=None, quiet=False, force=False, replay_ids=None):
-    """force: redo games already done at this VERSION and labels; replay_ids: only these games (with force, e.g. old_super_games())."""
+KEEP = ('side', 'round', 'round_timer', 'ctx', 'move', 'opp', 'dist', 'outcome', 'damage')   # what press_outcomes keeps of a decision press
+
+
+def facts_from_capture(path, game_no, info):
+    """One game's extras without the database (T-245, capturefacts.py): {chars, decisions, rushes}; rushes' player_id is the
+    side. chars: the characters they were read with; process() uses them only when sf6.db has the same."""
+    chars = (info.get('p1_char'), info.get('p2_char'))
+    d = A.analyze(path, game_no, info.get('p1_name') or '')
+    rows, _ = FDR.scan_game(A.load_capture(path), {'p1': ('p1', chars[0]), 'p2': ('p2', chars[1])})
+    return dict(chars=chars, decisions=[{k: x[k] for k in KEEP if k in x} for x in d['decisions']], rushes=rows)
+
+
+def process(db, set_keys=None, everything=False, limit=None, replays=None, quiet=False, force=False, replay_ids=None, facts=None):
+    """facts: {replay_id: facts_from_capture} read beforehand; a game without them is read here. force: redo games already done at this VERSION and labels; replay_ids: only these games (with force, e.g. old_super_games())."""
     con = sqlite3.connect(db); STORE.ensure(con)
     names = dict(con.execute('select player_id, name from players'))
     games = pending(con, set_keys, everything, force, replay_ids)
     if limit: games = games[:limit]
     n = skipped = 0
     for sk, rid, gn, p1, p2, c1, c2, cf in games:
-        path = paths.find_capture(cf or rid, extra=(replays,)) or paths.find_capture(rid, extra=(replays,))
-        if not path: skipped += 1; continue
-        try:
-            d = A.analyze(path, gn or 1, names.get(p1) or '')
-            cap = A.load_capture(path)
-            rows, _ = FDR.scan_game(cap, {'p1': (p1, c1), 'p2': (p2, c2)})
-        except Exception as e:
-            if not quiet: print('skipped', rid, repr(e)[:160], file=sys.stderr)
-            skipped += 1; continue
+        f = (facts or {}).get(rid)
+        if f and tuple(f['chars']) == (c1, c2):
+            d, rows = f, [dict(r, player_id={'p1': p1, 'p2': p2}[r['player_id']]) for r in f['rushes']]
+        else:
+            path = paths.find_capture(cf or rid, extra=(replays,)) or paths.find_capture(rid, extra=(replays,))
+            if not path: skipped += 1; continue
+            try:
+                d = A.analyze(path, gn or 1, names.get(p1) or '')
+                cap = A.load_capture(path)
+                rows, _ = FDR.scan_game(cap, {'p1': (p1, c1), 'p2': (p2, c2)})
+            except Exception as e:
+                if not quiet: print('skipped', rid, repr(e)[:160], file=sys.stderr)
+                skipped += 1; continue
         pid = {'p1': p1, 'p2': p2}; ch = {'p1': c1, 'p2': c2}
         con.execute('delete from press_outcomes where replay_id=?', (rid,)); con.execute('delete from fireball_rushes where replay_id=?', (rid,))
         con.executemany('insert into press_outcomes (set_key, replay_id, player_id, character, round, round_timer, ctx, move, opp, dist, outcome, damage) '
