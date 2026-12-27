@@ -103,9 +103,9 @@ One file per character in `skill-refs\sf6-character-notes\` (mirror: the skill's
 - **Marisa**: `marisa.md`
 - **Rekkas and rekka-like follow-ups** (cross-character: Jamie, Yasmine, E. Honda, Arjun, Sagat, Ken): `rekkas.md`
 - **Meaty links** (cross-character: Cammy, Luke, Rashid, Elena, Chun-Li, M. Bison, Ryu): `meaty-links.md`
-- **Meaty links** (cross-character: Cammy, Luke, Rashid, Elena, Chun-Li, M. Bison, Ryu): `meaty-links.md`
 - **Ryu**: `ryu.md`
+- **Sagat**: `sagat.md`
 - **Terry**: `terry.md`
 - **JP**: no file. (suggested) Zoner: high neutral jumps, Drive Impact use above average, high special counts.
 - **M. Bison**: no file. Scissor Kicks are about -3 to -5 on block depending on spacing, but the Bison player usually knows the spacing better than the defender (coach the player Theory #3).
-- **Yasmine, Sagat**: no file; their rekka-like moves are in `rekkas.md`.
+- **Yasmine**: no file; the rekka-like moves are in `rekkas.md`.

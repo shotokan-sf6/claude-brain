@@ -300,9 +300,10 @@ def recount(con, min_sets=5, player=None):
     who = paths.PLAYER or 'the player in focus'
     win = {k: w for k, f, o, w, fm, om in sets}
     cnt = C.defaultdict(lambda: [0, 0, 0, 0]); pairname = {}
+    from spectra import RENAMED
     for k, p, lab, pair in con.execute('SELECT set_key, player_id, label, pair FROM style_labels'):
         if k not in win: continue
-        c = cnt[lab]; pairname[lab] = pair
+        lab = RENAMED.get(lab, lab); c = cnt[lab]; pairname[lab] = pair
         c[0] += 1; c[1] += win[k] == p
         if p != me: c[2] += 1; c[3] += win[k] == p
     out += ['', '## 9. Style labels: share won', '', f'Player-sets in decided sets; "without": {who}\'s player-sets left out.', '',

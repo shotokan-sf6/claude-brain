@@ -242,7 +242,7 @@ def profile(ctx, min_sets=None):
     for k, ax, v in con.execute(f'select set_key, axis, score from spectra where player_id=? and set_key in ({ph})', (pid, *keys)):
         if ax in by_axis and v is not None: sc[k][by_axis[ax]] = v
     for k, l, pr, pf, tl in con.execute(f'select set_key, label, pair, profile, tell from style_labels where player_id=? and set_key in ({ph})', (pid, *keys)):
-        lab[k].append(dict(label=l, pair=pr, profile=pf, tell=tl))
+        lab[k].append(dict(label=SP.RENAMED.get(l, l), pair=pr, profile=pf, tell=tl))
     line = SP.profile_line([sc[k] for k in keys if sc.get(k)], [lab[k] for k in keys if lab.get(k)], **({'min_sets': min_sets} if min_sets else {}))
     a = con.execute('select archetype, secondary from player_archetypes where player_id=? and character=?', (pid, ch)).fetchone()
     arch = (a[0] + (' / ' + a[1] if a[1] else '')) if a else 'no player archetype yet (10+ sets)'

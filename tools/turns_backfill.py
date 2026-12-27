@@ -32,7 +32,8 @@ def game_rows(job):
     pks = [(k, rid, x['round'], x['round_timer'], P(x['attacker']), P(x['defender']), x['move'], x['startup'], x['distance'], x['result'], x['reward'],
             x['follow'], x['next_move'], x.get('cls')) for x in r['pokes']]
     abl = [(k, rid, x['round'], x['round_timer'], P(x['defender']), P(x['attacker']), x['move'], x['wiki_adv'], x['measured_adv'], x['attacker_continued'],
-            x['adv_sign'], x['action'], x['action_move'], x['frames_until'], x['result'], x.get('recovery'), x.get('throw_inv')) for x in r['after_block']]
+            x['adv_sign'], x['action'], x['action_move'], x['frames_until'], x['result'], x.get('recovery'), x.get('throw_inv'),
+            x.get('next_contact'), x.get('gap')) for x in r['after_block']]
     m = {}
     for s in ('p1', 'p2'):
         nm = r['side_name'][s]
@@ -58,7 +59,7 @@ def backfill(db, only=None, workers=None):
             oks, abl, prs, pks = rows
             con.execute('DELETE FROM oki_strings WHERE replay_id=?', (rid,)); con.execute('DELETE FROM after_block WHERE replay_id=?', (rid,)); con.execute('DELETE FROM pressure_strings WHERE replay_id=?', (rid,)); con.execute('DELETE FROM pokes WHERE replay_id=?', (rid,))
             con.executemany(f'INSERT INTO oki_strings ({OKI_COLS}) VALUES (' + ','.join('?' * 22) + ')', oks)
-            con.executemany(f'INSERT INTO after_block ({AFTER_BLOCK_COLS}) VALUES (' + ','.join('?' * 17) + ')', abl)
+            con.executemany(f'INSERT INTO after_block ({AFTER_BLOCK_COLS}) VALUES (' + ','.join('?' * 19) + ')', abl)
             con.executemany(f'INSERT INTO pressure_strings ({STRING_COLS}) VALUES (' + ','.join('?' * 20) + ')', prs)
             con.executemany(f'INSERT INTO pokes ({POKE_COLS}) VALUES (' + ','.join('?' * 14) + ')', pks)
             for p, mm in m.items():

@@ -34,7 +34,8 @@ the code as it is then); each set's sets.code_version says which code ingested i
 Safety: writing the live sf6.db needs --live (a copy named by SHOTOKAN_DB doesn't); one session lock for the whole run (waits while another writer holds it, never forces; renewed every hour); one
 backup at the start (`reanalyze-pre`); OUT\\progress.jsonl, so --resume continues after a crash or a stop (create OUT\\STOP
 to stop after the set in hand); per-set errors logged and skipped, and the run stops past --max-errors (default 2% of the
-planned sets, at most 30, at least 3). --dry analyzes into a temp folder and diffs key counts per set, writing nothing.
+planned sets, at most 30, at least 3; 0 stops at the first one). --strict finishes the other sets and then exits 5 when any set
+failed, so `code finish` stops there with publishing on hold. --dry analyzes into a temp folder and diffs key counts per set, writing nothing.
 
 --post (also run after the per-set pass), what ingest STEPS leaves out, in ARCHITECTURE.md's rebuild order:
   combos (character_combos for every character), spectra (spectra_calibrate: cut points, every set's spectra re-scored,
@@ -484,7 +485,7 @@ def drop_lock(db, label):
         pass
 
 
-def main(sets=None, limit=None, dry=False, workers=None, resume=False, post_only=False, skip_post=False, max_errors=None, out=None, live=False, steps=None):
+def main(sets=None, limit=None, dry=False, workers=None, resume=False, post_only=False, skip_post=False, max_errors=None, out=None, live=False, steps=None, strict=False):
     db = _db()
     if not os.path.exists(db):
         raise SystemExit(f'no database at {db}')
@@ -502,7 +503,7 @@ def main(sets=None, limit=None, dry=False, workers=None, resume=False, post_only
     from . import freeze
     if not freeze.active():   # T-84 H2: the whole run (workers, analyzer, ingest, --post) from one frozen copy of the code
         rc = freeze.rerun(d, 'shotokan.reanalyze', 'main', dict(sets=sets, limit=limit, workers=workers, resume=resume, post_only=post_only,
-                          skip_post=skip_post, max_errors=max_errors, out=d, live=live, steps=steps), label='reanalyze')
+                          skip_post=skip_post, max_errors=max_errors, out=d, live=live, steps=steps, strict=strict), label='reanalyze')
         if rc:   # T-223: also a run that stopped (EXIT_STOPPED) or whose whole-database steps failed (EXIT_POST)
             raise SystemExit(rc)
         return _state(d)
@@ -522,11 +523,12 @@ def main(sets=None, limit=None, dry=False, workers=None, resume=False, post_only
             st = _state(d)
             if not st.get('keys'):   # --post --out DIR on a folder without a per-set run: every set
                 con = _ro(db); st.update(db=db, live=is_live(db), keys=plan(con), scoped=False); con.close()
+            st['strict'] = bool(strict)
             st['post_backup'] = store.backup_recent(db, 'reanalyze-post'); R.log(f"backup: {st['post_backup']}")   # T-150: once per lock window
             st.setdefault('code', []).append(dict(code, part='post'))
             R.write('state.json', st)
             return post(db, R, st, steps)
-        st = per_set(db, R, label, sets, limit, workers, resume, max_errors, code)
+        st = per_set(db, R, label, sets, limit, workers, resume, max_errors, code, strict)
         if st.get('stopped') or skip_post:
             summary(db, R, st)
             return st
@@ -552,7 +554,7 @@ def _state(d):
     return json.load(open(p, encoding='utf-8')) if os.path.exists(p) else {}
 
 
-def per_set(db, R, label, sets, limit, workers, resume, max_errors, code=None):
+def per_set(db, R, label, sets, limit, workers, resume, max_errors, code=None, strict=False):
     from concurrent.futures import ProcessPoolExecutor, wait, FIRST_COMPLETED
     from . import store
     from .store import lock
@@ -571,6 +573,7 @@ def per_set(db, R, label, sets, limit, workers, resume, max_errors, code=None):
         st['backup'] = store.backup_recent(db, 'reanalyze-pre'); R.log(f"backup: {st['backup']}")   # T-150: once per lock window
         con = _ro(db)
     st.setdefault('code', []).append(dict(code or code_info(), part='resume' if resume else 'start'))   # T-84: per invocation
+    st['strict'] = bool(strict)   # summary(): a run with a failed set is no success
     R.write('state.json', st)
     keys = st['keys']
     prev = R.done()
@@ -813,12 +816,13 @@ def player_changes(con, first):
     return out
 
 
-EXIT_STOPPED, EXIT_POST = 3, 4   # T-223: the run's exit codes; a few failed sets below the limit exit 0 and are listed as warnings
+EXIT_STOPPED, EXIT_POST, EXIT_FAILED = 3, 4, 5   # T-223: the run's exit codes; a few failed sets below the limit exit 0 and are
+# listed as warnings, unless the run is --strict (2026-12-26): every other set is still done, then EXIT_FAILED
 
 
 def summary(db, R, st):
     """OUT\\summary.json and a short printout: sets done / skipped / failed, before / after counts, rows and metrics lost. Sets
-    st['exit_code'] (T-223): EXIT_STOPPED when the per-set pass stopped (error limit, STOP file), else 0; post() adds EXIT_POST."""
+    st['exit_code'] (T-223): EXIT_STOPPED when the per-set pass stopped (error limit, STOP file), EXIT_FAILED when a set failed in a --strict run, else 0; post() adds EXIT_POST."""
     prog = R.done()
     by = C.defaultdict(list)
     for k in st['keys']:
@@ -867,8 +871,10 @@ def summary(db, R, st):
         R.log(f"WARNING: {len(out['failed'])} set(s) FAILED, their rows are old or incomplete; fix, then run them again with --sets (summary.json failed):")
         for x in out['failed']:
             R.log(f"  WARNING failed {x['key']}: {(x['error'].strip().splitlines() or ['?'])[-1][:200]}")
-    st['exit_code'] = EXIT_STOPPED if st.get('stopped') else 0
+    st['exit_code'] = EXIT_STOPPED if st.get('stopped') else EXIT_FAILED if st.get('strict') and out['failed'] else 0
     R.write('state.json', st)
+    if st['exit_code'] == EXIT_FAILED:
+        R.log(f"--strict: {len(out['failed'])} failed set(s), exit {EXIT_FAILED}; after the fix `py tools\\cli.py reanalyze --resume --strict` with the same --out runs only those")
     if st.get('stopped'):
         R.log(f"STOPPED: {st['stopped']}; {s['not_run']} set(s) not run. Exit {EXIT_STOPPED}; `py tools\\cli.py reanalyze --resume` with the same --out goes on")
     return out

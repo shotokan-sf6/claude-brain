@@ -316,7 +316,9 @@ CREATE TABLE IF NOT EXISTS after_block (          -- every exit from blockstun: 
   action TEXT,        -- press, throw tech, jump, parry, drive rush, backdash (2026-12-16), held
   action_move TEXT, frames_until INTEGER,
   result TEXT,        -- next 45 frames: hit first, got hit / got counter hit / got punish counter, blocked again, thrown (the attacker's throw hit landed), teched (held, no throw hit; 2026-12-15, 'thrown' before), nothing
-  recovery INTEGER, throw_inv INTEGER);   -- backdash: first frame it can act (margin_frame); frames with the capture's throw_invuln above 0 (2026-12-16)
+  recovery INTEGER, throw_inv INTEGER,   -- backdash: first frame it can act (margin_frame); frames with the capture's throw_invuln above 0 (2026-12-16)
+  next_contact INTEGER,   -- frames until the attacker touched the defender again (strike or throw), within 45 (T-250)
+  gap INTEGER);           -- free frames before the attacker's next strike: seen within 12 frames, else from the next press's startup; NULL: a throw, none or unknown (T-250; not in the site's snapshot)
 CREATE INDEX IF NOT EXISTS ix_after_block_set ON after_block(set_key);
 CREATE TABLE IF NOT EXISTS wake_ups (             -- every defender wake-up, from the attacker's side: gauges, choices, reversal and the reversal economy score (2026-12-15, shotokan/reversal.py)
   set_key TEXT REFERENCES sets ON DELETE CASCADE, replay_id TEXT, round INTEGER, round_timer INTEGER,

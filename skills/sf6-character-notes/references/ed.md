@@ -4,3 +4,16 @@ Part of `sf6-character-notes` (split out 2026-12-18, T-100): the notes on Ed. Re
 
 - **Safe jumps off +42** (the general rule, `sf6-coach-shog` "Safe jumps: +42 for every character", the player 2026-12-16): +42 is Ed's common knockdown (138 in sf6.db on 2026-12-16), so Ed gets the safe jump often when in range. Nothing Ed-specific about the number.
 - **How Eds use it (2026-12-16, all Ed sets, by hand, not frame-checked):** after +42, notables jump in on the wake-up 28% of the time (102 knockdowns), non-notables 50% (36). LeShar jumps in 31% of 42 (empty jump 21%, no oki press logged 45%). On Ed knockdowns of +30 or more, LeShar jumps in only 9% of 190 (other notable Eds 8%, non-notables 20%), almost all of it off +42: notables mostly take ground oki and save the safe jump. Whether a given jump was frame-perfect isn't in the data yet (jump timing vs the defender's wake-up frame), so say "likely safe jump".
+
+## Dream Combos (Ed combos off SA2)
+
+Explained by satorha, an Ed player, who gave permission to use it; checked in captures and approved by 2026-12-27. Three routes that carry about wall to wall, all from Psycho Blitz (OD) (214PP) into Psycho Cannon (SA2, 214214LP), juggling off the ball SA2 leaves on screen. Frames count from when Ed can act; steps without a number are pressed at once.
+
+- **Dream** (popularized by Momochi; learn this first): 214PP xx 214214LP on the first cancel frame, wait 7-8f, Psycho Blitz (H) (214HP), wait 6-9f until the opponent is low, Psycho Uppercut (H) (623HP), Kill Rush > late 6P (KK > 6P, 13f or later), 66, 623HP, KK, 623HP.
+- **Double DP** (slightly more damage): same start, 214HP after 7-8f, 623HP usually after 6-7f, walk forward about 5f, 623HP, KK > late 6P, 66, 623HP.
+- **Shin Dream** (hardest, most damage, ends +42 at the wall): 214PP xx 214214LP on cancel frame 2 or 3, don't move, 214HP after 6-7f (frame 2) or 5-6f (frame 3), 623HP, walk forward 5f, 623HP, 66, 6HP, 623HP, 66 66, 623HP.
+- **Damage**, one example each off the same starter: 3,490 / 3,550 / 3,715.
+- **Reading a drop by the ball bounces:** in a Shin, two bounces after 214HP = SA2 cancelled on frame 1; no bounce, stuck on the ball = 214HP too early; two bounces in a row (about 11f apart) after the second 623HP = pressed or walked too little (under 0.08 squares 3 of 11 double bounced; 0.10 or more, 0 of 27). Two touches 33-38f apart near the end are normal.
+- **How often the Shin fails:** about 27% (13 of 49 attempts; five of those are likely attempts, read from the inputs). With 214HP inside the window 36 of 39 got through the 6HP; 1f outside it, 0 of 5.
+- **Big bodies** (Marisa, Blanka, Alex, Sagat, Arjun, E. Honda): the Shin also works off the first cancel frame, 214HP after about 7f. Landed examples against Blanka, Arjun, E. Honda and Marisa; Alex and Sagat are on satorha's word. **Zangief** has their own rules, not covered: don't recommend these routes against them.
+- **In a review (suggested):** suggest the Dream to an Ed who isn't using it, and the Shin only to one who already lands the Dream. The stored route names merge back-to-back Psycho Uppercuts and both Kill Rush follow-ups, so tell the three apart in the capture, not from `combo_routes`.

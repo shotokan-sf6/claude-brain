@@ -2,6 +2,11 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.5.31 (2026-12-27, Full re-read: throw techs on wake-up, knockdown advantage without freezes, measured startups)
+- Bundled tools: Active on wake-up / Active under pressure and gap lengths after a block (T-250), internal metrics.
+- T-251: bundled tools: measured startups without stray contacts, and Capcom's rows matched by the move's name.
+- Bundled tools: T-254 wake-up throw techs, T-248 knockdown advantage without screen freezes, T-255 wake-up reversals apart from whiff punishes, "Reversal-happy", punished throws apart from whiff punishes.
+
 ## 0.5.30 (2026-12-26, Automatic import from a second PC, faster reviews, Ryu's Denjin Charge)
 - T-242: bundled tools: Ryu's Denjin moves have their own names, frame data and routes, and the lethal check knows whether Ryu had the charge.
 - T-244: bundled tools: import from a second PC over the network, and reviews of approved lists.

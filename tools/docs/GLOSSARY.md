@@ -42,6 +42,14 @@ A second measure that adds a phrase to a spectrum's label and feeds style labels
 After blocking or on wake-up, whether the player presses on reversal timing or waits. Its ends are Reversal timing and Delay timing.
 _Avoid_: Impulsive / Mindful, Presses at once / Waits
 
+**Active on wake-up**:
+How often a player does something other than block or wait when waking up with the opponent near: a reversal, button, throw tech, Drive Parry, back dash, jump or Drive Impact. It describes the player, not whether the choice was good.
+_Avoid_: gambles on defense, wake-up risk
+
+**Active under pressure**:
+The same after blocking, while it is still the opponent's turn: a gap in the string, the opponent even or plus, or the opponent at -1 or -2 after a light that chains. Taking the own turn back after the opponent is minus isn't part of it, a true blockstring gives no choice, and a gap of 1 or 2 frames is a chance for an invincible reversal only (a rate of its own).
+_Avoid_: gambles on defense, mashing
+
 **Drive spending**:
 How much Drive and super a player spends per round. Its ends are Saves and Spends. Whether the spend paid off is its qualifier.
 _Avoid_: Resource use, Cash-in (as separate spectra)
@@ -66,6 +74,10 @@ The archetype, then the player's 2-3 most extreme visible spectra in words.
 **Temperament (offense)**:
 After their own attack is blocked, whether the player presses again right away while minus or respects the minus. Its ends are Presses when minus and Respects minus.
 _Avoid_: Keeps pressing / Pauses, Impulsive / Mindful
+
+**Reversal-happy**:
+A style label for a player who waits for the opponent to start (reactive Initiative) and takes high-risk options, on defense most of all.
+_Avoid_: Reversal gambler (its name until 2026-12-26; choices on defense are active, not gambles)
 
 **Tick-thrower**:
 A style label for a player who throws a lot and throws while minus.

@@ -253,7 +253,7 @@ STRING_COLS = ('set_key, replay_id, round, round_timer, attacker_id, defender_id
 OKI_COLS = STRING_COLS + ', wake_active, meaty'   # T-167: the first press's timing against the wake-up (oki_strings only)
 POKE_COLS = 'set_key, replay_id, round, round_timer, attacker_id, defender_id, move, startup, distance, result, reward, follow, next_move, class'
 AFTER_BLOCK_COLS = ('set_key, replay_id, round, round_timer, defender_id, attacker_id, move, wiki_adv, measured_adv, attacker_continued, '
-                    'adv_sign, action, action_move, frames_until, result, recovery, throw_inv')
+                    'adv_sign, action, action_move, frames_until, result, recovery, throw_inv, next_contact, gap')
 
 def set_stats(hits, events, timings, games, pids, presses=None, pwin=None, whf=None, jin=None):
     """Per-player metrics for trend tracking (ints and shares)."""
@@ -532,9 +532,9 @@ def ingest_set(con, outdir, meta, commit=True):
     cur.executemany(f'INSERT INTO oki_strings ({OKI_COLS}) VALUES (' + ','.join('?' * 22) + ')', [(k, x['game_id'], x['round'], x['round_timer'], names[x['attacker']], names[x['defender']],
                     x['string_no'], x['idx'], x['move'], x['startup'], x['wiki_adv'], x['measured_adv'], x['kind'], x['gap'], x['result'], x['hit_kind'], x['damage'],
                     x['ends_turn'], x['end_reason'], x['follow'], x.get('wake_active'), x.get('meaty')) for x in oks])
-    cur.executemany(f'INSERT INTO after_block ({AFTER_BLOCK_COLS}) VALUES (' + ','.join('?' * 17) + ')', [(k, x['game_id'], x['round'], x['round_timer'], names[x['defender']], names[x['attacker']],
+    cur.executemany(f'INSERT INTO after_block ({AFTER_BLOCK_COLS}) VALUES (' + ','.join('?' * 19) + ')', [(k, x['game_id'], x['round'], x['round_timer'], names[x['defender']], names[x['attacker']],
                     x['move'], x['wiki_adv'], x['measured_adv'], x['attacker_continued'], x['adv_sign'], x['action'], x['action_move'], x['frames_until'], x['result'],
-                    x.get('recovery'), x.get('throw_inv')) for x in abl])
+                    x.get('recovery'), x.get('throw_inv'), x.get('next_contact'), x.get('gap')) for x in abl])
     if os.path.exists(f'{outdir}/corner.json'):   # time cornered per round (tools/corner_time.py); totals go into set_stats / game_stats below
         import corner_time
         crn = L('corner')

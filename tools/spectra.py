@@ -404,11 +404,13 @@ def spectra(player, games, hits, tim, ev, use, char=None):
 # (patient + observant = Observant, patient + passive = Passive, busy + observant = Button taker, busy + passive = Volume
 # presser; were Observer-sniper / Quiet / Bully / Volume presser); Offense mix x the minus-based Temperament (offense) is
 # Tick-thrower / Judoka / Turn-Stealer / Turn-Taker (were Throw-looper / Shimmy player / Plus-frame presser / Stagger player).
+# shog, 2026-12-26: Reversal-happy was "Reversal gambler" (a choice on defense isn't called a gamble unless it is proven risky);
+# same rule. RENAMED maps the old name for rows stored before the next re-analysis.
 PAIRS = [
     ('resources', 'cashin', {('Spends', 'Cashes in'): 'Converter', ('Spends', 'Speculative'): 'Loose spender',
                              ('Saves', 'Cashes in'): 'Banker', ('Saves', 'Speculative'): 'Hoarder'}),
     ('busy', 'pressvalue', {('Busy', 'High'): 'Button taker', ('Busy', 'Low'): 'Volume presser', ('Patient', 'High'): 'Observant', ('Patient', 'Low'): 'Passive'}),
-    ('initiative', 'risk', {('Proactive', 'High'): 'Gambler', ('Proactive', 'Low'): 'Grinder', ('Reactive', 'High'): 'Reversal gambler', ('Reactive', 'Low'): 'Cautious'}),
+    ('initiative', 'risk', {('Proactive', 'High'): 'Gambler', ('Proactive', 'Low'): 'Grinder', ('Reactive', 'High'): 'Reversal-happy', ('Reactive', 'Low'): 'Cautious'}),
     ('temperament', 'parrymix', {('Reversal timing', 'Parries'): 'Early parrier', ('Reversal timing', 'Blocks'): 'Early presser',
                                  ('Delay timing', 'Parries'): 'Reader', ('Delay timing', 'Blocks'): 'Holder'}),
     ('throwmix', 'temperament_off', {('Throws', 'Presses when minus'): 'Tick-thrower', ('Throws', 'Respects minus'): 'Judoka',
@@ -420,6 +422,7 @@ PAIRS = [
     ('rhythm', 'escape', {('Stutter-stepper', 'Back-dasher'): 'Slippery', ('Stutter-stepper', 'Holds ground'): 'Fencer',
                           ('Glider', 'Back-dasher'): 'Bailer', ('Glider', 'Holds ground'): 'Planted'}),
 ]
+RENAMED = {'Reversal gambler': 'Reversal-happy'}
 # Every pair's label may go on a profile (counted over sets), internal spectra included (Herder uses Space; shog,
 # 2026-12-17), except Drive spending x Cash-in, which stays on set pages like the Drive spending axis (both track who won).
 SET_PAGE_PAIRS = {'resources'}

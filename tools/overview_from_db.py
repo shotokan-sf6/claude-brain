@@ -14,7 +14,7 @@ JUMPS = {'BAS_JUMP_F_START': 'forward jump (takeoff)', 'BAS_JUMP_F_AIR': 'forwar
 mv = lambda n: JUMPS.get(n) or _mv(n)
 
 ME = paths.PLAYER   # the player in focus (shotokan.json / SHOTOKAN_PLAYER)
-LEAK = {'Counter-hit at mid range': 'Counter-hit at mid range', 'Whiff punished': 'Whiff punished', 'Walked in': 'Walking in', 'Hit walking back': 'Hit walking back', 'Hit standing still': 'Hit standing still', 'Thrown walking forward': 'Thrown walking forward', 'Thrown walking back': 'Thrown walking back', 'Thrown standing still': 'Thrown standing still', 'Jumped': 'Jumps / dive kicks',
+LEAK = {'Counter-hit at mid range': 'Counter-hit at mid range', 'Whiff punished': 'Whiff punished', 'Whiffed throw punished': 'Whiffed throws', 'Throw tech punished': 'Throw techs punished', 'Walked in': 'Walking in', 'Hit walking back': 'Hit walking back', 'Hit standing still': 'Hit standing still', 'Thrown walking forward': 'Thrown walking forward', 'Thrown walking back': 'Thrown walking back', 'Thrown standing still': 'Thrown standing still', 'Jumped': 'Jumps / dive kicks',
         'Challenging pressure': 'Challenging pressure', 'Challenging okizeme': 'Challenging okizeme', 'Unsafe move punished': 'Unsafe moves', 'Pressed after turn ended': 'Pressing after turn ended',
         'Blocking, opened up': 'Opened up', 'Jumped in on (no anti-air)': 'Jump-ins not anti-aired', 'Unclear / super': 'Supers',
         'Own offense beaten by an invincible reversal': 'Invincible reversals', 'Own offense beaten by a wake-up button': 'Wake-up buttons', 'Drive Rush / Impact checked': 'Drive Rush / Impact', 'Neutral skip': 'Neutral skips'}

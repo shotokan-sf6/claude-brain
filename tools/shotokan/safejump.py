@@ -10,7 +10,8 @@ this table only adds what wake_ups doesn't hold, and the counters join the two.
                   first actionable frame, W; the same frame index as wake_ups.frame). A run the round cut before the
                   wake-up with the defender alive is choice 'round ended'; a knockdown that killed is no oki and gets no row.
   kd_adv          W - the attacker's first free frame after the knockdown hit (the analyzer's rule for hits.kd_adv: a
-                  movement state, or a new non-recovery action), frames.
+                  movement state, or a new non-recovery action), frames, without the screen freeze of the attacker's own Drive
+                  Rush or super in between (T-248: a Drive Rush before the wake-up read 10 frames too many, 27 for 17).
   sj_need         the jumping character's standard safe-jump knockdown advantage (shog, 2026-12-16; suggested by satorha):
                   Chun-Li +46, Zangief +43, A.K.I. +44, everyone else +42; Dhalsim has none (his oki jumps are 'setup').
                   The standard numbers assume a 5-frame reversal (a light DP).
@@ -85,6 +86,7 @@ if TOOLS not in sys.path:
 
 from . import gamestate as G
 from . import wakerev as WR
+from . import wakeup as WU
 
 CALIB_FILE = os.path.join(TOOLS, 'safejump_calibration.json')
 
@@ -233,10 +235,8 @@ def facts_from_capture(path, loaded=None):
                 return 'punish counter' if (h.get('victim_counter') or {}).get('fw') else 'hit'
             if x in hit_at.get(a, {}): return 'got hit'
             if st(o, x) == 'HOLD' and st(o, x - 1) != 'HOLD':
-                e = x
-                while e < n_ and fr[e]['round'] == rnd and st(o, e) == 'HOLD': e += 1
-                if any((hit_at.get(o, {}).get(y) or {}).get('attacker') == a for y in range(x, min(n_, e + T.HOLD_SLACK))): return 'throw'
-                return 'teched'
+                # by how the hold ends (UKEMI: teched), not by the raw hit log, which misses about 1 landed throw in 7 (T-254)
+                return 'teched' if WU.held_teched(fr, o, x) else 'throw'
             if (fr[x][o].get('blockstun') or 0) > (fr[x - 1][o].get('blockstun') or 0) and st(o, x) != 'DAMAGE': return 'blocked'
         return 'whiff'
 
@@ -312,6 +312,7 @@ def facts_from_capture(path, loaded=None):
             # the analyzer's own rule (shared_core_analyze.attacker_free, 2026-12-16): not free in the move's own recovery
             # part or in a move cancelled from the knockdown hit (Ryu 2HP > a whiffed Hashogeki read +73, was +19)
             ka = A.attacker_free(fr, a, kh, lambda j: raw(a, j)) if kh is not None else None
+            frozen = A.flash_frames(fr, a, ka, W, lambda j: raw(a, j)) if W is not None and ka is not None else 0   # T-248
             kind = 'knockdown'
             for j in range(kh if kh is not None else r0, e):
                 nn = raw(o, j)
@@ -320,7 +321,7 @@ def facts_from_capture(path, loaded=None):
                 if 'DN_STD' in nn: kind = 'hard knockdown'
             base = dict(side_att=a, side_def=o, round=rnd + 1, round_timer=fr[kh if kh is not None else r0].get('round_timer'),
                         kd_frame=fr[kh if kh is not None else r0].get('i'), wake_frame=W, kd_move=kd_move, kd_kind=kind,
-                        kd_adv=(W - ka) if (W is not None and ka is not None) else None,
+                        kd_adv=(W - ka - frozen) if (W is not None and ka is not None) else None,
                         choice=None, frame_kill=None, press_move=None, press_rel=None, jump_class=None, jump_dir=None,
                         jump_rel=None, land_rel=None, dist_jump=None, air_move=None, air_rel=None, contact=None, contact_rel=None,
                         parry=None, land_adv=None, def_drive=None, next_kind=None, next_move=None, next_result=None,

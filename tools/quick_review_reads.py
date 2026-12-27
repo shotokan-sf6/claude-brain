@@ -208,6 +208,11 @@ LENS_FIX = {
         'On wake-up, block or use a real reversal on a read; a wake-up button into a meaty is a guess (Defense Equation, coach <player> wake-up rule).'),
     'Whiff punished': ('Neutral', 'Whiffed buttons punished',
         'Space buttons so they reach or don\'t throw them out at that range; walk back after a poke instead of pressing again (Using Pokes, Footsies 101).'),
+    # T-255 (shog, 2026-12-12: whiff punishes exclude throws): a whiffed throw or throw tech has its own lens and habit
+    'Whiffed throw punished': ('Offense', 'Whiffed throws punished',
+        'The throw came from too far away, or the opponent had already left: step in first, or throw after a blocked string that still leaves the range (Delayed Throw Offense, Improving Shimmy).'),
+    'Throw tech punished': ('Defense', 'Throw techs punished (likely shimmies)',
+        'The opponent waits for the tech: hold block or tech later, and midscreen take a throw now and then instead of teching every time (Delay Option Selects, Defense Equation).'),
     'Counter-hit at mid range': ('Neutral', 'Counter-hit at mid range',
         'Stop at the edge of their poke range and let them press first; whiff-punish with {wp} (Using Pokes, Footsies 101).'),
     'Walked in': ('Neutral', 'Walking forward into their buttons',
@@ -245,6 +250,12 @@ LENS_FIX = {
     'Drive Rush / Impact checked': ('Neutral', 'Hit out of your Drive Rush or Drive Impact',
         'Drive Rush after a confirmed hit or a blocked button, not raw into their buttons; Drive Impact on a read, not where they can answer it with their own (Dealing with Drive Rush, Reactions).'),
 }
+
+
+def leak_key(h):
+    """The LENS_FIX key of a hit the player took: its lens; rows stored before the throw lenses are sorted the same way."""
+    from shotokan import revlens
+    return revlens.throw_lens(h['lens'] or 'Unclear / super', h.get('victim_move'))
 
 
 AA_RATE_FLOOR = 1 / 3   # the pool's median anti-air rate (2026-12-19); the calibrated median (ARCH deciles 'aa_rate') wins when loaded
@@ -496,10 +507,10 @@ def build_set(sid, order, key, D):
     T = {p: {e: timing(p, e) for e in ('after block', 'wake-up')} for p in (ME, opp)}
 
     # ---- lens leaks (what the player in focus was doing when hit)
-    lens = C.defaultdict(list)
+    lens, leak = C.defaultdict(list), C.defaultdict(list)
     for h in theirs:
-        lens[h['lens'] or 'Unclear / super'].append(h)
-    leaks = sorted(((k, v) for k, v in lens.items() if k in LENS_FIX), key=lambda kv: -sum(h['damage'] for h in kv[1]))
+        lens[h['lens'] or 'Unclear / super'].append(h); leak[leak_key(h)].append(h)
+    leaks = sorted(((k, v) for k, v in leak.items() if k in LENS_FIX), key=lambda kv: -sum(h['damage'] for h in kv[1]))
     fchar = char(s['focus_char'])
     kctx = kit_context(fchar, mine, theirs, aa[ME])
     lf = lambda k: tuple(x.format(**kctx) for x in LENS_FIX[k])
@@ -662,8 +673,8 @@ def build_set(sid, order, key, D):
                        turning_point=f"R{tp['round']} @{tp['round_timer']}: {tp['attacker']} {tp['starter']} for {fmt(tp['damage'])}." if tp else '—'))
         gl = C.defaultdict(list)
         for h in gh:
-            if h['victim'] == ME and h['lens'] in LENS_FIX:
-                gl[h['lens']].append(h)
+            if h['victim'] == ME and leak_key(h) in LENS_FIX:
+                gl[leak_key(h)].append(h)
         for i, (k, v) in enumerate(sorted(gl.items(), key=lambda kv: -sum(h['damage'] for h in kv[1]))[:2]):
             add(g['game_id'], lf(k)[0] if lf(k)[0] in ('Neutral', 'Offense', 'Defense') else 'Neutral', 'To improve', i + 1, lf(k)[1],
                 f"{len(v)} hits, {fmt(sum(h['damage'] for h in v))}.", ats(v, 3), '—', 'Medium')

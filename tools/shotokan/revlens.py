@@ -20,9 +20,12 @@ hit by a hit kind 'reversal') are unchanged.
 
   move_class(char, label)   -> 'drive reversal' | 'invincible' | 'armor' | 'none' | 'unknown'
   lens_for(char, label)     -> INVINCIBLE or BUTTON (shared_core_analyze, for a hit kind 'reversal')
+  punish_lens(char, label, woke) -> INVINCIBLE or 'Whiff punished', for a punish counter by a move out of wake-up / blockstun (T-255)
+  throw_lens(lens, victim_move) -> 'Whiffed throw punished' / 'Throw tech punished' for a 'Whiff punished' throw / throw tech
   split(lens, char, label)  -> the lens, the old one (OLD) sorted into the two
   split_rows(hits, infos)   -> split() over analyzer hit rows in place: shared_core_db.ingest_set runs it, so analyzer
                                output written before T-146 (a review folder ingested again) comes in with the new lenses
+                               (throw_lens too)
   relabel(con)              -> {lens: hits}: every stored hits row with the OLD lens gets its new lens, and the victims'
                                damage-taken rows for the old lens (set_stats / game_stats 'taken_share: <OLD>' and
                                'taken_dmg: <OLD>') become rows for the new lenses, recounted from the stored hits as the
@@ -35,6 +38,10 @@ OLD = 'Own offense beaten by a reversal'
 INVINCIBLE = 'Own offense beaten by an invincible reversal'
 BUTTON = 'Own offense beaten by a wake-up button'
 LENSES = (INVINCIBLE, BUTTON)
+
+# whiff punishes exclude throws (shog, 2026-12-12): the lens of a punished throw / throw tech, by the move that got hit
+WHIFF = 'Whiff punished'
+THROW_WHIFF = {'Throw attempt': 'Whiffed throw punished', 'Throw tech attempt': 'Throw tech punished'}
 
 _LEVEL = re.compile(r'^(SA[123]|CA)\b')
 
@@ -54,6 +61,20 @@ def lens_for(char, label):
     return INVINCIBLE if move_class(char, label) in ('drive reversal', 'invincible', 'armor') else BUTTON
 
 
+def punish_lens(char, label, woke):
+    """The lens of a hit that punish-countered a move that wasn't blocked, by an attacker just out of wake-up or blockstun
+    (the analyzer's wake_punish). An invincible reversal out of wake-up (woke) through a meaty is a punish counter too, because
+    the meaty is already active or recovering, but it is own offense beaten, not a whiff (T-255, shog 2026-12-26). Anything
+    else is a whiff punish: a button out of wake-up on a whiffed move, a super or OD move out of blockstun."""
+    return INVINCIBLE if woke and lens_for(char, label) == INVINCIBLE else WHIFF
+
+
+def throw_lens(lens, victim_move):
+    """'Whiff punished' on a normal throw or a throw tech -> its own lens; any other lens or move as it is. Command grabs stay
+    whiff punishes, as in whiff_windows.throw_kind (T-254 follow-up, 2026-12-26)."""
+    return THROW_WHIFF.get(victim_move, lens) if lens == WHIFF else lens
+
+
 def split(lens, char, label):
     return lens_for(char, label) if lens == OLD else lens
 
@@ -63,6 +84,7 @@ def split_rows(hits, infos):
     attacker's character from infos {game_id: capture info (p1_name, p1_char, p2_name, p2_char)}. Returns how many changed."""
     n = 0
     for h in hits:
+        h['lens'] = throw_lens(h.get('lens'), h.get('victim_move'))   # output from before the throw lenses
         if h.get('lens') != OLD: continue
         i = infos.get(h.get('game_id')) or {}
         ch = i.get('p1_char') if i.get('p1_name') == h.get('attacker') else i.get('p2_char')

@@ -383,6 +383,7 @@ def _norm_name(s):
     from .invuln import _norm
     state = ''
     if ' (Denjin)' in (s or ''): s = '[Denjin Charge]' + s.replace(' (Denjin)', '')   # T-242: ours as Capcom writes it
+    if ' (wind)' in (s or ''): s = '[Windclad]' + s.replace(' (wind)', '')   # T-251: Lily's, the same
     m = re.match(r'^\[([^\]]+)\]\s*(.*)$', s or '')   # '[Lightning Beast] L Rolling Attack': a state version, kept apart
     if m: state, s = '@' + _norm(m.group(1)), m.group(2)
     s = re.sub(r'^(SA[123]|CA|Critical Art)\b', '', s or '').strip()
@@ -501,6 +502,10 @@ def _label_key(label):
     return _norm_name(base), st, od, lvl
 
 
+# T-251: the way our label gives a move that Capcom lists by button (LP forward, MP diagonal, HP up)
+WAY_STRENGTH = {('arjun', 'breathingshockwave', w): s for w, s in (('forward', 'L'), ('diagonal', 'M'), ('up', 'H'))}
+
+
 def match_move(char, entry, cc_dir=None):
     """The capcom move (index) for one of our measured moves (a move_frames entry, or {'input', 'label'}), with how:
     (i, 'input' / 'loose' / 'name'), or (None, None)."""
@@ -553,9 +558,56 @@ def match_move(char, entry, cc_dir=None):
             if cands and len({tuple(cc['moves'][i].get(k) for k in ('startup', 'hit_adv', 'block_adv', 'guard')) for i in cands}) == 1: return cands[0]
         return None
 
+    def by_exact():
+        """The row named as the label, version and all, when the input's row is another move (T-251): ours writes the input's
+        buttons only, so an air move, a follow-up or an OD version of another button shares the input of the plain ground move
+        (Akuma's air fireball 236PP, Ken's OD Kazekama 236KK, Sagat's low OD Tiger Shot 236PP)."""
+        if not lab: return None
+        k0 = _label_key(lab)
+        keys = [k0]
+        if ' > ' in lab: keys.append((_norm_name(lab.split(' > ')[-1]),) + k0[1:])
+        want = k0[1] or next(iter(re.findall(r'\(([LMH]),', lab)), None) if not k0[2] else None   # 'Solar Burst (H, 1 stock)'
+        own = [(_norm_name(x),) + k0[1:] for x in re.findall(r'\(([^()]{5,})\)', lab)]   # 'Burning Knuckle (Quick Burn)': a move of its own
+        keys = [k for k in own if by_name.get(k)] or keys
+        same = lambda i: _norm_name(cc['moves'][i]['name']) in {k[0] for k in keys}
+        if inp in by_inp and same(by_inp[inp]): return None
+        plain = lambda x: _norm_name(re.sub(r'\([^()]*\)|\bfollow-up\b', '', x))
+        named = lambda k: [i for i in by_name.get(k) or [] if '(projectile)' not in cc['moves'][i]['name']]
+        hits = (next((named(k) for k in keys if named(k)), None)
+                or (not k0[2] and next((x for x in (named((k[0], None, False, k[3])) for k in keys) if x), None))   # one row for L / M / H
+                or [i for i, m in enumerate(cc['moves']) if '~' not in lab and '(projectile)' not in m['name'] and '@' not in _norm_name(m['name'])
+                    and plain(m['name']) == plain(lab) and bool(m.get('od')) == k0[2] and want in (None, m.get('strength') or want)])   # 'Solar Burst(Lv1)', '(Lv2)'
+        if not k0[1] and not k0[2] and not re.search(r'\([LMH],', lab):   # no version in the label: not the row of another button (236HK for our 236MK)
+            press = lambda x: (re.findall(r'([LMH])[PK]\b', x or '') or [None])[-1]
+            hits = [i for i in hits if None in (press(inp), press(cc['moves'][i].get('input'))) or press(inp) == press(cc['moves'][i]['input'])]
+        vals = lambda i: tuple(cc['moves'][i].get(k) for k in ('startup', 'hit_adv', 'block_adv'))
+        part = '(2)' if 'follow-up' in lab else '(1)'
+        if k0[2] and any(cc['moves'][i]['name'].startswith('OD ') for i in hits):   # M + H of a super's motion reads as OD: Ingrid's 'Solar Burst(Lv1)'
+            hits = [i for i in hits if cc['moves'][i]['name'].startswith('OD ')]
+        first = [i for i in hits if cc['moves'][i]['name'].endswith(part)]   # 'L Alon(1)' and '(2)': the first press
+        if len(first) == 1: return first[0]
+        return hits[0] if hits and len({vals(i) for i in hits}) == 1 else None
+
+    way = re.search(r'\((back|forward|up|diagonal)\)', lab or '')   # T-251: a way the move goes is a row of its own (Ashura Senku(Forward) / (Backward))
+    if way:
+        n, st, od, lvl = _label_key(lab.replace(way.group(0), ''))
+        rows = [i for i, m in enumerate(cc['moves']) if _norm_name(re.sub(r'\([^()]*\)', '', m['name'])) == n and bool(m.get('od')) == od and '(projectile)' not in m['name']]
+        said = [i for i in rows if re.search(r'\((?:back|for|up)ward\)', cc['moves'][i]['name'], re.I)]
+        hit = ([i for i in said if '(' + way.group(1) in cc['moves'][i]['name'].lower()] if said else
+               [i for i in rows if cc['moves'][i].get('strength') == WAY_STRENGTH.get((_slug(char), n, way.group(1)), 0)])
+        if hit: return hit[0], 'name'
+        if said: return None, None
+
+    if re.match(r'Air \w', lab or ''):   # T-251: ours 'Air Tatsumaki', Capcom's 'Aerial Tatsumaki Senpu-kyaku'
+        n, st, od, lvl = _label_key('Aerial ' + lab[4:])
+        hit = [i for (nn, s, o, l), v in by_name.items() if nn.startswith(n) and s in (None, st) and o == od and nn.endswith('charged') == n.endswith('charged') for i in v]
+        if len(hit) == 1: return hit[0], 'name'
+
     if lab and _super_level(lab):   # supers share an input (SA3 and the Critical Art): the level and name decide
         i = by_label()
         if i is not None: return i, 'name'
+    i = by_exact()
+    if i is not None: return i, 'name'
     if inp and inp in by_inp: return by_inp[inp], 'input'
     if inp and len(by_loose.get(loose(inp), [])) == 1: return by_loose[loose(inp)][0], 'loose'
     if inp and _strip_strength(inp) != inp and _strip_strength(inp) in by_inp:   # Capcom lists one strength-less row

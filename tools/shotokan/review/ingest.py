@@ -241,6 +241,12 @@ def _lightsthrown(ctx):
     return 'lights thrown on wake-up / after blocking: ' + ', '.join(str(n) for n in m.values())
 
 
+def _activity(ctx):
+    from .. import activity
+    m = activity.store(ctx['con'], ctx['key'])
+    return 'active on wake-up / under pressure: ' + ', '.join(f"{d['act_wk_on']}/{d['act_wk_n']} and {d['act_pr_on']}/{d['act_pr_n']}" for d in m.values())
+
+
 def _economy(ctx):
     from .. import economy
     m = economy.store(ctx['con'], ctx['key'])
@@ -304,6 +310,7 @@ STEPS = [
     ('drc', _drc, False, "set_stats / game_stats drc_* (2MK Drive Rush cancels: combo / pressure / whiff, combo and pressure values, plain blocked 2MKs, as shotokan/drc.py's break-even model; needs press_outcomes; T-47, 2026-12-16)"),
     ('slides', _slides, False, "set_stats / game_stats sl_* (slides from frame_data `slide`: uses, hit / blocked / parried / whiffed / stuffed, whiff- and block-punished, in neutral; from press_outcomes and punish_windows; needs press_outcomes; T-37, 2026-12-16)"),
     ('lightsthrown', _lightsthrown, False, "set_stats / game_stats lights_thrown (5LP / 2LP / 5LK / 2LK pressed on wake-up or after blocking that got thrown, likely Drive Rush / Drive Parry grabs left out; needs press_outcomes; T-160, 2026-12-20)"),
+    ('activity', _activity, False, "set_stats / game_stats act_* (active on wake-up and under pressure by kind of choice, own turns after blocking; from wake_ups, oki_strings, after_block, round_states and press_outcomes, so after extras; T-250, 2026-12-26)"),
     ('combos', _combos, False, 'character_combos (the characters in the set)'),
     ('archetypes', _archetypes, False, 'player_archetypes'),
     ('export', _export, False, r'history\review-export\sets (file copy of the review layer for this set)'),

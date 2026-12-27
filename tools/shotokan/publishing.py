@@ -218,11 +218,38 @@ def prepare(protect=()):
     MN.build()
 
 
+PRIVATE_COLUMNS = {'after_block': ('next_contact', 'gap')}   # gap can rest on Capcom's or the wiki's startup, which the site never carries
+
+
+def strip_private(path):
+    """Take what stays internal out of the publish copy (T-250): the act_* counters, whose metrics are all internal (the site's set
+    page and the MCP's get_set hand out every stored counter), and the values of PRIVATE_COLUMNS. A counter a public metric uses is never
+    dropped. -> rows deleted."""
+    import sqlite3
+    from shotokan import metrics as M
+    public = {k for m in M.ALL if m.key not in M.INTERNAL for k in m.stored()}
+    if os.path.exists(paths.DB) and os.path.samefile(path, paths.DB): raise ValueError(f'refused: {path} is sf6.db, not a publish copy')
+    keys = sorted({k for m in M.ALL if m.key in M.INTERNAL for k in m.stored() if k.startswith('act_')} - public)
+    con = sqlite3.connect(path); n = 0
+    try:
+        have = {r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
+        for t in ('set_stats', 'game_stats'):
+            if t in have and keys: n += con.execute(f"DELETE FROM {t} WHERE metric IN ({','.join('?' * len(keys))})", keys).rowcount
+        for t, cols in PRIVATE_COLUMNS.items():
+            for c in {r[1] for r in con.execute(f'PRAGMA table_info({t})')} & set(cols):   # emptied, not dropped: DROP COLUMN stumbles over schema.sql's comments
+                con.execute(f'UPDATE {t} SET {c} = NULL WHERE {c} IS NOT NULL')
+        con.commit()
+    finally:
+        con.close()
+    return n
+
+
 @contextlib.contextmanager
 def snapshot_copy(db=None):
     """T-150 Q6 (shog 2026-12-19): a frozen copy of sf6.db for the publish build. VACUUM INTO from a read-only connection
     (consistent while writers carry on, no writer lock needed) into a new folder under the system temp directory (outside
-    the repos), named sf6.db so the snapshot's source_name stays the same; the folder is deleted afterwards."""
+    the repos), named sf6.db so the snapshot's source_name stays the same; the folder is deleted afterwards. What must not reach
+    the site is taken out of the copy first (strip_private)."""
     import shutil, sqlite3, tempfile
     db = db or paths.DB
     d = tempfile.mkdtemp(prefix='shotokan-publish-')
@@ -233,6 +260,7 @@ def snapshot_copy(db=None):
             con.execute('VACUUM INTO ?', (out,))
         finally:
             con.close()
+        strip_private(out)
         yield out
     finally:
         shutil.rmtree(d, ignore_errors=True)

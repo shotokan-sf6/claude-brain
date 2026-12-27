@@ -51,6 +51,8 @@ after_block: every time a player leaves blockstun (Structure note #4, frame-awar
     recovery and throw_inv), 'held'.
   - result (next 45 frames): 'hit first' (the defender's hit landed), 'got hit' / 'got counter hit' / 'got punish counter',
     'blocked again', 'thrown' (the attacker's throw landed), 'teched' (the defender teched it; 2026-12-15, 'thrown' before), 'nothing'.
+  - next_contact / gap (T-250): how soon the attacker touched the defender again, and how many frames the defender was free
+    before the next strike (next_attack).
 """
 import re
 from shotokan import movelabels as MV
@@ -770,6 +772,38 @@ def _defender_action(fr, o, k, names, side_char, mname, pretty):
     return 'held', None, None, None, None
 
 
+GAP_SPAN = 45      # frames after the exit in which the attacker's next attack is looked for (as after_block's result)
+GAP_SEEN = 12      # a strike that touched the defender within these frames is the gap as it was; else it's worked out from the press
+
+
+def next_attack(fr, side, o, k, s0, names, side_char, mname, pretty, patch):
+    """(next_contact, gap) for the defender o free at frame index k after blocking the attacker's move at s0 (T-250).
+    next_contact: frames until the attacker touches them again (blockstun, DAMAGE or HOLD), within GAP_SPAN; None: no contact.
+    gap: free frames before the next STRIKE. As seen when one connected within GAP_SEEN; else the first active frame of the
+    attacker's next press (its startup, _timing), so a gap the defender acted through (a reversal the strike whiffed on) is
+    measured too. At 1 or 2 a 4-frame button can't come out; an invincible reversal can. None: a throw, no press or no known
+    startup. (Of 4,413 exits without an action, 95% give the same number both ways.)"""
+    import shared_core_analyze as A
+    rnd = fr[k]['round']; contact = strike = None
+    for j in range(k, min(len(fr), k + GAP_SPAN + 1)):
+        if fr[j]['round'] != rnd: break
+        y = fr[j][o]; st = y.get('act_st_name')
+        if (y.get('blockstun') or 0) > 0 or st in ('DAMAGE', 'HOLD'):
+            contact, strike = j - k, st != 'HOLD'; break
+    if contact is not None and contact <= GAP_SEEN: return contact, contact if strike else None
+    af, _ = _att_free(fr, side, s0, s0, names, mname, A._same_move)
+    char = side_char[side]
+    for p in _presses(fr, side, max(s0 + 1, (af if af is not None else k) - 1), k + GAP_SPAN, names, mname, A._same_move):
+        if fr[p]['round'] != rnd: break
+        lab = pretty(mname(names, side, fr[p][side].get('action_id')), char)
+        if APPROACH.match(lab): continue
+        if lab.startswith('Throw'): return contact, None
+        su = _timing(fr, side, o, p, A.frame_data(char), lab, char, patch)[0]
+        gap = None if su is None else p - k + su - 1
+        return contact, gap if gap is not None and gap >= 1 else None
+    return contact, None
+
+
 def after_block_exits(fr, names, side_char, other, mname, pretty):
     """For the wake-up backfill (shotokan/wakeup.py): [(defender side, round, round_timer, action, action_move, frames_until,
     recovery, throw_inv)] per exit, in after_block's row order, without the hits the result needs."""
@@ -789,6 +823,7 @@ def after_block(fr, names, side_name, side_char, other, mname, pretty, rid, rows
         cont = how in ('press', 'rush') and af < k
         wiki = ref_block(block_adv, side_char[side], move, fr[s0][side].get('action_id'), patch, adv)
         act, mv, wait, rec, ti = _defender_action(fr, o, k, names, side_char, mname, pretty)
+        contact, gap = next_attack(fr, side, o, k, s0, names, side_char, mname, pretty, patch)
         res = 'nothing'
         for j in range(k, min(len(fr), k + 45)):
             if fr[j]['round'] != fr[k]['round']: break
@@ -807,7 +842,7 @@ def after_block(fr, names, side_name, side_char, other, mname, pretty, rid, rows
             if j > k and (fr[j][o].get('blockstun') or 0) > 0 and (fr[j - 1][o].get('blockstun') or 0) == 0: res = 'blocked again'; break
         out.append(dict(game_id=rid, round=fr[k]['round'] + 1, round_timer=fr[k]['round_timer'], defender=side_name[o], attacker=side_name[side],
                         move=move, wiki_adv=wiki, measured_adv=adv, attacker_continued=int(cont), adv_sign=_sign(adv, wiki, cont), action=act, action_move=mv, frames_until=wait, result=res,
-                        recovery=rec, throw_inv=ti))
+                        recovery=rec, throw_inv=ti, next_contact=contact, gap=gap))
     return out
 
 

@@ -161,9 +161,13 @@ def facts_from_capture(path, loaded=None):
                 if k is not None: stat_at[p].append((k, key))
             prev[p][key] = v
     raw_hits = C.defaultdict(list)   # attacker side -> [frame index]
+    countered = C.defaultdict(set)   # victim side -> frame indexes of counter hits (captures with the flags, Classic controls): W.pressed_into (T-254)
     for h in d.get('hits') or []:
         k = fidx.get(h['frame'])
-        if k is not None: raw_hits[h['attacker']].append((k, h.get('attacker_combo_damage') or 0))
+        if k is None: continue
+        raw_hits[h['attacker']].append((k, h.get('attacker_combo_damage') or 0))
+        cn = h.get('victim_counter'); v = other[h['attacker']]
+        if isinstance(cn, dict) and (cn.get('dm') or cn.get('fw')) and not d['info'].get(f'{v}_control'): countered[v].add(k)
     for v in raw_hits.values(): v.sort()
 
     wakes = []
@@ -242,7 +246,7 @@ def facts_from_capture(path, loaded=None):
                       hit_raw=_combo_raw(raw_hits[o], hf), punish_raw=_combo_raw(raw_hits[a], pf))
             # the defender's wake-up option (first action within 12 frames), backdash / air option details and the 3 s net
             # damage with the option's spend (2026-12-16, shotokan/wakeup.py)
-            wk.update(W.defender_option(fr, o, a, w, nm, char[o], A.pretty, wk, raw_hits, other))
+            wk.update(W.defender_option(fr, o, a, w, nm, char[o], A.pretty, wk, raw_hits, other, countered[o]))
             wakes.append(wk)
 
     # burnout exposure per side

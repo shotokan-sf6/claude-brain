@@ -49,7 +49,7 @@ RULES = {
     ('Resource use', 1): 'they sit on Drive and super: respect their reversal and parry, and don\'t gamble into full meter',
 }
 
-LENS_SHORT = {'Challenging pressure': 'challenging pressure', 'Challenging okizeme': 'challenging okizeme', 'Counter-hit at mid range': 'getting counter-hit at mid range', 'Whiff punished': 'getting whiff punished',
+LENS_SHORT = {'Challenging pressure': 'challenging pressure', 'Challenging okizeme': 'challenging okizeme', 'Counter-hit at mid range': 'getting counter-hit at mid range', 'Whiff punished': 'getting whiff punished', 'Whiffed throw punished': 'whiffed throws getting punished', 'Throw tech punished': 'throw techs getting punished',
               'Pressed in their pressure / on wake-up': 'pressing in pressure or on wake-up', 'Pressed at mid range': 'pressing at mid range',
               'Walked in': 'walking forward into buttons', 'Hit walking back': 'getting hit walking back', 'Hit standing still': 'getting hit standing still', 'Thrown walking forward': 'getting thrown walking forward', 'Thrown walking back': 'getting thrown walking back', 'Thrown standing still': 'getting thrown standing still', 'Teched a throw': 'teching throws', 'Blocking, opened up': 'getting opened up while blocking',
               'Jumped': 'jumping', 'Jumped in on (no anti-air)': 'being jumped in on', 'Own offense beaten by an invincible reversal': 'their offense beaten by an invincible reversal', 'Own offense beaten by a wake-up button': 'their offense beaten by a wake-up button',

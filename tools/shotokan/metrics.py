@@ -131,10 +131,16 @@ LENSES = ["Counter-hit at mid range", "Walked in", "Hit walking back", "Hit stan
           "Challenging okizeme", "Challenging pressure", "Pressed after turn ended",
           # T-146 (2026-12-20): "Own offense beaten by a reversal" split by what beat the offense (shotokan/revlens.py)
           "Own offense beaten by an invincible reversal", "Own offense beaten by a wake-up button",
-          "Unsafe move punished", "Drive Rush / Impact checked", "Whiff punished", "Neutral skip", "Unclear / super"]
+          "Unsafe move punished", "Drive Rush / Impact checked", "Whiff punished",
+          "Whiffed throw punished", "Throw tech punished",   # 2026-12-26: whiff punishes exclude throws (shotokan/revlens.throw_lens)
+          "Neutral skip", "Unclear / super"]
 SITUATIONS = ["neutral", "pressure", "oki", "punish", "defense"]
 # T-146 (shog, 2026-12-19): the two lenses that replaced "Own offense beaten by a reversal" (shotokan/revlens.py)
 _LENS_NOTE = {
+    "Whiff punished": " Whiffed throws and throw techs left it for their own lenses on 2026-12-26 (shog: whiff punishes exclude throws).",
+    "Whiffed throw punished": " A normal throw that missed, punished in its recovery (part of \"Whiff punished\" until 2026-12-26).",
+    "Throw tech punished": " A throw tech pressed after blocking or on wake-up that missed, punished in its recovery: likely a shimmy"
+        " (part of \"Whiff punished\" until 2026-12-26).",
     "Own offense beaten by an invincible reversal":
         " The attacker's move came out of wake-up (or, a special / super, straight out of blockstun) and was a Drive Reversal or a"
         " special / super frame data marks fully or strike invincible, or armored / countering, from frame 1 (T-146, 2026-12-20;"
@@ -584,6 +590,51 @@ ALL += [
               "Drive Rush / Drive Parry of theirs in the same or the previous second. Internal (T-160, 2026-12-20): for the Quick reads "
               "habit and coaching, not on the site or in report group tables."),
 ]
+# ---- active on wake-up / under pressure (T-250, 2026-12-26; shotokan/activity.py, ingest step 'activity'): "active" describes the
+# player, it doesn't say the choice pays or costs
+ACTIVE_KINDS = (   # (code, label, what it is); shotokan/activity.py classifies them
+    ('reversal', 'Reversal', 'a special or super that is invincible or armored from frame 1 (OD, super or meterless)'),
+    ('drev', 'Drive Reversal', 'a Drive Reversal'),
+    ('special', 'Other special or super', 'a special or super that is not a reversal'),
+    ('button', 'Button', 'a normal button'),
+    ('tech', 'Throw tech', 'a throw tech, whether or not there was a throw to tech'),
+    ('parry', 'Drive Parry', 'a Drive Parry'),
+    ('backdash', 'Back dash', 'a back dash'),
+    ('jump', 'Jump', 'a jump in any direction'),
+    ('di', 'Drive Impact', 'a Drive Impact'),
+    ('other', 'Dash or Drive Rush', 'a forward dash or a Drive Rush'),
+    ('unseen', 'Press beaten at once', "a press counter-hit before the capture shows which one it was"),
+)
+# sets before one player's rate is steady (reliability 0.7 over 242 player-characters on the 2026-12-26 database: 10 and 20 sets;
+# one kind alone needs more: a reversal about 17 / 29, a throw tech 40+)
+ACTIVE_MIN_SETS = {'wk': 10, 'pr': 16}
+_ANW, _AN = (f" Internal (T-250): not on the site; needs {ACTIVE_MIN_SETS[_s]}+ sets for one player." for _s in ('wk', 'pr'))
+_AW = "own wake-ups with the opponent within 1.25 squares"
+_AP = ("own decisions under pressure (left blockstun within 1.25 squares of an opponent who had already started the next move, was even "
+       "or plus, or was at -1 or -2 after a light that chains, or used a Drive Reversal in blockstun; true blockstrings and gaps of 1 or 2 "
+       "frames are not decisions)")
+ALL += [
+    B('act_wk_n', 'Wake-up decisions', 'Own wake-ups with the opponent within 1.25 squares.' + _ANW),
+    B('act_pr_n', 'Decisions under pressure', _AP[0].upper() + _AP[1:] + '.' + _AN),
+    B('act_tg_n', 'Gaps of 1 or 2 frames', "Times out of blockstun within 1.25 squares with 1 or 2 free frames before the opponent's next strike." + _AN),
+    B('act_turn_n', 'Own turns after blocking', 'Times out of blockstun within 1.25 squares with the opponent minus and not continuing (at -1 or -2 '
+      'only when the blocked move was not a light that chains).' + _AN),
+    R('active_wakeup_pct', 'act_wk_on', 'act_wk_n', 'Active on wake-up (%)', 'Defense', None, since='2026-12-26',
+      meaning=f"Share of {_AW} where the first action within 12 frames was something other than blocking or waiting: a reversal, Drive "
+              f"Reversal, button, throw tech, Drive Parry, back dash, jump or Drive Impact.{_ANW}"),
+    R('active_pressure_pct', 'act_pr_on', 'act_pr_n', 'Active under pressure (%)', 'Defense', None, since='2026-12-26',
+      meaning=f"Share of {_AP} where the first action within 12 frames was something other than blocking or waiting. The player's own "
+              f"turn and gaps too short for a button are counted apart.{_AN}"),
+    R('tight_gap_reversal_pct', 'act_tg_reversal', 'act_tg_n', 'Reversal through a gap of 1 or 2 frames (%)', 'Defense', None, since='2026-12-26',
+      meaning="Share of the gaps of 1 or 2 free frames before the opponent's next strike where the player used an invincible or armored "
+              f'reversal. A button cannot come out in time, so these gaps are not in Active under pressure.{_AN}'),
+    R('own_turn_active_pct', 'act_turn_on', 'act_turn_n', 'Takes the own turn after blocking (%)', 'Defense', None, since='2026-12-26',
+      meaning='Share of the own turns after blocking within 1.25 squares (the opponent minus and not continuing; at -1 or -2 only when '
+              f'the blocked move was not a light that chains) where the player acted within 12 frames. Not Active under pressure.{_AN}'),
+]
+for _s, _k2, _lab2, _base, _n in (('wk', 'wakeup', 'Active on wake-up', _AW, _ANW), ('pr', 'pressure', 'Active under pressure', _AP, _AN)):
+    ALL += [R(f'active_{_k2}_{_k}_pct', f'act_{_s}_{_k}', f'act_{_s}_n', f'{_lab2}: {_lab} (%)', 'Defense', None, since='2026-12-26',
+              meaning=f'Share of {_base} where the choice was {_what}.{_n}') for _k, _lab, _what in ACTIVE_KINDS]
 # ---- starters by guard type (T-173, 2026-12-22; shotokan/guard.py, ingest step 'guard'): hits.starter_guard from the internal
 # frame_data `guard` key (FAT atkLvl: the starter's first hit). A combo here is a hits row (a combo or a single hit). Starters
 # frame data doesn't match stay NULL and count in neither family (coverage: cli.py guard coverage).
@@ -631,7 +682,7 @@ ALL += [
 ]
 # ---- sweeps (shog approved 2026-12-16; shotokan/sweeps.py, ingest step 'sweeps'): the base of the sweep share of whiff punishes
 ALL += [
-    B('wp_hits', 'Whiff-punish hits', "The player's hits with the damage lens 'Whiff punished' (the opponent hit while recovering from a whiffed move, or a mid-range counter-hit that was a punish counter): the base of the sweep share (2026-12-16). Since T-61 (2026-12-16) only games whose capture has the counter flags."),
+    B('wp_hits', 'Whiff-punish hits', "The player's hits with the damage lens 'Whiff punished' (the opponent hit while recovering from a whiffed move, or a mid-range counter-hit that was a punish counter): the base of the sweep share (2026-12-16). Since T-61 (2026-12-16) only games whose capture has the counter flags. Punished throws and throw techs are left out since 2026-12-26 (shog: whiff punishes exclude throws)."),
 ]
 # ---- slides (T-37, shog approved 2026-12-16; shotokan/slides.py, ingest step 'slides'): decision presses of the character's slides
 # (frame_data `slide`, independent of `sweep`) and their first outcome; the whiff punishes started with a slide come from the sweeps step
@@ -1119,7 +1170,8 @@ assert len({m.key for m in ALL}) == len(ALL), 'duplicate metric key'
 # (2026-12-21) the corner carry flags too, until they hold for a few sessions.
 INTERNAL = frozenset({'mid_punish_pct', 'mid_punish_mv_pct', 'punish_windows_mid', 'punish_windows_mid_mv',
                       'unsafe_blocked', 'unsafe_at_range', 'unsafe_at_range_pct', 'unsafe_at_range_punished_pct', 'lights_thrown',
-                      'carry_flags', 'carry_rounds'})   # T-157 (2026-12-21): the corner carry check
+                      'carry_flags', 'carry_rounds'}   # T-157 (2026-12-21): the corner carry check
+                     | {m.key for m in ALL if any(x.startswith('act_') for x in m.stored())})   # T-250 (2026-12-26): active on wake-up / under pressure
 assert INTERNAL <= set(BY_KEY), 'INTERNAL names a metric the registry lacks'
 
 

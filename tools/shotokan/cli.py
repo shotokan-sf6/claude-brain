@@ -233,6 +233,9 @@ Database and outputs
   extras (--sets KEY ... | --all | --old-super-labels) [--force] [--limit N]  press_outcomes / fireball_rushes from the captures
                                           (capture_extras.py; backs up first). A relabel needs no --force (T-140); --force redoes games done at the current version;
                                           --old-super-labels picks the games still carrying pre-T-78 super labels (implies --force)
+  activity backfill [--set KEY]           Active on wake-up / Active under pressure counters (T-250; set_stats / game_stats act_*) from the
+                                          database (backs up first; again after a reversal / wakeup / extras backfill)
+  activity show [--player CFN|NAME] [--char C]  both rates by kind of choice beside everyone's (internal, reads only)
   uncancelled backfill [--set KEY]        set_stats / game_stats neutral_2mk, uncancelled_2mk (Uncancelled 2MK) from the behaviour
                                           counts, recounting stale ones from the captures first (backs up first)
   sweeps mark [--dry] | backfill [--set KEY] | table  sweeps: write the sweep marks into frame_data\\<char>.json (and list the
@@ -268,11 +271,12 @@ Database and outputs
                                           derived tables in rebuild order, jump_ins and reversal rescore (backs up first)
   superjump show SET_KEY [--player NAME]  one set's super jumps, SJC routes and Drive by category
   superjump table                         C. Viper's jumps, anti-airs and Drive per round (as and against her; for sf6-character-notes)
-  reanalyze --live [--limit N] [--sets KEY,...] [--workers N] [--resume] [--skip-post] [--max-errors N] [--out DIR]
+  reanalyze --live [--limit N] [--sets KEY,...] [--workers N] [--resume] [--skip-post] [--max-errors N] [--strict] [--out DIR]
                                           full re-analysis of every stored set (shotokan/reanalyze.py, T-51): the analyzer in N
                                           processes, the normal ingest serially (one writer) keeping the review layer as stored,
                                           then --post; one session lock (waits, never forces), one backup, progress in
                                           work\\reanalyze-<date> (--resume continues; a STOP file there stops it); summary.json;
+                                          --strict: exits 5 after the last set when any set failed;
                                           --live is required on the real sf6.db (to test, SHOTOKAN_DB=<a copy>); runs from a
                                           frozen copy of the code in OUT\\code (T-84; --dry runs unfrozen)
   reanalyze --post --live [--out DIR] [--steps a,b]  only the whole-database steps after it: combos, spectra_calibrate, archetypes, recount
@@ -1341,6 +1345,27 @@ def _main(argv=None):
         else:
             sys.exit('whiffs learn [--dry] | backfill [--set KEY] [--workers N]')
         return
+    if cmd == 'activity':   # 2026-12-26: active on wake-up / under pressure (T-250, shotokan/activity.py)
+        from shotokan import store, activity as AC
+        ap = argparse.ArgumentParser(prog=f'cli.py activity {sub}')
+        if sub == 'backfill':
+            ap.add_argument('--set'); a = ap.parse_args(rest); db = store.default_db()
+            print('backup:', store.backup_recent(db, 'activity-backfill'))
+            con = store.connect(db)
+            if a.set: AC.store(con, a.set); print('1 set')
+            else: print('%d sets, %d rows' % AC.fill_all(con))
+            con.commit(); con.close()
+        elif sub == 'show':
+            ap.add_argument('--player'); ap.add_argument('--char'); a = ap.parse_args(rest); con = store.connect(readonly=True); pid = None
+            if a.player:
+                r = (con.execute('SELECT player_id FROM players WHERE cfn_id = ?', (a.player,)).fetchall()
+                     or con.execute('SELECT player_id FROM players WHERE name = ?', (a.player,)).fetchall())
+                if len(r) != 1: sys.exit(f'{len(r)} players match {a.player}: use the CFN ID')
+                pid = r[0][0]
+            print(AC.text(con, pid, a.char)); con.close()
+        else:
+            sys.exit('activity backfill [--set KEY] | show [--player CFN|NAME] [--char C]')
+        return
     if cmd == 'sweeps':   # 2026-12-16: sweep marks in frame_data and the sweep share of whiff punishes (shotokan/sweeps.py)
         from shotokan import store, sweeps as SW
         db = store.default_db()
@@ -1478,7 +1503,7 @@ def _main(argv=None):
         ap = argparse.ArgumentParser(prog='cli.py reanalyze'); ap.add_argument('--limit', type=int); ap.add_argument('--sets')
         ap.add_argument('--workers', type=int); ap.add_argument('--dry', action='store_true'); ap.add_argument('--resume', action='store_true')
         ap.add_argument('--post', action='store_true'); ap.add_argument('--skip-post', action='store_true')
-        ap.add_argument('--max-errors', type=int); ap.add_argument('--out'); ap.add_argument('--live', action='store_true')
+        ap.add_argument('--max-errors', type=int); ap.add_argument('--strict', action='store_true'); ap.add_argument('--out'); ap.add_argument('--live', action='store_true')
         ap.add_argument('--steps')   # 2026-12-17: --post --steps spectra,archetypes
         a = ap.parse_args(argv[1:])
         if a.post and (a.dry or a.resume or a.limit or a.sets or a.skip_post):
@@ -1486,7 +1511,7 @@ def _main(argv=None):
         if a.steps and not a.post:
             sys.exit('--steps goes with --post')
         RA.main(sets=_ids(a.sets) if a.sets else None, limit=a.limit, dry=a.dry, workers=a.workers, resume=a.resume,
-                post_only=a.post, skip_post=a.skip_post, max_errors=a.max_errors, out=a.out, live=a.live,
+                post_only=a.post, skip_post=a.skip_post, max_errors=a.max_errors, out=a.out, live=a.live, strict=a.strict,
                 steps=[x.strip() for x in a.steps.split(',') if x.strip()] if a.steps else None)
         return
     if cmd == 'reads':   # T-154 (2026-12-19): re-write the generated Quick reads of stored sets (shotokan/readsregen.py)

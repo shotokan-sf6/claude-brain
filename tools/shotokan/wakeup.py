@@ -27,7 +27,13 @@ Three parts, one pass over each wake-up the reversal step already finds (reversa
 Options (wake_ups.def_option): block, tech (throw tech), invrev (invincible reversal), armrev (armor / counter), nonrev
 (special or super, not invincible), unkrev (invincibility unknown), drev (Drive Reversal), parry (Drive Parry), di (Drive
 Impact), backdash, dash (forward dash), fjump / njump / bjump, iair / dair (instant / delayed air option), normal (wake-up
-normal), other.
+normal), other. `block` means blocked, hit or thrown before acting, or no action in the window.
+  T-254 (2026-12-26), what read `block` before: a throw tech of a throw that was already on the player (the game goes straight
+  into the hold, no throw animation: it's a tech when the hold breaks into UKEMI, not DAMAGE; def_frames is then the frame the
+  throw connected); an action after a few frames of standing guard (state DEF without blockstun); a parry that catches the meaty
+  on the first frame; and a press that was counter-hit on its first frame, named from the input bits (a throw tech, else a
+  normal with def_move empty; captures with the counter flags, Classic controls). A button that turns into a throw tech or a
+  special within KARA frames is that option (it read `normal`).
 
 Stored per set and defender (set_stats, set-level only, sparse: a missing counter is 0), over wake-ups whose choice isn't
 'far': wev_n / wev_net, wev_<opt>_n / _net, wev_<opt>_<choice>_n / _net (choice meaty, throw, jump, bait, block, walkback,
@@ -40,6 +46,7 @@ import collections as C
 import re
 
 OPT_WINDOW = 12     # frames after waking up within which the first action is the wake-up option (~ reaction time, REACT)
+KARA = 3            # frames within which a button's start still turns into the throw or special it was pressed for
 INSTANT = 10        # an air special at most this many frames after leaving the ground is instant
 EV_WINDOW = 180     # frames (3 s) of net damage after the wake-up
 AIR_LOOK = 90       # frames after the jump start to look for the air special
@@ -133,9 +140,30 @@ def ev_window(fr, o, a, w):
     return dealt, taken
 
 
-def defender_option(fr, o, a, w, nm, char, pretty, wk, raw_hits, other):
+def held_teched(fr, o, k):
+    """The defender o is held (HOLD) from frame index k: True when they teched. A tech breaks the hold into UKEMI; a throw that
+    lands goes on into DAMAGE. Not read from the hit log: it misses about 1 landed throw in 7 (T-254, 326 of 2,204 in 500 games)."""
+    e = k
+    while e < len(fr) and fr[e]['round'] == fr[k]['round'] and fr[e][o].get('act_st_name') == 'HOLD': e += 1
+    return e < len(fr) and fr[e]['round'] == fr[k]['round'] and fr[e][o].get('act_st_name') == 'UKEMI'
+
+
+def pressed_into(fr, o, k):
+    """What the defender pressed into a counter hit at frame index k, from the input bits (0x10 LP ... 0x200 HK): 'tech' for
+    LP + LK within 2 frames of each other, 'normal' for another button, None when nothing new was pressed in the 7 frames before.
+    A move beaten on its first frame never shows its animation."""
+    new = lambda j: (fr[j][o].get('input') or 0) & ~(fr[j - 1][o].get('input') or 0) & 0x3F0
+    j = next((j for j in range(k, max(0, k - 8), -1) if new(j)), None)
+    if j is None: return None
+    b = 0
+    for i in range(max(1, j - 2), j + 1): b |= new(i)
+    return 'tech' if b & 0x90 == 0x90 else 'normal'
+
+
+def defender_option(fr, o, a, w, nm, char, pretty, wk, raw_hits, other, countered=()):
     """The defender's wake-up option (first action within OPT_WINDOW frames). wk: the reversal step's wake dict (its
     reversal, rev_level, rev_drive / rev_super, burnout_after), so a reversal it found is classified the same way.
+    countered: frame indexes of the counter hits the defender took.
     Returns the def_* / air_* / ev_* fields for wake_ups."""
     from . import invuln
     rnd = fr[w]['round']
@@ -144,8 +172,18 @@ def defender_option(fr, o, a, w, nm, char, pretty, wk, raw_hits, other):
     for k in range(w, min(len(fr), w + OPT_WINDOW + 1)):
         if fr[k]['round'] != rnd: break
         f = fr[k][o]; st = f.get('act_st_name'); n = nm(o, k)
-        if (f.get('blockstun') or 0) > 0 or st in ('DAMAGE', 'HOLD', 'DEF'): break   # blocked, hit or thrown before acting
+        if st == 'DAMAGE':   # hit before acting, or counter-hit out of a press that never showed (T-254)
+            opt = next((pressed_into(fr, o, x) for x in (k, k - 1) if x in countered), None)
+            if opt: out.update(def_option=opt, def_move=f'{char} Throw attempt' if opt == 'tech' else None, def_frames=k - w)
+            break
+        if (f.get('blockstun') or 0) > 0 and st != 'PARRY': break   # blocked (a parry that catches the meaty shows blockstun too)
+        if st == 'HOLD':   # grabbed: thrown, or a throw tech (T-254)
+            if held_teched(fr, o, k): out.update(def_option='tech', def_move=f'{char} Throw attempt', def_frames=k - w)
+            break
         if st == 'FOOTWORK' and n.startswith('BAS_TECH'): continue                  # the wake-up animation running on
+        if st == 'ATCK' and k + KARA <= min(len(fr) - 1, w + OPT_WINDOW) and any(
+                fr[j][o].get('act_st_name') in ATTACK_ST and nm(o, j) != n for j in range(k + 1, k + KARA + 1)):
+            continue   # a button that turned into a throw or special right away (LK, then LP a frame later): that is the option
         opt = None
         if st == 'PARRY':
             opt = 'parry'
@@ -197,7 +235,7 @@ def defender_option(fr, o, a, w, nm, char, pretty, wk, raw_hits, other):
                 out['ev_drive'] = wk.get('rev_drive') or 0.0
             out['ev_burnout'] = int(bool(wk.get('burnout_after')))
         else:
-            continue   # standing, walking, crouching: keep looking
+            continue   # standing, walking, crouching, guarding with nothing to block yet (DEF): keep looking
         out['def_option'] = opt; out['def_frames'] = k - w
         break
     out['ev_dealt'], out['ev_taken'] = ev_window(fr, o, a, w)

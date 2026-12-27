@@ -19,7 +19,9 @@ non_knockdown() lists any marked one that doesn't.
 The marker lives in frame_data only (frame_data isn't copied to the repos by `code sync`).
 
 **The metric.** A whiff punish is a `hits` row with the lens 'Whiff punished' (the analyzer's damage lens: the victim was
-hit while recovering from a whiffed move, or a counter-hit at mid range that turned out to be a punish counter); the
+hit while recovering from a whiffed move, or a counter-hit at mid range that turned out to be a punish counter). Punished
+throws and throw techs are not whiff punishes (shog, 2026-12-12): they have their own lenses since 2026-12-26 (revlens.throw_lens),
+and a row still stored with the old lens is left out by its victim_move. The
 attacker gets `wp_hits`, and `wp_sweep` when the combo's starter is one of the attacker character's sweeps; `wp_slide` when it
 is one of the character's slides (shotokan/slides.py's list since 2026-12-16, T-37: a slide need not be a sweep). Registry `whiff_punish_sweep_pct` = wp_sweep / wp_hits (pooled). Per set (set_stats) and per game
 (game_stats, so a character split works). Database only: rerun `backfill` after the marks change.
@@ -49,6 +51,7 @@ NO_2HK = {'aki', 'ed'}                 # A.K.I. 2HK and Ed 2HK don't knock down:
 NAMED = {'aki': 'A.K.I.', 'deejay': 'Dee Jay', 'ehonda': 'E. Honda', 'mbison': 'M. Bison', 'cviper': 'C. Viper', 'chunli': 'Chun-Li', 'jp': 'JP'}
 LENS = 'Whiff punished'
 KEYS = ('wp_hits', 'wp_sweep', 'wp_slide')
+NO_THROWS = "COALESCE(victim_move,'') NOT IN ('Throw attempt', 'Throw tech attempt')"
 NOTE = ("sweep: moves marked as sweeps (shog, 2026-12-16; list from satorha): every character's 2HK except A.K.I. and Ed "
         "(their 2HK doesn't knock down; their sweep is 2HP), plus A.K.I. 2HP, Arjun 2MP, Blanka 3HP (slide), Dee Jay 2MK, "
         "Dhalsim 1HK and 2HK (slide), Ed 2HP, Elena 3HK (slide), JP 3HP, M. Bison 3HK (slide), Manon 3HK (slide); Dee Jay 3HK "
@@ -144,7 +147,7 @@ def compute(con, set_key):
         for g in games: out[(g, p)]
     from .counterflags import flagged
     fl = flagged(con, set_key=set_key)   # T-61 (2026-12-16): the lens counts punish counters, so only games with the counter flags
-    for rid, att, ch, st in con.execute('SELECT replay_id, attacker_id, attacker_char, starter FROM hits WHERE set_key=? AND lens=?', (set_key, LENS)):
+    for rid, att, ch, st in con.execute(f'SELECT replay_id, attacker_id, attacker_char, starter FROM hits WHERE set_key=? AND lens=? AND {NO_THROWS}', (set_key, LENS)):
         if rid not in fl: continue
         sw = sweeps_of(ch); sl = _slide(ch, st)
         for key in ((None, att), (rid, att)):
@@ -209,7 +212,7 @@ def table(con):
         mr[(k, f)] = fm; mr[(k, o)] = om
     T = C.defaultdict(C.Counter)
     from .counterflags import flagged_sql
-    for k, att, ch, st in con.execute(f'SELECT set_key, attacker_id, attacker_char, starter FROM hits h WHERE lens=? AND {flagged_sql("h.replay_id")}', (LENS,)):
+    for k, att, ch, st in con.execute(f'SELECT set_key, attacker_id, attacker_char, starter FROM hits h WHERE lens=? AND {NO_THROWS} AND {flagged_sql("h.replay_id")}', (LENS,)):
         if (k, att) not in mr: continue
         b = band(mr[(k, att)], att in notable)
         if not b: continue

@@ -606,6 +606,30 @@ def attacker_free(fr, a, k_hit, raw, limit=400):
     return None
 
 
+FLASH_MOVES = ('ATK_CTA_RUSH', 'ATK_CTA_DASH', 'DRIVE_RUSH', 'SA', 'CAA')   # their start stops the other player: Drive Rush 9-10 frames, supers 50+
+
+
+def out_of_wakeup(fr, k, side):
+    """True when the move `side` hits with at frame index k was started out of a wake-up (T-255): back over the move's frames (it can
+    change action on the way: a super's flash, a Drive Reversal), then GETUP within the 6 frames before it, wake_ups' reversal window."""
+    j = min(k, len(fr) - 1)
+    while j > 0 and fr[j][side].get('act_st_name') in ATTACK_STATES: j -= 1
+    return any(fr[i][side].get('act_st_name') == 'GETUP' and fr[i]['round'] == fr[k]['round'] for i in range(max(0, j - 6), j + 1))
+
+
+def flash_frames(fr, side, lo, hi, raw):
+    """How many frame indexes in (lo, hi] the other player stood still for `side`'s Drive Rush or super flash (T-248): same
+    action, action frame and place as the frame before, no hitstop, while side's move runs. The screen freeze is no time for
+    anyone, so an advantage counted across it leaves these out. raw(j) = side's raw action name at frame index j."""
+    o, n = ('p2' if side == 'p1' else 'p1'), 0
+    for j in range(max(1, lo + 1), min(len(fr), hi + 1)):
+        y, py, x, px = fr[j][o], fr[j - 1][o], fr[j][side], fr[j - 1][side]
+        if (y.get('hitstop') or 0) or (x.get('hitstop') or 0) or fr[j]['round'] != fr[j - 1]['round']: continue
+        n += (all(y.get(c) == py.get(c) for c in ('action_id', 'action_frame', 'posX', 'posY'))
+              and x.get('action_frame') != px.get('action_frame') and raw(j).startswith(FLASH_MOVES))
+    return n
+
+
 def is_armor_absorb(fr, fidx, h):
     """True when the capture hit h landed on armor (2026-12-16, Full review of 88CEMEJLD: Ryu's Hashogeki on M. Bison's Drive
     Impact was a clean hit for 0 and a lethal chance). The capture marks no armor flag; an absorbed hit is a logged hit with
@@ -1769,6 +1793,7 @@ def analyze(path, game_no, focus):
             reversal = any((x.get('blockstun') or 0) > 0 for x in pre[:3])
         # a wake-up hit that punish-counters a move in its recovery is a punish of that move (2026-12-16, set A65P8U5K5: a Ryu
         # Shoryuken whiffed on Akuma's wake-up, then Akuma 2MP straight out of the wake-up read "Own offense beaten by a reversal")
+        woke = bool(hit_src and flags.get('fw') and not is_throw) and out_of_wakeup(fr, fidx.get(h['frame'], 0), a)   # T-255
         wake_punish = bool(reversal and hit_src and flags.get('fw') and not is_throw and vst in ATTACK_STATES)
         if wake_punish:
             reversal, kind = False, 'punish counter'
@@ -1862,13 +1887,13 @@ def analyze(path, game_no, focus):
             dr_di = ((vmove.startswith(('ATK_CTA', 'DRIVE_RUSH')) and not vmove.startswith('ATK_CTA_4'))
                      or (vmove_before or '').startswith(('Drive Impact', 'Drive Rush')))
             if dr_di: lens = 'Drive Rush / Impact checked'
-            elif wake_punish: lens = 'Unsafe move punished' if a_recent_block and not whiff_after_block else 'Whiff punished'
+            elif wake_punish: lens = 'Unsafe move punished' if a_recent_block and not whiff_after_block else revlens.punish_lens(side_char[a], label, woke)   # T-255
             elif a_recent_block and new_press_after_block: lens = 'Pressed after turn ended'   # their move was blocked, then they pressed again once the attacker was free
             elif a_recent_block and whiff_after_block: lens = 'Whiff punished'   # pressed as the attacker left blockstun, whiffed (backdash)
             elif a_recent_block: lens = 'Unsafe move punished'            # their move was blocked, then punished in its recovery
             elif v_recent_getup: lens = 'Challenging okizeme'             # pressed on wake-up into the oki
             elif v_recent_block or v_recent_hit: lens = 'Challenging pressure'   # pressed in their blockstring / pressure (or a frame trap after a hit)
-            elif kind == 'punish counter': lens = 'Whiff punished'        # caught in the recovery of a whiffed move
+            elif kind == 'punish counter': lens = revlens.punish_lens(side_char[a], label, woke)   # caught in the recovery of a whiffed move, or a meaty beaten by a wake-up reversal
             else: lens = 'Counter-hit at mid range'                       # pressed in neutral, counter-hit on startup
         elif vst in ('DEF', 'JDEF') or v_recent_block: lens = 'Blocking, opened up'
         elif vst in MOVE_STATES: lens = WALK_LENS['strike'][v_motion()]
@@ -1901,6 +1926,7 @@ def analyze(path, game_no, focus):
         if pc:
             if r['situation'] == 'neutral': r['situation'] = 'punish'
             if r['lens'] == 'Counter-hit at mid range': r['lens'] = 'Whiff punished'
+        r['lens'] = revlens.throw_lens(r['lens'], r['victim_move'])   # whiff punishes exclude throws (shog, 2026-12-12)
 
     # ---- events
     events = []
@@ -2162,6 +2188,7 @@ def analyze(path, game_no, focus):
         # the move's own recovery part and not a cancel (attacker_free, shared with shotokan/safejump.py; 2026-12-16)
         ka = None if r['hit_kind'] == 'armor' else attacker_free(fr, a, kl, lambda j: mname(names, a, fr[j][a].get('action_id')))
         r['kd_adv'] = (kv - ka) if (kv is not None and ka is not None) else None
+        if r['kd_adv'] is not None and kv > ka: r['kd_adv'] -= flash_frames(fr, a, ka, kv, lambda j: mname(names, a, fr[j][a].get('action_id')))   # T-248
         # a player who was only free after the round's end: how long that took is up to the frames the recording kept (T-195)
         if r['kd_adv'] is not None and gamestate.fight_over(fr[max(ka, kv)]): r['kd_adv'] = None
         # the victim never got free before the attacker hit again (a split combo / juggle reset): no advantage to measure

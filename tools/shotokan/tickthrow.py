@@ -59,6 +59,7 @@ TRAP_KINDS = ('frame trap', 'gapped')
 NOT_PRESS = ('approach', 'frame kill')
 OKI_FOLLOW = 6                        # seconds: the next oki string after a hit counts as that exchange's oki
 THROW_WINDOW = 5                      # seconds after a string's start in which its throw's hit / tech / whiff punish is looked up
+WHIFFED = ('Whiff punished', 'Whiffed throw punished', 'Throw tech punished')   # the punished throw's lens (its own since 2026-12-26)
 TABLES = (('pressure_strings', 'p'), ('oki_strings', 'o'))
 
 KEYS = ('tt_lights', 'tt_light_throws', 'tt_n', 'tt_landed', 'tt_got_hit', 'tt_teched', 'tt_whiffed', 'tt_value') + \
@@ -143,7 +144,7 @@ def _resolve(tl, hits, techs):
                 s['end_hit'] = next((h for h in hs if h['a'] == side and h['dmg'] == abs(r['damage']) and h['id'] not in used), None)
                 if s['end_hit']: used.add(s['end_hit']['id'])
             elif r['result'] == 'whiff' and r is s['rows'][-1]:
-                h = next((h for h in hs if h['v'] == s['attacker'] and h['lens'] == 'Whiff punished' and h['id'] not in used), None)
+                h = next((h for h in hs if h['v'] == s['attacker'] and h['lens'] in WHIFFED and h['id'] not in used), None)
                 if h:
                     used.add(h['id']); r['value'], r['outcome'] = -h['dmg'], 'whiff punished'; s['end_hit'] = h
 

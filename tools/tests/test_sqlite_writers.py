@@ -32,6 +32,9 @@ ALLOW = {
     ('shotokan/readsregen.py', 'con = sqlite3.connect(db, timeout=timeout)'):
         "writable(): a BEGIN IMMEDIATE probe after a failed set, rolled back at once (writes nothing), inside reads regen's "
         "session lock held by this process (T-154)",
+    ('shotokan/publishing.py', 'con = sqlite3.connect(path); n = 0'):
+        "strip_private: writes only snapshot_copy's temporary publish copy, never sf6.db (it refuses paths.DB; T-250, "
+        "tests/test_activity_t250.py)",
     ('shotokan/cli.py', 'rids = X.old_super_games(c)'):
         'reads only (old_super_games) before `extras` backs up and writes through capture_extras.process (store.ensure)',
 }

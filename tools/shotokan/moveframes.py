@@ -18,7 +18,8 @@ Per capture (facts_from_capture), each side's move instances:
              when the instance ends first (cancelled, hit), the part's declared margin when it has its own let-go, else unknown
   contacts   the defender's blockstun rising (block; 'parry' while in PARRY), a hit row by this side (hit), the defender
              grabbed (HOLD rising: grab). A projectile's contact (shared_core_projectiles.instances, kc +-1) is never the
-             owner's move's contact. startup = rel + 1 at the first contact
+             owner's move's contact, whether the log has it or only the opponent stops (T-251). startup = rel + 1 at the
+             first contact frame that starts the move's contacts (startup_of), checked against Capcom's (startup_doubts)
   advantage  (the study's formula, F8) stun - (total - rel) at the instance's last contact (multi-hit moves: the last hit
              decides), normalised to the first active frame: adv0 = adv - (rel_first - startup_rel). On block the blockstun at
              its rising frame; on hit victim_hit HitStun (or the victim's own hitstun when larger: the Drive Rush +4), only for a combo's first hit on a grounded opponent that stays
@@ -106,6 +107,9 @@ ACTIVE_LATE = 10     # ... and this many on later frames in all, else 'few sampl
 NO_HIT_STARTS = 50   # T-192: an id Capcom doesn't list that started this often ...
 NO_HIT_SHARE = 0.05  # ... and touched the opponent on fewer of its starts than this has no hitbox of its own
 ATTACK_SHARE = 0.8   # T-192: an id that touched the opponent on this share of its starts or more attacks, whatever its table row
+EARLY_SHARE = 0.05   # T-251: the startup's first contacts, with those of the next EARLY_SPAN frames, are this share of all or more
+EARLY_SPAN = 3
+STARTUP_OFF = 2       # T-251: a measured startup further than this from Capcom's isn't handed out as the move's startup
 CARRY_N = 3          # F4: agreeing samples a new patch needs before its own value replaces the carried one
 PUBLISH_AGREE = 0.85  # P4: a field with a cross-check exports when this share of compared moves agrees
 REFERENCE_PATCH = '20261013'   # the patch the local wiki / FAT copies describe (pulled 2026-11 / FAT file 2026-10-22): the check compares it
@@ -118,6 +122,7 @@ PRESS_BITS = 0x3F0
 GROUND_Y = 0.01
 VOTE_PREFIX = ('SPA', 'SP_', 'ATK_SPA', 'SA', 'CAA')
 MOTION_WINDOW = 40
+OD_LATE = 2          # T-251: an id that gives way to its OD version within this many frames was the first of two buttons
 DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT = 0x1, 0x2, 0x4, 0x8
 
 # fields of a move_frames row, in the order they are shown; kind: const (a game constant: F3 n / agreement), dist (a
@@ -310,6 +315,12 @@ def facts_from_capture(path, loaded=None):
         if x.get('kc') is not None:
             pcontact[x['side']].update((x['kc'] - 1, x['kc'], x['kc'] + 1))
         spawns[x['side']].append((x['k0'], x.get('master')))
+    struck = {'p1': {}, 'p2': {}}   # side -> {frame index: [when the object that connects there appeared]}: every hit, not only the first (T-251)
+    for q in d.get('projectiles') or []:
+        f, k = q.get('fields') or {}, fidx.get(q.get('frame'))
+        if k is None or (f.get('attack_cnt') or 0) < 1 or f.get('mActionId') in (None, -1): continue
+        x = max((x for x in proj if x['slot'] == q.get('slot') and x['k0'] <= k), key=lambda x: x['k0'], default=None)
+        if x: struck[x['side']].setdefault(k, []).append(x['k0'])
 
     for s in ('p1', 'p2'):
         o = OTHER[s]
@@ -328,7 +339,36 @@ def facts_from_capture(path, loaded=None):
             v = (fr[k].get(s) or {}).get('action_frame')
             return int(v) if v is not None else None
 
+        def alone(k):
+            """The opponent stops at k and this side doesn't (T-251): its projectile connected, not the move it's in. A strike
+            stops both (hitstop, or the attacker's action_frame standing still), the attacker sometimes a frame later. A multi-hit
+            strike can stop the opponent for one frame and its attacker not at all (Mai's stocked SA2): one frame alone is only
+            a projectile's when the projectile log says so."""
+            a, b = fr[k][s], (fr[k + 1] if k + 1 < N and fr[k + 1]['round'] == fr[k]['round'] else None)
+            still = b is not None and (b[s].get('hitstop') or 0 or rid(k + 1, s) == rid(k, s) and b[s].get('action_frame') == a.get('action_frame'))
+            if not (fr[k][o].get('hitstop') or 0) or (a.get('hitstop') or 0) or still: return False
+            return b is not None and (b[o].get('hitstop') or 0) > 0 or object_hit(k, k + 2)
+
+        def object_hit(k, by):
+            """The projectile log has one of this side's objects, out by frame `by`, connecting at k"""
+            return any(k0_ <= by for q in range(k - 2, k + 3) for k0_ in struck[s].get(q, ()))
+
+        def bounced(k):
+            """An opponent already in a combo goes into a new hit reaction at k with neither side stopping (T-251): they hit the wall
+            or the floor from an earlier hit, this side's move didn't touch them. A throw's hits stop nobody either, but it holds them
+            first (or starts to on the same frame: Kimberly's Hellchain Throw), and only a move's first contact is asked."""
+            a, b = fr[k][s], (fr[k + 1] if k + 1 < N and fr[k + 1]['round'] == fr[k]['round'] else fr[k])
+            still = b is not fr[k] and rid(k + 1, s) == rid(k, s) and b[s].get('action_frame') == a.get('action_frame')
+            return (k > 0 and fr[k - 1][o].get('act_st_name') in HIT_ST - {'HOLD'} and fr[k][o].get('act_st_name') != 'HOLD' and not still
+                    and not any((f[x].get('hitstop') or 0) for f in (fr[k], b) for x in (s, o)))
+
+        def drained(k0, j):
+            """2 Drive bars spent as the next id starts at j, right after k0 (T-251)"""
+            pv = (fr[k0 - 1].get(s) or {}).get('drive')
+            return pv is not None and pv - min(((fr[q].get(s) or {}).get('drive') or 0) for q in range(j, min(N, j + 4))) >= 15000
+
         k = 1
+        gave_way = None   # (frame index, out of a Drive Rush) of the OD version the last id gave way to
         while k < N:
             if rid(k, s) == rid(k - 1, s) and fr[k]['round'] == fr[k - 1]['round']:
                 k += 1; continue
@@ -340,7 +380,7 @@ def facts_from_capture(path, loaded=None):
             # ---- one instance from root k0
             k0, root, rnd = k, a0.get('held') or rid(k, s), fr[k]['round']   # held: a charged use is measured under its own id, not the tap's (T-219)
             prev = name(k0 - 1) if fr[k0 - 1]['round'] == rnd else ''
-            dr = bool(DRIVE_RUSH.search(prev or ''))
+            dr = gave_way[1] if gave_way and gave_way[0] == k0 else bool(DRIVE_RUSH.search(prev or ''))
             parts = []          # [part id, f0, margin, end, k_start]
             cum = 0             # action frames in finished parts
             total = None
@@ -359,8 +399,12 @@ def facts_from_capture(path, loaded=None):
             # a super's flash freezes the opponent while the super's own action_frame runs on: those frames are left out
             # of rel and total (frame data counts a super's startup after the freeze); frozen = the opponent's action and
             # action_frame unchanged with no hitstop and no change in hit / blockstun
-            is_super = n0.startswith(('SA', 'CAA'))
+            # (a juggled opponent's animation can hold a frame, so their position has to stand still too, and a Drive Reversal
+            # done out of blockstun has a 4-frame flash: 24 frames, 20 without it; T-251)
+            is_super = n0.startswith(('SA', 'CAA', 'ATK_CTA_4'))
+            special0 = n0.startswith(VOTE_PREFIX) or bool(A.special_split(n0)[0])
             freeze = 0
+            frozen = {}        # frame index -> flash frames so far (a projectile's spawn frame leaves them out too, T-251)
             j = k0
             end_reason, next_name = None, None
             while j < N:
@@ -378,6 +422,10 @@ def facts_from_capture(path, loaded=None):
                         letgo_open = total is None and p[2] is not None and p[3] is not None and ((af(j - 1) or 0) < p[2] - 1 or p[2] >= p[3])
                         free_ok = not MOVEMENT.match(nj) and a.get('act_st_name') not in HIT_ST | DOWN_ST
                         rel_ = _related(pj, nj, A, ch)
+                        if (free_ok and rel_ and j - k0 <= OD_LATE and len(parts) == 1 and not contacts and (af(j) or 0) <= 1
+                                and A.special_split(n0)[0] and drained(k0, j)):
+                            end_reason = 'od'   # T-251: the second button came a frame late, the OD version starts over: its own move
+                            break
                         if a.get('use_start'):   # label_capture saw the same move done again (T-214): not a part, whatever its name
                             end_reason, next_name = 'next', nj
                             break
@@ -392,8 +440,11 @@ def facts_from_capture(path, loaded=None):
                 if is_super and j > k0 and not contacts:
                     V, PV = fr[j][o], fr[j - 1][o]
                     if (V.get('action_id') == PV.get('action_id') and V.get('action_frame') == PV.get('action_frame') and not V.get('hitstop')
-                            and V.get('hitstun') == PV.get('hitstun') and V.get('blockstun') == PV.get('blockstun')):
+                            and V.get('hitstun') == PV.get('hitstun') and V.get('blockstun') == PV.get('blockstun')
+                            and (V.get('posX'), V.get('posY')) == (PV.get('posX'), PV.get('posY'))
+                            and af(j) != af(j - 1)):   # its own action_frame held too: rel leaves that frame out already
                         freeze += 1
+                frozen[j] = freeze
                 p = parts[-1]
                 x = af(j) or 0
                 rel = cum + x - p[1] - freeze
@@ -403,26 +454,37 @@ def facts_from_capture(path, loaded=None):
                 # contacts at j
                 if j > 0 and j not in pcontact[s]:
                     V, PV = fr[j][o], fr[j - 1][o]
+                    lone = alone(j)
                     for h in hits_at.get((s, j), ()):
+                        if not contacts and (h.get('attacker_combo_count') or 1) > 1 and bounced(j) or lone and not special0: continue   # T-251: a projectile's hit while the next button came out
                         if h.get('attacker_raw_action_id', h.get('attacker_action_id')) not in {q[0] for q in parts}:
                             continue
                         hr = cum + (h.get('attacker_action_frame') if h.get('attacker_action_frame') is not None else x) - p[1] - freeze
-                        contacts.append(dict(kind='hit', k=j, rel=hr, h=h))
+                        contacts.append(dict(kind='hit', k=j, rel=hr, h=h, alone=lone))
                         hit_roots[h.get('frame')] = root
                     if (V.get('act_st_name') == 'HOLD' and PV.get('act_st_name') != 'HOLD'):
                         contacts.append(dict(kind='grab', k=j, rel=rel))
-                    elif (V.get('blockstun') or 0) > (PV.get('blockstun') or 0) and V.get('act_st_name') not in HIT_ST:
+                    elif (V.get('blockstun') or 0) > max(0, PV.get('blockstun') or 0) and V.get('act_st_name') not in HIT_ST and (special0 or not lone):
                         parry = V.get('act_st_name') == 'PARRY' or PV.get('act_st_name') == 'PARRY'
                         contacts.append(dict(kind='parry' if parry else 'block', k=j, rel=rel, stun=V.get('blockstun'),
-                                             burnout=bool(PV.get('burnout'))))
+                                             burnout=bool(PV.get('burnout')), alone=lone))
                 j += 1
             kend = j
+            if end_reason == 'od':
+                gave_way = (j, dr)
+                k = j; continue
+            own_spawn = any(k0 <= sk < kend and master in {q[0] for q in parts} for sk, master in spawns[s])
+            if not own_spawn and any(not c.get('alone') for c in contacts):
+                # an older projectile's contacts before the move's own strike (T-251); later ones can be its own (Buster Wolf's blast).
+                # Only those the log gives to an object out since before the move: a super's strike can stop the opponent alone too
+                first = next(i for i, c in enumerate(contacts) if not c.get('alone'))
+                contacts = [c for i, c in enumerate(contacts) if i >= first or not object_hit(c['k'], k0 - 1)]
             p = parts[-1]
             if total is None and p[2] is not None and p[3] is not None and p[2] < p[3]:
                 total = cum + p[2] - p[1] - freeze   # ended before its let-go (cancelled, hit): the part's declared margin
             # ---- record
             obs(root, 'start', 'modern' if modern else 'classic')
-            special = n0.startswith(VOTE_PREFIX) or bool(A.special_split(n0)[0])
+            special = special0
             tag = AID.vote_tag(fr, s, k0)
             obs(root, 'vote_m' if modern else 'vote', tag)
             if not modern and special:
@@ -445,10 +507,10 @@ def facts_from_capture(path, loaded=None):
                 if k0 <= sk < kend and master in {q[0] for q in parts}:
                     pp = next((q for q in reversed(parts) if q[4] <= sk), parts[0])
                     cb = sum(((af(parts[i + 1][4] - 1) or 0) - parts[i][1] + 1) for i in range(parts.index(pp)))
-                    obs(root, 'spawn', None, cb + (af(sk) or 0) - pp[1]); break
+                    obs(root, 'spawn', None, cb + (af(sk) or 0) - pp[1] - frozen.get(sk, 0)); break
             if contacts:
                 first = contacts[0]
-                obs(root, 'contact', first['kind'], first['rel'])
+                obs(root, 'contact', 'proj' if first.get('alone') else first['kind'], first['rel'])
                 state = 'dr' if dr else 'normal'
                 # T-128: a meaty = the defender was still down (waking up) after the move started; spacing samples of
                 # specials carry it with the stun and the distance at the start
@@ -711,18 +773,30 @@ def _vals(obs, kind, tag=None, idx=1):
     return out
 
 
-def startup_of(obs):
-    """(startup frame, n contacts at it, n contacts): the smallest contact rel seen at least twice (any when under 3
-    contacts), + 1."""
-    rels = C.Counter()
+def startup_of(obs, known=None):
+    """(startup frame, n contacts from it on, n contacts): the smallest contact rel seen at least twice that starts the move's
+    contacts, + 1. It has to hold, with the EARLY_SPAN frames after it, EARLY_SHARE of them all: a few contacts well before the
+    rest are something else that touched the opponent meanwhile (Terry's 5HK: 2 at frame 3, 1,203 of 1,266 at 12; T-251), while
+    a move that travels or seldom connects at its closest range still starts on its rare first frame, since its next frames
+    follow at once. Any rel when under 3 contacts. The move's own strikes only; its projectile's contacts ('proj') answer
+    when it has no other. known: Capcom's startup for the move. Contacts within a frame of it, two or more,
+    are the move's however rare (Kimberly's 910: 13 of 449 on Capcom's 10, the rest from 13): the share only decides where
+    Capcom has no value or nothing connected there."""
+    every, strikes = C.Counter(), C.Counter()
     for key, n in (obs.get('contact') or {}).items():
         p = _parse(key)
-        if p[1] is not None and p[1] >= 2: rels[p[1]] += n   # contact on the root's first frames: a part read as a root, not a startup
+        if p[1] is None or p[1] < 2: continue   # contact on the root's first frames: a part read as a root, not a startup
+        every[p[1]] += n
+        if p[0] != 'proj': strikes[p[1]] += n
+    rels = strikes or every
     if not rels: return None, 0, 0
     tot = sum(rels.values())
     cand = sorted(r for r, n in rels.items() if n >= 2) if tot >= MIN_N else sorted(rels)
     if not cand: cand = sorted(rels)
-    r = cand[0]
+    r = next((c for c in cand if sum(rels.get(c + i, 0) for i in range(EARLY_SPAN + 1)) >= EARLY_SHARE * tot), cand[0])
+    if isinstance(known, (int, float)):
+        near = [c for c in rels if c < r and abs(c + 1 - known) <= 1]
+        if sum(rels[c] for c in near) >= 2: r = min(near, key=lambda c: (abs(c + 1 - known), -rels[c], c))
     return r + 1, sum(n for q, n in rels.items() if q >= r), tot
 
 
@@ -1028,13 +1102,14 @@ def active_field(obs, f, s_rel):
     return d
 
 
-def measure(obs, char=None, scale_raw=None, air=None, special=None, kind=None, aerial=False):
+def measure(obs, char=None, scale_raw=None, air=None, special=None, kind=None, aerial=False, known=None):
     """Fields from one move's merged obs (one patch). scale_raw: {move id: clean damage} of the character, for the
     starter scaling. air: an air normal (advantage varies with height, T-128); special: a special or super (advantage may
     vary with spacing). Both default to what the obs show ('air' / 'sp' samples). kind: moveframes.kind_of (active frames,
     recovery and the best meaty only for ground normals: on 2026-12-18 recovery from the meaty spread agreed with the wiki /
     FAT on 117 of 128 normals but 27 of 66 other moves, whose multi-hit and travelling active windows the rule doesn't
-    model). aerial: a special started in the air (input 'j.'), whose spread varies with height. Returns {field: {value, n, agree, few, lo?, hi?, varies?, ...}}."""
+    model). aerial: a special started in the air (input 'j.'), whose spread varies with height. known: Capcom's startup, for
+    startup_of. Returns {field: {value, n, agree, few, lo?, hi?, varies?, ...}}."""
     f = {}
     mkind = kind   # (the loops below reuse the name `kind`)
     air = bool(obs.get('air')) if air is None else air
@@ -1044,9 +1119,12 @@ def measure(obs, char=None, scale_raw=None, air=None, special=None, kind=None, a
     is_proj = starts and sum(spawn.values()) / starts >= 0.5
     if is_proj:
         v, nm, n = _mode(spawn)
-        f['startup'] = _field(v + 1, nm, n, source_kind='projectile spawn')
+        if v >= 2: f['startup'] = _field(v + 1, nm, n, source_kind='projectile spawn')   # T-251: an orb put out on the first frames is no attack
+        su, sm, sn = startup_of({'contact': {k: c for k, c in (obs.get('contact') or {}).items() if not k.startswith('proj|')}}, known)
+        if su is not None and su <= v and sn >= MIN_N and sm >= MIN_AGREE * sn:
+            f['startup'] = _field(su, sm, sn)   # T-251: it strikes before its object appears (Bison's Backfist Combo: 17, the mine at 29)
     else:
-        su, nm, n = startup_of(obs)
+        su, nm, n = startup_of(obs, known)
         if su is not None: f['startup'] = _field(su, nm, n)
     if is_proj:
         # projectiles unchanged (T-128 point 7): total on whiff or block, else on hit
@@ -1085,7 +1163,7 @@ def measure(obs, char=None, scale_raw=None, air=None, special=None, kind=None, a
             for oc in ('block', 'hit'):
                 vo, no, n3 = _mode(_vals(obs, 'total', oc) + (_vals(obs, 'total', 'grab') if oc == 'hit' else C.Counter()))
                 if vo is not None and vo != v: f[f'total_{oc}'] = _field(vo, no, n3)
-    if is_proj and 'startup' in f and 'total' in f:
+    if (f.get('startup') or {}).get('source_kind') and 'total' in f:
         f['recovery'] = _field(f['total']['value'] - f['startup']['value'], min(f['total']['agree'] * f['total']['n'], f['startup']['agree'] * f['startup']['n']),
                                min(f['total']['n'], f['startup']['n']), note='frames after the projectile appears until the owner can act (total - startup)')
     s_rel = f['startup']['value'] - 1 if 'startup' in f and not is_proj else None
@@ -2045,6 +2123,7 @@ def build(con=None, patches=None, folder=FRAME_DATA, write_files=True, write_tab
             prev = {(ch, i): dict(v, id=i) for (ch, o), v in prev.items() for i in [MV.move_id(ch, o, before_, patch)] if i is not None}
         before_ = patch
         changed, _ = _patch_moves(patch, folder)
+        later = set().union(*(_patch_moves(p, folder)[0] for p in order if p > patch))   # Capcom's table is the newest patch's (T-251)
         raw_dmg = C.defaultdict(dict)
         for (p, ch, mv), a in per.items():
             if p != patch: continue
@@ -2081,8 +2160,9 @@ def build(con=None, patches=None, folder=FRAME_DATA, write_files=True, write_tab
             elif inp and label and re.search(r'\[[LMH]?(PP|KK|P|K)\]', inp) and '(hold)' not in label:
                 label = f'{base_label(label)} (hold)' + label[len(base_label(label)):]   # T-132: 236[HP] Hooligan Combination (hold)
             bare = no_hitbox(ch, name, label, inp, knd, pool[(ch, MV.move_id(ch, mv, patch, NEWEST))], os.path.join(folder, 'capcom'))
+            known = None if (ch, mv) in later else _capcom_value(ch, dict(label=label, input=inp), folder=folder)
             fields = measure(own_obs(ob) if bare else ob, ch, raw_dmg.get(ch), air=bool(name and name.startswith('ATK_8')) or bool(ob.get('air')),
-                             special=knd in ('special', 'super'), kind=knd, aerial=bool(inp and str(inp).startswith('j.')))
+                             special=knd in ('special', 'super'), kind=knd, aerial=bool(inp and str(inp).startswith('j.')), known=known)
             for fk in ('reach', 'reach_vs_move'):
                 r = ref_get(fd.get(fk), inp) if inp and not bare else None
                 if r and isinstance(r, list) and len(r) >= 3:
@@ -2160,6 +2240,7 @@ def build(con=None, patches=None, folder=FRAME_DATA, write_files=True, write_tab
     if write_table and con is not None:
         _write_table(con, chars)   # the table is internal (sf6.db): it keeps the withheld fields; the export drops them
     gate = {fk: (r['agree'] >= PUBLISH_AGREE if r['n'] else None) for fk, r in rep['fields'].items()}
+    doubts = startup_doubts(chars, folder)   # T-251: after the table (it keeps the values), before the export drops them
     export['gate'] = {fk: ('publish' if g else 'withheld' if g is False else 'no cross-check') for fk, g in gate.items()}
     # withheld from the export (Q5 / P4: publish nothing whose cause is unknown): a field under the 85% gate, and a move's
     # value that disagrees with its wiki / FAT reference (the same value on any patch); the table keeps both
@@ -2170,7 +2251,9 @@ def build(con=None, patches=None, folder=FRAME_DATA, write_files=True, write_tab
         for mvs in by.values():
             for mv in mvs:
                 mv['withheld'] = sorted(fk for fk, fv in mv['fields'].items() if export['gate'].get(fk) == 'withheld'
-                                        or (ch, mv['id'], fk) in bad and bad[(ch, mv['id'], fk)] == fv.get('value'))
+                                        or (ch, mv['id'], fk) in bad and bad[(ch, mv['id'], fk)] == fv.get('value')
+                                        and not (fk in ('startup', 'damage') and fv.get('value') == _capcom_value(ch, mv, fk, folder))   # T-251: Capcom's own row says the same (the others list Lily's plain Condor Spire for the wind one)
+                                        or fk == 'startup' and mv.get('startup_doubt'))
                 for fk in mv['withheld']:
                     mv['fields'].pop(fk, None)
                 public_fields(mv['fields'])
@@ -2185,9 +2268,57 @@ def build(con=None, patches=None, folder=FRAME_DATA, write_files=True, write_tab
             note='Per patch and character: the game action id -> strength (Classic input vote), OD (2-bar drain), button, '
                  'status (pure / shared / od / unknown / part) and the counts. Built by cli.py frames build (T-114 / T-117).',
             patches=ids))
+    L = [f"  {ch} {mv['input']} ({mv['label']}, id {mv['id']}) on {patch}: ours {v}, Capcom {c}: {DOUBTS[why]}"
+         for ch, patch, mv, v, c, why in sorted(doubts, key=lambda d: (d[5], d[0], d[1], d[2]['id'])) if not mv.get('variant_of')]
+    rep['lines'] += ['', f"Startups more than {STARTUP_OFF} frames from Capcom's, left out of the export (T-251; {len(L)}):"] + L
     export['_check'] = rep
     export['_formula'] = formula
     return export
+
+
+DOUBTS = {'object': 'the frame its object appears; its hit comes later',
+          'version': "another version's startup (a boosted or later part): the plain one comes later or earlier",
+          'unexplained': 'no known cause'}
+
+
+def _capcom_value(ch, mv, field='startup', folder=FRAME_DATA):
+    """Capcom's startup (or another field) for a move (a dict with its label and input), or None"""
+    from . import capcom as CC
+    cc_dir = os.path.join(folder, 'capcom')
+    i, _ = CC.match_move(ch, mv, cc_dir)
+    v = CC.load(ch, cc_dir)['moves'][i].get(field) if i is not None else None
+    return v if isinstance(v, (int, float)) else None
+
+
+def startup_doubts(chars, folder=FRAME_DATA):
+    """The measured startups that aren't the startup Capcom's table gives the move, more than STARTUP_OFF frames apart (T-251):
+    [(char, patch, move, value, Capcom's, why)], each move marked startup_doubt {'why', 'value', 'n'} (DOUBTS). build leaves
+    them out of the export, so a reader that asks for the startup gets Capcom's (framedata.lookup) and never compares unlike
+    things: a portal that opens long before it hits, a boosted version's for the plain one's. The mark carries no
+    Capcom value (its table is internal). A move whose patch-notes change (changed_in, or a later patch's) explains an older
+    patch's value isn't marked; one Capcom doesn't list can't be checked."""
+    from . import capcom as CC
+    cc_dir, out = os.path.join(folder, 'capcom'), []
+    for ch, by in chars.items():
+        rows = (CC.load(ch, cc_dir) or {}).get('moves')
+        if not rows: continue
+        last = max(by)
+        changed = {mv['id'] for mvs in by.values() for mv in mvs if mv.get('changed_in')}
+        for patch, mvs in by.items():
+            for mv in mvs:
+                su = mv['fields'].get('startup') or {}
+                v = su.get('value')
+                if v is None or su.get('few') or patch != last and mv['id'] in changed: continue
+                i, _ = CC.match_move(ch, mv, cc_dir)
+                c = rows[i].get('startup') if i is not None else None
+                if not isinstance(c, (int, float)) or abs(v - c) <= STARTUP_OFF: continue
+                name = CC._norm_name(rows[i]['name']).partition('@')[0]
+                ground = lambda x: re.sub(r'^j\.', '', x or '?')   # Viper's air Burning Kick has the ground one's input and label
+                twins = {m.get('startup') for m in rows if CC._norm_name(m['name']).partition('@')[0] == name or ground(m.get('input')) == ground(rows[i].get('input'))}
+                why = 'object' if su.get('source_kind') and v < c else 'version' if v in twins else 'unexplained'
+                mv['startup_doubt'] = dict(why=why, value=v, n=su.get('n'))
+                out.append((ch, patch, mv, v, c, why))
+    return out
 
 
 def relabel(con, folder=FRAME_DATA, dry=False):
