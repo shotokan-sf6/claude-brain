@@ -2,6 +2,9 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.5.32 (2026-12-27, Metric descriptions without a personal name)
+- T-268: bundled tools: metric descriptions without a personal name.
+
 ## 0.5.31 (2026-12-27, Full re-read: throw techs on wake-up, knockdown advantage without freezes, measured startups)
 - Bundled tools: Active on wake-up / Active under pressure and gap lengths after a block (T-250), internal metrics.
 - T-251: bundled tools: measured startups without stray contacts, and Capcom's rows matched by the move's name.

@@ -137,7 +137,7 @@ LENSES = ["Counter-hit at mid range", "Walked in", "Hit walking back", "Hit stan
 SITUATIONS = ["neutral", "pressure", "oki", "punish", "defense"]
 # T-146 (shog, 2026-12-19): the two lenses that replaced "Own offense beaten by a reversal" (shotokan/revlens.py)
 _LENS_NOTE = {
-    "Whiff punished": " Whiffed throws and throw techs left it for their own lenses on 2026-12-26 (shog: whiff punishes exclude throws).",
+    "Whiff punished": " Whiffed throws and throw techs left it for their own lenses on 2026-12-26.",
     "Whiffed throw punished": " A normal throw that missed, punished in its recovery (part of \"Whiff punished\" until 2026-12-26).",
     "Throw tech punished": " A throw tech pressed after blocking or on wake-up that missed, punished in its recovery: likely a shimmy"
         " (part of \"Whiff punished\" until 2026-12-26).",
@@ -682,7 +682,7 @@ ALL += [
 ]
 # ---- sweeps (shog approved 2026-12-16; shotokan/sweeps.py, ingest step 'sweeps'): the base of the sweep share of whiff punishes
 ALL += [
-    B('wp_hits', 'Whiff-punish hits', "The player's hits with the damage lens 'Whiff punished' (the opponent hit while recovering from a whiffed move, or a mid-range counter-hit that was a punish counter): the base of the sweep share (2026-12-16). Since T-61 (2026-12-16) only games whose capture has the counter flags. Punished throws and throw techs are left out since 2026-12-26 (shog: whiff punishes exclude throws)."),
+    B('wp_hits', 'Whiff-punish hits', "The player's hits with the damage lens 'Whiff punished' (the opponent hit while recovering from a whiffed move, or a mid-range counter-hit that was a punish counter): the base of the sweep share (2026-12-16). Since T-61 (2026-12-16) only games whose capture has the counter flags. Punished throws and throw techs are left out since 2026-12-26."),
 ]
 # ---- slides (T-37, shog approved 2026-12-16; shotokan/slides.py, ingest step 'slides'): decision presses of the character's slides
 # (frame_data `slide`, independent of `sweep`) and their first outcome; the whiff punishes started with a slide come from the sweeps step
