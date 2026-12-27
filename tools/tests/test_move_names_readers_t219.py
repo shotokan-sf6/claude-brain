@@ -97,7 +97,7 @@ def test_step_input(monkeypatch):
 def test_a_follow_up_counts_with_its_starter():
     app = lambda lab: bool(T.APPROACH.match(MV.ref_label(lab)))
     assert app('Emergency Stop (Sprint~P)') and app('Emergency Stop (Quick Dash~LK)') and app('Arc Step (Sprint)') and app('Drive Rush') and not app('5MK')
-    assert AA.is_neutral_skip('Silent Step (Hooligan~P)') and AA.is_neutral_skip('Kill Switch (Kill Rush~6P)') and AA.is_neutral_skip("Razor's Edge Slicer (Hooligan)")
+    assert AA.is_neutral_skip('Silent Step (Hooligan~P)') and AA.is_neutral_skip('Kill Switch Break (Kill Rush~6P)') and AA.is_neutral_skip("Razor's Edge Slicer (Hooligan)")
     assert not AA.is_neutral_skip('Reverse Edge') and not AA.is_neutral_skip(None)
     assert not CM.is_cancel('Hun Dun (5LP~LP)') and CM.is_cancel('Senpu Kick (Serenity Stream~MK)')
 

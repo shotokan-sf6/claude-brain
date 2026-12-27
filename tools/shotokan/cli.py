@@ -233,9 +233,23 @@ Database and outputs
   extras (--sets KEY ... | --all | --old-super-labels) [--force] [--limit N]  press_outcomes / fireball_rushes from the captures
                                           (capture_extras.py; backs up first). A relabel needs no --force (T-140); --force redoes games done at the current version;
                                           --old-super-labels picks the games still carrying pre-T-78 super labels (implies --force)
+  turns backfill [--read | --set KEY] [--workers N] [--again]  recount the oki / pressure string, poke, after-block and whiff-window rows, their
+                                          counters and the ingest steps that read them (move_obs and the 2MK count too), from the captures (T-263, T-264,
+                                          shotokan/turnsfill.py); `frames build` afterwards.
+                                          Resumable: --read fills work\\turns-backfill\\cache.db with no lock; without it, the write (needs the lock)
+  hits backfill [--read | --set KEY] [--workers N] [--again]  recount the numbers of the stored combos that depend on when both players were free
+                                          again (knockdown advantage; Drive, super and Drive damage of a combo) and what reads them (knockdowns and safe
+                                          jumps, knockdown advantage per move, punish starters, 2MK Drive Rush cancels), from the captures: routes, labels
+                                          and hit_id stay (T-266, shotokan/hitsfill.py). Resumable: --read fills work\\hits-backfill\\cache.db with no lock;
+                                          without it, the write (needs the lock); `frames build` afterwards
   activity backfill [--set KEY]           Active on wake-up / Active under pressure counters (T-250; set_stats / game_stats act_*) from the
                                           database (backs up first; again after a reversal / wakeup / extras backfill)
   activity show [--player CFN|NAME] [--char C]  both rates by kind of choice beside everyone's (internal, reads only)
+  routes backfill [--read | --set KEY] [--workers N] [--again]  put a move used twice in a row back into the stored combo routes, and redo the
+                                          lethal step of the sets that changed, from the captures (T-267, shotokan/routesfill.py).
+                                          --read fills work\\routes-backfill\\cache.db with no lock (from the reading of `hits backfill` when that is current);
+                                          without it, the write (needs the lock);
+                                          then `carry backfill`, the combo sheets and the route libraries
   uncancelled backfill [--set KEY]        set_stats / game_stats neutral_2mk, uncancelled_2mk (Uncancelled 2MK) from the behaviour
                                           counts, recounting stale ones from the captures first (backs up first)
   sweeps mark [--dry] | backfill [--set KEY] | table  sweeps: write the sweep marks into frame_data\\<char>.json (and list the
@@ -271,7 +285,7 @@ Database and outputs
                                           derived tables in rebuild order, jump_ins and reversal rescore (backs up first)
   superjump show SET_KEY [--player NAME]  one set's super jumps, SJC routes and Drive by category
   superjump table                         C. Viper's jumps, anti-airs and Drive per round (as and against her; for sf6-character-notes)
-  reanalyze --live [--limit N] [--sets KEY,...] [--workers N] [--resume] [--skip-post] [--max-errors N] [--strict] [--out DIR]
+  reanalyze --live [--limit N] [--sets KEY,... | --char NAME] [--workers N] [--resume] [--skip-post] [--max-errors N] [--strict] [--out DIR]
                                           full re-analysis of every stored set (shotokan/reanalyze.py, T-51): the analyzer in N
                                           processes, the normal ingest serially (one writer) keeping the review layer as stored,
                                           then --post; one session lock (waits, never forces), one backup, progress in
@@ -1345,6 +1359,38 @@ def _main(argv=None):
         else:
             sys.exit('whiffs learn [--dry] | backfill [--set KEY] [--workers N]')
         return
+    if cmd == 'turns':   # 2026-12-26: the press-by-press tables from the captures, without a re-analysis (T-263, shotokan/turnsfill.py)
+        from shotokan import store, turnsfill as TF
+        if sub != 'backfill': sys.exit('turns backfill [--read | --set KEY] [--workers N] [--again]')
+        ap = argparse.ArgumentParser(prog='cli.py turns backfill'); ap.add_argument('--set'); ap.add_argument('--workers', type=int)
+        ap.add_argument('--read', action='store_true', help='read the captures into the cache only: no lock, nothing written to sf6.db')
+        ap.add_argument('--again', action='store_true', help='write sets already written from the same reading too')
+        a = ap.parse_args(rest); db = store.default_db()
+        if a.read:
+            print(TF.read(db, a.set, a.workers)); return
+        print('backup:', store.backup_recent(db, 'turns-backfill'))
+        r = TF.write(db, a.set, a.workers, again=a.again)
+        for w in ('skipped', 'failed'):
+            print(f"{w}: {len(r[w])}" + (' ' + ', '.join(r[w]) if r[w] else ''))
+        print(f"{r['sets']} sets, {r['games']} games written; {r['written_before']} sets were already done")
+        if r['failed']: sys.exit(1)
+        return
+    if cmd == 'hits':   # 2026-12-27: the stored combos' numbers from the captures, without a re-analysis (T-266, shotokan/hitsfill.py)
+        from shotokan import store, hitsfill as HF
+        if sub != 'backfill': sys.exit('hits backfill [--read | --set KEY] [--workers N] [--again]')
+        ap = argparse.ArgumentParser(prog='cli.py hits backfill'); ap.add_argument('--set'); ap.add_argument('--workers', type=int)
+        ap.add_argument('--read', action='store_true', help='read the captures into the cache only: no lock, nothing written to sf6.db')
+        ap.add_argument('--again', action='store_true', help='write sets already written from the same reading too')
+        a = ap.parse_args(rest); db = store.default_db()
+        if a.read:
+            print(HF.read(db, a.set, a.workers)); return
+        print('backup:', store.backup_recent(db, 'hits-backfill'))
+        r = HF.write(db, a.set, a.workers, again=a.again)
+        for w in ('skipped', 'failed'):
+            print(f"{w}: {len(r[w])}" + (' ' + ', '.join(r[w]) if r[w] else ''))
+        print(f"{r['sets']} sets, {r['games']} games written, {r['hits']} combos and {r['knockdowns']} knockdowns changed; {r['written_before']} sets were already done")
+        if r['failed'] or r['unmatched']: print('unmatched:', ', '.join(r['unmatched']) or 'none'); sys.exit(1)
+        return
     if cmd == 'activity':   # 2026-12-26: active on wake-up / under pressure (T-250, shotokan/activity.py)
         from shotokan import store, activity as AC
         ap = argparse.ArgumentParser(prog=f'cli.py activity {sub}')
@@ -1365,6 +1411,23 @@ def _main(argv=None):
             print(AC.text(con, pid, a.char)); con.close()
         else:
             sys.exit('activity backfill [--set KEY] | show [--player CFN|NAME] [--char C]')
+        return
+    if cmd == 'routes':   # 2026-12-27: repeated steps in the stored combo routes, without a re-analysis (T-267, shotokan/routesfill.py)
+        from shotokan import store, routesfill as RF
+        if sub != 'backfill': sys.exit('routes backfill [--read | --set KEY] [--workers N] [--again]')
+        ap = argparse.ArgumentParser(prog='cli.py routes backfill'); ap.add_argument('--set'); ap.add_argument('--workers', type=int)
+        ap.add_argument('--read', action='store_true', help='read the captures into the cache only: no lock, nothing written to sf6.db')
+        ap.add_argument('--again', action='store_true', help='write sets already written from the same reading too')
+        a = ap.parse_args(rest); db = store.default_db()
+        if a.read:
+            print(RF.read(db, a.set, a.workers)); return
+        print('backup:', store.backup_recent(db, 'routes-backfill'))
+        r = RF.write(db, a.set, a.workers, again=a.again)
+        for w in ('skipped', 'failed'):
+            print(f"{w}: {len(r[w])}" + (' ' + ', '.join(r[w]) if r[w] else ''))
+        print(f"{r['routes']} routes in {r['changed']} of {r['sets']} sets changed; {r['written_before']} sets were already done; {r['unmatched']} combos not found again")
+        if r['other']: print(f"{r['other']} routes in {len(r['other_sets'])} sets differ in more than a repeat, left alone: " + ', '.join(r['other_sets'][:20]))
+        if r['failed']: sys.exit(1)
         return
     if cmd == 'sweeps':   # 2026-12-16: sweep marks in frame_data and the sweep share of whiff punishes (shotokan/sweeps.py)
         from shotokan import store, sweeps as SW
@@ -1505,12 +1568,20 @@ def _main(argv=None):
         ap.add_argument('--post', action='store_true'); ap.add_argument('--skip-post', action='store_true')
         ap.add_argument('--max-errors', type=int); ap.add_argument('--strict', action='store_true'); ap.add_argument('--out'); ap.add_argument('--live', action='store_true')
         ap.add_argument('--steps')   # 2026-12-17: --post --steps spectra,archetypes
+        ap.add_argument('--char')   # 2026-12-27 (T-265): every set with this character, after a change to its move names
         a = ap.parse_args(argv[1:])
         if a.post and (a.dry or a.resume or a.limit or a.sets or a.skip_post):
             sys.exit('--post runs alone (with --live / --out DIR / --steps at most)')
         if a.steps and not a.post:
             sys.exit('--steps goes with --post')
-        RA.main(sets=_ids(a.sets) if a.sets else None, limit=a.limit, dry=a.dry, workers=a.workers, resume=a.resume,
+        keys = _ids(a.sets) if a.sets else None
+        if a.char:
+            if a.post or a.resume or a.sets: sys.exit('--char goes with a new run, without --sets')
+            from shotokan import store
+            con = store.connect(readonly=True)
+            keys = [k for k, in con.execute('SELECT DISTINCT set_key FROM games WHERE p1_char = ? OR p2_char = ? ORDER BY 1', (a.char, a.char))]; con.close()
+            if not keys: sys.exit(f'no set with {a.char}')
+        RA.main(sets=keys, limit=a.limit, dry=a.dry, workers=a.workers, resume=a.resume,
                 post_only=a.post, skip_post=a.skip_post, max_errors=a.max_errors, out=a.out, live=a.live, strict=a.strict,
                 steps=[x.strip() for x in a.steps.split(',') if x.strip()] if a.steps else None)
         return

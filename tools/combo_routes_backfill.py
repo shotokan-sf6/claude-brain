@@ -9,6 +9,7 @@ usage: combo_routes_backfill.py DB LOG.json [--set SET_KEY ...] [--limit N]
 import json, os, sqlite3, sys, collections as C
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import shared_core_analyze as A, shared_core_db as D, paths
+from shotokan import comboroutes as CR
 
 
 def main():
@@ -38,10 +39,7 @@ def main():
             cand = pool.get((r['round'], r['round_timer'], r['attacker'], r['damage'], r['starter']))
             if not cand or r.get('route') is None: continue
             h = cand.pop(0)
-            con.execute('INSERT OR REPLACE INTO combo_routes VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
-                        (h[0], sk, rid, h[3], h[4], r['route'], r.get('drive_before'), r.get('super_before'), r.get('victim_hp_before'),
-                         r.get('victim_hp_after'), r.get('killed'), r.get('corner_dist_start'), r.get('dist_start'), r.get('stocks_before'),
-                         r.get('attacker_hp_before'), r.get('back_dist_start'), r.get('back_dist_end'), r.get('carry'), r.get('side_switch'), r.get('install'), r.get('stun')))
+            con.execute(CR.INSERT, CR.row(h[0], sk, rid, h[3], h[4], r))
             m += 1
         con.commit()
         done[key] = f'{m}/{len(hits)}'; n['matched'] += m; n['hits'] += len(hits)

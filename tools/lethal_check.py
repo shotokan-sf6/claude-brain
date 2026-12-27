@@ -72,6 +72,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import combo_efficiency as E   # noqa: E402  link rules (COND_ORDER, Links)
 import denjin_charge as DC   # noqa: E402  Ryu's Denjin Charge (T-242)
+from shotokan import comboroutes as CR   # noqa: E402
 from combo_library import CA_RE, route_view   # noqa: E402  Critical Art labels (CA_HIT, CAA, ...; 2026-12-08); a route on one patch (T-105)
 _links = {}   # char -> combo_efficiency.Links: what its opening links need (T-238)
 CORNER = 2.5
@@ -206,12 +207,13 @@ def check(con, set_keys, commit=True):
             if not hp or hp <= 0 or drive is None or sup is None: continue
             pos = 'corner' if cd is not None and cd <= CORNER else 'midscreen'
             cond, meaty = E.start_cond(starter, kind, sit_of.get(hid), any((rid, rnd, a, timer + i) in rush for i in range(3)))
-            b = None if (lone_ok(route, char, kind, rid in fl) and not killed) else best_lethal(char, starter, kind, pos, drive, sup, hp, dist, stocks, att_hp, cond, gpatch, meaty)
+            one = CR.folded(route)   # T-267: the same light twice still reads as the lone light it was before repeats were steps
+            b = None if (lone_ok(one, char, kind, rid in fl) and not killed) else best_lethal(char, starter, kind, pos, drive, sup, hp, dist, stocks, att_hp, cond, gpatch, meaty)
             if not killed and not b: continue
             conf = None
             if b: conf = 'seen killing' if (b[0].get('killed') and b[2] > 1) else 'likely'
             miss = b and not killed
-            mk = ('wrong route' if ' > ' in (route or '') else 'missed confirm') if miss else None
+            mk = ('wrong route' if ' > ' in one else 'missed confirm') if miss else None
             su = int(super_unspent(route, b[0]['route'], b[0].get('super'))) if miss else None
             # T-105: the patch the suggested route's numbers come from, and whether it was last seen before the game's patch
             rp = b[0].get('basis') if miss else None

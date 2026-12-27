@@ -59,8 +59,8 @@ def no_boxes(monkeypatch):
 
 
 def test_move_split_over_two_action_ids_is_one_whiff():
-    # 2MP runs as action 627 (frames 0-9) then 629 (frames 10-25, the frame count going on); margin 26 -> recovery from
-    # frame 9, window 17. p2 is free (walking) when it starts and presses 2MK on 2MP frame 14, hitting on frame 21.
+    # 2MP runs as action 627 (frames 0-9) then 629 (frames 10-25, the frame count going on); margins 26 and 28 -> recovery from
+    # frame 9, window 19 (the whiff's own let-go, T-264; 17 before). p2 is free (walking) when it starts and presses 2MK on 2MP frame 14, hitting on frame 21.
     press = 5 + 14
     def p2(i, s):
         return side(632, i - press, 'ATCK', 1.5) if press <= i < press + 18 else s
@@ -70,7 +70,7 @@ def test_move_split_over_two_action_ids_is_one_whiff():
     # on 2MP frame 19, where p2's own 2MK was already out: 'busy', no chance
     assert len(rows) == 1
     r = rows[0]
-    assert (r['move'], r['window'], r['punisher_state'], r['result']) == ('2MP', 17, 'WALK', 'punished')
+    assert (r['move'], r['window'], r['punisher_state'], r['result']) == ('2MP', 19, 'WALK', 'punished')
     assert r['chance'] and r['why'] is None
 
 

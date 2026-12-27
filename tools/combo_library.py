@@ -89,7 +89,8 @@ def needs(route):
 
 
 def oki(xs):
-    """The advantage a route leaves when it doesn't kill: {adv (median frames), min, max, n, knockdown (most common)}, or None."""
+    """The advantage a route leaves when it doesn't kill: {adv (median frames), min, max, n, knockdown (most common)}, or None. Uses that
+    were cancelled into another move are left out (E.OWN_KD, T-266)."""
     kd = [(x[5], x[6] or 'none') for x in xs if not x[3] and x[5] is not None]
     if not kd: return None
     a = [k for k, _ in kd]
@@ -135,7 +136,7 @@ def patch_fields(xs, starter):
 
 def build(con, char, mn, out_dir=None):
     """Write tools/combos/<slug>.json for one character (out_dir: another folder, for tests; T-105). Returns the path."""
-    rows = con.execute(f'''SELECT r.route, h.starter, h.hit_kind, h.damage, r.killed, r.corner_dist_start, r.dist_start, h.kd_adv, h.knockdown,
+    rows = con.execute(f'''SELECT r.route, h.starter, h.hit_kind, h.damage, r.killed, r.corner_dist_start, r.dist_start, {E.OWN_KD}, h.knockdown,
                                  {CF.flagged_sql('h.replay_id')}, g.patch
                           FROM combo_routes r JOIN hits h USING (hit_id) JOIN sets s ON s.set_key = h.set_key
                           LEFT JOIN games g ON g.replay_id = h.replay_id

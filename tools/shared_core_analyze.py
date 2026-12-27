@@ -11,6 +11,7 @@ import denjin_charge   # Ryu's Denjin Charge from action IDs (T-242, 2026-12-26)
 import kimberly_stocks   # Kimberly's spray cans from action IDs, names and can hits (T-136, 2026-12-18)
 import shared_core_antiair   # jump-ins, and the neutral-skip moves (2026-12-01)
 from shotokan import movelabels as MV   # names by the game's move ids, and the names shown for them (T-219)
+from shotokan import comboroutes as CR   # a route step's repeats, Ed's Kill Rush in a combo (T-265, T-267)
 
 BASE_DAMAGE = {}   # base damage by character and move, from base_damage.json (SuperCombo wiki); used to spot counter hits (first hit x1.15+)
 # Full roster from the SuperCombo wiki (base_damage.json, next to this script).
@@ -574,36 +575,114 @@ def move_family(n):
     return re.sub(r'_(START|END|LAND|LAND_EX|Loop|HIT|MISS|AIR|PART|\d+)$', '', re.sub(r'_PART_(L|M|H|OD)$', '_PART', n or ''))
 
 
-FREE_ACTIONS = ('ATK_', 'SPA_', 'SA', 'CAA', 'NG', 'DPA', 'BAS_JUMP', 'BAS_DASH')   # a new action of these: the player chose it
+FREE_ACTIONS = ('ATK_', 'SPA_', 'SA', 'CAA', 'NG', 'DPA', 'BAS_JUMP', 'BAS_DASH', 'DRIVE_RUSH')   # a new action of these: the player chose it
 FREE_CANCELS = ('ATK_CTA_RUSH', 'ATK_CTA_DASH', 'DRIVE_RUSH', 'DPA', 'BAS_JUMP', 'BAS_DASH')   # movement: free even as a cancel
+LATER_PART = {'END', 'LAND', 'LANDING', 'LOOP', 'HIT', 'MISS', 'FALL', 'RECOVERY', 'PART'}   # a word of the raw name that says: a later part, never a press
+STANCE = 'ATK_S_'   # Alex's Prowler, Chun-Li's Serenity Stream: a stance has no let-go point, so what is done out of it is a new action
 
 
-def attacker_free(fr, a, k_hit, raw, limit=400):
+def chosen_action(n, char=None):
+    """True when the raw name n can be a new action the player chose, for attacker_free (T-266): the game's prefixes (FREE_ACTIONS), a
+    super jump, or any other name the package knows as one of char's moves (is_move: Ed's KILLSTEP_F, Ken's KK_LK_FUNJIN, E. Honda's
+    S_Headbutt_*, Jamie's SPA1_*, M. Bison's HEADPRESS_START, Ingrid's 214P_*). Not a move's later part (LATER_PART), whatever its prefix."""
+    if any(t.upper() in LATER_PART for t in (n or '').split('_')): return False
+    return n.startswith(FREE_ACTIONS) or is_super_jump_start(n) or is_move(n, char)
+
+
+def action_family(n):
+    """The move a raw name belongs to, all its versions, parts and follow-ups alike: 'rolling' for SPA_ROLLING_H_START and
+    SPA_ROLLING_B_H_Loop, 'headpress', 'saa_2', 's_headbutt', 'atk_8mp' for ATK_8MP and ATK_8MP_MP."""
+    b = special_base(n)
+    if b: return b.lower()
+    t = (n or '').lower().split('_')
+    return '_'.join(t[:2]) if len(t[0]) <= 3 else t[0]
+
+
+def let_go(x):
+    """Whether an action had let go by the frame x (its action frame reached margin_frame): True / False, or None when it has no
+    let-go point of its own (margin_frame == end_frame: a stance, a loop, a part running into the next) or the capture doesn't say."""
+    af, mf, ef = x.get('action_frame'), x.get('margin_frame'), x.get('end_frame')
+    return None if None in (af, mf, ef) or mf >= ef else af >= mf - 1
+
+
+def still_busy(cur, n, px, char=None):
+    """The move cur, whose running part has no let-go point (its last frame px), goes on into n: a later part or a follow-up, so its player
+    isn't free yet (Blanka Ball's bounce, Ken's fall out of his level 2, M. Bison's dive out of the Head Press). False out of a stance, when
+    cur is no move (a jump, a wake-up), and when the part ran to its end and n is another move."""
+    if (cur or '').startswith(STANCE) or n.startswith(STANCE) or not is_move(cur, char): return False
+    af, ef = px.get('action_frame'), px.get('end_frame')
+    return None in (af, ef) or af < ef - 1 or action_family(n) == action_family(cur)
+
+
+def attacker_free(fr, a, k_hit, raw, limit=400, char=None):
     """The attacker's first free frame index after their hit at frame index k_hit, for knockdown advantage (hits.kd_adv and
-    shotokan/safejump.py's knockdowns.kd_adv, one rule for both). raw(j) = the attacker's raw action name at frame index j.
-    Free: a movement state or a guard state (DEF), or a new action the attacker chose (FREE_ACTIONS) that is not a later part of the move in
-    progress (its _End / _LAND / Loop part, any case: Guile's SPA_SOMERSAULT_M_End, Cammy's SPA_CANNONSPIKE_LAND_OD) and
-    did not cancel it: the previous frame's action had reached its margin_frame (the action frame at which it lets go;
-    an action with margin_frame >= end_frame, such as a stance or a loop, has no let-go point and any new action is free).
-    A cancel locks the attacker into the new move until that move lets go in turn; a cancel into movement (Drive Rush,
-    Drive Parry, a jump or dash) is free. 2026-12-16 (Full review of 88CEMEJLD, G1 R3 @77): before, any new action was
-    free, so Ryu's 2HP cancelled into a Hashogeki that whiffed on the falling M. Bison read +73; Ryu was free 19 frames
-    before M. Bison. None when the round ends first or no free frame within `limit` frames."""
-    cur = raw(k_hit); ender = move_family(cur)
+    shotokan/safejump.py's knockdowns.kd_adv, one rule for both). raw(j) = the attacker's raw action name at frame index j; char = their
+    character, whose own move names count too (chosen_action).
+    Free: a movement state or a guard state (DEF), or a new action the attacker chose. When the previous action had let go (let_go), any
+    chosen action is new, the same move again too (Kimberly's Sprint after a Sprint follow-up, a second fireball). When it has no let-go
+    point, the new one is a later part or a follow-up and the attacker still busy (still_busy). Before its let-go it is a cancel: the
+    attacker is locked into the new move until that one lets go in turn; a cancel into movement (Drive Rush, Drive Parry, a jump or
+    dash) is free.
+    2026-12-16 (Full review of 88CEMEJLD, G1 R3 @77): before, any new action was free, so Ryu's 2HP cancelled into a Hashogeki
+    that whiffed on the falling M. Bison read +73; Ryu was free 19 frames before M. Bison. T-266 (2026-12-27): only the prefixes counted
+    as chosen, so Ed's Heavy Psycho Blitz read +9 before a Kill Rush and +40 before anything else, and a repeated move read as its own
+    recovery; and a later part with another name read as free (Ken's level 2 +109 for +36).
+    A part that began after the let-go and runs into another move was that move's start under a wrong name (Blanka's Wild Hunt begins on
+    an action the game calls SPA_ROLLING_H_LAND): free on its first frame.
+    None when the round ends first or no free frame within `limit` frames."""
+    cur, late = raw(k_hit), None   # late: the frame a later part began on although the move had let go
     for j in range(k_hit + 1, min(len(fr), k_hit + limit)):
         if fr[j]['round'] != fr[k_hit]['round']: return None
         x, px = fr[j][a], fr[j - 1][a]
         if x.get('act_st_name') in MOVE_STATES or x.get('act_st_name') == 'DEF': return j   # guarding (a proximity guard) is free
+        go, again = let_go(px), x.get('use_start')   # use_start (label_capture): a new use, whatever its name (T-214)
+        if x.get('action_id') == px.get('action_id') and not again:
+            if not go or (x.get('action_frame') or 0) >= px['action_frame']: continue
+            again = True   # the same action from its start again after its let-go
+        n = raw(j)
+        if not again and not (chosen_action(n, char) and (go is not None or not still_busy(cur, n, px, char))):
+            if late is not None and go is None and chosen_action(n, char) and action_family(n) != action_family(cur): return late
+            late = j if go else None
+            cur = n; continue   # the move's own recovery / landing part or a follow-up out of it, or a state that isn't a choice
+        if go is not False or n.startswith(FREE_CANCELS) or is_super_jump_start(n): return j
+        cur, late = n, None   # cancelled into n: not free until n lets go
+    return None
+
+
+def first_choice(fr, a, k_hit, ka, raw, char=None):
+    """The frame from which what the attacker does is a choice after their hit: the first free frame ka (attacker_free), or before it a
+    follow-up they chose out of a move that keeps them busy (Cammy's Slicer out of a Hooligan, Rashid's j.HK out of Wing Stroke). For the
+    first oki choice of shotokan/safejump.py: such a follow-up is their meaty although they were never free before it (T-266). None when
+    ka is None (never free: the round ended) and there was no such follow-up."""
+    cur = raw(k_hit)
+    for j in range(k_hit + 1, len(fr) if ka is None else ka):
+        x, px = fr[j][a], fr[j - 1][a]
+        if fr[j]['round'] != fr[k_hit]['round']: break
         if x.get('action_id') == px.get('action_id') and not x.get('use_start'): continue
         n = raw(j)
-        if not x.get('use_start') and (not n.startswith(FREE_ACTIONS) or move_family(n) == ender or n.upper().endswith(('_LAND', '_END'))
-                                       or _same_move(cur, n)):   # use_start (label_capture): a new use, whatever its name (T-214)
-            cur = n; continue   # the move's own recovery / landing part, or a state that isn't a choice
-        af, mf, ef = px.get('action_frame'), px.get('margin_frame'), px.get('end_frame')
-        # no separate let-go point (margin_frame == end_frame: a stance, a loop, a part running into the next) -> free, as before
-        if None in (af, mf, ef) or mf >= ef or af >= mf - 1 or n.startswith(FREE_CANCELS) or is_super_jump_start(n): return j
-        cur = n   # cancelled into n: not free until n lets go
-    return None
+        if let_go(px) is None and chosen_action(n, char) and action_family(n) != action_family(cur): return j
+        cur = n
+    return ka
+
+
+def kept_busy(fr, a, k_hit, ka, raw, char=None):
+    """True when the attacker went from their hit into another move before they were free on frame ka (attacker_free): a cancel that
+    locked them, or a follow-up out of a move that keeps them busy (Swing Combination into a Hooligan). The advantage is what they
+    really had, but it is that choice's number, not the hitting move's: hits.kd_busy and knockdowns.kd_busy, and everything that
+    pools the advantage per move or route leaves these out (T-266)."""
+    move = pretty(raw(k_hit), char)
+    for j in range(k_hit + 1, ka):
+        x, n = fr[j][a], raw(j)
+        if x.get('action_id') == fr[j - 1][a].get('action_id') and not x.get('use_start'): continue
+        if chosen_action(n, char) and not n.startswith('BAS_') and pretty(n, char) != move: return True
+    return False
+
+
+def hit_before_free(fr, a, k_hit, ka):
+    """True when the attacker was hit or thrown after their own hit and before they were free on frame ka: how long that lasted says
+    nothing about the advantage. Not a trade (hit on the same frame or the next)."""
+    down = lambda j: fr[j][a].get('act_st_name') in ('DAMAGE', 'HOLD')
+    return any(down(j) and not down(j - 1) for j in range(k_hit + 2, ka))
 
 
 FLASH_MOVES = ('ATK_CTA_RUSH', 'ATK_CTA_DASH', 'DRIVE_RUSH', 'SA', 'CAA')   # their start stops the other player: Drive Rush 9-10 frames, supers 50+
@@ -2107,46 +2186,72 @@ def analyze(path, game_no, focus):
     def combo_route(a, ks, ke_, starter, hit_ks=(), cans=()):
         """Route steps between frames ks..ke_: move labels, DR (1-bar Drive Rush from a Drive Parry) / DRC (Drive Rush cancel,
         3 bars; 'DRC (burnout)' when it drains the gauge), SJC (C. Viper's super jump cancel, 1 bar; 2026-12-16), the Drive
-        Parry tap dropped, repeats collapsed. cans: [(frame index, label)] of Kimberly's spray cans that hit in the combo, a step each
-        where it landed (thrown earlier, so not a step of its own; T-136).
+        Parry tap dropped. A move named again is a step only when it is a new use, not a later part or hit of the same one
+        (comboroutes.new_use, T-267). cans: [(frame index, label, throw frame)] of Kimberly's spray cans that hit in the combo, a step
+        each where it landed (thrown earlier, so not a step of its own; T-136).
         With hit_ks (frame indexes of the combo's hits), a move step is kept only if one of those hits lands between its start and
         the next step's start (2026-11-30: drops moves that whiffed inside the combo window); Drive Rush steps are always kept."""
-        steps, prev, prev_raw = [], None, ''
+        steps, prev, prev_raw, first = [], None, '', {}   # first: label -> the action id its last use began with
+
+        def raw_at(j):           # Blanka's roll loop -> the roll that started it
+            nm = mname(names, a, fr[j][a].get('action_id'))
+            if side_char[a] == 'Blanka' and nm and nm.startswith('SPA_ROLLING') and 'START' not in nm:
+                for k_ in range(j - 1, max(-1, j - 150), -1):
+                    raw_ = mname(names, a, fr[k_][a].get('action_id')) or ''
+                    if raw_.startswith(('SPA_ROLLING', 'SPA_BST_ROLLING')) and 'START' in raw_: return raw_
+            return nm
+
+        def began(j, nm):        # the action id a use already running at frame j began with
+            lab, q = pretty(nm, side_char[a]), j
+            while q > 0 and j - q < 120 and not CR.restarted(fr[q][a], fr[q - 1][a]) and not fr[q][a].get('use_start'):
+                n_ = raw_at(q - 1)
+                if not n_ or ROUTE_SKIP.search(n_) or pretty(n_, side_char[a]) != lab: break
+                q -= 1
+            return fr[q][a].get('action_id')
         for j in range(ks, min(len(fr), ke_ + 1)):
             aid = fr[j][a].get('action_id')
-            if aid == prev or aid is None: continue
+            if aid is None: continue
+            over = aid == prev and (fr[j][a].get('use_start') or CR.restarted(fr[j][a], fr[j - 1][a]))
+            if aid == prev and not over: continue
             prev = aid
             nm = mname(names, a, aid)
             if is_super_jump_start(nm):   # C. Viper's super jump cancel (SJC, 1 bar; 2026-12-16: skipped as BAS_ before)
                 prev_raw = nm
-                if not (steps and steps[-1][1] == 'SJC'): steps.append((j, 'SJC'))
+                if not (steps and steps[-1][1] == 'SJC'): steps.append((j, 'SJC', False))
                 continue
             if not nm or ROUTE_SKIP.search(nm): continue
             if steps and MV.is_part(nm): prev_raw = nm; continue   # the last step's own later part (T-219)
-            if side_char[a] == 'Blanka' and nm.startswith('SPA_ROLLING') and 'START' not in nm:   # roll loop -> the roll that started it
-                for k_ in range(j - 1, max(-1, j - 150), -1):
-                    raw_ = mname(names, a, fr[k_][a].get('action_id')) or ''
-                    if raw_.startswith(('SPA_ROLLING', 'SPA_BST_ROLLING')) and 'START' in raw_:
-                        nm = raw_; break
+            nm = raw_at(j)
             lab = pretty(nm, side_char[a])
             if a in STK and mai_stocks.is_powered(aid, fr[j - 1][a].get('action_id') if j else None, fr[j][a].get('act_st_name')): lab += ' (Homura)'
+            if over and (not steps or steps[-1][1] != lab): continue   # an action starting over is only ever a repeat of the last step
             if lab == 'Drive Rush':
                 lab = 'DR' if prev_raw.startswith('DPA') else 'DRC'
                 if lab == 'DRC' and not fr[j - 1][a].get('burnout') and any(fr[x][a].get('burnout') for x in range(j, min(len(fr), j + 20))):
                     lab = 'DRC (burnout)'
             prev_raw = nm
-            if lab == 'Drive Parry' or (steps and steps[-1][1] == lab): continue
-            steps.append((j, lab))
-        if cans: steps = sorted(steps + list(cans))
+            if lab == 'Drive Parry': continue
+            again = False
+            if lab in first and not lab.startswith('DR'):
+                k_, start = first[lab]
+                again = CR.new_use(fr[j][a], fr[j - 1][a], start, lab, MV.is_part(nm), between=steps[-1][1] != lab,
+                                   free=any(fr[x][a].get('act_st_name') in MOVE_STATES and fr[x][a].get('action_id') != aid for x in range(max(k_, steps[-1][0]), j)))
+            if steps and steps[-1][1] == lab and not again: continue
+            if again or lab not in first: first[lab] = (j, aid if steps or j > ks else began(j, nm))
+            steps.append((j, lab, again))
+        thrown = {}
+        for j, lab, t_ in sorted(cans):   # one can is one step however often it hits; another throw is a new one
+            steps.append((j, lab, thrown.get(lab) not in (None, t_))); thrown[lab] = t_
+        steps.sort(key=lambda x: x[0])
         if hit_ks or cans:
-            kept = []
-            for n_, (j, lab) in enumerate(steps):
+            kept, at_ = [], {(j, lab) for j, lab, _ in cans}
+            for n_, (j, lab, again) in enumerate(steps):
                 end = steps[n_ + 1][0] if n_ + 1 < len(steps) else ke_ + 1
-                if lab.startswith(('DR', 'DRC', 'SJC')) or (j, lab) in cans or any(j <= h < end for h in hit_ks): kept.append(lab)
-            out = [x for i, x in enumerate(kept) if not i or kept[i - 1] != x]
+                if lab.startswith(('DR', 'DRC', 'SJC')) or (j, lab) in at_ or any(j <= h < end for h in hit_ks): kept.append((lab, again))
+            out = [lab for i, (lab, again) in enumerate(kept) if not i or kept[i - 1][0] != lab or again]
             while out and out[-1].startswith(('DR', 'DRC', 'SJC')): out.pop()   # a rush (or super jump) after the last hit isn't part of the combo
         else:
-            out = [lab for _, lab in steps]
+            out = [x[1] for x in steps]
         idx = next((i for i, x in enumerate(out) if x == starter or x == starter + ' (Homura)'), None)
         if idx is not None: out = out[idx:]
         return ' > '.join(out)
@@ -2186,7 +2291,7 @@ def analyze(path, game_no, focus):
                 if 'DN_STD' in n_: rise = 'hard knockdown'
         # attacker free: first frame after the last hit in a movement state, or starting a new action they chose that is not
         # the move's own recovery part and not a cancel (attacker_free, shared with shotokan/safejump.py; 2026-12-16)
-        ka = None if r['hit_kind'] == 'armor' else attacker_free(fr, a, kl, lambda j: mname(names, a, fr[j][a].get('action_id')))
+        ka = None if r['hit_kind'] == 'armor' else attacker_free(fr, a, kl, lambda j: mname(names, a, fr[j][a].get('action_id')), char=side_char[a])
         r['kd_adv'] = (kv - ka) if (kv is not None and ka is not None) else None
         if r['kd_adv'] is not None and kv > ka: r['kd_adv'] -= flash_frames(fr, a, ka, kv, lambda j: mname(names, a, fr[j][a].get('action_id')))   # T-248
         # a player who was only free after the round's end: how long that took is up to the frames the recording kept (T-195)
@@ -2202,6 +2307,8 @@ def analyze(path, game_no, focus):
         if r['kd_adv'] is not None and not knocked and ka > kv and any((fr[j][v].get('blockstun') or 0) > 0
                                                                        or fr[j][a].get('act_st_name') in ('DAMAGE', 'HOLD') for j in range(kv, ka)):
             r['kd_adv'] = None
+        if r['kd_adv'] is not None and hit_before_free(fr, a, kl, ka): r['kd_adv'] = None
+        r['kd_busy'] = None if r['kd_adv'] is None else int(kept_busy(fr, a, kl, ka, lambda j: mname(names, a, fr[j][a].get('action_id')), side_char[a]))
         r['knockdown'] = rise or ('knockdown' if knocked else None)
         # spend inside the combo: from 20 frames before the first hit (raw Drive Rush / Drive Impact in) to the attacker being free
         ke = ka or min(len(fr) - 1, kl + 60)
@@ -2225,10 +2332,10 @@ def analyze(path, game_no, focus):
         # life before / after, so the database can hold every combo and a route library can be checked for missed lethals
         # Kimberly's cans that hit in the combo (T-136): a step where each one landed, and their hits aren't the button's she was in
         cans_ = [(k_of(h['frame']), pretty(CAN[(a, h['frame'])][0], side_char[a]), CAN[(a, h['frame'])][1]) for h in c['hits'] if (a, h['frame']) in CAN]
-        r['route'] = combo_route(a, max(0, k0 - 25), kl, r['starter'], sorted(k_of(h['frame']) for h in c['hits'] if (a, h['frame']) not in CAN), [x[:2] for x in cans_])
+        r['route'] = combo_route(a, max(0, k0 - 25), kl, r['starter'], sorted(k_of(h['frame']) for h in c['hits'] if (a, h['frame']) not in CAN), cans_)
         if not r['route']: r['route'] = projectile_step(a, [k_of(h['frame']) for h in c['hits']])   # T-219
         if r['hit_kind'] == 'armor':   # no combo: no combo_routes row (route library, lethal check, combo efficiency), no knockdown
-            r['route'], r['knockdown'], r['kd_adv'] = None, None, None
+            r['route'], r['knockdown'], r['kd_adv'], r['kd_busy'] = None, None, None, None
         before = fr[max(0, c.get('grab', k0) - 1)]   # a grab whose hold took life before its logged hit: from the grab on (T-224)
         r['drive_before'] = round((before[a].get('drive') or 0) / 10000, 2)
         r['super_before'] = round((before[a].get('super') or 0) / 10000, 2)
@@ -2260,6 +2367,7 @@ def analyze(path, game_no, focus):
         vx1, ax1 = end_[v].get('posX'), end_[a].get('posX')   # side switch: the players swapped sides (a corner escape, or giving the corner up)
         r['side_switch'] = int((cs > ax_) != (vx1 > ax1)) if None not in (cs, ax_, vx1, ax1) and cs != ax_ and vx1 != ax1 else None
         r['stun'] = stun_at(fr, k0, v)
+        r['kill_rush_frame'], r['kill_rush_height'] = CR.kill_rush(fr, a, v, sorted(k_of(h['frame']) for h in c['hits'])) if side_char[a] == 'Ed' else (None, None)   # T-265
         r['install'] = int((fr[k0][a].get('buff') or 0) > 0)   # level 2 install / mode running at the first hit (buff = style_timer; 2026-12-02)
 
     # contact gains / losses and parry regain, per player per round (added to the resource rows)

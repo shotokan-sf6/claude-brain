@@ -336,6 +336,10 @@ def pos_bucket(d):
     return None if d is None else 0 if d <= CORNERED else 1 if d <= 3 else 2 if d <= 5 else 3 if d <= 10 else 4
 
 
+# the advantage as the combo's own number: empty when the attacker went into another move out of its last hit (hits.kd_busy, T-266)
+OWN_KD = 'CASE WHEN h.kd_busy = 1 THEN NULL ELSE h.kd_adv END'
+
+
 def kd_bucket(kn, kd):
     return None if kd is None else ('KD' if kn else 'noKD', min(50, max(-10, (kd // 10) * 10)))
 
@@ -353,7 +357,7 @@ def calibrate(con):
                 else: l += dmg
         return g, l, o
     oki = C.defaultdict(list); pos = C.defaultdict(list)
-    for rid, rnd, t, a, kd, kn, be in con.execute(f"""SELECT h.replay_id, h.round, h.round_timer, h.attacker_id, h.kd_adv, h.knockdown, r.back_dist_end
+    for rid, rnd, t, a, kd, kn, be in con.execute(f"""SELECT h.replay_id, h.round, h.round_timer, h.attacker_id, {OWN_KD}, h.knockdown, r.back_dist_end
             FROM hits h JOIN combo_routes r USING (hit_id) JOIN sets s ON s.set_key = h.set_key WHERE {X} AND h.hit_kind != 'throw' AND r.killed = 0"""):
         b = kd_bucket(kn, kd)
         if b: oki[b].append(after(rid, rnd, t, a, 6)[2])
@@ -408,16 +412,19 @@ def build(con):
         rush.add((rid, rnd, pid, t))
     lu = link_uses(con)
     links = {ch: Links(ch, lu.get(ch)) for ch, in con.execute('SELECT DISTINCT attacker_char FROM hits')}
-    rows = []
-    for (hid, rid, rnd, t, aid, ch, st, kind, sit, dmg, ds, dg, ss, kn, kd, bs, be, carry, route, sw, dst, inst, stn, vstate, flg) in con.execute(f"""
+    rows, own = [], C.defaultdict(list)   # own: the route's own advantage, for the uses that were cancelled into another move
+    found = con.execute(f"""
             SELECT h.hit_id, h.replay_id, h.round, h.round_timer, h.attacker_id, h.attacker_char, h.starter, h.hit_kind, h.situation, h.damage,
-                   h.drive_spent, h.drive_gained, h.super_spent, h.knockdown, h.kd_adv, r.back_dist_start, r.back_dist_end, r.carry, r.route, r.side_switch, r.dist_start, r.install, r.stun, h.victim_state,
+                   h.drive_spent, h.drive_gained, h.super_spent, h.knockdown, {OWN_KD}, h.kd_busy, r.back_dist_start, r.back_dist_end, r.carry, r.route, r.side_switch, r.dist_start, r.install, r.stun, h.victim_state,
                    {CF.flagged_sql('h.replay_id')}
             FROM hits h JOIN combo_routes r USING (hit_id) JOIN sets s ON s.set_key = h.set_key
-            WHERE {X} AND h.hit_kind NOT IN ('throw', 'reversal') AND r.killed = 0 AND r.carry IS NOT NULL"""):
+            WHERE {X} AND h.hit_kind NOT IN ('throw', 'reversal') AND r.killed = 0 AND r.carry IS NOT NULL""").fetchall()
+    for x in found:
+        if x[14] is not None: own[(x[5], x[19], bool(x[13]))].append(x[14])
+    for hid, rid, rnd, t, aid, ch, st, kind, sit, dmg, ds, dg, ss, kn, kd, busy, bs, be, carry, route, sw, dst, inst, stn, vstate, flg in found:
         ds, dg, ss = ds or 0, dg or 0, ss or 0
         cond = links[ch].cond(route, *start_cond(st, kind, sit, any((rid, rnd, aid, t + i) in rush for i in range(3))))
-        oki = oki_value(kn, kd)
+        oki = oki_value(kn, S.median(own[(ch, route, bool(kn))]) if busy and own.get((ch, route, bool(kn))) else kd)
         value = dmg + POS[pos_bucket(be)] - POS[pos_bucket(bs)] + oki
         db, sb = PER.get(ch, (DRIVE_BAR, SUPER_BAR))
         cost = max(0, ds - dg) * db + ss * sb
@@ -455,7 +462,7 @@ def build(con):
                           position=pos, route=route, n=len(xs), low_starter=bool(LOW.match(xs[0]['starter'] or '')),
                           side_switch=round(100 * sum(x['side_switch'] for x in xs) / len(xs)), damage=md('damage'), carry=round(md('carry'), 2),
                           cornered=round(100 * sum(x['ends_cornered'] for x in xs) / len(xs)), kd=round(100 * sum(bool(x['knockdown']) for x in xs) / len(xs)),
-                          kd_adv=S.median([x['kd_adv'] for x in xs if x['kd_adv'] is not None] or [0]), oki=md('oki'), drive=md('drive'), super=md('super'),
+                          kd_adv=S.median(kds) if (kds := [x['kd_adv'] for x in xs if x['kd_adv'] is not None]) else None, oki=md('oki'), drive=md('drive'), super=md('super'),
                           value=md('value'), cost=md('cost'), net=md('net')))
     by = C.defaultdict(list)
     for t in table: by[(t['char'], t['starter'], t['cond'], t['position'])].append(t)
@@ -479,7 +486,7 @@ def main():
         for t in sorted(table, key=lambda t: (t['cond'], t['position'], -t['net'])):
             if (want_c and t['char'] != want_c) or (want_s and t['starter'] != want_s): continue
             print(f"{t['cond']:<8} {t['position']:<9} {t['route'][:64]:<64} n={t['n']:<3} dmg {t['damage']:>5.0f} carry {t['carry']:>5.2f} "
-                  f"kd {t['kd_adv']:>+4.0f} net {t['net']:>5.0f} eff {t['spend_eff']} req {t['requires']}{' standing' if t['standing_only'] else ''}")
+                  f"kd {'' if t['kd_adv'] is None else format(t['kd_adv'], '+.0f'):>4} net {t['net']:>5.0f} eff {t['spend_eff']} req {t['requires']}{' standing' if t['standing_only'] else ''}")
     if arg('--json'):
         json.dump(dict(calibration=cal, routes=table), open(arg('--json'), 'w', encoding='utf-8'), indent=1)
 

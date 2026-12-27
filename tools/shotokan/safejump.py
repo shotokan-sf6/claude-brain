@@ -131,7 +131,8 @@ COLS = ('set_key', 'replay_id', 'round', 'round_timer', 'kd_frame', 'wake_frame'
         'choice', 'frame_kill', 'press_move', 'press_rel',
         'jump_class', 'jump_dir', 'jump_rel', 'land_rel', 'dist_jump', 'air_move', 'air_rel', 'air_active', 'contact', 'contact_rel',
         'parry', 'land_adv', 'def_drive', 'next_kind', 'next_move', 'next_result', 'exception',
-        'def_drive_w', 'def_super_w', 'def_burnout_w', 'def_stock_w', 'rev_move', 'rev_startup', 'sj_magic')   # T-164
+        'def_drive_w', 'def_super_w', 'def_burnout_w', 'def_stock_w', 'rev_move', 'rev_startup', 'sj_magic',   # T-164
+        'kd_busy')   # T-266
 KEYS = (('sj_kd', 'sj_avail', 'sj_avail_safe', 'sj_avail_jump') + tuple(f'sj_kd_{c}' for _, c in CHOICES) +
         tuple(f'sj_safe_{r}' for r in SAFE_RES) +
         ('sj_safe_adv_n', 'sj_safe_adv', 'sj_safe_drive', 'sj_safe_net_n', 'sj_safe_net',
@@ -311,7 +312,7 @@ def facts_from_capture(path, loaded=None):
                 kd_move = f'{char[a]} {A.pretty(rn, char[a])}' if rn else None
             # the analyzer's own rule (shared_core_analyze.attacker_free, 2026-12-16): not free in the move's own recovery
             # part or in a move cancelled from the knockdown hit (Ryu 2HP > a whiffed Hashogeki read +73, was +19)
-            ka = A.attacker_free(fr, a, kh, lambda j: raw(a, j)) if kh is not None else None
+            ka = A.attacker_free(fr, a, kh, lambda j: raw(a, j), char=char[a]) if kh is not None else None
             frozen = A.flash_frames(fr, a, ka, W, lambda j: raw(a, j)) if W is not None and ka is not None else 0   # T-248
             kind = 'knockdown'
             for j in range(kh if kh is not None else r0, e):
@@ -321,11 +322,12 @@ def facts_from_capture(path, loaded=None):
                 if 'DN_STD' in nn: kind = 'hard knockdown'
             base = dict(side_att=a, side_def=o, round=rnd + 1, round_timer=fr[kh if kh is not None else r0].get('round_timer'),
                         kd_frame=fr[kh if kh is not None else r0].get('i'), wake_frame=W, kd_move=kd_move, kd_kind=kind,
-                        kd_adv=(W - ka - frozen) if (W is not None and ka is not None) else None,
+                        kd_adv=(W - ka - frozen) if W is not None and ka is not None and not A.hit_before_free(fr, a, kh, ka) else None, kd_busy=None,
                         choice=None, frame_kill=None, press_move=None, press_rel=None, jump_class=None, jump_dir=None,
                         jump_rel=None, land_rel=None, dist_jump=None, air_move=None, air_rel=None, contact=None, contact_rel=None,
                         parry=None, land_adv=None, def_drive=None, next_kind=None, next_move=None, next_result=None,
                         def_cornered=None, dist_free=None, def_drive_w=None, def_super_w=None, def_burnout_w=None, def_stock_w=None)
+            if base['kd_adv'] is not None: base['kd_busy'] = int(A.kept_busy(fr, a, kh, ka, lambda j: raw(a, j), char[a]))
             if W is None:
                 base['choice'] = 'round ended'; rows.append(base); continue
             gs = G.state_at(fr, W, maxhp)
@@ -339,10 +341,10 @@ def facts_from_capture(path, loaded=None):
             # ---- the defender's parry in the 30 frames from W: perfect (ParryJust) / regular
             if any(W - 2 <= q <= W + PARRY_WINDOW for q in pj.get(o, ())): base['parry'] = 'perfect'
             elif any(st(o, x) == 'PARRY' for x in range(W, min(n_, W + PARRY_WINDOW + 1)) if same(x, rnd)): base['parry'] = 'regular'
-            if ka is None:
+            start, stop = A.first_choice(fr, a, kh, ka, lambda j: raw(a, j), char[a]) if kh is not None else None, W + OKI_AFTER
+            if start is None or ka is None and start > stop:
                 base['choice'] = 'nothing'; rows.append(base); continue
-            # ---- the attacker's first oki choice: events from the free frame to W + OKI_AFTER, in order
-            start, stop = ka, W + OKI_AFTER
+            # ---- the attacker's first oki choice: events from the free frame (or a follow-up before it, T-266) to W + OKI_AFTER, in order
             jumps = [j for j in jump_starts(a, start, min(stop, W + LATE_JUMP)) if same(j, rnd)]
             spans = {j: jump_span(a, j) for j in jumps}
             in_air = set()

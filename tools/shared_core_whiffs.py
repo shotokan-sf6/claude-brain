@@ -29,6 +29,10 @@ A move whose action ID changes part-way (Sagat 2MP: 627 for action frames 0-9, t
 is one move (T-137, 2026-12-18): a frame continues the move when the action ID is the same, or the move name is the same and
 the action frame counts on by one. Before, the second ID read as a new whiff starting at frame 10, its window measured from
 there (the punisher's own button already out: 'busy').
+How long the recovery lasts is the whiff's own length (T-264, 2026-12-26): a second ID the move goes on under carries the
+real let-go (Sagat 2MP: the first ID says 26, which is the length on hit and block, the whiff's second says 28), so the
+window runs to the last ID's margin_frame (let_go), never the first's plus extra frames. One the game doesn't name counts too
+(shared_core_turns.goes_on). A whiff hit before its second ID started keeps the first ID's length (1-4 frames short).
 Reach (2026-12-05): when both characters have a box library (frame_data/<char>_boxes.json, box_library.py from the
 training-mode box_probe.lua), a button reaches when its hitbox front (from where it started, forward travel included when the probe shows it)
 plus the whiffer's hurtbox front on the frame the hit would arrive covers the distance between them, checked for every
@@ -181,12 +185,26 @@ def best_button_box(fdp, libp, front, fr, w, p, ws, win, edge=False, press0=None
 
 def continues(a, b, w, names, mname):
     """Frame b carries on frame a's move for side w: same round and the same action ID, or the same move name with the
-    action frame counting on by one (a move that changes action ID part-way, T-137)."""
+    action frame counting on by one (a move that changes action ID part-way, T-137), or a later part the move list names
+    otherwise or not at all (shared_core_turns.goes_on, T-264: Lily's 4HP whiffs on an id without a name)."""
+    from shared_core_turns import goes_on
     if a['round'] != b['round']: return False
     x, y = a[w].get('action_id'), b[w].get('action_id')
     if x == y: return True
     return (mname(names, w, x) == mname(names, w, y) and b[w].get('action_frame') is not None
-            and b[w].get('action_frame') == (a[w].get('action_frame') or 0) + 1)
+            and b[w].get('action_frame') == (a[w].get('action_frame') or 0) + 1) or not a[w].get('tap_start') and goes_on(names, w, mname, b[w], a[w])   # tap_start: startup with a clock of its own (T-196)
+
+
+def let_go(fr, w, i, j):
+    """The action frame at which the whiff over frames i..j lets go. Many normals whiff on a second action ID with a later
+    let-go frame than the first one's, which is the length on hit or block (T-264: Sagat 2MP 28 against 25), so it is taken
+    from the last ID the action frame counted on into. None when the capture has no let-go frame."""
+    m = fr[i][w].get('margin_frame')
+    for k in range(i + 1, j + 1):
+        a, b = fr[k - 1][w], fr[k][w]
+        if (b.get('action_frame') or 0) < (a.get('action_frame') or 0): break   # the button again: a press of its own
+        if b.get('action_id') != a.get('action_id'): m = b.get('margin_frame') or m
+    return m
 
 
 def pressed_into(fr, p, i, ws, hx, names, mname):
@@ -228,7 +246,7 @@ def whiff_windows(fr, names, side_name, side_char, other, frame_data, mname, pre
             if S is None or not Ac or Ac <= 0:   # an active of 0 is no value (as shared_core_turns.active_frames)
                 i = j + 1; continue
             if began < i: S -= fr[began][w]['tap_start']    # T-196 / T-219: this action starts that many frames into the move, so its own startup is that much less
-            margin = f[w].get('margin_frame') or (j - i + 1)
+            margin = let_go(fr, w, i, j) or (j - i + 1)
             rec0 = S + Ac - 1                     # action frame where recovery starts (0-based)
             win = margin - rec0
             seg = fr[i:j + 1]

@@ -155,7 +155,9 @@ CREATE TABLE IF NOT EXISTS capture_extras_done (replay_id TEXT PRIMARY KEY, vers
 
 CREATE TABLE IF NOT EXISTS combo_routes (   -- 2026-11-30: one row per combo (hits row): the route in shog's notation (DR / DRC), resources and life around it
   hit_id INTEGER PRIMARY KEY REFERENCES hits ON DELETE CASCADE, set_key TEXT, replay_id TEXT, attacker_id INTEGER, attacker_char TEXT,
-  route TEXT, drive_before REAL, super_before REAL, victim_hp_before INTEGER, victim_hp_after INTEGER, killed INTEGER, corner_dist_start REAL, dist_start REAL, stocks_before INTEGER, attacker_hp_before INTEGER, back_dist_start REAL, back_dist_end REAL, carry REAL, side_switch INTEGER, install INTEGER, stun INTEGER);
+  route TEXT, drive_before REAL, super_before REAL, victim_hp_before INTEGER, victim_hp_after INTEGER, killed INTEGER, corner_dist_start REAL, dist_start REAL, stocks_before INTEGER, attacker_hp_before INTEGER, back_dist_start REAL, back_dist_end REAL, carry REAL, side_switch INTEGER, install INTEGER, stun INTEGER,
+  kill_rush_frame INTEGER, kill_rush_height REAL);   -- T-265 (2026-12-27), Ed only: frames of Kill Rush before the combo's first Kill Switch that hit
+  -- (11 / 12 Break, 13+ Chaser) and the opponent's height in capture units at the hit before the rush (0 = grounded); comboroutes.kill_rush
 CREATE INDEX IF NOT EXISTS ix_routes_char ON combo_routes(attacker_char);
 
 CREATE TABLE IF NOT EXISTS corner_time (
@@ -178,6 +180,8 @@ CREATE TABLE IF NOT EXISTS hits (
   attacker_id INTEGER, victim_id INTEGER, attacker_char TEXT, victim_char TEXT, damage INTEGER, starter TEXT, hits_in_combo INTEGER,
   hit_kind TEXT, anti_air INTEGER, situation TEXT, lens TEXT, victim_state TEXT, victim_move TEXT, note TEXT,
   drive_spent REAL, super_spent REAL, drive_gained REAL, drive_damage REAL, knockdown TEXT, kd_adv INTEGER, corner_dist REAL, victim_drive_after REAL, recoverable INTEGER, white_cashed INTEGER,
+  kd_busy INTEGER,         -- T-266 (2026-12-27): 1 = out of the last hit the attacker went into another move that kept them busy (a cancel, a follow-up): kd_adv is what they had,
+                           -- not the combo's own number, and per-move / per-route values leave the row out; 0; NULL without kd_adv
   starter_guard TEXT);   -- T-173 (2026-12-22): how the starter must be blocked: low / mid / overhead / throw / none / unblockable (the first hit's;
   -- shotokan/guard.py from frame_data `guard`, FAT atkLvl; jump-ins read overhead, guard.is_jump tells them apart); NULL when the starter isn't matched. Ingest step `guard`
 CREATE INDEX IF NOT EXISTS ix_hits_set ON hits(set_key);
@@ -433,7 +437,7 @@ CREATE TABLE IF NOT EXISTS move_obs (             -- per set, player, character 
   name TEXT,               -- the game's animation name of that id (the capture's move names, before the analyzer renames)
   starts INTEGER,          -- times the move was started in the set
   modern_starts INTEGER,   -- of those, on Modern controls (never in the strength vote, T-117)
-  obs TEXT,                -- JSON {kind: {"tag|v1|v2": n}}: start / vote / vote_m / motion / od, total, contact, block / hit / ch / pc (state|adv|first contact), onhit, dmg / dmg_total / scale2, drv, sup, hitstop, spawn, chain, cancel, kd (moveframes.py module doc)
+  obs TEXT,                -- JSON {kind: {"tag|v1|v2": n}}: start / vote / vote_m / motion / od, total, contact, block / hit / ch / pc (state|adv|first contact), onhit, dmg / dmg_total / scale2, drv, sup, hitstop, spawn, chain, cancel, kd, len / len_id (T-264: a normal's length by result) (moveframes.py module doc)
   PRIMARY KEY (set_key, player_id, char, move_id));
 CREATE INDEX IF NOT EXISTS ix_move_obs_char ON move_obs(char, move_id);
 CREATE TABLE IF NOT EXISTS move_frames (          -- our own move property reference per patch, character and move, one row per field (T-114, 2026-12-17; cli.py frames build from move_obs; exported to frame_data\move_frames.json)
@@ -442,7 +446,7 @@ CREATE TABLE IF NOT EXISTS move_frames (          -- our own move property refer
   label TEXT,              -- the analyzer's label with the strength from the id map ("Spiral Arrow (M)")
   kind TEXT,               -- normal / special / super / throw / drive / unique / other
   strength TEXT,           -- L / M / H / OD from the id map (shotokan/actionids.py), NULL when not pinned
-  field TEXT,              -- startup, active, total, total_whiff, recovery, recovery_whiff, block_adv, hit_adv (the normal value: a clean hit on the first active frame, T-128), ch_adv, pc_adv, *_dr, meaty_* (internal), effect_* (internal), damage, drive_*, super_*, hitstop_*, kd_adv*, reach, cancels ... (moveframes.FIELDS)
+  field TEXT,              -- startup, active, total, total_whiff, len_whiff / len_hit / len_block (T-264: a normal's length by result), whiff_id (internal), recovery, recovery_whiff, block_adv, hit_adv (the normal value: a clean hit on the first active frame, T-128), ch_adv, pc_adv, *_dr, meaty_* (internal), effect_* (internal), damage, drive_*, super_*, hitstop_*, kd_adv*, reach, cancels ... (moveframes.FIELDS)
   value,                   -- the value (frames, damage, gauge units: 10,000 = one Drive bar; reach in units, squares = units / 2; text for on_hit / cancels)
   n INTEGER,               -- samples
   agree REAL,              -- share of samples at the value (constants)
@@ -485,7 +489,8 @@ CREATE TABLE IF NOT EXISTS knockdowns (           -- one row per knockdown: knoc
   def_drive_w INTEGER, def_super_w INTEGER, def_burnout_w INTEGER,   -- the defender's Drive (0-60,000), super (0-30,000) and burnout (0 / 1) on the wake-up frame (T-164)
   def_stock_w INTEGER,     -- Lily's counted Condor Wind stocks on the wake-up frame (shotokan/wakerev.lily_stocks); NULL for other characters (T-164)
   rev_move TEXT, rev_startup INTEGER,   -- the defender's fastest usable reversal against a jump-in there ('<Char> <move>', its startup; shotokan/wakerev.py; Lily's enhanced Tomahawk Buster from the counted stock alone ends '(likely: stock counted from her actions)'); NULL: none usable (T-164)
-  sj_magic INTEGER);       -- the safe-jump number against this defender: sj_need - (rev_startup - 5); sj_need when no reversal was usable; NULL for Dhalsim (T-164)
+  sj_magic INTEGER,        -- the safe-jump number against this defender: sj_need - (rev_startup - 5); sj_need when no reversal was usable; NULL for Dhalsim (T-164)
+  kd_busy INTEGER);        -- hits.kd_busy's rule: 1 = kd_adv belongs to the move they cancelled into, not to kd_move (T-266)
 CREATE INDEX IF NOT EXISTS ix_knockdowns_set ON knockdowns(set_key);
 CREATE INDEX IF NOT EXISTS ix_knockdowns_att ON knockdowns(attacker_id, attacker_char);
 CREATE INDEX IF NOT EXISTS ix_knockdowns_def ON knockdowns(defender_id, defender_char);

@@ -2,6 +2,12 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.5.33 (2026-12-27, Whiff lengths, knockdown advantage, repeated moves in combos)
+- Bundled tools: the press count fix and `turns backfill` (T-263).
+- Bundled tools: whiff lengths in the whiff windows, the 2MK count and the frame data (T-264).
+- Bundled tools: repeated moves in combo routes, Ed's two Kill Switches (T-265, T-267).
+- Bundled tools: knockdown advantage is the same whatever the attacker does next, `hits backfill`, and knockdown advantage per move and route without the uses that were cancelled into another move (T-266).
+
 ## 0.5.32 (2026-12-27, Metric descriptions without a personal name)
 - T-268: bundled tools: metric descriptions without a personal name.
 

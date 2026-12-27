@@ -15,7 +15,8 @@ oki_strings: the attacker's whole string on the defender's wake-up, press by pre
     oki_strings, the wake-up keeps no string (wakes string_no None) and its presses stay free for pressure strings and
     pokes. A first press with unknown startup can't be timed and is kept.
   - A press: the attacker enters an attack / special / super / throw state, or starts a new move while still in one (a chain
-    or cancel; a move's own landing / recovery part isn't a new press).
+    or cancel; a move's own landing / recovery part isn't a new press, nor is the second action id a normal goes on
+    under when it whiffs: goes_on, T-263).
   - The turn is over (shog, 2026-12-13, provisional until the oki sequence is defined further) when a blocked press is not
     plus on block (reference Block Adv <= 0: measured > Capcom > wiki, T-188; measured advantage when none has a value or the press was an oki first press), or on the third light (lights chain,
     so up to three keep the turn), unless the next press came before the defender left blockstun (a chain, cancel or Drive
@@ -315,8 +316,40 @@ def _part_of(names, side, mname, same_move, prev_id, aid, st):
     return same_move(a, b) or (a == b and st in ('SPECIAL', 'SUPER'))
 
 
+UNNAMED = re.compile(r'_?\d*$')                      # shared_core_analyze.mname's stand-in for an id the move list doesn't name
+LANDING = re.compile(r'BAS_\w*LAND')                 # a landing the game still runs in the attack's state (Ingrid's air Solar Burst)
+# a normal's own second id that starts over at 0 under the same name: Zangief's j.2HP, Ed's 5[HP] (T-264)
+RESTARTS = {('ATK_82HP', 692, 693), ('ATK_5HP_MAX', 608, 613)}
+LATER = {'HIT', 'LAND', 'REV', 'F', 'END'}            # name endings of a move's own next part (Sagat's ATK_6HK -> ATK_6HK_HIT)
+
+
+def goes_on(names, side, mname, a, b):
+    """True when the attack in frame side a goes on with the press the frame before (b) was in, under another action id (T-263,
+    2026-12-26). The game gives many normals a second id part-way: after the active frames when nothing was touched (Sagat's 2MP
+    627 -> 629: 2 to 5 frames more recovery than on hit or block), and for some on block or hit too (627 -> 628). It carries
+    action_frame on (9 -> 10); a pressed button always plays its action from frame 0, a repeat of the same one included
+    (light chains 600 -> 601, a rapid light out of a whiffed one, a target combo). Counted on 4,803 captures: no second id of
+    a normal that starts later than frame 1 was ever the first frame of an attack. Before, one whiffed 2MP was a 'whiff'
+    and a second 2MP. What starts over at 0 and still belongs to the press: the tap after a hold-or-tap start (Ed's 5HP,
+    tap_start), a normal's part that adds only its own ending to the name (LATER) and the pairs in RESTARTS. Specials whose
+    parts start over under another name are still a press each: a repeat of the same special looks alike (T-264)."""
+    if a.get('use_start'): return False   # the label pass saw a new use (T-214)
+    af = a.get('action_frame') or 0
+    x, y = mname(names, side, b.get('action_id')) or '', mname(names, side, a.get('action_id')) or ''
+    if b.get('tap_start') and not a.get('tap_start') and x == y: return True
+    if af > 1 or af == (b.get('action_frame') or 0) + 1:
+        if UNNAMED.match(x) or UNNAMED.match(y) or LANDING.match(y): return True
+        tx, ty = x.split('_'), y.split('_')
+        return tx[:2] == ty[:2] and ('OD' in tx) == ('OD' in ty)   # the same move; not the OD version a second button turned it into
+    if x == y and (x, b.get('action_id'), a.get('action_id')) in RESTARTS: return True
+    if a.get('act_st_name') != 'ATCK' or not y.startswith(x + '_') or UNNAMED.match(x): return False   # normals only
+    more = set(y[len(x) + 1:].split('_'))
+    return bool(more & LATER) and more <= LATER | {'MAX'}
+
+
 def _presses(fr, side, k0, k1, names, mname, same_move):
-    """Frames in [k0, k1) where `side` starts a press (new attack state, or a new move while attacking)."""
+    """Frames in [k0, k1) where `side` starts a press (new attack state, or a new move while attacking). A press that goes on
+    under another action id is one press (goes_on, T-263)."""
     out = []
     for k in range(max(1, k0), min(len(fr), k1)):
         a, b = fr[k][side], fr[k - 1][side]
@@ -327,7 +360,7 @@ def _presses(fr, side, k0, k1, names, mname, same_move):
             continue
         if pst not in ACT: out.append(k); continue
         ai, bi = a.get('action_id'), b.get('action_id')
-        if ai != bi and (a.get('use_start') or not _part_of(names, side, mname, same_move, bi, ai, st)): out.append(k)   # use_start: the label pass saw a new use (T-214)
+        if ai != bi and (a.get('use_start') or not (_part_of(names, side, mname, same_move, bi, ai, st) or goes_on(names, side, mname, a, b))): out.append(k)   # use_start: the label pass saw a new use (T-214)
         elif ai == bi and (a.get('action_frame') or 0) < (b.get('action_frame') or 0): out.append(k)   # the same button again
     return out
 
@@ -389,7 +422,7 @@ def _att_free(fr, side, s0, start_k, names, mname, same_move):
         if st in FREE: return j, 'free'
         again = j > s0 and y.get('use_start')   # the label pass saw a new use, whatever its id and name (T-214)
         if aid != cur or again:
-            if st in ACT and not again and _part_of(names, side, mname, same_move, cur, aid, st): cur = aid; continue
+            if st in ACT and not again and (_part_of(names, side, mname, same_move, cur, aid, st) or (j > 0 and goes_on(names, side, mname, y, fr[j - 1][side]))): cur = aid; continue
             return j, 'press'
     return None, None
 

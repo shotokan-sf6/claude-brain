@@ -23,6 +23,8 @@ LOCK_NAMES = {'lock', 'DBL', 'LOCK'}
 
 # (file relative to tools\, text on the connect's line) -> why it is allowed
 ALLOW = {
+    ('shotokan/turnsfill.py', "con = sqlite3.connect(path)   # not sf6.db"):
+        "open_cache: the backfill's own work file (work\\turns-backfill\\cache.db); sf6.db goes through store.connect (T-263)",
     ('shotokan/review/ingest.py', "sqlite3.connect(ctx['db'])"):
         "the combos step's own connection inside the ingest, which already holds the writer lock; character_combos.build "
         "runs store.ensure on it before writing",

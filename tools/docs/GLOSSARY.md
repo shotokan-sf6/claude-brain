@@ -146,7 +146,7 @@ The advantage of a move that connects on a later active frame k: the normal valu
 _Avoid_: normal value (that is the first active frame)
 
 **X(Y)**:
-Recovery and total frames written on contact, with the whiff value in brackets when a whiff takes longer: Cammy 2MP recovery 14(17), total 23(26).
+Recovery and total frames written on contact, with the whiff value in brackets when it differs: Cammy 2MP recovery 14(17), total 23(26).
 
 **Varies with height / varies with spacing**:
 Marks on an advantage that has no one value. Height: an air normal, shown as the range its hits gave with the typical value. Spacing: a special whose advantage depends on the distance it connected from (Cammy Spiral Arrow), shown as the typical (median) value with the best case.

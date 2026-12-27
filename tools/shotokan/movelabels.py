@@ -192,7 +192,7 @@ ROWS = {
     'E Honda': [('ATK_5LP_5MP', 'Double Slaps (5LP~MP)'), ('ATK_5MP_3HK', 'Toko Shizume (5MP~3HK)'), ('ATK_92MK', 'Flying Sumo Press (j.2MK)')],
     'Ed': [('ATK_5MP_TC', 'Body Blow Combination (5MP~HP)'), ('ATK_2HK_TC', 'Low Smash Combination (2HK~HP)'), ('ATK_5LK_TC_1', 'Flicker Combination (5LK~LK)'),
            ('ATK_5LK_TC_2', 'Flicker Combination (5LK~LK~LK)'), ('ATK_5MK_TC_1', 'Hitman Combination (5MK~MK)'), ('ATK_5MK_TC_2', 'Hitman Combination (5MK~MK~HP)'),
-           ('KILLSTEP_P_L', 'Kill Switch (Kill Rush~6P)'), ('KILLSTEP_P_R', 'Kill Switch (Kill Rush~6P)')],
+           ('KILLSTEP_P_L', 'Kill Switch Break (Kill Rush~6P)'), ('KILLSTEP_P_R', 'Kill Switch Chaser (Kill Rush~6P)')],   # the early 6P (11-12 frames of rush, -4) and the late one (13+, -6; T-265)
     'Elena': [('ATK_8MP_HP', 'Raptor Range (j.MP~HP)'), ('ATK_5MP_MP', 'Starling Beak (5MP~MP)'), ('ATK_5HP_6HP', 'Turning Tail (5HP~HP)'),
               ('ATK_2MK_HK', 'Fluttering Lark (2MK~HK)'), ('ATK_5MK_HP', 'Hind Kick (5MK~HK)'), ('ATK_6MK_MK', 'Handstand Whip (6MK~MK)'),
               ('ATK_6HP_HP', 'Trunk Slap (6HP~HP)'), ('ATK_6HP_HP_HP', 'Trunk Slap (6HP~HP~HP)'), ('CA_HIT', 'Critical Art'),

@@ -35,6 +35,8 @@ then jump_ins (`defense_backfill.py --jumps`) and `reversal rescore` for the C. 
 import collections as C
 import os, sys
 
+from . import comboroutes as CR
+
 TOOLS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if TOOLS not in sys.path:
     sys.path.insert(0, TOOLS)
@@ -128,7 +130,7 @@ def _apply(con, g, res, n):
             # only the SJC steps: the new route without them must be the stored one (another difference would be a re-analysis
             # of something else, left alone and counted)
             st = [x for x in new.split(' > ') if x != 'SJC']
-            if ' > '.join(x for i, x in enumerate(st) if not i or st[i - 1] != x) == cur[0]:
+            if CR.folded(' > '.join(st)) == CR.folded(cur[0]):   # T-267: repeats are steps now, and may not be in the stored one yet
                 con.execute('UPDATE combo_routes SET route=? WHERE hit_id=?', (new, h[0])); n['routes_sjc_added'] += 1
             else:
                 n['routes_other_diff'] += 1

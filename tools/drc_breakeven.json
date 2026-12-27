@@ -1,9 +1,9 @@
 {
- "_note": "2MK Drive Rush cancel break-even combo rates per character with a cancellable 2MK (py tools\\cli.py recount drc, shotokan/drc.py; 2026-12-27, from sf6.db, 15,382 cancels). be_damage: break-even when a Drive bar is valued at the damage it buys in that character's combos; be_margin: at 1.5x that (Drive also pays for defense / burnout safety). bar: that value (pooled 259 where the character has too few routes). rate: the database average. attempts under 60 = a hint. Left out under 20 cancels: none. C. Viper has 0 2MK Drive Rush cancels, so is not listed: 2MK~Drive Rush is rare for C. Viper because her Drive goes to super jump cancels (labels checked 2026-12-16).",
+ "_note": "2MK Drive Rush cancel break-even combo rates per character with a cancellable 2MK (py tools\\cli.py recount drc, shotokan/drc.py; 2026-12-27, from sf6.db, 15,415 cancels). be_damage: break-even when a Drive bar is valued at the damage it buys in that character's combos; be_margin: at 1.5x that (Drive also pays for defense / burnout safety). bar: that value (pooled 260 where the character has too few routes). rate: the database average. attempts under 60 = a hint. Left out under 20 cancels: none. C. Viper has 0 2MK Drive Rush cancels, so is not listed: 2MK~Drive Rush is rare for C. Viper because her Drive goes to super jump cancels (labels checked 2026-12-16).",
  "Akuma": {
   "rate": 0.469,
   "be_damage": 0.328,
-  "be_margin": 0.605,
+  "be_margin": 0.606,
   "attempts": 882,
   "bar": 285,
   "d_hit": 1889,
@@ -11,10 +11,10 @@
  },
  "Blanka": {
   "rate": 0.427,
-  "be_damage": 0.568,
-  "be_margin": 0.933,
+  "be_damage": 0.566,
+  "be_margin": 0.93,
   "attempts": 274,
-  "bar": 315,
+  "bar": 314,
   "d_hit": 1502,
   "d_block": 210
  },
@@ -29,11 +29,11 @@
  },
  "Chun-Li": {
   "rate": 0.56,
-  "be_damage": 0.456,
-  "be_margin": 0.782,
+  "be_damage": 0.476,
+  "be_margin": 0.811,
   "attempts": 837,
-  "bar": 309,
-  "d_hit": 1701,
+  "bar": 322,
+  "d_hit": 1721,
   "d_block": 280
  },
  "Dhalsim": {
@@ -47,26 +47,26 @@
  },
  "Ed": {
   "rate": 0.909,
-  "be_damage": 0.251,
-  "be_margin": 0.546,
+  "be_damage": 0.254,
+  "be_margin": 0.551,
   "attempts": 55,
-  "bar": 303,
+  "bar": 305,
   "d_hit": 2062,
   "d_block": 524
  },
  "Ingrid": {
-  "rate": 0.52,
-  "be_damage": 0.494,
-  "be_margin": 0.808,
-  "attempts": 371,
-  "bar": 274,
-  "d_hit": 1485,
-  "d_block": 176
+  "rate": 0.522,
+  "be_damage": 0.513,
+  "be_margin": 0.815,
+  "attempts": 395,
+  "bar": 267,
+  "d_hit": 1446,
+  "d_block": 120
  },
  "Jamie": {
   "rate": 0.482,
   "be_damage": 0.222,
-  "be_margin": 0.513,
+  "be_margin": 0.512,
   "attempts": 512,
   "bar": 238,
   "d_hit": 1667,
@@ -84,9 +84,9 @@
  "Ken": {
   "rate": 0.501,
   "be_damage": 0.16,
-  "be_margin": 0.331,
+  "be_margin": 0.332,
   "attempts": 1408,
-  "bar": 187,
+  "bar": 188,
   "d_hit": 1938,
   "d_block": 301
  },
@@ -101,10 +101,10 @@
  },
  "M Bison": {
   "rate": 0.441,
-  "be_damage": 0.277,
-  "be_margin": 0.509,
+  "be_damage": 0.275,
+  "be_margin": 0.505,
   "attempts": 528,
-  "bar": 239,
+  "bar": 238,
   "d_hit": 1838,
   "d_block": 288
  },
@@ -120,7 +120,7 @@
  "Rashid": {
   "rate": 0.527,
   "be_damage": 0.193,
-  "be_margin": 0.496,
+  "be_margin": 0.495,
   "attempts": 617,
   "bar": 267,
   "d_hit": 1872,
@@ -136,13 +136,13 @@
   "d_block": 381
  },
  "Terry": {
-  "rate": 0.498,
-  "be_damage": 0.169,
-  "be_margin": 0.44,
-  "attempts": 1123,
-  "bar": 223,
-  "d_hit": 1698,
-  "d_block": 461
+  "rate": 0.497,
+  "be_damage": 0.191,
+  "be_margin": 0.471,
+  "attempts": 1132,
+  "bar": 230,
+  "d_hit": 1685,
+  "d_block": 453
  },
  "Yasmine": {
   "rate": 0.503,
@@ -209,11 +209,11 @@
    },
    "Chun-Li": {
     "rate": 0.527,
-    "be_damage": 0.527,
-    "be_margin": 0.834,
+    "be_damage": 0.531,
+    "be_margin": 0.839,
     "attempts": 425,
-    "bar": 300,
-    "d_hit": 1594,
+    "bar": 305,
+    "d_hit": 1609,
     "d_block": 127
    },
    "Ingrid": {
@@ -227,10 +227,10 @@
    },
    "Jamie": {
     "rate": 0.505,
-    "be_damage": 0.146,
-    "be_margin": 0.442,
+    "be_damage": 0.148,
+    "be_margin": 0.444,
     "attempts": 303,
-    "bar": 246,
+    "bar": 247,
     "d_hit": 1804,
     "d_block": 556
    },
@@ -245,7 +245,7 @@
    },
    "Ken": {
     "rate": 0.479,
-    "be_damage": 0.244,
+    "be_damage": 0.245,
     "be_margin": 0.408,
     "attempts": 426,
     "bar": 180,
@@ -254,7 +254,7 @@
    },
    "Luke": {
     "rate": 0.493,
-    "be_damage": 0.508,
+    "be_damage": 0.509,
     "be_margin": 0.857,
     "attempts": 594,
     "bar": 371,
@@ -263,10 +263,10 @@
    },
    "M Bison": {
     "rate": 0.456,
-    "be_damage": 0.306,
-    "be_margin": 0.51,
+    "be_damage": 0.304,
+    "be_margin": 0.508,
     "attempts": 287,
-    "bar": 229,
+    "bar": 228,
     "d_hit": 1856,
     "d_block": 173
    },
@@ -282,9 +282,9 @@
    "Rashid": {
     "rate": 0.543,
     "be_damage": 0.302,
-    "be_margin": 0.598,
+    "be_margin": 0.596,
     "attempts": 370,
-    "bar": 255,
+    "bar": 254,
     "d_hit": 1665,
     "d_block": 373
    },
@@ -319,8 +319,8 @@
   "20261217": {
    "Akuma": {
     "rate": 0.478,
-    "be_damage": 0.51,
-    "be_margin": 0.889,
+    "be_damage": 0.509,
+    "be_margin": 0.888,
     "attempts": 207,
     "bar": 374,
     "d_hit": 1848,
@@ -328,10 +328,10 @@
    },
    "Blanka": {
     "rate": 0.494,
-    "be_damage": 0.726,
+    "be_damage": 0.715,
     "be_margin": 1.0,
     "attempts": 89,
-    "bar": 305,
+    "bar": 302,
     "d_hit": 1117,
     "d_block": 378
    },
@@ -346,37 +346,37 @@
    },
    "Chun-Li": {
     "rate": 0.595,
-    "be_damage": 0.303,
-    "be_margin": 0.612,
+    "be_damage": 0.352,
+    "be_margin": 0.682,
     "attempts": 412,
-    "bar": 280,
-    "d_hit": 1791,
+    "bar": 305,
+    "d_hit": 1815,
     "d_block": 428
    },
    "Ed": {
     "rate": 0.875,
-    "be_damage": 0.064,
-    "be_margin": 0.319,
+    "be_damage": 0.076,
+    "be_margin": 0.337,
     "attempts": 40,
-    "bar": 269,
+    "bar": 275,
     "d_hit": 2285,
     "d_block": 705
    },
    "Ingrid": {
-    "rate": 0.5,
-    "be_damage": 0.543,
-    "be_margin": 0.845,
-    "attempts": 226,
-    "bar": 263,
-    "d_hit": 1387,
-    "d_block": 82
+    "rate": 0.504,
+    "be_damage": 0.592,
+    "be_margin": 0.891,
+    "attempts": 250,
+    "bar": 265,
+    "d_hit": 1338,
+    "d_block": 9
    },
    "Jamie": {
     "rate": 0.45,
-    "be_damage": 0.349,
-    "be_margin": 0.651,
+    "be_damage": 0.35,
+    "be_margin": 0.652,
     "attempts": 209,
-    "bar": 239,
+    "bar": 240,
     "d_hit": 1492,
     "d_block": 303
    },
@@ -427,10 +427,10 @@
    },
    "Rashid": {
     "rate": 0.502,
-    "be_damage": 0.091,
-    "be_margin": 0.405,
+    "be_damage": 0.088,
+    "be_margin": 0.401,
     "attempts": 247,
-    "bar": 290,
+    "bar": 289,
     "d_hit": 2127,
     "d_block": 743
    },
@@ -444,13 +444,13 @@
     "d_block": 665
    },
    "Terry": {
-    "rate": 0.511,
-    "be_damage": 0.144,
-    "be_margin": 0.404,
-    "attempts": 673,
-    "bar": 201,
-    "d_hit": 1593,
-    "d_block": 434
+    "rate": 0.51,
+    "be_damage": 0.161,
+    "be_margin": 0.425,
+    "attempts": 682,
+    "bar": 203,
+    "d_hit": 1574,
+    "d_block": 422
    },
    "Yasmine": {
     "rate": 0.534,

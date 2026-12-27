@@ -461,19 +461,17 @@ def ingest_set(con, outdir, meta, commit=True):
     for g in games:
         i = infos[g['game_id']]
         for s in ('p1', 'p2'): charof[(g['game_id'], i[s + '_name'])] = i[s + '_char']
-    cur.executemany('INSERT INTO hits (set_key, replay_id, round, round_timer, attacker_id, victim_id, attacker_char, victim_char, damage, starter, hits_in_combo, hit_kind, anti_air, situation, lens, victim_state, victim_move, note, drive_spent, super_spent, drive_gained, drive_damage, knockdown, kd_adv, corner_dist, victim_drive_after, recoverable, white_cashed) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+    cur.executemany('INSERT INTO hits (set_key, replay_id, round, round_timer, attacker_id, victim_id, attacker_char, victim_char, damage, starter, hits_in_combo, hit_kind, anti_air, situation, lens, victim_state, victim_move, note, drive_spent, super_spent, drive_gained, drive_damage, knockdown, kd_adv, corner_dist, victim_drive_after, recoverable, white_cashed, kd_busy) VALUES (' + ','.join('?' * 29) + ')',
                     [(k, h['game_id'], h['round'], h['round_timer'], names[h['attacker']], names[h['victim']], charof.get((h['game_id'], h['attacker'])),
                       charof.get((h['game_id'], h['victim'])), h['damage'], h['starter'], h.get('hits_in_combo'), h['hit_kind'], int(bool(h.get('anti_air'))),
                       h.get('situation'), h.get('lens'), h.get('victim_state'), h.get('victim_move'), h.get('note'),
-                      h.get('drive_spent'), h.get('super_spent'), h.get('drive_gained'), h.get('drive_damage'), h.get('knockdown'), h.get('kd_adv'), h.get('corner_dist'), h.get('victim_drive_after'), h.get('recoverable'), h.get('white_cashed')) for h in hits])
+                      h.get('drive_spent'), h.get('super_spent'), h.get('drive_gained'), h.get('drive_damage'), h.get('knockdown'), h.get('kd_adv'), h.get('corner_dist'), h.get('victim_drive_after'), h.get('recoverable'), h.get('white_cashed'), h.get('kd_busy')) for h in hits])
     # combo routes (analyzer 2026-11-30+): paired with the hit rows just inserted, in the same order
     cur.execute('DELETE FROM combo_routes WHERE set_key=?', (k,))
     hid = [r[0] for r in cur.execute('SELECT hit_id FROM hits WHERE set_key=? ORDER BY hit_id', (k,))][-len(hits):] if hits else []
-    cur.executemany('INSERT INTO combo_routes VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
-                    [(i, k, h['game_id'], names[h['attacker']], charof.get((h['game_id'], h['attacker'])), h['route'], h.get('drive_before'), h.get('super_before'),
-                      h.get('victim_hp_before'), h.get('victim_hp_after'), h.get('killed'), h.get('corner_dist_start'), h.get('dist_start'), h.get('stocks_before'), h.get('attacker_hp_before'),
-                      h.get('back_dist_start'), h.get('back_dist_end'), h.get('carry'), h.get('side_switch'), h.get('install'), h.get('stun'))
-                     for i, h in zip(hid, hits) if h.get('route') is not None])
+    from shotokan import comboroutes as CR
+    cur.executemany(CR.INSERT, [CR.row(i, k, h['game_id'], names[h['attacker']], charof.get((h['game_id'], h['attacker'])), h)
+                                for i, h in zip(hid, hits) if h.get('route') is not None])
     cur.executemany('INSERT INTO events (set_key, replay_id, round, round_timer, player_id, type, note) VALUES (?,?,?,?,?,?,?)',
                     [(k, e['game_id'], e['round'], e.get('round_timer'), names[e['player']], e['type'], e.get('note')) for e in events])
     cur.executemany('INSERT INTO timings (set_key, replay_id, round, round_timer, player_id, event, action, frames_until, recovery, throw_inv, air_delay) VALUES (?,?,?,?,?,?,?,?,?,?,?)',

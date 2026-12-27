@@ -26,7 +26,8 @@ from shared_core_analyze import load_capture, ATTACK_STATES, JUMP_STATES
 import shared_core_movement
 
 MINUS_WINDOW = 5   # offm_imp: a press within 0-5 frames of being free while minus (the defender's fast buttons still win)
-VERSION = 2   # beh_cache.json entries carry '_v'; spectra_backfill.ensure_behavior recounts older entries (2: offm_*, n2mk / unc2mk, 2026-12-17)
+VERSION = 3   # beh_cache.json entries carry '_v'; spectra_backfill.ensure_behavior recounts older entries (2: offm_*, n2mk / unc2mk, 2026-12-17;
+              # 3: a 2MK's own second action id, its whiff recovery, is no cancel, T-264)
 # Other mediums whose cancel can't be hit-confirmed, counted like a cancellable 2MK: {character: {move label}} (e.g.
 # {'Ryu': {'2MP'}}). Empty on 2026-12-17: shog names them; a move here counts whether or not its cancel was ever seen.
 UNCONFIRMABLE = {}
@@ -135,7 +136,9 @@ def counts(path):
 def uncancelled(d):
     """{side: Counter(n2mk, unc2mk)}: neutral presses (NEUTRAL_CALM) of the side's cancellable 2MK, or of a move in
     UNCONFIRMABLE, and how many were not cancelled: the move ended (a free frame, or the player got hit) before any other
-    action started out of it (special, super, Drive Rush, a chained normal or a jump cancel). Whiffs count as not cancelled."""
+    action started out of it (special, super, Drive Rush, a chained normal or a jump cancel). Whiffs count as not cancelled,
+    also when the 2MK goes on under a second action id (shared_core_turns.goes_on, T-264: C. Viper, Ed, Elena, Blanka, Marisa;
+    before, that whiff was two presses, one of them cancelled)."""
     import shared_core_analyze as A, shared_core_turns as T
     side_char, names = A.label_capture(d)
     fr = d['frames']; N = len(fr)
@@ -154,11 +157,12 @@ def uncancelled(d):
             aid = fr[k][s].get('action_id')
             if st(k, s) != 'ATCK' or (st(k - 1, s) == 'ATCK' and fr[k - 1][s].get('action_id') == aid): continue
             if calm < NEUTRAL_CALM or A.pretty(A.mname(names, s, aid), ch) not in moves: continue
+            if st(k - 1, s) == 'ATCK' and T.goes_on(names, s, A.mname, fr[k][s], fr[k - 1][s]): continue   # the press under its second id, not another
             out[s]['n2mk'] += 1
             cancelled = False
             for j in range(k + 1, min(N, k + 90)):
                 if fr[j]['round'] != fr[k]['round'] or stun(j, s) or st(j, s) not in ACT: break
-                if fr[j][s].get('action_id') != aid: cancelled = True; break
+                if fr[j][s].get('action_id') != fr[j - 1][s].get('action_id') and not T.goes_on(names, s, A.mname, fr[j][s], fr[j - 1][s]): cancelled = True; break
             if not cancelled: out[s]['unc2mk'] += 1
     return out
 

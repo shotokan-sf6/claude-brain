@@ -5,6 +5,22 @@ Part of `sf6-character-notes` (split out 2026-12-18, T-100): the notes on Ed. Re
 - **Safe jumps off +42** (the general rule, `sf6-coach-shog` "Safe jumps: +42 for every character", the player 2026-12-16): +42 is Ed's common knockdown (138 in sf6.db on 2026-12-16), so Ed gets the safe jump often when in range. Nothing Ed-specific about the number.
 - **How Eds use it (2026-12-16, all Ed sets, by hand, not frame-checked):** after +42, notables jump in on the wake-up 28% of the time (102 knockdowns), non-notables 50% (36). LeShar jumps in 31% of 42 (empty jump 21%, no oki press logged 45%). On Ed knockdowns of +30 or more, LeShar jumps in only 9% of 190 (other notable Eds 8%, non-notables 20%), almost all of it off +42: notables mostly take ground oki and save the safe jump. Whether a given jump was frame-perfect isn't in the data yet (jump timing vs the defender's wake-up frame), so say "likely safe jump".
 
+## Max damage with full resources (6 Drive bars, 3 super bars)
+
+From satorha, an Ed player; damage checked hit by hit on two training mode clips against JP, approved by 2026-12-27. It ends in burnout with no super, so use it when it kills.
+
+Punish counter j.HP, 5HK, 5MP > Drive Rush cancel > 5HK, **walk forward 2f**, 5HK > Drive Rush cancel > 5HK, 5HP (or 5HK, same damage) > Drive Rush cancel > 5HK, 2HK~HP > Kill Rush > 6P (KK > 6P), Psycho Blitz (H) (214HP) > SA3 Psycho Chamber (236236P).
+
+| Version | Kill Rush follow-up | Frame perfect checks |
+|---|---|---|
+| Corner only | KRL: Kill Switch Chaser, 6P on frame 13 or later | the 2f walk |
+| Midscreen | KRE: Kill Switch Break, 6P on frame 12 exactly | the 2f walk and the frame 12 KRE |
+
+- **Damage, both versions:** 4,256 up to Psycho Blitz (H), 6,506 with Critical Art (both seen in the clips), 6,256 with normal SA3 (calculated).
+- **Why the follow-up changes:** KRL knocks the opponent too far for Psycho Blitz (H) unless the wall stops them. On a grounded 2HK~HP the frame 12 KRE landed Psycho Blitz (H) 17 of 17 times in replays, the frame 11 one 0 of 4. On an opponent already in the air (after a Drive Impact crumple) frame 11 worked too, 4 of 4.
+- **Why the walk is exactly 2f:** Drive Rush 5HK is +12 on hit and the next 5HK hits on frame 10, so a 3f walk is one frame too late (from frame data, no replay of it). A 0-1f walk earns no Drive, so the second Drive Rush cancel burns Ed out and there is no third. 2f earns 20 Drive (0.002 of a bar), enough to start the third (one replay each: 1f earned none, 2f earned 20).
+- **In a review (suggested):** a third Drive Rush cancel that never came out points to a walk that was too short; a dropped second 5HK points to one that was too long. The stored routes tell KRE (Kill Switch Break) from KRL (Kill Switch Chaser) and give the frame of the 6P (`kill_rush_frame`).
+
 ## Dream Combos (Ed combos off SA2)
 
 Explained by satorha, an Ed player, who gave permission to use it; checked in captures and approved by 2026-12-27. Three routes that carry about wall to wall, all from Psycho Blitz (OD) (214PP) into Psycho Cannon (SA2, 214214LP), juggling off the ball SA2 leaves on screen. Frames count from when Ed can act; steps without a number are pressed at once.
@@ -20,4 +36,4 @@ Explained by satorha, an Ed player, who gave permission to use it; checked in ca
   - **Ball will be gone after the next Psycho Uppercut:** Psycho Blitz (L) (214LP) right after the 6HP.
   - **Ball will be gone during the second dash:** 6HP, 623HP, 66, Psycho Blitz (L) (214LP).
   - Both keep +42 and the corner safe jump per satorha; nobody in our 112 combos has used either, so that isn't checked. The drop itself was seen once, with the opponent 3.8 squares from the starting corner when SA2 started; the furthest finished Shin started at 2.45. The limit is likely about 3 squares (estimated from the ball's speed).
-- **In a review (suggested):** suggest the Dream to an Ed who isn't using it, and the Shin only to one who already lands the Dream. The stored route names merge back-to-back Psycho Uppercuts and both Kill Rush follow-ups, so tell the three apart in the capture, not from `combo_routes`.
+- **In a review (suggested):** suggest the Dream to an Ed who isn't using it, and the Shin only to one who already lands the Dream. `combo_routes` names each Psycho Uppercut and tells Kill Switch Break from Chaser; `kill_rush_frame` is the frame of the 6P and `kill_rush_height` the opponent's height before the rush (0 = grounded).

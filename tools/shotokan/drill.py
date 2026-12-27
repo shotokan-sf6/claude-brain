@@ -48,7 +48,7 @@ character from `whiff_windows` whose reach clears), from the box libraries or th
 Every drill's recorded slots carry a name (`slots[i].name`, at most NAME_MAX = 32 characters: the mod's slot_names.lua,
 mod-side only, dropped on empty slots).
 """
-import datetime, json, math, os, re, statistics, uuid
+import datetime, functools, json, math, os, re, statistics, uuid
 
 MIN_WAKEUPS = 15
 MIN_SHARE = 0.05
@@ -620,8 +620,21 @@ def _rush(char):
     return (int(r['lead']), int(r['first'])) if r.get('lead') is not None and r.get('first') is not None else None
 
 
-def total_frames(char, key):
-    """A move's total frames (startup + active + recovery - 1) from frame data, or None."""
+@functools.lru_cache(maxsize=None)
+def _whiff_total(char, key, ref):
+    """A move's measured total frames when it whiffs (move_frames len_whiff, else total_whiff), or None: many normals
+    recover later on a whiff than on hit or block (T-264). ref: framedata.ref_dir()."""
+    from . import capcom as CC
+    f = (CC.measured_entry(char, key, CC._mf(os.path.join(ref, 'move_frames.json'))) or {}).get('fields') or {}
+    v = f.get('len_whiff') or f.get('total_whiff') or {}
+    return None if v.get('few') else v.get('value')
+
+
+def total_frames(char, key, whiff=False):
+    """A move's total frames (startup + active + recovery - 1) from frame data, or None. whiff: its length when it whiffs."""
+    from . import framedata as FD
+    w = _whiff_total(char, key, FD.ref_dir()) if whiff else None
+    if w is not None: return int(w)
     s, a, r = _frames(char, key)
     return int(s + a + r - 1) if None not in (s, a, r) else None
 
@@ -684,7 +697,7 @@ def punish_reach(pun, button, whf, wmove):
     over by then (no reaction punish), False when not, None when unknown."""
     import shared_core_whiffs as W
     st = _frames(pun, button)[0]
-    tot = total_frames(whf, wmove)
+    tot = total_frames(whf, wmove, whiff=True)
     arrive = W.REACT + int(st) - 1 if st is not None else None
     recovered = None if arrive is None or tot is None else arrive > tot
     lp, lw = _box_lib(pun), _box_lib(whf)
@@ -839,7 +852,7 @@ def _pick(own, everyone, min_own=MIN_OWN):
 
 def after(char, key, pressed=PRESS):
     """Neutral frames after the input's last frame so the move has recovered: (frames, how)."""
-    t = total_frames(char, key)
+    t = total_frames(char, key, whiff=True)   # nothing is there to hit in the dummy's slots
     if t is None:
         return DEFAULT_AFTER, f'total frames not in frame data: {DEFAULT_AFTER}f neutral'
     return max(0, t - pressed) + SLOT_END, f'{t}f total (frame data)'
