@@ -794,10 +794,21 @@ is the same, so nothing after the recording knows the difference.
   everything from a K.O. to the next round stay at normal speed: fast-forward there changed the wait before the next round.
 - **Round endings (T-207, on by default in fast mode since 2026-12-24).** The wait after a round (fight_st 6) runs at an even 3 battle frames
   per drawn frame and 80 frames of the round's end (fight_st 5) at 15; `info.capture` says so (`wait_pace`, `ko_tail`, capture_replay.lua v4.2).
-  Never after the last round or a round won by a super (finish type 6 or 7). `--normal-round-ends` turns it off, `--wait-pace N` changes the pace.
+  Never after a round won by a super (finish type 6 or 7); after the last round only the 80 frames, from v4.3 on (next point). `--normal-round-ends` turns it off, `--wait-pace N` changes the pace.
   The game makes the wait longer the faster it runs (301 battle frames at 1; 394 at 2, 405 at 2.5, 414-432 at 3), so it seems to need real time too.
   Nothing in the analysis reads the wait; the round's end is read (killed, damage, knockdown advantage, end gauges) and must stay complete
   (24 captures 2026-12-23; 4 games in the game itself 2026-12-24: fight and round end the same). `capture_check.py` accepts up to 460 frames.
+- **Super endings, the last K.O. and the way out (T-227, capture_replay.lua v4.3).** Three switches in `capture_mode.json`, off by default in the script,
+  on in `batch_record.py`'s fast mode, each off again with `--without NAME`; `info.capture` holds all three. A script older than v4.3 isn't sent them.
+  - `super_live` (`super-live`): before a super ending the game stays fast until a super starts, seen as a super gauge losing a bar or more (9000 of 10000)
+    in one battle frame, then normal speed to the round's end. It looks at the last 600 battle frames for a Super Art (finish type 6) and 700 for a Critical
+    Art (7), an unknown ending (0) and the two codes that can hide a super (4 double K.O., 8). A super that started up to 700 frames before that stretch, or a gauge
+    that can't be read, makes all of it normal. `info.capture.slowed` lists round, timer and why. Measured on 468 rounds (T-226), super start to K.O.: Super
+    Arts up to 571 frames, Critical Arts up to 659 (C.Viper), Juri 625, Manon 621; the fixed 600 of v4.2 was too short for those three.
+  - `last_ko_tail` (`last-ko`): the 80 frames of `ko_tail` after the last round too, not after a super.
+  - `after_match` (`after-match`): from `fight_st` 7 to the result menu at 15, at most 400 frames, and only after `json.dump_file` has written the capture. A failed
+    save, a manual one or a match where fast mode had stopped plays at normal speed.
+  - `capture_status.json` also names the last saved capture (`saved`, `saved_at`), in both modes.
 - **Who switches.** `CaptureMode` in `batch_record.py` writes `reframework\data\capture_mode.json` with an end time renewed every
   minute, waits until the script reports the run's token in `capture_status.json`, and writes `regular` at the end, whatever
   ends the run. A killed run's mode expires within 5 minutes. A script older than v3.9, a game version without the two methods

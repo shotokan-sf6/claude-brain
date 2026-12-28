@@ -173,6 +173,10 @@ if __name__ == "__main__":
                 if (f["round"], f.get("fight_st")) in n: n[f["round"], f["fight_st"]] += 1
             print(f"  round endings: wait at {cap.get('wait_pace') or 1:g} per drawn frame{', part of the end fast' if cap.get('ko_tail') else ''}; battle frames "
                   + ", ".join(f"R{r + 1} {'end' if s == 5 else 'wait'} {c}" for (r, s), c in sorted(n.items())))
+        if "super_live" in cap:          # v4.3
+            on = [n for n, k in (("super-live", "super_live"), ("last-ko", "last_ko_tail"), ("after-match", "after_match")) if cap.get(k)]
+            print(f"  also fast: {', '.join(on) or 'nothing more'}" + "".join(f"; R{x['round']} at normal speed from {x['stage_timer']}"
+                  + (" (gauge not readable)" if x.get("why") == "gauge" else "") for x in cap.get("slowed") or []))
         if cap.get("top_slot"): print(f"  highest projectile slot used: {cap['top_slot']}")
         for x in problems: print("  PROBLEM", x)
         for x in notes: print("  note", x)

@@ -31,12 +31,22 @@ Stop at any time with Ctrl+C, or the Stop button under "Batch replays" in the RE
 - **With OBS: regular.** The replay plays at its normal speed and the capture script reads every drawn frame.
 - **With `--no-obs`: fast, by default.** The script reads every battle frame inside the game and the game runs up to 15 of them per
   drawn frame during the fight, the intro and the round call. The end of a round (longer when it ends on a super) and everything
-  after a K.O. play at normal speed. In-game tests gave the same data during the fight as regular captures.
+  after a K.O. play at normal speed, except for the parts below. In-game tests gave the same data during the fight as regular captures.
 - `--normal-speed` turns fast off for a `--no-obs` run.
 - **Round endings are fast too (script v4.2):** the pause after a round plays at 3 battle frames per drawn frame and 80 frames of the K.O.
   at up to 15, about 4 seconds saved a round. Not after the last round or a round won by a super. The game makes the pause longer that way
   (372 to 432 battle frames instead of 301); nothing in the analysis reads it, and the fight and the K.O. are the same. `--normal-round-ends`
   turns this off, `--wait-pace N` sets another pace (1 to 15). With an older script round endings play at normal speed and the run says so.
+- **Three more parts are fast from script v4.3 on.** With an older script they play as before, and the run says so in one line.
+
+  | Name | What |
+  |---|---|
+  | `super-live` | A round that ends on a super stays fast until that super starts, then plays at normal speed to its end. Without it: the last 600 battle frames at normal speed. |
+  | `last-ko` | The 80 frames of the K.O. also after the last round, when no super ended it. |
+  | `after-match` | From the end of the match to the result menu, only once the capture is saved. |
+
+  `--without NAME` leaves one out (more than once, or `--without super-live,last-ko`). Use it when two captures of a replay differ, to find out
+  which part it comes from. `--normal-round-ends` turns `last-ko` off too. The capture says which were on (`info.capture`), and `capture_check.py` prints it.
 - The mode is set in `reframework\data\capture_mode.json` for the length of the run and put back to regular at the end, also after an
   error or Ctrl+C. If the run is killed it ends by itself within 5 minutes.
 - Every fast capture is also checked for frames missing during a fight and readings that failed. One that fails goes to

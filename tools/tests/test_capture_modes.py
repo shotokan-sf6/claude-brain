@@ -169,7 +169,8 @@ def test_status_carries_the_token_and_no_results():
     r = play(config=dict(FAST, token="abc"))
     s = r["status"][-1]
     assert s["token"] == "abc" and s["mode"] == "battle_frame"
-    assert set(s) <= {"version", "time", "mode", "fast_forward", "token", "hooks", "source", "frames", "round", "stage_timer", "fast_stopped", "read_errors", "last_error"}
+    assert set(s) <= {"version", "time", "mode", "fast_forward", "token", "hooks", "source", "frames", "round", "stage_timer", "fast_stopped", "read_errors", "last_error",
+                      "saved", "saved_at", "after_frames"}
 
 
 def test_menu_button_beats_the_runs_renewals():
@@ -247,6 +248,132 @@ def test_short_tail_keeps_the_long_one_for_supers():
         seen = []
         play(rounds=[{"len": 1500, "finish": finish}], config=dict(FAST, short_tail=True), probe=lambda st, done: seen.append(st["timer"]) if done > 1 and st["fs"] == 4 else None)
         assert 1500 - margin - 15 <= max(seen) <= 1500 - margin
+
+
+# ---------------------------------------------------------------- a super ending: fast until the super starts (T-227, v4.3)
+LIVE = dict(FAST, short_tail=True, super_live=True)
+SA, CA, UNKNOWN, DOUBLE_KO, TIME_OVER, PERFECT = 6, 7, 0, 4, 3, 8
+
+
+def last_fast(finish, supers=(), config=LIVE, blind=None, length=1500):
+    """(the last timer of the fight that was added to a drawn frame, info.capture). The capture must be the one read at normal speed."""
+    rounds, seen = [dict(len=length, finish=finish, supers=[dict(t=length - before, by=by, bars=bars) for before, by, bars in supers], **({"blind": blind} if blind else {}))], []
+    r = play(rounds=rounds, config=config, probe=lambda st, done: seen.append(st["timer"]) if done > 1 and st["fs"] == 4 else None)
+    assert body(r["cap"]) == body(play(rounds=rounds, config=BATTLE)["cap"])
+    return max(seen), r["cap"]["info"]["capture"]
+
+
+def near(timer, want): return want - 15 <= timer <= want
+
+
+@pytest.mark.parametrize("finish, supers, start", [
+    (SA, [(240, 1, 1)], 240),
+    (SA, [(570, 2, 3)], 570),
+    (CA, [(530, 1, 3)], 530),
+    (CA, [(660, 2, 3)], 660),                       # longer than the 600 of v4.2
+    (UNKNOWN, [(300, 1, 2)], 300),
+    (DOUBLE_KO, [(250, 2, 1)], 250),
+    (PERFECT, [(450, 1, 3)], 450),
+    (SA, [(500, 1, 1), (200, 1, 1)], 500),          # blocked, or it didn't end the round: from the first one on
+    (SA, [(500, 1, 1), (450, 2, 1)], 500),
+    (SA, [(1301, 2, 1), (240, 1, 1)], 240),         # one from long before doesn't matter
+])
+def test_fast_until_the_super_starts(finish, supers, start):
+    timer, c = last_fast(finish, supers)
+    assert near(timer, 1500 - start) and c["slowed"] == [dict(round=1, stage_timer=1500 - start, why="super")]
+
+
+@pytest.mark.parametrize("finish, before, stretch", [(SA, 620, 600), (SA, 1290, 600), (CA, 720, 700), (UNKNOWN, 720, 700)])
+def test_a_super_that_starts_before_the_last_stretch_makes_all_of_it_normal(finish, before, stretch):
+    timer, c = last_fast(finish, [(before, 1, 1)])
+    assert near(timer, 1500 - stretch) and c["slowed"] == [dict(round=1, stage_timer=1500 - stretch, why="super")]
+
+
+@pytest.mark.parametrize("finish", [SA, CA, UNKNOWN, DOUBLE_KO, PERFECT])
+def test_no_super_seen_is_fast_to_the_usual_end(finish):
+    timer, c = last_fast(finish)
+    assert near(timer, 1480) and c["slowed"] == {}
+
+
+@pytest.mark.parametrize("finish, stretch", [(SA, 600), (CA, 700), (UNKNOWN, 700), (PERFECT, 700)])
+@pytest.mark.parametrize("blind", [[400, 402], [190, 1499]])
+def test_a_gauge_that_cant_be_read_makes_the_last_stretch_normal(finish, stretch, blind):
+    timer, c = last_fast(finish, blind=blind)
+    assert near(timer, 1500 - stretch) and c["slowed"][0]["why"] == "gauge"
+
+
+@pytest.mark.parametrize("finish", [1, TIME_OVER])
+def test_other_endings_arent_watched(finish):
+    timer, c = last_fast(finish, [(300, 1, 1)])
+    assert near(timer, 1480) and c["slowed"] == {}
+
+
+def test_the_ko_after_a_super_stays_at_normal_speed_whatever_the_ending_says():
+    """a perfect with a super behind it: 80 frames of its K.O. would be fast without the watch"""
+    def ko(finish, supers, **more):
+        seen = set()
+        play(rounds=[dict(len=1500, finish=finish, supers=supers), dict(len=900, finish=1)], config=dict(LIVE, ko_tail=True, wait_pace=3, **more),
+             probe=lambda st, done: seen.add(st["fs"]) if done > 1 and st["round"] == 0 else None)
+        return seen - {4}
+    s = [dict(t=1200, by=1)]
+    assert ko(PERFECT, s) == set() and ko(PERFECT, []) == {5, 6} and ko(PERFECT, s, super_live=False) == {5, 6} and ko(1, s) == {5, 6}
+
+
+def test_without_super_live_it_is_v42():
+    for finish, margin in ((SA, 600), (CA, 600), (UNKNOWN, 600), (PERFECT, 20)):
+        timer, c = last_fast(finish, [(660, 1, 3)], config=dict(LIVE, super_live=False))
+        assert near(timer, 1500 - margin) and c["super_live"] is False and "ca_margin" not in c and c["slowed"] == {}
+
+
+def test_supers_of_other_rounds_dont_count():
+    rounds = [dict(len=900, finish=1, supers=[dict(t=880, by=1)]), dict(len=900, finish=SA, supers=[dict(t=700, by=2, bars=2)])]
+    c = play(rounds=rounds, config=LIVE)["cap"]["info"]["capture"]
+    assert c["slowed"] == [dict(round=2, stage_timer=700, why="super")]
+
+
+def test_a_live_stop_saves_drawn_frames():
+    rounds = [dict(len=2000, finish=SA, supers=[dict(t=1760, by=1)])]
+    assert play(rounds=rounds, config=dict(LIVE, super_live=False))["drawn"] - play(rounds=rounds, config=LIVE)["drawn"] > 320
+
+
+# ---------------------------------------------------------------- after the last round and after the match (T-227, v4.3)
+@pytest.mark.parametrize("finish, supers, sped", [(1, (), {4, 5}), (TIME_OVER, (), {4, 5}), (SA, (240,), {4}), (UNKNOWN, (), {4}), (PERFECT, (240,), {4}), (PERFECT, (), {4, 5})])
+def test_part_of_the_last_ko_is_fast_without_a_super(finish, supers, sped):
+    seen = set()
+    rounds = [dict(len=900, finish=1), dict(len=900, finish=finish, supers=[dict(t=900 - b, by=1) for b in supers])]
+    look = lambda st, done: seen.add((st["fs"], st["timer"] - 900 if st["fs"] == 5 else 0)) if done > 1 and st["round"] == 1 else None
+    r = play(rounds=rounds, config=dict(LIVE, last_ko_tail=True), probe=look)
+    assert {fs for fs, _ in seen} == sped and body(r["cap"]) == body(play(rounds=rounds, config=BATTLE)["cap"])
+    if 5 in sped: assert min(t for fs, t in seen if fs == 5) > 30 and max(t for fs, t in seen if fs == 5) <= 110
+
+
+def test_the_two_ko_switches_are_apart():
+    def ko(**more):
+        seen = set(); play(rounds=THREE, config=dict(LIVE, **more), probe=lambda st, done: seen.add(st["round"]) if done > 1 and st["fs"] == 5 else None)
+        return seen
+    assert ko() == set() and ko(ko_tail=True) == {0, 1} and ko(last_ko_tail=True) == {2} and ko(ko_tail=True, last_ko_tail=True) == {0, 1, 2}
+
+
+def test_after_the_match_fast_once_the_capture_is_saved():
+    slow, fast = play(config=LIVE), play(config=dict(LIVE, after_match=True))
+    assert max(slow["after_match"][1:]) == 1 and max(fast["after_match"][1:]) == 15
+    assert fast["after_match"][0] <= 1                       # nothing before the file was written
+    assert fast["saved_at_battle_frame"] == slow["saved_at_battle_frame"] and body(fast["cap"]) == body(slow["cap"])
+    assert sum(n - 1 for n in fast["after_match"] if n > 1) <= 400 and fast["status"][-1]["after_frames"] == 400
+    assert fast["cap"]["info"]["capture"]["after_match"] is True and slow["cap"]["info"]["capture"]["after_match"] is False
+
+
+@pytest.mark.parametrize("opts", [dict(save_fails=True), dict(is_replay=False), dict(read_error_at=700), dict(bad_input=True)])
+def test_no_fast_end_when_the_capture_isnt_saved_or_fast_mode_stopped(opts):
+    r = play(config=dict(LIVE, after_match=True), **opts)
+    assert max(r["after_match"][1:]) <= 1
+
+
+def test_the_status_names_the_saved_capture():
+    for config in (None, LIVE):                              # regular captures too: the way back to the menu waits for the file in both
+        s = play(config=config)["status"][-1]
+        assert s["saved"] == "TESTREPLAY" and s["saved_at"] >= 1000000
+    assert not any(s.get("saved") for s in play(config=LIVE, save_fails=True)["status"])
 
 
 # ---------------------------------------------------------------- how the capture was made

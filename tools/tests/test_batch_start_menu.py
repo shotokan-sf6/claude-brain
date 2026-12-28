@@ -61,6 +61,16 @@ def test_without_the_add_on_it_says_so_and_plays_nothing(b):
     assert not (b.BATCH / "command.json").exists()
 
 
+def test_parts_of_the_add_on_can_be_left_out_too(b):
+    """T-227: --without takes the names the add-on has"""
+    add(b); b.route.switches, b.route.off = ("quick-one",), []; b.route.switch_off = b.route.off.extend
+    b.run_main("--start", "menu", "--without", "quick-one", A); assert b.route.off == ["quick-one"]
+    with pytest.raises(SystemExit, match="quick-one, not quick-two"): b.run_main("--start", "menu", "--without", "quick-two", B)
+    del b.route.switches                                      # an older add-on has none
+    with pytest.raises(SystemExit, match="not quick-one"): b.run_main("--start", "menu", "--without", "quick-one", B)
+    assert ("start", B) not in b.route.did
+
+
 def test_the_search_stays_the_default_and_the_add_on_isnt_even_loaded(b, monkeypatch):
     add(b, "raise RuntimeError('loaded')", keep=False); played = []
     monkeypatch.setattr(b, "record_one", lambda rid, *a: played.append(rid) or "ok"); b.run_main(A)

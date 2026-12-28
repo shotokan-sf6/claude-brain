@@ -2,6 +2,9 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.5.34 (2026-12-27, Faster recording without OBS (T-227))
+- T-227: capture_replay.lua v4.3 and the bundled batch scripts: fast until a finishing super starts, in the last K.O. and on the way to the result menu; `--without NAME` leaves a part out; version bump.
+
 ## 0.5.33 (2026-12-27, Whiff lengths, knockdown advantage, repeated moves in combos)
 - Bundled tools: the press count fix and `turns backfill` (T-263).
 - Bundled tools: whiff lengths in the whiff windows, the 2MK count and the frame data (T-264).

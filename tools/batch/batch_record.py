@@ -17,6 +17,7 @@ Usage:
   py batch_record.py --probe                 (no recording: print screen changes, to calibrate)
   py batch_record.py --no-obs ID ...         (play and capture only, no video: fast, about a minute a match)
   py batch_record.py --no-obs --normal-speed ID ...    (the same at the game's normal speed)
+  py batch_record.py --no-obs --without NAME ID ...    (leave one faster part out: super-live, last-ko, after-match; README)
   py batch_record.py --start menu ...        (start each replay from the main menu; only with the optional local add-on, see below)
 
 Every capture is checked before it is filed (capture_check.py). Now and then the game plays a replay into another fight than the
@@ -137,7 +138,12 @@ MODE_FILE = DATA / "capture_mode.json"
 CAPTURE_STATUS = DATA / "capture_status.json"      # written by the script about once a second in this mode
 REJECTED = DATA / "capture_rejected"
 FAST = {"fast_forward": True, "max_per_draw": 15, "intro": True, "round_call": True, "short_tail": True,
-        "wait_pace": 3, "ko_tail": True}         # round endings (T-207): the pause after a round at 3 battle frames per drawn frame, part of the K.O. fast
+        "wait_pace": 3, "ko_tail": True,         # round endings (T-207): the pause after a round at 3 battle frames per drawn frame, part of the K.O. fast
+        "super_live": True, "last_ko_tail": True, "after_match": True}      # the parts of SWITCHES (T-227)
+SWITCHES = {"super-live": "super_live",            # --without NAME: before a super ending, fast until the super starts (off: 600 battle frames at normal speed)
+            "last-ko": "last_ko_tail",             # part of the K.O. after the last round fast, when no super ended it
+            "after-match": "after_match"}          # the saved match's end fast, up to the result menu
+SWITCHES_NEED = (4, 3)                             # the first script version that knows them
 FAST_NEEDS = (3, 9)                                # the first script version whose fast captures equal the regular ones
 ROUND_END_NEEDS = (4, 2)                           # the first one that can play round endings fast (T-207)
 MODE_LEASE = 300                                   # seconds the mode lasts without being renewed (a killed run ends by itself)
@@ -222,6 +228,11 @@ class CaptureMode:
         except BaseException:
             restore_regular()
             raise
+        parts = [n for n, k in SWITCHES.items() if self.options.get(k)]
+        old = parts and version(s) < SWITCHES_NEED
+        if old:                                    # it doesn't know them: they aren't sent, and it plays as it always did
+            for k in SWITCHES.values(): self.options.pop(k, None)
+            self.renew()
         threading.Thread(target=self._keep, daemon=True).start()
         log(f"capture mode: fast (every battle frame, capture_replay.lua v{s.get('version')}); --normal-speed records without it")
         asked = [k for k in ("wait_pace", "ko_tail") if self.options.get(k)]
@@ -230,6 +241,10 @@ class CaptureMode:
         elif asked:
             log(f"round endings: the wait after a round at {self.options.get('wait_pace') or 1:g} battle frames per drawn frame"
                 + (", part of the round's end fast" if self.options.get("ko_tail") else ""))
+        if old:
+            log(f"NOTE {', '.join(parts)} need capture_replay.lua v4.3 or newer: those parts play as before (nothing is lost, only time)")
+        elif any(k in self.options for k in SWITCHES.values()):
+            log(f"also fast: {', '.join(parts) or 'nothing more'}" + "".join(f"; {n} switched off" for n in SWITCHES if n not in parts))
         return self
 
     def __exit__(self, *exc):
@@ -649,6 +664,8 @@ def main():
     ap.add_argument("--normal-speed", action="store_true", help="with --no-obs: record at the game's normal speed (regular mode) instead of fast")
     ap.add_argument("--wait-pace", type=float, metavar="N", help="with --no-obs: the pause after a round at N battle frames per drawn frame, 1 to 15 (default 3)")
     ap.add_argument("--normal-round-ends", action="store_true", help="with --no-obs: the K.O. and the pause after a round at normal speed; the fight stays fast")
+    ap.add_argument("--without", action="append", default=[], metavar="NAME", help="with --no-obs: leave one of the faster parts out, to find out what a difference comes from: "
+                    + ", ".join(SWITCHES) + " (or a part of the optional add-on). Can be given more than once")
     ap.add_argument("--start", choices=("search", "menu"), default="search", help="how a replay is started: search in CFN (the default), or from the main menu (needs the optional local add-on)")
     ap.add_argument("--hands-off", action="store_true", help="switch the recording scripts on, start SF6, record, close SF6, switch them off")
     ap.add_argument("--new-build-ok", action="store_true", help="with --hands-off: run although SF6 was updated since the last hands-off batch")
@@ -662,6 +679,9 @@ def main():
         ap.error("--wait-pace and --normal-round-ends exclude each other")
     if (a.wait_pace is not None or a.normal_round_ends) and (not a.no_obs or a.normal_speed or a.speed != 1):
         ap.error("--wait-pace and --normal-round-ends only work in fast mode: with --no-obs, without --normal-speed and --speed")
+    a.without = [n.strip().lower() for x in a.without for n in x.split(",") if n.strip()]
+    if any(n in SWITCHES for n in a.without) and (not a.no_obs or a.normal_speed or a.speed != 1):
+        ap.error("--without " + "/".join(SWITCHES) + " only works in fast mode: with --no-obs, without --normal-speed and --speed")
     if a.start == "menu" and a.speed != 1:
         ap.error("--start menu doesn't work with --speed")
     if a.mods or a.restore:
@@ -670,6 +690,12 @@ def main():
         sys.exit("--probe needs SF6 started by hand")
     global ROUTE
     ROUTE = load_route() if a.start == "menu" and not a.probe else None
+    others = [n for n in a.without if n not in SWITCHES]
+    known = getattr(ROUTE, "switches", None) or ()
+    if any(n not in known for n in others):
+        sys.exit(f"--without knows {', '.join([*SWITCHES, *known])}, not {', '.join(n for n in others if n not in known)}")
+    if others:
+        ROUTE.switch_off(others)
     if not a.hands_off:
         check_scripts()
         why = ROUTE.check() if ROUTE else None
@@ -803,7 +829,9 @@ def run_fast(ids, a):
     try:
         mode = dict(FAST)
         if a.wait_pace is not None: mode["wait_pace"] = a.wait_pace
-        if a.normal_round_ends: mode.update(wait_pace=1, ko_tail=False)
+        if a.normal_round_ends: mode.update(wait_pace=1, ko_tail=False, last_ko_tail=False)
+        for n in a.without:
+            if n in SWITCHES: mode[SWITCHES[n]] = False
         with CaptureMode(mode):
             run(ids, None, a, mode)
         return True

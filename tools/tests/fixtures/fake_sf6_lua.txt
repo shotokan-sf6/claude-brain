@@ -52,6 +52,13 @@ function FAKE.run(script, opts)
     local st = { round = 0, fs = 0, timer = 0, n = 0, clock = 99 }
     local P = { {}, {} }
     local function wave(k, a, b) return (k * a) % b end
+    -- opts.rounds[n].supers = {{ t =, by =, bars = }}: a super starts at timer t. The gauge ends the round where the replay says, so it is higher before.
+    -- opts.rounds[n].blind = {from, to}: no gauge can be read there
+    local function bars(r, t, i)
+        local n = 0
+        for _, x in ipairs(opts.rounds[r + 1] and opts.rounds[r + 1].supers or {}) do if x.by == i and t < x.t then n = n + (x.bars or 1) end end
+        return n * 10000
+    end
     local function set_players()
         local r, t, fs = st.round, st.timer, st.fs
         local k = r * 5000 + t + (fs <= 2 and 100000 or 0)
@@ -71,6 +78,9 @@ function FAKE.run(script, opts)
             f.vector_zuri.speed.v = 0
             f.counter_dm_flag, f.counter_fw_flag, f.counter_trg = t % 2 == 0, false, 0
             p.team.mSuperGauge = (fs >= 4 and math.min(t, len) or t) * 3 + i + (fs >= 4 and opts.drift == r + 1 and i == 2 and 50 or 0)   -- frozen from the round's end on
+                + (fs >= 4 and bars(r, t, i) or 0)
+            local blind = opts.rounds[r + 1] and opts.rounds[r + 1].blind
+            if blind and fs == 4 and t >= blind[1] and t <= blind[2] then p.team.mSuperGauge = nil end
             local other = fs == 4 and (t % (97 + 13 * (3 - i))) < 20
             p.team.mComboCount, p.team.mComboDamage = other and 1 or 0, other and 100 or 0
             p.action, p.aframe = 500 + (k // 40) % 30, k % 40
@@ -200,7 +210,7 @@ function FAKE.run(script, opts)
     }
     env.re = { on_frame = function(f) on_frame[#on_frame + 1] = f end, on_draw_ui = function(f) on_ui[#on_ui + 1] = f end }
     env.json = { load_file = function(n) return copy(files[n]) end,
-                 dump_file = function(n, t) files[n] = copy(t); if n == "capture_status.json" then log.status[#log.status + 1] = copy(t) end; return true end }
+                 dump_file = function(n, t) if opts.save_fails and n == "TESTREPLAY.json" then return false end; files[n] = copy(t); if n == "TESTREPLAY.json" then log.saved_at_battle_frame = log.battle_frames end; if n == "capture_status.json" then log.status[#log.status + 1] = copy(t) end; return true end }
     env.imgui = setmetatable({ tree_node = function() return true end, checkbox = function(_, v) return false, v end, button = function(l) return opts.press == l end,
         input_text = function(_, v) return false, v end, text = function() end, same_line = function() end, tree_pop = function() end }, {})
     env.os = { time = function() return math.floor(wall) end, clock = function() clock = clock + 1e-6; return clock end }
@@ -222,7 +232,7 @@ function FAKE.run(script, opts)
         if h then h.post(nil) end
     end
     local drawn, tail, left = 0, 0, false
-    log.max_in_draw, log.fast_after = 0, 0
+    log.max_in_draw, log.fast_after, log.after_match = 0, 0, {}
     local function draw() wall = wall + 1 / 60; for _, f in ipairs(on_frame) do f() end; for _, f in ipairs(on_ui) do f() end end
     for _ = 1, 10 do draw() end
     while tail < 400 and drawn < 200000 do
@@ -247,6 +257,7 @@ function FAKE.run(script, opts)
             end
         end
         if done > log.max_in_draw then log.max_in_draw = done end
+        if st.fs == 7 or log.after_match[1] then log.after_match[#log.after_match + 1] = done end      -- battle frames per drawn frame from the match's end on
         if st.fs == 7 then tail = tail + 1; if tail > 60 then st.fs = 0; left = true end elseif st.fs == 0 and log.battle_frames > 0 then tail = tail + 1 end
         draw()
         if opts.leave_at and drawn == opts.leave_at then st.fs = 0; tail = 1; left = true end

@@ -244,6 +244,36 @@ def test_an_older_script_plays_round_endings_at_normal_speed_and_says_so(mods, s
     assert "need capture_replay.lua v4.2" in mods[0].LOG.read_text(encoding="utf-8")
 
 
+PARTS = {"super-live": "super_live", "last-ko": "last_ko_tail", "after-match": "after_match"}
+
+
+def test_the_parts_of_v43_can_be_left_out_one_by_one(mods, script, runs):
+    """T-227: a difference between two captures can be traced to one of them"""
+    script(version="4.3"); log = lambda: mods[0].LOG.read_text(encoding="utf-8").splitlines()
+    a = runs("--no-obs", "TESTREPLAY")[-1]["file"]
+    assert all(a[k] is True for k in PARTS.values()) and any("also fast: super-live, last-ko, after-match" in x for x in log())
+    for name, key in PARTS.items():
+        f = runs("--no-obs", "--without", name, "TESTREPLAY")[-1]["file"]
+        assert {k: f[k] for k in PARTS.values()} == {k: k != key for k in PARTS.values()} and any(f"{name} switched off" in x for x in log())
+    f = runs("--no-obs", "--without", "super-live,last-ko", "--without", "after-match", "TESTREPLAY")[-1]["file"]
+    assert not any(f[k] for k in PARTS.values()) and any("also fast: nothing more" in x for x in log())
+    f = runs("--no-obs", "--normal-round-ends", "TESTREPLAY")[-1]["file"]
+    assert (f["last_ko_tail"], f["super_live"], f["after_match"]) == (False, True, True) and all(mods[0].FAST[k] is True for k in PARTS.values())
+
+
+def test_v42_records_as_before_and_gets_no_new_switches(mods, script, runs):
+    script(version="4.2")
+    f = runs("--no-obs", "TESTREPLAY")[-1]; text = mods[0].LOG.read_text(encoding="utf-8")
+    assert f["fast"] and not set(PARTS.values()) & set(f["file"]) and (f["file"]["wait_pace"], f["file"]["ko_tail"]) == (3, True)
+    assert text.count("need capture_replay.lua v4.3") == 1 and "also fast" not in text
+
+
+@pytest.mark.parametrize("args", [["--without", "last-ko"], ["--no-obs", "--normal-speed", "--without", "super-live"], ["--no-obs", "--without", "nonsense"]])
+def test_without_is_refused_where_it_does_nothing(mods, script, runs, args):
+    with pytest.raises(SystemExit) as e: runs(*args, "TESTREPLAY")
+    assert e.value.code and not runs.seen
+
+
 @pytest.mark.parametrize("args", [["--wait-pace", "2"], ["--no-obs", "--normal-speed", "--wait-pace", "2"], ["--no-obs", "--wait-pace", "20"],
                                   ["--no-obs", "--speed", "2", "--normal-round-ends"], ["--no-obs", "--wait-pace", "2", "--normal-round-ends"], ["--no-obs", "--wait-pace", "0"]])
 def test_round_ending_options_outside_fast_mode_are_refused(mods, script, runs, args):
