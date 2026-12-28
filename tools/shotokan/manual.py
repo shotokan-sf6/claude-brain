@@ -47,6 +47,10 @@ OWNER = 'the site owner'
 # sf6.db player names that are ordinary words in the docs (not a leak where they appear); add here when `manual check`
 # lists a word it redacted that isn't a player reference.
 NAME_OK = {'cookie', 'gain', 'log.', 'mark', 'stars', 'zero', 'Rookie', 'Solid', 'Storm', 'Psycho',
+           # words that start a sentence or name a spectrum or label here
+           'Copy', 'Four', 'Loose', 'Over', 'Space', '+2 on block',
+           # characters and moves
+           'Alex', 'Sagat', 'Hooligan', 'Omega', 'Power', 'Pursuit',
            # Mermaid keywords: a player named like one would break the diagrams
            'flowchart', 'graph', 'subgraph', 'direction', 'classDef', 'class', 'style', 'linkStyle', 'click', 'sequenceDiagram'}
 # Hand wording for lines a rule can't word well: (exact source text, manual text). `check` flags an entry whose text is gone.

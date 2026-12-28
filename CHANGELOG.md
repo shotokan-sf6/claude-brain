@@ -2,6 +2,9 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.5.38 (2026-12-28, Manual: ordinary words that are also player names)
+- Bundled tools synced with T-282.
+
 ## 0.5.37 (2026-12-28, Blanka notes: which blocked specials to punish)
 - Blanka notes in `sf6-character-notes` corrected: blocked heavy and OD Blanka Balls are rarely punished (3 of 1,046), and the move once listed as the most punished ball is OD Vertical Rolling (181 of 200 blocked).
 
