@@ -2,6 +2,9 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.5.39 (2026-12-28, Findings recount: count every wording of a right prediction)
+- Bundled tools synced with T-284.
+
 ## 0.5.38 (2026-12-28, Manual: ordinary words that are also player names)
 - Bundled tools synced with T-282.
 

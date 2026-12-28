@@ -183,6 +183,15 @@ def by_patch(con, moved=8, min_n=100):
     return '\n'.join(out) + '\n'
 
 
+def _winner_called(predicted, verdict):
+    """Whether a graded prediction called the winner; None when it doesn't count (seen before writing, no winner, not graded).
+    Reviewers word it 'Right winner, ...', 'Right result ...', 'Right (winner and score)' or 'Correct (winner and score)' (T-284)."""
+    v = verdict.strip().lower()
+    if '(known' in predicted or 'not blind' in v or 'excluded' in v or not v: return None
+    if v.startswith(('no winner', 'incomplete', 'not graded')): return None
+    return v.startswith(('right winner', 'right result', 'right (winner', 'correct (winner', 'correct winner'))
+
+
 def recount(con, min_sets=5, player=None):
     """The findings recount as markdown. player: the player in focus's player_id for the 'without' columns of parts 9-11
     (default paths.player_id(con))."""
@@ -216,9 +225,8 @@ def recount(con, min_sets=5, player=None):
         try: rows_g = json.loads(g)
         except Exception: continue
         for r in rows_g if isinstance(rows_g, list) else [rows_g]:
-            pr, v = str(r.get('predicted', '')), str(r.get('verdict', '')).lower()
-            if '(known' in pr or 'not blind' in v or 'excluded' in v or not v or v.startswith('no winner'): continue   # seen before writing, or no winner: left out
-            n += 1; right += v.startswith('right winner') or v.startswith('right result')
+            ok = _winner_called(str(r.get('predicted', '')), str(r.get('verdict', '')))
+            if ok is not None: n += 1; right += ok
     out.append(f'- Graded blind predictions: right winner in {right:,} of {n:,} ({100 * right / n:.0f}%).' if n else '- No graded blind predictions.')
     # 4. notables vs everyone else
     sides = [((k, p), p in notable) for k, f, o, w, fm, om in sets for p in (f, o)]
