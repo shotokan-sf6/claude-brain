@@ -228,6 +228,29 @@ def test_a_wait_that_also_needs_real_time():
     assert all(abs(n - 301) <= 2 for n in at(2).values()) and all(n > 1000 for n in at(15).values())
 
 
+@pytest.mark.parametrize("fps", [100, 120, 240])
+@pytest.mark.parametrize("needs", [dict(wait_seconds=1.9), dict(wait_draws=115), {}], ids=["seconds", "drawn frames", "battle frames only"])
+def test_the_wait_doesnt_get_longer_when_the_game_draws_more_frames_a_second(needs, fps):
+    """T-227: v4.3 gave every drawn frame the same share, so a wait that needs a number of seconds took twice the battle frames at 120. What the
+    real one waits for isn't known: whichever it is, it may not get longer than at 60 (capture_check.py notes more than 460)"""
+    at = lambda n: waits(play(rounds=THREE, fps=n, **needs, config=dict(FAST, wait_pace=3))["cap"])
+    usual, now = at(60), at(fps)
+    assert set(now) == {0, 1} and all(301 <= now[r] <= max(usual[r], 460 if fps == 240 and "wait_seconds" in needs else 0) + 6 for r in now)      # at 240 a frame of its own each is 456 in 1.9 s
+
+
+@pytest.mark.parametrize("fps", [20, 24, 50, 59, 61, 64])
+def test_at_the_usual_rate_and_below_it_the_wait_is_paced_as_before(fps):
+    r = play(rounds=THREE, fps=fps, config=dict(FAST, wait_pace=3)); usual = play(rounds=THREE, config=dict(FAST, wait_pace=3))
+    assert body(r["cap"]) == body(usual["cap"]) and r["drawn"] == usual["drawn"]
+
+
+@pytest.mark.parametrize("fps", [24, 60, 120, 240])
+def test_more_drawn_frames_a_second_change_nothing_else_and_the_capture_names_them(fps):
+    r, slow = (play(rounds=THREE, fps=n, config=dict(FAST, wait_pace=3, ko_tail=True)) for n in (fps, 60))
+    rest = lambda x: [{k: v for k, v in f.items() if k != "i"} for f in x["cap"]["frames"] if f["fight_st"] != 6]
+    assert rest(r) == rest(slow) and r["max_in_draw"] <= 15 and abs(r["cap"]["info"]["capture"]["draw_rate"] - fps) < 1.5
+
+
 @pytest.mark.parametrize("finish, sped", [(1, {4, 5, 6}), (6, {4}), (7, {4}), (0, {4})])
 def test_round_ends_never_fast_after_a_super_or_in_the_last_round(finish, sped):
     seen, last = set(), set()

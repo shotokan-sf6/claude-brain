@@ -40,7 +40,8 @@ local function sfix(v) return { call = function() return tostring(v) end } end
 --   objects (how many objects each round throws, one slot each, never reused: by default three slots come and go), stray (slot of one more object, far ahead),
 --   pause_at (drawn frame number: 30 drawn frames without a battle frame), late_replay (battle frames until IsReplayFlow is true),
 --   drift (round number whose playback ends with another super gauge than the match), rewrites (the game writes the playback's result into RoundInfo),
---   wait_draws (the wait after a round also lasts at least this many of the game's own frames, i.e. real time),
+--   wait_draws (the wait after a round also lasts at least this many of the game's own frames), wait_seconds (the same in seconds of the clock),
+--   fps (drawn frames a second, default 60: how far the clock moves with each one),
 --   leave_at (drawn frame: the replay is left), renew_at (capture_mode.json is written again every n drawn frames), press (label of a button held down), now (os.time start)
 function FAKE.run(script, opts)
     local files, hooks, on_frame, on_ui, log = {}, {}, {}, {}, { status = {}, loops = {}, end_state = nil }
@@ -133,6 +134,7 @@ function FAKE.run(script, opts)
     local function flow_move()
         local fs, t, rd = st.fs, st.timer, opts.rounds[st.round + 1]
         st.six = fs == 6 and (st.six or 0) + 1 or 0
+        st.six_since = fs == 6 and (st.six_since or wall) or nil
         if fs == 1 and st.round == 0 and t >= 5 then st.fs = 2
         elseif fs == 2 and t >= 265 then st.fs, st.timer = 3, 0
         elseif fs == 1 and st.round > 0 and t >= 2 then st.fs, st.timer = 3, 0
@@ -145,7 +147,7 @@ function FAKE.run(script, opts)
             end
         elseif fs == 5 and t >= rd.len + 160 then
             if st.round + 1 < #opts.rounds then st.fs = 6 else st.fs = 7 end
-        elseif fs == 6 and t >= rd.len + 461 and st.six >= (opts.wait_draws or 0) then st.round, st.fs, st.timer, st.waited = st.round + 1, 1, 0, false
+        elseif fs == 6 and t >= rd.len + 461 and st.six >= (opts.wait_draws or 0) and wall - st.six_since >= (opts.wait_seconds or 0) then st.round, st.fs, st.timer, st.waited = st.round + 1, 1, 0, false
         end
         set_players()
     end
@@ -213,7 +215,7 @@ function FAKE.run(script, opts)
                  dump_file = function(n, t) if opts.save_fails and n == "TESTREPLAY.json" then return false end; files[n] = copy(t); if n == "TESTREPLAY.json" then log.saved_at_battle_frame = log.battle_frames end; if n == "capture_status.json" then log.status[#log.status + 1] = copy(t) end; return true end }
     env.imgui = setmetatable({ tree_node = function() return true end, checkbox = function(_, v) return false, v end, button = function(l) return opts.press == l end,
         input_text = function(_, v) return false, v end, text = function() end, same_line = function() end, tree_pop = function() end }, {})
-    env.os = { time = function() return math.floor(wall) end, clock = function() clock = clock + 1e-6; return clock end }
+    env.os = { time = function() return math.floor(wall) end, clock = function() clock = clock + 1e-6; return clock + wall - (opts.now or 1000000) end }
     local chunk = assert(load(script, "=capture_replay.lua", "t", env))
     chunk()
 
@@ -233,7 +235,7 @@ function FAKE.run(script, opts)
     end
     local drawn, tail, left = 0, 0, false
     log.max_in_draw, log.fast_after, log.after_match = 0, 0, {}
-    local function draw() wall = wall + 1 / 60; for _, f in ipairs(on_frame) do f() end; for _, f in ipairs(on_ui) do f() end end
+    local function draw() wall = wall + 1 / (opts.fps or 60); for _, f in ipairs(on_frame) do f() end; for _, f in ipairs(on_ui) do f() end end
     for _ = 1, 10 do draw() end
     while tail < 400 and drawn < 200000 do
         drawn = drawn + 1

@@ -37,6 +37,7 @@ Stop at any time with Ctrl+C, or the Stop button under "Batch replays" in the RE
   at up to 15, about 4 seconds saved a round. Not after the last round or a round won by a super. The game makes the pause longer that way
   (372 to 432 battle frames instead of 301); nothing in the analysis reads it, and the fight and the K.O. are the same. `--normal-round-ends`
   turns this off, `--wait-pace N` sets another pace (1 to 15). With an older script round endings play at normal speed and the run says so.
+  From script v4.4 on the pause keeps its length also when the game draws more than 60 frames a second.
 - **Three more parts are fast from script v4.3 on.** With an older script they play as before, and the run says so in one line.
 
   | Name | What |

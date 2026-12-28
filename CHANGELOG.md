@@ -2,6 +2,9 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.5.35 (2026-12-27, The pause after a round when the game draws faster (T-227))
+- T-227: capture_replay.lua v4.4: the pause after a round is paced by time above 60 drawn frames a second; version bump.
+
 ## 0.5.34 (2026-12-27, Faster recording without OBS (T-227))
 - T-227: capture_replay.lua v4.3 and the bundled batch scripts: fast until a finishing super starts, in the last K.O. and on the way to the result menu; `--without NAME` leaves a part out; version bump.
 

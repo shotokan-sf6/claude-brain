@@ -795,7 +795,9 @@ is the same, so nothing after the recording knows the difference.
 - **Round endings (T-207, on by default in fast mode since 2026-12-24).** The wait after a round (fight_st 6) runs at an even 3 battle frames
   per drawn frame and 80 frames of the round's end (fight_st 5) at 15; `info.capture` says so (`wait_pace`, `ko_tail`, capture_replay.lua v4.2).
   Never after a round won by a super (finish type 6 or 7); after the last round only the 80 frames, from v4.3 on (next point). `--normal-round-ends` turns it off, `--wait-pace N` changes the pace.
-  The game makes the wait longer the faster it runs (301 battle frames at 1; 394 at 2, 405 at 2.5, 414-432 at 3), so it seems to need real time too.
+  The game makes the wait longer the faster it runs (301 battle frames at 1; 394 at 2, 405 at 2.5, 414-432 at 3), so it seems to need real time too. From v4.4 on
+  (T-227) the 3 count for 60 drawn frames a second: when the game draws more than that, each drawn frame gets a smaller share (never less than one), so the wait
+  doesn't get longer. At 60 and below nothing changed. `info.capture.draw_rate` holds the drawn frames a second of the match (battle-frame captures).
   Nothing in the analysis reads the wait; the round's end is read (killed, damage, knockdown advantage, end gauges) and must stay complete
   (24 captures 2026-12-23; 4 games in the game itself 2026-12-24: fight and round end the same). `capture_check.py` accepts up to 460 frames.
 - **Super endings, the last K.O. and the way out (T-227, capture_replay.lua v4.3).** Three switches in `capture_mode.json`, off by default in the script,
