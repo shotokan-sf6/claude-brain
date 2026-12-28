@@ -21,7 +21,8 @@ none reached MIN and the lethal check never offered a super. For each route in '
 a "route > S" is added for each super S that the character has gone into from X at least TRANS_MIN times in any combo. Its
 damage is the route's median plus the super's added damage: the median of (combo damage - the median damage of the same
 combo without the super) over that character's combos ending X > S, grouped by the steps before the super (1-2, 3-4, 5+;
-falls back to all lengths). Needs ADD_MIN such pairs. Composed routes carry seen 0, `composed_from` and `super_add`; the
+falls back to all lengths, each scaled to this route's length by SUPER_ADD and never above their plain median: borrowed as it was,
+the damage a super adds to a short combo put long routes too high; T-285, 2026-12-28). Needs ADD_MIN such pairs. Composed routes carry seen 0, `composed_from` and `super_add`; the
 lethal check marks them 'likely'.
 Counter flags (2026-12-16, T-63): `flagged` per route is {starter type: uses} counted only in games whose capture has the
 counter flags (shotokan/counterflags.py), since an older capture's "clean hit" may have been a punish counter. `damage` keeps
@@ -60,6 +61,9 @@ CORNER = 2.5
 SUPER = {'SA1': 1, 'SA2': 2, 'SA3': 3, 'CA': 3, 'Critical Art': 3}   # the analyzer labels CA 'Critical Art' (fix 2026-12-01)
 TRANS_MIN = 2   # a composed super route needs the move > super transition seen this often
 ADD_MIN = 2     # and this many measured super increments
+# The damage a super adds by how many steps come before it (1 to 6, then 7+): the median over every character's combos that
+# landed with and without it (T-285, 2026-12-28: 6,706 combos). Only the ratio between two lengths is used, to scale a borrowed increment.
+SUPER_ADD = {1: (1760, 1525, 1200, 1098, 840, 620, 471), 2: (1931, 1791, 1480, 1251, 1120, 1120, 982), 3: (2905, 2400, 2000, 2000, 2000, 1946, 1730)}
 RAW_NAME = re.compile(r'_|^[0-9]{3,}')   # a raw action name the analyzer didn't name (T-104); shotokan/punish.is_starter uses it too
 CA_RE = re.compile(r'(^| > )(CA|CAA|Critical Art)(?![A-Za-z0-9])')   # Critical Art: 'Critical Art ...', 'CA', 'CA_HIT', 'CAA'
 _SUP_RE = [(re.compile(r'^(SA)([123])(?![0-9])'), None), (re.compile(r'^(CA|CAA|Critical Art)(?![A-Za-z0-9])'), 3),
@@ -214,6 +218,14 @@ def _bucket(n):
     return '1-2' if n <= 2 else '3-4' if n <= 4 else '5+'
 
 
+def borrowed(pairs, steps, level):
+    """The damage a super adds to a route of `steps` steps, from (damage added, steps before the super) pairs of other lengths (T-285):
+    each scaled to this length, and never more than their plain median, so a borrowed increment only gets smaller."""
+    t = SUPER_ADD[level]
+    at = lambda n: t[min(max(n, 1), len(t)) - 1]
+    return min(S.median([a for a, _ in pairs]), S.median([a * at(steps) / at(n) for a, n in pairs]))
+
+
 def compose(g, out):
     """Composed super routes (see the module notes): seen routes without a super + a super the character has gone into from
     the route's last move, damage = route median + the super's measured added damage."""
@@ -231,7 +243,7 @@ def compose(g, out):
             same = [b for k, b in base if k == kind] or [b for _, b in base]
             inc = d - S.median(same)
             if inc > 0:
-                add[(st[-2], st[-1], _bucket(len(st) - 1))].append(inc); add[(st[-2], st[-1], 'all')].append(inc)
+                add[(st[-2], st[-1], _bucket(len(st) - 1))].append((inc, len(st) - 1)); add[(st[-2], st[-1], 'all')].append((inc, len(st) - 1))
     have = {(r['route'], r['position']) for r in out}
     res = []
     for r in out:
@@ -242,9 +254,10 @@ def compose(g, out):
             route = r['route'] + ' > ' + s
             if (route, r['position']) in have: continue
             inc = add.get((x, s, _bucket(len(st))), [])
-            if len(inc) < ADD_MIN: inc = add.get((x, s, 'all'), [])
+            own = len(inc) >= ADD_MIN
+            if not own: inc = add.get((x, s, 'all'), [])
             if len(inc) < ADD_MIN: continue
-            a = int(S.median(inc))
+            a = int(S.median([i for i, _ in inc]) if own else borrowed(inc, len(st), super_level(s)))
             if denjin_charge.charges_in(route) > 1 or not denjin_charge.route_fits(route, denjin_charge.charges_in(route)): continue   # T-242: one charge at most
             drive, sup = needs(route)
             dmg = {k: dict(n=v['n'], best=v['best'] + a, median=v['median'] + a) for k, v in r['damage'].items()}

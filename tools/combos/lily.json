@@ -1,7 +1,7 @@
 {
  "character": "Lily",
- "built_from": "sf6.db combo_routes (3877 combos, routes seen 2+ times)",
- "notes": "Groups every combo that character landed by route and starter type (clean hit / counter hit / punish counter), and writes\ntools/combos/<char>.json: for each route its starter, the Drive and super it needs (from its steps: DRC 3 bars, DR 1 bar, each\nOD move 2 bars; SA1/SA2/SA3 and CA 1/2/3/3 super bars), where it was landed (corner when the victim started within 2.5 of the\nwall), how often, best and median damage per starter type, how often it killed, and the farthest players' distance at the\nfirst hit it was landed from (max_dist; the lethal check only offers a route inside that range), and the oki it leaves when it\ndoesn't kill (oki: the median frame advantage when both players are free again, hits.kd_adv, its range, how many combos it's\nmeasured on, and the most common way the victim got up: hard knockdown, back recovery, normal recovery or none; 2026-11-30).\nMai: route steps tagged \"(Homura)\" are powered-up specials; `stocks` is how many flame stocks the route uses (2026-12-01).\nKimberly (T-136, 2026-12-18): `stocks` is how many spray cans the route throws (a 'Spray can' step 1, 'Double Spray Cans' 2,\nkimberly_stocks.cans_in; a can that opened the combo counts, since combo_routes.stocks_before is read before its throw).\nRyu (T-242, 2026-12-26): `stocks` is 1 when a step is a move done with a Denjin Charge ('Hashogeki (Denjin) (H)') that the route didn't\ncharge itself (denjin_charge.charges_in).\nA route seen fewer than MIN times is left out.\nThe 'hand' section of an existing file (hand-added routes, e.g. from the wiki) is kept as is.\nSuper levels (2026-12-08): every label style the analyzer uses counts: SA1-3, Critical Art / CA (3), \"Super Lv1\" / \"Super LV3\",\n\"Super 01\" / \"Super 2\", \"Misogi (level 2 super)\" (super_level). Before this, those unnamed styles counted as 0 bars.\nComposed super routes (2026-12-08, the 'composed' section): super-ending routes rarely repeat exactly (each one seen once), so\nnone reached MIN and the lethal check never offered a super. For each route in 'seen' without a super, ending in move X,\na \"route > S\" is added for each super S that the character has gone into from X at least TRANS_MIN times in any combo. Its\ndamage is the route's median plus the super's added damage: the median of (combo damage - the median damage of the same\ncombo without the super) over that character's combos ending X > S, grouped by the steps before the super (1-2, 3-4, 5+;\nfalls back to all lengths). Needs ADD_MIN such pairs. Composed routes carry seen 0, `composed_from` and `super_add`; the\nlethal check marks them 'likely'.\nCounter flags (2026-12-16, T-63): `flagged` per route is {starter type: uses} counted only in games whose capture has the\ncounter flags (shotokan/counterflags.py), since an older capture's \"clean hit\" may have been a punish counter. `damage` keeps\nevery game.\nOpening links (T-238, 2026-12-25): the file's `links` is {opening ('X > Y', or 'X > DRC > Y'): {starter type: uses}} over every combo,\nthe ones seen once included, counted by combo_efficiency.link_uses: flagged captures only, and no oki, Drive Rush, perfect\nparry, install, stun or airborne start (those give more frames than the hit type says, or a juggle). lethal_check.links learns what\nan opening needs from it.\nStarters and max_dist (2026-12-17, T-104): a route's starter is the most common starter among its uses that the analyzer\nnamed; a raw action name (RAW_NAME: ASSAULT_ROLE, BAS_STD_CRH, 5220_DRD_ML_ST, 623K_START_OD, _237 ...) never is, and a route\nwhose every use has one is left out (the full move vocabulary is T-90). max_dist is the farthest first-hit distance among the\nuses that starter opened: a use labelled with another starter doesn't set it (Mai 2MP > Ryuuenbu (H) > Hissatsu Shinobi\nBachi (L) read 2.42 units from one use whose first hit was an OD Kachousen landing during a forward dash, starter\nBAS_FORWARD_START, the route read from the 2MP after it; the starter's other 47 uses reach 1.05).\nPatches (T-105, shog 2026-12-18, grill P2 / P4): every use carries its game's patch (games.patch, shotokan/patches.py).\n`patches` per route is {version: uses} (untagged games count only in the pooled fields); a route used on two or more\npatches also gets `by_patch` {version: {seen, killed, best, damage, flagged, max_dist}}, the same fields from that patch's\nuses only (one patch: the pooled fields are that patch's). The file's `patch_order` lists the versions oldest first (the\npatches table's go-lives). Readers ask for a patch's view (lethal_check.library(char, patch), route_view): a route counts\nfrom the newest patch at or before it that saw it (its basis); one whose basis is older is kept, marked stale (\"not seen\nsince the patch\": might have changed), and a route seen only on later patches is left out, so an old set is judged\nagainst its own patch's routes. No data threshold: the first use on a new patch makes a route current again. Composed\nroutes take their base route's `patches` / `by_patch` (the super's added damage is pooled over patches); hand routes have\nno `patches` and count on every patch, never stale.",
+ "built_from": "sf6.db combo_routes (4056 combos, routes seen 2+ times)",
+ "notes": "Groups every combo that character landed by route and starter type (clean hit / counter hit / punish counter), and writes\ntools/combos/<char>.json: for each route its starter, the Drive and super it needs (from its steps: DRC 3 bars, DR 1 bar, each\nOD move 2 bars; SA1/SA2/SA3 and CA 1/2/3/3 super bars), where it was landed (corner when the victim started within 2.5 of the\nwall), how often, best and median damage per starter type, how often it killed, and the farthest players' distance at the\nfirst hit it was landed from (max_dist; the lethal check only offers a route inside that range), and the oki it leaves when it\ndoesn't kill (oki: the median frame advantage when both players are free again, hits.kd_adv, its range, how many combos it's\nmeasured on, and the most common way the victim got up: hard knockdown, back recovery, normal recovery or none; 2026-11-30).\nMai: route steps tagged \"(Homura)\" are powered-up specials; `stocks` is how many flame stocks the route uses (2026-12-01).\nKimberly (T-136, 2026-12-18): `stocks` is how many spray cans the route throws (a 'Spray can' step 1, 'Double Spray Cans' 2,\nkimberly_stocks.cans_in; a can that opened the combo counts, since combo_routes.stocks_before is read before its throw).\nRyu (T-242, 2026-12-26): `stocks` is 1 when a step is a move done with a Denjin Charge ('Hashogeki (Denjin) (H)') that the route didn't\ncharge itself (denjin_charge.charges_in).\nA route seen fewer than MIN times is left out.\nThe 'hand' section of an existing file (hand-added routes, e.g. from the wiki) is kept as is.\nSuper levels (2026-12-08): every label style the analyzer uses counts: SA1-3, Critical Art / CA (3), \"Super Lv1\" / \"Super LV3\",\n\"Super 01\" / \"Super 2\", \"Misogi (level 2 super)\" (super_level). Before this, those unnamed styles counted as 0 bars.\nComposed super routes (2026-12-08, the 'composed' section): super-ending routes rarely repeat exactly (each one seen once), so\nnone reached MIN and the lethal check never offered a super. For each route in 'seen' without a super, ending in move X,\na \"route > S\" is added for each super S that the character has gone into from X at least TRANS_MIN times in any combo. Its\ndamage is the route's median plus the super's added damage: the median of (combo damage - the median damage of the same\ncombo without the super) over that character's combos ending X > S, grouped by the steps before the super (1-2, 3-4, 5+;\nfalls back to all lengths, each scaled to this route's length by SUPER_ADD and never above their plain median: borrowed as it was,\nthe damage a super adds to a short combo put long routes too high; T-285, 2026-12-28). Needs ADD_MIN such pairs. Composed routes carry seen 0, `composed_from` and `super_add`; the\nlethal check marks them 'likely'.\nCounter flags (2026-12-16, T-63): `flagged` per route is {starter type: uses} counted only in games whose capture has the\ncounter flags (shotokan/counterflags.py), since an older capture's \"clean hit\" may have been a punish counter. `damage` keeps\nevery game.\nOpening links (T-238, 2026-12-25): the file's `links` is {opening ('X > Y', or 'X > DRC > Y'): {starter type: uses}} over every combo,\nthe ones seen once included, counted by combo_efficiency.link_uses: flagged captures only, and no oki, Drive Rush, perfect\nparry, install, stun or airborne start (those give more frames than the hit type says, or a juggle). lethal_check.links learns what\nan opening needs from it.\nStarters and max_dist (2026-12-17, T-104): a route's starter is the most common starter among its uses that the analyzer\nnamed; a raw action name (RAW_NAME: ASSAULT_ROLE, BAS_STD_CRH, 5220_DRD_ML_ST, 623K_START_OD, _237 ...) never is, and a route\nwhose every use has one is left out (the full move vocabulary is T-90). max_dist is the farthest first-hit distance among the\nuses that starter opened: a use labelled with another starter doesn't set it (Mai 2MP > Ryuuenbu (H) > Hissatsu Shinobi\nBachi (L) read 2.42 units from one use whose first hit was an OD Kachousen landing during a forward dash, starter\nBAS_FORWARD_START, the route read from the 2MP after it; the starter's other 47 uses reach 1.05).\nPatches (T-105, shog 2026-12-18, grill P2 / P4): every use carries its game's patch (games.patch, shotokan/patches.py).\n`patches` per route is {version: uses} (untagged games count only in the pooled fields); a route used on two or more\npatches also gets `by_patch` {version: {seen, killed, best, damage, flagged, max_dist}}, the same fields from that patch's\nuses only (one patch: the pooled fields are that patch's). The file's `patch_order` lists the versions oldest first (the\npatches table's go-lives). Readers ask for a patch's view (lethal_check.library(char, patch), route_view): a route counts\nfrom the newest patch at or before it that saw it (its basis); one whose basis is older is kept, marked stale (\"not seen\nsince the patch\": might have changed), and a route seen only on later patches is left out, so an old set is judged\nagainst its own patch's routes. No data threshold: the first use on a new patch makes a route current again. Composed\nroutes take their base route's `patches` / `by_patch` (the super's added damage is pooled over patches); hand routes have\nno `patches` and count on every patch, never stale.",
  "patch_order": [
   "20230724",
   "20230808",
@@ -49,7 +49,7 @@
   "2HP > Condor Spire (wind) (L)": {
    "punish counter": 12,
    "clean hit": 4,
-   "counter hit": 19
+   "counter hit": 21
   },
   "2HP > Condor Spire (wind) (M)": {
    "punish counter": 1
@@ -61,15 +61,15 @@
   "2HP > Condor Wind (L)": {
    "counter hit": 18,
    "clean hit": 5,
-   "punish counter": 2
+   "punish counter": 4
   },
   "2HP > Condor Wind (M)": {
    "clean hit": 3,
-   "punish counter": 15,
-   "counter hit": 8
+   "punish counter": 17,
+   "counter hit": 12
   },
   "2HP > Condor Wind (OD)": {
-   "punish counter": 7,
+   "punish counter": 8,
    "counter hit": 10,
    "clean hit": 3
   },
@@ -79,8 +79,8 @@
    "punish counter": 1
   },
   "2HP > DRC > 4HP": {
-   "clean hit": 11,
-   "punish counter": 29,
+   "clean hit": 12,
+   "punish counter": 30,
    "counter hit": 38
   },
   "2LK > 2LK": {
@@ -89,8 +89,8 @@
    "clean hit": 1
   },
   "2LK > 2LP": {
-   "punish counter": 10,
-   "clean hit": 30,
+   "punish counter": 11,
+   "clean hit": 31,
    "counter hit": 21
   },
   "2LP > 2LK": {
@@ -98,12 +98,15 @@
   },
   "2LP > 2LP": {
    "punish counter": 10,
-   "counter hit": 22,
+   "counter hit": 23,
    "clean hit": 9
   },
   "2LP > 5LP": {
    "punish counter": 3,
    "counter hit": 3
+  },
+  "2LP > 5MP": {
+   "punish counter": 1
   },
   "2LP > Condor Spire (wind) (L)": {
    "counter hit": 4,
@@ -142,9 +145,9 @@
    "punish counter": 3
   },
   "4HP > Condor Spire (wind) (L)": {
+   "punish counter": 1,
    "counter hit": 1,
-   "clean hit": 1,
-   "punish counter": 1
+   "clean hit": 1
   },
   "4HP > Condor Spire (wind) (OD)": {
    "clean hit": 1
@@ -166,7 +169,7 @@
   },
   "4HP > Condor Wind (OD)": {
    "clean hit": 2,
-   "punish counter": 5,
+   "punish counter": 6,
    "counter hit": 5
   },
   "4HP > DRC > 2HP": {
@@ -177,7 +180,7 @@
    "counter hit": 1
   },
   "4HP > DRC > 4HP": {
-   "punish counter": 40,
+   "punish counter": 45,
    "counter hit": 31,
    "clean hit": 8
   },
@@ -188,7 +191,7 @@
    "punish counter": 2
   },
   "5HP > 5LP": {
-   "punish counter": 1
+   "punish counter": 3
   },
   "5HP > 5MK": {
    "punish counter": 1
@@ -210,7 +213,7 @@
    "punish counter": 1
   },
   "5HP > Desert Storm (6HP)": {
-   "punish counter": 30
+   "punish counter": 35
   },
   "5HP > Drive Impact": {
    "punish counter": 1
@@ -228,7 +231,7 @@
    "counter hit": 1
   },
   "5LK > 5LP": {
-   "counter hit": 17,
+   "counter hit": 18,
    "punish counter": 5,
    "clean hit": 4
   },
@@ -243,11 +246,15 @@
    "counter hit": 1
   },
   "5LP > 2LP": {
-   "counter hit": 2,
+   "counter hit": 3,
    "punish counter": 2
   },
+  "5LP > 2MP": {
+   "punish counter": 1,
+   "counter hit": 1
+  },
   "5LP > 5LP": {
-   "counter hit": 2
+   "counter hit": 3
   },
   "5LP > 5MK": {
    "counter hit": 1
@@ -276,7 +283,9 @@
    "clean hit": 2
   },
   "Condor Dive (wind) > Condor Dive": {
-   "clean hit": 1
+   "clean hit": 1,
+   "counter hit": 1,
+   "punish counter": 1
   },
   "Condor Spire (wind) (OD) > Desert Storm (6HP)": {
    "punish counter": 2,
@@ -297,6 +306,9 @@
   },
   "Condor Wind (M) > 2LP": {
    "punish counter": 1
+  },
+  "Condor Wind (M) > Condor Spire (wind) (L)": {
+   "counter hit": 1
   },
   "Condor Wind (M) > SA3 Raging Typhoon": {
    "clean hit": 2,
@@ -322,7 +334,8 @@
   },
   "Desert Storm (6HP) > Condor Wind (M)": {
    "counter hit": 6,
-   "clean hit": 1
+   "clean hit": 1,
+   "punish counter": 1
   },
   "Desert Storm (6HP) > Condor Wind (OD)": {
    "counter hit": 19,
@@ -342,7 +355,7 @@
    "clean hit": 2
   },
   "Drive Impact > 4HP": {
-   "clean hit": 5
+   "clean hit": 6
   },
   "Drive Impact > Desert Storm (6HP)": {
    "clean hit": 2
@@ -351,14 +364,14 @@
    "clean hit": 1
   },
   "Drive Impact > j.2HP": {
-   "clean hit": 2,
+   "clean hit": 4,
    "counter hit": 1
   },
   "Drive Impact > j.HK": {
    "clean hit": 33
   },
   "Tomahawk Buster (wind) (OD) > Condor Dive (OD)": {
-   "punish counter": 1
+   "punish counter": 2
   },
   "Tomahawk Buster (wind) (OD) > Condor Dive (wind) (OD)": {
    "punish counter": 3
@@ -1513,6 +1526,79 @@
    }
   },
   {
+   "route": "2HP > DRC > 4HP > 5MK > Condor Wind (L)",
+   "starter": "2HP",
+   "position": "corner",
+   "drive": 3,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 2389,
+     "median": 2389
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 2989,
+     "median": 2989
+    }
+   },
+   "best": 2989,
+   "flagged": {
+    "counter hit": 1,
+    "punish counter": 1
+   },
+   "max_dist": 1.71,
+   "oki": {
+    "adv": 16,
+    "min": 16,
+    "max": 16,
+    "n": 1,
+    "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 1,
+     "killed": 0,
+     "best": 2389,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 2389,
+       "median": 2389
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 1.71
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 2989,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 2989,
+       "median": 2989
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.53
+    }
+   }
+  },
+  {
    "route": "2HP > DRC > 4HP > 5MK > Tomahawk Buster (H)",
    "starter": "2HP",
    "position": "corner",
@@ -1579,8 +1665,8 @@
    "best": 2930,
    "flagged": {
     "punish counter": 7,
-    "counter hit": 2,
-    "clean hit": 5
+    "clean hit": 5,
+    "counter hit": 2
    },
    "max_dist": 2.15,
    "oki": {
@@ -2164,7 +2250,7 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 40,
+   "seen": 42,
    "killed": 3,
    "damage": {
     "clean hit": {
@@ -2173,9 +2259,9 @@
      "median": 1400
     },
     "counter hit": {
-     "n": 18,
+     "n": 20,
      "best": 2614,
-     "median": 1600
+     "median": 1550
     },
     "punish counter": {
      "n": 10,
@@ -2190,7 +2276,7 @@
    },
    "best": 2614,
    "flagged": {
-    "counter hit": 18,
+    "counter hit": 20,
     "punish counter": 10,
     "clean hit": 11,
     "reversal": 1
@@ -2200,12 +2286,12 @@
     "adv": 47,
     "min": 47,
     "max": 70,
-    "n": 30,
+    "n": 32,
     "knockdown": "back recovery"
    },
    "patches": {
     "20261013": 23,
-    "20261217": 17
+    "20261217": 19
    },
    "by_patch": {
     "20261013": {
@@ -2243,7 +2329,7 @@
      "max_dist": 2.27
     },
     "20261217": {
-     "seen": 17,
+     "seen": 19,
      "killed": 0,
      "best": 2200,
      "damage": {
@@ -2253,9 +2339,9 @@
        "median": 1400
       },
       "counter hit": {
-       "n": 9,
+       "n": 11,
        "best": 2200,
-       "median": 2100
+       "median": 1600
       },
       "punish counter": {
        "n": 4,
@@ -2264,11 +2350,11 @@
       }
      },
      "flagged": {
-      "counter hit": 9,
+      "counter hit": 11,
       "punish counter": 4,
       "clean hit": 4
      },
-     "max_dist": 2.09
+     "max_dist": 2.1
     }
    }
   },
@@ -2279,7 +2365,7 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 31,
+   "seen": 34,
    "killed": 0,
    "damage": {
     "clean hit": {
@@ -2293,8 +2379,8 @@
      "median": 2050
     },
     "punish counter": {
-     "n": 1,
-     "best": 1500,
+     "n": 4,
+     "best": 2100,
      "median": 1500
     },
     "reversal": {
@@ -2307,20 +2393,20 @@
    "flagged": {
     "counter hit": 19,
     "clean hit": 8,
-    "reversal": 1,
-    "punish counter": 1
+    "punish counter": 4,
+    "reversal": 1
    },
    "max_dist": 2.14,
    "oki": {
     "adv": 16,
     "min": 16,
     "max": 18,
-    "n": 29,
+    "n": 32,
     "knockdown": "hard knockdown"
    },
    "patches": {
     "20261013": 17,
-    "20261217": 14
+    "20261217": 17
    },
    "by_patch": {
     "20261013": {
@@ -2352,7 +2438,7 @@
      "max_dist": 2.14
     },
     "20261217": {
-     "seen": 14,
+     "seen": 17,
      "killed": 0,
      "best": 2100,
      "damage": {
@@ -2367,17 +2453,17 @@
        "median": 1500
       },
       "punish counter": {
-       "n": 1,
-       "best": 1500,
+       "n": 4,
+       "best": 2100,
        "median": 1500
       }
      },
      "flagged": {
-      "punish counter": 1,
+      "punish counter": 4,
       "counter hit": 9,
       "clean hit": 4
      },
-     "max_dist": 1.91
+     "max_dist": 2.01
     }
    }
   },
@@ -2388,21 +2474,21 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 23,
+   "seen": 28,
    "killed": 1,
    "damage": {
     "clean hit": {
-     "n": 8,
+     "n": 9,
      "best": 1900,
      "median": 1900
     },
     "counter hit": {
-     "n": 10,
+     "n": 13,
      "best": 2600,
      "median": 2100
     },
     "punish counter": {
-     "n": 4,
+     "n": 5,
      "best": 2100,
      "median": 2100
     },
@@ -2414,22 +2500,22 @@
    },
    "best": 2600,
    "flagged": {
-    "clean hit": 7,
-    "counter hit": 8,
+    "clean hit": 8,
+    "counter hit": 11,
     "reversal": 1,
-    "punish counter": 4
+    "punish counter": 5
    },
    "max_dist": 2.01,
    "oki": {
     "adv": 2,
     "min": 2,
     "max": 36,
-    "n": 22,
+    "n": 27,
     "knockdown": "none"
    },
    "patches": {
     "20261013": 11,
-    "20261217": 12
+    "20261217": 17
    },
    "by_patch": {
     "20261013": {
@@ -2455,22 +2541,22 @@
      "max_dist": 1.51
     },
     "20261217": {
-     "seen": 12,
+     "seen": 17,
      "killed": 1,
      "best": 2100,
      "damage": {
       "clean hit": {
-       "n": 3,
+       "n": 4,
        "best": 1900,
        "median": 1900
       },
       "counter hit": {
-       "n": 4,
+       "n": 7,
        "best": 2100,
-       "median": 1800
+       "median": 2100
       },
       "punish counter": {
-       "n": 4,
+       "n": 5,
        "best": 2100,
        "median": 2100
       },
@@ -2481,10 +2567,10 @@
       }
      },
      "flagged": {
-      "counter hit": 4,
+      "counter hit": 7,
       "reversal": 1,
-      "punish counter": 4,
-      "clean hit": 3
+      "punish counter": 5,
+      "clean hit": 4
      },
      "max_dist": 2.01
     }
@@ -2596,7 +2682,7 @@
    "drive": 2,
    "super": 0,
    "stocks": 0,
-   "seen": 15,
+   "seen": 16,
    "killed": 0,
    "damage": {
     "clean hit": {
@@ -2610,14 +2696,14 @@
      "median": 2400
     },
     "punish counter": {
-     "n": 5,
+     "n": 6,
      "best": 2400,
      "median": 1800
     }
    },
    "best": 2400,
    "flagged": {
-    "punish counter": 5,
+    "punish counter": 6,
     "clean hit": 3,
     "counter hit": 7
    },
@@ -2626,12 +2712,12 @@
     "adv": 39,
     "min": 39,
     "max": 41,
-    "n": 15,
+    "n": 16,
     "knockdown": "back recovery"
    },
    "patches": {
     "20261013": 8,
-    "20261217": 7
+    "20261217": 8
    },
    "by_patch": {
     "20261013": {
@@ -2663,7 +2749,7 @@
      "max_dist": 2.28
     },
     "20261217": {
-     "seen": 7,
+     "seen": 8,
      "killed": 0,
      "best": 2400,
      "damage": {
@@ -2678,17 +2764,17 @@
        "median": 2400
       },
       "punish counter": {
-       "n": 2,
+       "n": 3,
        "best": 1800,
        "median": 1800
       }
      },
      "flagged": {
       "counter hit": 4,
-      "punish counter": 2,
+      "punish counter": 3,
       "clean hit": 1
      },
-     "max_dist": 2.06
+     "max_dist": 2.15
     }
    }
   },
@@ -2796,13 +2882,13 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 7,
+   "seen": 8,
    "killed": 1,
    "damage": {
     "clean hit": {
-     "n": 3,
+     "n": 4,
      "best": 2200,
-     "median": 1600
+     "median": 1457
     },
     "counter hit": {
      "n": 2,
@@ -2818,20 +2904,20 @@
    "best": 2400,
    "flagged": {
     "counter hit": 2,
-    "punish counter": 2,
-    "clean hit": 3
+    "clean hit": 4,
+    "punish counter": 2
    },
    "max_dist": 2.08,
    "oki": {
     "adv": 52,
     "min": 52,
-    "max": 52,
-    "n": 6,
+    "max": 53,
+    "n": 7,
     "knockdown": "hard knockdown"
    },
    "patches": {
     "20261013": 6,
-    "20261217": 1
+    "20261217": 2
    },
    "by_patch": {
     "20261013": {
@@ -2857,16 +2943,21 @@
      },
      "flagged": {
       "counter hit": 2,
-      "punish counter": 1,
-      "clean hit": 3
+      "clean hit": 3,
+      "punish counter": 1
      },
      "max_dist": 2.08
     },
     "20261217": {
-     "seen": 1,
+     "seen": 2,
      "killed": 0,
      "best": 2300,
      "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 1240,
+       "median": 1240
+      },
       "punish counter": {
        "n": 1,
        "best": 2300,
@@ -2874,7 +2965,8 @@
       }
      },
      "flagged": {
-      "punish counter": 1
+      "punish counter": 1,
+      "clean hit": 1
      },
      "max_dist": 1.85
     }
@@ -2998,12 +3090,12 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 12,
+   "seen": 13,
    "killed": 0,
    "damage": {
     "clean hit": {
-     "n": 4,
-     "best": 1400,
+     "n": 5,
+     "best": 2000,
      "median": 1400
     },
     "counter hit": {
@@ -3025,7 +3117,7 @@
    "best": 2200,
    "flagged": {
     "punish counter": 3,
-    "clean hit": 3,
+    "clean hit": 4,
     "counter hit": 4,
     "reversal": 1
    },
@@ -3034,12 +3126,12 @@
     "adv": 47,
     "min": 47,
     "max": 47,
-    "n": 11,
+    "n": 12,
     "knockdown": "hard knockdown"
    },
    "patches": {
     "20261013": 9,
-    "20261217": 3
+    "20261217": 4
    },
    "by_patch": {
     "20261013": {
@@ -3071,10 +3163,15 @@
      "max_dist": 2.06
     },
     "20261217": {
-     "seen": 3,
+     "seen": 4,
      "killed": 0,
      "best": 2200,
      "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 2000,
+       "median": 2000
+      },
       "counter hit": {
        "n": 1,
        "best": 1600,
@@ -3094,7 +3191,8 @@
      "flagged": {
       "counter hit": 1,
       "punish counter": 1,
-      "reversal": 1
+      "reversal": 1,
+      "clean hit": 1
      },
      "max_dist": 1.65
     }
@@ -3326,7 +3424,7 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 29,
+   "seen": 32,
    "killed": 1,
    "damage": {
     "clean hit": {
@@ -3335,12 +3433,12 @@
      "median": 1900
     },
     "counter hit": {
-     "n": 9,
+     "n": 11,
      "best": 2100,
      "median": 2100
     },
     "punish counter": {
-     "n": 11,
+     "n": 12,
      "best": 2100,
      "median": 2100
     },
@@ -3353,8 +3451,8 @@
    "best": 2100,
    "flagged": {
     "clean hit": 8,
-    "punish counter": 8,
-    "counter hit": 8,
+    "punish counter": 9,
+    "counter hit": 10,
     "reversal": 1
    },
    "max_dist": 1.97,
@@ -3362,12 +3460,12 @@
     "adv": 2,
     "min": 2,
     "max": 27,
-    "n": 27,
+    "n": 30,
     "knockdown": "none"
    },
    "patches": {
     "20261013": 14,
-    "20261217": 15
+    "20261217": 18
    },
    "by_patch": {
     "20261013": {
@@ -3399,7 +3497,7 @@
      "max_dist": 1.97
     },
     "20261217": {
-     "seen": 15,
+     "seen": 18,
      "killed": 1,
      "best": 2100,
      "damage": {
@@ -3409,12 +3507,12 @@
        "median": 1400
       },
       "counter hit": {
-       "n": 5,
+       "n": 7,
        "best": 2100,
        "median": 2100
       },
       "punish counter": {
-       "n": 6,
+       "n": 7,
        "best": 2100,
        "median": 2100
       },
@@ -3426,9 +3524,9 @@
      },
      "flagged": {
       "clean hit": 3,
-      "punish counter": 6,
+      "punish counter": 7,
       "reversal": 1,
-      "counter hit": 5
+      "counter hit": 7
      },
      "max_dist": 1.86
     }
@@ -3520,7 +3618,7 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 16,
+   "seen": 17,
    "killed": 1,
    "damage": {
     "clean hit": {
@@ -3529,7 +3627,7 @@
      "median": 1400
     },
     "counter hit": {
-     "n": 7,
+     "n": 8,
      "best": 2100,
      "median": 1500
     },
@@ -3541,7 +3639,7 @@
    },
    "best": 2100,
    "flagged": {
-    "counter hit": 7,
+    "counter hit": 8,
     "clean hit": 7,
     "punish counter": 2
    },
@@ -3550,12 +3648,12 @@
     "adv": 16,
     "min": 16,
     "max": 31,
-    "n": 12,
+    "n": 13,
     "knockdown": "hard knockdown"
    },
    "patches": {
     "20261013": 9,
-    "20261217": 7
+    "20261217": 8
    },
    "by_patch": {
     "20261013": {
@@ -3587,7 +3685,7 @@
      "max_dist": 1.96
     },
     "20261217": {
-     "seen": 7,
+     "seen": 8,
      "killed": 1,
      "best": 2100,
      "damage": {
@@ -3597,7 +3695,7 @@
        "median": 1650
       },
       "counter hit": {
-       "n": 4,
+       "n": 5,
        "best": 1500,
        "median": 1500
       },
@@ -3609,7 +3707,7 @@
      },
      "flagged": {
       "clean hit": 2,
-      "counter hit": 4,
+      "counter hit": 5,
       "punish counter": 1
      },
      "max_dist": 1.97
@@ -3724,8 +3822,8 @@
    "best": 2040,
    "flagged": {
     "punish counter": 1,
-    "counter hit": 2,
-    "clean hit": 1
+    "clean hit": 1,
+    "counter hit": 2
    },
    "max_dist": 2.11,
    "oki": null,
@@ -4216,8 +4314,8 @@
    },
    "best": 1350,
    "flagged": {
-    "clean hit": 1,
-    "counter hit": 2
+    "counter hit": 2,
+    "clean hit": 1
    },
    "max_dist": 0.96,
    "oki": {
@@ -4503,6 +4601,79 @@
   {
    "route": "2LK > 2LK > 2LP > Condor Spire (wind) (M)",
    "starter": "2LK",
+   "position": "corner",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 1044,
+     "median": 1044
+    },
+    "counter hit": {
+     "n": 1,
+     "best": 1270,
+     "median": 1270
+    }
+   },
+   "best": 1270,
+   "flagged": {
+    "clean hit": 1,
+    "counter hit": 1
+   },
+   "max_dist": 0.95,
+   "oki": {
+    "adv": 49,
+    "min": 49,
+    "max": 49,
+    "n": 2,
+    "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 1,
+     "killed": 0,
+     "best": 1044,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 1044,
+       "median": 1044
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 0.7
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 1270,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 1270,
+       "median": 1270
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 0.95
+    }
+   }
+  },
+  {
+   "route": "2LK > 2LK > 2LP > Condor Spire (wind) (M)",
+   "starter": "2LK",
    "position": "midscreen",
    "drive": 0,
    "super": 0,
@@ -4576,79 +4747,6 @@
       "clean hit": 1
      },
      "max_dist": 0.97
-    }
-   }
-  },
-  {
-   "route": "2LK > 2LK > 2LP > Condor Spire (wind) (M)",
-   "starter": "2LK",
-   "position": "corner",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 2,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 1,
-     "best": 1044,
-     "median": 1044
-    },
-    "counter hit": {
-     "n": 1,
-     "best": 1270,
-     "median": 1270
-    }
-   },
-   "best": 1270,
-   "flagged": {
-    "clean hit": 1,
-    "counter hit": 1
-   },
-   "max_dist": 0.95,
-   "oki": {
-    "adv": 49,
-    "min": 49,
-    "max": 49,
-    "n": 2,
-    "knockdown": "hard knockdown"
-   },
-   "patches": {
-    "20261013": 1,
-    "20261217": 1
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 1,
-     "killed": 0,
-     "best": 1044,
-     "damage": {
-      "clean hit": {
-       "n": 1,
-       "best": 1044,
-       "median": 1044
-      }
-     },
-     "flagged": {
-      "clean hit": 1
-     },
-     "max_dist": 0.7
-    },
-    "20261217": {
-     "seen": 1,
-     "killed": 0,
-     "best": 1270,
-     "damage": {
-      "counter hit": {
-       "n": 1,
-       "best": 1270,
-       "median": 1270
-      }
-     },
-     "flagged": {
-      "counter hit": 1
-     },
-     "max_dist": 0.95
     }
    }
   },
@@ -4853,11 +4951,11 @@
    "drive": 2,
    "super": 0,
    "stocks": 0,
-   "seen": 2,
+   "seen": 3,
    "killed": 0,
    "damage": {
     "clean hit": {
-     "n": 1,
+     "n": 2,
      "best": 1170,
      "median": 1170
     },
@@ -4869,18 +4967,58 @@
    },
    "best": 1210,
    "flagged": {
-    "clean hit": 1
+    "clean hit": 2
    },
-   "max_dist": 0.75,
+   "max_dist": 0.93,
    "oki": {
     "adv": 43,
     "min": 43,
     "max": 43,
-    "n": 2,
+    "n": 3,
     "knockdown": "back recovery"
    },
    "patches": {
-    "20261013": 2
+    "20261013": 2,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 2,
+     "killed": 0,
+     "best": 1210,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 1170,
+       "median": 1170
+      },
+      "counter hit": {
+       "n": 1,
+       "best": 1210,
+       "median": 1210
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 0.75
+    },
+    "20261217": {
+     "seen": 1,
+     "killed": 0,
+     "best": 1170,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 1170,
+       "median": 1170
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 0.93
+    }
    }
   },
   {
@@ -5353,11 +5491,11 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 13,
+   "seen": 14,
    "killed": 1,
    "damage": {
     "clean hit": {
-     "n": 8,
+     "n": 9,
      "best": 440,
      "median": 440
     },
@@ -5369,7 +5507,7 @@
    },
    "best": 798,
    "flagged": {
-    "clean hit": 7,
+    "clean hit": 8,
     "counter hit": 5
    },
    "max_dist": 1.3,
@@ -5382,7 +5520,7 @@
    },
    "patches": {
     "20261013": 8,
-    "20261217": 5
+    "20261217": 6
    },
    "by_patch": {
     "20261013": {
@@ -5408,12 +5546,12 @@
      "max_dist": 1.3
     },
     "20261217": {
-     "seen": 5,
+     "seen": 6,
      "killed": 1,
      "best": 798,
      "damage": {
       "clean hit": {
-       "n": 1,
+       "n": 2,
        "best": 440,
        "median": 440
       },
@@ -5425,7 +5563,7 @@
      },
      "flagged": {
       "counter hit": 4,
-      "clean hit": 1
+      "clean hit": 2
      },
      "max_dist": 1.24
     }
@@ -5438,11 +5576,11 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 19,
+   "seen": 21,
    "killed": 2,
    "damage": {
     "clean hit": {
-     "n": 13,
+     "n": 14,
      "best": 440,
      "median": 440
     },
@@ -5452,28 +5590,28 @@
      "median": 480
     },
     "punish counter": {
-     "n": 1,
+     "n": 2,
      "best": 480,
      "median": 480
     }
    },
    "best": 480,
    "flagged": {
-    "clean hit": 10,
+    "clean hit": 11,
     "counter hit": 5,
-    "punish counter": 1
+    "punish counter": 2
    },
    "max_dist": 1.49,
    "oki": {
     "adv": 6,
     "min": -6,
     "max": 56,
-    "n": 16,
+    "n": 17,
     "knockdown": "none"
    },
    "patches": {
     "20261013": 11,
-    "20261217": 8
+    "20261217": 10
    },
    "by_patch": {
     "20261013": {
@@ -5505,12 +5643,12 @@
      "max_dist": 1.49
     },
     "20261217": {
-     "seen": 8,
+     "seen": 10,
      "killed": 2,
      "best": 480,
      "damage": {
       "clean hit": {
-       "n": 6,
+       "n": 7,
        "best": 440,
        "median": 440
       },
@@ -5518,11 +5656,17 @@
        "n": 2,
        "best": 480,
        "median": 420
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 480,
+       "median": 480
       }
      },
      "flagged": {
       "counter hit": 2,
-      "clean hit": 6
+      "clean hit": 7,
+      "punish counter": 1
      },
      "max_dist": 1.38
     }
@@ -6040,7 +6184,7 @@
     "min": 49,
     "max": 49,
     "n": 2,
-    "knockdown": "back recovery"
+    "knockdown": "hard knockdown"
    },
    "patches": {
     "20261013": 2,
@@ -6535,8 +6679,8 @@
    "best": 1160,
    "flagged": {
     "reversal": 1,
-    "clean hit": 3,
-    "counter hit": 1
+    "counter hit": 1,
+    "clean hit": 3
    },
    "max_dist": 1.57,
    "oki": {
@@ -6574,8 +6718,8 @@
      },
      "flagged": {
       "reversal": 1,
-      "clean hit": 1,
-      "counter hit": 1
+      "counter hit": 1,
+      "clean hit": 1
      },
      "max_dist": 1.57
     },
@@ -6780,7 +6924,7 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 8,
+   "seen": 9,
    "killed": 0,
    "damage": {
     "clean hit": {
@@ -6789,7 +6933,7 @@
      "median": 540
     },
     "counter hit": {
-     "n": 5,
+     "n": 6,
      "best": 600,
      "median": 600
     },
@@ -6801,7 +6945,7 @@
    },
    "best": 600,
    "flagged": {
-    "counter hit": 5,
+    "counter hit": 6,
     "clean hit": 2,
     "punish counter": 1
    },
@@ -6810,12 +6954,12 @@
     "adv": 6,
     "min": 0,
     "max": 6,
-    "n": 8,
+    "n": 9,
     "knockdown": "none"
    },
    "patches": {
     "20261013": 3,
-    "20261217": 5
+    "20261217": 6
    },
    "by_patch": {
     "20261013": {
@@ -6841,7 +6985,7 @@
      "max_dist": 1.33
     },
     "20261217": {
-     "seen": 5,
+     "seen": 6,
      "killed": 0,
      "best": 600,
      "damage": {
@@ -6851,7 +6995,7 @@
        "median": 540
       },
       "counter hit": {
-       "n": 3,
+       "n": 4,
        "best": 600,
        "median": 600
       },
@@ -6862,7 +7006,7 @@
       }
      },
      "flagged": {
-      "counter hit": 3,
+      "counter hit": 4,
       "punish counter": 1,
       "clean hit": 1
      },
@@ -7559,8 +7703,8 @@
    },
    "best": 3039,
    "flagged": {
-    "clean hit": 1,
-    "punish counter": 2
+    "punish counter": 2,
+    "clean hit": 1
    },
    "max_dist": 2.45,
    "oki": {
@@ -7999,9 +8143,9 @@
    },
    "best": 2540,
    "flagged": {
-    "counter hit": 1,
+    "punish counter": 1,
     "clean hit": 2,
-    "punish counter": 1
+    "counter hit": 1
    },
    "max_dist": 2.15,
    "oki": {
@@ -8101,7 +8245,7 @@
    "drive": 2,
    "super": 0,
    "stocks": 0,
-   "seen": 10,
+   "seen": 11,
    "killed": 0,
    "damage": {
     "clean hit": {
@@ -8115,7 +8259,7 @@
      "median": 2400
     },
     "punish counter": {
-     "n": 4,
+     "n": 5,
      "best": 2400,
      "median": 2400
     }
@@ -8123,7 +8267,7 @@
    "best": 2400,
    "flagged": {
     "clean hit": 1,
-    "punish counter": 4,
+    "punish counter": 5,
     "counter hit": 5
    },
    "max_dist": 2.46,
@@ -8131,12 +8275,12 @@
     "adv": 39,
     "min": 39,
     "max": 41,
-    "n": 10,
+    "n": 11,
     "knockdown": "hard knockdown"
    },
    "patches": {
     "20261013": 6,
-    "20261217": 4
+    "20261217": 5
    },
    "by_patch": {
     "20261013": {
@@ -8168,7 +8312,7 @@
      "max_dist": 2.46
     },
     "20261217": {
-     "seen": 4,
+     "seen": 5,
      "killed": 0,
      "best": 2400,
      "damage": {
@@ -8178,14 +8322,14 @@
        "median": 2400
       },
       "punish counter": {
-       "n": 2,
+       "n": 3,
        "best": 2400,
        "median": 2400
       }
      },
      "flagged": {
       "counter hit": 2,
-      "punish counter": 2
+      "punish counter": 3
      },
      "max_dist": 1.97
     }
@@ -8822,6 +8966,76 @@
    }
   },
   {
+   "route": "4HP > DRC > 4HP",
+   "starter": "4HP",
+   "position": "midscreen",
+   "drive": 3,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 2050,
+     "median": 2050
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 2050,
+     "median": 2050
+    }
+   },
+   "best": 2050,
+   "flagged": {
+    "counter hit": 1,
+    "punish counter": 1
+   },
+   "max_dist": 2.17,
+   "oki": {
+    "adv": 9,
+    "min": 9,
+    "max": 9,
+    "n": 1,
+    "knockdown": "none"
+   },
+   "patches": {
+    "20261217": 2
+   }
+  },
+  {
+   "route": "4HP > DRC > 4HP",
+   "starter": "4HP",
+   "position": "corner",
+   "drive": 3,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 1,
+   "damage": {
+    "punish counter": {
+     "n": 2,
+     "best": 2050,
+     "median": 1665
+    }
+   },
+   "best": 2050,
+   "flagged": {
+    "punish counter": 2
+   },
+   "max_dist": 2.15,
+   "oki": {
+    "adv": 9,
+    "min": 9,
+    "max": 9,
+    "n": 1,
+    "knockdown": "none"
+   },
+   "patches": {
+    "20261217": 2
+   }
+  },
+  {
    "route": "4HP > Condor Spire (L)",
    "starter": "4HP",
    "position": "midscreen",
@@ -8968,30 +9182,30 @@
    "drive": 0,
    "super": 1,
    "stocks": 0,
-   "seen": 2,
+   "seen": 3,
    "killed": 0,
    "damage": {
     "punish counter": {
-     "n": 2,
+     "n": 3,
      "best": 4260,
      "median": 4260
     }
    },
    "best": 4260,
    "flagged": {
-    "punish counter": 2
+    "punish counter": 3
    },
-   "max_dist": 1.64,
+   "max_dist": 1.81,
    "oki": {
     "adv": 29,
     "min": 29,
     "max": 29,
-    "n": 2,
+    "n": 3,
     "knockdown": "hard knockdown"
    },
    "patches": {
     "20261013": 1,
-    "20261217": 1
+    "20261217": 2
    },
    "by_patch": {
     "20261013": {
@@ -9011,20 +9225,20 @@
      "max_dist": 1.64
     },
     "20261217": {
-     "seen": 1,
+     "seen": 2,
      "killed": 0,
      "best": 4260,
      "damage": {
       "punish counter": {
-       "n": 1,
+       "n": 2,
        "best": 4260,
        "median": 4260
       }
      },
      "flagged": {
-      "punish counter": 1
+      "punish counter": 2
      },
-     "max_dist": 0.7
+     "max_dist": 1.81
     }
    }
   },
@@ -9163,6 +9377,105 @@
    }
   },
   {
+   "route": "5HP > Desert Storm (6HP)",
+   "starter": "5HP",
+   "position": "corner",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 3,
+   "killed": 2,
+   "damage": {
+    "punish counter": {
+     "n": 3,
+     "best": 2940,
+     "median": 1195
+    }
+   },
+   "best": 2940,
+   "flagged": {
+    "punish counter": 3
+   },
+   "max_dist": 1.32,
+   "oki": {
+    "adv": 27,
+    "min": 27,
+    "max": 27,
+    "n": 1,
+    "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 1,
+    "20261217": 2
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 1,
+     "killed": 1,
+     "best": 1195,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 1195,
+       "median": 1195
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.32
+    },
+    "20261217": {
+     "seen": 2,
+     "killed": 1,
+     "best": 2940,
+     "damage": {
+      "punish counter": {
+       "n": 2,
+       "best": 2940,
+       "median": 2021
+      }
+     },
+     "flagged": {
+      "punish counter": 2
+     },
+     "max_dist": 0.7
+    }
+   }
+  },
+  {
+   "route": "5HP > 5LK > Desert Storm (6HP) > Tomahawk Buster (H)",
+   "starter": "5HP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 3,
+   "killed": 0,
+   "damage": {
+    "punish counter": {
+     "n": 3,
+     "best": 2940,
+     "median": 1470
+    }
+   },
+   "best": 2940,
+   "flagged": {
+    "punish counter": 3
+   },
+   "max_dist": 1.33,
+   "oki": {
+    "adv": 38,
+    "min": 38,
+    "max": 39,
+    "n": 3,
+    "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261217": 3
+   }
+  },
+  {
    "route": "5HP > Desert Storm (6HP) > Tomahawk Buster (H)",
    "starter": "5HP",
    "position": "midscreen",
@@ -9230,68 +9543,36 @@
    }
   },
   {
-   "route": "5HP > 5LK > Desert Storm (6HP) > Tomahawk Buster (H)",
-   "starter": "5HP",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 3,
-   "killed": 0,
-   "damage": {
-    "punish counter": {
-     "n": 3,
-     "best": 2940,
-     "median": 1470
-    }
-   },
-   "best": 2940,
-   "flagged": {
-    "punish counter": 3
-   },
-   "max_dist": 1.33,
-   "oki": {
-    "adv": 38,
-    "min": 38,
-    "max": 39,
-    "n": 3,
-    "knockdown": "hard knockdown"
-   },
-   "patches": {
-    "20261217": 3
-   }
-  },
-  {
    "route": "5HP > 5LP > Desert Storm (6HP) > Condor Wind (H)",
    "starter": "5HP",
    "position": "midscreen",
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 4,
+   "seen": 6,
    "killed": 0,
    "damage": {
     "punish counter": {
-     "n": 4,
+     "n": 6,
      "best": 2920,
-     "median": 1460
+     "median": 2190
     }
    },
    "best": 2920,
    "flagged": {
-    "punish counter": 4
+    "punish counter": 6
    },
    "max_dist": 1.67,
    "oki": {
     "adv": 30,
     "min": 30,
     "max": 31,
-    "n": 4,
+    "n": 6,
     "knockdown": "back recovery"
    },
    "patches": {
     "20261013": 1,
-    "20261217": 3
+    "20261217": 5
    },
    "by_patch": {
     "20261013": {
@@ -9311,18 +9592,18 @@
      "max_dist": 1.67
     },
     "20261217": {
-     "seen": 3,
+     "seen": 5,
      "killed": 0,
      "best": 2920,
      "damage": {
       "punish counter": {
-       "n": 3,
+       "n": 5,
        "best": 2920,
-       "median": 1460
+       "median": 2920
       }
      },
      "flagged": {
-      "punish counter": 3
+      "punish counter": 5
      },
      "max_dist": 1.2
     }
@@ -9639,67 +9920,6 @@
    }
   },
   {
-   "route": "5HP > Desert Storm (6HP)",
-   "starter": "5HP",
-   "position": "corner",
-   "drive": 0,
-   "super": 0,
-   "stocks": 0,
-   "seen": 2,
-   "killed": 2,
-   "damage": {
-    "punish counter": {
-     "n": 2,
-     "best": 1195,
-     "median": 1149
-    }
-   },
-   "best": 1195,
-   "flagged": {
-    "punish counter": 2
-   },
-   "max_dist": 1.32,
-   "oki": null,
-   "patches": {
-    "20261013": 1,
-    "20261217": 1
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 1,
-     "killed": 1,
-     "best": 1195,
-     "damage": {
-      "punish counter": {
-       "n": 1,
-       "best": 1195,
-       "median": 1195
-      }
-     },
-     "flagged": {
-      "punish counter": 1
-     },
-     "max_dist": 1.32
-    },
-    "20261217": {
-     "seen": 1,
-     "killed": 1,
-     "best": 1103,
-     "damage": {
-      "punish counter": {
-       "n": 1,
-       "best": 1103,
-       "median": 1103
-      }
-     },
-     "flagged": {
-      "punish counter": 1
-     },
-     "max_dist": 0.7
-    }
-   }
-  },
-  {
    "route": "5LK > 5MK > DRC > 2HP > DRC (burnout) > 4HP > 2MP > SA1 Breezing Hawk",
    "starter": "5LK",
    "position": "midscreen",
@@ -9738,11 +9958,11 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 12,
+   "seen": 14,
    "killed": 0,
    "damage": {
     "clean hit": {
-     "n": 6,
+     "n": 8,
      "best": 1802,
      "median": 1330
     },
@@ -9754,7 +9974,7 @@
    },
    "best": 1802,
    "flagged": {
-    "clean hit": 6,
+    "clean hit": 8,
     "counter hit": 6
    },
    "max_dist": 0.8,
@@ -9762,12 +9982,12 @@
     "adv": 49,
     "min": 49,
     "max": 49,
-    "n": 12,
+    "n": 14,
     "knockdown": "hard knockdown"
    },
    "patches": {
     "20261013": 4,
-    "20261217": 8
+    "20261217": 10
    },
    "by_patch": {
     "20261013": {
@@ -9793,12 +10013,12 @@
      "max_dist": 0.8
     },
     "20261217": {
-     "seen": 8,
+     "seen": 10,
      "killed": 0,
      "best": 1802,
      "damage": {
       "clean hit": {
-       "n": 3,
+       "n": 5,
        "best": 1802,
        "median": 1330
       },
@@ -9809,7 +10029,7 @@
       }
      },
      "flagged": {
-      "clean hit": 3,
+      "clean hit": 5,
       "counter hit": 5
      },
      "max_dist": 0.8
@@ -10044,7 +10264,7 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 7,
+   "seen": 8,
    "killed": 0,
    "damage": {
     "clean hit": {
@@ -10053,14 +10273,14 @@
      "median": 1350
     },
     "counter hit": {
-     "n": 4,
+     "n": 5,
      "best": 1410,
      "median": 1410
     }
    },
    "best": 1410,
    "flagged": {
-    "counter hit": 4,
+    "counter hit": 5,
     "clean hit": 3
    },
    "max_dist": 1.0,
@@ -10068,12 +10288,12 @@
     "adv": 49,
     "min": 49,
     "max": 49,
-    "n": 7,
+    "n": 8,
     "knockdown": "back recovery"
    },
    "patches": {
     "20261013": 3,
-    "20261217": 4
+    "20261217": 5
    },
    "by_patch": {
     "20261013": {
@@ -10093,7 +10313,7 @@
      "max_dist": 1.0
     },
     "20261217": {
-     "seen": 4,
+     "seen": 5,
      "killed": 0,
      "best": 1410,
      "damage": {
@@ -10103,14 +10323,14 @@
        "median": 1350
       },
       "counter hit": {
-       "n": 1,
+       "n": 2,
        "best": 1410,
        "median": 1410
       }
      },
      "flagged": {
       "clean hit": 3,
-      "counter hit": 1
+      "counter hit": 2
      },
      "max_dist": 0.86
     }
@@ -10206,8 +10426,8 @@
    },
    "best": 1400,
    "flagged": {
-    "punish counter": 1,
-    "reversal": 1
+    "reversal": 1,
+    "punish counter": 1
    },
    "max_dist": 0.8,
    "oki": {
@@ -10215,7 +10435,7 @@
     "min": 33,
     "max": 33,
     "n": 2,
-    "knockdown": "back recovery"
+    "knockdown": "hard knockdown"
    },
    "patches": {
     "20261013": 2
@@ -10244,8 +10464,8 @@
    },
    "best": 1390,
    "flagged": {
-    "clean hit": 4,
-    "counter hit": 3
+    "counter hit": 3,
+    "clean hit": 4
    },
    "max_dist": 0.9,
    "oki": {
@@ -10277,8 +10497,8 @@
       }
      },
      "flagged": {
-      "clean hit": 3,
-      "counter hit": 3
+      "counter hit": 3,
+      "clean hit": 3
      },
      "max_dist": 0.9
     },
@@ -10335,8 +10555,8 @@
    "flagged": {
     "clean hit": 5,
     "counter hit": 6,
-    "reversal": 2,
-    "punish counter": 1
+    "punish counter": 1,
+    "reversal": 2
    },
    "max_dist": 1.29,
    "oki": {
@@ -10642,7 +10862,7 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 5,
+   "seen": 6,
    "killed": 0,
    "damage": {
     "clean hit": {
@@ -10659,25 +10879,31 @@
      "n": 1,
      "best": 1200,
      "median": 1200
+    },
+    "reversal": {
+     "n": 1,
+     "best": 1340,
+     "median": 1340
     }
    },
    "best": 1340,
    "flagged": {
     "clean hit": 2,
     "counter hit": 2,
-    "punish counter": 1
+    "punish counter": 1,
+    "reversal": 1
    },
    "max_dist": 0.98,
    "oki": {
-    "adv": 39,
-    "min": 37,
+    "adv": 38,
+    "min": 36,
     "max": 40,
-    "n": 5,
+    "n": 6,
     "knockdown": "back recovery"
    },
    "patches": {
     "20261013": 2,
-    "20261217": 3
+    "20261217": 4
    },
    "by_patch": {
     "20261013": {
@@ -10703,7 +10929,7 @@
      "max_dist": 0.82
     },
     "20261217": {
-     "seen": 3,
+     "seen": 4,
      "killed": 0,
      "best": 1340,
      "damage": {
@@ -10721,12 +10947,18 @@
        "n": 1,
        "best": 1200,
        "median": 1200
+      },
+      "reversal": {
+       "n": 1,
+       "best": 1340,
+       "median": 1340
       }
      },
      "flagged": {
       "counter hit": 1,
       "clean hit": 1,
-      "punish counter": 1
+      "punish counter": 1,
+      "reversal": 1
      },
      "max_dist": 0.98
     }
@@ -11267,8 +11499,8 @@
    "best": 640,
    "flagged": {
     "clean hit": 3,
-    "reversal": 1,
-    "counter hit": 1
+    "counter hit": 1,
+    "reversal": 1
    },
    "max_dist": 1.33,
    "oki": {
@@ -11305,8 +11537,8 @@
    },
    "best": 640,
    "flagged": {
-    "clean hit": 2,
-    "counter hit": 2
+    "counter hit": 2,
+    "clean hit": 2
    },
    "max_dist": 1.24,
    "oki": {
@@ -11600,6 +11832,44 @@
    }
   },
   {
+   "route": "5LP > 2MP",
+   "starter": "5LP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 980,
+     "median": 980
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 980,
+     "median": 980
+    }
+   },
+   "best": 980,
+   "flagged": {
+    "punish counter": 1,
+    "counter hit": 1
+   },
+   "max_dist": 1.4,
+   "oki": {
+    "adv": 1,
+    "min": 1,
+    "max": 1,
+    "n": 2,
+    "knockdown": "none"
+   },
+   "patches": {
+    "20261217": 2
+   }
+  },
+  {
    "route": "5LP > 2LP",
    "starter": "5LP",
    "position": "midscreen",
@@ -11761,14 +12031,99 @@
    }
   },
   {
+   "route": "Condor Dive (wind) > Condor Dive",
+   "starter": "Condor Dive (wind)",
+   "position": "corner",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 3,
+   "killed": 1,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 2000,
+     "median": 2000
+    },
+    "counter hit": {
+     "n": 1,
+     "best": 1440,
+     "median": 1440
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 1060,
+     "median": 1060
+    }
+   },
+   "best": 2000,
+   "flagged": {
+    "clean hit": 1,
+    "counter hit": 1,
+    "punish counter": 1
+   },
+   "max_dist": 1.04,
+   "oki": {
+    "adv": 49,
+    "min": 48,
+    "max": 50,
+    "n": 2,
+    "knockdown": "hard knockdown"
+   },
+   "patches": {
+    "20261013": 1,
+    "20261217": 2
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 1,
+     "killed": 0,
+     "best": 2000,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 2000,
+       "median": 2000
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 1.04
+    },
+    "20261217": {
+     "seen": 2,
+     "killed": 1,
+     "best": 1440,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 1440,
+       "median": 1440
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 1060,
+       "median": 1060
+      }
+     },
+     "flagged": {
+      "counter hit": 1,
+      "punish counter": 1
+     },
+     "max_dist": 1.0
+    }
+   }
+  },
+  {
    "route": "Condor Spire (wind) (OD) > SA2 Thunderbird",
    "starter": "Condor Spire (wind) (OD)",
    "position": "corner",
    "drive": 2,
    "super": 2,
    "stocks": 0,
-   "seen": 8,
-   "killed": 5,
+   "seen": 9,
+   "killed": 6,
    "damage": {
     "clean hit": {
      "n": 2,
@@ -11784,13 +12139,19 @@
      "n": 4,
      "best": 3300,
      "median": 3073
+    },
+    "reversal": {
+     "n": 1,
+     "best": 2100,
+     "median": 2100
     }
    },
    "best": 3300,
    "flagged": {
     "clean hit": 2,
     "punish counter": 4,
-    "counter hit": 2
+    "counter hit": 2,
+    "reversal": 1
    },
    "max_dist": 1.3,
    "oki": {
@@ -11802,7 +12163,7 @@
    },
    "patches": {
     "20261013": 3,
-    "20261217": 5
+    "20261217": 6
    },
    "by_patch": {
     "20261013": {
@@ -11828,8 +12189,8 @@
      "max_dist": 1.08
     },
     "20261217": {
-     "seen": 5,
-     "killed": 3,
+     "seen": 6,
+     "killed": 4,
      "best": 3300,
      "damage": {
       "counter hit": {
@@ -11841,11 +12202,17 @@
        "n": 3,
        "best": 3300,
        "median": 3300
+      },
+      "reversal": {
+       "n": 1,
+       "best": 2100,
+       "median": 2100
       }
      },
      "flagged": {
       "punish counter": 3,
-      "counter hit": 2
+      "counter hit": 2,
+      "reversal": 1
      },
      "max_dist": 1.3
     }
@@ -12065,9 +12432,9 @@
    },
    "best": 2690,
    "flagged": {
-    "clean hit": 1,
     "counter hit": 1,
-    "punish counter": 2
+    "punish counter": 2,
+    "clean hit": 1
    },
    "max_dist": 1.29,
    "oki": {
@@ -12099,8 +12466,8 @@
       }
      },
      "flagged": {
-      "clean hit": 1,
-      "counter hit": 1
+      "counter hit": 1,
+      "clean hit": 1
      },
      "max_dist": 1.1
     },
@@ -12259,6 +12626,44 @@
     "min": 49,
     "max": 49,
     "n": 2,
+    "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261217": 2
+   }
+  },
+  {
+   "route": "Desert Storm (6HP) > Condor Spire (wind) (H)",
+   "starter": "Desert Storm (6HP)",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 0,
+   "stocks": 0,
+   "seen": 2,
+   "killed": 1,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 1700,
+     "median": 1700
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 2780,
+     "median": 2780
+    }
+   },
+   "best": 2780,
+   "flagged": {
+    "clean hit": 1,
+    "punish counter": 1
+   },
+   "max_dist": 1.28,
+   "oki": {
+    "adv": 52,
+    "min": 52,
+    "max": 52,
+    "n": 1,
     "knockdown": "back recovery"
    },
    "patches": {
@@ -12470,8 +12875,8 @@
    "best": 2180,
    "flagged": {
     "counter hit": 3,
-    "punish counter": 1,
-    "clean hit": 2
+    "clean hit": 2,
+    "punish counter": 1
    },
    "max_dist": 1.37,
    "oki": {
@@ -12714,7 +13119,7 @@
    "drive": 0,
    "super": 0,
    "stocks": 0,
-   "seen": 8,
+   "seen": 9,
    "killed": 0,
    "damage": {
     "clean hit": {
@@ -12726,24 +13131,30 @@
      "n": 6,
      "best": 1980,
      "median": 1980
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 1980,
+     "median": 1980
     }
    },
    "best": 1980,
    "flagged": {
     "counter hit": 6,
-    "clean hit": 1
+    "clean hit": 1,
+    "punish counter": 1
    },
    "max_dist": 1.45,
    "oki": {
     "adv": 2,
     "min": 2,
     "max": 31,
-    "n": 8,
+    "n": 9,
     "knockdown": "none"
    },
    "patches": {
     "20261013": 7,
-    "20261217": 1
+    "20261217": 2
    },
    "by_patch": {
     "20261013": {
@@ -12769,7 +13180,7 @@
      "max_dist": 1.45
     },
     "20261217": {
-     "seen": 1,
+     "seen": 2,
      "killed": 0,
      "best": 1980,
      "damage": {
@@ -12777,10 +13188,16 @@
        "n": 1,
        "best": 1980,
        "median": 1980
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 1980,
+       "median": 1980
       }
      },
      "flagged": {
-      "counter hit": 1
+      "counter hit": 1,
+      "punish counter": 1
      },
      "max_dist": 0.75
     }
@@ -14118,6 +14535,85 @@
    }
   },
   {
+   "route": "j.MP > Double Arrow (j.MP~MP) > Tomahawk Buster (wind) (OD)",
+   "starter": "j.MP",
+   "position": "corner",
+   "drive": 2,
+   "super": 0,
+   "stocks": 0,
+   "seen": 3,
+   "killed": 2,
+   "damage": {
+    "clean hit": {
+     "n": 2,
+     "best": 2500,
+     "median": 2140
+    },
+    "counter hit": {
+     "n": 1,
+     "best": 2820,
+     "median": 2820
+    }
+   },
+   "best": 2820,
+   "flagged": {
+    "clean hit": 2,
+    "counter hit": 1
+   },
+   "max_dist": 1.64,
+   "oki": {
+    "adv": 35,
+    "min": 35,
+    "max": 35,
+    "n": 1,
+    "knockdown": "back recovery"
+   },
+   "patches": {
+    "20261013": 1,
+    "20261217": 2
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 1,
+     "killed": 1,
+     "best": 1781,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 1781,
+       "median": 1781
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 1.64
+    },
+    "20261217": {
+     "seen": 2,
+     "killed": 1,
+     "best": 2820,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 2500,
+       "median": 2500
+      },
+      "counter hit": {
+       "n": 1,
+       "best": 2820,
+       "median": 2820
+      }
+     },
+     "flagged": {
+      "clean hit": 1,
+      "counter hit": 1
+     },
+     "max_dist": 1.2
+    }
+   }
+  },
+  {
    "route": "j.MP > Double Arrow (j.MP~MP) > Tomahawk Buster (L)",
    "starter": "j.MP",
    "position": "corner",
@@ -14153,67 +14649,6 @@
    },
    "patches": {
     "20261217": 3
-   }
-  },
-  {
-   "route": "j.MP > Double Arrow (j.MP~MP) > Tomahawk Buster (wind) (OD)",
-   "starter": "j.MP",
-   "position": "corner",
-   "drive": 2,
-   "super": 0,
-   "stocks": 0,
-   "seen": 2,
-   "killed": 2,
-   "damage": {
-    "clean hit": {
-     "n": 2,
-     "best": 2500,
-     "median": 2140
-    }
-   },
-   "best": 2500,
-   "flagged": {
-    "clean hit": 2
-   },
-   "max_dist": 1.64,
-   "oki": null,
-   "patches": {
-    "20261013": 1,
-    "20261217": 1
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 1,
-     "killed": 1,
-     "best": 1781,
-     "damage": {
-      "clean hit": {
-       "n": 1,
-       "best": 1781,
-       "median": 1781
-      }
-     },
-     "flagged": {
-      "clean hit": 1
-     },
-     "max_dist": 1.64
-    },
-    "20261217": {
-     "seen": 1,
-     "killed": 1,
-     "best": 2500,
-     "damage": {
-      "clean hit": {
-       "n": 1,
-       "best": 2500,
-       "median": 2500
-      }
-     },
-     "flagged": {
-      "clean hit": 1
-     },
-     "max_dist": 1.2
-    }
    }
   },
   {
@@ -14261,58 +14696,58 @@
    "killed": 0,
    "damage": {
     "clean hit": {
-     "n": 8,
-     "best": 4240,
-     "median": 4240
+     "n": 9,
+     "best": 4080,
+     "median": 4080
     },
     "counter hit": {
-     "n": 10,
-     "best": 4940,
-     "median": 4440
+     "n": 13,
+     "best": 4780,
+     "median": 4280
     },
     "punish counter": {
-     "n": 4,
-     "best": 4440,
-     "median": 4440
+     "n": 5,
+     "best": 4280,
+     "median": 4280
     },
     "reversal": {
      "n": 1,
-     "best": 4240,
-     "median": 4240
+     "best": 4080,
+     "median": 4080
     }
    },
    "flagged": {
-    "clean hit": 7,
-    "counter hit": 8,
+    "clean hit": 8,
+    "counter hit": 11,
     "reversal": 1,
-    "punish counter": 4
+    "punish counter": 5
    },
-   "best": 4940,
+   "best": 4780,
    "max_dist": 2.01,
    "oki": null,
    "composed_from": "2HP > Condor Wind (M)",
-   "super_add": 2340,
-   "super_add_n": 2,
+   "super_add": 2180,
+   "super_add_n": 3,
    "transition_seen": 11,
    "patches": {
     "20261013": 11,
-    "20261217": 12
+    "20261217": 17
    },
    "by_patch": {
     "20261013": {
      "seen": 0,
      "killed": 0,
-     "best": 4940,
+     "best": 4780,
      "damage": {
       "clean hit": {
        "n": 5,
-       "best": 4240,
-       "median": 4240
+       "best": 4080,
+       "median": 4080
       },
       "counter hit": {
        "n": 6,
-       "best": 4940,
-       "median": 4440
+       "best": 4780,
+       "median": 4280
       }
      },
      "flagged": {
@@ -14324,225 +14759,36 @@
     "20261217": {
      "seen": 0,
      "killed": 0,
-     "best": 4440,
+     "best": 4280,
      "damage": {
       "clean hit": {
-       "n": 3,
-       "best": 4240,
-       "median": 4240
+       "n": 4,
+       "best": 4080,
+       "median": 4080
       },
       "counter hit": {
-       "n": 4,
-       "best": 4440,
-       "median": 4140
+       "n": 7,
+       "best": 4280,
+       "median": 4280
       },
       "punish counter": {
-       "n": 4,
-       "best": 4440,
-       "median": 4440
+       "n": 5,
+       "best": 4280,
+       "median": 4280
       },
       "reversal": {
        "n": 1,
-       "best": 4240,
-       "median": 4240
+       "best": 4080,
+       "median": 4080
       }
      },
      "flagged": {
-      "counter hit": 4,
+      "counter hit": 7,
       "reversal": 1,
-      "punish counter": 4,
-      "clean hit": 3
+      "punish counter": 5,
+      "clean hit": 4
      },
      "max_dist": 2.01
-    }
-   }
-  },
-  {
-   "route": "2HP > DRC > 2HP > SA1 Breezing Hawk",
-   "starter": "2HP",
-   "position": "midscreen",
-   "drive": 3,
-   "super": 1,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 1,
-     "best": 4750,
-     "median": 4750
-    },
-    "punish counter": {
-     "n": 1,
-     "best": 4440,
-     "median": 4440
-    }
-   },
-   "flagged": {
-    "punish counter": 1
-   },
-   "best": 4750,
-   "max_dist": 1.46,
-   "oki": null,
-   "composed_from": "2HP > DRC > 2HP",
-   "super_add": 2700,
-   "super_add_n": 3,
-   "transition_seen": 6,
-   "patches": {
-    "20261013": 2
-   }
-  },
-  {
-   "route": "2HP > DRC > 4HP > 2MK > Condor Spire (wind) (H) > SA2 Thunderbird",
-   "starter": "2HP",
-   "position": "corner",
-   "drive": 3,
-   "super": 2,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 1,
-     "best": 4368,
-     "median": 4368
-    },
-    "counter hit": {
-     "n": 2,
-     "best": 4568,
-     "median": 4268
-    }
-   },
-   "flagged": {
-    "counter hit": 2,
-    "clean hit": 1
-   },
-   "best": 4568,
-   "max_dist": 1.6,
-   "oki": null,
-   "composed_from": "2HP > DRC > 4HP > 2MK > Condor Spire (wind) (H)",
-   "super_add": 1470,
-   "super_add_n": 2,
-   "transition_seen": 4,
-   "patches": {
-    "20261013": 2,
-    "20261217": 1
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 0,
-     "killed": 0,
-     "best": 4568,
-     "damage": {
-      "clean hit": {
-       "n": 1,
-       "best": 4368,
-       "median": 4368
-      },
-      "counter hit": {
-       "n": 1,
-       "best": 4568,
-       "median": 4568
-      }
-     },
-     "flagged": {
-      "counter hit": 1,
-      "clean hit": 1
-     },
-     "max_dist": 1.38
-    },
-    "20261217": {
-     "seen": 0,
-     "killed": 0,
-     "best": 3968,
-     "damage": {
-      "counter hit": {
-       "n": 1,
-       "best": 3968,
-       "median": 3968
-      }
-     },
-     "flagged": {
-      "counter hit": 1
-     },
-     "max_dist": 1.6
-    }
-   }
-  },
-  {
-   "route": "2HP > DRC > 4HP > 2MK > Condor Spire (wind) (H) > SA2 Thunderbird",
-   "starter": "2HP",
-   "position": "midscreen",
-   "drive": 3,
-   "super": 2,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 1,
-     "best": 3868,
-     "median": 3868
-    },
-    "counter hit": {
-     "n": 3,
-     "best": 4568,
-     "median": 4568
-    }
-   },
-   "flagged": {
-    "counter hit": 3,
-    "clean hit": 1
-   },
-   "best": 4568,
-   "max_dist": 1.65,
-   "oki": null,
-   "composed_from": "2HP > DRC > 4HP > 2MK > Condor Spire (wind) (H)",
-   "super_add": 1470,
-   "super_add_n": 2,
-   "transition_seen": 4,
-   "patches": {
-    "20261013": 1,
-    "20261217": 3
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 0,
-     "killed": 0,
-     "best": 3968,
-     "damage": {
-      "counter hit": {
-       "n": 1,
-       "best": 3968,
-       "median": 3968
-      }
-     },
-     "flagged": {
-      "counter hit": 1
-     },
-     "max_dist": 1.65
-    },
-    "20261217": {
-     "seen": 0,
-     "killed": 0,
-     "best": 4568,
-     "damage": {
-      "clean hit": {
-       "n": 1,
-       "best": 3868,
-       "median": 3868
-      },
-      "counter hit": {
-       "n": 2,
-       "best": 4568,
-       "median": 4568
-      }
-     },
-     "flagged": {
-      "counter hit": 2,
-      "clean hit": 1
-     },
-     "max_dist": 1.11
     }
    }
   },
@@ -14582,8 +14828,8 @@
    "oki": null,
    "composed_from": "2HP > Condor Spire (wind) (H)",
    "super_add": 1540,
-   "super_add_n": 5,
-   "transition_seen": 35,
+   "super_add_n": 6,
+   "transition_seen": 37,
    "patches": {
     "20261013": 6,
     "20261217": 4
@@ -14638,159 +14884,6 @@
      },
      "max_dist": 1.37
     }
-   }
-  },
-  {
-   "route": "2HP > Condor Wind (M) > Critical Art (Raging Typhoon)",
-   "starter": "2HP",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 8,
-     "best": 4240,
-     "median": 4240
-    },
-    "counter hit": {
-     "n": 9,
-     "best": 4440,
-     "median": 4440
-    },
-    "punish counter": {
-     "n": 11,
-     "best": 4440,
-     "median": 4440
-    },
-    "reversal": {
-     "n": 1,
-     "best": 4440,
-     "median": 4440
-    }
-   },
-   "flagged": {
-    "clean hit": 8,
-    "punish counter": 8,
-    "counter hit": 8,
-    "reversal": 1
-   },
-   "best": 4440,
-   "max_dist": 1.97,
-   "oki": null,
-   "composed_from": "2HP > Condor Wind (M)",
-   "super_add": 2340,
-   "super_add_n": 2,
-   "transition_seen": 11,
-   "patches": {
-    "20261013": 14,
-    "20261217": 15
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 0,
-     "killed": 0,
-     "best": 4440,
-     "damage": {
-      "clean hit": {
-       "n": 5,
-       "best": 4240,
-       "median": 4240
-      },
-      "counter hit": {
-       "n": 4,
-       "best": 4440,
-       "median": 4440
-      },
-      "punish counter": {
-       "n": 5,
-       "best": 4440,
-       "median": 4440
-      }
-     },
-     "flagged": {
-      "clean hit": 5,
-      "punish counter": 2,
-      "counter hit": 3
-     },
-     "max_dist": 1.97
-    },
-    "20261217": {
-     "seen": 0,
-     "killed": 0,
-     "best": 4440,
-     "damage": {
-      "clean hit": {
-       "n": 3,
-       "best": 4240,
-       "median": 3740
-      },
-      "counter hit": {
-       "n": 5,
-       "best": 4440,
-       "median": 4440
-      },
-      "punish counter": {
-       "n": 6,
-       "best": 4440,
-       "median": 4440
-      },
-      "reversal": {
-       "n": 1,
-       "best": 4440,
-       "median": 4440
-      }
-     },
-     "flagged": {
-      "clean hit": 3,
-      "punish counter": 6,
-      "reversal": 1,
-      "counter hit": 5
-     },
-     "max_dist": 1.86
-    }
-   }
-  },
-  {
-   "route": "2HP > DRC > 4HP > Condor Wind (M) > Critical Art (Raging Typhoon)",
-   "starter": "2HP",
-   "position": "midscreen",
-   "drive": 3,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 1,
-     "best": 4302,
-     "median": 4302
-    },
-    "counter hit": {
-     "n": 1,
-     "best": 4402,
-     "median": 4402
-    },
-    "punish counter": {
-     "n": 1,
-     "best": 4402,
-     "median": 4402
-    }
-   },
-   "flagged": {
-    "clean hit": 1
-   },
-   "best": 4402,
-   "max_dist": 2.01,
-   "oki": null,
-   "composed_from": "2HP > DRC > 4HP > Condor Wind (M)",
-   "super_add": 2340,
-   "super_add_n": 2,
-   "transition_seen": 11,
-   "patches": {
-    "20261013": 3
    }
   },
   {
@@ -14888,7 +14981,197 @@
    }
   },
   {
-   "route": "2HP > DRC > 4HP > 5MK > Condor Spire (wind) (H) > SA2 Thunderbird",
+   "route": "2HP > Condor Wind (M) > Critical Art (Raging Typhoon)",
+   "starter": "2HP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 8,
+     "best": 4080,
+     "median": 4080
+    },
+    "counter hit": {
+     "n": 11,
+     "best": 4280,
+     "median": 4280
+    },
+    "punish counter": {
+     "n": 12,
+     "best": 4280,
+     "median": 4280
+    },
+    "reversal": {
+     "n": 1,
+     "best": 4280,
+     "median": 4280
+    }
+   },
+   "flagged": {
+    "clean hit": 8,
+    "punish counter": 9,
+    "counter hit": 10,
+    "reversal": 1
+   },
+   "best": 4280,
+   "max_dist": 1.97,
+   "oki": null,
+   "composed_from": "2HP > Condor Wind (M)",
+   "super_add": 2180,
+   "super_add_n": 3,
+   "transition_seen": 11,
+   "patches": {
+    "20261013": 14,
+    "20261217": 18
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4280,
+     "damage": {
+      "clean hit": {
+       "n": 5,
+       "best": 4080,
+       "median": 4080
+      },
+      "counter hit": {
+       "n": 4,
+       "best": 4280,
+       "median": 4280
+      },
+      "punish counter": {
+       "n": 5,
+       "best": 4280,
+       "median": 4280
+      }
+     },
+     "flagged": {
+      "clean hit": 5,
+      "punish counter": 2,
+      "counter hit": 3
+     },
+     "max_dist": 1.97
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4280,
+     "damage": {
+      "clean hit": {
+       "n": 3,
+       "best": 4080,
+       "median": 3580
+      },
+      "counter hit": {
+       "n": 7,
+       "best": 4280,
+       "median": 4280
+      },
+      "punish counter": {
+       "n": 7,
+       "best": 4280,
+       "median": 4280
+      },
+      "reversal": {
+       "n": 1,
+       "best": 4280,
+       "median": 4280
+      }
+     },
+     "flagged": {
+      "clean hit": 3,
+      "punish counter": 7,
+      "reversal": 1,
+      "counter hit": 7
+     },
+     "max_dist": 1.86
+    }
+   }
+  },
+  {
+   "route": "2HP > DRC > 4HP > 2MK > Condor Spire (wind) (H) > SA2 Thunderbird",
+   "starter": "2HP",
+   "position": "corner",
+   "drive": 3,
+   "super": 2,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 3817,
+     "median": 3817
+    },
+    "counter hit": {
+     "n": 2,
+     "best": 4017,
+     "median": 3717
+    }
+   },
+   "flagged": {
+    "counter hit": 2,
+    "clean hit": 1
+   },
+   "best": 4017,
+   "max_dist": 1.6,
+   "oki": null,
+   "composed_from": "2HP > DRC > 4HP > 2MK > Condor Spire (wind) (H)",
+   "super_add": 919,
+   "super_add_n": 2,
+   "transition_seen": 4,
+   "patches": {
+    "20261013": 2,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4017,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 3817,
+       "median": 3817
+      },
+      "counter hit": {
+       "n": 1,
+       "best": 4017,
+       "median": 4017
+      }
+     },
+     "flagged": {
+      "counter hit": 1,
+      "clean hit": 1
+     },
+     "max_dist": 1.38
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3417,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 3417,
+       "median": 3417
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 1.6
+    }
+   }
+  },
+  {
+   "route": "2HP > DRC > 4HP > 2MK > Condor Spire (wind) (H) > SA2 Thunderbird",
    "starter": "2HP",
    "position": "midscreen",
    "drive": 3,
@@ -14897,64 +15180,70 @@
    "seen": 0,
    "killed": 0,
    "damage": {
-    "counter hit": {
-     "n": 2,
-     "best": 4036,
-     "median": 4036
-    },
-    "punish counter": {
+    "clean hit": {
      "n": 1,
-     "best": 4036,
-     "median": 4036
+     "best": 3317,
+     "median": 3317
+    },
+    "counter hit": {
+     "n": 3,
+     "best": 4017,
+     "median": 4017
     }
    },
    "flagged": {
-    "punish counter": 1,
-    "counter hit": 2
+    "counter hit": 3,
+    "clean hit": 1
    },
-   "best": 4036,
-   "max_dist": 2.14,
+   "best": 4017,
+   "max_dist": 1.65,
    "oki": null,
-   "composed_from": "2HP > DRC > 4HP > 5MK > Condor Spire (wind) (H)",
-   "super_add": 1470,
+   "composed_from": "2HP > DRC > 4HP > 2MK > Condor Spire (wind) (H)",
+   "super_add": 919,
    "super_add_n": 2,
    "transition_seen": 4,
    "patches": {
     "20261013": 1,
-    "20261217": 2
+    "20261217": 3
    },
    "by_patch": {
     "20261013": {
      "seen": 0,
      "killed": 0,
-     "best": 4036,
+     "best": 3417,
      "damage": {
-      "punish counter": {
+      "counter hit": {
        "n": 1,
-       "best": 4036,
-       "median": 4036
+       "best": 3417,
+       "median": 3417
       }
      },
      "flagged": {
-      "punish counter": 1
+      "counter hit": 1
      },
-     "max_dist": 2.14
+     "max_dist": 1.65
     },
     "20261217": {
      "seen": 0,
      "killed": 0,
-     "best": 4036,
+     "best": 4017,
      "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 3317,
+       "median": 3317
+      },
       "counter hit": {
        "n": 2,
-       "best": 4036,
-       "median": 4036
+       "best": 4017,
+       "median": 4017
       }
      },
      "flagged": {
-      "counter hit": 2
+      "counter hit": 2,
+      "clean hit": 1
      },
-     "max_dist": 2.0
+     "max_dist": 1.11
     }
    }
   },
@@ -14989,7 +15278,7 @@
    "composed_from": "2HP > DRC > 4HP > 2MK > Condor Spire (wind) (H)",
    "super_add": 916,
    "super_add_n": 9,
-   "transition_seen": 35,
+   "transition_seen": 37,
    "patches": {
     "20261013": 1,
     "20261217": 3
@@ -15036,7 +15325,7 @@
    }
   },
   {
-   "route": "2HP > DRC > 4HP > 5MK > Condor Spire (wind) (M) > SA1 Breezing Hawk",
+   "route": "2HP > DRC > 2HP > SA1 Breezing Hawk",
    "starter": "2HP",
    "position": "midscreen",
    "drive": 3,
@@ -15045,83 +15334,69 @@
    "seen": 0,
    "killed": 0,
    "damage": {
-    "clean hit": {
-     "n": 1,
-     "best": 3589,
-     "median": 3589
-    },
     "counter hit": {
-     "n": 3,
-     "best": 3991,
-     "median": 3391
+     "n": 1,
+     "best": 3890,
+     "median": 3890
     },
     "punish counter": {
      "n": 1,
-     "best": 3991,
-     "median": 3991
+     "best": 3580,
+     "median": 3580
     }
    },
    "flagged": {
-    "clean hit": 1,
-    "counter hit": 3,
     "punish counter": 1
    },
-   "best": 3991,
-   "max_dist": 2.11,
+   "best": 3890,
+   "max_dist": 1.46,
    "oki": null,
-   "composed_from": "2HP > DRC > 4HP > 5MK > Condor Spire (wind) (M)",
-   "super_add": 884,
-   "super_add_n": 4,
-   "transition_seen": 8,
+   "composed_from": "2HP > DRC > 2HP",
+   "super_add": 1840,
+   "super_add_n": 3,
+   "transition_seen": 6,
    "patches": {
-    "20261013": 2,
-    "20261217": 3
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 0,
-     "killed": 0,
-     "best": 3991,
-     "damage": {
-      "counter hit": {
-       "n": 1,
-       "best": 3991,
-       "median": 3991
-      },
-      "punish counter": {
-       "n": 1,
-       "best": 3991,
-       "median": 3991
-      }
-     },
-     "flagged": {
-      "counter hit": 1,
-      "punish counter": 1
-     },
-     "max_dist": 1.7
+    "20261013": 2
+   }
+  },
+  {
+   "route": "2HP > DRC > 4HP > Condor Wind (M) > Critical Art (Raging Typhoon)",
+   "starter": "2HP",
+   "position": "midscreen",
+   "drive": 3,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 3778,
+     "median": 3778
     },
-    "20261217": {
-     "seen": 0,
-     "killed": 0,
-     "best": 3589,
-     "damage": {
-      "clean hit": {
-       "n": 1,
-       "best": 3589,
-       "median": 3589
-      },
-      "counter hit": {
-       "n": 2,
-       "best": 3391,
-       "median": 3391
-      }
-     },
-     "flagged": {
-      "clean hit": 1,
-      "counter hit": 2
-     },
-     "max_dist": 2.11
+    "counter hit": {
+     "n": 1,
+     "best": 3878,
+     "median": 3878
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 3878,
+     "median": 3878
     }
+   },
+   "flagged": {
+    "clean hit": 1
+   },
+   "best": 3878,
+   "max_dist": 2.01,
+   "oki": null,
+   "composed_from": "2HP > DRC > 4HP > Condor Wind (M)",
+   "super_add": 1816,
+   "super_add_n": 3,
+   "transition_seen": 11,
+   "patches": {
+    "20261013": 3
    }
   },
   {
@@ -15135,9 +15410,9 @@
    "killed": 0,
    "damage": {
     "clean hit": {
-     "n": 3,
+     "n": 4,
      "best": 3670,
-     "median": 3070
+     "median": 2927
     },
     "counter hit": {
      "n": 2,
@@ -15152,8 +15427,8 @@
    },
    "flagged": {
     "counter hit": 2,
-    "punish counter": 2,
-    "clean hit": 3
+    "clean hit": 4,
+    "punish counter": 2
    },
    "best": 3870,
    "max_dist": 2.08,
@@ -15164,7 +15439,7 @@
    "transition_seen": 4,
    "patches": {
     "20261013": 6,
-    "20261217": 1
+    "20261217": 2
    },
    "by_patch": {
     "20261013": {
@@ -15190,8 +15465,8 @@
      },
      "flagged": {
       "counter hit": 2,
-      "punish counter": 1,
-      "clean hit": 3
+      "clean hit": 3,
+      "punish counter": 1
      },
      "max_dist": 2.08
     },
@@ -15200,6 +15475,11 @@
      "killed": 0,
      "best": 3770,
      "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 2710,
+       "median": 2710
+      },
       "punish counter": {
        "n": 1,
        "best": 3770,
@@ -15207,7 +15487,8 @@
       }
      },
      "flagged": {
-      "punish counter": 1
+      "punish counter": 1,
+      "clean hit": 1
      },
      "max_dist": 1.85
     }
@@ -15254,6 +15535,95 @@
    }
   },
   {
+   "route": "2HP > DRC > 4HP > 5MK > Condor Spire (wind) (M) > SA1 Breezing Hawk",
+   "starter": "2HP",
+   "position": "midscreen",
+   "drive": 3,
+   "super": 1,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 3381,
+     "median": 3381
+    },
+    "counter hit": {
+     "n": 3,
+     "best": 3783,
+     "median": 3183
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 3783,
+     "median": 3783
+    }
+   },
+   "flagged": {
+    "clean hit": 1,
+    "counter hit": 3,
+    "punish counter": 1
+   },
+   "best": 3783,
+   "max_dist": 2.11,
+   "oki": null,
+   "composed_from": "2HP > DRC > 4HP > 5MK > Condor Spire (wind) (M)",
+   "super_add": 676,
+   "super_add_n": 4,
+   "transition_seen": 8,
+   "patches": {
+    "20261013": 2,
+    "20261217": 3
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3783,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 3783,
+       "median": 3783
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 3783,
+       "median": 3783
+      }
+     },
+     "flagged": {
+      "counter hit": 1,
+      "punish counter": 1
+     },
+     "max_dist": 1.7
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3381,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 3381,
+       "median": 3381
+      },
+      "counter hit": {
+       "n": 2,
+       "best": 3183,
+       "median": 3183
+      }
+     },
+     "flagged": {
+      "clean hit": 1,
+      "counter hit": 2
+     },
+     "max_dist": 2.11
+    }
+   }
+  },
+  {
    "route": "2HP > Condor Wind (OD) > SA2 Thunderbird",
    "starter": "2HP",
    "position": "midscreen",
@@ -15274,13 +15644,13 @@
      "median": 3565
     },
     "punish counter": {
-     "n": 5,
+     "n": 6,
      "best": 3565,
      "median": 2965
     }
    },
    "flagged": {
-    "punish counter": 5,
+    "punish counter": 6,
     "clean hit": 3,
     "counter hit": 7
    },
@@ -15293,7 +15663,7 @@
    "transition_seen": 6,
    "patches": {
     "20261013": 8,
-    "20261217": 7
+    "20261217": 8
    },
    "by_patch": {
     "20261013": {
@@ -15340,17 +15710,17 @@
        "median": 3565
       },
       "punish counter": {
-       "n": 2,
+       "n": 3,
        "best": 2965,
        "median": 2965
       }
      },
      "flagged": {
       "counter hit": 4,
-      "punish counter": 2,
+      "punish counter": 3,
       "clean hit": 1
      },
-     "max_dist": 2.06
+     "max_dist": 2.15
     }
    }
   },
@@ -15450,6 +15820,77 @@
    }
   },
   {
+   "route": "2HP > DRC > 4HP > 5MK > Condor Spire (wind) (H) > SA2 Thunderbird",
+   "starter": "2HP",
+   "position": "midscreen",
+   "drive": 3,
+   "super": 2,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 2,
+     "best": 3485,
+     "median": 3485
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 3485,
+     "median": 3485
+    }
+   },
+   "flagged": {
+    "punish counter": 1,
+    "counter hit": 2
+   },
+   "best": 3485,
+   "max_dist": 2.14,
+   "oki": null,
+   "composed_from": "2HP > DRC > 4HP > 5MK > Condor Spire (wind) (H)",
+   "super_add": 919,
+   "super_add_n": 2,
+   "transition_seen": 4,
+   "patches": {
+    "20261013": 1,
+    "20261217": 2
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3485,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 3485,
+       "median": 3485
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 2.14
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3485,
+     "damage": {
+      "counter hit": {
+       "n": 2,
+       "best": 3485,
+       "median": 3485
+      }
+     },
+     "flagged": {
+      "counter hit": 2
+     },
+     "max_dist": 2.0
+    }
+   }
+  },
+  {
    "route": "2HP > DRC > 4HP > 5MK > Condor Spire (wind) (H) > SA1 Breezing Hawk",
    "starter": "2HP",
    "position": "midscreen",
@@ -15480,7 +15921,7 @@
    "composed_from": "2HP > DRC > 4HP > 5MK > Condor Spire (wind) (H)",
    "super_add": 916,
    "super_add_n": 9,
-   "transition_seen": 35,
+   "transition_seen": 37,
    "patches": {
     "20261013": 1,
     "20261217": 2
@@ -15532,23 +15973,23 @@
    "damage": {
     "counter hit": {
      "n": 1,
-     "best": 3268,
-     "median": 3268
+     "best": 3091,
+     "median": 3091
     },
     "punish counter": {
      "n": 1,
-     "best": 2958,
-     "median": 2958
+     "best": 2781,
+     "median": 2781
     }
    },
    "flagged": {
     "punish counter": 1
    },
-   "best": 3268,
+   "best": 3091,
    "max_dist": 1.46,
    "oki": null,
    "composed_from": "2HP > DRC > 2HP",
-   "super_add": 1218,
+   "super_add": 1041,
    "super_add_n": 3,
    "transition_seen": 5,
    "patches": {
@@ -15631,7 +16072,7 @@
    "killed": 0,
    "damage": {
     "clean hit": {
-     "n": 8,
+     "n": 9,
      "best": 2443,
      "median": 2443
     },
@@ -15642,7 +16083,7 @@
     }
    },
    "flagged": {
-    "clean hit": 7,
+    "clean hit": 8,
     "counter hit": 5
    },
    "best": 2801,
@@ -15654,7 +16095,7 @@
    "transition_seen": 3,
    "patches": {
     "20261013": 8,
-    "20261217": 5
+    "20261217": 6
    },
    "by_patch": {
     "20261013": {
@@ -15685,7 +16126,7 @@
      "best": 2801,
      "damage": {
       "clean hit": {
-       "n": 1,
+       "n": 2,
        "best": 2443,
        "median": 2443
       },
@@ -15697,7 +16138,7 @@
      },
      "flagged": {
       "counter hit": 4,
-      "clean hit": 1
+      "clean hit": 2
      },
      "max_dist": 1.24
     }
@@ -15714,7 +16155,7 @@
    "killed": 0,
    "damage": {
     "clean hit": {
-     "n": 13,
+     "n": 14,
      "best": 2443,
      "median": 2443
     },
@@ -15724,15 +16165,15 @@
      "median": 2483
     },
     "punish counter": {
-     "n": 1,
+     "n": 2,
      "best": 2483,
      "median": 2483
     }
    },
    "flagged": {
-    "clean hit": 10,
+    "clean hit": 11,
     "counter hit": 5,
-    "punish counter": 1
+    "punish counter": 2
    },
    "best": 2483,
    "max_dist": 1.49,
@@ -15743,7 +16184,7 @@
    "transition_seen": 3,
    "patches": {
     "20261013": 11,
-    "20261217": 8
+    "20261217": 10
    },
    "by_patch": {
     "20261013": {
@@ -15780,7 +16221,7 @@
      "best": 2483,
      "damage": {
       "clean hit": {
-       "n": 6,
+       "n": 7,
        "best": 2443,
        "median": 2443
       },
@@ -15788,11 +16229,17 @@
        "n": 2,
        "best": 2483,
        "median": 2423
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 2483,
+       "median": 2483
       }
      },
      "flagged": {
       "counter hit": 2,
-      "clean hit": 6
+      "clean hit": 7,
+      "punish counter": 1
      },
      "max_dist": 1.38
     }
@@ -15820,8 +16267,8 @@
     }
    },
    "flagged": {
-    "clean hit": 1,
-    "counter hit": 2
+    "counter hit": 2,
+    "clean hit": 1
    },
    "best": 2234,
    "max_dist": 0.96,
@@ -15902,6 +16349,77 @@
   {
    "route": "2LK > 2LK > 2LP > Condor Spire (wind) (M) > SA1 Breezing Hawk",
    "starter": "2LK",
+   "position": "corner",
+   "drive": 0,
+   "super": 1,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 1928,
+     "median": 1928
+    },
+    "counter hit": {
+     "n": 1,
+     "best": 2154,
+     "median": 2154
+    }
+   },
+   "flagged": {
+    "clean hit": 1,
+    "counter hit": 1
+   },
+   "best": 2154,
+   "max_dist": 0.95,
+   "oki": null,
+   "composed_from": "2LK > 2LK > 2LP > Condor Spire (wind) (M)",
+   "super_add": 884,
+   "super_add_n": 4,
+   "transition_seen": 8,
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 1928,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 1928,
+       "median": 1928
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 0.7
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 2154,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 2154,
+       "median": 2154
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 0.95
+    }
+   }
+  },
+  {
+   "route": "2LK > 2LK > 2LP > Condor Spire (wind) (M) > SA1 Breezing Hawk",
+   "starter": "2LK",
    "position": "midscreen",
    "drive": 0,
    "super": 1,
@@ -15973,77 +16491,6 @@
       "clean hit": 1
      },
      "max_dist": 0.97
-    }
-   }
-  },
-  {
-   "route": "2LK > 2LK > 2LP > Condor Spire (wind) (M) > SA1 Breezing Hawk",
-   "starter": "2LK",
-   "position": "corner",
-   "drive": 0,
-   "super": 1,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 1,
-     "best": 1928,
-     "median": 1928
-    },
-    "counter hit": {
-     "n": 1,
-     "best": 2154,
-     "median": 2154
-    }
-   },
-   "flagged": {
-    "clean hit": 1,
-    "counter hit": 1
-   },
-   "best": 2154,
-   "max_dist": 0.95,
-   "oki": null,
-   "composed_from": "2LK > 2LK > 2LP > Condor Spire (wind) (M)",
-   "super_add": 884,
-   "super_add_n": 4,
-   "transition_seen": 8,
-   "patches": {
-    "20261013": 1,
-    "20261217": 1
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 0,
-     "killed": 0,
-     "best": 1928,
-     "damage": {
-      "clean hit": {
-       "n": 1,
-       "best": 1928,
-       "median": 1928
-      }
-     },
-     "flagged": {
-      "clean hit": 1
-     },
-     "max_dist": 0.7
-    },
-    "20261217": {
-     "seen": 0,
-     "killed": 0,
-     "best": 2154,
-     "damage": {
-      "counter hit": {
-       "n": 1,
-       "best": 2154,
-       "median": 2154
-      }
-     },
-     "flagged": {
-      "counter hit": 1
-     },
-     "max_dist": 0.95
     }
    }
   },
@@ -16248,7 +16695,7 @@
    "killed": 0,
    "damage": {
     "clean hit": {
-     "n": 13,
+     "n": 14,
      "best": 1661,
      "median": 1661
     },
@@ -16258,15 +16705,15 @@
      "median": 1701
     },
     "punish counter": {
-     "n": 1,
+     "n": 2,
      "best": 1701,
      "median": 1701
     }
    },
    "flagged": {
-    "clean hit": 10,
+    "clean hit": 11,
     "counter hit": 5,
-    "punish counter": 1
+    "punish counter": 2
    },
    "best": 1701,
    "max_dist": 1.49,
@@ -16277,7 +16724,7 @@
    "transition_seen": 9,
    "patches": {
     "20261013": 11,
-    "20261217": 8
+    "20261217": 10
    },
    "by_patch": {
     "20261013": {
@@ -16314,7 +16761,7 @@
      "best": 1701,
      "damage": {
       "clean hit": {
-       "n": 6,
+       "n": 7,
        "best": 1661,
        "median": 1661
       },
@@ -16322,81 +16769,19 @@
        "n": 2,
        "best": 1701,
        "median": 1641
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 1701,
+       "median": 1701
       }
      },
      "flagged": {
       "counter hit": 2,
-      "clean hit": 6
-     },
-     "max_dist": 1.38
-    }
-   }
-  },
-  {
-   "route": "2LP > 2LP > DRC > 5LP > 5HP > Condor Wind (M) > SA3 Raging Typhoon",
-   "starter": "2LP",
-   "position": "corner",
-   "drive": 3,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "counter hit": {
-     "n": 1,
-     "best": 4343,
-     "median": 4343
-    },
-    "punish counter": {
-     "n": 1,
-     "best": 4343,
-     "median": 4343
-    }
-   },
-   "flagged": {
-    "punish counter": 1
-   },
-   "best": 4343,
-   "max_dist": 1.29,
-   "oki": null,
-   "composed_from": "2LP > 2LP > DRC > 5LP > 5HP > Condor Wind (M)",
-   "super_add": 2700,
-   "super_add_n": 17,
-   "transition_seen": 45,
-   "patches": {
-    "20261013": 1,
-    "20261217": 1
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 0,
-     "killed": 0,
-     "best": 4343,
-     "damage": {
-      "counter hit": {
-       "n": 1,
-       "best": 4343,
-       "median": 4343
-      }
-     },
-     "flagged": {},
-     "max_dist": 1.29
-    },
-    "20261217": {
-     "seen": 0,
-     "killed": 0,
-     "best": 4343,
-     "damage": {
-      "punish counter": {
-       "n": 1,
-       "best": 4343,
-       "median": 4343
-      }
-     },
-     "flagged": {
+      "clean hit": 7,
       "punish counter": 1
      },
-     "max_dist": 1.18
+     "max_dist": 1.38
     }
    }
   },
@@ -16412,24 +16797,24 @@
    "damage": {
     "counter hit": {
      "n": 1,
-     "best": 3983,
-     "median": 3983
+     "best": 3410,
+     "median": 3410
     },
     "punish counter": {
      "n": 1,
-     "best": 3983,
-     "median": 3983
+     "best": 3410,
+     "median": 3410
     }
    },
    "flagged": {
     "punish counter": 1
    },
-   "best": 3983,
+   "best": 3410,
    "max_dist": 1.29,
    "oki": null,
    "composed_from": "2LP > 2LP > DRC > 5LP > 5HP > Condor Wind (M)",
-   "super_add": 2340,
-   "super_add_n": 2,
+   "super_add": 1767,
+   "super_add_n": 3,
    "transition_seen": 11,
    "patches": {
     "20261013": 1,
@@ -16439,12 +16824,12 @@
     "20261013": {
      "seen": 0,
      "killed": 0,
-     "best": 3983,
+     "best": 3410,
      "damage": {
       "counter hit": {
        "n": 1,
-       "best": 3983,
-       "median": 3983
+       "best": 3410,
+       "median": 3410
       }
      },
      "flagged": {},
@@ -16453,12 +16838,80 @@
     "20261217": {
      "seen": 0,
      "killed": 0,
-     "best": 3983,
+     "best": 3410,
      "damage": {
       "punish counter": {
        "n": 1,
-       "best": 3983,
-       "median": 3983
+       "best": 3410,
+       "median": 3410
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.18
+    }
+   }
+  },
+  {
+   "route": "2LP > 2LP > DRC > 5LP > 5HP > Condor Wind (M) > SA3 Raging Typhoon",
+   "starter": "2LP",
+   "position": "corner",
+   "drive": 3,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 2946,
+     "median": 2946
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 2946,
+     "median": 2946
+    }
+   },
+   "flagged": {
+    "punish counter": 1
+   },
+   "best": 2946,
+   "max_dist": 1.29,
+   "oki": null,
+   "composed_from": "2LP > 2LP > DRC > 5LP > 5HP > Condor Wind (M)",
+   "super_add": 1303,
+   "super_add_n": 4,
+   "transition_seen": 45,
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 2946,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 2946,
+       "median": 2946
+      }
+     },
+     "flagged": {},
+     "max_dist": 1.29
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 2946,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 2946,
+       "median": 2946
       }
      },
      "flagged": {
@@ -16579,7 +17032,7 @@
      "median": 2543
     },
     "counter hit": {
-     "n": 5,
+     "n": 6,
      "best": 2603,
      "median": 2603
     },
@@ -16590,7 +17043,7 @@
     }
    },
    "flagged": {
-    "counter hit": 5,
+    "counter hit": 6,
     "clean hit": 2,
     "punish counter": 1
    },
@@ -16603,7 +17056,7 @@
    "transition_seen": 3,
    "patches": {
     "20261013": 3,
-    "20261217": 5
+    "20261217": 6
    },
    "by_patch": {
     "20261013": {
@@ -16639,7 +17092,7 @@
        "median": 2543
       },
       "counter hit": {
-       "n": 3,
+       "n": 4,
        "best": 2603,
        "median": 2603
       },
@@ -16650,7 +17103,7 @@
       }
      },
      "flagged": {
-      "counter hit": 3,
+      "counter hit": 4,
       "punish counter": 1,
       "clean hit": 1
      },
@@ -17184,7 +17637,7 @@
      "median": 1761
     },
     "counter hit": {
-     "n": 5,
+     "n": 6,
      "best": 1821,
      "median": 1821
     },
@@ -17195,7 +17648,7 @@
     }
    },
    "flagged": {
-    "counter hit": 5,
+    "counter hit": 6,
     "clean hit": 2,
     "punish counter": 1
    },
@@ -17208,7 +17661,7 @@
    "transition_seen": 9,
    "patches": {
     "20261013": 3,
-    "20261217": 5
+    "20261217": 6
    },
    "by_patch": {
     "20261013": {
@@ -17244,7 +17697,7 @@
        "median": 1761
       },
       "counter hit": {
-       "n": 3,
+       "n": 4,
        "best": 1821,
        "median": 1821
       },
@@ -17255,125 +17708,12 @@
       }
      },
      "flagged": {
-      "counter hit": 3,
+      "counter hit": 4,
       "punish counter": 1,
       "clean hit": 1
      },
      "max_dist": 1.28
     }
-   }
-  },
-  {
-   "route": "4HP > 2HP > Condor Wind (M) > Critical Art (Raging Typhoon)",
-   "starter": "4HP",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 1,
-     "best": 5060,
-     "median": 5060
-    },
-    "counter hit": {
-     "n": 1,
-     "best": 5260,
-     "median": 5260
-    },
-    "punish counter": {
-     "n": 1,
-     "best": 5260,
-     "median": 5260
-    }
-   },
-   "flagged": {
-    "counter hit": 1,
-    "punish counter": 1,
-    "clean hit": 1
-   },
-   "best": 5260,
-   "max_dist": 0.86,
-   "oki": null,
-   "composed_from": "4HP > 2HP > Condor Wind (M)",
-   "super_add": 2340,
-   "super_add_n": 2,
-   "transition_seen": 11,
-   "patches": {
-    "20261013": 1,
-    "20261217": 2
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 0,
-     "killed": 0,
-     "best": 5260,
-     "damage": {
-      "counter hit": {
-       "n": 1,
-       "best": 5260,
-       "median": 5260
-      }
-     },
-     "flagged": {
-      "counter hit": 1
-     },
-     "max_dist": 0.7
-    },
-    "20261217": {
-     "seen": 0,
-     "killed": 0,
-     "best": 5260,
-     "damage": {
-      "clean hit": {
-       "n": 1,
-       "best": 5060,
-       "median": 5060
-      },
-      "punish counter": {
-       "n": 1,
-       "best": 5260,
-       "median": 5260
-      }
-     },
-     "flagged": {
-      "punish counter": 1,
-      "clean hit": 1
-     },
-     "max_dist": 0.86
-    }
-   }
-  },
-  {
-   "route": "4HP > DRC > 2HP > Condor Wind (M) > Critical Art (Raging Typhoon)",
-   "starter": "4HP",
-   "position": "midscreen",
-   "drive": 3,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "punish counter": {
-     "n": 2,
-     "best": 5002,
-     "median": 5002
-    }
-   },
-   "flagged": {
-    "punish counter": 2
-   },
-   "best": 5002,
-   "max_dist": 1.72,
-   "oki": null,
-   "composed_from": "4HP > DRC > 2HP > Condor Wind (M)",
-   "super_add": 2340,
-   "super_add_n": 2,
-   "transition_seen": 11,
-   "patches": {
-    "20261217": 2
    }
   },
   {
@@ -17521,6 +17861,89 @@
    }
   },
   {
+   "route": "4HP > 2HP > Condor Wind (M) > Critical Art (Raging Typhoon)",
+   "starter": "4HP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 4536,
+     "median": 4536
+    },
+    "counter hit": {
+     "n": 1,
+     "best": 4736,
+     "median": 4736
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 4736,
+     "median": 4736
+    }
+   },
+   "flagged": {
+    "counter hit": 1,
+    "punish counter": 1,
+    "clean hit": 1
+   },
+   "best": 4736,
+   "max_dist": 0.86,
+   "oki": null,
+   "composed_from": "4HP > 2HP > Condor Wind (M)",
+   "super_add": 1816,
+   "super_add_n": 3,
+   "transition_seen": 11,
+   "patches": {
+    "20261013": 1,
+    "20261217": 2
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4736,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 4736,
+       "median": 4736
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 0.7
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4736,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 4536,
+       "median": 4536
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 4736,
+       "median": 4736
+      }
+     },
+     "flagged": {
+      "punish counter": 1,
+      "clean hit": 1
+     },
+     "max_dist": 0.86
+    }
+   }
+  },
+  {
    "route": "4HP > 2HP > Condor Wind (M) > SA3 Raging Typhoon",
    "starter": "4HP",
    "position": "midscreen",
@@ -17604,155 +18027,6 @@
    }
   },
   {
-   "route": "4HP > 2HP > Condor Spire (wind) (H) > SA2 Thunderbird",
-   "starter": "4HP",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 2,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 2,
-     "best": 4670,
-     "median": 4550
-    }
-   },
-   "flagged": {
-    "clean hit": 2
-   },
-   "best": 4670,
-   "max_dist": 0.75,
-   "oki": null,
-   "composed_from": "4HP > 2HP > Condor Spire (wind) (H)",
-   "super_add": 1470,
-   "super_add_n": 2,
-   "transition_seen": 4,
-   "patches": {
-    "20261013": 2
-   }
-  },
-  {
-   "route": "4HP > DRC > 4HP > 2MK > Condor Spire (wind) (H) > SA2 Thunderbird",
-   "starter": "4HP",
-   "position": "midscreen",
-   "drive": 3,
-   "super": 2,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 1,
-     "best": 4368,
-     "median": 4368
-    },
-    "counter hit": {
-     "n": 5,
-     "best": 4568,
-     "median": 4568
-    },
-    "punish counter": {
-     "n": 4,
-     "best": 4568,
-     "median": 4568
-    }
-   },
-   "flagged": {
-    "counter hit": 5,
-    "punish counter": 4,
-    "clean hit": 1
-   },
-   "best": 4568,
-   "max_dist": 2.25,
-   "oki": null,
-   "composed_from": "4HP > DRC > 4HP > 2MK > Condor Spire (wind) (H)",
-   "super_add": 1470,
-   "super_add_n": 2,
-   "transition_seen": 4,
-   "patches": {
-    "20261013": 9,
-    "20261217": 1
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 0,
-     "killed": 0,
-     "best": 4568,
-     "damage": {
-      "clean hit": {
-       "n": 1,
-       "best": 4368,
-       "median": 4368
-      },
-      "counter hit": {
-       "n": 5,
-       "best": 4568,
-       "median": 4568
-      },
-      "punish counter": {
-       "n": 3,
-       "best": 4568,
-       "median": 4568
-      }
-     },
-     "flagged": {
-      "counter hit": 5,
-      "punish counter": 3,
-      "clean hit": 1
-     },
-     "max_dist": 2.02
-    },
-    "20261217": {
-     "seen": 0,
-     "killed": 0,
-     "best": 4568,
-     "damage": {
-      "punish counter": {
-       "n": 1,
-       "best": 4568,
-       "median": 4568
-      }
-     },
-     "flagged": {
-      "punish counter": 1
-     },
-     "max_dist": 2.25
-    }
-   }
-  },
-  {
-   "route": "4HP > DRC > 4HP > 2MK > Condor Spire (wind) (H) > SA2 Thunderbird",
-   "starter": "4HP",
-   "position": "corner",
-   "drive": 3,
-   "super": 2,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "punish counter": {
-     "n": 3,
-     "best": 4568,
-     "median": 4568
-    }
-   },
-   "flagged": {
-    "punish counter": 3
-   },
-   "best": 4568,
-   "max_dist": 2.47,
-   "oki": null,
-   "composed_from": "4HP > DRC > 4HP > 2MK > Condor Spire (wind) (H)",
-   "super_add": 1470,
-   "super_add_n": 2,
-   "transition_seen": 4,
-   "patches": {
-    "20261013": 3
-   }
-  },
-  {
    "route": "4HP > 2HP > Condor Spire (wind) (H) > SA1 Breezing Hawk",
    "starter": "4HP",
    "position": "midscreen",
@@ -17776,10 +18050,40 @@
    "oki": null,
    "composed_from": "4HP > 2HP > Condor Spire (wind) (H)",
    "super_add": 1320,
-   "super_add_n": 9,
-   "transition_seen": 35,
+   "super_add_n": 10,
+   "transition_seen": 37,
    "patches": {
     "20261013": 2
+   }
+  },
+  {
+   "route": "4HP > DRC > 2HP > Condor Wind (M) > Critical Art (Raging Typhoon)",
+   "starter": "4HP",
+   "position": "midscreen",
+   "drive": 3,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "punish counter": {
+     "n": 2,
+     "best": 4478,
+     "median": 4478
+    }
+   },
+   "flagged": {
+    "punish counter": 2
+   },
+   "best": 4478,
+   "max_dist": 1.72,
+   "oki": null,
+   "composed_from": "4HP > DRC > 2HP > Condor Wind (M)",
+   "super_add": 1816,
+   "super_add_n": 3,
+   "transition_seen": 11,
+   "patches": {
+    "20261217": 2
    }
   },
   {
@@ -17813,6 +18117,36 @@
    }
   },
   {
+   "route": "4HP > 2HP > Condor Spire (wind) (H) > SA2 Thunderbird",
+   "starter": "4HP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 2,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 2,
+     "best": 4414,
+     "median": 4294
+    }
+   },
+   "flagged": {
+    "clean hit": 2
+   },
+   "best": 4414,
+   "max_dist": 0.75,
+   "oki": null,
+   "composed_from": "4HP > 2HP > Condor Spire (wind) (H)",
+   "super_add": 1214,
+   "super_add_n": 2,
+   "transition_seen": 4,
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
    "route": "4HP > Condor Wind (M) > Critical Art (Raging Typhoon)",
    "starter": "4HP",
    "position": "midscreen",
@@ -17824,29 +18158,29 @@
    "damage": {
     "clean hit": {
      "n": 1,
-     "best": 4240,
-     "median": 4240
+     "best": 4080,
+     "median": 4080
     },
     "counter hit": {
      "n": 3,
-     "best": 4440,
-     "median": 4440
+     "best": 4280,
+     "median": 4280
     },
     "punish counter": {
      "n": 1,
-     "best": 4440,
-     "median": 4440
+     "best": 4280,
+     "median": 4280
     }
    },
    "flagged": {
     "clean hit": 1
    },
-   "best": 4440,
+   "best": 4280,
    "max_dist": 2.08,
    "oki": null,
    "composed_from": "4HP > Condor Wind (M)",
-   "super_add": 2340,
-   "super_add_n": 2,
+   "super_add": 2180,
+   "super_add_n": 3,
    "transition_seen": 11,
    "patches": {
     "20261013": 4,
@@ -17856,17 +18190,17 @@
     "20261013": {
      "seen": 0,
      "killed": 0,
-     "best": 4440,
+     "best": 4280,
      "damage": {
       "counter hit": {
        "n": 3,
-       "best": 4440,
-       "median": 4440
+       "best": 4280,
+       "median": 4280
       },
       "punish counter": {
        "n": 1,
-       "best": 4440,
-       "median": 4440
+       "best": 4280,
+       "median": 4280
       }
      },
      "flagged": {},
@@ -17875,12 +18209,12 @@
     "20261217": {
      "seen": 0,
      "killed": 0,
-     "best": 4240,
+     "best": 4080,
      "damage": {
       "clean hit": {
        "n": 1,
-       "best": 4240,
-       "median": 4240
+       "best": 4080,
+       "median": 4080
       }
      },
      "flagged": {
@@ -17902,188 +18236,147 @@
    "damage": {
     "counter hit": {
      "n": 1,
-     "best": 4440,
-     "median": 4440
+     "best": 4280,
+     "median": 4280
     },
     "punish counter": {
      "n": 1,
-     "best": 4440,
-     "median": 4440
+     "best": 4280,
+     "median": 4280
     }
    },
    "flagged": {
     "punish counter": 1,
     "counter hit": 1
    },
-   "best": 4440,
+   "best": 4280,
    "max_dist": 1.73,
    "oki": null,
    "composed_from": "4HP > Condor Wind (M)",
-   "super_add": 2340,
-   "super_add_n": 2,
+   "super_add": 2180,
+   "super_add_n": 3,
    "transition_seen": 11,
    "patches": {
     "20261013": 2
    }
   },
   {
-   "route": "4HP > DRC > 4HP > 5MK > Condor Spire (wind) (M) > SA1 Breezing Hawk",
+   "route": "4HP > DRC > 4HP > 2MK > Condor Spire (wind) (H) > SA2 Thunderbird",
    "starter": "4HP",
    "position": "midscreen",
    "drive": 3,
-   "super": 1,
+   "super": 2,
    "stocks": 0,
    "seen": 0,
    "killed": 0,
    "damage": {
     "clean hit": {
-     "n": 2,
-     "best": 3791,
-     "median": 3791
+     "n": 1,
+     "best": 3817,
+     "median": 3817
     },
     "counter hit": {
-     "n": 1,
-     "best": 3991,
-     "median": 3991
+     "n": 5,
+     "best": 4017,
+     "median": 4017
     },
     "punish counter": {
-     "n": 3,
-     "best": 3991,
-     "median": 3991
+     "n": 4,
+     "best": 4017,
+     "median": 4017
     }
    },
    "flagged": {
-    "counter hit": 1,
-    "punish counter": 3,
-    "clean hit": 2
+    "counter hit": 5,
+    "punish counter": 4,
+    "clean hit": 1
    },
-   "best": 3991,
-   "max_dist": 2.02,
+   "best": 4017,
+   "max_dist": 2.25,
    "oki": null,
-   "composed_from": "4HP > DRC > 4HP > 5MK > Condor Spire (wind) (M)",
-   "super_add": 884,
-   "super_add_n": 4,
-   "transition_seen": 8,
+   "composed_from": "4HP > DRC > 4HP > 2MK > Condor Spire (wind) (H)",
+   "super_add": 919,
+   "super_add_n": 2,
+   "transition_seen": 4,
    "patches": {
-    "20261013": 5,
+    "20261013": 9,
     "20261217": 1
    },
    "by_patch": {
     "20261013": {
      "seen": 0,
      "killed": 0,
-     "best": 3991,
+     "best": 4017,
      "damage": {
       "clean hit": {
-       "n": 2,
-       "best": 3791,
-       "median": 3791
+       "n": 1,
+       "best": 3817,
+       "median": 3817
       },
       "counter hit": {
-       "n": 1,
-       "best": 3991,
-       "median": 3991
+       "n": 5,
+       "best": 4017,
+       "median": 4017
       },
       "punish counter": {
-       "n": 2,
-       "best": 3991,
-       "median": 3991
+       "n": 3,
+       "best": 4017,
+       "median": 4017
       }
      },
      "flagged": {
-      "counter hit": 1,
-      "punish counter": 2,
-      "clean hit": 2
+      "counter hit": 5,
+      "punish counter": 3,
+      "clean hit": 1
      },
      "max_dist": 2.02
     },
     "20261217": {
      "seen": 0,
      "killed": 0,
-     "best": 3991,
+     "best": 4017,
      "damage": {
       "punish counter": {
        "n": 1,
-       "best": 3991,
-       "median": 3991
+       "best": 4017,
+       "median": 4017
       }
      },
      "flagged": {
       "punish counter": 1
      },
-     "max_dist": 1.06
+     "max_dist": 2.25
     }
    }
   },
   {
-   "route": "4HP > DRC > 4HP > 5MK > Condor Spire (wind) (M) > SA1 Breezing Hawk",
+   "route": "4HP > DRC > 4HP > 2MK > Condor Spire (wind) (H) > SA2 Thunderbird",
    "starter": "4HP",
    "position": "corner",
    "drive": 3,
-   "super": 1,
+   "super": 2,
    "stocks": 0,
    "seen": 0,
    "killed": 0,
    "damage": {
-    "counter hit": {
-     "n": 1,
-     "best": 3991,
-     "median": 3991
-    },
     "punish counter": {
-     "n": 1,
-     "best": 3991,
-     "median": 3991
+     "n": 3,
+     "best": 4017,
+     "median": 4017
     }
    },
    "flagged": {
-    "punish counter": 1,
-    "counter hit": 1
+    "punish counter": 3
    },
-   "best": 3991,
-   "max_dist": 1.96,
+   "best": 4017,
+   "max_dist": 2.47,
    "oki": null,
-   "composed_from": "4HP > DRC > 4HP > 5MK > Condor Spire (wind) (M)",
-   "super_add": 884,
-   "super_add_n": 4,
-   "transition_seen": 8,
+   "composed_from": "4HP > DRC > 4HP > 2MK > Condor Spire (wind) (H)",
+   "super_add": 919,
+   "super_add_n": 2,
+   "transition_seen": 4,
    "patches": {
-    "20261013": 1,
-    "20261217": 1
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 0,
-     "killed": 0,
-     "best": 3991,
-     "damage": {
-      "punish counter": {
-       "n": 1,
-       "best": 3991,
-       "median": 3991
-      }
-     },
-     "flagged": {
-      "punish counter": 1
-     },
-     "max_dist": 1.84
-    },
-    "20261217": {
-     "seen": 0,
-     "killed": 0,
-     "best": 3991,
-     "damage": {
-      "counter hit": {
-       "n": 1,
-       "best": 3991,
-       "median": 3991
-      }
-     },
-     "flagged": {
-      "counter hit": 1
-     },
-     "max_dist": 1.96
-    }
+    "20261013": 3
    }
   },
   {
@@ -18152,46 +18445,10 @@
    "oki": null,
    "composed_from": "4HP > Condor Spire (wind) (H)",
    "super_add": 1540,
-   "super_add_n": 5,
-   "transition_seen": 35,
+   "super_add_n": 6,
+   "transition_seen": 37,
    "patches": {
     "20261217": 3
-   }
-  },
-  {
-   "route": "4HP > DRC > 4HP > 2MK > Condor Spire (wind) (M) > SA1 Breezing Hawk",
-   "starter": "4HP",
-   "position": "midscreen",
-   "drive": 3,
-   "super": 1,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 1,
-     "best": 3723,
-     "median": 3723
-    },
-    "punish counter": {
-     "n": 2,
-     "best": 3923,
-     "median": 3923
-    }
-   },
-   "flagged": {
-    "clean hit": 1,
-    "punish counter": 2
-   },
-   "best": 3923,
-   "max_dist": 2.45,
-   "oki": null,
-   "composed_from": "4HP > DRC > 4HP > 2MK > Condor Spire (wind) (M)",
-   "super_add": 884,
-   "super_add_n": 4,
-   "transition_seen": 8,
-   "patches": {
-    "20261013": 3
    }
   },
   {
@@ -18231,6 +18488,202 @@
    }
   },
   {
+   "route": "4HP > DRC > 4HP > 5MK > Condor Spire (wind) (M) > SA1 Breezing Hawk",
+   "starter": "4HP",
+   "position": "midscreen",
+   "drive": 3,
+   "super": 1,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 2,
+     "best": 3583,
+     "median": 3583
+    },
+    "counter hit": {
+     "n": 1,
+     "best": 3783,
+     "median": 3783
+    },
+    "punish counter": {
+     "n": 3,
+     "best": 3783,
+     "median": 3783
+    }
+   },
+   "flagged": {
+    "counter hit": 1,
+    "punish counter": 3,
+    "clean hit": 2
+   },
+   "best": 3783,
+   "max_dist": 2.02,
+   "oki": null,
+   "composed_from": "4HP > DRC > 4HP > 5MK > Condor Spire (wind) (M)",
+   "super_add": 676,
+   "super_add_n": 4,
+   "transition_seen": 8,
+   "patches": {
+    "20261013": 5,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3783,
+     "damage": {
+      "clean hit": {
+       "n": 2,
+       "best": 3583,
+       "median": 3583
+      },
+      "counter hit": {
+       "n": 1,
+       "best": 3783,
+       "median": 3783
+      },
+      "punish counter": {
+       "n": 2,
+       "best": 3783,
+       "median": 3783
+      }
+     },
+     "flagged": {
+      "counter hit": 1,
+      "punish counter": 2,
+      "clean hit": 2
+     },
+     "max_dist": 2.02
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3783,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 3783,
+       "median": 3783
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.06
+    }
+   }
+  },
+  {
+   "route": "4HP > DRC > 4HP > 5MK > Condor Spire (wind) (M) > SA1 Breezing Hawk",
+   "starter": "4HP",
+   "position": "corner",
+   "drive": 3,
+   "super": 1,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "counter hit": {
+     "n": 1,
+     "best": 3783,
+     "median": 3783
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 3783,
+     "median": 3783
+    }
+   },
+   "flagged": {
+    "punish counter": 1,
+    "counter hit": 1
+   },
+   "best": 3783,
+   "max_dist": 1.96,
+   "oki": null,
+   "composed_from": "4HP > DRC > 4HP > 5MK > Condor Spire (wind) (M)",
+   "super_add": 676,
+   "super_add_n": 4,
+   "transition_seen": 8,
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3783,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 3783,
+       "median": 3783
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 1.84
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 3783,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 3783,
+       "median": 3783
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 1.96
+    }
+   }
+  },
+  {
+   "route": "4HP > DRC > 4HP > 2MK > Condor Spire (wind) (M) > SA1 Breezing Hawk",
+   "starter": "4HP",
+   "position": "midscreen",
+   "drive": 3,
+   "super": 1,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 3515,
+     "median": 3515
+    },
+    "punish counter": {
+     "n": 2,
+     "best": 3715,
+     "median": 3715
+    }
+   },
+   "flagged": {
+    "punish counter": 2,
+    "clean hit": 1
+   },
+   "best": 3715,
+   "max_dist": 2.45,
+   "oki": null,
+   "composed_from": "4HP > DRC > 4HP > 2MK > Condor Spire (wind) (M)",
+   "super_add": 676,
+   "super_add_n": 4,
+   "transition_seen": 8,
+   "patches": {
+    "20261013": 3
+   }
+  },
+  {
    "route": "4HP > Condor Wind (OD) > SA2 Thunderbird",
    "starter": "4HP",
    "position": "midscreen",
@@ -18251,14 +18704,14 @@
      "median": 3565
     },
     "punish counter": {
-     "n": 4,
+     "n": 5,
      "best": 3565,
      "median": 3565
     }
    },
    "flagged": {
     "clean hit": 1,
-    "punish counter": 4,
+    "punish counter": 5,
     "counter hit": 5
    },
    "best": 3565,
@@ -18270,7 +18723,7 @@
    "transition_seen": 6,
    "patches": {
     "20261013": 6,
-    "20261217": 4
+    "20261217": 5
    },
    "by_patch": {
     "20261013": {
@@ -18312,14 +18765,14 @@
        "median": 3565
       },
       "punish counter": {
-       "n": 2,
+       "n": 3,
        "best": 3565,
        "median": 3565
       }
      },
      "flagged": {
       "counter hit": 2,
-      "punish counter": 2
+      "punish counter": 3
      },
      "max_dist": 1.97
     }
@@ -18504,65 +18957,65 @@
    }
   },
   {
-   "route": "5HP > Desert Storm (6HP) > Condor Spire (wind) (H) > SA2 Thunderbird",
+   "route": "5HP > Desert Storm (6HP) > SA1 Breezing Hawk",
    "starter": "5HP",
-   "position": "midscreen",
+   "position": "corner",
    "drive": 0,
-   "super": 2,
+   "super": 1,
    "stocks": 0,
    "seen": 0,
    "killed": 0,
    "damage": {
     "punish counter": {
-     "n": 5,
-     "best": 4410,
-     "median": 4410
+     "n": 3,
+     "best": 5485,
+     "median": 3740
     }
    },
    "flagged": {
-    "punish counter": 5
+    "punish counter": 3
    },
-   "best": 4410,
-   "max_dist": 1.41,
+   "best": 5485,
+   "max_dist": 1.32,
    "oki": null,
-   "composed_from": "5HP > Desert Storm (6HP) > Condor Spire (wind) (H)",
-   "super_add": 1470,
+   "composed_from": "5HP > Desert Storm (6HP)",
+   "super_add": 2545,
    "super_add_n": 2,
-   "transition_seen": 4,
+   "transition_seen": 5,
    "patches": {
-    "20261013": 4,
-    "20261217": 1
+    "20261013": 1,
+    "20261217": 2
    },
    "by_patch": {
     "20261013": {
      "seen": 0,
      "killed": 0,
-     "best": 4410,
-     "damage": {
-      "punish counter": {
-       "n": 4,
-       "best": 4410,
-       "median": 3675
-      }
-     },
-     "flagged": {
-      "punish counter": 4
-     },
-     "max_dist": 1.41
-    },
-    "20261217": {
-     "seen": 0,
-     "killed": 0,
-     "best": 4410,
+     "best": 3740,
      "damage": {
       "punish counter": {
        "n": 1,
-       "best": 4410,
-       "median": 4410
+       "best": 3740,
+       "median": 3740
       }
      },
      "flagged": {
       "punish counter": 1
+     },
+     "max_dist": 1.32
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 5485,
+     "damage": {
+      "punish counter": {
+       "n": 2,
+       "best": 5485,
+       "median": 4566
+      }
+     },
+     "flagged": {
+      "punish counter": 2
      },
      "max_dist": 0.7
     }
@@ -18592,8 +19045,8 @@
    "oki": null,
    "composed_from": "5HP > Desert Storm (6HP) > Condor Spire (wind) (H)",
    "super_add": 1320,
-   "super_add_n": 9,
-   "transition_seen": 35,
+   "super_add_n": 10,
+   "transition_seen": 37,
    "patches": {
     "20261013": 4,
     "20261217": 1
@@ -18634,73 +19087,67 @@
    }
   },
   {
-   "route": "5LK > 2LK > 2LP > Critical Art (Raging Typhoon)",
-   "starter": "5LK",
-   "position": "corner",
+   "route": "5HP > Desert Storm (6HP) > Condor Spire (wind) (H) > SA2 Thunderbird",
+   "starter": "5HP",
+   "position": "midscreen",
    "drive": 0,
-   "super": 3,
+   "super": 2,
    "stocks": 0,
    "seen": 0,
    "killed": 0,
    "damage": {
-    "clean hit": {
-     "n": 1,
-     "best": 2673,
-     "median": 2673
-    },
-    "counter hit": {
-     "n": 1,
-     "best": 2733,
-     "median": 2733
+    "punish counter": {
+     "n": 5,
+     "best": 4154,
+     "median": 4154
     }
    },
    "flagged": {
-    "clean hit": 1,
-    "counter hit": 1
+    "punish counter": 5
    },
-   "best": 2733,
-   "max_dist": 0.8,
+   "best": 4154,
+   "max_dist": 1.41,
    "oki": null,
-   "composed_from": "5LK > 2LK > 2LP",
-   "super_add": 2003,
-   "super_add_n": 3,
-   "transition_seen": 3,
+   "composed_from": "5HP > Desert Storm (6HP) > Condor Spire (wind) (H)",
+   "super_add": 1214,
+   "super_add_n": 2,
+   "transition_seen": 4,
    "patches": {
-    "20261013": 1,
+    "20261013": 4,
     "20261217": 1
    },
    "by_patch": {
     "20261013": {
      "seen": 0,
      "killed": 0,
-     "best": 2673,
+     "best": 4154,
      "damage": {
-      "clean hit": {
-       "n": 1,
-       "best": 2673,
-       "median": 2673
+      "punish counter": {
+       "n": 4,
+       "best": 4154,
+       "median": 3419
       }
      },
      "flagged": {
-      "clean hit": 1
+      "punish counter": 4
      },
-     "max_dist": 0.7
+     "max_dist": 1.41
     },
     "20261217": {
      "seen": 0,
      "killed": 0,
-     "best": 2733,
+     "best": 4154,
      "damage": {
-      "counter hit": {
+      "punish counter": {
        "n": 1,
-       "best": 2733,
-       "median": 2733
+       "best": 4154,
+       "median": 4154
       }
      },
      "flagged": {
-      "counter hit": 1
+      "punish counter": 1
      },
-     "max_dist": 0.8
+     "max_dist": 0.7
     }
    }
   },
@@ -18715,7 +19162,7 @@
    "killed": 0,
    "damage": {
     "clean hit": {
-     "n": 6,
+     "n": 8,
      "best": 2686,
      "median": 2214
     },
@@ -18726,7 +19173,7 @@
     }
    },
    "flagged": {
-    "clean hit": 6,
+    "clean hit": 8,
     "counter hit": 6
    },
    "best": 2686,
@@ -18738,7 +19185,7 @@
    "transition_seen": 8,
    "patches": {
     "20261013": 4,
-    "20261217": 8
+    "20261217": 10
    },
    "by_patch": {
     "20261013": {
@@ -18769,7 +19216,7 @@
      "best": 2686,
      "damage": {
       "clean hit": {
-       "n": 3,
+       "n": 5,
        "best": 2686,
        "median": 2214
       },
@@ -18780,73 +19227,8 @@
       }
      },
      "flagged": {
-      "clean hit": 3,
+      "clean hit": 5,
       "counter hit": 5
-     },
-     "max_dist": 0.8
-    }
-   }
-  },
-  {
-   "route": "5LK > 2LK > 2LP > Critical Art (Raging Typhoon)",
-   "starter": "5LK",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 2,
-     "best": 2673,
-     "median": 2673
-    }
-   },
-   "flagged": {
-    "clean hit": 2
-   },
-   "best": 2673,
-   "max_dist": 0.8,
-   "oki": null,
-   "composed_from": "5LK > 2LK > 2LP",
-   "super_add": 2003,
-   "super_add_n": 3,
-   "transition_seen": 3,
-   "patches": {
-    "20261013": 1,
-    "20261217": 1
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 0,
-     "killed": 0,
-     "best": 2673,
-     "damage": {
-      "clean hit": {
-       "n": 1,
-       "best": 2673,
-       "median": 2673
-      }
-     },
-     "flagged": {
-      "clean hit": 1
-     },
-     "max_dist": 0.8
-    },
-    "20261217": {
-     "seen": 0,
-     "killed": 0,
-     "best": 2673,
-     "damage": {
-      "clean hit": {
-       "n": 1,
-       "best": 2673,
-       "median": 2673
-      }
-     },
-     "flagged": {
-      "clean hit": 1
      },
      "max_dist": 0.8
     }
@@ -19077,6 +19459,77 @@
    }
   },
   {
+   "route": "5LK > 2LK > 2LP > Critical Art (Raging Typhoon)",
+   "starter": "5LK",
+   "position": "corner",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 2339,
+     "median": 2339
+    },
+    "counter hit": {
+     "n": 1,
+     "best": 2399,
+     "median": 2399
+    }
+   },
+   "flagged": {
+    "clean hit": 1,
+    "counter hit": 1
+   },
+   "best": 2399,
+   "max_dist": 0.8,
+   "oki": null,
+   "composed_from": "5LK > 2LK > 2LP",
+   "super_add": 1669,
+   "super_add_n": 3,
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 2339,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 2339,
+       "median": 2339
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 0.7
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 2399,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 2399,
+       "median": 2399
+      }
+     },
+     "flagged": {
+      "counter hit": 1
+     },
+     "max_dist": 0.8
+    }
+   }
+  },
+  {
    "route": "5LK > 5LP > 2LP > Condor Spire (wind) (M) > SA1 Breezing Hawk",
    "starter": "5LK",
    "position": "midscreen",
@@ -19178,6 +19631,71 @@
    }
   },
   {
+   "route": "5LK > 2LK > 2LP > Critical Art (Raging Typhoon)",
+   "starter": "5LK",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 2,
+     "best": 2339,
+     "median": 2339
+    }
+   },
+   "flagged": {
+    "clean hit": 2
+   },
+   "best": 2339,
+   "max_dist": 0.8,
+   "oki": null,
+   "composed_from": "5LK > 2LK > 2LP",
+   "super_add": 1669,
+   "super_add_n": 3,
+   "transition_seen": 3,
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 2339,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 2339,
+       "median": 2339
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 0.8
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 2339,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 2339,
+       "median": 2339
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 0.8
+    }
+   }
+  },
+  {
    "route": "5LK > 5LP > Condor Spire (wind) (M) > SA1 Breezing Hawk",
    "starter": "5LK",
    "position": "midscreen",
@@ -19193,13 +19711,13 @@
      "median": 2234
     },
     "counter hit": {
-     "n": 4,
+     "n": 5,
      "best": 2294,
      "median": 2294
     }
    },
    "flagged": {
-    "counter hit": 4,
+    "counter hit": 5,
     "clean hit": 3
    },
    "best": 2294,
@@ -19211,7 +19729,7 @@
    "transition_seen": 8,
    "patches": {
     "20261013": 3,
-    "20261217": 4
+    "20261217": 5
    },
    "by_patch": {
     "20261013": {
@@ -19241,14 +19759,14 @@
        "median": 2234
       },
       "counter hit": {
-       "n": 1,
+       "n": 2,
        "best": 2294,
        "median": 2294
       }
      },
      "flagged": {
       "clean hit": 3,
-      "counter hit": 1
+      "counter hit": 2
      },
      "max_dist": 0.86
     }
@@ -19276,8 +19794,8 @@
     }
    },
    "flagged": {
-    "clean hit": 4,
-    "counter hit": 3
+    "counter hit": 3,
+    "clean hit": 4
    },
    "best": 2274,
    "max_dist": 0.9,
@@ -19308,8 +19826,8 @@
       }
      },
      "flagged": {
-      "clean hit": 3,
-      "counter hit": 3
+      "counter hit": 3,
+      "clean hit": 3
      },
      "max_dist": 0.9
     },
@@ -19365,8 +19883,8 @@
    "flagged": {
     "clean hit": 5,
     "counter hit": 6,
-    "reversal": 2,
-    "punish counter": 1
+    "punish counter": 1,
+    "reversal": 2
    },
    "best": 2254,
    "max_dist": 1.29,
@@ -20003,8 +20521,8 @@
    "oki": null,
    "composed_from": "5MK > Condor Spire (wind) (H)",
    "super_add": 1540,
-   "super_add_n": 5,
-   "transition_seen": 35,
+   "super_add_n": 6,
+   "transition_seen": 37,
    "patches": {
     "20261217": 2
    }
@@ -20064,11 +20582,17 @@
      "n": 6,
      "best": 4680,
      "median": 4680
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 4680,
+     "median": 4680
     }
    },
    "flagged": {
     "counter hit": 6,
-    "clean hit": 1
+    "clean hit": 1,
+    "punish counter": 1
    },
    "best": 4680,
    "max_dist": 1.45,
@@ -20079,7 +20603,7 @@
    "transition_seen": 45,
    "patches": {
     "20261013": 7,
-    "20261217": 1
+    "20261217": 2
    },
    "by_patch": {
     "20261013": {
@@ -20113,13 +20637,91 @@
        "n": 1,
        "best": 4680,
        "median": 4680
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 4680,
+       "median": 4680
       }
      },
      "flagged": {
-      "counter hit": 1
+      "counter hit": 1,
+      "punish counter": 1
      },
      "max_dist": 0.75
     }
+   }
+  },
+  {
+   "route": "Desert Storm (6HP) > Condor Spire (wind) (H) > SA1 Breezing Hawk",
+   "starter": "Desert Storm (6HP)",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 1,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 3240,
+     "median": 3240
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 4320,
+     "median": 4320
+    }
+   },
+   "flagged": {
+    "clean hit": 1,
+    "punish counter": 1
+   },
+   "best": 4320,
+   "max_dist": 1.28,
+   "oki": null,
+   "composed_from": "Desert Storm (6HP) > Condor Spire (wind) (H)",
+   "super_add": 1540,
+   "super_add_n": 6,
+   "transition_seen": 37,
+   "patches": {
+    "20261217": 2
+   }
+  },
+  {
+   "route": "Desert Storm (6HP) > Condor Spire (wind) (H) > SA2 Thunderbird",
+   "starter": "Desert Storm (6HP)",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 2,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 3170,
+     "median": 3170
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 4250,
+     "median": 4250
+    }
+   },
+   "flagged": {
+    "clean hit": 1,
+    "punish counter": 1
+   },
+   "best": 4250,
+   "max_dist": 1.28,
+   "oki": null,
+   "composed_from": "Desert Storm (6HP) > Condor Spire (wind) (H)",
+   "super_add": 1470,
+   "super_add_n": 2,
+   "transition_seen": 4,
+   "patches": {
+    "20261217": 2
    }
   },
   {
@@ -20134,45 +20736,51 @@
    "damage": {
     "clean hit": {
      "n": 2,
-     "best": 4140,
-     "median": 4050
+     "best": 3980,
+     "median": 3890
     },
     "counter hit": {
      "n": 6,
-     "best": 4320,
-     "median": 4320
+     "best": 4160,
+     "median": 4160
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 4160,
+     "median": 4160
     }
    },
    "flagged": {
     "counter hit": 6,
-    "clean hit": 1
+    "clean hit": 1,
+    "punish counter": 1
    },
-   "best": 4320,
+   "best": 4160,
    "max_dist": 1.45,
    "oki": null,
    "composed_from": "Desert Storm (6HP) > Condor Wind (M)",
-   "super_add": 2340,
-   "super_add_n": 2,
+   "super_add": 2180,
+   "super_add_n": 3,
    "transition_seen": 11,
    "patches": {
     "20261013": 7,
-    "20261217": 1
+    "20261217": 2
    },
    "by_patch": {
     "20261013": {
      "seen": 0,
      "killed": 0,
-     "best": 4320,
+     "best": 4160,
      "damage": {
       "clean hit": {
        "n": 2,
-       "best": 4140,
-       "median": 4050
+       "best": 3980,
+       "median": 3890
       },
       "counter hit": {
        "n": 5,
-       "best": 4320,
-       "median": 4320
+       "best": 4160,
+       "median": 4160
       }
      },
      "flagged": {
@@ -20184,16 +20792,22 @@
     "20261217": {
      "seen": 0,
      "killed": 0,
-     "best": 4320,
+     "best": 4160,
      "damage": {
       "counter hit": {
        "n": 1,
-       "best": 4320,
-       "median": 4320
+       "best": 4160,
+       "median": 4160
+      },
+      "punish counter": {
+       "n": 1,
+       "best": 4160,
+       "median": 4160
       }
      },
      "flagged": {
-      "counter hit": 1
+      "counter hit": 1,
+      "punish counter": 1
      },
      "max_dist": 0.75
     }
@@ -20211,18 +20825,18 @@
    "damage": {
     "counter hit": {
      "n": 2,
-     "best": 3871,
-     "median": 3871
+     "best": 3663,
+     "median": 3663
     }
    },
    "flagged": {
     "counter hit": 2
    },
-   "best": 3871,
+   "best": 3663,
    "max_dist": 1.01,
    "oki": null,
    "composed_from": "Desert Storm (6HP) > DRC > 4HP > 5MK > Condor Spire (wind) (M)",
-   "super_add": 884,
+   "super_add": 676,
    "super_add_n": 4,
    "transition_seen": 8,
    "patches": {
@@ -20480,216 +21094,6 @@
    }
   },
   {
-   "route": "j.2HP > 2HP > Condor Wind (M) > Critical Art (Raging Typhoon)",
-   "starter": "j.2HP",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 2,
-     "best": 4860,
-     "median": 4860
-    },
-    "counter hit": {
-     "n": 2,
-     "best": 5020,
-     "median": 5020
-    },
-    "punish counter": {
-     "n": 2,
-     "best": 5020,
-     "median": 5020
-    }
-   },
-   "flagged": {
-    "clean hit": 2,
-    "punish counter": 2
-   },
-   "best": 5020,
-   "max_dist": 0.73,
-   "oki": null,
-   "composed_from": "j.2HP > 2HP > Condor Wind (M)",
-   "super_add": 2340,
-   "super_add_n": 2,
-   "transition_seen": 11,
-   "patches": {
-    "20261013": 3,
-    "20261217": 3
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 0,
-     "killed": 0,
-     "best": 5020,
-     "damage": {
-      "clean hit": {
-       "n": 1,
-       "best": 4860,
-       "median": 4860
-      },
-      "counter hit": {
-       "n": 2,
-       "best": 5020,
-       "median": 5020
-      }
-     },
-     "flagged": {
-      "clean hit": 1
-     },
-     "max_dist": 0.65
-    },
-    "20261217": {
-     "seen": 0,
-     "killed": 0,
-     "best": 5020,
-     "damage": {
-      "clean hit": {
-       "n": 1,
-       "best": 4860,
-       "median": 4860
-      },
-      "punish counter": {
-       "n": 2,
-       "best": 5020,
-       "median": 5020
-      }
-     },
-     "flagged": {
-      "punish counter": 2,
-      "clean hit": 1
-     },
-     "max_dist": 0.73
-    }
-   }
-  },
-  {
-   "route": "j.2HP > 2HP > Condor Wind (M) > Critical Art (Raging Typhoon)",
-   "starter": "j.2HP",
-   "position": "corner",
-   "drive": 0,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 2,
-     "best": 4860,
-     "median": 4860
-    },
-    "counter hit": {
-     "n": 2,
-     "best": 5020,
-     "median": 5020
-    },
-    "punish counter": {
-     "n": 3,
-     "best": 5020,
-     "median": 5020
-    }
-   },
-   "flagged": {
-    "clean hit": 2,
-    "punish counter": 3,
-    "counter hit": 1
-   },
-   "best": 5020,
-   "max_dist": 0.86,
-   "oki": null,
-   "composed_from": "j.2HP > 2HP > Condor Wind (M)",
-   "super_add": 2340,
-   "super_add_n": 2,
-   "transition_seen": 11,
-   "patches": {
-    "20261013": 1,
-    "20261217": 6
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 0,
-     "killed": 0,
-     "best": 5020,
-     "damage": {
-      "counter hit": {
-       "n": 1,
-       "best": 5020,
-       "median": 5020
-      }
-     },
-     "flagged": {},
-     "max_dist": 0.37
-    },
-    "20261217": {
-     "seen": 0,
-     "killed": 0,
-     "best": 5020,
-     "damage": {
-      "clean hit": {
-       "n": 2,
-       "best": 4860,
-       "median": 4860
-      },
-      "counter hit": {
-       "n": 1,
-       "best": 5020,
-       "median": 5020
-      },
-      "punish counter": {
-       "n": 3,
-       "best": 5020,
-       "median": 5020
-      }
-     },
-     "flagged": {
-      "clean hit": 2,
-      "punish counter": 3,
-      "counter hit": 1
-     },
-     "max_dist": 0.86
-    }
-   }
-  },
-  {
-   "route": "j.2HP > 2HP > Condor Spire (wind) (H) > SA2 Thunderbird",
-   "starter": "j.2HP",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 2,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 1,
-     "best": 4230,
-     "median": 4230
-    },
-    "punish counter": {
-     "n": 3,
-     "best": 4686,
-     "median": 4390
-    }
-   },
-   "flagged": {
-    "clean hit": 1,
-    "punish counter": 3
-   },
-   "best": 4686,
-   "max_dist": 0.84,
-   "oki": null,
-   "composed_from": "j.2HP > 2HP > Condor Spire (wind) (H)",
-   "super_add": 1470,
-   "super_add_n": 2,
-   "transition_seen": 4,
-   "patches": {
-    "20261013": 4
-   }
-  },
-  {
    "route": "j.2HP > 2HP > Condor Spire (wind) (H) > SA1 Breezing Hawk",
    "starter": "j.2HP",
    "position": "midscreen",
@@ -20719,10 +21123,184 @@
    "oki": null,
    "composed_from": "j.2HP > 2HP > Condor Spire (wind) (H)",
    "super_add": 1320,
-   "super_add_n": 9,
-   "transition_seen": 35,
+   "super_add_n": 10,
+   "transition_seen": 37,
    "patches": {
     "20261013": 4
+   }
+  },
+  {
+   "route": "j.2HP > 2HP > Condor Wind (M) > Critical Art (Raging Typhoon)",
+   "starter": "j.2HP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 2,
+     "best": 4336,
+     "median": 4336
+    },
+    "counter hit": {
+     "n": 2,
+     "best": 4496,
+     "median": 4496
+    },
+    "punish counter": {
+     "n": 2,
+     "best": 4496,
+     "median": 4496
+    }
+   },
+   "flagged": {
+    "clean hit": 2,
+    "punish counter": 2
+   },
+   "best": 4496,
+   "max_dist": 0.73,
+   "oki": null,
+   "composed_from": "j.2HP > 2HP > Condor Wind (M)",
+   "super_add": 1816,
+   "super_add_n": 3,
+   "transition_seen": 11,
+   "patches": {
+    "20261013": 3,
+    "20261217": 3
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4496,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 4336,
+       "median": 4336
+      },
+      "counter hit": {
+       "n": 2,
+       "best": 4496,
+       "median": 4496
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 0.65
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4496,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 4336,
+       "median": 4336
+      },
+      "punish counter": {
+       "n": 2,
+       "best": 4496,
+       "median": 4496
+      }
+     },
+     "flagged": {
+      "punish counter": 2,
+      "clean hit": 1
+     },
+     "max_dist": 0.73
+    }
+   }
+  },
+  {
+   "route": "j.2HP > 2HP > Condor Wind (M) > Critical Art (Raging Typhoon)",
+   "starter": "j.2HP",
+   "position": "corner",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 2,
+     "best": 4336,
+     "median": 4336
+    },
+    "counter hit": {
+     "n": 2,
+     "best": 4496,
+     "median": 4496
+    },
+    "punish counter": {
+     "n": 3,
+     "best": 4496,
+     "median": 4496
+    }
+   },
+   "flagged": {
+    "clean hit": 2,
+    "punish counter": 3,
+    "counter hit": 1
+   },
+   "best": 4496,
+   "max_dist": 0.86,
+   "oki": null,
+   "composed_from": "j.2HP > 2HP > Condor Wind (M)",
+   "super_add": 1816,
+   "super_add_n": 3,
+   "transition_seen": 11,
+   "patches": {
+    "20261013": 1,
+    "20261217": 6
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4496,
+     "damage": {
+      "counter hit": {
+       "n": 1,
+       "best": 4496,
+       "median": 4496
+      }
+     },
+     "flagged": {},
+     "max_dist": 0.37
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4496,
+     "damage": {
+      "clean hit": {
+       "n": 2,
+       "best": 4336,
+       "median": 4336
+      },
+      "counter hit": {
+       "n": 1,
+       "best": 4496,
+       "median": 4496
+      },
+      "punish counter": {
+       "n": 3,
+       "best": 4496,
+       "median": 4496
+      }
+     },
+     "flagged": {
+      "clean hit": 2,
+      "punish counter": 3,
+      "counter hit": 1
+     },
+     "max_dist": 0.86
+    }
    }
   },
   {
@@ -20897,6 +21475,42 @@
      },
      "max_dist": 0.86
     }
+   }
+  },
+  {
+   "route": "j.2HP > 2HP > Condor Spire (wind) (H) > SA2 Thunderbird",
+   "starter": "j.2HP",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 2,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 3974,
+     "median": 3974
+    },
+    "punish counter": {
+     "n": 3,
+     "best": 4430,
+     "median": 4134
+    }
+   },
+   "flagged": {
+    "clean hit": 1,
+    "punish counter": 3
+   },
+   "best": 4430,
+   "max_dist": 0.84,
+   "oki": null,
+   "composed_from": "j.2HP > 2HP > Condor Spire (wind) (H)",
+   "super_add": 1214,
+   "super_add_n": 2,
+   "transition_seen": 4,
+   "patches": {
+    "20261013": 4
    }
   },
   {
@@ -20936,72 +21550,6 @@
    }
   },
   {
-   "route": "j.HK > 2HP > Condor Wind (M) > Critical Art (Raging Typhoon)",
-   "starter": "j.HK",
-   "position": "corner",
-   "drive": 0,
-   "super": 3,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 3,
-     "best": 4220,
-     "median": 4220
-    },
-    "punish counter": {
-     "n": 2,
-     "best": 5020,
-     "median": 5020
-    }
-   },
-   "flagged": {
-    "punish counter": 2,
-    "clean hit": 3
-   },
-   "best": 5020,
-   "max_dist": 1.22,
-   "oki": null,
-   "composed_from": "j.HK > 2HP > Condor Wind (M)",
-   "super_add": 2340,
-   "super_add_n": 2,
-   "transition_seen": 11,
-   "patches": {
-    "20261217": 5
-   }
-  },
-  {
-   "route": "j.HK > 2HP > Condor Spire (wind) (H) > SA2 Thunderbird",
-   "starter": "j.HK",
-   "position": "midscreen",
-   "drive": 0,
-   "super": 2,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "punish counter": {
-     "n": 2,
-     "best": 4890,
-     "median": 4390
-    }
-   },
-   "flagged": {
-    "punish counter": 2
-   },
-   "best": 4890,
-   "max_dist": 1.42,
-   "oki": null,
-   "composed_from": "j.HK > 2HP > Condor Spire (wind) (H)",
-   "super_add": 1470,
-   "super_add_n": 2,
-   "transition_seen": 4,
-   "patches": {
-    "20261013": 2
-   }
-  },
-  {
    "route": "j.HK > 2HP > Condor Spire (wind) (H) > SA1 Breezing Hawk",
    "starter": "j.HK",
    "position": "midscreen",
@@ -21025,10 +21573,76 @@
    "oki": null,
    "composed_from": "j.HK > 2HP > Condor Spire (wind) (H)",
    "super_add": 1320,
-   "super_add_n": 9,
-   "transition_seen": 35,
+   "super_add_n": 10,
+   "transition_seen": 37,
    "patches": {
     "20261013": 2
+   }
+  },
+  {
+   "route": "j.HK > 2HP > Condor Spire (wind) (H) > SA2 Thunderbird",
+   "starter": "j.HK",
+   "position": "midscreen",
+   "drive": 0,
+   "super": 2,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "punish counter": {
+     "n": 2,
+     "best": 4634,
+     "median": 4134
+    }
+   },
+   "flagged": {
+    "punish counter": 2
+   },
+   "best": 4634,
+   "max_dist": 1.42,
+   "oki": null,
+   "composed_from": "j.HK > 2HP > Condor Spire (wind) (H)",
+   "super_add": 1214,
+   "super_add_n": 2,
+   "transition_seen": 4,
+   "patches": {
+    "20261013": 2
+   }
+  },
+  {
+   "route": "j.HK > 2HP > Condor Wind (M) > Critical Art (Raging Typhoon)",
+   "starter": "j.HK",
+   "position": "corner",
+   "drive": 0,
+   "super": 3,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 3,
+     "best": 3696,
+     "median": 3696
+    },
+    "punish counter": {
+     "n": 2,
+     "best": 4496,
+     "median": 4496
+    }
+   },
+   "flagged": {
+    "punish counter": 2,
+    "clean hit": 3
+   },
+   "best": 4496,
+   "max_dist": 1.22,
+   "oki": null,
+   "composed_from": "j.HK > 2HP > Condor Wind (M)",
+   "super_add": 1816,
+   "super_add_n": 3,
+   "transition_seen": 11,
+   "patches": {
+    "20261217": 5
    }
   },
   {
@@ -21068,77 +21682,6 @@
    }
   },
   {
-   "route": "j.HK > 2HP > Condor Spire (wind) (H) > SA2 Thunderbird",
-   "starter": "j.HK",
-   "position": "corner",
-   "drive": 0,
-   "super": 2,
-   "stocks": 0,
-   "seen": 0,
-   "killed": 0,
-   "damage": {
-    "clean hit": {
-     "n": 1,
-     "best": 3010,
-     "median": 3010
-    },
-    "punish counter": {
-     "n": 1,
-     "best": 4390,
-     "median": 4390
-    }
-   },
-   "flagged": {
-    "punish counter": 1,
-    "clean hit": 1
-   },
-   "best": 4390,
-   "max_dist": 0.91,
-   "oki": null,
-   "composed_from": "j.HK > 2HP > Condor Spire (wind) (H)",
-   "super_add": 1470,
-   "super_add_n": 2,
-   "transition_seen": 4,
-   "patches": {
-    "20261013": 1,
-    "20261217": 1
-   },
-   "by_patch": {
-    "20261013": {
-     "seen": 0,
-     "killed": 0,
-     "best": 4390,
-     "damage": {
-      "punish counter": {
-       "n": 1,
-       "best": 4390,
-       "median": 4390
-      }
-     },
-     "flagged": {
-      "punish counter": 1
-     },
-     "max_dist": 0.91
-    },
-    "20261217": {
-     "seen": 0,
-     "killed": 0,
-     "best": 3010,
-     "damage": {
-      "clean hit": {
-       "n": 1,
-       "best": 3010,
-       "median": 3010
-      }
-     },
-     "flagged": {
-      "clean hit": 1
-     },
-     "max_dist": 0.0
-    }
-   }
-  },
-  {
    "route": "j.HK > 2HP > Condor Spire (wind) (H) > SA1 Breezing Hawk",
    "starter": "j.HK",
    "position": "corner",
@@ -21168,8 +21711,8 @@
    "oki": null,
    "composed_from": "j.HK > 2HP > Condor Spire (wind) (H)",
    "super_add": 1320,
-   "super_add_n": 9,
-   "transition_seen": 35,
+   "super_add_n": 10,
+   "transition_seen": 37,
    "patches": {
     "20261013": 1,
     "20261217": 1
@@ -21200,6 +21743,77 @@
        "n": 1,
        "best": 2860,
        "median": 2860
+      }
+     },
+     "flagged": {
+      "clean hit": 1
+     },
+     "max_dist": 0.0
+    }
+   }
+  },
+  {
+   "route": "j.HK > 2HP > Condor Spire (wind) (H) > SA2 Thunderbird",
+   "starter": "j.HK",
+   "position": "corner",
+   "drive": 0,
+   "super": 2,
+   "stocks": 0,
+   "seen": 0,
+   "killed": 0,
+   "damage": {
+    "clean hit": {
+     "n": 1,
+     "best": 2754,
+     "median": 2754
+    },
+    "punish counter": {
+     "n": 1,
+     "best": 4134,
+     "median": 4134
+    }
+   },
+   "flagged": {
+    "punish counter": 1,
+    "clean hit": 1
+   },
+   "best": 4134,
+   "max_dist": 0.91,
+   "oki": null,
+   "composed_from": "j.HK > 2HP > Condor Spire (wind) (H)",
+   "super_add": 1214,
+   "super_add_n": 2,
+   "transition_seen": 4,
+   "patches": {
+    "20261013": 1,
+    "20261217": 1
+   },
+   "by_patch": {
+    "20261013": {
+     "seen": 0,
+     "killed": 0,
+     "best": 4134,
+     "damage": {
+      "punish counter": {
+       "n": 1,
+       "best": 4134,
+       "median": 4134
+      }
+     },
+     "flagged": {
+      "punish counter": 1
+     },
+     "max_dist": 0.91
+    },
+    "20261217": {
+     "seen": 0,
+     "killed": 0,
+     "best": 2754,
+     "damage": {
+      "clean hit": {
+       "n": 1,
+       "best": 2754,
+       "median": 2754
       }
      },
      "flagged": {

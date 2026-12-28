@@ -2,6 +2,9 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.5.40 (2026-12-28, Lethal check: scale borrowed super damage to the route's length)
+- Bundled tools synced with T-285.
+
 ## 0.5.39 (2026-12-28, Findings recount: count every wording of a right prediction)
 - Bundled tools synced with T-284.
 
