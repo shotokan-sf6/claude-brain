@@ -2,6 +2,9 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.5.37 (2026-12-28, Blanka notes: which blocked specials to punish)
+- Blanka notes in `sf6-character-notes` corrected: blocked heavy and OD Blanka Balls are rarely punished (3 of 1,046), and the move once listed as the most punished ball is OD Vertical Rolling (181 of 200 blocked).
+
 ## 0.5.36 (2026-12-27, Blanka's rolls by move id, and more drill options)
 - Bundled tools: Blanka's rolls and their landings carry the right name, one use each (back to back too), and blocked rolls have block punish windows (T-274); `focus --json` works for the table and `--peers` (T-276).
 - Bundled tools: `cli.py drill neutral` gets `--dr-button`, the extra `normal` with `--normal`, move-attack-move recordings with balanced walks and the answers in the description (T-278, T-189).

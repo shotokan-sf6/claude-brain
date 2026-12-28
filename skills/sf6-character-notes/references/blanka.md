@@ -3,7 +3,7 @@
 Part of `sf6-character-notes` (split out 2026-12-18, T-100): the notes on Blanka. Read the core SKILL.md first (how to use the notes, the baselines table, the group notes); this file adds the character.
 
 - **Blanka-chan doll oki (2026-12-12; tracked from 2026-12-12):** much of Blanka's oki is the doll (Blanka-chan Bomb), placed on a knockdown, and it never shows up as an oki press. sf6.db `doll_setups` (shared_core_doll.py, 373 dolls in 188 sets): 70% of dolls go out on a knockdown. Doll oki netted about +400 to +900 damage per setup across groups (opponent hit first in 44-50%, Blanka hit first in 33-39%), against about -100 to -70 per oki button press for the same players. The 1800+ and notable Blankas put a doll out on about 1 knockdown in 14. Judge Blanka oki as presses plus dolls. The specific doll setups and mixups haven't been taught to SHOTOKAN yet (the player to add); until then, count them and their outcomes, don't judge them.
-- (suggested) Blanka Balls are unsafe at many spacings. Back jumps are higher than most. (Until 2026-12-09 the analyzer labelled the roll's backward bounce "Backstep Rolling"; it was Vertical Rolling. Fixed and all Blanka sets re-ingested.)
+- (suggested) Light and medium Blanka Balls are unsafe on block; heavy and OD usually end out of reach (see Blanka Ball below). Back jumps are higher than most. (Until 2026-12-09 the analyzer labelled the roll's backward bounce "Backstep Rolling"; it was Vertical Rolling. Fixed and all Blanka sets re-ingested.)
 
 Button and special notes from Merlin (Blanka player, 2026-12-09), fact-checked against sf6.db: 188 Blanka games, only 8 from a notable player (big mo dilly), so the check uses all Blanka players; block advantage from `tools\frame_data\blanka.json` (wiki). **Data:** marks what the captures say; "not measurable" means the analyzer can't split it.
 
@@ -36,7 +36,7 @@ Button and special notes from Merlin (Blanka player, 2026-12-09), fact-checked a
 - Data (recounted 2026-12-09 after the roll relabel): Blanka players' anti-airs in sf6.db were Vertical Rolling 32 (21 plus 11 OD), 5HK 25, Blanka Ball 20, 4MK 15. So players use 5HK more than 4MK, and Vertical Rolling most of all. Merlin's warning that 5HK loses to many jump-ins means a review should check 5HK anti-airs that traded or lost, and suggest 4MK when they do.
 
 **Other normals**
-- **3HP:** juggle ender, and a fireball punish (slides under fireballs if timed right). Data: -18 on block and punished 37 times (the second most punished Blanka move), so on block or whiff it's a big punish.
+- **3HP:** juggle ender, and a fireball punish (slides under fireballs if timed right). Data: -18 on block and punished 37 times (count of 2026-12-09), so on block or whiff it's a big punish.
   - **Neutral skip (2026-12-09):** 3HP can work as a bit of a neutral skip (it slides in under things). It's risky, since -18 on block makes a blocked or whiffed one a big punish, but it pays off on a read. In a review, judge a neutral 3HP as a read (what had the opponent been doing at that range: pressing, throwing fireballs, walking?), not as a poke, and count the blocked ones against the hits. Data: Blanka players pressed 3HP in neutral 135 times (104 from far): 67 hit, 32 blocked, 24 got them hit, net +304 a press. So the read pays more often than not, mostly from far. **Watch (2026-12-09): it may work better at lower levels.** Recount by MR band as higher-ranked Blanka games come in. First split (2026-12-09): below Master / no MR 98 presses, net +329; 1500-1799 12, net -206; 1800+ 21 (mostly JoKeRJoKeZ PC and big mo dilly), net +442. Too few at 1500+ to say yet. **Recount 2026-12-09 with notable JP Blankas (Shigematsu, ACQUA): it doesn't look like a low-level trick.** 1800+ now 90 presses, net +603 a press (63 hit, 12 blocked, 12 got them hit); Shigematsu and ACQUA alone 67 presses, 51 hit, 7 blocked, 7 got them hit, net +717. Below Master 106 presses, net +355; 1500-1799 still only 14 (net -105). The top players press it about as often and land more of it, so the gap is in where they use it (check ranges and what the opponent was doing before calling it a read).
 - **6MP:** overhead, mostly from Drive Rush or in doll (Blanka-chan Bomb) mixups. -3 on block.
   - **Notables (Shigematsu, ACQUA, 2026-12-09):** almost never (0.01 a round).
@@ -44,13 +44,13 @@ Button and special notes from Merlin (Blanka player, 2026-12-09), fact-checked a
 **Blanka Ball ([4]6P)**
 - **Heavy:** goes full screen and does good Drive damage on block. Punish counter combos into Drive Rush slide, with big corner carry. A pressure tool from range, but reactable and punishable by anti-airs, disjointed normals, perfect parry and jumps. Against an opponent looking for the parry, light ball > throw is a gimmick mixup. Drive Impact only beats it with precise timing; a badly timed Drive Impact can get punish countered.
   - **Notables (Shigematsu, ACQUA, 2026-12-09):** they hardly use Blanka Ball in neutral (all strengths 0.21 a round, -110 a press; Merlin 1.44). At about 2,000 MR it gets blocked or Drive Parried too often to be a pressure tool.
-  - Data disagrees on "safe on block": the wiki lists heavy ball -15 on block. It's likely safe only from far enough that the pushback keeps the punisher out of reach. Judge it by spacing in a review, not as always safe.
-- **Medium:** combo filler, good for cancelling into SA3. Without the super it leaves bad oki. Very unsafe on block (-23).
-- **Light:** mostly for stopping short and throwing. Very unsafe on block (-23).
+  - **On block it's rarely punished (corrected 2026-12-28):** the wiki lists -15, but a blocked heavy ball usually ends about 1.6 squares away, out of reach of most normals. All players in sf6.db: 2 of 839 blocked heavy balls punished. Cammy players blocked it from there 168 times and never punished it with a normal; SA3 reached twice. So don't call an unpunished heavy ball a missed punish: walk forward and take the space, or use a super that reaches when it kills.
+- **Medium:** combo filler, good for cancelling into SA3. Without the super it leaves bad oki. Very unsafe on block (-23): 20 of 65 blocked were punished.
+- **Light:** mostly for stopping short and throwing. Very unsafe on block (-23): 7 of 17 blocked were punished.
 - **OD:** fast, good Drive damage, reactable only at long range. Good for some whiff punishes, and for punishing unsafe power-ups (Jamie's drink, Ryu's Denjin charge). The only ball that leads into proper combos; juggle follow-ups: SA3, SA1, Vertical Rolling, OD Backstep Rolling, or j.MP > heavy air ball. It can also be cancelled on contact (block or hit), commonly into SA2, then forward hop, Vertical Rolling or the 3SA2 follow-up.
   - **Notables (Shigematsu, ACQUA, 2026-12-09):** 0.11 a round; their main follow-up is OD Blanka Ball > OD Vertical Rolling (10 of 16 combos). No SA2 cancel in 1,897 of their combos.
-  - Data disagrees on "safe on block": the wiki lists -7, and OD Blanka Ball was the most punished Blanka move in sf6.db ("Unsafe move punished" 46 times out of 61 blocked). Treat it as punishable on block unless cancelled into SA2.
-- The analyzer doesn't split normal balls by strength ("Blanka Ball" is light, medium and heavy together: 605 presses; blocked 166, parried 93, got counter hit 68). Not measurable per strength.
+  - **On block it's almost never punished (corrected 2026-12-28):** the wiki lists -7, and 1 of 207 blocked OD balls was punished. The earlier note here (46 of 61 punished) was a label mistake: those were blocked **OD Vertical Rollings** ([2]8KK), the Blanka special to punish: 181 of 200 blocked were. Vertical Rolling (L): 16 of 31.
+- The analyzer names the strength of each ball (2026-12-09) and tells balls from rolls by move id (2026-12-27). Reviews and counts from before then can have an OD Vertical Rolling listed as OD Blanka Ball.
 
 **Electric Thunder (214P)**
 - **Held version:** doesn't work after a blocked normal, so it isn't a pressure tool: oki, or some combos only (wiki +2 on block).
@@ -76,7 +76,8 @@ Button and special notes from Merlin (Blanka player, 2026-12-09), fact-checked a
 **Open question for Merlin (2026-12-09):** the notes say punish counter 6MK links into 5HP and Drive Rush 4MK confirms into 5HP, but every Blanka route in sf6.db shows 4HP there (4MK > 4HP, 6MK > 4HP, Drive Impact > 4HP > Coward Crouch), never 5HP. Either the analyzer labels that button 4HP, or the players use a different route. Likely answer (2026-12-09): it's 5HP input while holding back to keep the charge; the wiki lists no 4HP for Blanka, so the capture's "4HP" is likely 5HP with back held. The player to confirm with Merlin; if confirmed, add a Blanka alias so the analyzer names it 5HP (charge held).
 
 **Review checks for Blanka players**
-- Balls blocked up close: heavy and OD balls count as punishable unless spaced or cancelled.
+- Blocked balls: light and medium are punishable. Heavy and OD usually end out of reach, so don't count them as missed punishes.
+- Blocked OD Vertical Rolling: always a punish. Check that the opponent took it.
 - Anti-airs: 4MK by default; 5HK only against the listed characters.
 - Rolling inside blockstrings: likely a misinput, not a decision.
 - 3HP on block or whiff: a punish window for the opponent.
