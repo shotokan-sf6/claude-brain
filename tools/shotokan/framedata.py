@@ -15,6 +15,8 @@ licence and the FAT app's data is GPL-3.0; frame data isn't protected content, b
 Capcom's official frame data (T-186, shog 2026-12-22) is a third, internal source: frame_data\capcom\<char>.json, built by
 shotokan/capcom.py from a Chrome scrape of streetfighter.com. Nothing under frame_data\capcom\ ships (ships() refuses
 it; codesync lists only the top level of frame_data\). Values derived from it may ship, as with the wiki's (Q1).
+frame_data\fat\walk_speeds.json (T-189, 2026-12-26: FAT's forward and back walk speeds, read by drill.py) stays in the
+same way.
 
 The other files in frame_data\ are ours and ship whole: <char>_boxes.json (box_probe.lua in training mode),
 projectile_speeds.json (fitted from the captures), startup_measured.json (punish calibration), movement_measured.json
@@ -99,14 +101,14 @@ def is_character_file(name):
 
 
 CAPCOM_DIR = 'capcom'   # frame_data\capcom\<char>.json: Capcom's official values (T-186), internal, never shipped
+INTERNAL_DIRS = (CAPCOM_DIR, 'fat')   # fat\walk_speeds.json: FAT's walk speeds (T-189), internal too
 
 
 def ships(name):
     """True when frame_data\\<name> goes to the repo copies at all (.json and .md; backups such as x.json.bak-<date> never;
-    nothing under capcom\\, T-186)."""
+    nothing under capcom\\ or fat\\, T-186 / T-189)."""
     parts = re.split(r'[\\/]', name)
-    if len(parts) > 1 and parts[-2].lower() == CAPCOM_DIR: return False
-    if len(parts) > 1 and parts[0].lower() == CAPCOM_DIR: return False
+    if len(parts) > 1 and (parts[-2].lower() in INTERNAL_DIRS or parts[0].lower() in INTERNAL_DIRS): return False
     return name.lower().endswith(('.json', '.md'))
 
 

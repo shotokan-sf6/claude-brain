@@ -123,7 +123,8 @@ The site's separate "Commonly Used" category (92 terms: footsies, frame trap, me
 ## Defense
 - **Down back**: blocking, or sitting still holding block.
 - **Turtling**: a heavily defensive style.
-- **Fuzzy guard**: switching block direction very precisely to cover two options (high/low, left/right).
+- **Fuzzy guard**: switching block direction very precisely to cover two options (high/low, left/right). The usual high/low case: block low first, and if the low hasn't come, stand up to block the overhead (Ken: low Kazekama Shin Kick, 236K > 6LK, against the later overhead Gorai Axe Kick, 236K > 6MK).
+- **Fuzzy jab**: the same idea with a button. Block first and delay a jab just enough that it doesn't come out if the light chain continues (the next light keeps you in blockstun), but does come out and beats a throw. Used against light chains and light tick throws; also called a delayed button.
 - **Delayed wakeup**: staying down slightly longer to ruin timing; not in SF6.
 - **Quick rise / back roll**: standing up immediately, or rolling back, from a soft knockdown.
 - **Soft / hard knockdown**: a soft knockdown gives wake-up options; a hard knockdown fixes the time on the ground.

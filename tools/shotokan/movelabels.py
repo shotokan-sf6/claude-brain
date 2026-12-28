@@ -46,7 +46,14 @@ IDS = {
     'Arjun': {1244: 'START_CA', 1245: 'START_CA'},
     'Blanka': {**_S('SPA_AERIAL_START', {900: 'L', 904: 'M', 907: 'H', 910: 'OD'}),
                **_S('SPA_AERIAL_Loop', {901: 'L', 905: 'M', 908: 'H', 911: 'OD', 912: 'OD', 913: 'OD', 914: 'OD'}), 915: 'SPA_AERIAL_LAND_OD',
-               999: 'ATK_2MPK_PART', 1003: 'ATK_2MPK_PART', 1007: 'ATK_2MPK_PART', 1008: 'ATK_2MPK_PART', 1006: 'ATK_2MPK_K_PART'},
+               999: 'ATK_2MPK_PART', 1003: 'ATK_2MPK_PART', 1007: 'ATK_2MPK_PART', 1008: 'ATK_2MPK_PART', 1006: 'ATK_2MPK_K_PART',
+               # his rolls share the names of their later parts (loop, bounce, blocked, landing): only the id says whose they are (T-274).
+               # 978 / 982 are the landings all Vertical Rolling strengths share; the start's strength and OD carry over to every part
+               **_many('SPA_ROLLING_PART', 860, 861, 862, 863, 864, 865, 868, 869, 870, 871, 874, 875, 876, 877, 878, 881, 886, 887, 888,
+                       890, 891, 892, 893, 894, 895, 896),
+               **_many('SPA_BST_ROLLING_PART', 955, 956, 959, 960, 963, 964, 967, 968, 969),
+               **_many('SPA_ROLLING_8_PART', 972, 973, 976, 977, 978, 979, 980, 981, 982, 985, 986, 988, 991, 992, 993, 994, 996, 997),
+               1023: 'SPA_WILDHUNT_START_H'},   # Wild Hunt (H)'s start plays SPA_ROLLING_LAND
     'C.Viper': {617: 'ATK_2HK_PART', **_S('SPA_TRACER', {912: 'L', 913: 'L', 914: 'M', 915: 'M', 916: 'H', 917: 'H', 918: 'H'}),
                 **_many('SPA_Armor_OD', 993, 994, 995, 996, 997, 998, 999, 1000), 907: 'SPA_SDN_feint', 1222: 'START_HIT_CA'},
     'Chun-Li': {621: 'ATK_88HK', 622: 'ATK_8HK', 47: 'BAS_JUMP_WALL', 48: 'BAS_JUMP_WALL', 660: 'ATK_S_STD_CRH_PART', 661: 'BAS_STANCE_OUT', 671: 'BAS_STANCE_OUT', 630: 'ATK_3HK_KICK_PART', 631: 'ATK_3HK_KICK_PART', 680: 'ATK_5HP_PART', 681: 'ATK_5HK_PART',
@@ -113,6 +120,8 @@ HOLDS = {
     'Zangief': [(637, (609,), (638, 639), 5, 'ATK_5HP', 'ATK_5HP_MAX', None)],
 }
 HOLD_STAY = 10
+# the ids Blanka's rolls start on (T-274): Blanka Ball L / M / H / OD, Backstep Rolling, Vertical Rolling
+ROLL_STARTS = {'Blanka': {859: 'L', 867: 'M', 873: 'H', 885: 'OD', 954: 'L', 958: 'M', 962: 'H', 966: 'OD', 971: 'L', 975: 'M', 984: 'H', 990: 'OD'}}
 
 
 def _named(base, st, part=False):
@@ -324,10 +333,10 @@ def rename(char, nm, patch=None):
 
 
 def id_version(char, aid, patch=None):
-    """'L' / 'M' / 'H' / 'OD' when IDS (or ADDED) names this id as that version, else None."""
+    """'L' / 'M' / 'H' / 'OD' when IDS (or ADDED) names this id as that version, or it starts a roll of Blanka's, else None."""
     n = name_of(char, aid, '', patch) or ''
     m = re.search(r'_(L|M|H|OD)$', n) if n.startswith(('SPA_', 'S_')) else None
-    return m.group(1) if m else None
+    return m.group(1) if m else ROLL_STARTS.get(char, {}).get(aid)   # a roll straight after another took that one's strength (T-274)
 
 
 def id_strength(char, aid, patch=None):

@@ -30,20 +30,30 @@ Rules (grill Q1-Q5, 2026-12-22): options under 5% of the wake-ups are dropped; a
 character (default: shotokan.json main_character); Classic inputs, no charge moves; options it can't build are listed in
 the notes. The dummy's guard is None (`dummy_guard` 0): it blocks only through the block recording.
 
-`cli.py drill neutral (--player CFN [--vs CHAR] | --char CHAR) [--button B] [--button2 B] [--extras LIST] [--on LIST]`
-(T-189, 2026-12-23, grill Q1-Q8; layout v2 T-189c) makes a neutral / whiff-punish drill: plain looping recording playback
-(record_type 1 as the game saved it; no reversal entries; the game picks the next slot by its `weight`, which plain
-playback honours, and the playback overrides the guard). Fixed slots 1-4, always on: walk forward 21f, walk back 21f,
-crouch block (down-back 10f), weight 4 each, and the whiffed button practised (weight 2: `--button`, else the dummy's
-most-whiffed neutral poke from `pokes`, one player's against --vs or every player's on --char; pressed, then neutral
-through its recovery). Slots 5-8: `--extras`, up to 4 in slot order from button2 (a second whiffed button, weight 2,
-`--button2` or the next most whiffed), jump (a forward jump-in, `jump_ins`), dr (raw Drive Rush into a button,
-`pressure_strings` approach rows), skip (`NEUTRAL_SKIPS`, unconfirmed until the player checks), di (Drive Impact), weight 1
-each; default button2,jump,dr,skip (di for skip when no skip is listed); recorded but off unless `--on` names them. The
-description names the button, the extras on and the distance to hold in squares (centre to centre) from the practised
-button only: outside its reach, inside the player's whiff punish (the most-used real whiff-punish button of the player's
-character from `whiff_windows` whose reach clears), from the box libraries or the measured contact reach
-(`hold_distance`), "not measured" instead of a guess.
+`cli.py drill neutral (--player CFN [--vs CHAR] | --char CHAR) [--button B] [--button2 B] [--dr-button B] [--normal B]
+[--extras LIST] [--on LIST]` (T-189, 2026-12-23, grill Q1-Q8; layout v2 T-189c) makes a neutral / whiff-punish drill:
+plain looping recording playback (record_type 1 as the game saved it; no reversal entries; the game picks the next slot by
+its `weight`, which plain playback honours, and the playback overrides the guard). Fixed slots 1-4, always on: walk
+forward then crouch block, walk back then crouch block, crouch block, weight 3 each, and the whiffed button practised
+(weight 2: `--button`, else the dummy's most-whiffed neutral poke from `pokes`, one player's against --vs or every
+player's on --char; pressed, then neutral through its recovery). Slots 5-8: `--extras`, up to 4 in slot order from button2
+(a second whiffed button, weight 2, `--button2` or the next most whiffed), jump (a forward jump-in, `jump_ins`), dr (raw
+Drive Rush into a button: `--dr-button`, else the most pressed, `pressure_strings` approach rows), normal (a ground normal
+picked by hand with `--normal`, for a slow overhead to block; T-278), skip (`NEUTRAL_SKIPS`, unconfirmed until the player
+checks), di (Drive Impact), weight 1 each; default button2,jump,dr,skip (di for skip when no skip is listed); recorded but
+off unless `--on` names them. The description names the button, the extras on and the distance to hold in squares (centre
+to centre) from the practised button only: outside its reach, inside the player's whiff punish (the most-used real
+whiff-punish button of the player's character from `whiff_windows` whose reach clears), from the box libraries or the
+measured contact reach (`hold_distance`), "not measured" instead of a guess.
+
+Every attack slot is move, attack, move (the player, 2026-12-26: slots play at random, so a bare button came out back to back;
+the lengths are those of the hand-built version players tested and liked, from what 1600+ MR players do around each attack;
+T-278): `STEPS`. The walks of slots 1-2 and the walk back after a move that travels are then set so forward and back cancel
+out over the random picks (`balance`, from the walk speeds and TRAVEL).
+
+The description also says how to answer the extras that are on (anti-air, block crouching / standing from the move's guard
+type; T-278) and how to play the drill (2026-12-26): a looping one with the loop running and the spacing held by the
+player, a triggered one (wakeup: down / guard / damage) with a reset after each try.
 
 Every drill's recorded slots carry a name (`slots[i].name`, at most NAME_MAX = 32 characters: the mod's slot_names.lua,
 mod-side only, dropped on empty slots).
@@ -386,9 +396,11 @@ def split_text(groups):
 
 
 def description(info, groups, trigger, count):
-    """2-3 short sentences (the mod's panel is small): who, the sample, the split."""
+    """2-3 short sentences (the mod's panel is small): who, the sample, the split, and to reset after each try (a
+    triggered drill, 2026-12-26; in the trigger's sentence when there is one, so there are never more than three)."""
     s = info
-    trig = '' if trigger == 'down' else f" Plays {TRIGGER_NAMES[trigger]}" + (f' after blocked hit {count}.' if trigger == 'guard' else '.')
+    trig = ' Reset after each try.' if trigger == 'down' else (
+        f" Plays {TRIGGER_NAMES[trigger]}" + (f' after blocked hit {count}' if trigger == 'guard' else '') + '; reset after each try.')
     return (f"{s['name']} ({s['char']}) wake-up options vs {s['vs']}, from {len(s['rows'])} wake-ups in {s['sets']} sets. "
             f"Mix: {split_text(groups)}.{trig}")
 
@@ -524,17 +536,26 @@ PLAYBACK_GLOBAL = dict(info_type=2, loop_type=1, play_type=0, record_countdown=0
 # the game saved a plain weighted playback drill (the player's ed-test-playback, 2026-12-23)
 # Layout v2 (the player, 2026-12-23): fixed slots 1-4 always on (walk forward, walk back, crouch block, the whiffed button
 # practised); slots 5-8 hold the chosen extras in order, recorded but off unless --on names them
-FIXED_WEIGHTS = (4, 4, 4, 2)
-EXTRAS = ('button2', 'jump', 'dr', 'skip', 'di')
-EXTRA_WEIGHT = {'button2': 2, 'jump': 1, 'dr': 1, 'skip': 1, 'di': 1}
-EXTRA_NAMES = {'button2': 'second button', 'jump': 'jump-in', 'dr': 'Drive Rush', 'skip': 'neutral skip', 'di': 'Drive Impact'}
+FIXED_WEIGHTS = (3, 3, 3, 2)
+EXTRAS = ('button2', 'jump', 'dr', 'normal', 'skip', 'di')   # normal: --normal B (T-278)
+EXTRA_WEIGHT = {'button2': 2, 'jump': 1, 'dr': 1, 'normal': 1, 'skip': 1, 'di': 1}
+EXTRA_NAMES = {'button2': 'second button', 'jump': 'jump-in', 'dr': 'Drive Rush', 'normal': 'chosen normal',
+               'skip': 'neutral skip', 'di': 'Drive Impact'}
 DEFAULT_EXTRAS = ('button2', 'jump', 'dr', 'skip')   # di in place of skip when the character has no neutral skip listed
 MAX_EXTRAS = 4
-CROUCH_FRAMES = 10   # crouch block: down-back held
-WALK_FRAMES = 21
+ATTACKS = ('button',) + EXTRAS   # the slot kinds recorded with walks around them
+CROUCH_FRAMES = 16   # slot 3: down-back held
+WALK_CROUCH = 8      # the crouch block that ends the walks of slots 1 and 2
+WALK_BACK_FRAMES = 21   # before balancing (T-278; the player, 2026-12-26: the dummy crept forward); the forward walk covers the
+WALK_FWD_FRAMES = 14    # same distance (walk_frames); this one only for a character without walk speeds
+# How far `balance` may change them: the back walk, the forward walk, and the frames added to the walk back after a travelling move
+WALK_BACK_RANGE, WALK_FWD_RANGE, AFTER_EXTRA_MAX = (14, 30), (8, 20), 18
+WALK_IN_SPARE = 2       # frames walked past the point where the --normal just reaches
+WALK_IN_MAX = 30        # and never further in than this
+ON_REMINDER = True      # 'Turn on the other recordings' when a recorded extra is off (not decided by the player yet: False drops it)
 JUMP_PRESS = 33      # the air button's frame, counted from the jump input, low enough to hit a standing opponent. From the
-JUMP_TOTAL = 72      # player's in-game reference recordings (Cammy, 2026-12-23): j.HP on frame 33, j.LK on 34; frame 24
-                     # came out too high. Air time isn't measured per character; the slot covers the landing
+JUMP_TOTAL = 46      # player's in-game reference recordings (Cammy, 2026-12-23): j.HP on frame 33, j.LK on 34; frame 24
+                     # came out too high. Down-back is held from the button on, so a longer jump lands blocking
 SLOT_END = 2         # neutral frames after a move's total frames, so the next slot starts once it has recovered
 DEFAULT_AFTER = 45   # neutral frames after a move whose total isn't in frame data
 MIN_BUTTON_WHIFFS = 3  # a button needs this many whiffs to be one of the two
@@ -555,6 +576,35 @@ NEUTRAL_SKIPS = {
     'Terry': ('214HK', 'HK Crack Shoot', 'a travelling flip kick, safe on block in frame data', False),
     'Marisa': ('236HP', 'HP Gladius', 'an armored dashing punch, near safe on block in frame data', False),
     'Sagat': ('236HK', 'HK Tiger Knee Crush', 'a travelling knee, near safe on block in frame data', False),
+}
+
+# What is recorded around each attack: (before, after) as (direction F / B / C = crouch block, frames), T-278. A forward walk
+# is written as the back frames it equals ('F', 15): about 10 frames (walk_frames). 'normal' walks in walk_in's frames.
+STEPS = {
+    'stand': ([('B', 14)], [('C', 12), ('B', 8)]),                 # a whiffed standing button
+    'stand home': ([('B', 14)], [('C', 12), ('F', 12)]),           # the same when nothing on moves the dummy in (steps_around)
+    'crouch': ([('F', 15), ('C', 8)], [('C', 10), ('B', 15)]),     # a whiffed crouching button
+    'normal': ([('F', 15), ('C', 8)], [('C', 10), ('B', 15)]),
+    'jump': ([('C', 10), ('F', 10)], [('C', 8), ('B', 24)]),
+    'dr': ([('B', 18)], [('C', 12), ('B', 22)]),
+    'skip': ([('B', 18)], [('C', 12), ('B', 22)]),
+    'di': ([('C', 14)], [('C', 8), ('B', 25)]),
+}
+# Forward movement of an attack that touches nothing (units), measured from the captures 2026-12-27 (T-278; `dr <button>`:
+# from the parry to the end of the button, pressed on the first possible rush frame). A normal that isn't listed counts as 0
+# (most stay in place), another travelling move as TRAVEL_KIND; the notes say which were not measured
+TRAVEL_KIND = {'jump': 1.9, 'dr': 1.6, 'skip': 1.9, 'di': 1.9}
+TRAVEL = {
+    'Blanka': {'2MK': 0, '2MP': .11, '5HK': 0, '5HP': 0, '5MP': 0, 'jump': 1.9},
+    'Cammy': {'2MK': 0, '2MP': 0, '5HK': .62, '5HP': .6, '5MK': 0, '5MP': 0, 'jump': 1.9},
+    'Guile': {'2MK': .32, '2MP': 0, '5HK': .72, '5MK': 0, '5MP': 0, 'jump': 1.9, 'dr 2LP': 1.37},
+    'Ken': {'2MK': 0, '2MP': 0, '5HK': .94, '5HP': .52, '5MK': .65, 'jump': 1.9, 'dr 5LP': 1.5},
+    'Kimberly': {'2MK': 0, '2MP': 0, '4HK': .26, '5HP': .37, '5MK': 0, '5MP': 0, 'jump': 1.9, 'dr 2LK': 1.76, 'dr 2LP': 1.59,
+                 'dr 2MK': 1.89},
+    'M Bison': {'2MK': 0, '2MP': 0, '5HK': .12, '5HP': .82, '5MK': 0, '5MP': .23, 'jump': 1.9, 'dr 5LK': 1.31},
+    'Ryu': {'2MK': 0, '2MP': 0, '5HP': .45, '5MK': .33, '5MP': 0, 'jump': 1.9, 'dr 5LP': 1.15},
+    'Terry': {'2MK': 0, '2MP': 0, '5HK': .85, '5MK': .02, '5MP': .21, 'jump': 1.9, 'dr 5HP': 2.17, 'dr 5LP': 1.4, 'di': 1.9},
+    'Zangief': {'2MK': .11, '2MP': 0, '5HP': .76, '5MK': 0, '5MP': 0, 'jump': 1.73, 'dr 2LP': .78, 'dr 5MP': .97},
 }
 
 _OK_SET = "(s.excluded IS NULL OR s.excluded = '')"
@@ -618,6 +668,30 @@ def _rush(char):
         return None
     r = (m.get(char) or m.get(re.sub(r'[^A-Za-z]', '', char)) or {}).get('rush') or {}
     return (int(r['lead']), int(r['first'])) if r.get('lead') is not None and r.get('first') is not None else None
+
+
+def _walk_speeds(char):
+    """(forward, back, date) walk speeds of a character in units per frame (frame_data/fat/walk_speeds.json, FAT's stats;
+    internal, so a public copy of the tools has none), or None."""
+    from . import framedata as F
+    try:
+        d = json.load(open(os.path.join(F.FRAME_DATA, 'fat', 'walk_speeds.json'), encoding='utf-8'))
+    except (OSError, ValueError):
+        return None
+    w = (d.get('walk') or {}).get(char) or {}
+    return (w['fwd'], w['back'], d.get('date')) if w.get('fwd') and w.get('back') else None
+
+
+def walk_frames(char, back=WALK_BACK_FRAMES):
+    """(forward frames, back frames, how): `back` frames back, forward the frames that cover the same distance (x back
+    speed / forward speed, rounded); in the proportion WALK_FWD_FRAMES / WALK_BACK_FRAMES when the speeds aren't in the
+    data, said in `how`."""
+    w = _walk_speeds(char)
+    if not w:
+        fwd = int(back * WALK_FWD_FRAMES / WALK_BACK_FRAMES + 0.5)
+        return fwd, back, f'no walk speeds for {char} in the data: the standard {fwd}f forward / {back}f back, so the dummy may drift'
+    fwd = int(back * w[1] / w[0] + 0.5)
+    return fwd, back, f"{fwd}f forward covers the same distance as {back}f back at {char}'s walk speeds (FAT, {w[2]})"
 
 
 @functools.lru_cache(maxsize=None)
@@ -760,20 +834,23 @@ def hold_distance(dummy, buttons, player, punishers):
     return out
 
 
+LOOP = 'Keep the loop running and'   # how a looping drill is played (the player, 2026-12-26)
+
+
 def hold_text(h, dummy, buttons):
     """The description's distance sentence. Every distance names its reference: centre to centre (the characters'
-    origins), not the gap between bodies (the checker, 2026-12-23)."""
+    origins), not the gap between bodies (the checker, 2026-12-23). It also says how the loop is played (2026-12-26)."""
     btns = ' / '.join(f'{display(dummy)} {b}' for b in buttons)
     pun = h['punish'] or 'a long button'
     if h['status'] == 'ok':
-        return f"Hold about {h['hold']:.1f} squares apart (centre to centre) and whiff punish with {pun}."
+        return f"{LOOP} hold about {h['hold']:.1f} squares apart (centre to centre), then whiff punish with {pun}."
     if h['status'] == 'step in':
-        return (f"Hold about {h['hold']:.1f} squares apart (centre to centre), just outside {btns}, and step in to whiff "
+        return (f"{LOOP} hold about {h['hold']:.1f} squares apart (centre to centre), just outside {btns}, then step in to whiff "
                 f"punish with {pun}.")
     if h['status'] in ('no punish reach', 'no punish button'):
-        return (f"Hold about {h['hold']:.1f} squares apart (centre to centre), just outside {btns}, and whiff punish with "
+        return (f"{LOOP} hold about {h['hold']:.1f} squares apart (centre to centre), just outside {btns}, then whiff punish with "
                 f"{pun} (reach not measured).")
-    return f"Hold just outside {btns} (reach not measured) and whiff punish with {pun}."
+    return f"{LOOP} hold just outside {btns} (reach not measured), then whiff punish with {pun}."
 
 
 # ---------------------------------------------------------------- the buttons (sf6.db, read-only)
@@ -900,19 +977,105 @@ def di_slot(char):
     return [BTN['HP'] | BTN['HK']] * PRESS + [0] * n, how
 
 
+def walk_in(char, reach, hold):
+    """(frames, how) the --normal walks forward from the distance to hold (`hold`, squares) before it is pressed, so it
+    reaches a player standing there: the gap past its `reach` (units, centre to centre) at the character's walk speed plus
+    WALK_IN_SPARE, at least the usual walk (STEPS) and at most WALK_IN_MAX. The usual walk when a number isn't measured."""
+    w, usual = _walk_speeds(char), walk_frames(char, STEPS['normal'][0][0][1])[0]
+    if reach is None or hold is None or not w:
+        return usual, 'the usual walk in: ' + ('no walk speeds' if not w else 'its reach or the distance to hold is not measured')
+    need = math.ceil(round((hold * 2 - reach) / w[0], 6)) + WALK_IN_SPARE
+    n = min(WALK_IN_MAX, max(usual, need))
+    return n, f"walks in {n}f to reach the player at {hold:.1f} sq" + ('' if n >= need else ' (it falls short: step closer to practise it)')
+
+
+def steps_around(char, kind, move=None, frames_in=None, extra=0, home=False):
+    """What an attack slot records before and after its move (STEPS): ([(direction, frames)], [(direction, frames)]) with the
+    forward walks in this character's frames. frames_in: how far the --normal walks in (the walk back after it covers the
+    same); extra: frames added to the walk back after a move that travels (`balance`); home: a standing button walks forward
+    again after its step back, for a drill whose recordings that are on would else back the dummy away."""
+    key = kind
+    if kind in ('button', 'button2'):
+        key = 'crouch' if str(move)[:1] in '123' else 'stand home' if home else 'stand'
+    before, after_ = ([(d, walk_frames(char, n)[0] if d == 'F' else n) for d, n in side] for side in STEPS[key])
+    if kind == 'normal' and frames_in:
+        w = _walk_speeds(char)
+        before[0] = ('F', frames_in)
+        after_[-1] = ('B', int(frames_in * (w[0] / w[1] if w else WALK_BACK_FRAMES / WALK_FWD_FRAMES) + 0.5))
+    if kind in TRAVEL_KIND:
+        after_[-1] = ('B', after_[-1][1] + extra)
+    return before, after_
+
+
+def with_steps(raw, how, before, after_):
+    """An attack's inputs with its steps around them: (raw, how). The recovery holds the first direction of what comes
+    after, as a player would, instead of neutral."""
+    n = len(raw)
+    while n and not raw[n - 1]: n -= 1
+    return (moves_raw(before) + raw[:n] + [DIRS[after_[0][0]]] * (len(raw) - n) + moves_raw(after_),
+            f'{moves_text(before)} > the move > {moves_text(after_)}; {how}')
+
+
+def travel(char, kind, move=None):
+    """(units, measured) an attack slot's move carries the dummy forward (TRAVEL, else TRAVEL_KIND, else 0)."""
+    t = TRAVEL.get(char, {})
+    key = {'jump': 'jump', 'di': 'di', 'skip': 'skip', 'dr': f'dr {move}'}.get(kind, move)
+    return (t[key], True) if key in t else (TRAVEL_KIND.get(kind, 0), False)
+
+
+def balance(char, net, weight):
+    """(forward frames, back frames, extra) for slots 1 and 2 and the walk back after each move that travels, so the walks
+    cancel `net`: the weighted units the attacks that are on move the dummy (+ forward) over one round of picks. weight: the
+    summed slot weight of those that travel. One frame at a time, in turn, within the ranges above."""
+    fwd, back, _ = walk_frames(char)
+    w = _walk_speeds(char)
+    if not w: return fwd, back, 0
+    extra = turn = 0
+    left = lambda f, b, e: FIXED_WEIGHTS[0] * f * w[0] - FIXED_WEIGHTS[1] * b * w[1] + net - weight * e * w[1]
+    while True:
+        now, opts = left(fwd, back, extra), []
+        if now > 0:
+            opts = [(fwd, back + 1, extra), (fwd - 1, back, extra), (fwd, back, extra + 1)]
+        else:
+            opts = [(fwd + 1, back, extra), (fwd, back - 1, extra)]
+        opts = opts[turn % len(opts):] + opts[:turn % len(opts)]
+        ok = [o for o in opts if WALK_FWD_RANGE[0] <= o[0] <= WALK_FWD_RANGE[1] and WALK_BACK_RANGE[0] <= o[1] <= WALK_BACK_RANGE[1]
+              and 0 <= o[2] <= (AFTER_EXTRA_MAX if weight else 0) and abs(left(*o)) < abs(now) - 1e-9]
+        if not ok: return fwd, back, extra
+        fwd, back, extra = ok[0]; turn += 1
+
+
+def pace(slots, on):
+    """(squares a minute the dummy drifts toward the player, seconds between attacks), calculated over random picks by
+    weight of the recordings that are on: `on` kinds beside slots 1-4, or None for every recording."""
+    xs = [s for i, s in enumerate(slots) if s['raw'] and (on is None or slot_on(s, i, on))]
+    frames = sum(s['weight'] * len(s['raw']) for s in xs)
+    attacks = sum(s['weight'] for s in xs if s['kind'] in ATTACKS)
+    return sq(sum(s['weight'] * s['dx'] for s in xs)) / (frames / 3600), frames / attacks / 60 if attacks else None
+
+
 def _fail(reason):
     def f():
         raise Unbuildable(reason)
     return f
 
 
-def walk_slot(d):
-    return [d] * WALK_FRAMES, f"{'forward' if d == FWD else 'back'} {WALK_FRAMES}f"
+DIRS = {'F': FWD, 'B': BACK, 'C': DB}
+DIR_NAMES = {'F': 'forward', 'B': 'back', 'C': 'crouch block'}
 
 
-def crouch_slot():
-    """Crouch block: down-back held CROUCH_FRAMES frames (T-189 v2)."""
-    return [DB] * CROUCH_FRAMES, f'down-back {CROUCH_FRAMES}f'
+def moves_text(steps):
+    return ' > '.join(f'{DIR_NAMES[d]} {n}f' for d, n in steps)
+
+
+def moves_raw(steps):
+    return [DIRS[d] for d, n in steps for _ in range(n)]
+
+
+def walked(char, steps):
+    """Units walked forward (negative: back) over the steps, 0 when the character's walk speeds aren't in the data."""
+    w = _walk_speeds(char)
+    return sum(n * {'F': w[0], 'B': -w[1], 'C': 0}[d] for d, n in steps) if w else 0.0
 
 
 def default_extras(dummy):
@@ -940,40 +1103,59 @@ def parse_on(text, extras):
     return xs
 
 
-def neutral_slots(dummy, button, extras, button2=None, jump=None, rush=None):
+def neutral_slots(dummy, button, extras, button2=None, jump=None, rush=None, normal=None, frames_in=None, on=()):
     """The 8 slots (T-189 v2): fixed 1-4 (walk forward, walk back, crouch block, the whiffed button) and the extras in
-    slot order 5-8, the rest empty. [dict(kind, name, weight, raw, how, reason)]; raw None with the reason when a slot
-    can't be built or holds nothing."""
-    todo = [('walk_fwd', 'Walk fwd 21f', lambda: walk_slot(FWD)),
-            ('walk_back', 'Walk back 21f', lambda: walk_slot(BACK)),
-            ('crouch_block', f'Crouch block {CROUCH_FRAMES}f', crouch_slot),
+    slot order 5-8, the rest empty; every attack with its steps around it (T-278), the walks balanced over the recordings that
+    are on (`on`: the extras' kinds). normal: the --normal's input, frames_in: how far it walks in (walk_in). [dict(kind, name,
+    weight, raw, how, reason, dx, measured)]; raw None with the reason when a slot can't be built or holds nothing; dx: units
+    moved forward in all, measured: whether the move's own part is."""
+    who = display(dummy)
+    todo = [('walk_fwd', None, None, None), ('walk_back', None, None, None), ('crouch_block', None, None, None),
             # no distance in the name: the mod would show a press distance beside the hold distance (the checker, 2026-12-23)
-            ('button', f"{display(dummy)} {button['move']}", lambda: button_slot(dummy, button['move']))]
+            ('button', f"{who} {button['move']}", button['move'], lambda: button_slot(dummy, button['move']))]
     for x in extras:
         if x == 'button2':
-            todo.append(('button2', f"{display(dummy)} {button2['move']}", lambda: button_slot(dummy, button2['move']))
-                        if button2 else ('button2', None, _fail('no second whiffed button')))
+            todo.append(('button2', f"{who} {button2['move']}", button2['move'], lambda: button_slot(dummy, button2['move']))
+                        if button2 else ('button2', None, None, _fail('no second whiffed button')))
         elif x == 'jump':
-            todo.append(('jump', f'Jump-in {jump[0]}', lambda: jump_slot(jump[0])) if jump
-                        else ('jump', None, _fail('no forward jump-in button')))
+            todo.append(('jump', f'Jump-in {jump[0]}', jump[0], lambda: jump_slot(jump[0])) if jump
+                        else ('jump', None, None, _fail('no forward jump-in button')))
         elif x == 'dr':
-            todo.append(('dr', f'DR {rush[0]}', lambda: rush_slot(dummy, rush[0])) if rush
-                        else ('dr', None, _fail('no Drive Rush button')))
+            todo.append(('dr', f'DR {rush[0]}', rush[0], lambda: rush_slot(dummy, rush[0])) if rush
+                        else ('dr', None, None, _fail('no Drive Rush button')))
+        elif x == 'normal':
+            todo.append(('normal', f'{who} {normal}', normal, lambda: button_slot(dummy, normal)) if normal
+                        else ('normal', None, None, _fail('no --normal given')))
         elif x == 'skip':
-            todo.append(('skip', NEUTRAL_SKIPS[dummy][1] if dummy in NEUTRAL_SKIPS else None, lambda: skip_slot(dummy)))
+            todo.append(('skip', NEUTRAL_SKIPS[dummy][1] if dummy in NEUTRAL_SKIPS else None, None, lambda: skip_slot(dummy)))
         elif x == 'di':
-            todo.append(('di', 'Drive Impact', lambda: di_slot(dummy)))
+            todo.append(('di', 'Drive Impact', None, lambda: di_slot(dummy)))
     while len(todo) < MAX_SLOTS:
-        todo.append(('empty', None, _fail('not in --extras')))
+        todo.append(('empty', None, None, _fail('not in --extras')))
     out = []
-    for i, (kind, name, fn) in enumerate(todo):
+    for i, (kind, name, move, fn) in enumerate(todo):
         s = dict(kind=kind, name=clip_name(name), weight=FIXED_WEIGHTS[i] if i < 4 else EXTRA_WEIGHT.get(kind, 1),
-                 raw=None, how=None, reason=None)
+                 raw=None, how=None, reason=None, dx=0.0, measured=True, move=move)
         try:
-            s['raw'], s['how'] = fn()
+            if fn: s['raw'], s['how'] = fn()
         except Unbuildable as e:
             s['reason'] = str(e)
         out.append(s)
+    attacks = [(i, s) for i, s in enumerate(out) if s['raw']]
+    live = [s for i, s in attacks if slot_on(s, i, on)]
+    for home in (False, True):
+        for _, s in attacks:
+            own, s['measured'] = travel(dummy, s['kind'], s['move'])
+            s['dx'] = own + sum(walked(dummy, side) for side in steps_around(dummy, s['kind'], s['move'], frames_in, home=home))
+        if sum(s['weight'] * s['dx'] for s in live) >= 0: break
+    fwd, back, extra = balance(dummy, sum(s['weight'] * s['dx'] for s in live), sum(s['weight'] for s in live if s['kind'] in TRAVEL_KIND))
+    for _, s in attacks:
+        if s['kind'] in TRAVEL_KIND: s['dx'] += walked(dummy, [('B', extra)])
+        s['raw'], s['how'] = with_steps(s['raw'], s['how'], *steps_around(dummy, s['kind'], s['move'], frames_in, extra, home))
+    for s, name, steps in ((out[0], f'Walk fwd {fwd}-crouch {WALK_CROUCH}', [('F', fwd), ('C', WALK_CROUCH)]),
+                           (out[1], f'Walk back {back}-crouch {WALK_CROUCH}', [('B', back), ('C', WALK_CROUCH)]),
+                           (out[2], f'Crouch block {CROUCH_FRAMES}f', [('C', CROUCH_FRAMES)])):
+        s.update(name=name, raw=moves_raw(steps), how=moves_text(steps), dx=walked(dummy, steps))
     return out
 
 
@@ -995,12 +1177,27 @@ def _choose(ranked, given, avoid=None):
     return next((b for b in ranked if b['move'] != avoid), None)
 
 
-def neutral_info(con, player=None, char=None, vs=None, button=None, button2=None, want2=True):
+def picked_normal(given, char, option):
+    """A ground normal typed for --dr-button / --normal, upper case; refused when it isn't one or `char` has no frame data
+    for it (its length would be a guess, and most likely the character doesn't have it)."""
+    g = given.strip().upper()
+    if not GROUND_NORMAL.fullmatch(g): raise DrillError(f'{option} {given}: a plain ground normal like 2MK')
+    if total_frames(char, g) is None: raise DrillError(f'{option} {given}: no frame data for {display(char)} {g}')
+    return g
+
+
+def _guard(char, move):
+    """'low' / 'mid' / 'overhead' of a move (guard.py, internal frame data), or None (a public copy of the tools)."""
+    from . import guard as G
+    return G.guard_of(char, move)
+
+
+def neutral_info(con, player=None, char=None, vs=None, button=None, button2=None, want2=True, dr_button=None, normal=None):
     """Who the dummy plays: one player's whiffed pokes against `vs` on the character they poked with most against it, or
     the character's whiffed pokes across every player. The practised button: `button`, else the most whiffed (3+ whiffs);
     the second (only when `want2`): `button2`, else the next most whiffed (a player short of one: every player's on the
-    character). Returns dict(mode, dummy, vs, pid, cfn, name, button, button2, sample, jump, rush, punishers, button_note,
-    other_chars)."""
+    character). dr_button / normal: --dr-button and --normal (picked_normal). Returns dict(mode, dummy, vs, pid, cfn, name,
+    button, button2, sample, jump, rush, normal, guards {move: guard type}, punishers, button_note, other_chars)."""
     if bool(player) == bool(char):
         raise DrillError('pass --player CFN or --char CHAR (one of them)')
     info = dict(vs=vs, pid=None, cfn=None, name=None, button_note=None, other_chars=[], button2=None)
@@ -1040,22 +1237,57 @@ def neutral_info(con, player=None, char=None, vs=None, button=None, button2=None
         info['button2'] = b2
     d = info['dummy']
     info['jump'] = _pick(jump_buttons(con, d, pid) if pid else [], jump_buttons(con, d))
-    info['rush'] = _pick(rush_buttons(con, d, pid) if pid else [], rush_buttons(con, d))
+    every = rush_buttons(con, d)
+    info['rush'] = _pick(rush_buttons(con, d, pid) if pid else [], every)
+    if dr_button:
+        g = picked_normal(dr_button, d, '--dr-button')
+        info['rush'] = (g, dict(every).get(g, 0), 'hand')
+    info['normal'] = picked_normal(normal, d, '--normal') if normal else None
+    if normal and info['normal'] in [b['move'] for b in (info['button'], info['button2']) if b]:
+        raise DrillError(f'--normal {normal} must differ from the whiffed buttons')
+    info['guards'] = {m: _guard(d, m) for m in ((info['rush'] or (None,))[0], info['normal']) if m}
     info['punishers'] = punish_buttons(con, vs)
     return info
 
 
-def extras_on_text(slots, on):
-    names = [EXTRA_NAMES[s['kind']] for i, s in enumerate(slots) if i >= 4 and slot_on(s, i, on)]
-    return 'Extras on: ' + ', '.join(names) + '.' if names else 'No extras on.'
+OFF_NAMES = (('jump', 'a jump-in'), ('dr', 'Drive Rush'), ('normal', 'the chosen normal'), ('di', 'Drive Impact'), ('skip', 'a neutral skip'),
+             ('button2', 'a second button'))
+BLOCK_HOW = {'low': ' crouching', 'overhead': ' standing'}   # how to block a move, from its guard type; a mid: either way
+
+
+def extras_on_text(slots, on, info=None):
+    """The extras that are on. With `info` (the description, T-278): the answers to the jump-in, the Drive Rush button and the
+    chosen normal ("Anti-air the jump-in, block Drive Rush > 2MK crouching, block 4HK standing."), then the others by name."""
+    kinds = [s['kind'] for i, s in enumerate(slots) if i >= 4 and slot_on(s, i, on)]
+    if not kinds: return 'No extras on.'
+    how = lambda m: BLOCK_HOW.get(info['guards'].get(m), '')
+    answers = {} if not info else {k: t for k, t in (
+        ('jump', 'anti-air the jump-in'),
+        ('dr', f"block Drive Rush > {info['rush'][0]}{how(info['rush'][0])}" if info['rush'] else None),
+        ('normal', f"block {info['normal']}{how(info['normal'])}")) if k in kinds}
+    if not answers: return 'Extras on: ' + ', '.join(EXTRA_NAMES[k] for k in kinds) + '.'
+    text = ', '.join(answers[k] for k in kinds if k in answers)
+    rest = [EXTRA_NAMES[k] for k in kinds if k not in answers]
+    return text[0].upper() + text[1:] + (f"; also on: {', '.join(rest)}" if rest else '') + '.'
+
+
+def extras_sentence(info, slots, on):
+    """The description's extras sentence, with the reminder (ON_REMINDER) worked in when a recorded extra is off: it names
+    at most two of those the drill has ("a jump-in, Drive Rush and more")."""
+    text = extras_on_text(slots, on, info)
+    kinds = {s['kind'] for i, s in enumerate(slots) if s['raw'] and not slot_on(s, i, on)}
+    off = [t for k, t in OFF_NAMES if k in kinds]
+    if not ON_REMINDER or not off: return text
+    add = 'urn on the other recordings to add ' + (f'{off[0]}, {off[1]} and more.' if len(off) > 2 else ' and '.join(off) + '.')
+    return 'T' + add if text.startswith('No') else text[:-1] + '; t' + add
 
 
 def neutral_description(info, slots, on, hold):
-    """2-3 short sentences (the mod's panel is small): who and the button practised, which extras are on, the distance
-    to hold with the punish button."""
+    """2-3 short sentences (the mod's panel is small): who and the button practised, how to answer the extras that are
+    on, the loop kept running at the distance to hold with the punish button."""
     who = (f"{info['name']} ({display(info['dummy'])})" if info['mode'] == 'player'
            else f"{display(info['dummy'])} (common pokes)")
-    return (f"Vs {who} as {display(info['vs'])}: practise whiff punishing {info['button']['move']}. {extras_on_text(slots, on)} "
+    return (f"Vs {who} as {display(info['vs'])}: practise whiff punishing {info['button']['move']}. {extras_sentence(info, slots, on)} "
             + hold_text(hold, info['dummy'], [info['button']['move']]))
 
 
@@ -1079,7 +1311,7 @@ def neutral_notes(info, slots, on, hold, title):
         L = [title, f"{d} neutral, every player: {n} whiffed neutral pokes (mediums and heavies) by {players} players in "
                     f"{sets} sets{span} (SHOTOKAN sf6.db, T-189). The player plays {vs}."]
     L.append('Plain looping recording playback: start playback in training mode; the game picks each next slot by its '
-             'weight (walks and crouch block 4, buttons 2, the rest 1). No reversal entries; the looping playback overrides '
+             'weight (walks and crouch block 3, buttons 2, the rest 1). No reversal entries; the looping playback overrides '
              'the dummy guard. Set the dummy to Classic controls.')
     L.append('Slots 1-4 always on; extras (slots 5-8) on only when --on names them: switch more on in the mod to make it '
              'harder. ' + extras_on_text(slots, on))
@@ -1091,7 +1323,11 @@ def neutral_notes(info, slots, on, hold, title):
     for key, label in (('jump', 'Jump-in button'), ('rush', 'Drive Rush button')):
         v = info.get(key)
         if v:
-            L.append(f"{label}: {v[0]} ({v[1]} times, " + ("the player's own" if v[2] == 'player' else f'every {d} player') + ')')
+            L.append(f"{label}: {v[0]} ({v[1]} times, " + {'player': "the player's own", 'hand': f'every {d} player; picked by hand'}.get(v[2], f'every {d} player') + ')')
+    if info.get('normal'):
+        L.append(f"Chosen normal (--normal): {info['normal']}, {info['normal_how']}")
+    for m, g in info['guards'].items():
+        L.append(f"  {m}: " + (f'{g}, block it{BLOCK_HOW.get(g, " either way")}' if g else 'guard type not in the data'))
     L.append("Distance to hold (from the practised button only): every number here is origin to origin (the characters' "
              'centre lines), not the gap between their bodies; squares = units / 2:')
     for b, (v, how) in hold['per'].items():
@@ -1123,8 +1359,19 @@ def neutral_notes(info, slots, on, hold, title):
     e = NEUTRAL_SKIPS.get(d)
     if e and any(s['kind'] == 'skip' for s in slots):
         L.append(f'Neutral skip: {e[1]} ({e[0]}): {e[2]}; ' + ('confirmed by the player.' if e[3] else 'unconfirmed: check it in game.'))
-    L.append("The button slots don't walk back: a button that travels moves the dummy in, and the walks (forward and back, "
-             "same weight) even it out over time; keeping the distance is the player's job."
+    (drift, every), full = pace(slots, on), pace(slots, None)[0]
+    toward = lambda x: 'under 0.1 squares a minute' if abs(x) < .1 else f"{abs(x):.1f} squares a minute {'toward' if x > 0 else 'away from'} the player"
+    L.append(f'Every attack is recorded as move, attack, move, so two buttons never come out back to back. Calculated over random '
+             f'picks: an attack every {every:.1f} s'
+             + ((f'; the dummy drifts {toward(drift)} with the recordings that are on'
+                 + (f', {toward(full)} with every recording on' if any(s['raw'] and not slot_on(s, i, on) for i, s in enumerate(slots)) else ''))
+                if _walk_speeds(d) else '') + '.')
+    L.append('Walks: ' + (walk_frames(d)[2] if not _walk_speeds(d) else f"balanced at {d}'s walk speeds (FAT, {_walk_speeds(d)[2]}) and "
+             "how far each move carries the dummy") + '.')
+    guess = [s['name'] for s in slots if s['raw'] and not s['measured']]
+    if guess: L.append('  Not measured, so estimated: how far ' + ', '.join(guess) + ' moves the dummy.')
+    L.append('Keep the loop running and hold the distance yourself; reset only when cornered or far apart. The dummy steps back before a '
+             'standing button (step in to punish it) and forward before a crouching one (step back from it).'
              + (f' The jump-in\'s button timing (jump frame {JUMP_PRESS}) comes from a Cammy reference recording; other '
                 'characters may jump faster or slower.' if any(s['kind'] == 'jump' for s in slots) else ''))
     return '\n'.join(L)
@@ -1152,9 +1399,9 @@ def build_neutral(info, slots, on, hold, title=None, now=None, drill_id=None):
 
 
 def neutral(con, player=None, char=None, vs=None, button=None, button2=None, extras=None, on=None, out=None, title=None,
-            dry=False, drill_id=None):
+            dry=False, drill_id=None, dr_button=None, normal=None):
     """`cli.py drill neutral`: the buttons, the 8 slots, the distance, the drill and (unless dry) the files. Read-only on
-    sf6.db. extras / on: the comma lists of --extras / --on. Returns (text, path or None): the short description, then
+    sf6.db. extras / on: the comma lists of --extras / --on; dr_button / normal: --dr-button / --normal. Returns (text, path or None): the short description, then
     the notes."""
     import paths
     vs_given = vs or paths.CONFIG.get('main_character')
@@ -1165,12 +1412,20 @@ def neutral(con, player=None, char=None, vs=None, button=None, button2=None, ext
         parse_extras(extras, None)   # refuse a bad list before reading sf6.db
     if button2 and extras is not None and 'button2' not in parse_extras(extras, None):
         raise DrillError('--button2 needs button2 in --extras')
-    want2 = extras is None or 'button2' in parse_extras(extras, None)
-    info = neutral_info(con, player, char, vs_c, button, button2, want2)
+    given = parse_extras(extras, None) if extras is not None else DEFAULT_EXTRAS
+    if dr_button and 'dr' not in given: raise DrillError('--dr-button needs dr in --extras')
+    if bool(normal) != ('normal' in given): raise DrillError('--normal B and normal in --extras go together')
+    want2 = extras is None or 'button2' in given
+    info = neutral_info(con, player, char, vs_c, button, button2, want2, dr_button, normal)
     xs = parse_extras(extras, info['dummy'])
     on_set = parse_on(on, xs)
-    slots = neutral_slots(info['dummy'], info['button'], xs, info['button2'], info['jump'], info['rush'])
     hold = hold_distance(info['dummy'], [info['button']['move']], vs_c, info['punishers'])
+    frames_in = None
+    if info['normal']:
+        reach, how = button_reach(info['dummy'], info['normal'], vs_c)
+        frames_in, walk = walk_in(info['dummy'], reach, hold['hold'])
+        info['normal_how'] = (f'reaches {sq(reach):.2f} sq ({how}); ' if reach is not None else 'reach not measured; ') + walk
+    slots = neutral_slots(info['dummy'], info['button'], xs, info['button2'], info['jump'], info['rush'], info['normal'], frames_in, on_set)
     drill = build_neutral(info, slots, on_set, hold, title, drill_id=drill_id)
     text = neutral_notes(info, slots, on_set, hold, drill['metadata']['title'])
     path = None if dry else write(drill, out or paths.DRILLS, text)

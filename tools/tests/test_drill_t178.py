@@ -194,7 +194,7 @@ def test_short_description_and_notes_sidecar(tiny_db, tmp_path):
     text, d, path = _write(con, tmp_path)
     desc = d['metadata']['description']
     assert desc == ('P1-Test (Ryu) wake-up options vs Cammy, from 25 wake-ups in 2 sets. '
-                    'Mix: Block 50%, Throw tech 30%, Shoryuken (OD) 20%.')
+                    'Mix: Block 50%, Throw tech 30%, Shoryuken (OD) 20%. Reset after each try.')   # triggered: 2026-12-26
     assert desc.count('. ') + 1 <= 3 and len(desc) < 200
     side = path[:-len('.json')] + '.txt'
     notes = open(side, encoding='utf-8').read()
@@ -210,11 +210,13 @@ def test_triggers_and_count(tiny_db, tmp_path):
     _, d, _ = _write(con, tmp_path, trigger='guard')
     rev = d['action_record']['reversal_slots']
     assert all(e['IsActive'] and e['Count'] == 3 for e in rev['guard']) and not any(e['IsActive'] for e in rev['down'])
-    assert 'after blocked hit 3' in d['metadata']['description']
+    desc = d['metadata']['description']
+    assert desc.endswith(' Plays on block after blocked hit 3; reset after each try.') and desc.count('. ') + 1 <= 3
     _, d, _ = _write(con, tmp_path, trigger='guard', count=2)                   # on block after the 2nd blocked hit
     assert {e['Count'] for e in d['action_record']['reversal_slots']['guard']} == {2}
     _, d, _ = _write(con, tmp_path, trigger='damage')
     assert sum(e['IsActive'] for e in d['action_record']['reversal_slots']['damage']) == 10
+    assert d['metadata']['description'].endswith(' Plays on hit; reset after each try.')
 
 
 def test_refusals(tiny_db, tmp_path, monkeypatch):

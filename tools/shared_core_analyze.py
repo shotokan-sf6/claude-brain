@@ -110,11 +110,11 @@ CHAR_SPECIALS = {
     # Juri: Fuhajin stores a kick stock (214K); Fuha is the stocked 236K release; Shiku-sen is the air dive kick; Tensenrin the 623P DP
     'Juri': [('FUHAJIN', 'Fuhajin (stock)'), ('FUHA_S', 'Fuha (stock release)'), ('FUHA', 'Fuha (stock release)'), ('SHIKKUSEN', 'Shiku-sen (dive kick)'), ('TENSENRIN', 'Tensenrin')],
     # Blanka (names checked against SuperCombo's special list; AERIAL taken to be the 63214K hop, +1 to +3 on block)
-    # 2026-12-09 (later): ROLLING_B_Loop (the backward bounce) only follows Vertical Rolling (22 of 22 in TLLRQ7DCE...), so places that
-    # name a single frame without roll_origin (anti-air, whiffs, victim moves) call it Vertical Rolling, not Blanka Ball.
-    # 2026-12-09: BST_ROLLING is the real Backstep Rolling (63214K hop-back roll); ROLLING_B_Loop / ROLLING_F_Loop are the roll and
-    # bounce loops of whichever roll started them (Vertical Rolling, Blanka Ball), so hits and route steps in a loop are named from
-    # the roll's _START (roll_origin below), not as "Backstep Rolling" (which mislabelled ~200 Vertical Rolling hits)
+    # 2026-12-09: BST_ROLLING is the real Backstep Rolling (63214K hop-back roll). The three rolls share the names of their later parts
+    # (ROLLING_F_Loop, ROLLING_B_Loop, ROLLING_GUARD, ROLLING_END, ROLLING_LAND), so those names say nothing about the roll: the move id
+    # does, and movelabels.IDS names every part by it (T-274, 2026-12-27: before, the landing of a blocked Vertical Rolling read as
+    # Blanka Ball and the bounce of a Blanka Ball as Vertical Rolling). roll_origin below still names a hit from the roll's _START,
+    # because a capture hit keeps the game's own id and so has no OD. ROLLING_B is left for the rolls inside SA2 Lightning Beast
     'Blanka': [('BST_ROLLING', 'Backstep Rolling'), ('ROLLING_8', 'Vertical Rolling'), ('ROLLING_B', 'Vertical Rolling'), ('ROLLING', 'Blanka Ball'), ('THUNDER', 'Electric Thunder'),
                ('AERIAL', 'Rainbow Rolling (63214K)'), ('WILDHUNT', 'Wild Hunt (command grab)'), ('BOMB', 'Blanka-chan Bomb'), ('SURPRISE', 'Surprise Forward/Back')],
     'Ryu': [('HADOSHO', 'Hashogeki'), ('HADO', 'Hadoken'), ('SYORYU', 'Shoryuken'), ('TATSUMAKI_AIR', 'Air Tatsumaki'),
@@ -253,7 +253,7 @@ CHAR_NORMALS = {
     'Cammy': [('ATK_4MP_HK', 'Lift Combination (4MP~HK)'), ('ATK_TC_5HP_5HK', 'Target combo (5HP~HK)'), ('SPD_FC_THROW', 'Hooligan > Fatal Leg Twister')],
     'M Bison': [('ATK_5MPTC_P', '5MP > P target combo'), ('ATK_5MPTC_K', '5MP > K target combo'), ('IMM_VEGA_BOMB', 'Psycho Mine explosion')],
     'Sagat': [('ATK_2MP_HP', 'Tiger Slash (2MP~HP)'), ('ATK_2MP_HK', 'Tiger Rise (2MP~HK)'), ('ATK_5HP_HK', 'Tiger Sting (5HP~HK)'),
-              ('ATK_5MK_MK', '5MK~MK target combo'), ('ATK_6HK_HIT', '6HK')],
+              ('ATK_6HK_HIT', '6HK')],
     'Ingrid': [('ATK_5MP_TC', 'Pretty Heel Kick (5MP~MK)'), ('ATK_4MK_TC', 'Glowing Touch 2 (4MK~HP)'), ('ATK_4HP_TC', 'Luminous Uppercut 2 (4HP~HP)')],
     'Akuma': [('ATK_5MP_MP', 'Viscera Piercer (5MP~MP)'), ('ATK_5MK_HK', 'Bone Crusher Axe Kick (5MK~HK)'),
               ('ATK_6HP_TC_TC', 'Kikoku Combination (6HP~6HP~HK)'), ('ATK_6HP_TC', 'Kikoku Combination (6HP~6HP)'),
@@ -1228,6 +1228,28 @@ def label_holds(fr, hits, s, nm, char):
             if r: h[role + '_action_id'] = r[1]
 
 
+def label_rolls(fr, s, nm, char):
+    """Marks a roll of Blanka's that starts straight out of the one before with use_start, on side s, in place, after the strength passes
+    (T-274). All parts of a roll carry the roll's name and a start says START, a word _same_move reads as a later part, so a roll pressed
+    on the first free frame of another's landing read as more of it: no use, no press, no step of an oki or pressure string. A start after
+    a part is always a new roll: 640 of 640 in 891 games came after the part had let go. A start right after another start isn't: that is
+    the OD's second button a frame or two late (115 of 115), and its first frames get the OD start's label here when the OD pass left
+    them because a roll came before."""
+    starts = MV.ROLL_STARTS.get(char)
+    if not starts: return
+    raw = lambda k: (fr[k].get(s) or {}).get('raw_action_id')
+    for k in range(1, len(fr)):
+        a, b = fr[k].get(s) or {}, fr[k - 1].get(s) or {}
+        was = nm.get('%04d' % (b.get('action_id') or 0), '')
+        if raw(k) not in starts or raw(k) == raw(k - 1) or fr[k].get('round') != fr[k - 1].get('round') or a.get('act_st_name') in ('HOLD', 'DAMAGE'): continue
+        if not was.startswith('SPA_') or 'ROLLING' not in was or raw(k - 1) in starts or not (MV.is_part(was) or '_WTM' in was): continue
+        a['use_start'] = True
+        j = k + 1
+        while j < len(fr) and raw(j) == raw(k): j += 1
+        if j < len(fr) and j - k <= OD_SWITCH and starts[raw(k)] != 'OD' and starts.get(raw(j)) == 'OD' and fr[j].get('round') == fr[k].get('round'):
+            for i in range(k, j): fr[i][s]['action_id'] = fr[j][s]['action_id']
+
+
 def label_capture(d):
     """The analyzer's naming pass over one loaded capture (2026-12-15: split out of analyze() so every reader of a capture
     names moves the same way). Picks each side's move list (SF6_MOVES), marks OD specials from their Drive drain and takes
@@ -1449,6 +1471,7 @@ def label_capture(d):
     for s in ('p1', 'p2'):
         if side_char.get(s) == 'Ed' and names.get(s): label_ed_flicker(fr, d.get('hits') or [], s, names[s])   # by move id, over both passes (T-214)
         if names.get(s): label_holds(fr, d.get('hits') or [], s, names[s], side_char.get(s))   # tap or hold, boom or cross: by what follows (T-219)
+        if names.get(s): label_rolls(fr, s, names[s], side_char.get(s))   # one roll straight after another (T-274)
     mark_super_jumps(fr, names)
     return side_char, names
 
@@ -1744,9 +1767,9 @@ def analyze(path, game_no, focus):
         return [fr[j][side] for j in range(max(0, k - n), k)]
 
     def roll_origin(i, side, nm):
-        """Blanka: a roll loop / bounce / landing (SPA_ROLLING_B_Loop...) -> the roll that started it (its _START), so the hit is
-        credited to Vertical Rolling or Blanka Ball rather than to the loop (2026-12-09)"""
-        if side_char.get(side) != 'Blanka' or not nm or not nm.startswith('SPA_ROLLING') or 'START' in nm:
+        """Blanka: a roll loop / bounce / landing (SPA_ROLLING_8_PART...) -> the roll that started it (its _START, OD included), so the
+        hit is credited to the roll as it was done (2026-12-09; Backstep Rolling's own parts too since T-274)"""
+        if side_char.get(side) != 'Blanka' or not nm or not nm.startswith(('SPA_ROLLING', 'SPA_BST_ROLLING')) or 'START' in nm:
             return nm
         for x in reversed(lookback(i, side, 150)):
             raw = mname(names, side, x.get('action_id')) or ''
@@ -2195,7 +2218,7 @@ def analyze(path, game_no, focus):
 
         def raw_at(j):           # Blanka's roll loop -> the roll that started it
             nm = mname(names, a, fr[j][a].get('action_id'))
-            if side_char[a] == 'Blanka' and nm and nm.startswith('SPA_ROLLING') and 'START' not in nm:
+            if side_char[a] == 'Blanka' and nm and nm.startswith(('SPA_ROLLING', 'SPA_BST_ROLLING')) and 'START' not in nm:
                 for k_ in range(j - 1, max(-1, j - 150), -1):
                     raw_ = mname(names, a, fr[k_][a].get('action_id')) or ''
                     if raw_.startswith(('SPA_ROLLING', 'SPA_BST_ROLLING')) and 'START' in raw_: return raw_

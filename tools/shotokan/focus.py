@@ -369,40 +369,69 @@ def _context(con, player=None, char=None, path=None):
     return cfg, pid, char
 
 
-def table(con, player=None, char=None, last=None, since=None, path=None):
+def _part(it, nd):
+    return dict(num=nd[0], den=nd[1], value=value(it, nd), text=cell(it, nd))
+
+
+def _item(it):
+    """An item as the JSON outputs name it."""
+    return dict(key=it['key'], col=it.get('col') or it['key'], label=it['label'], target=it.get('target'), better=it.get('better'),
+                show=it.get('show', 'pct'), target_text=target_text(it), target_note=it.get('target_note'))
+
+
+def _name(con, pid):
+    return (con.execute('SELECT name FROM players WHERE player_id = ?', (pid,)).fetchone() or [pid])[0]
+
+
+def table_data(con, player=None, char=None, last=None, since=None, path=None):
+    """The tracker as data (`focus --json`, T-276; `table` is its text): dict(player_id, player, char, items: [_item], sets: [dict(set_key,
+    date, opponent, type, rounds, values: {item key: {num, den, value, text}})], these and earlier: dict(sets, rounds, values) pooled over
+    the sets shown and over every set before the first of them, note). No sets: sets is [] and these / earlier are None."""
     cfg, pid, char = _context(con, player, char, path)
     items = for_char(cfg, cfg['items'], char)
     allsets = sets_for(con, pid, char)
     shown = [s for s in allsets if not since or s['date'] >= since]
     if last: shown = shown[-last:]
-    if not shown:
-        return f'focus: no sets for player {pid}' + (f' on {char}' if char else '')
-    first = allsets.index(shown[0])
-    earlier = [s['set_key'] for s in allsets[:first]]
-    sk = [s['set_key'] for s in shown]
-    V = values(con, pid, earlier + sk, items)
-    head = ['Date', 'Opponent', 'Type', 'Rds'] + [it.get('col') or it['key'] for it in items]
-    rows = [[s['date'], s['opponent'][:16], s['kind'], str(s['rounds'])] + [cell(it, V[it['key']].get(s['set_key'], (0, 0))) for it in items] for s in shown]
-    rows.append(['These sets', f'{len(shown)} sets', '', str(sum(s['rounds'] for s in shown))] + [cell(it, pool(V[it['key']], sk)) for it in items])
-    rows.append(['All earlier', f'{len(earlier)} sets', '', ''] + [cell(it, pool(V[it['key']], earlier)) for it in items])
-    rows.append(['Target', '', '', ''] + [target_text(it) for it in items])
+    out = dict(player_id=pid, player=_name(con, pid), char=char, items=[_item(it) for it in items], sets=[], these=None, earlier=None,
+               note=no_targets_note(cfg, items, char))
+    if not shown: return out
+    before = allsets[:allsets.index(shown[0])]
+    V = values(con, pid, [s['set_key'] for s in before + shown], items)
+    out['sets'] = [dict(set_key=s['set_key'], date=s['date'], opponent=s['opponent'], type=s['kind'], rounds=s['rounds'],
+                        values={it['key']: _part(it, V[it['key']].get(s['set_key'], (0, 0))) for it in items}) for s in shown]
+    for k, ss in (('these', shown), ('earlier', before)):
+        out[k] = dict(sets=len(ss), rounds=sum(s['rounds'] for s in ss),
+                      values={it['key']: _part(it, pool(V[it['key']], [s['set_key'] for s in ss])) for it in items})
+    return out
+
+
+def table(con, player=None, char=None, last=None, since=None, path=None):
+    d = table_data(con, player, char, last, since, path)
+    items, char = d['items'], d['char']
+    if not d['sets']:
+        return f"focus: no sets for player {d['player_id']}" + (f' on {char}' if char else '')
+    texts = lambda x: [x['values'][it['key']]['text'] for it in items]
+    head = ['Date', 'Opponent', 'Type', 'Rds'] + [it['col'] for it in items]
+    rows = [[s['date'], s['opponent'][:16], s['type'], str(s['rounds'])] + texts(s) for s in d['sets']]
+    rows.append(['These sets', f"{d['these']['sets']} sets", '', str(d['these']['rounds'])] + texts(d['these']))
+    rows.append(['All earlier', f"{d['earlier']['sets']} sets", '', ''] + texts(d['earlier']))
+    rows.append(['Target', '', '', ''] + [it['target_text'] for it in items])
     w = [max(len(r[i]) for r in [head] + rows) for i in range(len(head))]
     line = lambda r: '  '.join(c.ljust(w[i]) if i < 3 else c.rjust(w[i]) for i, c in enumerate(r))
-    name = (con.execute('SELECT name FROM players WHERE player_id = ?', (pid,)).fetchone() or [pid])[0]
-    out = [f"Focus tracker: {name}" + (f' on {char}' if char else '') + f", {len(shown)} sets (feedback\\focus.json)",
+    out = [f"Focus tracker: {d['player']}" + (f' on {char}' if char else '') + f", {len(d['sets'])} sets (feedback\\focus.json)",
            line(head), line(['-' * x for x in w])] + [line(r) for r in rows[:-3]] + [line(['-' * x for x in w])] + [line(r) for r in rows[-3:]]
     out.append('')
-    out += [f"  {it.get('col') or it['key']}: {it['label']}" + (f" (target {it['target_note']})" if it.get('target_note') else '') for it in items]
+    out += [f"  {it['col']}: {it['label']}" + (f" (target {it['target_note']})" if it['target_note'] else '') for it in items]
     out.append('  * provisional target. Cells: num/den value; earlier = every set before the first one shown.')
-    nt = no_targets_note(cfg, items, char)
-    if nt: out.append('  ' + nt)
+    if d['note']: out.append('  ' + d['note'])
     return '\n'.join(out)
 
 
-def peers(con, player=None, char=None, path=None, keys=None):
+def peers_data(con, player=None, char=None, path=None, keys=None):
     """Each item pooled over the comparison group the provisional targets come from (2026-12-15): the character's
     notable / 1,900+ MR players other than the player (reports.sections group 'peers': notable, or the set's starting MR
-    1,900+), next to the player's own sets on the character. Returns text."""
+    1,900+), next to the player's own sets on the character. dict(player_id, player, char, items, player_sets, peer_sets, peer_players,
+    player_values and peer_values: {item key: {num, den, value, text}}); `peers` is its text."""
     from .reports import sections as SE
     cfg, pid, char = _context(con, player, char, path)
     items = for_char(cfg, [it for it in cfg['items'] if not keys or it['key'] in keys], char)
@@ -416,8 +445,16 @@ def peers(con, player=None, char=None, path=None, keys=None):
             n, d = pool(V[it['key']], ks); tot[it['key']][0] += n; tot[it['key']][1] += d
     mine = [s['set_key'] for s in sets_for(con, pid, char)]
     VM = values(con, pid, mine, items)
-    head = ['Item', f'Player ({len(mine)} sets)', f"Peers ({sum(map(len, by.values()))} sets, {len(by)} players)", 'Target']
-    rows = [[it.get('col') or it['key'], cell(it, pool(VM[it['key']], mine)), cell(it, tuple(tot[it['key']])), target_text(it)] for it in items]
+    return dict(player_id=pid, player=_name(con, pid), char=char, items=[_item(it) for it in items], player_sets=len(mine),
+                peer_sets=sum(map(len, by.values())), peer_players=len(by),
+                player_values={it['key']: _part(it, pool(VM[it['key']], mine)) for it in items},
+                peer_values={it['key']: _part(it, tuple(tot[it['key']])) for it in items})
+
+
+def peers(con, player=None, char=None, path=None, keys=None):
+    d = peers_data(con, player, char, path, keys); char = d['char']
+    head = ['Item', f"Player ({d['player_sets']} sets)", f"Peers ({d['peer_sets']} sets, {d['peer_players']} players)", 'Target']
+    rows = [[it['col'], d['player_values'][it['key']]['text'], d['peer_values'][it['key']]['text'], it['target_text']] for it in d['items']]
     w = [max(len(r[i]) for r in [head] + rows) for i in range(len(head))]
     line = lambda r: '  '.join(c.ljust(w[i]) if i == 0 else c.rjust(w[i]) for i, c in enumerate(r))
     return '\n'.join([f"Focus items: the player vs {char or 'all'} notable / 1,900+ peers (pooled)", line(head), line(['-' * x for x in w])] + [line(r) for r in rows])
@@ -457,7 +494,7 @@ def review_check(con, set_key, player=None, char=None, prev=PREV, path=None):
     out = []
     for it in items:
         vs = V[it['key']]
-        part = lambda nd: dict(num=nd[0], den=nd[1], value=value(it, nd), text=cell(it, nd))
+        part = lambda nd: _part(it, nd)
         this, p5, base = part(vs.get(set_key, (0, 0))), part(pool(vs, before)), part(pool(vs, earlier))
         ref = p5['value'] if p5['value'] is not None else base['value']
         out.append(dict(key=it['key'], label=it['label'], this=this, prev=p5, baseline=base, target=it.get('target'), target_text=target_text(it),

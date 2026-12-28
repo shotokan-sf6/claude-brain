@@ -205,6 +205,8 @@ def _related(a, b, A, char):
         return False
     if a.startswith('NGS') and b.startswith('NGA'):
         return True
+    if '_WTM' in b and '_WTM' not in a:
+        return False   # Blanka's follow-up roll after SA2 (ids 1075-1134) is a new roll, not a part of the roll before it (T-274)
     if A._same_move(a, b) or A.move_family(a) == A.move_family(b):
         return True
     la, lb = A.pretty(a, char), A.pretty(b, char)

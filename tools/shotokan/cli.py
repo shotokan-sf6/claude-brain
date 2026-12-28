@@ -97,7 +97,8 @@ Database and outputs
   focus [--player CFN|NAME] [--char C|all] [--last N] [--since DATE] [--set SET_KEY] [--json] [--peers [KEY,...]]
                                           focus tracker: the coaching fixes in feedback\\focus.json per set, the earlier sets and the
                                           target; --set: one set against its previous 5 sets and the baseline (for the review step);
-                                          --peers: each item pooled over the character's notable / 1,900+ peers (provisional targets)
+                                          --peers: each item pooled over the character's notable / 1,900+ peers (provisional targets);
+                                          --json: any of the three as data (num, den, value and text of every cell)
   focus 2hp-flow SET_KEY | --player CFN|NAME [--since DATE] | --all  [--json] [--no-table]
                                           Cammy oki 2HP flow + EV model (T-115, read-only; shotokan/okiflow.py): each blocked oki 2HP's
                                           setup, advantage, choice, defender response, result, EV, the model's mix and pick, followed
@@ -128,15 +129,21 @@ Database and outputs
                                           description, the long notes printed and in <drill>.txt; written to the mod's drills
                                           folder (paths.DRILLS or --out) + its manifest.json; read-only on sf6.db; drill files
                                           stay local (shotokan/drill.py)
-  drill neutral (--player CFN [--vs CHAR] | --char CHAR) [--button B] [--button2 B] [--extras LIST] [--on LIST] [--out DIR] [--title T] [--dry]
+  drill neutral (--player CFN [--vs CHAR] | --char CHAR) [--button B] [--button2 B] [--dr-button B] [--normal B] [--extras LIST] [--on LIST] [--out DIR] [--title T] [--dry]
                                           (T-189, layout v2) a neutral / whiff-punish drill: plain looping recording playback,
-                                          8 named slots: 1-4 always on (walk forward / back 21f and crouch block 10f weight 4,
+                                          8 named slots: 1-4 always on (walk forward / back, each ended by a crouch block, and
+                                          crouch block 16f, weight 3;
                                           the whiffed button weight 2: --button, else the most whiffed against --vs or the
-                                          character's); 5-8 the --extras in order (button2 weight 2; jump, dr, skip, di weight 1;
+                                          character's); 5-8 the --extras in order (button2 weight 2; jump, dr, normal, skip, di
+                                          weight 1; --dr-button: the button after the Drive Rush, --normal: the ground normal of
+                                          `normal`, for a slow overhead such as Kimberly 4HK; T-278;
                                           default button2,jump,dr,skip, di for skip when no skip is listed), recorded but off
-                                          unless --on names them; the description names the button, the extras on and the
+                                          unless --on names them; every attack is recorded as move, attack, move and the
+                                          walks are balanced so the dummy keeps its distance; the
+                                          description names the button, how to answer the extras on (anti-air, block
+                                          crouching / standing) and the
                                           distance to hold in squares, centre to centre (from the box libraries / measured
-                                          reach) with the punish button; read-only on sf6.db
+                                          reach) with the punish button, played in a running loop; read-only on sf6.db
   burnout backfill [--set KEY] [--workers N]  burnout_events + bo_* counters from the captures without a re-analysis (backs up first)
   burnout show SET_KEY [--player NAME]    one set's burnouts: cause, both players' state, recovery, damage / chip / stuns, round result
   burnout table [--player CFN|NAME] [--char C] [--control] [--workers N]  round loss after a burnout by health lead (+ causes);
@@ -798,12 +805,15 @@ def _main(argv=None):
         a = ap.parse_args(([sub] if sub else []) + rest)
         con = store.connect(readonly=True)
         if a.peers is not None:
-            print(FO.peers(con, a.player, a.char, path=a.file, keys=[k for k in a.peers.split(',') if k] or None))
+            ks = [k for k in a.peers.split(',') if k] or None
+            if a.json: print(json.dumps(FO.peers_data(con, a.player, a.char, path=a.file, keys=ks), indent=1, ensure_ascii=False))   # T-276: only --set read --json
+            else: print(FO.peers(con, a.player, a.char, path=a.file, keys=ks))
         elif a.set_key:
             c = FO.review_check(con, a.set_key, a.player, a.char, path=a.file)
             print(json.dumps(c, indent=1, ensure_ascii=False) if a.json else FO.check_text(c))
         else:
-            print(FO.table(con, a.player, a.char, a.last, a.since, path=a.file))
+            if a.json: print(json.dumps(FO.table_data(con, a.player, a.char, a.last, a.since, path=a.file), indent=1, ensure_ascii=False))
+            else: print(FO.table(con, a.player, a.char, a.last, a.since, path=a.file))
         con.close()
         return
     if cmd == 'reversal':   # 2026-12-15: reversal economy (shotokan/reversal.py): wake_ups, calibration, scores
@@ -862,12 +872,15 @@ def _main(argv=None):
             ap = argparse.ArgumentParser(prog='cli.py drill neutral')
             who = ap.add_mutually_exclusive_group(required=True); who.add_argument('--player'); who.add_argument('--char')
             ap.add_argument('--vs'); ap.add_argument('--button'); ap.add_argument('--button2')
+            ap.add_argument('--dr-button', help='the button after the raw Drive Rush, else the most pressed')
+            ap.add_argument('--normal', help='the ground normal of the extra `normal`')
             ap.add_argument('--extras', help='comma list for slots 5-8: ' + ','.join(DR.EXTRAS)); ap.add_argument('--on')
             ap.add_argument('--out'); ap.add_argument('--title'); ap.add_argument('--dry', action='store_true')
             a = ap.parse_args(rest)
             con = store.connect(readonly=True)
             try:
-                text, _ = DR.neutral(con, a.player, a.char, a.vs, a.button, a.button2, a.extras, a.on, a.out, a.title, a.dry)
+                text, _ = DR.neutral(con, a.player, a.char, a.vs, a.button, a.button2, a.extras, a.on, a.out, a.title, a.dry,
+                                     dr_button=a.dr_button, normal=a.normal)
             except DR.DrillError as e:
                 sys.exit(f'refused: {e}')
             finally:
@@ -876,7 +889,7 @@ def _main(argv=None):
             return
         if sub != 'wakeup':
             sys.exit('drill wakeup --player CFN [--vs CHAR] [--trigger down|guard|damage] [--count N] [--out DIR] [--title T] [--dry]\n'
-                     'drill neutral (--player CFN [--vs CHAR] | --char CHAR) [--button B] [--button2 B] [--extras LIST] [--on LIST] [--out DIR] [--title T] [--dry]')
+                     'drill neutral (--player CFN [--vs CHAR] | --char CHAR) [--button B] [--button2 B] [--dr-button B] [--normal B] [--extras LIST] [--on LIST] [--out DIR] [--title T] [--dry]')
         ap = argparse.ArgumentParser(prog='cli.py drill wakeup'); ap.add_argument('--player', required=True); ap.add_argument('--vs')
         ap.add_argument('--trigger', choices=DR.TRIGGERS, default='down'); ap.add_argument('--count', type=int)
         ap.add_argument('--out'); ap.add_argument('--title')

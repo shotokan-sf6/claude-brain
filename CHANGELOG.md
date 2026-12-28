@@ -2,6 +2,10 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.5.36 (2026-12-27, Blanka's rolls by move id, and more drill options)
+- Bundled tools: Blanka's rolls and their landings carry the right name, one use each (back to back too), and blocked rolls have block punish windows (T-274); `focus --json` works for the table and `--peers` (T-276).
+- Bundled tools: `cli.py drill neutral` gets `--dr-button`, the extra `normal` with `--normal`, move-attack-move recordings with balanced walks and the answers in the description (T-278, T-189).
+
 ## 0.5.35 (2026-12-27, The pause after a round when the game draws faster (T-227))
 - T-227: capture_replay.lua v4.4: the pause after a round is paced by time above 60 drawn frames a second; version bump.
 

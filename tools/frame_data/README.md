@@ -25,6 +25,10 @@ marked by hand.
 folder doesn't ship. The tools read it for guard types (Capcom first, then FAT) and as the second step of the frame data
 lookup (our measured values first, then Capcom, then the wiki).
 
+`fat\walk_speeds.json` (T-189): forward and back walk speed per character from the FAT app's data, read by the neutral
+training drill to keep the dummy at its distance. Without the file the drill uses 14 frames forward and 21 back. To add
+your own: `{"source": ..., "date": ..., "walk": {"Ryu": {"fwd": <units per frame>, "back": <units per frame>}}}`.
+
 Block advantage, startup / active / recovery, hit advantage, the "whiffs on crouchers" notes, invincibility and the guard type come from
 the SuperCombo wiki (directly, or through the FAT app's data). SHOTOKAN uses them internally but doesn't redistribute
 them: the wiki shows no content licence, and we respect the work of the people who wrote it. `move_frames.json` is the
