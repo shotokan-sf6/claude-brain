@@ -1,7 +1,7 @@
 """Corner carry priced in damage, and the damage-over-carry route check (T-155 C3, 2026-12-19; T-157, 2026-12-21).
 
 A combo that ends with the victim cornered is worth its damage plus the corner value (winchance.corner_value: the cornered
-coefficient over the health slope at @50, in the cornered character's max health; 742 damage at 10,000 with weights v2).
+coefficient over the health slope at @50, in the cornered character's max health; 713 damage at 10,000 with weights v3).
 Cornered at the combo's end is the win-chance model's own definition (corner_time.CORNER_ZONE, 1.5 units = 0.75 squares):
 hits.corner_dist (the victim's distance to the nearest wall) within the zone, with that wall behind the victim
 (combo_routes.back_dist_end within the zone too, so the attacker is on the inner side).

@@ -2,6 +2,11 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.5.42 (2026-12-29, Round win chance refitted; Juri notes from Cheez)
+- Bundled tools synced: round win chance weights v3, where burnout costs more than before (T-12).
+- `sf6-drive-efficiency`: the corner is worth about 7% of max health, about 710 damage (T-12).
+- `sf6-character-notes`, Juri: Fuha stocks, how the 236K specials chain, and Feng Shui Engine routes, credit Cheez. Not checked against captures yet. In these notes `,` is a link and `>` a cancel. (T-12)
+
 ## 0.5.41 (2026-12-28, T-286: OD wake-up reversals paid with the last Drive count as ODs; practice group rule)
 - Bundled tools synced with T-286.
 - `sf6-coach-shog`: Structure note #12 (likely), what a practice group never shows its players: list what ranked opponents do often and the group rarely does, and drill the answers before a session. (T-286)
