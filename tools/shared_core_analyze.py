@@ -2485,7 +2485,7 @@ def analyze(path, game_no, focus):
     # ---- jump-ins (shared_core_antiair.py): every forward / neutral jump at the opponent, how it ended (anti-aired, hit,
     # blocked, empty...) and whether the defender was free to anti-air it
     pass   # shared_core_antiair is imported at the top (2026-12-01)
-    jumpins = shared_core_antiair.jump_ins(fr, names, side_name, side_char, other, mname, pretty, rid)
+    jumpins = shared_core_antiair.jump_ins(fr, names, side_name, side_char, other, mname, pretty, rid, shared_core_antiair.perfect_parries(d))
     import shared_core_doll   # Blanka-chan dolls from the projectile log (2026-12-12)
     dolls = shared_core_doll.dolls(fr, names, side_name, other, mname, rid, d.get('projectiles'))
     import shared_core_projectiles   # every projectile / object from the projectile log: outcome, response, reward (2026-12-13)

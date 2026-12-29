@@ -7,7 +7,11 @@ within IN_RANGE of the defender (centre to centre; round start is 3.0 apart). Re
   anti-air      the jumper was hit in the air by a grounded defender
   air-to-air    the jumper was hit in the air by an airborne defender (counts as answered)
   trade         both were hit on the same frame
-  parried       the defender Drive Parried the jump-in attack
+  parried       the defender Drive Parried the jump-in attack: a regular parry (blockstun)
+  perfect parried  a perfect parry of it. That leaves no blockstun, so it is read from the capture's ParryJust stat (T-292;
+                before, the jump read empty, or landing punished when the punish hit). A strike, or a projectile thrown in
+                this jump: a fireball thrown before it and perfect parried under it isn't the jump's result, and the jump's
+                own contact after it still decides
   hit           the jump-in attack hit the defender
   blocked       the defender blocked it (the jumper lands plus and starts offense); `opened` = the defender was hit within
                 OPEN_FRAMES after that block
@@ -19,7 +23,7 @@ Whether the defender could anti-air it:
   busy          never free in that window: in their own attack or its recovery, blockstun, hitstun, a knockdown, or jumping.
                 A hit or block taken while busy isn't a failure to anti-air.
 Anti-air rate = anti-air + air-to-air + trade over the jump-ins the defender was free for (an answered jump always counts
-as free: pressing the anti-air isn't being busy). Stopped rate adds parried and landing punished (the jump got nothing).
+as free: pressing the anti-air isn't being busy). Stopped rate adds parried, perfect parried and landing punished (the jump got nothing).
 Jumps hit during their pre-jump frames never leave the ground and aren't counted. A jump whose first attack is a neutral
 skip (an air Yoga Teleport) isn't a jump-in either (2026-12-01).
 jump_type: 'jump', 'super jump' (C. Viper's High Jump, 2026-12-16) or 'arc special' (T-56, 2026-12-16: the first air attack is
@@ -41,6 +45,7 @@ CTX_WINDOW = REACT: a jump started that soon after the release was decided befor
 after it (in 2,500 sampled games the jumps right after a release stand above the steady rate up to about 10 frames).
 """
 import re
+import shared_core_projectiles as PJ
 from shotokan import movelabels as MV
 # Neutral skips (shog, 2026-12-01): specials that cover the distance in one move and skip footsies, so they aren't
 # anti-air chances (a jump that turns into an air teleport isn't a jump-in). shared_core_analyze.py gives hits they set up
@@ -61,7 +66,7 @@ FREE = {'FOOTWORK', 'WALK', 'STAND', 'SIT', 'SITD', 'STAND_TURN', 'SIT_TURN', 'D
 ATTACKS = ('ATCK', 'SPECIAL', 'SUPER', 'THROW', 'CATCH')
 GROUND_Y = 0.05
 ANTI_AIRED = ('anti-air', 'air-to-air', 'trade')
-ANSWERED = ANTI_AIRED + ('parried', 'landing punished')   # stopped: the jump-in got nothing
+ANSWERED = ANTI_AIRED + ('parried', 'perfect parried', 'landing punished')   # stopped: the jump-in got nothing
 SUPER_JUMP = 'BAS_Hi_JUMP'   # C. Viper's High Jump (shared_core_analyze.SUPER_JUMP)
 
 
@@ -141,7 +146,31 @@ def _dir(name):
     return None
 
 
-def jump_ins(fr, names, side_name, side_char, other, mname, pretty, rid):
+def perfect_parries(d):
+    """{side: {k: since}} of the perfect parries in a loaded capture, by the parrying side: k = the frame index the ParryJust stat
+    goes up on, since = the frame index from which a jump that is still in the air can have caused it.
+    A strike: k itself. A projectile: the frame it appeared on (its log says it was perfect parried on k), so a jump started
+    after that isn't what was parried; -1 (no jump) when its owner was in no move then: a later part of an object set up
+    before, as Arjun's Divine Pillar. A strike stops the defender for 1 frame and a projectile for 10 (2026-12-29: 1,104 and
+    143 parries under a jump, no other value), so a parried projectile the log doesn't show (mostly the late hits of one that hits
+    more than once: the log keeps the first contact) reads -1 too."""
+    fr = d['frames']; fidx = {f['i']: k for k, f in enumerate(fr) if 'i' in f}
+    thrown = {}
+    for o in PJ.instances(d.get('projectiles'), fidx, d.get('projectile_pos')):
+        if (o['code'] or 0) & PJ.PERFECT_PARRY: thrown.setdefault((o['side'], o['kc']), []).append(o['k0'] if fr[o['k0']][o['side']].get('act_st_name') in ATTACKS else -1)
+    out, prev = {'p1': {}, 'p2': {}}, {}
+    for s in d.get('stats') or []:
+        p, v = s.get('player'), (s.get('changed') or {}).get('ParryJust')
+        if v is None or p not in out: continue
+        if prev.get(p) is not None and v > prev[p] and s.get('frame') in fidx:
+            k = fidx[s['frame']]; own = thrown.get(('p2' if p == 'p1' else 'p1', k))
+            out[p][k] = max(own) if own else k if (fr[k][p].get('hitstop') or 0) <= 1 else -1
+        prev[p] = v
+    return out
+
+
+def jump_ins(fr, names, side_name, side_char, other, mname, pretty, rid, perfect):
+    """perfect: perfect_parries(d) of the same capture."""
     out = []
     for j in ('p1', 'p2'):
         d = other[j]; k = 1
@@ -173,6 +202,7 @@ def jump_ins(fr, names, side_name, side_char, other, mname, pretty, rid):
                 elif jh and x < land: res = 'air-to-air' if (D.get('posY') or 0) > GROUND_Y else 'anti-air'
                 elif jh: res = 'landing punished'
                 elif dh: res = 'hit'
+                elif perfect[d].get(x, -1) >= s0: res = 'perfect parried'   # no blockstun (T-292)
                 elif db: res = 'parried' if D.get('act_st_name') == 'PARRY' else 'blocked'
                 if res: at = x; break
             if jmove and is_neutral_skip(pretty(jmove, side_char[j])):   # e.g. a jump into an air Yoga Teleport: a neutral skip, not a jump-in

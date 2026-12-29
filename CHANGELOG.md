@@ -2,6 +2,9 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.5.45 (2026-12-29, Perfect parried jump-ins are their own result (T-292))
+- Bundled tools synced with T-292.
+
 ## 0.5.44 (2026-12-29, Hitbox libraries for Ken, Sagat, Akuma and M. Bison (T-295, T-296))
 - Bundled tools synced with T-295.
 - Bundled tools synced with T-296.

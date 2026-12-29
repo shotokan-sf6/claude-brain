@@ -25,7 +25,7 @@ def game_rows(path, jumps_only=False, whiffs_only=False):
     side_name = {'p1': 'p1', 'p2': 'p2'}   # sides stand in for names; mapped to player ids below
     other = {'p1': 'p2', 'p2': 'p1'}
     return (None if jumps_only else W.whiff_windows(fr, names, side_name, side_char, other, A.frame_data, A.mname, A.pretty, rid),
-            None if whiffs_only else J.jump_ins(fr, names, side_name, side_char, other, A.mname, A.pretty, rid))
+            None if whiffs_only else J.jump_ins(fr, names, side_name, side_char, other, A.mname, A.pretty, rid, J.perfect_parries(d)))
 
 
 def _read(job):
