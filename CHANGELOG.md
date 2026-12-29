@@ -2,6 +2,10 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.5.44 (2026-12-29, Hitbox libraries for Ken, Sagat, Akuma and M. Bison (T-295, T-296))
+- Bundled tools synced with T-295.
+- Bundled tools synced with T-296.
+
 ## 0.5.43 (2026-12-29, Wake-up reversals and OD labels corrected)
 - Bundled tools synced with T-289.
 - Bundled tools synced with T-290.
