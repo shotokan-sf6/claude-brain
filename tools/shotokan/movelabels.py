@@ -62,7 +62,9 @@ IDS = {
     'Dee Jay': {677: 'ATK_5MP_HP', 678: 'ATK_5MP_HP_HK', 681: 'ATK_8MP_HP', 921: 'SPA_MGUPPER_L', **_many('SPA_MGUPPER_PART_L', 922, 923), 925: 'SPA_MGUPPER_M',
                 **_many('SPA_MGUPPER_PART_M', 926, 927), 929: 'SPA_MGUPPER_H', **_many('SPA_MGUPPER_PART_H', 930, 931), 935: 'SPA_MGUPPER_OD',
                 **_many('SPA_MGUPPER_PART_OD', 936, 937, 938)},
+    # Honda's OD Sumo Smash and OD Oicho Throw have ids of their own under the plain names (T-290: 159 and 107 starts, all paid)
     'E Honda': {**_many('S_Headbutt_PART', 905, 907, 908), 913: 'S_Headbutt_PART_OD', 914: 'S_Headbutt_PART_OD', 650: 'ATK_8HP',
+                **_many('Hyakkan_START_OD', 949, 950, 951, 952), 957: 'Hyakkan_END_OD', 998: 'OICHO_Throw_NGS_OD',
                 **_many('ATK_88HP', 651, 652, 653)},
     'Guile': {**_many('SPA_SONICCROSS', 939, 940, 941, 942, 943, 944, 945, 947, 948, 949, 950, 951, 952, 955, 956, 957, 958, 959, 960, 961, 962),
               639: 'ATK_2MK_6MP', 654: 'ATK_2HK_3HK'},
@@ -82,6 +84,7 @@ IDS = {
              1012: 'SPA_MEXICANTYPHOON_START_OD', 1013: 'SPA_MEXICANTYPHOON_HIT_OD', 1015: 'SPA_MEXICANTYPHOON_HIT_OD'},
     # Luke's DDT (Flash Knuckle~PP) plays a motion named like the Drive Reversal; the air Flash Knuckle's _EX spends no Drive
     'Luke': {639: 'ATK_2HK_PART', 671: 'ATK_4HK_PART', 674: 'ATK_5LP_MP', 675: 'ATK_5LP_MP_HP', 936: 'SPA_DDT', 946: 'SPA_FlashKnuckle_Air', 967: 'SPA_SLAMDUNK'},
+    'M Bison': {943: 'HEADPRESS_START_OD', 944: 'HEADPRESS_AIR_OD'},   # OD Shadow Rise (T-290: 37 starts, all paid)
     'Mai': {1069: 'SPA_8PP_LAND', 1076: 'SPA_8PP_LAND'},
     'Marisa': {601: 'ATK_5LP_LP', 605: 'ATK_5MP_MP', 611: 'ATK_5HP_HP', 612: 'ATK_5HP_HP', 674: 'ATK_6HK_HK', 647: 'ATK_8MP_MP',
                **_S('SPA_DIMACH2', {924: 'L', 927: 'M', 930: 'H', 933: 'OD'}), 657: 'ATK_82HP', 658: 'ATK_82HP_PART',

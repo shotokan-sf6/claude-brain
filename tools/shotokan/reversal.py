@@ -11,7 +11,8 @@ the defender could reversal are scored:
       meaty (a strike) / throw / jump (a jump at the wake-up with no button recorded)  -> pressed into a possible reversal
       bait (first press whiffed) / block / walk back / held (no press in the oki window)  -> covered
       far: no oki string and the attacker more than FAR units away (not an oki situation; stored, not scored)
-  defender reversal (first action within REV_WINDOW frames of waking up): drive reversal, od (2-bar special; under 2 bars it
+  defender reversal (first action within REV_WINDOW frames of waking up; the end of a walk or crouch, or the first frame of a normal
+      that turns into the special, isn't one: T-289): drive reversal, od (2-bar special; under 2 bars it
       takes the last of the Drive and burns the defender out, od_spend, T-286), super, special
       (a meterless special on reversal timing, e.g. a DP or a fireball; nothing spent), else none. All are scored by outcome;
       the reversal counters (faced, hit, baited, round-costing, bait discipline) count only the ones that spend Drive or super
@@ -42,8 +43,9 @@ and rounds with a burnout (by super bars at its start) and how many were lost.
   write_calibration(cal)          backs the file up (<file>.bak-<date>-<HHMM>, beside it) and writes it
   backfill(db, only, workers)     every set from its captures (cli.py reversal backfill; backs up first)
   backfill_low_drive(db, workers) only the wake-ups that can be an OD paid with the last Drive (T-286)
+  backfill_missed(db, workers)    only the wake-ups whose special or super the first-action search missed (T-289)
 
-  py tools\\cli.py reversal backfill [--set KEY | --low-drive] [--workers N] | calibrate [--dry] | rescore | show SET_KEY [--player NAME]
+  py tools\\cli.py reversal backfill [--set KEY | --low-drive | --missed] [--workers N] | calibrate [--dry] | rescore | show SET_KEY [--player NAME]
 """
 import collections as C
 import datetime as _dt
@@ -206,16 +208,21 @@ def facts_from_capture(path, loaded=None):
                                'walk back' if any('BACKWARD' in n or n.startswith('BAS_DASH_B') for _, n in st) else
                                'jump' if any((x or '').startswith(('JUMP', 'SJUMP')) for x, _ in st) else 'held')
             # the defender's first action
-            k0 = None
-            for k in range(w, min(len(fr), w + REV_WINDOW + 1)):
+            k0 = None; last = min(len(fr) - 1, w + REV_WINDOW); moved = False
+            for k in range(w, last + 1):
                 stn = fr[k][o].get('act_st_name')
+                if stn == 'ATCK' and W.turned_special(fr, o, k, last): continue   # the buttons came a frame apart: the special is the action
+                if stn == 'ATCK' and moved: break   # a real normal out of that movement: the super or Drive Reversal after it isn't on wake-up
                 if stn in ('SPECIAL', 'SUPER', 'ATCK'):
                     k0 = k; break
-                # jumped, dashed / backdashed, parried, got hit or thrown: no reversal. The wake-up animation can run on as
-                # FOOTWORK (BAS_TECH_*) and a buffered input can show a frame of walking before the reversal (Akuma's SA2 at +2)
-                if stn in ('JUMP', 'JUMP_NORM', 'SJUMP', 'DASH', 'PARRY', 'DAMAGE', 'HOLD', 'CATCH', 'NOKI') or                         (stn == 'FOOTWORK' and not nm(o, k).startswith('BAS_TECH')):
+                # jumped, dashed / backdashed, parried, got hit or thrown: no reversal. FOOTWORK (the wake-up animation running on,
+                # and the end of a walk, a crouch or a guard) commits to nothing: the special comes right out of it (T-289)
+                if stn in ('JUMP', 'JUMP_NORM', 'SJUMP', 'DASH', 'PARRY', 'DAMAGE', 'HOLD', 'CATCH', 'NOKI'):
                     break
+                moved = moved or stn == 'FOOTWORK' and not nm(o, k).startswith('BAS_TECH')
             kind = level = move = None; dd = sd = 0.0; burn_after = 0
+            if k0 is not None and fr[k0][o].get('act_st_name') == 'ATCK' and nm(o, k0).startswith('ATK_') and not nm(o, k0).startswith(('ATK_CTA', 'ATK_SPA')):
+                k0 = None   # a real normal: a super it is cancelled into isn't a wake-up reversal (shog, 2026-12-29)
             if k0 is not None:
                 n0 = nm(o, k0); stn = fr[k0][o].get('act_st_name')
                 win = [k for k in range(w - 1, min(len(fr), k0 + 13)) if same(k)]   # the OD / Drive Reversal drain comes in the first frames
@@ -894,21 +901,37 @@ def backfill(db, only=None, workers=None, quiet=False):
 
 
 LOW_DRIVE = """w.reversal = 'special' AND w.def_burnout = 0 AND w.def_drive > 0 AND w.def_drive <= 1.5"""   # could be an OD paid with the last Drive
+# the wake-up option step read a special or super within REV_WINDOW frames and the reversal step none, or it named the super (or Drive Reversal) by the
+# normal that showed for a frame (T-289)
+MISSED = f"""w.def_frames <= {REV_WINDOW} AND (w.reversal IS NULL AND w.def_option IN ('invrev', 'armrev', 'nonrev', 'unkrev')
+    OR w.reversal IN ('super', 'drive reversal') AND w.reversal_move GLOB '[2-9][LMH][PK]*')"""
 
 
 def backfill_low_drive(db, workers=None, quiet=False):
-    """The stored wake-ups T-286 is about, without a full backfill: the 'special' rows of players who woke up with some Drive but
-    1.5 bars or less are read again from their captures, and the ones od_spend calls an OD replace their row. Then those sets
-    are rescored with their rev_* / wev_* counters. Every other row keeps its facts, and a second run finds nothing to change."""
+    """The stored wake-ups T-286 is about: ODs paid with 1.5 bars or less that read 'special'."""
+    out = backfill_rows(db, LOW_DRIVE, workers, quiet)
+    return dict(checked=out['checked'], games=out['games'], od=out['changed'], sets=out['sets'], skipped=out['skipped'])
+
+
+def backfill_missed(db, workers=None, quiet=False):
+    """The stored wake-ups T-289 is about: a special or super the reversal step didn't see."""
+    return backfill_rows(db, MISSED, workers, quiet)
+
+
+def backfill_rows(db, where, workers=None, quiet=False):
+    """Read only the games with a stored wake-up that meets `where` again from their captures, without a full backfill. Those rows
+    are replaced where the reversal or its move now reads differently, and their sets rescored with their rev_* / wev_* counters.
+    Every other row keeps its facts, and a second run finds nothing to change."""
     import sqlite3
     from concurrent.futures import ProcessPoolExecutor
     from . import store as STORE
     con = sqlite3.connect(db); STORE.ensure(con, db)
     from .store import chunk as _chunk   # T-150: clean points for the writer lock (a waiting short job gets in)
-    jobs, set_of, miss = [], {}, []
-    n = con.execute(f'SELECT COUNT(*) FROM wake_ups w WHERE {LOW_DRIVE}').fetchone()[0]
+    jobs, set_of, miss, want = [], {}, [], C.defaultdict(set)
+    for sk, rid, frame, did in con.execute(f'SELECT w.set_key, w.replay_id, w.frame, w.defender_id FROM wake_ups w WHERE {where}'):
+        want[sk].add((rid, frame, did))
     for sk, rid, cap in con.execute(f'''SELECT DISTINCT w.set_key, w.replay_id, g.capture_file FROM wake_ups w JOIN games g
-            ON g.set_key = w.set_key AND g.replay_id = w.replay_id WHERE {LOW_DRIVE} ORDER BY w.set_key, g.game_no''').fetchall():
+            ON g.set_key = w.set_key AND g.replay_id = w.replay_id WHERE {where} ORDER BY w.set_key, g.game_no''').fetchall():
         p = _capture_path(rid, cap); set_of[rid] = sk
         if p: jobs.append((rid, p))
         else: miss.append((rid, 'no capture'))
@@ -918,29 +941,32 @@ def backfill_low_drive(db, workers=None, quiet=False):
             _chunk(con)
             if err: miss.append((rid, err))
             else: facts[set_of[rid]][rid] = wakes
-    cal = load_calibration(); sets = fixed = 0
+    cal = load_calibration(); sets = 0; kinds = C.Counter()
     for sk, by in facts.items():
-        fixed_here = _fix_low_drive(con, sk, by, cal)
-        if fixed_here: sets += 1; fixed += fixed_here; con.commit()
+        got = _refill(con, sk, by, cal, want[sk])
+        if got: sets += 1; kinds.update(got); con.commit()
         _chunk(con)
     con.commit(); con.close()
     if not quiet:
         for rid, e in miss: print('WARNING not read:', rid, e)
-    return dict(checked=n, games=sum(map(len, facts.values())), od=fixed, sets=sets, skipped=len(miss))
+    return dict(checked=sum(map(len, want.values())), games=sum(map(len, facts.values())), changed=sum(kinds.values()), sets=sets,
+                skipped=len(miss), kinds=dict(kinds))
 
 
-def _fix_low_drive(con, set_key, facts, cal):
-    """One set of backfill_low_drive: facts {replay_id: wakes} -> how many rows became 'od' (0: nothing written)."""
+def _refill(con, set_key, facts, cal, want):
+    """One set of backfill_rows: facts {replay_id: wakes}, want {(replay_id, frame, defender_id)} -> the reversals of the rows
+    replaced (empty: nothing written)."""
     games = _set_games(con, set_key)
     charof = {k: v for rid, _, _, p1, p2, c1, c2 in games for k, v in (((rid, p1), c1), ((rid, p2), c2))}
     built = build_rows(con, set_key, [(g[0], {'p1': g[3], 'p2': g[4]}, {'p1': g[5], 'p2': g[6]}, facts[g[0]]) for g in games if g[0] in facts])
-    od = {(r['replay_id'], r['frame'], r['defender_id']): r for r in built if r['reversal'] == 'od'}
-    rows = _row_dicts(con, 'WHERE set_key = ?', (set_key,)); n = 0
+    key = lambda r: (r['replay_id'], r['frame'], r['defender_id'])
+    new = {key(r): r for r in built if key(r) in want}
+    rows = _row_dicts(con, 'WHERE set_key = ?', (set_key,)); got = []
     for r in rows:
-        new = od.get((r['replay_id'], r['frame'], r['defender_id'])) if r['reversal'] == 'special' else None
-        if new: r.update(new); n += 1
-    if n: _write(con, set_key, score_rows(rows, cal, round_losers(con, set_key)), None, charof, REV_KEYS)
-    return n
+        n = new.get(key(r))
+        if n and (n['reversal'], n['reversal_move']) != (r['reversal'], r['reversal_move']): r.update(n); got.append(n['reversal'] or 'none')
+    if got: _write(con, set_key, score_rows(rows, cal, round_losers(con, set_key)), None, charof, REV_KEYS)
+    return got
 
 
 # ---------------------------------------------------------------- show (examples for a set)

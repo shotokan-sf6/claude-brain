@@ -2,6 +2,12 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.5.43 (2026-12-29, Wake-up reversals and OD labels corrected)
+- Bundled tools synced with T-289.
+- Bundled tools synced with T-290.
+- Coaching rules: anti-air advice now compares the situation that led to the jump (neutral, after blocking, after attacking, or a repeat jump). (T-290)
+- Juri notes: how the 236K follow-ups are entered, and that a link resets the chain (from Cheez, not checked against captures yet). (T-290)
+
 ## 0.5.42 (2026-12-29, Round win chance refitted; Juri notes from Cheez)
 - Bundled tools synced: round win chance weights v3, where burnout costs more than before (T-12).
 - `sf6-drive-efficiency`: the corner is worth about 7% of max health, about 710 damage (T-12).

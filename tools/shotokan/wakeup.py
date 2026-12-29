@@ -160,6 +160,17 @@ def pressed_into(fr, o, k):
     return 'tech' if b & 0x90 == 0x90 else 'normal'
 
 
+def turned_special(fr, o, k, last):
+    """The normal showing at frame k is only the start of a special or super: that one follows it directly, within KARA frames
+    (the fastest normal is active on its 4th frame, so none can have hit) and by frame `last`. The reversal step's test (T-289);
+    defender_option's own also takes a throw."""
+    for j in range(k + 1, min(k + KARA, last) + 1):
+        st = fr[j][o].get('act_st_name')
+        if fr[j].get('round') != fr[k].get('round') or st not in ('ATCK', 'SPECIAL', 'SUPER'): return False
+        if st != 'ATCK': return True
+    return False
+
+
 def defender_option(fr, o, a, w, nm, char, pretty, wk, raw_hits, other, countered=()):
     """The defender's wake-up option (first action within OPT_WINDOW frames). wk: the reversal step's wake dict (its
     reversal, rev_level, rev_drive / rev_super, burnout_after), so a reversal it found is classified the same way.

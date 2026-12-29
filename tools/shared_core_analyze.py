@@ -933,6 +933,23 @@ def special_base(n, letters=False):
     return m.group(0) if pre == 'SPA_' else pre + m.group(0)
 
 
+def special_family(n, char=None):
+    """special_base, or '~' + the prefix of a special in OTHER_SPECIALS; None when n is neither. The '~' keeps M. Bison's Shadow Rise
+    (HEADPRESS_*) apart from the Head Press done out of it (SPA_HEADPRESS_K): two moves, each with its own Drive cost."""
+    return special_base(n) or next(('~' + p for p in OTHER_SPECIALS.get(char, ()) if (n or '').startswith(p)), None)
+
+
+def became_od(fr, s, k, is_od):
+    """The special started at frame k turned into another id within OD_SWITCH frames, one the move id map knows as OD: the
+    second button of an OD came a frame late. The Drive goes after the switch, so it was paid by that id (T-290)."""
+    was = fr[k][s]['action_id']
+    for j in range(k + 1, min(len(fr), k + OD_SWITCH + 1)):
+        a = fr[j].get(s)
+        if not a or a.get('act_st_name') != 'SPECIAL' or fr[j].get('round') != fr[k].get('round'): return False
+        if a.get('action_id') != was: return is_od(a['action_id'])
+    return False
+
+
 def enhanced_name(n, char=None):
     return any((n or '').startswith(p) for p in ENHANCED_EX.get(char, ()))
 
@@ -1181,6 +1198,9 @@ def label_ed_flicker(fr, hits, s, nm):
 
 
 OD_SWITCH = 3       # most frames an OD special stays in its L / M / H id before the second button makes it the OD id (T-219)
+# specials whose raw names have none of SPECIAL_STYLES' prefixes and that have an OD version (T-290): the late second button reads them too
+OTHER_SPECIALS = {'E Honda': ('S_Headbutt', 'HyakuretsuHarite', 'Hyakkan', 'OICHO_Throw'), 'Ingrid': ('214P',), 'M Bison': ('HEADPRESS',)}
+OD_EX = re.compile(r'_Ex(_|$)')   # E. Honda's spelling: S_Headbutt_Ex
 OLD_PATCH = '0'      # sorts before every patch: actionids.entry answers from the oldest patch in the map (T-219)
 HOLD_ID = 7700000    # + the game's id: a part of a held use (movelabels.HOLDS)
 TAP_ID = 7600000     # + the game's id: a tap's second part whose id is a move of its own elsewhere (Alex's 977)
@@ -1342,6 +1362,7 @@ def label_capture(d):
         if ch == 'Ed': label_ed_5hp(d, fr, s, nm)   # his 5HP starts in SPA_SP5_START, tapped or held (T-196)
         strengths = name_strengths(nm.values())   # from the names before step 2
         starts = C.defaultdict(lambda: [0, 0])
+        is_od = lambda i: ((_pa and _pa.entry(ch, i, patch_)) or {}).get('status') == 'od'
         for k in range(1, len(fr)):
             a, b = fr[k].get(s), fr[k - 1].get(s)
             if not a or not b or a['action_id'] == b['action_id']: continue
@@ -1349,10 +1370,11 @@ def label_capture(d):
             if special_split(n_)[0]:
                 late = b.get('act_st_name') == 'SPECIAL'   # started out of another special (Alex's OD Power Bomb from Flash Chop,
                 # Cammy's OD Cannon Strike when the kick changes on the next frame): counts only as an OD the id map knows (T-219)
-                known = ((_pa and _pa.entry(ch, a['action_id'], patch_)) or {}).get('status') == 'od'
+                known = is_od(a['action_id'])
                 if late and not known: continue
                 low = min(x[s]['drive'] for x in fr[k:k + 12] if x.get(s)); drop = b['drive'] - low
                 paid = drop >= 15000 or known and drop > 0 == low   # an OD done with under 2 bars takes the last of them: burnout (T-219)
+                if paid and not known and became_od(fr, s, k, is_od): continue   # the OD id it became pays: this one is no OD (T-290)
                 if paid or not late: starts[a['action_id']][0 if paid else 1] += 1
         for aid, (od, no) in starts.items():
             key = '%04d' % aid
@@ -1372,12 +1394,13 @@ def label_capture(d):
             was_ = (fr[k - 1].get(s) or {}).get('action_id')
             if was_ is None or was_ == a['action_id'] or a.get('act_st_name') != 'SPECIAL' or fr[k - 1][s].get('act_st_name') != 'SPECIAL': continue
             n_, was = nm.get('%04d' % a['action_id'], ''), nm.get('%04d' % was_, '')
-            if not od_name(n_, ch) or not special_split(n_)[0] or od_name(was, ch) or not special_split(was)[0]: continue
+            fam, fam_was = special_family(n_, ch), special_family(was, ch)
+            if not fam or not fam_was or not (od_name(n_, ch) or OD_EX.search(n_)) or od_name(was, ch) or OD_EX.search(was): continue
             j = k
             while j and k - j <= OD_SWITCH and (fr[j - 1].get(s) or {}).get('action_id') == was_ and fr[j - 1].get('round') == fr[k].get('round'): j -= 1
             before = (fr[j - 1].get(s) or {}) if j else {}
             if k - j > OD_SWITCH or (before.get('act_st_name') == 'SPECIAL'   # the move itself, or a later part of one
-                                     and special_base(nm.get('%04d' % before.get('action_id', -1), '')) == special_base(was)): continue
+                                     and special_family(nm.get('%04d' % before.get('action_id', -1), ''), ch) == fam_was): continue
             paid = [x[s].get('drive') for x in fr[max(0, j - 2):k + 12] if x.get(s) and x[s].get('drive') is not None]
             if not paid or not (paid[0] - min(paid) >= 15000 or paid[0] > min(paid) == 0): continue   # no Drive spent (2 bars or the last of it)
             for i in range(j, k): fr[i][s]['action_id'] = a['action_id']

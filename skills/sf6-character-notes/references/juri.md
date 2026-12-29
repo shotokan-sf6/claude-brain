@@ -21,6 +21,8 @@ Notation (2026-12-29, after a Discord poll): `,` = link, `>` = cancel. `[P]` = h
 **How the 236K specials chain**
 - Normal versions cost one stock each, the first included. An OD first one (236KK) costs no stock; each follow-up costs one.
 - Any order, each special once per chain, on hit or block only, never on whiff. Starting with 236MK is poor for damage and oki.
+- Only the first special needs the motion; each follow-up is just its kick button. Cheez writes it that way: 236LK > MK means Saihasho (236LK) cancelled into 236MK, not a standing MK.
+- A link resets the chain, so a special can be used again after one: 5HP > 236LK > MK, 6MP > 214KK, 6MP > 236HK > LK. It needs 3 stocks to start: the first chain spends 2, OD Fuhajin (214KK) gives 1 back, and the last chain spends 2.
 
 **What combos**
 - 214LK into 236LK on a normal hit: never.
