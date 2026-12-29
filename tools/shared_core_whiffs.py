@@ -52,6 +52,9 @@ against an opponent who was attacking; "reach" (all contacts) when that has unde
 import json, os, re
 
 _BOX = {}
+# ATK_5MK_MK, ATK_5LK_TC_2, ATK_5MPTC_P: the later hits of a target combo carry the first button's input in their name (T-298).
+# ATK_2HP_H, ATK_2HK_GRD are parts of the button itself and stay.
+FOLLOW_UP = re.compile(r'ATK_[1-9][LMH][PK](_?TC|_[LMH]?[PK](?![A-Z]))')
 
 
 def box_lib(char):
@@ -63,6 +66,7 @@ def box_lib(char):
             lib = json.load(open(p, encoding='utf-8'))
             lib['_by_input'] = {}
             for m in lib['moves'].values():
+                if FOLLOW_UP.match(m['name'] or ''): continue   # a target combo's later hit: its reach isn't the button's
                 k = move_key(m['name'])
                 r = m.get('reach_start', m.get('reach')) if k != 'LPLK' else m.get('throw_reach')
                 if k and r is not None: lib['_by_input'][k] = max(r, lib['_by_input'].get(k, r))

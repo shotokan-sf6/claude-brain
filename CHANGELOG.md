@@ -2,6 +2,9 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.5.46 (2026-12-29, Hitbox libraries for eight more characters; target-combo reach fix (T-297, T-298))
+- Bundled tools synced with T-297 and T-298.
+
 ## 0.5.45 (2026-12-29, Perfect parried jump-ins are their own result (T-292))
 - Bundled tools synced with T-292.
 
