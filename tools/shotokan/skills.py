@@ -26,6 +26,7 @@ LOCAL = {'sf6-coach-coosco': 'Coosco material', 'sf6-coach-doctaafrikan': 'priva
          'shotokan-coach-dywtaste': "one player's preferences", 'shotokan-coach-cheez': "one player's preferences",
          'shotokan-coach-exous': "one player's preferences", 'shotokan-coach-ecason': "one player's preferences",
          'shotokan-coach-schmiddy': "one player's preferences", 'shotokan-coach-rrdoubler': "one player's preferences",
+         'shotokan-coach-yamakookie': "one player's preferences",
          'shotokan-drill-creation': 'third-party training mod internals, probe history (T-178)'}
 LOCAL_SUFFIX = '-exdojo'                     # every E.X. Dojo lens skill
 REPO_ONLY = {'plugin': ['shotokan-setup']}   # skills that exist only in a repo

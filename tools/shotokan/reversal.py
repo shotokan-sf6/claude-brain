@@ -11,7 +11,8 @@ the defender could reversal are scored:
       meaty (a strike) / throw / jump (a jump at the wake-up with no button recorded)  -> pressed into a possible reversal
       bait (first press whiffed) / block / walk back / held (no press in the oki window)  -> covered
       far: no oki string and the attacker more than FAR units away (not an oki situation; stored, not scored)
-  defender reversal (first action within REV_WINDOW frames of waking up): drive reversal, od (2-bar special), super, special
+  defender reversal (first action within REV_WINDOW frames of waking up): drive reversal, od (2-bar special; under 2 bars it
+      takes the last of the Drive and burns the defender out, od_spend, T-286), super, special
       (a meterless special on reversal timing, e.g. a DP or a fireball; nothing spent), else none. All are scored by outcome;
       the reversal counters (faced, hit, baited, round-costing, bait discipline) count only the ones that spend Drive or super
       (frame_data has no invincibility data to tell a meterless DP from a wake-up fireball).
@@ -40,8 +41,9 @@ and rounds with a burnout (by super bars at its start) and how many were lost.
   calibrate(con)                  -> the calibration dict (written to tools\\reversal_calibration.json by the CLI)
   write_calibration(cal)          backs the file up (<file>.bak-<date>-<HHMM>, beside it) and writes it
   backfill(db, only, workers)     every set from its captures (cli.py reversal backfill; backs up first)
+  backfill_low_drive(db, workers) only the wake-ups that can be an OD paid with the last Drive (T-286)
 
-  py tools\\cli.py reversal backfill [--set KEY] [--workers N] | calibrate [--dry] | rescore | show SET_KEY [--player NAME]
+  py tools\\cli.py reversal backfill [--set KEY | --low-drive] [--workers N] | calibrate [--dry] | rescore | show SET_KEY [--player NAME]
 """
 import collections as C
 import datetime as _dt
@@ -133,6 +135,20 @@ def _min_invincible_bars(char):
 
 # ---------------------------------------------------------------- capture pass (one game)
 
+def od_spend(fr, o, win, dd, raw, char):
+    """True when the special the defender o started on wake-up was paid for with Drive: an OD. win: the frame indexes from the one
+    before the wake-up to 12 after the special's start; dd: the bars that went in them; raw: its name in the capture.
+    An OD costs 2 bars. Done with less it takes what is left and burns the player out (T-286, 2026-12-28), so the drain is under
+    2 bars: then it's an OD when the gauge went to 0 and either the move is labelled (OD) or the player was still in the
+    special when it did (E. Honda's whiffed OD Oicho Throw has no OD label). A plain special spends nothing: a gauge that empties
+    after the player was hit out of one is Drive damage, and a 1-bar special (shared_core_analyze.ONE_BAR) is no OD."""
+    import shared_core_analyze as A
+    if dd >= 1.5: return True
+    z = next((k for k in win if (fr[k][o].get('drive') or 0) <= 0), None)
+    if dd <= 0 or z is None: return False
+    return '(OD)' in A.pretty(raw or '', char) or fr[z][o].get('act_st_name') == 'SPECIAL' and not A.ONE_BAR.match(raw or '')
+
+
 def facts_from_capture(path, loaded=None):
     """One game's capture -> (wakes, exposure). wakes: a dict per defender wake-up (side names 'p1' / 'p2'); exposure:
     {side: {counter: value}} for BURN_KEYS. Nothing here reads the database. loaded: (d, char, names) when the caller has
@@ -215,7 +231,7 @@ def facts_from_capture(path, loaded=None):
                     kind = 'super'
                     level = next((SUPER_STATS[x] for x in stats if x in SUPER_STATS), None) or \
                         ('CA' if n0.startswith('CAA') else f'SA{min(3, max(1, round(sd)))}' if sd >= 0.9 else None)
-                elif stn == 'SPECIAL' and dd >= 1.5 and not n0.startswith(('ATK_CTA', 'DPA')):
+                elif stn == 'SPECIAL' and not n0.startswith(('ATK_CTA', 'DPA')) and od_spend(fr, o, win, dd, n0, char[o]):
                     kind = 'od'
                 elif stn == 'SPECIAL' and not n0.startswith(('ATK_CTA', 'DPA', 'NG')):
                     kind = 'special'
@@ -875,6 +891,56 @@ def backfill(db, only=None, workers=None, quiet=False):
         _chunk(con)
     con.commit(); con.close()
     return dict(sets=n, games=len(facts), skipped=miss)
+
+
+LOW_DRIVE = """w.reversal = 'special' AND w.def_burnout = 0 AND w.def_drive > 0 AND w.def_drive <= 1.5"""   # could be an OD paid with the last Drive
+
+
+def backfill_low_drive(db, workers=None, quiet=False):
+    """The stored wake-ups T-286 is about, without a full backfill: the 'special' rows of players who woke up with some Drive but
+    1.5 bars or less are read again from their captures, and the ones od_spend calls an OD replace their row. Then those sets
+    are rescored with their rev_* / wev_* counters. Every other row keeps its facts, and a second run finds nothing to change."""
+    import sqlite3
+    from concurrent.futures import ProcessPoolExecutor
+    from . import store as STORE
+    con = sqlite3.connect(db); STORE.ensure(con, db)
+    from .store import chunk as _chunk   # T-150: clean points for the writer lock (a waiting short job gets in)
+    jobs, set_of, miss = [], {}, []
+    n = con.execute(f'SELECT COUNT(*) FROM wake_ups w WHERE {LOW_DRIVE}').fetchone()[0]
+    for sk, rid, cap in con.execute(f'''SELECT DISTINCT w.set_key, w.replay_id, g.capture_file FROM wake_ups w JOIN games g
+            ON g.set_key = w.set_key AND g.replay_id = w.replay_id WHERE {LOW_DRIVE} ORDER BY w.set_key, g.game_no''').fetchall():
+        p = _capture_path(rid, cap); set_of[rid] = sk
+        if p: jobs.append((rid, p))
+        else: miss.append((rid, 'no capture'))
+    facts = C.defaultdict(dict)
+    with ProcessPoolExecutor(max_workers=workers or max(1, (os.cpu_count() or 2) - 1)) as ex:
+        for rid, wakes, exp, err in ex.map(_job, jobs, chunksize=4):
+            _chunk(con)
+            if err: miss.append((rid, err))
+            else: facts[set_of[rid]][rid] = wakes
+    cal = load_calibration(); sets = fixed = 0
+    for sk, by in facts.items():
+        fixed_here = _fix_low_drive(con, sk, by, cal)
+        if fixed_here: sets += 1; fixed += fixed_here; con.commit()
+        _chunk(con)
+    con.commit(); con.close()
+    if not quiet:
+        for rid, e in miss: print('WARNING not read:', rid, e)
+    return dict(checked=n, games=sum(map(len, facts.values())), od=fixed, sets=sets, skipped=len(miss))
+
+
+def _fix_low_drive(con, set_key, facts, cal):
+    """One set of backfill_low_drive: facts {replay_id: wakes} -> how many rows became 'od' (0: nothing written)."""
+    games = _set_games(con, set_key)
+    charof = {k: v for rid, _, _, p1, p2, c1, c2 in games for k, v in (((rid, p1), c1), ((rid, p2), c2))}
+    built = build_rows(con, set_key, [(g[0], {'p1': g[3], 'p2': g[4]}, {'p1': g[5], 'p2': g[6]}, facts[g[0]]) for g in games if g[0] in facts])
+    od = {(r['replay_id'], r['frame'], r['defender_id']): r for r in built if r['reversal'] == 'od'}
+    rows = _row_dicts(con, 'WHERE set_key = ?', (set_key,)); n = 0
+    for r in rows:
+        new = od.get((r['replay_id'], r['frame'], r['defender_id'])) if r['reversal'] == 'special' else None
+        if new: r.update(new); n += 1
+    if n: _write(con, set_key, score_rows(rows, cal, round_losers(con, set_key)), None, charof, REV_KEYS)
+    return n
 
 
 # ---------------------------------------------------------------- show (examples for a set)

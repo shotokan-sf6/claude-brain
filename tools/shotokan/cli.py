@@ -113,6 +113,7 @@ Database and outputs
   drc backfill [--set KEY]                the per-set 2MK Drive Rush counters (set_stats / game_stats drc_*, ingest step `drc`)
                                           from the stored events / hits / press_outcomes, no captures (backs up first)
   reversal backfill [--set KEY] [--workers N]   wake_ups + reversal economy / burnout exposure counters from the captures (backs up first)
+  reversal backfill --low-drive [--workers N]   only the stored wake-ups that can be an OD paid with under 2 Drive bars (T-286; about 1 min)
   reversal calibrate [--dry]              bar / burnout / insurance / oki values from sf6.db -> tools\\reversal_calibration.json (backed up first)
   reversal rescore                        recompute wake-up scores and rev_* counters with the current calibration (DB only)
   reversal show SET_KEY [--player NAME]   one set's scored wake-ups from the attacker's side (examples for a review)
@@ -821,9 +822,11 @@ def _main(argv=None):
         db = store.default_db()
         if sub == 'backfill':
             ap = argparse.ArgumentParser(prog='cli.py reversal backfill'); ap.add_argument('--set'); ap.add_argument('--workers', type=int)
+            ap.add_argument('--low-drive', action='store_true', help='only the wake-ups that can be an OD paid with the last Drive (T-286)')
             a = ap.parse_args(rest)
+            if a.set and a.low_drive: ap.error('--low-drive covers every set')
             print('backup:', store.backup_recent(db, 'reversal-backfill'))
-            print(RV.backfill(db, a.set, a.workers))
+            print(RV.backfill_low_drive(db, a.workers) if a.low_drive else RV.backfill(db, a.set, a.workers))
         elif sub == 'calibrate':
             con = store.connect(readonly=True); cal = RV.calibrate(con); con.close()
             if '--dry' in rest:
@@ -838,7 +841,7 @@ def _main(argv=None):
             a = ap.parse_args(rest)
             con = store.connect(readonly=True); print(RV.show(con, a.set_key, a.player, a.limit)); con.close()
         else:
-            sys.exit('reversal backfill [--set KEY] [--workers N] | calibrate [--dry] | rescore | show SET_KEY [--player NAME] [--limit N]')
+            sys.exit('reversal backfill [--set KEY | --low-drive] [--workers N] | calibrate [--dry] | rescore | show SET_KEY [--player NAME] [--limit N]')
         return
     if cmd == 'wakeup':   # 2026-12-16: wake-up options, backdash / air options, option EV (shotokan/wakeup.py)
         from shotokan import store, wakeup as WK

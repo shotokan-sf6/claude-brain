@@ -2,6 +2,10 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.5.41 (2026-12-28, T-286: OD wake-up reversals paid with the last Drive count as ODs; practice group rule)
+- Bundled tools synced with T-286.
+- `sf6-coach-shog`: Structure note #12 (likely), what a practice group never shows its players: list what ranked opponents do often and the group rarely does, and drill the answers before a session. (T-286)
+
 ## 0.5.40 (2026-12-28, Lethal check: scale borrowed super damage to the route's length)
 - Bundled tools synced with T-285.
 
