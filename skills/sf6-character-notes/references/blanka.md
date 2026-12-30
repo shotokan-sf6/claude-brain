@@ -9,25 +9,25 @@ Button and special notes from Merlin (Blanka player, 2026-12-09), fact-checked a
 
 **Neutral and pokes**
 - **2MP:** reaches further than 2MK, but the longest hitbox only comes out on frame 11, so treat it as an 11-frame neutral button. Hit-confirmable, especially when Drive Rush cancelling. Follow-ups: 5HK on hit, 4MK or 5LK on block. Data: second most common starter (139 hits, 70 counter hits, 25 punish counters); -5 on block.
-  - **Notables (Shigematsu, ACQUA, 2026-12-09):** matches, and it's their main neutral button: 1.35 presses a round (+189 a press; Merlin 0.50, -99). 2MP > DRC > 5HK > 4HP > Coward Crouch > Vertical Rolling (M) 26 times.
+  - **Notables (Shigematsu, ACQUA, 2026-12-09):** matches, and it's their main neutral button: 1.35 presses a round (+189 a press; Merlin 0.50, -99). 2MP > DRC > 5HK > 5HP > Coward Crouch > Vertical Rolling (M) 26 times.
 - **5MP:** good poke, hit-confirms into super, a good round ender. Data: -4 on block; 60 hits, mostly counter hits.
   - **Notables (Shigematsu, ACQUA, 2026-12-09):** used as a plain poke (0.68 a round, +21); 55 of 57 hits left as one hit, only 2 into a super. The super confirm is rare at their level.
 - **2HP:** long-range poke, oki on counter hit. -5 on block.
   - **Notables (Shigematsu, ACQUA, 2026-12-09):** matches; their second button (1.01 a round, about even at -34; Merlin 0.14).
 - **6HP:** long-range poke, use at tip range; cancel into coward crouch > lift > hop for oki. -15 on block, so only at tip range.
-  - **Notables (Shigematsu, ACQUA, 2026-12-09):** not checkable: no Blanka press in sf6.db is labelled 6HP (likely named something else by the analyzer).
+  - **Notables (Shigematsu, ACQUA, 2026-12-09):** not recounted yet. Until 2026-12-30 the analyzer called their 6HP "5HP", so it was listed as missing here.
 - **5MK:** spacing traps and plus-on-block pressure (often after OD Electric Thunder). Option select into coward crouch > lift on counter hit for meterless reward. -2 on block.
   - **Notables (Shigematsu, ACQUA, 2026-12-09):** rarely raw (0.10 a round); mostly the link after 4MK and 6MK (4MK > 5MK > Electric Thunder 11 times).
 
 **Counter-hit and punish-counter starters**
 - **4MK:** counter hits, punish counters, and Drive Rush hit-confirm into 5HP. Good range against standing opponents, but risky. Drive Rush 4MK on block frame-traps into 4MK. Data: +2 on block (+6 after Drive Rush, which fits the frame trap); 131 hits, 91 counter hits.
-  - **Notables (Shigematsu, ACQUA, 2026-12-09):** matches: +291 a press, got them hit only 7% (Merlin 29%); their main anti-air. Their 4MK routes continue with 4HP, not 5HP (see the open question below).
+  - **Notables (Shigematsu, ACQUA, 2026-12-09):** matches: +291 a press, got them hit only 7% (Merlin 29%); their main anti-air. Their 4MK routes continue with 5HP.
 - **6MK:** the usual punish-counter starter for spaced punishes like shimmies (it moves forward, which steadies the spacing). Punish counter links into 5HP; counter hit links into 5MK, which cancels into OD Backstep Rolling. Data: 52 hits, 14 punish counters; whiff punished 10 times, so it isn't free in neutral.
-  - **Notables (Shigematsu, ACQUA, 2026-12-09):** matches: +530 a press, into 4HP > Coward Crouch > Vertical Rolling (Merlin +43, usually left as one hit).
+  - **Notables (Shigematsu, ACQUA, 2026-12-09):** matches: +530 a press, into 5HP > Coward Crouch > Vertical Rolling (Merlin +43, usually left as one hit).
 - **5HK:** situational anti-air. It doesn't combo well without a punish counter and loses to many jump-ins. Punish counters only work well up close; spaced counter hit 5HK > SA1, punish counter 5HK > SA3 or OD Electric Thunder. Data: 137 hits, 54 of them punish counters, which supports the reward claim; -4 on block.
-  - **Notables (Shigematsu, ACQUA, 2026-12-09):** matches: +686 a press, often against jumps; routes through 4HP > Coward Crouch (Merlin the same rate, +685).
+  - **Notables (Shigematsu, ACQUA, 2026-12-09):** matches: +686 a press, often against jumps; routes through 5HP > Coward Crouch (Merlin the same rate, +685).
 - **5HP:** rarely a raw starter; used in setups, usually cancelled into SA2 or OD Electric Thunder. Drive Impact combo starter.
-  - **Notables (Shigematsu, ACQUA, 2026-12-09):** matches: raw 0.09 a round; Drive Impact > 4HP > Coward Crouch > Vertical Rolling is their Drive Impact route.
+  - **Notables (Shigematsu, ACQUA, 2026-12-09):** Drive Impact > 5HP > Coward Crouch > Vertical Rolling is their Drive Impact route. (The "raw 0.09 a round" that stood here counted 6HP.)
 
 **Anti-airs**
 - **4MK is the default anti-air.** Cancel into hop for pressure.
@@ -73,7 +73,7 @@ Button and special notes from Merlin (Blanka player, 2026-12-09), fact-checked a
 - Light combos can also end in medium ball or light Vertical Rolling if the player confirms standing vs crouching, which allows longer light strings. Example: 2LK, 2LP, 2LP xx [2]8LK.
 - Data: matches what Blanka players do. 5LK > Electric Thunder (48), 2LP > Electric Thunder (18), 5LK > 2LP > Electric Thunder (12), and 2LK > 2LP > Vertical Rolling (M) (9; labelled Backstep Rolling before the 2026-12-09 fix).
 
-**Open question for Merlin (2026-12-09):** the notes say punish counter 6MK links into 5HP and Drive Rush 4MK confirms into 5HP, but every Blanka route in sf6.db shows 4HP there (4MK > 4HP, 6MK > 4HP, Drive Impact > 4HP > Coward Crouch), never 5HP. Either the analyzer labels that button 4HP, or the players use a different route. Likely answer (2026-12-09): it's 5HP input while holding back to keep the charge; the wiki lists no 4HP for Blanka, so the capture's "4HP" is likely 5HP with back held. The player to confirm with Merlin; if confirmed, add a Blanka alias so the analyzer names it 5HP (charge held).
+**5HP and 6HP (answered 2026-12-30):** Blanka has no 4HP. The game's own move list calls their 5HP "4HP" and their 6HP "5HP", and the analyzer took the names over until 2026-12-30. The stick at the press shows it: over 1,010 games "4HP" was pressed neutral 2,774 times and with back held 126 times, "5HP" with forward all 371 times. So Merlin's notes were right: 6MK and Drive Rush 4MK go into 5HP. On block 5HP is -3 and 6HP is -15. Reviews and reports from before then can still say 4HP (their 5HP) and 5HP (their 6HP).
 
 **Review checks for Blanka players**
 - Blocked balls: light and medium are punishable. Heavy and OD usually end out of reach, so don't count them as missed punishes.

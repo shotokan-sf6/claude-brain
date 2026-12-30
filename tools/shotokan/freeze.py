@@ -132,6 +132,8 @@ n = lambda p: os.path.normcase(os.path.abspath(p or '.'))
 drop = {n(os.environ.get('SHOTOKAN_LIVE_TOOLS')), n(os.getcwd())}
 sys.path[:] = [code] + [p for p in sys.path if p and n(p) not in drop]
 sys.argv = [os.path.join(code, 'cli.py'), label, '(frozen)']
+if kw.startswith('@'):   # T-306: the arguments in a file (rerun)
+    with open(kw[1:], encoding='utf-8') as fh: kw = fh.read()
 r = getattr(importlib.import_module(mod), fn)(**json.loads(kw))
 if isinstance(r, dict): r = r.get('exit_code')   # a run's state (reanalyze): stopped or failed is not 0 (T-223)
 sys.exit(r if isinstance(r, int) and not isinstance(r, bool) else 0)
@@ -150,8 +152,11 @@ def rerun(dest, module, func, kwargs, label, log=lambda m: print(m, flush=True))
     env = dict(os.environ, SHOTOKAN_HOME=paths.HOME, SHOTOKAN_DB=paths.DB, PYTHONUTF8='1',
                **{ENV: man['fingerprint'], ENV_DIR: code, ENV_LIVE: paths.TOOLS})
     rc = None
+    args = os.path.join(dest, 'args.json')   # a file, not the command line: Windows takes 32,767 characters, about 1,200 set keys (T-306)
+    with open(args, 'w', encoding='utf-8') as fh:
+        json.dump(kwargs, fh)
     try:
-        p = subprocess.Popen([sys.executable, '-c', BOOT, code, module, func, json.dumps(kwargs), label], env=env)
+        p = subprocess.Popen([sys.executable, '-c', BOOT, code, module, func, '@' + args, label], env=env)
         while rc is None:
             try:
                 rc = p.wait()

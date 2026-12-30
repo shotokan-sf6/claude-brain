@@ -266,8 +266,10 @@ Database and outputs
                                           the sweep share of whiff punishes by MR band
   whiffs learn [--dry]                    T-137: the learned hurtbox fronts of whiffed moves without a box library (per character
                                           and move, from the punished whiffs in sf6.db) -> tools\\frame_data\\whiff_front.json (reads sf6.db only)
-  whiffs backfill [--set KEY] [--workers N]  whiff_windows and the whiff counters (whiff_chances, whiff_punishes, ...) from the
-                                          captures, jump_ins untouched, no re-analysis (backs up first; after whiffs learn)
+  whiffs backfill [--set KEY | --char A,B [--without C,D]] [--workers N]  whiff_windows and the whiff counters (whiff_chances, whiff_punishes, ...) from the
+                                          captures, jump_ins untouched, no re-analysis (backs up first; after whiffs learn). --char: the
+                                          sets with one of these characters, --without: but none of those (after new box files, T-306);
+                                          whole sets are written 25 at a time, a waiting short job gets in between
   slides mark [--dry] | backfill [--set KEY] | table  slides (T-37): write the slide marks into frame_data\\<char>.json, the
                                           sl_* counters (and the sweeps step's wp_slide) from the database (backs up first), slides by character
   jumps retype [--set KEY] | table        jump types (T-56): jump_ins.jump_type 'arc special' from the stored labels
@@ -294,7 +296,7 @@ Database and outputs
                                           derived tables in rebuild order, jump_ins and reversal rescore (backs up first)
   superjump show SET_KEY [--player NAME]  one set's super jumps, SJC routes and Drive by category
   superjump table                         C. Viper's jumps, anti-airs and Drive per round (as and against her; for sf6-character-notes)
-  reanalyze --live [--limit N] [--sets KEY,... | --char NAME] [--workers N] [--resume] [--skip-post] [--max-errors N] [--strict] [--out DIR]
+  reanalyze --live [--limit N] [--sets KEY,... | --char NAME,...] [--workers N] [--resume] [--skip-post] [--max-errors N] [--strict] [--out DIR]
                                           full re-analysis of every stored set (shotokan/reanalyze.py, T-51): the analyzer in N
                                           processes, the normal ingest serially (one writer) keeping the review layer as stored,
                                           then --post; one session lock (waits, never forces), one backup, progress in
@@ -1372,12 +1374,18 @@ def _main(argv=None):
             print(f"{sum(len(v) for v in t['fronts'].values())} moves over {len(t['fronts'])} characters"
                   + ('' if a.dry else ' -> ' + WF.write(t)))
         elif sub == 'backfill':
-            ap = argparse.ArgumentParser(prog='cli.py whiffs backfill'); ap.add_argument('--set'); ap.add_argument('--workers', type=int); a = ap.parse_args(rest)
-            db = store.default_db()
+            ap = argparse.ArgumentParser(prog='cli.py whiffs backfill'); ap.add_argument('--set'); ap.add_argument('--workers', type=int)
+            ap.add_argument('--char'); ap.add_argument('--without'); a = ap.parse_args(rest)
+            if a.set and a.char or a.without and not a.char: sys.exit('--char goes without --set, --without with --char')
+            db = store.default_db(); keys = None
+            if a.char:
+                con = store.connect(readonly=True); keys = store.sets_with(con, a.char.split(','), (a.without or '').split(',')); con.close()
+                print(len(keys), 'sets')
+                if not keys: sys.exit(f'no set with {a.char}')
             print('backup:', store.backup_recent(db, 'whiffs-backfill'))
-            print(WF.backfill(db, a.set, a.workers))
+            print(WF.backfill(db, a.set, a.workers, keys))
         else:
-            sys.exit('whiffs learn [--dry] | backfill [--set KEY] [--workers N]')
+            sys.exit('whiffs learn [--dry] | backfill [--set KEY | --char A,B [--without C,D]] [--workers N]')
         return
     if cmd == 'turns':   # 2026-12-26: the press-by-press tables from the captures, without a re-analysis (T-263, shotokan/turnsfill.py)
         from shotokan import store, turnsfill as TF
@@ -1588,7 +1596,7 @@ def _main(argv=None):
         ap.add_argument('--post', action='store_true'); ap.add_argument('--skip-post', action='store_true')
         ap.add_argument('--max-errors', type=int); ap.add_argument('--strict', action='store_true'); ap.add_argument('--out'); ap.add_argument('--live', action='store_true')
         ap.add_argument('--steps')   # 2026-12-17: --post --steps spectra,archetypes
-        ap.add_argument('--char')   # 2026-12-27 (T-265): every set with this character, after a change to its move names
+        ap.add_argument('--char')   # 2026-12-27 (T-265): every set with this character (T-306: or one of these, A,B), after a change to its move names
         a = ap.parse_args(argv[1:])
         if a.post and (a.dry or a.resume or a.limit or a.sets or a.skip_post):
             sys.exit('--post runs alone (with --live / --out DIR / --steps at most)')
@@ -1599,7 +1607,7 @@ def _main(argv=None):
             if a.post or a.resume or a.sets: sys.exit('--char goes with a new run, without --sets')
             from shotokan import store
             con = store.connect(readonly=True)
-            keys = [k for k, in con.execute('SELECT DISTINCT set_key FROM games WHERE p1_char = ? OR p2_char = ? ORDER BY 1', (a.char, a.char))]; con.close()
+            keys = store.sets_with(con, a.char.split(',')); con.close()
             if not keys: sys.exit(f'no set with {a.char}')
         RA.main(sets=keys, limit=a.limit, dry=a.dry, workers=a.workers, resume=a.resume,
                 post_only=a.post, skip_post=a.skip_post, max_errors=a.max_errors, out=a.out, live=a.live, strict=a.strict,

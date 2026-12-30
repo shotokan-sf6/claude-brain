@@ -350,6 +350,18 @@ def prune_applied(db):
     return os.path.exists(db + PRUNE_FLAG_SUFFIX)
 
 
+def sets_with(con, chars, without=()):
+    """The set keys with one of these characters in it and none of `without`, sorted (T-306: which sets a change to some characters
+    concerns). A name no game has is refused, so a typing error never passes for "nothing to do"."""
+    chars, without = ([c.strip() for c in x if c.strip()] for x in (chars, without))
+    known = {c for r in con.execute('SELECT DISTINCT p1_char, p2_char FROM games') for c in r}
+    bad = [c for c in chars + without if c not in known]
+    if bad: raise SystemExit(f"no game with {', '.join(bad)}; the characters: {', '.join(sorted(c for c in known if c))}")
+    q = 'SELECT set_key FROM games WHERE p1_char IN (%s) OR p2_char IN (%s)'
+    one = lambda cs: {k for k, in con.execute(q % ((','.join('?' * len(cs)),) * 2), cs * 2)}
+    return sorted(one(chars) - one(without))
+
+
 def delete_set(con, set_key, db=None):
     """Remove a set from every table that has a set_key (e.g. a set grouped wrong, to be re-ingested with other games;
     2026-12-14). Backs up first. Its blind prediction is kept but unlinked (set_key and grade cleared): predictions are

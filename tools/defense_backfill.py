@@ -9,7 +9,7 @@ and the whiff counters (jump_ins stay as they are). --workers reads the captures
 
 Players are matched to the capture by side (games.p1_player_id / p2_player_id), so renamed players still line up.
 """
-import os, sqlite3, sys
+import os, sqlite3, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import paths   # loads tools\.env (SF6_MOVES) before the analyzer reads it
 import shared_core_analyze as A, shared_core_whiffs as W, shared_core_antiair as J, shared_core_db as D
@@ -46,19 +46,53 @@ def _jobs(games, jumps_only, miss, whiffs_only=False):
         yield g, path, jumps_only, whiffs_only
 
 
-def backfill(db, only=None, jumps_only=False, workers=1, whiffs_only=False):
+STEP = 25   # sets written at a time when a list of sets is given
+
+
+def backfill(db, only=None, jumps_only=False, workers=1, whiffs_only=False, sets=None):
+    """only: one set key; sets: a list of them (T-306), done 25 sets at a time, each with its games' rows and its totals in one commit:
+    a run that stops leaves whole sets, and running it again gives the same rows."""
+    from shotokan import store
+    if sets is not None:
+        con = store.connect(db); store.ensure(con); con.close()
+        keys, done, missed, t0 = sorted(sets), 0, [], time.time(); pool = None
+        if workers > 1:
+            import multiprocessing
+            pool = multiprocessing.Pool(workers)
+        try:
+            for i in range(0, len(keys), STEP):
+                part = keys[i:i + STEP]
+                n, bad, _ = _run(db, part, jumps_only, pool, whiffs_only); done += n; missed += bad
+                print(f'{i + len(part)} of {len(keys)} sets, {done} games, {time.time() - t0:.0f} s', flush=True)
+                store.chunk(db=db, sets=len(part))   # T-150: a waiting short job gets in here
+        finally:
+            if pool: pool.terminate(); pool.join()
+        return _said(jumps_only, whiffs_only, done, missed, len(keys))
+    if workers > 1:
+        import multiprocessing
+        pool = multiprocessing.Pool(workers)
+    else: pool = None
+    done, missed, n = _run(db, [only] if only else None, jumps_only, pool, whiffs_only)
+    if pool: pool.close(); pool.join()
+    return _said(jumps_only, whiffs_only, done, missed, n)
+
+
+def _said(jumps_only, whiffs_only, done, missed, sets):
+    msg = f'defense backfill{" (jump-ins only)" if jumps_only else " (whiffs only)" if whiffs_only else ""}: {done} games, {len(missed)} without a capture or skipped, {sets} sets'
+    print(msg)
+    return msg
+
+
+def _run(db, keys, jumps_only, pool, whiffs_only):
+    """The rows and totals of these sets (None: every set), written in one go -> (games done, replay ids missed, sets)."""
     from shotokan import store
     con = store.connect(db)   # writable: takes the sf6.db writer lock (or runs under SHOTOKAN_SESSION)
     store.ensure(con)         # schema: shotokan/store/schema.sql
-    q = 'SELECT g.set_key, g.replay_id, g.capture_file, g.p1_player_id, g.p2_player_id, g.p1_char, g.p2_char FROM games g JOIN sets s USING (set_key)' + (' WHERE g.set_key = ?' if only else '') + ' ORDER BY g.set_key, g.game_no'
-    games = con.execute(q, (only,) if only else ()).fetchall()
+    q = 'SELECT g.set_key, g.replay_id, g.capture_file, g.p1_player_id, g.p2_player_id, g.p1_char, g.p2_char FROM games g JOIN sets s USING (set_key)' + (' WHERE g.set_key IN (%s)' % ','.join('?' * len(keys)) if keys else '') + ' ORDER BY g.set_key, g.game_no'
+    games = con.execute(q, keys or ()).fetchall()
     per_set, done, missed = {}, 0, []
     jobs = _jobs(games, jumps_only, missed, whiffs_only)
-    if workers > 1:
-        import multiprocessing
-        pool = multiprocessing.Pool(workers); results = pool.imap(_read, jobs, chunksize=4)
-    else:
-        pool = None; results = map(_read, jobs)
+    results = pool.imap(_read, jobs, chunksize=4) if pool else map(_read, jobs)
     for (k, rid, cap, p1, p2, c1, c2), whf, jin, err in results:
         if err:
             print('skip', rid, err); missed.append(rid); continue
@@ -85,17 +119,14 @@ def backfill(db, only=None, jumps_only=False, workers=1, whiffs_only=False):
         if jin is not None: s[1].extend(jin)
         s[2].update((p1, p2))
         done += 1
-        if done % 250 == 0: con.commit(); print(done, 'games', flush=True)
-    if pool: pool.close(); pool.join()
+        if done % 250 == 0 and not keys: con.commit(); print(done, 'games', flush=True)
     for k, (whf, jin, pids) in per_set.items():
         for p in pids:
             m = D.defense_metrics(whf, jin, p)
             con.execute('DELETE FROM set_stats WHERE set_key=? AND player_id=? AND metric IN (%s)' % ','.join('?' * len(m)), (k, p, *m))
             con.executemany('INSERT INTO set_stats VALUES (?,?,?,?)', [(k, p, a, b) for a, b in m.items()])
     con.commit(); con.close()
-    msg = f'defense backfill{" (jump-ins only)" if jumps_only else " (whiffs only)" if whiffs_only else ""}: {done} games, {len(missed)} without a capture or skipped, {len(per_set)} sets'
-    print(msg)
-    return msg
+    return done, missed, len(per_set)
 
 
 if __name__ == '__main__':

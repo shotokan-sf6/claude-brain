@@ -11,12 +11,15 @@ button's reach so one odd spacing (a hurtbox stretched by the opponent's own mov
 import collections as C, glob, json, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import shared_core_analyze as A
+from shotokan import movelabels as MV   # noqa: E402
 
 FD_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'frame_data')
 
 
 def contacts(path):
     d = A.load_capture(path); fr = d['frames']; names = d.get('move_names', {}); info = d['info']
+    pa = A._actionids(); patch = (pa.patch_of_replay(info.get('replay_id')) or A.OLD_PATCH) if pa else None
+    for s in names: MV.rename(info.get(s + '_char'), names[s], patch)   # names by id, as label_capture does (T-305: Blanka's 5HP and 6HP)
     out = []
     for side, o in (('p1', 'p2'), ('p2', 'p1')):
         ch = A._norm(info.get(side + '_char') or ''); ch = A._CHAR_ALIAS.get(ch, ch)

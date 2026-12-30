@@ -253,5 +253,5 @@
    "sweep": true
   }
  },
- "slide_note": "slide: moves marked as slides (shog, 2026-12-16, T-37), independent of `sweep`: Blanka 3HP, Dhalsim 2HK (analyzer label 3HK too), Elena 3HK, Kimberly 3MK, M. Bison 3HK, Manon 3HK. Per analyzer label: move (the frame-data move it is), sweep (also a sweep in `sweep`). Dhalsim 2LK / 2MK added (shog, 2026-12-16). Written by shotokan/slides.py (cli.py slides mark)."
+ "slide_note": "slide: moves marked as slides (shog, 2026-12-16, T-37), independent of `sweep`: Blanka 3HP, Dhalsim 2HK, Elena 3HK, Kimberly 3MK, M. Bison 3HK, Manon 3HK. Per analyzer label: move (the frame-data move it is), sweep (also a sweep in `sweep`). Dhalsim 2LK / 2MK added (shog, 2026-12-16). Written by shotokan/slides.py (cli.py slides mark)."
 }

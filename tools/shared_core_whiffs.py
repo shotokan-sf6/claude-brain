@@ -65,9 +65,10 @@ def box_lib(char):
         try:
             lib = json.load(open(p, encoding='utf-8'))
             lib['_by_input'] = {}
+            from shared_core_analyze import pretty
             for m in lib['moves'].values():
                 if FOLLOW_UP.match(m['name'] or ''): continue   # a target combo's later hit: its reach isn't the button's
-                k = move_key(m['name'])
+                k = move_key(m['name'], pretty(m['name'], lib.get('character')))   # by the label, as the frame data's inputs are (T-306: A.K.I.'s 6HK sat under 4HK)
                 r = m.get('reach_start', m.get('reach')) if k != 'LPLK' else m.get('throw_reach')
                 if k and r is not None: lib['_by_input'][k] = max(r, lib['_by_input'].get(k, r))
             _BOX[c] = lib
@@ -89,11 +90,19 @@ def learned_front(char, move):
     return v[0] if v else None
 
 
-def front_fn(libw, learned=None):
+def box_id(lib, char, aid, patch):
+    """The id a capture's action has in the box library: the 12.17 patch moved C.Viper's, Ken's and Yasmine's ids, so a capture from
+    the other side of it says another number for the same move (T-306). None when the library's patch has no such move."""
+    from shotokan import movelabels as MV
+    if aid is None or char not in MV.MOVED: return aid
+    return MV.move_id(char, aid, patch or '0', lib.get('patch') or MV.NEW)   # no patch: a capture without a sidecar, from before the patch
+
+
+def front_fn(libw, learned=None, char=None, patch=None):
     """frame -> the whiffer's hurtbox front: from the box library when it has the action, else the learned front of the
-    whiffed move (constant over the window), else None."""
+    whiffed move (constant over the window), else None. char, patch: whose ids the frames carry, and from which patch."""
     def f(x):
-        h = hurt_front(libw, x.get('action_id'), x.get('action_frame')) if libw else None
+        h = hurt_front(libw, box_id(libw, char, x.get('action_id'), patch), x.get('action_frame')) if libw else None
         return learned if h is None else h
     return f
 
@@ -224,9 +233,9 @@ def pressed_into(fr, p, i, ws, hx, names, mname):
 
 
 def whiff_windows(fr, names, side_name, side_char, other, frame_data, mname, pretty, rid):
-    from shotokan import framedata as FD
+    from shotokan import actionids, framedata as FD
     import shared_core_analyze as A
-    out = []
+    out = []; patch = actionids.patch_of_replay(rid)
     for w in ('p1', 'p2'):
         p = other[w]; fdw, fdp = frame_data(side_char[w]), frame_data(side_char[p])
         frames = fdw.get('frames') or {}   # the moves looked at: the wiki's list (ground normals, LPLK); values via startup_of (T-188)
@@ -269,7 +278,7 @@ def whiff_windows(fr, names, side_name, side_char, other, frame_data, mname, pre
             if hit and not free and pressed_into(fr, p, i, ws, hx, names, mname): free = True   # T-137: the punish itself was out
             libp, libw = box_lib(side_char[p]), box_lib(side_char[w])
             # the whiffer's front: their box library, else the learned front of this move (T-137 W2); the punisher needs a library
-            front = front_fn(libw, learned_front(side_char[w], key)) if libp else None
+            front = front_fn(libw, learned_front(side_char[w], key), side_char[w], patch) if libp else None
             src = 'contact'
             best = best_button_box(fdp, libp, front, fr, w, p, ws, win, press0=began + REACT) if front else 'unknown'
             if best == 'unknown': best = best_button(fdp, dx, win)

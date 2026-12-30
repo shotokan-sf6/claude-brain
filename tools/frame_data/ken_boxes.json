@@ -2,6 +2,7 @@
 "character": "Ken",
 "source": "box_probe.lua (training mode), box_probe_25_20261226_165912.json, box_probe_10_20261226_170227.json, box_probe_10_20261226_170535.json, box_probe_25_20261226_170609.json",
 "units": "capture units from the character centre, forward = facing direction; *_sq = training-room squares (units / 2)",
+"patch": "20261217",
 "moves": {
 "1": {
 "name": "BAS_STD_Loop",
@@ -54532,8 +54533,8 @@
 }
 },
 "655": {
-"name": "ATK_79HK",
-"label": "79HK",
+"name": "ATK_8HK",
+"label": "j.HK",
 "frames": 30,
 "travel": 0.45,
 "reach_start": 1.92,
@@ -55137,8 +55138,8 @@
 }
 },
 "656": {
-"name": "ATK_8HK",
-"label": "j.HK",
+"name": "ATK_88HK",
+"label": "j.HK (neutral)",
 "frames": 17,
 "travel": 0.0,
 "reach_start": 1.09,
@@ -55639,7 +55640,7 @@
 },
 "677": {
 "name": "ATK_5MP_HP",
-"label": "5MP_HP",
+"label": "Chin Buster (5MP~HP)",
 "frames": 40,
 "travel": 0.24,
 "reach_start": 0.97,
@@ -56734,7 +56735,7 @@
 },
 "680": {
 "name": "KK_LK_FUNJIN",
-"label": "KK_LK_FUNJIN",
+"label": "Quick Dash",
 "frames": 45,
 "hurt_front_max": 0.4,
 "per_frame": {
@@ -57777,7 +57778,7 @@
 },
 "681": {
 "name": "KK_LK_FUNJIN_STOP",
-"label": "KK_LK_FUNJIN_STOP",
+"label": "Emergency Stop (Quick Dash~LK)",
 "frames": 26,
 "hurt_front_max": 0.71,
 "per_frame": {
@@ -58383,7 +58384,7 @@
 },
 "682": {
 "name": "ATK_HK_SHIDEN",
-"label": "HK_SHIDEN",
+"label": "Thunder Kick (Quick Dash~MK)",
 "frames": 42,
 "travel": 0.6,
 "reach_start": 1.9,
@@ -59440,7 +59441,7 @@
 },
 "683": {
 "name": "ATK_MK_FUMIKOMI",
-"label": "MK_FUMIKOMI",
+"label": "Forward Step Kick (Quick Dash~HK)",
 "frames": 12,
 "travel": 0.5,
 "reach_start": 1.76,
@@ -59796,7 +59797,7 @@
 },
 "684": {
 "name": "ATK_MK_FUMIKOMI",
-"label": "MK_FUMIKOMI",
+"label": "Forward Step Kick (Quick Dash~HK)",
 "frames": 26,
 "hurt_front_max": 1.0,
 "per_frame": {
@@ -62605,7 +62606,7 @@
 },
 "900": {
 "name": "SPA_HADO",
-"label": "Sand Blast",
+"label": "Hadoken",
 "frames": 49,
 "hurt_front_max": 0.68,
 "per_frame": {
@@ -64076,7 +64077,7 @@
 },
 "902": {
 "name": "SPA_HADO",
-"label": "Sand Blast",
+"label": "Hadoken",
 "frames": 49,
 "hurt_front_max": 0.68,
 "per_frame": {
@@ -65583,7 +65584,7 @@
 },
 "904": {
 "name": "SPA_HADO",
-"label": "Sand Blast",
+"label": "Hadoken",
 "frames": 49,
 "hurt_front_max": 0.68,
 "per_frame": {
@@ -67084,7 +67085,7 @@
 },
 "906": {
 "name": "SPA_HADO",
-"label": "Sand Blast",
+"label": "Hadoken",
 "frames": 62,
 "hurt_front_max": 0.68,
 "per_frame": {
@@ -68818,7 +68819,7 @@
 },
 "920": {
 "name": "SPA_JINRAI_1",
-"label": "JINRAI_1",
+"label": "Jinrai Kick",
 "frames": 46,
 "travel": 0.661,
 "reach_start": 1.711,
@@ -69973,7 +69974,7 @@
 },
 "921": {
 "name": "SPA_JINRAI_1",
-"label": "JINRAI_1",
+"label": "Jinrai Kick",
 "frames": 42,
 "travel": 0.801,
 "reach_start": 1.851,
@@ -71228,7 +71229,7 @@
 },
 "922": {
 "name": "SPA_JINRAI_1",
-"label": "JINRAI_1",
+"label": "Jinrai Kick",
 "frames": 50,
 "travel": 1.121,
 "reach_start": 2.221,
@@ -72475,7 +72476,7 @@
 },
 "924": {
 "name": "SPA_JINRAI_L",
-"label": "JINRAI_L",
+"label": "Kazekama Shin Kick",
 "frames": 32,
 "travel": 0.161,
 "reach_start": 1.241,
@@ -73333,7 +73334,7 @@
 },
 "925": {
 "name": "SPA_JINRAI_M",
-"label": "JINRAI_M",
+"label": "Gorai Axe Kick",
 "frames": 40,
 "travel": 0.278,
 "reach_start": 1.638,
@@ -74350,7 +74351,7 @@
 },
 "926": {
 "name": "SPA_JINRAI_H",
-"label": "JINRAI_H",
+"label": "Senka Snap Kick",
 "frames": 41,
 "travel": 0.444,
 "reach_start": 1.754,
@@ -75402,7 +75403,7 @@
 },
 "928": {
 "name": "SPA_JINRAI_1",
-"label": "JINRAI_1",
+"label": "Jinrai Kick",
 "frames": 40,
 "travel": 0.301,
 "reach_start": 1.351,
@@ -76418,8 +76419,8 @@
 }
 },
 "931": {
-"name": "SPA_JINRAI_M",
-"label": "JINRAI_M",
+"name": "SPA_JINRAI_KAZEKAMA_OD",
+"label": "Kazekama Shin Kick (OD)",
 "frames": 28,
 "travel": 0.04,
 "reach_start": 1.12,
@@ -77195,8 +77196,8 @@
 }
 },
 "932": {
-"name": "SPA_JINRAI_H",
-"label": "JINRAI_H",
+"name": "SPA_JINRAI_GORAI_OD",
+"label": "Gorai Axe Kick (OD)",
 "frames": 43,
 "travel": 0.278,
 "reach_start": 1.571,
@@ -78281,8 +78282,8 @@
 }
 },
 "933": {
-"name": "933",
-"label": "933",
+"name": "SPA_JINRAI_SENKA_OD",
+"label": "Senka Snap Kick (OD)",
 "frames": 37,
 "travel": 0.104,
 "reach_start": 1.414,
@@ -79263,7 +79264,7 @@
 },
 "937": {
 "name": "SPA_jinrai_M_EX",
-"label": "jinrai_M_EX",
+"label": "Kasai Thrust Kick",
 "frames": 42,
 "travel": 0.345,
 "reach_start": 1.545,
@@ -80338,7 +80339,7 @@
 },
 "955": {
 "name": "SPA_SYORYU_START",
-"label": "Rising Uppercut",
+"label": "Shoryuken",
 "frames": 35,
 "travel": 0.0,
 "reach_start": 1.058,
@@ -80899,7 +80900,7 @@
 },
 "956": {
 "name": "SPA_SYORYU_START",
-"label": "Rising Uppercut",
+"label": "Shoryuken",
 "frames": 43,
 "travel": 0.06,
 "reach_start": 0.96,
@@ -81560,7 +81561,7 @@
 },
 "957": {
 "name": "SPA_SYORYU_START",
-"label": "Rising Uppercut",
+"label": "Shoryuken",
 "frames": 49,
 "active": [
 6,
@@ -82320,7 +82321,7 @@
 },
 "958": {
 "name": "SPA_SYORYU_START_FUNJIN",
-"label": "Rising Uppercut",
+"label": "Shoryuken",
 "frames": 70,
 "travel": 0.236,
 "reach_start": 0.976,
@@ -83278,7 +83279,7 @@
 },
 "959": {
 "name": "SPA_SYORYU_START_FUNJIN",
-"label": "Rising Uppercut",
+"label": "Shoryuken",
 "frames": 49,
 "travel": -0.0,
 "reach_start": 0.97,
@@ -84048,7 +84049,7 @@
 },
 "961": {
 "name": "SPA_SYORYU_END",
-"label": "Rising Uppercut",
+"label": "Shoryuken",
 "frames": 12,
 "hurt_front_max": 0.4,
 "per_frame": {
@@ -84332,7 +84333,7 @@
 },
 "962": {
 "name": "SPA_SYORYU_END",
-"label": "Rising Uppercut",
+"label": "Shoryuken",
 "frames": 12,
 "hurt_front_max": 0.4,
 "per_frame": {
@@ -84616,7 +84617,7 @@
 },
 "963": {
 "name": "SPA_SYORYU_END",
-"label": "Rising Uppercut",
+"label": "Shoryuken",
 "frames": 15,
 "hurt_front_max": 0.4,
 "per_frame": {
@@ -84969,7 +84970,7 @@
 },
 "964": {
 "name": "SPA_SYORYU_END",
-"label": "Rising Uppercut",
+"label": "Shoryuken",
 "frames": 15,
 "hurt_front_max": 0.4,
 "per_frame": {
@@ -85322,7 +85323,7 @@
 },
 "980": {
 "name": "SPA_RYUBIKYAKU",
-"label": "RYUBIKYAKU",
+"label": "Dragonlash Kick",
 "frames": 44,
 "active": [
 17,
@@ -86155,7 +86156,7 @@
 },
 "981": {
 "name": "SPA_RYUBIKYAKU_M",
-"label": "RYUBIKYAKU_M",
+"label": "Dragonlash Kick (M)",
 "frames": 34,
 "active": [
 22,
@@ -86787,7 +86788,7 @@
 },
 "982": {
 "name": "SPA_RYUBIKYAKU_H",
-"label": "RYUBIKYAKU_H",
+"label": "Dragonlash Kick (H)",
 "frames": 53,
 "active": [
 27,
@@ -87832,7 +87833,7 @@
 },
 "985": {
 "name": "SPA_RYUBIKYAKU_EX",
-"label": "RYUBIKYAKU_EX",
+"label": "Dragonlash Kick (OD)",
 "frames": 47,
 "active": [
 8,
@@ -88760,7 +88761,7 @@
 },
 "1000": {
 "name": "SPA_TATSUMAKI_START",
-"label": "TATSUMAKI",
+"label": "Tatsumaki",
 "frames": 46,
 "travel": 0.12,
 "reach_start": 1.96,
@@ -89623,7 +89624,7 @@
 },
 "1001": {
 "name": "SPA_TATSUMAKI_START",
-"label": "TATSUMAKI",
+"label": "Tatsumaki",
 "frames": 61,
 "travel": 0.82,
 "reach_start": 2.98,
@@ -90902,7 +90903,7 @@
 },
 "1002": {
 "name": "SPA_TATSUMAKI_START",
-"label": "TATSUMAKI",
+"label": "Tatsumaki",
 "frames": 78,
 "travel": 1.18,
 "reach_start": 4.848,
@@ -92501,8 +92502,8 @@
 }
 },
 "1005": {
-"name": "SPA_RYUBIKYAKU",
-"label": "RYUBIKYAKU",
+"name": "SPA_TATSUMAKI_EX_START",
+"label": "Tatsumaki (OD)",
 "frames": 78,
 "active": [
 8,
@@ -93941,7 +93942,7 @@
 },
 "1006": {
 "name": "SPA_TATSUMAKI_EX_END",
-"label": "TATSUMAKI_EX",
+"label": "Tatsumaki (OD)",
 "frames": 12,
 "hurt_front_max": 0.4,
 "per_frame": {
@@ -94225,7 +94226,7 @@
 },
 "1200": {
 "name": "SAA_RYUBI_START",
-"label": "Super RYUBI_START",
+"label": "SA1 Dragonlash Flame",
 "frames": 62,
 "travel": 0.603,
 "reach_start": 1.587,
@@ -94730,7 +94731,7 @@
 },
 "1201": {
 "name": "SAA_RYUBI_HIT",
-"label": "Super RYUBI_HIT",
+"label": "SA1 Dragonlash Flame",
 "frames": 95,
 "active": [
 19,
@@ -96008,7 +96009,7 @@
 },
 "1202": {
 "name": "SAA_RYUBI_END",
-"label": "Super RYUBI_END",
+"label": "SA1 Dragonlash Flame",
 "frames": 35,
 "hurt_front_max": 0.4,
 "per_frame": {
@@ -96821,7 +96822,7 @@
 },
 "1210": {
 "name": "SAA_2_SippuJinrai",
-"label": "Super 2_SippuJinrai",
+"label": "SA2 Shippu Jinrai-kyaku",
 "frames": 184,
 "active": [
 77,
@@ -99211,7 +99212,7 @@
 },
 "1212": {
 "name": "SAA_2_SippuJinrai_AIR_Down",
-"label": "Super 2_SippuJinrai_AIR_Down",
+"label": "SA2 Shippu Jinrai-kyaku",
 "frames": 53,
 "hurt_front_max": 0.4,
 "per_frame": {
@@ -100473,7 +100474,7 @@
 },
 "1216": {
 "name": "SAA_SHINRYUREPPA_START",
-"label": "Super SHINRYUREPPA_START",
+"label": "SA3 Shinryu Reppa",
 "frames": 200,
 "active": [
 107,
@@ -102439,8 +102440,8 @@
 }
 },
 "1219": {
-"name": "1219",
-"label": "1219",
+"name": "SAD_SHINRYUREPPA",
+"label": "SA3 Shinryu Reppa",
 "frames": 195,
 "per_frame": {
 "0": {
@@ -103226,8 +103227,8 @@
 }
 },
 "1222": {
-"name": "CAA_SHINRYUREPPA",
-"label": "Critical Art SHINRYUREPPA",
+"name": "SAA_SHINRYUREPPA_START",
+"label": "SA3 Shinryu Reppa",
 "frames": 179,
 "per_frame": {
 "0": {

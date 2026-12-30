@@ -60,7 +60,7 @@ Character baselines (2026-12-03): every axis and qualifier is scored against the
 shrunk toward the pool mean with SHRINK player-sets of weight), and score() shifts a raw value by (pool mean - character
 mean) before the cut points.
 """
-import collections as C, json, re, sys
+import collections as C, json, re, sqlite3, sys
 
 AXES = [
     dict(key='temperament', axis='Temperament (defense)', left='Reversal timing', right='Delay timing'),
@@ -229,16 +229,48 @@ def _rounds(games):
     return out
 
 
-def _space(player, gids):
+def sides(gids):
+    """{replay_id: (p1's, p2's player_id)} of these games and {player_id: (current name, every known name)} of who played
+    them; ({}, {}) without a database."""
+    if CON is None or not gids: return {}, {}
+    try:
+        q = ','.join('?' * len(gids))
+        games = {r[0]: (r[1], r[2]) for r in CON.execute(f'select replay_id, p1_player_id, p2_player_id from games where replay_id in ({q})', tuple(gids))}
+        ids = sorted({p for g in games.values() for p in g if p is not None}); q = ','.join('?' * len(ids))
+        now = {r[0]: r[1] for r in CON.execute(f'select player_id, name from players where player_id in ({q})', ids)}
+        known = {p: {n} for p, n in now.items()}
+        for p, n in CON.execute(f'select player_id, name from player_names where player_id in ({q})', ids): known.setdefault(p, set()).add(n)
+    except sqlite3.Error:
+        return {}, {}
+    return games, {p: (now.get(p), known[p]) for p in known}
+
+
+def who(player, people):
+    """player_id behind a name in one set (`people` from sides()): the one who has it now, else the one who had it. A name
+    says nothing outside the set, other players can have it too. None when nobody, or both players, fit (T-308)."""
+    for fits in ([p for p, (n, _) in people.items() if n == player], [p for p, (_, k) in people.items() if player in k]):
+        if fits: return fits[0] if len(fits) == 1 else None
+    return None
+
+
+def behaviour(gid, pid, games, people):
+    """One player's behaviour counts of one game. The cache holds them under the names of the capture, p1 first, and players
+    rename (T-308): the entry under a name only this player is known by, else the one on this player's side."""
+    e = BEH.get(gid) or {}
+    ks = [k for k in e if k != '_v']
+    if len(ks) != 2 or pid not in games.get(gid, ()): return {}   # one entry: both had the same name, their counts are mixed
+    others = set().union(*(k for p, (_, k) in people.items() if p in games[gid] and p != pid))
+    own = [k for k in ks if k in people[pid][1] and k not in others]
+    return e[own[0] if len(own) == 1 else ks[games[gid].index(pid)]]
+
+
+def _space(pid, gids):
     """(share of live time cornering the opponent - share cornered, evidence) from corner_time; None without data."""
-    if CON is None or not gids: return None, 'no corner data'
+    if CON is None or not gids or pid is None: return None, 'no corner data'
     q = ','.join('?' * len(gids))
     try:
-        pids = [r[0] for r in CON.execute('select player_id from players where name=? union select player_id from player_names where name=?', (player, player))]
-        if not pids: return None, 'no corner data'
-        pq = ','.join('?' * len(pids))
-        mine = CON.execute(f'select sum(active_frames), sum(cornered_frames) from corner_time where replay_id in ({q}) and player_id in ({pq})', (*gids, *pids)).fetchone()
-        them = CON.execute(f'select sum(cornered_frames) from corner_time where replay_id in ({q}) and player_id not in ({pq})', (*gids, *pids)).fetchone()
+        mine = CON.execute(f'select sum(active_frames), sum(cornered_frames) from corner_time where replay_id in ({q}) and player_id = ?', (*gids, pid)).fetchone()
+        them = CON.execute(f'select sum(cornered_frames) from corner_time where replay_id in ({q}) and player_id <> ?', (*gids, pid)).fetchone()
     except Exception:
         return None, 'no corner data'
     act, cor, cng = mine[0] or 0, mine[1] or 0, them[0] or 0
@@ -247,8 +279,12 @@ def _space(player, gids):
 
 
 def raw(player, games, hits, tim, ev, use, beh=None):
-    """raw values for one player in one set; use = list (per game, same order) of {player: Counter(move)}"""
+    """raw values for one player in one set; use = list (per game, same order) of {player: Counter(move)}. `player` can be an
+    older name of theirs: the rows carry the current names, the stored counts the player_id (T-308)"""
     gids = [g['game_id'] for g in games]
+    played, people = sides(gids)
+    pid = who(player, people)
+    if pid is not None: player = people[pid][0] or player
     rounds = _rounds(games)
     # temperament
     t = [x for x in tim if x['player'] == player and not str(x['action']).startswith('blocked')]
@@ -267,13 +303,13 @@ def raw(player, games, hits, tim, ev, use, beh=None):
     # frame-level counts (behavior.py), summed over the set's games
     if beh is None:
         beh = C.Counter()
-        for g in gids: beh.update(BEH.get(g, {}).get(player, {}))
+        for g in gids: beh.update(behaviour(g, pid, played, people) if people else (BEH.get(g) or {}).get(player, {}))
     b = beh
     toff = (b.get('offm_imp', 0) / b['offm_n']) if b.get('offm_n', 0) >= 6 else None   # 2026-12-17: minus exits only (behavior.py offm_*), 6+ (76% of player-sets; 8+ left 65%)
     ini = (b['starts'] / b['starts_all']) if b.get('starts_all', 0) >= 6 else None   # 2026-12-04: forward movement moved to Direction
     nburn = sum(1 for e in ev if e['player'] == player and e['type'] == 'burnout')   # the analyzer's burnout events
     res = ((b.get('drive_spent', 0) / 60000 + 0.5 * b.get('super_spent', 0) / 10000 + nburn) / R) if b else None
-    space, space_ev = _space(player, gids)
+    space, space_ev = _space(pid, gids)
     # Neutral (2026-12-03): forward + neutral jumps per round
     nj = U.get('BAS_JUMP_F_START', 0) + U.get('BAS_JUMP_N_START', 0)
     airborne = nj / R
@@ -290,10 +326,8 @@ def raw(player, games, hits, tim, ev, use, beh=None):
     if CON is not None and gids:
         try:
             sk = CON.execute('select set_key from games where replay_id=?', (gids[0],)).fetchone()
-            pids = [r[0] for r in CON.execute('select player_id from players where name=? union select player_id from player_names where name=?', (player, player))]
-            if sk and pids:
-                pq = ','.join('?' * len(pids))
-                m = dict(CON.execute(f"select metric, sum(value) from set_stats where set_key=? and player_id in ({pq}) and metric in ('decision_presses','press_rounds') group by metric", (sk[0], *pids)).fetchall())
+            if sk and pid is not None:
+                m = dict(CON.execute("select metric, sum(value) from set_stats where set_key=? and player_id=? and metric in ('decision_presses','press_rounds') group by metric", (sk[0], pid)).fetchall())
                 if (m.get('press_rounds') or 0) >= 2:
                     busy = (m.get('decision_presses') or 0) / m['press_rounds']
                     busy_ev = f"{m.get('decision_presses', 0):.0f} decision presses over {m['press_rounds']:.0f} rounds ({busy:.1f} a round)"
@@ -304,10 +338,8 @@ def raw(player, games, hits, tim, ev, use, beh=None):
     if CON is not None and gids:
         try:
             sk_ = CON.execute('select set_key from games where replay_id=?', (gids[0],)).fetchone()
-            pids_ = [r[0] for r in CON.execute('select player_id from players where name=? union select player_id from player_names where name=?', (player, player))]
-            if sk_ and pids_:
-                pq_ = ','.join('?' * len(pids_))
-                m = dict(CON.execute(f"select metric, sum(value) from set_stats where set_key=? and player_id in ({pq_}) and metric in ('pokes','rounds') group by metric", (sk_[0], *pids_)).fetchall())
+            if sk_ and pid is not None:
+                m = dict(CON.execute("select metric, sum(value) from set_stats where set_key=? and player_id=? and metric in ('pokes','rounds') group by metric", (sk_[0], pid)).fetchall())
                 if (m.get('rounds') or 0) >= 2 and m.get('pokes') is not None:
                     pokes = m['pokes'] / m['rounds']
                     pk_ev = f"{m['pokes']:.0f} neutral pokes (medium and heavy normals that don't cancel) over {m['rounds']:.0f} rounds ({pokes:.1f} a round)"
@@ -316,8 +348,8 @@ def raw(player, games, hits, tim, ev, use, beh=None):
     # Press value (2026-12-04): damage dealt per decision press (Button economy's qualifier since 2026-12-17)
     pressvalue = None; pv_ev = 'no decision-press data'
     if busy is not None:
-        try:   # busy was set, so sk, pids and pq from the Button economy block are in place
-            m_ = dict(CON.execute(f"select metric, sum(value) from set_stats where set_key=? and player_id in ({pq}) and metric='decision_presses' group by metric", (sk[0], *pids)).fetchall())
+        try:   # busy was set, so sk from the Button economy block is in place
+            m_ = dict(CON.execute("select metric, sum(value) from set_stats where set_key=? and player_id=? and metric='decision_presses' group by metric", (sk[0], pid)).fetchall())
             npress = m_.get('decision_presses') or 0
         except Exception:
             npress = None

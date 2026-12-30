@@ -1,12 +1,14 @@
 """Turn box_probe.lua files into a per-character box library (2026-12-05).
 
   python box_library.py PROBE.json [PROBE.json ...] [--moves SF6_MOVES_DIR]
+  python box_library.py --relabel BOXES.json [...] [--patch PATCH]     put today's names on box files that exist, in place
 
 Box geometry (checked on Cammy's idle hurtboxes, 2026-12-05): Offset is the box centre and Size the half-size, in posX
 units; the idle hurtboxes stack from the floor (0) up. Distances are stored in capture units and in training-room squares
 (units / 2). "Forward" is the facing direction (probe `dir`, 1 = facing right), so values don't depend on the side or on where the opponent is.
 
 Writes frame_data/<char>_boxes.json:
+  patch: the patch the action ids are of (T-306: the 12.17 patch moved C.Viper's, Ken's and Yasmine's; the whiff step translates)
   moves: {action_id: {name, label, frames, active: [first, last], reach, reach_sq (from the centre on the same frame),
                       travel, reach_start(_sq) (from where the move started; only when frames 0..active are one attempt),
                       hit_y: [low, high],
@@ -15,9 +17,10 @@ Writes frame_data/<char>_boxes.json:
                       per_frame: {f: {hit: [[x0, x1, y0, y1]...], hurt: [...], throw: [...]}}}}
   idle: {stand / crouch: hurtbox front edge}
 """
-import collections as C, glob, json, os, re, sys
+import collections as C, datetime as dt, glob, json, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import shared_core_analyze as A
+from shotokan import actionids as IDS, movelabels as MV   # noqa: E402
 
 FD = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'frame_data')
 MOVES = 'D:/Program Files (x86)/Steam/steamapps/common/Street Fighter 6/reframework/data/sf6_moves'
@@ -29,6 +32,37 @@ def move_names(char_id, d):
     if not f: return None, {}
     j = json.load(open(f[0], encoding='utf-8'))
     return j.get('char_name'), {int(k): v.get('name') for k, v in j['moves'].items()}
+
+
+def names_by_id(char, names, patch=None):
+    """The move list {action id: name} with the names movelabels gives by id on that patch, as every labelled capture has them (T-305:
+    the export calls Blanka's 5HP ATK_4HP and his 6HP ATK_5HP, so his 6HP's box answered for 5HP; T-306: C.Viper's list is from before
+    the patch that moved her ids by one, so her 6MP's box was named 6HK)."""
+    nm = MV.rename(char, {'%04d' % i: n for i, n in names.items()}, patch)
+    return {int(i): n for i, n in nm.items()}
+
+
+def patch_of_probe(path):
+    """The patch live when a probe was saved: the date and time in its name (box_probe_<char>_<YYYYMMDD>_<HHMMSS>.json, this PC's
+    clock), else the file's own time."""
+    m = re.search(r'_(\d{8}_\d{6})\.json$', os.path.basename(path))
+    when = dt.datetime.strptime(m.group(1), '%Y%m%d_%H%M%S') if m else dt.datetime.fromtimestamp(os.path.getmtime(path))
+    return IDS.patch_when(when.astimezone()) or A.OLD_PATCH
+
+
+def on_patch(moves, char, src, dst):
+    """A box file's moves under the ids they have on patch dst (a move that patch doesn't have is dropped)."""
+    if src == dst: return moves
+    new = {MV.move_id(char, int(i), src, dst): m for i, m in moves.items()}
+    return {str(i): m for i, m in new.items() if i is not None}
+
+
+def relabel(out, names):
+    """Today's name and label on every move of a box file, the ones kept from earlier probes too."""
+    for i, m in out['moves'].items():
+        m['name'] = names.get(int(i)) or i
+        m['label'] = A.pretty(m['name'], out['character'])
+    return out
 
 
 def boxes(fr, kinds):
@@ -55,19 +89,25 @@ def travel(frames, f):
 
 def build(probes, moves_dir):
     by_char = C.defaultdict(lambda: C.defaultdict(dict))   # char_id -> action_id -> frame -> frame record
+    pat = {p: patch_of_probe(p) for p in probes}; patch = max(pat.values(), default=A.OLD_PATCH)   # the file's ids are the newest probe's
+    chars = {}
     for p in probes:
         d = json.load(open(p, encoding='utf-8'))
         cid = {0: d['players'][0].get('char_id'), 1: d['players'][1].get('char_id')}
         for fr in d['frames'].values():
             if fr.get('posY') not in (None, 0, 0.0) and not fr.get('rects'): continue
-            by_char[fr.get('char_id', cid[fr['side']])][fr['action_id']].setdefault(fr['action_frame'], fr)   # v2 frames carry their character
+            c = fr.get('char_id', cid[fr['side']])   # v2 frames carry their character
+            if c not in chars: chars[c] = move_names(c, moves_dir)[0]
+            aid = MV.move_id(chars[c], fr['action_id'], pat[p], patch)
+            if aid is not None: by_char[c][aid].setdefault(fr['action_frame'], fr)
     for cid, acts in by_char.items():
         cname, names = move_names(cid, moves_dir)
         if not cname: print('no move names for char', cid); continue
+        names = names_by_id(cname, names, patch)
         key = A._norm(cname); key = A._CHAR_ALIAS.get(key, key)
         out = {'character': cname, 'source': 'box_probe.lua (training mode), ' + ', '.join(os.path.basename(p) for p in probes),
                'units': 'capture units from the character centre, forward = facing direction; *_sq = training-room squares (units / 2)',
-               'moves': {}, 'idle': {}}
+               'patch': patch, 'moves': {}, 'idle': {}}
         for aid, frames in sorted(acts.items()):
             name = names.get(aid) or str(aid)
             pf = {}
@@ -76,7 +116,7 @@ def build(probes, moves_dir):
                 pf[f] = {'hit': h, 'hurt': u}
                 if t: pf[f]['throw'] = t
             act = [f for f, v in pf.items() if v['hit']]
-            rec = {'name': name, 'label': A.pretty(name, key), 'frames': len(pf)}
+            rec = {'name': name, 'label': A.pretty(name, cname), 'frames': len(pf)}
             if act:
                 reach = max(b[1] for f in act for b in pf[f]['hit'])
                 tr = travel(frames, min(act))
@@ -100,7 +140,8 @@ def build(probes, moves_dir):
         path = os.path.join(FD, f'{key}_boxes.json')
         old = json.load(open(path, encoding='utf-8')) if os.path.exists(path) else None
         if old:   # merge: keep moves from earlier probes that this one didn't log
-            for k, v in old['moves'].items(): out['moves'].setdefault(k, v)
+            for k, v in on_patch(old['moves'], cname, old.get('patch') or patch, patch).items(): out['moves'].setdefault(k, v)
+            relabel(out, names)
             for k, v in old.get('idle', {}).items(): out['idle'].setdefault(k, v)
         json.dump(out, open(path, 'w', encoding='utf-8'), indent=0)
         n = sum(1 for m in out['moves'].values() if 'reach' in m)
@@ -110,4 +151,14 @@ def build(probes, moves_dir):
 if __name__ == '__main__':
     a = sys.argv[1:]
     md = a[a.index('--moves') + 1] if '--moves' in a else MOVES
-    build([x for x in a if x.endswith('.json') and x != md], md)
+    files = [x for x in a if x.endswith('.json') and x != md]
+    if '--relabel' in a:
+        for p in files:
+            lib = json.load(open(p, encoding='utf-8'))
+            lists = {j.get('char_name'): j for j in (json.load(open(f, encoding='utf-8')) for f in glob.glob(os.path.join(md, '[0-9][0-9]_*.json')))}
+            patch = a[a.index('--patch') + 1] if '--patch' in a else lib.get('patch') or MV.NEW
+            nm = names_by_id(lib['character'], {int(k): v.get('name') for k, v in lists[lib['character']]['moves'].items()}, patch)
+            lib = {**{k: v for k, v in lib.items() if k not in ('patch', 'moves', 'idle')}, 'patch': patch, 'moves': lib['moves'], 'idle': lib['idle']}
+            json.dump(relabel(lib, nm), open(p, 'w', encoding='utf-8'), indent=0); print('names renewed', p)
+    else:
+        build(files, md)

@@ -14,7 +14,7 @@
    3.58,
    180
   ],
-  "2LK": [
+  "1LK": [
    1.21,
    1.45,
    45
@@ -24,7 +24,7 @@
    1.96,
    368
   ],
-  "2MK": [
+  "1MK": [
    1.29,
    1.43,
    62
@@ -34,17 +34,17 @@
    2.65,
    423
   ],
-  "3HK": [
+  "2HK": [
    1.64,
    1.75,
    14
   ],
-  "3LK": [
+  "2LK": [
    2.68,
    3.07,
    23
   ],
-  "3MK": [
+  "2MK": [
    1.77,
    2.7,
    207
@@ -137,7 +137,7 @@
    3.19,
    12
   ],
-  "2LK": [
+  "1LK": [
    0.95,
    0.95,
    3
@@ -147,7 +147,7 @@
    1.96,
    81
   ],
-  "2MK": [
+  "1MK": [
    1.07,
    1.07,
    2
@@ -157,12 +157,12 @@
    2.63,
    64
   ],
-  "3LK": [
+  "2LK": [
    2.0,
    2.0,
    9
   ],
-  "3MK": [
+  "2MK": [
    1.93,
    1.98,
    13
@@ -248,7 +248,7 @@
    363,
    201
   ],
-  "2LK": [
+  "1LK": [
    17,
    0
   ],
@@ -256,7 +256,7 @@
    168,
    163
   ],
-  "2MK": [
+  "1MK": [
    13,
    13
   ],
@@ -264,7 +264,7 @@
    88,
    88
   ],
-  "3MK": [
+  "2MK": [
    58,
    2
   ],
@@ -320,26 +320,14 @@
    "move": "2HK",
    "sweep": true
   },
-  "3HK": {
-   "move": "2HK",
-   "sweep": true
-  },
   "2LK": {
-   "move": "2LK",
-   "sweep": false
-  },
-  "3LK": {
    "move": "2LK",
    "sweep": false
   },
   "2MK": {
    "move": "2MK",
    "sweep": false
-  },
-  "3MK": {
-   "move": "2MK",
-   "sweep": false
   }
  },
- "slide_note": "slide: moves marked as slides (shog, 2026-12-16, T-37), independent of `sweep`: Blanka 3HP, Dhalsim 2HK (analyzer label 3HK too), Elena 3HK, Kimberly 3MK, M. Bison 3HK, Manon 3HK. Per analyzer label: move (the frame-data move it is), sweep (also a sweep in `sweep`). Dhalsim 2LK / 2MK added (shog, 2026-12-16). Written by shotokan/slides.py (cli.py slides mark)."
+ "slide_note": "slide: moves marked as slides (shog, 2026-12-16, T-37), independent of `sweep`: Blanka 3HP, Dhalsim 2HK, Elena 3HK, Kimberly 3MK, M. Bison 3HK, Manon 3HK. Per analyzer label: move (the frame-data move it is), sweep (also a sweep in `sweep`). Dhalsim 2LK / 2MK added (shog, 2026-12-16). Written by shotokan/slides.py (cli.py slides mark)."
 }

@@ -2,6 +2,7 @@
 "character": "Yasmine",
 "source": "box_probe.lua (training mode), box_probe_33_20261229_161317.json",
 "units": "capture units from the character centre, forward = facing direction; *_sq = training-room squares (units / 2)",
+"patch": "20261217",
 "moves": {
 "1": {
 "name": "BAS_STD_Loop",
@@ -10458,7 +10459,7 @@
 },
 "606": {
 "name": "ATK_5LP_LP",
-"label": "5LP_LP",
+"label": "Kidlat na Hiwa (5LP~LP)",
 "frames": 25,
 "travel": 0.456,
 "reach_start": 1.276,
@@ -12611,7 +12612,7 @@
 },
 "610": {
 "name": "ATK_5MP_MP",
-"label": "5MP_MP",
+"label": "Tatlong Hiwa (5MP~MP)",
 "frames": 65,
 "travel": -0.045,
 "reach_start": 1.055,
@@ -18283,7 +18284,7 @@
 },
 "617": {
 "name": "ATK_5MK_MK",
-"label": "5MK_MK",
+"label": "Sunod-sunod na Sipa (5MK~MK)",
 "frames": 18,
 "travel": 0.12,
 "reach_start": 1.11,
@@ -18781,7 +18782,7 @@
 },
 "618": {
 "name": "ATK_5MK_MK_HK",
-"label": "5MK_MK_HK",
+"label": "Sunod-sunod na Sipa (5MK~MK~HK)",
 "frames": 18,
 "travel": 0.005,
 "reach_start": 1.015,
@@ -19238,7 +19239,7 @@
 },
 "619": {
 "name": "ATK_5MK_MK_HK",
-"label": "5MK_MK_HK",
+"label": "Sunod-sunod na Sipa (5MK~MK~HK)",
 "frames": 32,
 "hurt_front_max": 0.47,
 "per_frame": {
@@ -26338,7 +26339,7 @@
 },
 "643": {
 "name": "ATK_2MK_HK",
-"label": "2MK_HK",
+"label": "Kumbinasyong Pampabagsak (2MK~HK)",
 "frames": 60,
 "travel": 0.433,
 "reach_start": 1.403,
@@ -38948,7 +38949,7 @@
 },
 "900": {
 "name": "SPA_22P",
-"label": "22P",
+"label": "Pangil sa Likuran",
 "frames": 71,
 "hurt_front_max": 0.68,
 "per_frame": {
@@ -40901,7 +40902,7 @@
 },
 "901": {
 "name": "SPA_22P",
-"label": "22P",
+"label": "Pangil sa Likuran",
 "frames": 77,
 "hurt_front_max": 0.68,
 "per_frame": {
@@ -42992,7 +42993,7 @@
 },
 "902": {
 "name": "SPA_22P",
-"label": "22P",
+"label": "Pangil sa Likuran",
 "frames": 94,
 "hurt_front_max": 0.68,
 "per_frame": {
@@ -45474,7 +45475,7 @@
 },
 "904": {
 "name": "SPA_22P",
-"label": "22P",
+"label": "Pangil sa Likuran",
 "frames": 120,
 "hurt_front_max": 0.68,
 "per_frame": {
@@ -48554,7 +48555,7 @@
 },
 "928": {
 "name": "ATK_SPA_236P_01_L",
-"label": "ATK_SPA_236P_01_L",
+"label": "Daloy ng Tubig (L)",
 "frames": 36,
 "travel": 0.747,
 "reach_start": 1.577,
@@ -49479,7 +49480,7 @@
 },
 "932": {
 "name": "ATK_SPA_236P_01_M",
-"label": "ATK_SPA_236P_01_M",
+"label": "Daloy ng Tubig (M)",
 "frames": 41,
 "travel": 1.0,
 "reach_start": 1.83,
@@ -50519,7 +50520,7 @@
 },
 "936": {
 "name": "ATK_SPA_236P_01_H",
-"label": "ATK_SPA_236P_01_H",
+"label": "Daloy ng Tubig (H)",
 "frames": 45,
 "travel": 1.2,
 "reach_start": 2.03,
@@ -51651,7 +51652,7 @@
 },
 "937": {
 "name": "ATK_SPA_236P_02",
-"label": "ATK_SPA_236P_02",
+"label": "Alon",
 "frames": 57,
 "travel": 0.329,
 "reach_start": 1.379,
@@ -53152,7 +53153,7 @@
 },
 "938": {
 "name": "ATK_SPA_236P_03_H",
-"label": "ATK_SPA_236P_03_H",
+"label": "Alon 2 (H)",
 "frames": 50,
 "travel": 0.019,
 "reach_start": 1.329,
@@ -54345,7 +54346,7 @@
 },
 "940": {
 "name": "ATK_SPA_236P_01_L",
-"label": "ATK_SPA_236P_01_L",
+"label": "Daloy ng Tubig (L)",
 "frames": 42,
 "active": [
 11,
@@ -55404,8 +55405,8 @@
 }
 },
 "945": {
-"name": "945",
-"label": "945",
+"name": "ATK_SPA_236P_01_L",
+"label": "Daloy ng Tubig (L)",
 "frames": 36,
 "travel": 0.747,
 "reach_start": 1.577,
@@ -56330,7 +56331,7 @@
 },
 "951": {
 "name": "ATK_SPA_236P_01_M",
-"label": "ATK_SPA_236P_01_M",
+"label": "Daloy ng Tubig (M)",
 "frames": 40,
 "travel": 1.0,
 "reach_start": 1.83,
@@ -57346,8 +57347,8 @@
 }
 },
 "955": {
-"name": "ATK_SPA_236P_02",
-"label": "ATK_SPA_236P_02",
+"name": "ATK_SPA_236P_01_H",
+"label": "Daloy ng Tubig (H)",
 "frames": 26,
 "travel": 0.631,
 "reach_start": 1.461,
@@ -58023,8 +58024,8 @@
 }
 },
 "956": {
-"name": "ATK_SPA_236P_03_H",
-"label": "ATK_SPA_236P_03_H",
+"name": "ATK_SPA_236P_02",
+"label": "Alon",
 "frames": 35,
 "travel": 0.195,
 "reach_start": 1.245,
@@ -59019,7 +59020,7 @@
 },
 "957": {
 "name": "ATK_SPA_236P_03_H",
-"label": "ATK_SPA_236P_03_H",
+"label": "Alon 2 (H)",
 "frames": 50,
 "travel": 0.019,
 "reach_start": 1.329,
@@ -60211,8 +60212,8 @@
 }
 },
 "960": {
-"name": "ATK_SPA_236P_02",
-"label": "ATK_SPA_236P_02",
+"name": "ATK_SPA_236P_01_L",
+"label": "Daloy ng Tubig (L)",
 "frames": 17,
 "active": [
 11,
@@ -60678,8 +60679,8 @@
 }
 },
 "962": {
-"name": "SPA_236P_DMG_02_OD",
-"label": "236P_DMG_02_OD",
+"name": "ATK_SPA_236P_02",
+"label": "Alon",
 "frames": 12,
 "hurt_front_max": 0.4,
 "per_frame": {
@@ -60962,8 +60963,8 @@
 }
 },
 "963": {
-"name": "963",
-"label": "963",
+"name": "SPA_236P_HIT_02_OD",
+"label": "Alon (OD)",
 "frames": 114,
 "per_frame": {
 "0": {
@@ -61426,7 +61427,7 @@
 },
 "984": {
 "name": "SPA_623K_START",
-"label": "623K",
+"label": "Lipad ng Agila",
 "frames": 40,
 "travel": 0.12,
 "reach_start": 1.605,
@@ -62014,7 +62015,7 @@
 },
 "987": {
 "name": "SPA_623K_START",
-"label": "623K",
+"label": "Lipad ng Agila",
 "frames": 41,
 "travel": 0.199,
 "reach_start": 1.665,
@@ -62625,7 +62626,7 @@
 },
 "990": {
 "name": "SPA_623K_START",
-"label": "623K",
+"label": "Lipad ng Agila",
 "frames": 42,
 "travel": 0.349,
 "reach_start": 1.815,
@@ -63258,8 +63259,8 @@
 }
 },
 "993": {
-"name": "993",
-"label": "993",
+"name": "SPA_623K_START_OD",
+"label": "Lipad ng Agila (OD)",
 "frames": 41,
 "travel": 0.361,
 "reach_start": 1.828,
@@ -63722,8 +63723,8 @@
 }
 },
 "996": {
-"name": "996",
-"label": "996",
+"name": "SPA_623K_END_PART",
+"label": "Lipad ng Agila",
 "frames": 12,
 "hurt_front_max": 0.4,
 "per_frame": {
@@ -64006,8 +64007,8 @@
 }
 },
 "997": {
-"name": "997",
-"label": "997",
+"name": "SPA_623K_END_PART",
+"label": "Lipad ng Agila",
 "frames": 19,
 "hurt_front_max": 0.4,
 "per_frame": {
@@ -64452,7 +64453,7 @@
 },
 "999": {
 "name": "SPA_236K_START",
-"label": "236K",
+"label": "Mukha ng Langit",
 "frames": 48,
 "hurt_front_max": 0.4,
 "per_frame": {
@@ -65144,7 +65145,7 @@
 },
 "1000": {
 "name": "SPA_236K_START",
-"label": "236K",
+"label": "Mukha ng Langit",
 "frames": 23,
 "hurt_front_max": 0.4,
 "per_frame": {
@@ -65561,7 +65562,7 @@
 },
 "1002": {
 "name": "SPA_236K_START",
-"label": "236K",
+"label": "Mukha ng Langit",
 "frames": 48,
 "hurt_front_max": 0.4,
 "per_frame": {
@@ -66253,7 +66254,7 @@
 },
 "1004": {
 "name": "SPA_236K_START",
-"label": "236K",
+"label": "Mukha ng Langit",
 "frames": 23,
 "hurt_front_max": 0.4,
 "per_frame": {
@@ -66670,7 +66671,7 @@
 },
 "1007": {
 "name": "SPA_236K_ATK",
-"label": "236K_ATK",
+"label": "Kulog (Mukha ng Langit~K)",
 "frames": 24,
 "travel": 0.64,
 "reach_start": 1.66,
@@ -67156,7 +67157,7 @@
 },
 "1009": {
 "name": "SPA_236K_ATK",
-"label": "236K_ATK",
+"label": "Kulog (Mukha ng Langit~K)",
 "frames": 24,
 "travel": 0.96,
 "reach_start": 2.12,
@@ -67642,7 +67643,7 @@
 },
 "1011": {
 "name": "SPA_236K_ATK",
-"label": "236K_ATK",
+"label": "Kulog (Mukha ng Langit~K)",
 "frames": 23,
 "travel": 1.28,
 "reach_start": 2.5,
@@ -68098,7 +68099,7 @@
 },
 "1014": {
 "name": "SPA_236K_ATK_P",
-"label": "236K_ATK_P",
+"label": "Ulan (Mukha ng Langit~P)",
 "frames": 26,
 "travel": 0.76,
 "reach_start": 0.782,
@@ -68518,7 +68519,7 @@
 },
 "1015": {
 "name": "SPA_236K_ATK_P",
-"label": "236K_ATK_P",
+"label": "Ulan (Mukha ng Langit~P)",
 "frames": 26,
 "travel": 0.96,
 "reach_start": 1.02,
@@ -68938,7 +68939,7 @@
 },
 "1016": {
 "name": "SPA_236K_ATK_P",
-"label": "236K_ATK_P",
+"label": "Ulan (Mukha ng Langit~P)",
 "frames": 24,
 "travel": 1.28,
 "reach_start": 1.4,
@@ -69324,7 +69325,7 @@
 },
 "1020": {
 "name": "SPA_236K_ATK",
-"label": "236K_ATK",
+"label": "Kulog (Mukha ng Langit~K)",
 "frames": 24,
 "travel": 0.64,
 "reach_start": 1.66,
@@ -69810,7 +69811,7 @@
 },
 "1032": {
 "name": "SPA_236K_ATK_P",
-"label": "236K_ATK_P",
+"label": "Ulan (Mukha ng Langit~P)",
 "frames": 24,
 "travel": 0.76,
 "reach_start": 0.782,
@@ -70196,7 +70197,7 @@
 },
 "1036": {
 "name": "SPA_236K_ATK_P",
-"label": "236K_ATK_P",
+"label": "Ulan (Mukha ng Langit~P)",
 "frames": 24,
 "travel": 1.28,
 "reach_start": 1.4,
@@ -70582,7 +70583,7 @@
 },
 "1039": {
 "name": "SPA_236K_END",
-"label": "236K",
+"label": "Mukha ng Langit",
 "frames": 11,
 "hurt_front_max": 0.4,
 "per_frame": {
@@ -70843,7 +70844,7 @@
 },
 "1040": {
 "name": "SPA_236K_ATK_END",
-"label": "236K_ATK",
+"label": "Kulog (Mukha ng Langit~K)",
 "frames": 12,
 "hurt_front_max": 0.4,
 "per_frame": {
@@ -71127,7 +71128,7 @@
 },
 "1041": {
 "name": "SPA_236K_ATK_P_END",
-"label": "236K_ATK_P",
+"label": "Ulan (Mukha ng Langit~P)",
 "frames": 12,
 "hurt_front_max": 0.4,
 "per_frame": {
@@ -71411,7 +71412,7 @@
 },
 "1044": {
 "name": "SPA_214K_START",
-"label": "214K",
+"label": "Linya ng Liwanag",
 "frames": 18,
 "active": [
 19,
@@ -71858,7 +71859,7 @@
 },
 "1045": {
 "name": "SPA_214K_START",
-"label": "214K",
+"label": "Linya ng Liwanag",
 "frames": 23,
 "active": [
 21,
@@ -72420,7 +72421,7 @@
 },
 "1050": {
 "name": "SPA_214K_START",
-"label": "214K",
+"label": "Linya ng Liwanag",
 "frames": 118,
 "active": [
 34,
@@ -75187,8 +75188,8 @@
 }
 },
 "1053": {
-"name": "SPA_214P_START_M",
-"label": "214P_START_M",
+"name": "SPA_214P_Faint",
+"label": "Talim ng Hangin (feint)",
 "frames": 45,
 "hurt_front_max": 0.98,
 "per_frame": {
@@ -76417,7 +76418,7 @@
 },
 "1054": {
 "name": "SPA_214P_START_M",
-"label": "214P_START_M",
+"label": "Talim ng Hangin (M)",
 "frames": 46,
 "active": [
 20,
@@ -77652,7 +77653,7 @@
 },
 "1058": {
 "name": "SPA_214P_START_H",
-"label": "214P_START_H",
+"label": "Talim ng Hangin (H)",
 "frames": 52,
 "active": [
 29,
@@ -78983,7 +78984,7 @@
 },
 "1200": {
 "name": "SAA_SA1_START",
-"label": "Super SA1_START",
+"label": "SA1 Hiwa ng Kalangitan",
 "frames": 120,
 "travel": 0.0,
 "reach_start": 1.349,
@@ -80501,7 +80502,7 @@
 },
 "1210": {
 "name": "SAA_2",
-"label": "Super 2",
+"label": "SA2 Nakatagong Lakas",
 "frames": 129,
 "hurt_front_max": 0.4,
 "per_frame": {
@@ -81215,7 +81216,7 @@
 },
 "1220": {
 "name": "START",
-"label": "START",
+"label": "SA3 Pamumukadkad ng Sampaguita",
 "frames": 148,
 "travel": 0.941,
 "reach_start": 1.921,

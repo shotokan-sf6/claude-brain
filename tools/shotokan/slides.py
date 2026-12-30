@@ -13,9 +13,10 @@ both (shog, 2026-12-16: "there will be some overlap"). The list (`SLIDES`), chec
 (work\fat-framedata-2026-12-16\SF6FrameData.json, `extraInfo`):
   slide and sweep  Blanka 3HP (Amazon River Run, "far range slide"), Elena 3HK (Slide), M. Bison 3HK (Hover Kick, "full-screen
                    slide"), Manon 3HK (Tomoe Derriere; shog's word: the wiki says "not a low attack, despite looking like a
-                   slide"), Dhalsim 2HK (slide; also labelled 3HK by the analyzer, the same move: Dhalsim has no 3HK)
-  slide only       Kimberly 3MK (Water Slicer Slide; no knockdown, so not a sweep); Dhalsim 2LK / 2MK (his LK and MK slides,
-                   also labelled 3LK / 3MK; shog, 2026-12-16)
+                   slide"), Dhalsim 2HK (slide)
+  slide only       Kimberly 3MK (Water Slicer Slide; no knockdown, so not a sweep); Dhalsim 2LK / 2MK (his LK and MK slides;
+                   shog, 2026-12-16). Until T-306 the analyzer read his slides as 3LK / 3MK / 3HK and his down-back kicks, which
+                   aren't slides, as 2LK / 2MK / 2HK, so those counted too
 Not slides (shog, 2026-12-16): JP 3HP; A.K.I. Sinister Slide (functions differently).
 Manon 3HK confirmed by shog (2026-12-16). `PENDING` is empty.
 
@@ -45,7 +46,7 @@ FRAME_DATA = os.path.join(TOOLS, 'frame_data')
 # frame_data stem -> {analyzer label: the frame-data move it is}; overlap with sweeps.py is looked up, not repeated
 SLIDES = {
     'blanka': {'3HP': '3HP'},
-    'dhalsim': {'2HK': '2HK', '3HK': '2HK', '2LK': '2LK', '3LK': '2LK', '2MK': '2MK', '3MK': '2MK'},   # 3xK: the analyzer's labels when pressed down-forward (Dhalsim has no 3xK; likely). 2LK / 2MK: shog 2026-12-16
+    'dhalsim': {'2HK': '2HK', '2LK': '2LK', '2MK': '2MK'},   # 2LK / 2MK: shog 2026-12-16; no 3xK since T-306 (the labels are the buttons now)
     'elena': {'3HK': '3HK'},
     'kimberly': {'3MK': '3MK'},
     'mbison': {'3HK': '3HK'},
@@ -54,8 +55,8 @@ SLIDES = {
 PENDING = {   # candidates for shog to confirm; not counted
 }
 NAMED = {'aki': 'A.K.I.', 'deejay': 'Dee Jay', 'ehonda': 'E. Honda', 'mbison': 'M. Bison', 'cviper': 'C. Viper', 'chunli': 'Chun-Li', 'jp': 'JP'}
-NOTE = ("slide: moves marked as slides (shog, 2026-12-16, T-37), independent of `sweep`: Blanka 3HP, Dhalsim 2HK (analyzer label 3HK "
-        "too), Elena 3HK, Kimberly 3MK, M. Bison 3HK, Manon 3HK. Per analyzer label: move (the frame-data move it is), sweep (also a "
+NOTE = ("slide: moves marked as slides (shog, 2026-12-16, T-37), independent of `sweep`: Blanka 3HP, Dhalsim 2HK, "
+        "Elena 3HK, Kimberly 3MK, M. Bison 3HK, Manon 3HK. Per analyzer label: move (the frame-data move it is), sweep (also a "
         "sweep in `sweep`). Dhalsim 2LK / 2MK added (shog, 2026-12-16). Written by shotokan/slides.py (cli.py slides mark).")
 KEYS = ('sl_n', 'sl_hit', 'sl_blocked', 'sl_parried', 'sl_whiffed', 'sl_whiff_punished', 'sl_stuffed', 'sl_neutral',
         'sl_blk_windows', 'sl_blk_punished', 'sl_punished')

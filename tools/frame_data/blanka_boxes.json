@@ -2,6 +2,7 @@
 "character": "Blanka",
 "source": "box_probe.lua (training mode), box_probe_15_20261229_160749.json",
 "units": "capture units from the character centre, forward = facing direction; *_sq = training-room squares (units / 2)",
+"patch": "20261217",
 "moves": {
 "1": {
 "name": "BAS_STD_Loop",
@@ -13016,8 +13017,8 @@
 }
 },
 "604": {
-"name": "ATK_4HP",
-"label": "4HP",
+"name": "ATK_5HP",
+"label": "5HP",
 "frames": 47,
 "travel": 0.569,
 "reach_start": 1.561,
@@ -14246,8 +14247,8 @@
 }
 },
 "605": {
-"name": "ATK_4HP",
-"label": "4HP",
+"name": "ATK_5HP",
+"label": "5HP",
 "frames": 16,
 "hurt_front_max": 0.57,
 "per_frame": {
@@ -31809,8 +31810,8 @@
 }
 },
 "644": {
-"name": "ATK_5HP",
-"label": "5HP",
+"name": "ATK_6HP",
+"label": "6HP",
 "frames": 52,
 "travel": 0.3,
 "reach_start": 1.93,
@@ -34750,7 +34751,7 @@
 }
 },
 "860": {
-"name": "SPA_ROLLING_F_Loop",
+"name": "SPA_ROLLING_PART",
 "label": "Blanka Ball",
 "frames": 10,
 "travel": 0.0,
@@ -34945,7 +34946,7 @@
 }
 },
 "861": {
-"name": "SPA_ROLLING_LAND",
+"name": "SPA_ROLLING_PART",
 "label": "Blanka Ball",
 "frames": 10,
 "hurt_front_max": 0.52,
@@ -35159,7 +35160,7 @@
 }
 },
 "865": {
-"name": "SPA_ROLLING_END",
+"name": "SPA_ROLLING_PART",
 "label": "Blanka Ball",
 "frames": 10,
 "hurt_front_max": 0.65,
@@ -35705,7 +35706,7 @@
 }
 },
 "868": {
-"name": "SPA_ROLLING_F_Loop",
+"name": "SPA_ROLLING_PART",
 "label": "Blanka Ball",
 "frames": 17,
 "travel": 0.0,
@@ -36122,7 +36123,7 @@
 }
 },
 "869": {
-"name": "SPA_ROLLING_LAND",
+"name": "SPA_ROLLING_PART",
 "label": "Blanka Ball",
 "frames": 10,
 "hurt_front_max": 0.52,
@@ -37018,7 +37019,7 @@
 }
 },
 "874": {
-"name": "SPA_ROLLING_F_Loop",
+"name": "SPA_ROLLING_PART",
 "label": "Blanka Ball",
 "frames": 4,
 "travel": 0.0,
@@ -37112,7 +37113,7 @@
 }
 },
 "878": {
-"name": "SPA_ROLLING_B_Loop",
+"name": "SPA_ROLLING_PART",
 "label": "Blanka Ball",
 "frames": 26,
 "hurt_front_max": 0.38,
@@ -37852,7 +37853,7 @@
 }
 },
 "886": {
-"name": "SPA_ROLLING_F_Loop",
+"name": "SPA_ROLLING_PART",
 "label": "Blanka Ball",
 "frames": 5,
 "travel": 0.0,
@@ -37964,7 +37965,7 @@
 }
 },
 "887": {
-"name": "SPA_ROLLING_F_Loop",
+"name": "SPA_ROLLING_PART",
 "label": "Blanka Ball",
 "frames": 10,
 "travel": 0.0,
@@ -38166,7 +38167,7 @@
 }
 },
 "888": {
-"name": "SPA_ROLLING_LAND",
+"name": "SPA_ROLLING_PART",
 "label": "Blanka Ball",
 "frames": 18,
 "hurt_front_max": 0.65,
@@ -38564,8 +38565,8 @@
 }
 },
 "900": {
-"name": "SPA_AERIAL_START",
-"label": "AERIAL",
+"name": "SPA_AERIAL_START_L",
+"label": "Aerial Rolling Attack (L)",
 "frames": 12,
 "hurt_front_max": 0.53,
 "per_frame": {
@@ -38704,8 +38705,8 @@
 }
 },
 "901": {
-"name": "SPA_ROLLING_F_Loop_CR",
-"label": "Blanka Ball",
+"name": "SPA_AERIAL_Loop_L",
+"label": "Aerial Rolling Attack (L)",
 "frames": 7,
 "travel": 0.0,
 "reach_start": 0.7,
@@ -38853,7 +38854,7 @@
 },
 "902": {
 "name": "SPA_AERIAL_LAND",
-"label": "AERIAL",
+"label": "Aerial Rolling Attack",
 "frames": 24,
 "hurt_front_max": 0.94,
 "per_frame": {
@@ -39502,8 +39503,8 @@
 }
 },
 "904": {
-"name": "SPA_AERIAL_START",
-"label": "AERIAL",
+"name": "SPA_AERIAL_START_M",
+"label": "Aerial Rolling Attack (M)",
 "frames": 12,
 "hurt_front_max": 0.53,
 "per_frame": {
@@ -39642,8 +39643,8 @@
 }
 },
 "905": {
-"name": "SPA_ROLLING_F_Loop_CR",
-"label": "Blanka Ball",
+"name": "SPA_AERIAL_Loop_M",
+"label": "Aerial Rolling Attack (M)",
 "frames": 6,
 "travel": 0.0,
 "reach_start": 0.92,
@@ -39772,8 +39773,8 @@
 }
 },
 "907": {
-"name": "SPA_AERIAL_START",
-"label": "AERIAL",
+"name": "SPA_AERIAL_START_H",
+"label": "Aerial Rolling Attack (H)",
 "frames": 12,
 "hurt_front_max": 0.53,
 "per_frame": {
@@ -39912,8 +39913,8 @@
 }
 },
 "908": {
-"name": "SPA_ROLLING_F_Loop_CR",
-"label": "Blanka Ball",
+"name": "SPA_AERIAL_Loop_H",
+"label": "Aerial Rolling Attack (H)",
 "frames": 6,
 "travel": 0.0,
 "reach_start": 0.67,
@@ -40042,8 +40043,8 @@
 }
 },
 "910": {
-"name": "SPA_AERIAL_START",
-"label": "AERIAL",
+"name": "SPA_AERIAL_START_OD",
+"label": "Aerial Rolling Attack (OD)",
 "frames": 12,
 "hurt_front_max": 0.53,
 "per_frame": {
@@ -40182,8 +40183,8 @@
 }
 },
 "911": {
-"name": "SPA_ROLLING_F_Loop_CR",
-"label": "Blanka Ball",
+"name": "SPA_AERIAL_Loop_OD",
+"label": "Aerial Rolling Attack (OD)",
 "frames": 4,
 "travel": 0.0,
 "reach_start": 0.82,
@@ -40300,8 +40301,8 @@
 }
 },
 "915": {
-"name": "SPA_AERIAL_LAND",
-"label": "AERIAL",
+"name": "SPA_AERIAL_LAND_OD",
+"label": "Aerial Rolling Attack (OD)",
 "frames": 2,
 "hurt_front_max": 0.65,
 "per_frame": {
@@ -46500,7 +46501,7 @@
 },
 "935": {
 "name": "SPA_BOMB",
-"label": "BOMB",
+"label": "Blanka-chan Bomb",
 "frames": 67,
 "hurt_front_max": 0.52,
 "per_frame": {
@@ -48049,7 +48050,7 @@
 },
 "954": {
 "name": "SPA_BST_ROLLING_START",
-"label": "BST_ROLLING",
+"label": "Backstep Rolling",
 "frames": 40,
 "hurt_front_max": 0.65,
 "per_frame": {
@@ -48796,8 +48797,8 @@
 }
 },
 "955": {
-"name": "SPA_ROLLING_F_Loop_CR",
-"label": "Blanka Ball",
+"name": "SPA_BST_ROLLING_PART",
+"label": "Backstep Rolling",
 "frames": 24,
 "travel": 0.0,
 "reach_start": 0.99,
@@ -49250,8 +49251,8 @@
 }
 },
 "956": {
-"name": "SPA_ROLLING_F_Loop_CR",
-"label": "Blanka Ball",
+"name": "SPA_BST_ROLLING_PART",
+"label": "Backstep Rolling",
 "frames": 16,
 "hurt_front_max": 0.65,
 "per_frame": {
@@ -49615,7 +49616,7 @@
 },
 "958": {
 "name": "SPA_BST_ROLLING_START",
-"label": "BST_ROLLING",
+"label": "Backstep Rolling",
 "frames": 40,
 "hurt_front_max": 0.65,
 "per_frame": {
@@ -50362,8 +50363,8 @@
 }
 },
 "959": {
-"name": "SPA_ROLLING_F_Loop_CR",
-"label": "Blanka Ball",
+"name": "SPA_BST_ROLLING_PART",
+"label": "Backstep Rolling",
 "frames": 27,
 "travel": 0.0,
 "reach_start": 1.883,
@@ -50870,8 +50871,8 @@
 }
 },
 "960": {
-"name": "SPA_ROLLING_F_Loop_CR",
-"label": "Blanka Ball",
+"name": "SPA_BST_ROLLING_PART",
+"label": "Backstep Rolling",
 "frames": 5,
 "hurt_front_max": 0.65,
 "per_frame": {
@@ -50982,7 +50983,7 @@
 },
 "962": {
 "name": "SPA_BST_ROLLING_START",
-"label": "BST_ROLLING",
+"label": "Backstep Rolling",
 "frames": 40,
 "hurt_front_max": 0.65,
 "per_frame": {
@@ -51729,8 +51730,8 @@
 }
 },
 "963": {
-"name": "SPA_ROLLING_F_Loop_CR",
-"label": "Blanka Ball",
+"name": "SPA_BST_ROLLING_PART",
+"label": "Backstep Rolling",
 "frames": 29,
 "travel": 0.0,
 "reach_start": 2.54,
@@ -52273,8 +52274,8 @@
 }
 },
 "964": {
-"name": "SPA_ROLLING_F_Loop_CR",
-"label": "Blanka Ball",
+"name": "SPA_BST_ROLLING_PART",
+"label": "Backstep Rolling",
 "frames": 10,
 "hurt_front_max": 0.65,
 "per_frame": {
@@ -52500,7 +52501,7 @@
 },
 "966": {
 "name": "SPA_BST_ROLLING_START",
-"label": "BST_ROLLING",
+"label": "Backstep Rolling",
 "frames": 40,
 "travel": -0.175,
 "reach_start": 1.125,
@@ -53296,8 +53297,8 @@
 }
 },
 "967": {
-"name": "SPA_ROLLING_F_Loop_CR",
-"label": "Blanka Ball",
+"name": "SPA_BST_ROLLING_PART",
+"label": "Backstep Rolling",
 "frames": 26,
 "travel": 0.0,
 "reach_start": 1.8,
@@ -53779,8 +53780,8 @@
 }
 },
 "968": {
-"name": "SPA_ROLLING_F_Loop_CR",
-"label": "Blanka Ball",
+"name": "SPA_BST_ROLLING_PART",
+"label": "Backstep Rolling",
 "frames": 6,
 "hurt_front_max": 0.65,
 "per_frame": {
@@ -53914,7 +53915,7 @@
 },
 "971": {
 "name": "SPA_ROLLING_8_M_START",
-"label": "Vertical Ball (M)",
+"label": "Vertical Rolling (M)",
 "frames": 7,
 "hurt_front_max": 0.52,
 "per_frame": {
@@ -54058,8 +54059,8 @@
 }
 },
 "972": {
-"name": "SPA_ROLLING_B_Loop_CR",
-"label": "Blanka Ball",
+"name": "SPA_ROLLING_8_PART",
+"label": "Vertical Rolling",
 "frames": 19,
 "travel": 0.0,
 "reach_start": 2.87,
@@ -54536,8 +54537,8 @@
 }
 },
 "973": {
-"name": "SPA_ROLLING_8_AIR",
-"label": "Vertical Ball",
+"name": "SPA_ROLLING_8_PART",
+"label": "Vertical Rolling",
 "frames": 31,
 "hurt_front_max": 1.0,
 "per_frame": {
@@ -55066,7 +55067,7 @@
 },
 "975": {
 "name": "SPA_ROLLING_8_M_START",
-"label": "Vertical Ball (M)",
+"label": "Vertical Rolling (M)",
 "frames": 7,
 "hurt_front_max": 0.52,
 "per_frame": {
@@ -55210,8 +55211,8 @@
 }
 },
 "976": {
-"name": "SPA_ROLLING_B_Loop_CR",
-"label": "Blanka Ball",
+"name": "SPA_ROLLING_8_PART",
+"label": "Vertical Rolling",
 "frames": 19,
 "travel": 0.0,
 "reach_start": 2.19,
@@ -55688,8 +55689,8 @@
 }
 },
 "981": {
-"name": "SPA_ROLLING_8_AIR",
-"label": "Vertical Ball",
+"name": "SPA_ROLLING_8_PART",
+"label": "Vertical Rolling",
 "frames": 31,
 "hurt_front_max": 1.0,
 "per_frame": {
@@ -56217,8 +56218,8 @@
 }
 },
 "982": {
-"name": "SPA_ROLLING_8_LAND",
-"label": "Vertical Ball",
+"name": "SPA_ROLLING_8_PART",
+"label": "Vertical Rolling",
 "frames": 26,
 "hurt_front_max": 0.52,
 "per_frame": {
@@ -56824,7 +56825,7 @@
 },
 "984": {
 "name": "SPA_ROLLING_8_H_START",
-"label": "Vertical Ball (H)",
+"label": "Vertical Rolling (H)",
 "frames": 7,
 "hurt_front_max": 0.52,
 "per_frame": {
@@ -56968,8 +56969,8 @@
 }
 },
 "985": {
-"name": "SPA_ROLLING_B_Loop_CR",
-"label": "Blanka Ball",
+"name": "SPA_ROLLING_8_PART",
+"label": "Vertical Rolling",
 "frames": 19,
 "travel": 0.0,
 "reach_start": 0.66,
@@ -57446,8 +57447,8 @@
 }
 },
 "986": {
-"name": "SPA_ROLLING_8_AIR",
-"label": "Vertical Ball",
+"name": "SPA_ROLLING_8_PART",
+"label": "Vertical Rolling",
 "frames": 31,
 "hurt_front_max": 1.0,
 "per_frame": {
@@ -57976,7 +57977,7 @@
 },
 "990": {
 "name": "SPA_ROLLING_8_M_START",
-"label": "Vertical Ball (M)",
+"label": "Vertical Rolling (M)",
 "frames": 5,
 "per_frame": {
 "0": {
@@ -58002,8 +58003,8 @@
 }
 },
 "991": {
-"name": "SPA_ROLLING_B_Loop_CR",
-"label": "Blanka Ball",
+"name": "SPA_ROLLING_8_PART",
+"label": "Vertical Rolling",
 "frames": 17,
 "travel": 0.06,
 "reach_start": 1.45,
@@ -58364,8 +58365,8 @@
 }
 },
 "993": {
-"name": "SPA_ROLLING_8_AIR",
-"label": "Vertical Ball",
+"name": "SPA_ROLLING_8_PART",
+"label": "Vertical Rolling",
 "frames": 31,
 "hurt_front_max": 1.0,
 "per_frame": {
@@ -58894,7 +58895,7 @@
 },
 "1001": {
 "name": "ATK_2MPK_START",
-"label": "2MPK_START",
+"label": "Coward Crouch (2PP)",
 "frames": 18,
 "hurt_front_max": 0.77,
 "per_frame": {
@@ -59244,7 +59245,7 @@
 },
 "1004": {
 "name": "ATK_2MPK_P",
-"label": "2MPK_P",
+"label": "Wild Lift (2PP~P)",
 "frames": 69,
 "travel": 0.031,
 "reach_start": 1.421,
@@ -60908,7 +60909,7 @@
 },
 "1005": {
 "name": "ATK_2MPK_K",
-"label": "2MPK_K",
+"label": "Raid Jump (2PP~K)",
 "frames": 43,
 "hurt_front_max": 0.77,
 "per_frame": {
@@ -61442,8 +61443,8 @@
 }
 },
 "1006": {
-"name": "ATK_2MPK_K_END",
-"label": "2MPK_K_END",
+"name": "ATK_2MPK_K_PART",
+"label": "Raid Jump (2PP~K)",
 "frames": 20,
 "hurt_front_max": 0.52,
 "per_frame": {
@@ -61911,7 +61912,7 @@
 },
 "1009": {
 "name": "ATK_6HK",
-"label": "6HK",
+"label": "Surprise Forward Hop (6KKK)",
 "frames": 29,
 "hurt_front_max": 0.68,
 "per_frame": {
@@ -62538,7 +62539,7 @@
 },
 "1010": {
 "name": "ATK_4HK",
-"label": "4HK",
+"label": "Surprise Back Hop (4KKK)",
 "frames": 38,
 "hurt_front_max": 0.68,
 "per_frame": {
@@ -63420,7 +63421,7 @@
 },
 "1012": {
 "name": "SPA_WILDHUNT_START",
-"label": "WILDHUNT",
+"label": "Wild Hunt (command grab)",
 "frames": 8,
 "hurt_front_max": 0.52,
 "per_frame": {
@@ -63612,7 +63613,7 @@
 },
 "1013": {
 "name": "SPA_WILDHUNT_AIR",
-"label": "WILDHUNT_AIR",
+"label": "Wild Hunt (command grab)",
 "frames": 25,
 "hurt_front_max": 0.52,
 "per_frame": {
@@ -64195,7 +64196,7 @@
 },
 "1014": {
 "name": "SPA_WILDHUNT_LAND",
-"label": "WILDHUNT",
+"label": "Wild Hunt (command grab)",
 "frames": 60,
 "throw_active": [
 0,
@@ -65613,7 +65614,7 @@
 },
 "1018": {
 "name": "SPA_WILDHUNT_START",
-"label": "WILDHUNT",
+"label": "Wild Hunt (command grab)",
 "frames": 13,
 "hurt_front_max": 0.52,
 "per_frame": {
@@ -65920,7 +65921,7 @@
 },
 "1019": {
 "name": "SPA_WILDHUNT_AIR",
-"label": "WILDHUNT_AIR",
+"label": "Wild Hunt (command grab)",
 "frames": 25,
 "hurt_front_max": 0.52,
 "per_frame": {
@@ -66503,7 +66504,7 @@
 },
 "1020": {
 "name": "SPA_WILDHUNT_LAND",
-"label": "WILDHUNT",
+"label": "Wild Hunt (command grab)",
 "frames": 60,
 "throw_active": [
 0,
@@ -67920,8 +67921,8 @@
 }
 },
 "1023": {
-"name": "SPA_ROLLING_LAND",
-"label": "Blanka Ball",
+"name": "SPA_WILDHUNT_START_H",
+"label": "Wild Hunt (command grab) (H)",
 "frames": 18,
 "hurt_front_max": 0.52,
 "per_frame": {
@@ -68343,7 +68344,7 @@
 },
 "1024": {
 "name": "SPA_WILDHUNT_AIR",
-"label": "WILDHUNT_AIR",
+"label": "Wild Hunt (command grab)",
 "frames": 24,
 "hurt_front_max": 0.52,
 "per_frame": {
@@ -68903,7 +68904,7 @@
 },
 "1025": {
 "name": "SPA_WILDHUNT_LAND",
-"label": "WILDHUNT",
+"label": "Wild Hunt (command grab)",
 "frames": 60,
 "throw_active": [
 0,
@@ -70321,7 +70322,7 @@
 },
 "1028": {
 "name": "SPA_WILDHUNT_START",
-"label": "WILDHUNT",
+"label": "Wild Hunt (command grab)",
 "frames": 8,
 "hurt_front_max": 0.52,
 "per_frame": {
@@ -70513,7 +70514,7 @@
 },
 "1029": {
 "name": "SPA_WILDHUNT_AIR",
-"label": "WILDHUNT_AIR",
+"label": "Wild Hunt (command grab)",
 "frames": 23,
 "travel": 1.05,
 "reach_start": 2.22,
@@ -70802,7 +70803,7 @@
 },
 "1030": {
 "name": "SPA_WILDHUNT_LAND",
-"label": "WILDHUNT",
+"label": "Wild Hunt (command grab)",
 "frames": 62,
 "throw_active": [
 0,
@@ -73248,7 +73249,7 @@
 },
 "1077": {
 "name": "SPA_ROLLING_B_Loop_CR_WTM",
-"label": "Blanka Ball",
+"label": "Vertical Rolling",
 "frames": 50,
 "travel": 0.0,
 "reach_start": 0.49,
@@ -73995,7 +73996,7 @@
 },
 "1078": {
 "name": "SPA_ROLLING_B_Loop_CR_WTM",
-"label": "Blanka Ball",
+"label": "Vertical Rolling",
 "frames": 48,
 "travel": -0.2,
 "reach_start": 0.29,
@@ -74720,7 +74721,7 @@
 },
 "1079": {
 "name": "SPA_ROLLING_B_Loop_CR_WTM",
-"label": "Blanka Ball",
+"label": "Vertical Rolling",
 "frames": 42,
 "active": [
 2,
@@ -75376,7 +75377,7 @@
 },
 "1080": {
 "name": "SPA_ROLLING_B_Loop_CR_WTM",
-"label": "Blanka Ball",
+"label": "Vertical Rolling",
 "frames": 19,
 "travel": -0.2,
 "reach_start": 0.29,
@@ -77310,7 +77311,7 @@
 },
 "1200": {
 "name": "SAA_1_SHOUT",
-"label": "SA1 Shout of Earth",
+"label": "SA1",
 "frames": 146,
 "hurt_front_max": 0.52,
 "per_frame": {
@@ -80092,7 +80093,7 @@
 },
 "1220": {
 "name": "SAA_3_CANON_BALL_START",
-"label": "SA3 Ground Shave Cannonball",
+"label": "SA3",
 "frames": 164,
 "active": [
 86,
@@ -82188,7 +82189,7 @@
 },
 "1221": {
 "name": "CAA_CANON_BALL",
-"label": "Critical Art (Ground Shave Cannonball)",
+"label": "Critical Art",
 "frames": 574,
 "per_frame": {
 "0": {

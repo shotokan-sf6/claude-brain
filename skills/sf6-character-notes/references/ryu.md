@@ -9,7 +9,7 @@ Part of `sf6-character-notes` (split out 2026-12-18, T-100): the notes on Ryu. R
   - **Anti walk-in / whiff punish:** 2MP (6f, cancelable, 0 on block, +5 on hit; catches forward walks).
   - **Offense starter:** 2MK (8f, Drive Rush cancel; -6 on block, so the reward is the cancel).
   - **Counter-poke / punish starter:** 5HP (10f, -2 on block, cancelable with a target combo; beats walk-up throws and 2MK).
-  - **Poke / space control with big reward:** 3HK. Every hit can be followed with Air Tatsumaki. "Launcher" is technically right, but players don't usually call it that.
+  - **Poke / space control with big reward:** 6HK (Whirlwind Kick; called 3HK here until T-306, the captures had its name wrong). Every hit can be followed with Air Tatsumaki. "Launcher" is technically right, but players don't usually call it that.
   - **Whiff punish for a knockdown:** 2HK (9f, knockdown, -12 on block).
   - **High-damage punish starter:** 5HK, more than a frame trap.
   - **Frame trap / pressure:** 6HP is an excellent frame trap and pressure tool (+3 on block, wiki).

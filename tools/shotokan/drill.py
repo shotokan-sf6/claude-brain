@@ -595,7 +595,7 @@ STEPS = {
 # (most stay in place), another travelling move as TRAVEL_KIND; the notes say which were not measured
 TRAVEL_KIND = {'jump': 1.9, 'dr': 1.6, 'skip': 1.9, 'di': 1.9}
 TRAVEL = {
-    'Blanka': {'2MK': 0, '2MP': .11, '5HK': 0, '5HP': 0, '5MP': 0, 'jump': 1.9},
+    'Blanka': {'2MK': 0, '2MP': .11, '5HK': 0, '5HP': .64, '5MP': 0, '6HP': 0, 'jump': 1.9},   # T-305: the 0 of 5HP was his 6HP's
     'Cammy': {'2MK': 0, '2MP': 0, '5HK': .62, '5HP': .6, '5MK': 0, '5MP': 0, 'jump': 1.9},
     'Guile': {'2MK': .32, '2MP': 0, '5HK': .72, '5MK': 0, '5MP': 0, 'jump': 1.9, 'dr 2LP': 1.37},
     'Ken': {'2MK': 0, '2MP': 0, '5HK': .94, '5HP': .52, '5MK': .65, 'jump': 1.9, 'dr 5LP': 1.5},

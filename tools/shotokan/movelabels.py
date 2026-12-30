@@ -44,7 +44,10 @@ IDS = {
               986: 'SPA_SHAKKA2_OD', 987: 'SPA_SHAKKA2_OD', **_many('SPA_HYAKKI_GOZIN_OD', 1005, 1006, 1007), 1008: 'SPA_HYAKKI_GOSHO_OD'},
     'Alex': {606: 'ATK_5MP_HP', 672: 'ATK_4MK_BACK', 673: 'ATK_4MK_BACK_PART', 902: 'SPA_SP0_H', 960: 'ATK_S_STD_CRH_PART', 961: 'BAS_STANCE_OUT', 1242: 'START_HIT_CA'},
     'Arjun': {1244: 'START_CA', 1245: 'START_CA'},
-    'Blanka': {**_S('SPA_AERIAL_START', {900: 'L', 904: 'M', 907: 'H', 910: 'OD'}),
+    # T-305: the game's own list calls his 5HP ATK_4HP and his 6HP (Wild Nail) ATK_5HP; what the player pressed says which is which. By id
+    # and never by name: 'ATK_5HP' is the one button before this and the other after it
+    'Blanka': {**_many('ATK_5HP', 604, 605), **_many('ATK_6HP', 644, 645),
+               **_S('SPA_AERIAL_START', {900: 'L', 904: 'M', 907: 'H', 910: 'OD'}),
                **_S('SPA_AERIAL_Loop', {901: 'L', 905: 'M', 908: 'H', 911: 'OD', 912: 'OD', 913: 'OD', 914: 'OD'}), 915: 'SPA_AERIAL_LAND_OD',
                999: 'ATK_2MPK_PART', 1003: 'ATK_2MPK_PART', 1007: 'ATK_2MPK_PART', 1008: 'ATK_2MPK_PART', 1006: 'ATK_2MPK_K_PART',
                # his rolls share the names of their later parts (loop, bounce, blocked, landing): only the id says whose they are (T-274).
@@ -62,18 +65,23 @@ IDS = {
     'Chun-Li': {621: 'ATK_88HK', 622: 'ATK_8HK', 47: 'BAS_JUMP_WALL', 48: 'BAS_JUMP_WALL', 660: 'ATK_S_STD_CRH_PART', 661: 'BAS_STANCE_OUT', 671: 'BAS_STANCE_OUT', 630: 'ATK_3HK_KICK_PART', 631: 'ATK_3HK_KICK_PART', 680: 'ATK_5HP_PART', 681: 'ATK_5HK_PART',
                 682: 'ATK_2HP_PART', 683: 'ATK_2HK_PART', 684: 'ATK_4HP_PART', 685: 'ATK_3HP_PART', 686: 'ATK_6HK_PART'},
     # Dee Jay's Machine Gun Upper: the letter in the raw name is wrong from the second part on; the start id has it
-    'Dee Jay': {677: 'ATK_5MP_HP', 678: 'ATK_5MP_HP_HK', 681: 'ATK_8MP_HP', 921: 'SPA_MGUPPER_L', **_many('SPA_MGUPPER_PART_L', 922, 923), 925: 'SPA_MGUPPER_M',
+    'Dee Jay': {661: 'ATK_6MK', 677: 'ATK_5MP_HP', 678: 'ATK_5MP_HP_HK', 681: 'ATK_8MP_HP', 921: 'SPA_MGUPPER_L', **_many('SPA_MGUPPER_PART_L', 922, 923), 925: 'SPA_MGUPPER_M',
                 **_many('SPA_MGUPPER_PART_M', 926, 927), 929: 'SPA_MGUPPER_H', **_many('SPA_MGUPPER_PART_H', 930, 931), 935: 'SPA_MGUPPER_OD',
                 **_many('SPA_MGUPPER_PART_OD', 936, 937, 938)},
     # Honda's OD Sumo Smash and OD Oicho Throw have ids of their own under the plain names (T-290: 159 and 107 starts, all paid)
     'E Honda': {**_many('S_Headbutt_PART', 905, 907, 908), 913: 'S_Headbutt_PART_OD', 914: 'S_Headbutt_PART_OD', 650: 'ATK_8HP',
                 **_many('Hyakkan_START_OD', 949, 950, 951, 952), 957: 'Hyakkan_END_OD', 998: 'OICHO_Throw_NGS_OD',
                 **_many('ATK_88HP', 651, 652, 653)},
-    'Guile': {**_many('SPA_SONICCROSS', 939, 940, 941, 942, 943, 944, 945, 947, 948, 949, 950, 951, 952, 955, 956, 957, 958, 959, 960, 961, 962),
+    # T-306, by id and never by name, as Blanka's above: buttons the game's own list calls by another direction than the one that is
+    # held (Capcom's input list agrees; shog, 2026-12-30). Guile 653 is 3HK, JP 639 6MK and 641 6HK (645 its second part, 646 its
+    # end), Rashid 666 (698 its later part) and Ryu 670 6HK, Dee Jay 661 6MK. Dhalsim's down-back kicks (618-622) carry the names of his slides, and the
+    # slides (657-659) those of down-forward kicks he doesn't have
+    'Dhalsim': {618: 'ATK_1LK', 619: 'ATK_1LK_B', 620: 'ATK_1LK_C', 621: 'ATK_1MK', 622: 'ATK_1HK', 657: 'ATK_2LK', 658: 'ATK_2MK', 659: 'ATK_2HK'},
+    'Guile': {653: 'ATK_3HK', **_many('SPA_SONICCROSS', 939, 940, 941, 942, 943, 944, 945, 947, 948, 949, 950, 951, 952, 955, 956, 957, 958, 959, 960, 961, 962),
               639: 'ATK_2MK_6MP', 654: 'ATK_2HK_3HK'},
     'Ingrid': {656: 'ATK_8HK_HK', 962: 'SPA_KKK_BACK', 963: 'SPA_KKK_FORWARD', 964: 'SPA_KKK_UP', 965: 'SPA_KKK_UP_PART'},
     'Jamie': {615: 'ATK_5LK', 660: 'ATK_6MK', 666: 'ATK_2KK', 674: 'ATK_4HP', 680: 'ATK_6HK', 606: 'ATK_5LP_DRK_TC2', 643: 'ATK_2HK_HK_P'},
-    'JP': {637: 'ATK_4MP_1HIT', 638: 'ATK_4MP_MP',
+    'JP': {637: 'ATK_4MP_1HIT', 638: 'ATK_4MP_MP', 639: 'ATK_6MK', **_many('ATK_6HK', 641, 645, 646),
            1000: 'SPA_SP4_ATE_OD', 1001: 'SPA_SP4_OUT_OD', 1002: 'SPA_SP4_OUT_OD'},   # OD Amnesia (T-294: 507 starts, all paid)
     'Juri': {**_many('SPA_SAIHASHO', 921, 926, 927, 928, 938), **_many('SPA_SAIHASHO_OD', 922, 923, 924, 925), **_many('SPA_ANKENSATSU', 931, 937, 939, 940),
              **_many('SPA_ANKENSATSU_OD', 932, 933, 934, 935, 936), **_many('SPA_GOOHSATSU', 942, 955, 956, 957), **_many('SPA_GOOHSATSU_OD', 943, 944, 945, 946),
@@ -96,9 +104,9 @@ IDS = {
     'Marisa': {601: 'ATK_5LP_LP', 605: 'ATK_5MP_MP', 611: 'ATK_5HP_HP', 612: 'ATK_5HP_HP', 674: 'ATK_6HK_HK', 647: 'ATK_8MP_MP',
                **_S('SPA_DIMACH2', {924: 'L', 927: 'M', 930: 'H', 933: 'OD'}), 657: 'ATK_82HP', 658: 'ATK_82HP_PART',
                659: 'ATK_82HP_PART', 685: 'ATK_4HP_PART'},
-    'Rashid': {**_many('ATK_8HK', 659, 660, 673, 687), 678: 'ATK_88HK', 967: 'SPA_SPINING_MIXER_M_START', 963: 'SPA_SPINING_MIXER_LAND', 47: 'BAS_JUMP_WALL', 48: 'BAS_JUMP_WALL', 639: 'ATK_2HK_PART', 996: 'SPA_BACKUP_G_PART', 1015: 'SPA_TEMPEST_MOON_PART', **_many('ATK_82HP_PART', 675, 676, 680, 681),
+    'Rashid': {**_many('ATK_6HK', 666, 698), **_many('ATK_8HK', 659, 660, 673, 687), 678: 'ATK_88HK', 967: 'SPA_SPINING_MIXER_M_START', 963: 'SPA_SPINING_MIXER_LAND', 47: 'BAS_JUMP_WALL', 48: 'BAS_JUMP_WALL', 639: 'ATK_2HK_PART', 996: 'SPA_BACKUP_G_PART', 1015: 'SPA_TEMPEST_MOON_PART', **_many('ATK_82HP_PART', 675, 676, 680, 681),
                701: 'ATK_6KK_PART', 702: 'ATK_6KK_PART', 703: 'ATK_6KK_PART'},
-    'Ryu': {645: 'ATK_2HK_PART', 618: 'ATK_5HK_PART', 663: 'ATK_4HP', 664: 'ATK_4HP_PART', 630: 'ATK_2HP', 632: 'ATK_2HP_PART',
+    'Ryu': {670: 'ATK_6HK', 645: 'ATK_2HK_PART', 618: 'ATK_5HK_PART', 663: 'ATK_4HP', 664: 'ATK_4HP_PART', 630: 'ATK_2HP', 632: 'ATK_2HP_PART',
             685: 'ATK_5HP_HK', 687: 'ATK_5MP_LK', 689: 'ATK_5MP_LK_HK',
             # with a Denjin Charge (T-242): the H / OD versions, SA1 and SA2 are moves of their own (denjin_charge.py)
             # HADODENJIN is one token on purpose: the strength and OD passes group a special's parts by it (special_base), so a plain

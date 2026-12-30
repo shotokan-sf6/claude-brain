@@ -22,7 +22,7 @@ Stored in tools\frame_data\whiff_front.json (ours, ships whole: shotokan/frameda
 line compares it with their boxes) but their own boxes win where they cover the move.
 
   samples(con) -> {(char, move): [front sample, ...]}       learn(con) -> the table       check(table) -> text lines
-  write(table)                                              backfill(db, set_key, workers) -> defense_backfill (whiffs only)
+  write(table)                                              backfill(db, set_key, workers, sets) -> defense_backfill (whiffs only)
 """
 import collections as C, json, os, re
 
@@ -111,7 +111,7 @@ def write(table, path=FILE):
     return path
 
 
-def backfill(db, set_key=None, workers=1):
-    """whiff_windows and the whiff set / game counters rebuilt from the captures (defense_backfill, whiffs only)."""
+def backfill(db, set_key=None, workers=1, sets=None):
+    """whiff_windows and the whiff set / game counters rebuilt from the captures (defense_backfill, whiffs only). sets: only these set keys."""
     import defense_backfill as DB
-    return DB.backfill(db, set_key, whiffs_only=True, workers=workers or 1)
+    return DB.backfill(db, set_key, whiffs_only=True, workers=workers or 1, sets=sets)

@@ -44,11 +44,6 @@
    4.88,
    1
   ],
-  "4HP": [
-   1.28,
-   3.07,
-   325
-  ],
   "4MK": [
    1.17,
    1.71,
@@ -60,9 +55,9 @@
    476
   ],
   "5HP": [
-   2.15,
-   2.2,
-   84
+   1.28,
+   3.07,
+   325
   ],
   "5LK": [
    1.48,
@@ -88,6 +83,11 @@
    4.48,
    4.48,
    5
+  ],
+  "6HP": [
+   2.15,
+   2.2,
+   84
   ],
   "6MK": [
    1.12,
@@ -147,11 +147,6 @@
    3.72,
    230
   ],
-  "4HP": [
-   1.53,
-   3.07,
-   29
-  ],
   "4MK": [
    1.39,
    1.71,
@@ -163,9 +158,9 @@
    104
   ],
   "5HP": [
-   1.95,
-   1.95,
-   4
+   1.53,
+   3.07,
+   29
   ],
   "5LK": [
    1.52,
@@ -186,6 +181,11 @@
    2.07,
    4.02,
    79
+  ],
+  "6HP": [
+   1.95,
+   1.95,
+   4
   ],
   "6MK": [
    1.01,
@@ -247,10 +247,6 @@
    4,
    2
   ],
-  "4HP": [
-   833,
-   815
-  ],
   "4MK": [
    291,
    19
@@ -260,8 +256,8 @@
    8
   ],
   "5HP": [
-   5,
-   1
+   833,
+   815
   ],
   "5LK": [
    270,
@@ -282,6 +278,10 @@
   "6HK": [
    6,
    4
+  ],
+  "6HP": [
+   5,
+   1
   ],
   "6MK": [
    70,
@@ -308,5 +308,5 @@
    "sweep": true
   }
  },
- "slide_note": "slide: moves marked as slides (shog, 2026-12-16, T-37), independent of `sweep`: Blanka 3HP, Dhalsim 2HK (analyzer label 3HK too), Elena 3HK, Kimberly 3MK, M. Bison 3HK, Manon 3HK. Per analyzer label: move (the frame-data move it is), sweep (also a sweep in `sweep`). Dhalsim 2LK / 2MK added (shog, 2026-12-16). Written by shotokan/slides.py (cli.py slides mark)."
+ "slide_note": "slide: moves marked as slides (shog, 2026-12-16, T-37), independent of `sweep`: Blanka 3HP, Dhalsim 2HK, Elena 3HK, Kimberly 3MK, M. Bison 3HK, Manon 3HK. Per analyzer label: move (the frame-data move it is), sweep (also a sweep in `sweep`). Dhalsim 2LK / 2MK added (shog, 2026-12-16). Written by shotokan/slides.py (cli.py slides mark)."
 }

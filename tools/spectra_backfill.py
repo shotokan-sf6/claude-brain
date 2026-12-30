@@ -7,6 +7,9 @@ SHOTOKAN_REPLAYS / SHOTOKAN_CAPTURE_DIRS), and saved through behcache.update (me
 
   python spectra_backfill.py DB              # every set without spectra
   python spectra_backfill.py DB SET_KEY ...  # these sets (recomputed even if present)
+  python spectra_backfill.py DB --renamed    # every set of a player who has had more than one name; stores only the sets that change (T-308)
+
+Everything is matched by player_id: the cache and the hand-written archetypes rows hold the names of their day (T-308).
 """
 import os as _os_, sys as _sys_; _sys_.path.insert(0, _os_.path.dirname(_os_.path.abspath(__file__)))
 from shotokan import store as STORE   # schema owner (2026-12-10): scripts call STORE.ensure(con), never CREATE TABLE
@@ -99,38 +102,66 @@ def refresh_behavior(con, workers=6, local=None):
     return len(todo)
 
 
-def backfill(db, keys=None, me=None, local=None):
+def renamed_sets(con):
+    """Sets of a player known by more than one name, oldest first (T-308)."""
+    return [r[0] for r in con.execute("""with r as (select player_id from (select player_id, name from player_names union select player_id, name from players)
+                                                      group by player_id having count(*) > 1)
+                                         select set_key from sets where set_key in (select set_key from games where p1_player_id in r or p2_player_id in r)
+                                         order by played_date, set_key""")]
+
+
+def _stored(con, key):
+    """What this step writes for one set, to tell whether it changed."""
+    r = con.execute("select rows from review_docs where set_key=? and dataset='archetypes'", (key,)).fetchone()
+    return [sorted(map(tuple, con.execute(f'select * from {t} where set_key=?', (key,))), key=repr) for t in ('spectra', 'spectra_raw', 'style_labels')], json.loads(r[0]) if r else None
+
+
+def backfill(db, keys=None, me=None, local=None, renamed=False):
+    """The spectra of `keys` (default: the sets without any). renamed: every set of a renamed player instead; a set that comes
+    out as it is stored is left alone. Returns the sets written."""
     con = sqlite3.connect(db); con.row_factory = sqlite3.Row
     SP.load_cuts(con)   # calibrated cut points (spectra_calibrate.py), else the built-in ones
     STORE.ensure(con)
-    if not keys:
+    if renamed:
+        keys = renamed_sets(con)
+    elif not keys:
         keys = [r[0] for r in con.execute('select set_key from sets s where not exists (select 1 from spectra p where p.set_key = s.set_key)')]
+    done = []
     for key in keys:
         ensure_behavior(con, key, local)
+        before = _stored(con, key) if renamed else None
         s = con.execute('select focus_player_id from sets where set_key=?', (key,)).fetchone()
         W.ME = con.execute('select name from players where player_id=?', (s['focus_player_id'],)).fetchone()['name'] or me or paths.PLAYER   # the set's own focus player
         D = W.load_set(con, key); d, _ = W.build_set(key, 0, key, D)
-        hw = con.execute("select rows from review_docs where set_key=? and dataset='archetypes'", (key,)).fetchone()
-        ovs = {r.get('player'): r.get('spectra_override') for r in (json.loads(hw['rows']) if hw else []) if r.get('spectra_override')}
-        for a in d['archetypes']:   # a Full review's reviewer's-call overrides (review_docs archetypes) apply to the computed spectra
-            if ovs.get(a.get('player')): a['spectra_override'] = ovs[a['player']]
-        SP.attach(d['archetypes'], key, D['games'], D['hits'], D['tim'], D['ev'], D['use'])
         pid = {W.ME: D['s']['focus_player_id'], D['opp']: D['s']['opp_player_id']}
+        people = SP.sides([g['game_id'] for g in D['games']])[1]
+        def of(name): return SP.who(name, people) or pid.get(name)   # a hand-written row can carry an older name
+        r = con.execute("select rows from review_docs where set_key=? and dataset='archetypes'", (key,)).fetchone()
+        rows = json.loads(r['rows']) if r else []
+        ovs = {of(a.get('player')): a.get('spectra_override') for a in rows if a.get('spectra_override')}
+        for a in d['archetypes']:   # a Full review's reviewer's-call overrides (review_docs archetypes) apply to the computed spectra
+            if ovs.get(pid[a['player']]): a['spectra_override'] = ovs[pid[a['player']]]
+        SP.attach(d['archetypes'], key, D['games'], D['hits'], D['tim'], D['ev'], D['use'])
         by_player, labels_by = {}, {}
         for a in d['archetypes']:   # spectra rows, raw values (axes and qualifiers) and style labels (2026-12-17: spectra.store)
-            by_player[a['player']] = a['spectra']; labels_by[a['player']] = a.get('style_labels')
-            SP.store(con, key, pid[a['player']], a['spectra'], a.get('style_labels'))
-        r = con.execute("select rows from review_docs where set_key=? and dataset='archetypes'", (key,)).fetchone()
+            p = pid[a['player']]
+            by_player[p] = a['spectra']; labels_by[p] = a.get('style_labels')
+            SP.store(con, key, p, a['spectra'], a.get('style_labels'))
         if r:   # hand-written reads: keep them, attach the computed spectra
-            rows = json.loads(r['rows'])
             for a in rows:
-                if a.get('player') in by_player:   # computed (reviewer overrides already applied); 2026-12-03: always refreshed so new axes reach hand-written reads
-                    a['spectra'] = by_player[a['player']]; a['style_labels'] = labels_by[a['player']]; a.pop('elasticity', None)   # 2026-12-17: Adaptability dropped
+                p = of(a.get('player'))
+                if p in by_player:   # computed (reviewer overrides already applied); 2026-12-03: always refreshed so new axes reach hand-written reads
+                    a['spectra'] = by_player[p]; a['style_labels'] = labels_by[p]; a.pop('elasticity', None)   # 2026-12-17: Adaptability dropped
             con.execute("update review_docs set rows=? where set_key=? and dataset='archetypes'", (json.dumps(rows), key))
-        con.commit()
-        print('spectra', key, {p: [x['score'] for x in v] for p, v in by_player.items()})
+        if renamed and _stored(con, key) == before:
+            con.rollback(); continue
+        con.commit(); done.append(key)
+        print('spectra', key, {a['player']: [x['score'] for x in by_player[pid[a['player']]]] for a in d['archetypes']})
+    if renamed: print(f'renamed players: {len(done)} of {len(keys)} sets changed')
+    con.close()
+    return done
 
 
 if __name__ == '__main__':
     from shotokan import store as _store; _store.backup_cli(__import__('sys').argv, 'spectra_backfill')   # Rule 8: back up before writing (2026-12-13)
-    backfill(sys.argv[1], sys.argv[2:] or None)
+    backfill(sys.argv[1], [a for a in sys.argv[2:] if a != '--renamed'] or None, renamed='--renamed' in sys.argv)

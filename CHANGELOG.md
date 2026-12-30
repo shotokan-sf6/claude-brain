@@ -2,6 +2,11 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.5.48 (2026-12-30, Button names by move id, hitboxes for every character, style ratings of renamed players)
+- Bundled tools synced with T-305 and T-306.
+- Character notes: Blanka's 5HP and 6HP and Ryu's 6HK named right (T-305, T-306).
+- Bundled tools synced with T-308.
+
 ## 0.5.47 (2026-12-29, Move names (Ken's OD Tatsumaki, Quick Dash Dragonlash), missing denjin_charge.py, faster rescores and re-ingests)
 - Bundled tools synced with T-294.
 - Added the missing `denjin_charge.py` (Ryu's Denjin Charge). Without it the analyzer, the combo libraries and the lethal check stopped with "No module named 'denjin_charge'" in the copies from 2026-12-26 on (T-294, T-302).
