@@ -23,6 +23,8 @@ ARCHITECTURE.md text, why a step is needed, runtimes). `code finish` is optional
            SHOTOKAN_SESSION=finish-tNNN for that step; one full backup when the window opens (store.backup_recent: none
            in a short window); released after the last lock step, also on a failure. Steps between two lock steps run
            inside the window without SHOTOKAN_SESSION (a step that writes but isn't marked is refused by the lock).
+           T-303 (2026-12-29): a long window's lock is renewed while a step runs (lock.renewing: at most 12 h per step), and a
+           lock step gets SHOTOKAN_SESSION_YIELD too, so its clean points (store.chunk) let a waiting short job in.
   on_fail  optional text printed when that step fails (how to go on, when it isn't "fix it and run code finish again").
   manual   printed, never run: the to-do list at the end.
 
@@ -32,11 +34,12 @@ can be released, but nothing is published until the run was finished or `publish
 Warnings (T-223): every output line of a step with WARNING in it is kept in finish.json and listed again at the end.
 
 Refused unless the ticket has landed (code stages: every staged file equals tools\, or a land is recorded and nothing was
-staged after it). Every step's output goes to the console and to work\<ticket>\finish.log; work\<ticket>\finish.json
+staged after it). Every step's output goes to the console and to work\<ticket>\finish.log line by line as it comes (T-303:
+the steps run with PYTHONUNBUFFERED=1); work\<ticket>\finish.json
 records the steps that ran OK, so a second `code finish` resumes at the first step that failed (--from N reruns from
 step N, --dry shows the plan).
 """
-import datetime, json, os, re, shlex, subprocess, sys, time
+import contextlib, datetime, functools, json, os, re, shlex, subprocess, sys, time
 
 import paths
 from . import codegate as CG
@@ -130,7 +133,7 @@ def _save_state(folder, st):
     os.replace(p + '.tmp', p)
 
 
-def finish(ticket, dry=False, start=None, folder=None, home=None, db=None, root=None, path=None, say=print):
+def finish(ticket, dry=False, start=None, folder=None, home=None, db=None, root=None, path=None, say=functools.partial(print, flush=True)):
     """`code finish T-NN [--dry] [--from N]`. Returns the exit code."""
     from .store import lock as DBL
     from . import publishhold as PH
@@ -159,10 +162,10 @@ def finish(ticket, dry=False, start=None, folder=None, home=None, db=None, root=
         say(f"  {i:2}. {tag} {s.get('run') or s.get('manual')}" + (f"   ({s['why']})" if s.get('why') else ''))
     if dry:
         say('dry run: nothing run'); return 0
-    log = open(os.path.join(folder, 'finish.log'), 'a', encoding='utf-8')
+    log = open(os.path.join(folder, 'finish.log'), 'a', encoding='utf-8', buffering=1)   # line by line (T-303)
     log.write(f'\n==== {_now()} code finish {ticket or tk} from step {first}\n')
     held = False
-    env0 = {k: v for k, v in os.environ.items() if k != DBL.SESSION_ENV}
+    env0 = {k: v for k, v in os.environ.items() if k not in (DBL.SESSION_ENV, DBL.YIELD_ENV)}
     st = dict(steps=len(steps), done=[d for d in st.get('done', []) if d['n'] < first and d['n'] in done],
               warnings=[w for w in st.get('warnings', []) if 0 < w['n'] < first])
     skipped = [i for i in range(1, first) if 'run' in steps[i - 1] and i not in done]
@@ -171,6 +174,10 @@ def finish(ticket, dry=False, start=None, folder=None, home=None, db=None, root=
         say(w); log.write(w + '\n')
         st['warnings'].append(dict(n=0, line=w[8:]))
     code = 0
+
+    def note(m):   # from the renewing thread
+        say(m); log.write(m + '\n')
+        if len(st['warnings']) < WARN_MAX: st['warnings'].append(dict(n=0, line=m))
     try:
         for i in range(first, len(steps) + 1):
             s = steps[i - 1]
@@ -190,20 +197,22 @@ def finish(ticket, dry=False, start=None, folder=None, home=None, db=None, root=
                     os.environ.pop(DBL.SESSION_ENV, None)
                 msg = f'lock {label} held; backup: {b or ("none (short window)" if short else "none")}'
                 say(msg); log.write(msg + '\n')
-            env = dict(env0, PYTHONIOENCODING='utf-8')
+            env = dict(env0, PYTHONIOENCODING='utf-8', PYTHONUNBUFFERED='1')
             if s.get('lock'):
                 env[DBL.SESSION_ENV] = label
+                if not short: env.update(DBL.lender_env(label, db))   # its clean points let a waiting short job in (T-303)
             v = argv(s['run'])
             cmd = [sys.executable] + v[1:]
             say(f'---- step {i}: {s["run"]}')
             log.write(f'---- {_now()} step {i}: {s["run"]}' + (f' (SHOTOKAN_SESSION={label})' if s.get('lock') else '') + '\n')
             t0 = time.time()
-            p = subprocess.Popen(cmd, cwd=home, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
-                                 encoding='utf-8', errors='replace')
-            for line in p.stdout:
-                say(line.rstrip('\n')); log.write(line)
-                if 'WARNING' in line and len(st['warnings']) < WARN_MAX: st['warnings'].append(dict(n=i, line=line.strip()))
-            rc = p.wait()
+            with DBL.renewing(label, db, say=note) if held and not short else contextlib.nullcontext():   # T-303
+                p = subprocess.Popen(cmd, cwd=home, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                                     encoding='utf-8', errors='replace')
+                for line in p.stdout:
+                    say(line.rstrip('\n')); log.write(line)
+                    if 'WARNING' in line and len(st['warnings']) < WARN_MAX: st['warnings'].append(dict(n=i, line=line.strip()))
+                rc = p.wait()
             secs = time.time() - t0
             log.write(f'---- step {i}: exit {rc} in {secs:.0f} s\n'); log.flush()
             if rc != 0:

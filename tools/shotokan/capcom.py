@@ -384,6 +384,7 @@ def _norm_name(s):
     state = ''
     if ' (Denjin)' in (s or ''): s = '[Denjin Charge]' + s.replace(' (Denjin)', '')   # T-242: ours as Capcom writes it
     if ' (wind)' in (s or ''): s = '[Windclad]' + s.replace(' (wind)', '')   # T-251: Lily's, the same
+    if ' (Quick Dash)' in (s or ''): s = '[Quick Dash]' + s.replace(' (Quick Dash)', '')   # T-294: Ken's Dragonlash Kick, the same
     m = re.match(r'^\[([^\]]+)\]\s*(.*)$', s or '')   # '[Lightning Beast] L Rolling Attack': a state version, kept apart
     if m: state, s = '@' + _norm(m.group(1)), m.group(2)
     s = re.sub(r'^(SA[123]|CA|Critical Art)\b', '', s or '').strip()
@@ -568,7 +569,7 @@ def match_move(char, entry, cc_dir=None):
         if ' > ' in lab: keys.append((_norm_name(lab.split(' > ')[-1]),) + k0[1:])
         want = k0[1] or next(iter(re.findall(r'\(([LMH]),', lab)), None) if not k0[2] else None   # 'Solar Burst (H, 1 stock)'
         own = [(_norm_name(x),) + k0[1:] for x in re.findall(r'\(([^()]{5,})\)', lab)]   # 'Burning Knuckle (Quick Burn)': a move of its own
-        keys = [k for k in own if by_name.get(k)] or keys
+        keys = keys if '@' in k0[0] and by_name.get(k0) else [k for k in own if by_name.get(k)] or keys   # T-294: '[Quick Dash] Dragonlash Kick', not Quick Dash's own row
         same = lambda i: _norm_name(cc['moves'][i]['name']) in {k[0] for k in keys}
         if inp in by_inp and same(by_inp[inp]): return None
         plain = lambda x: _norm_name(re.sub(r'\([^()]*\)|\bfollow-up\b', '', x))

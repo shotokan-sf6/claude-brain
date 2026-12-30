@@ -1413,12 +1413,13 @@ def label_capture(d):
             if aid != prev_id:
                 if b_ and od_name(n_, ch): chain = b_
                 elif not (b_ and b_ == chain): chain = None
+                elif aid in MV.PLAIN_STARTS.get(ch, ()): chain = None   # T-294
                 elif _pa and _pa.settled(ch, aid, patch_) and not (MV.is_follow_up(pretty(n_, ch)) or ': ' in pretty(n_, ch)):
                     chain = None   # a plain one done right after it (Ryu's fireballs, Blanka's rolls): the id is a start of its own, not
                     # a later part or follow-up of the OD move (T-219)
             if chain and b_ == chain and not od_name(n_, ch):
                 new = 900000 + aid
-                nm.setdefault('%04d' % new, strip_strength(n_) + '_OD')
+                nm.setdefault('%04d' % new, MV.OD_PARTS.get((ch, aid)) or strip_strength(n_) + '_OD')   # OD_PARTS: T-294
                 a['action_id'] = new; aid_eff = new
             prev_id = aid
         # Strength from inputs (2026-12-09): animation names often carry no strength, or the wrong one (every Cammy Cannon Spike

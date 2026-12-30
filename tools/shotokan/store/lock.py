@@ -42,6 +42,18 @@ Chunked locks, the wait list and short holds (T-150, shog 2026-12-19):
            inside a short hold (SHOTOKAN_SESSION set to it for the block) that is released at the block's end. Inside a
            session (SHOTOKAN_SESSION already set: a queue run, reanalyze, a coordinator's claim) or under a lock this
            process already holds it never re-queues: it writes as before (or is refused, as before).
+  kept alive (T-303, 2026-12-29)  a session lock expires by the clock, also under a job that is still writing. renewing() is
+           a block in the lock's own process that pushes the expiry out while the block runs: checked every RENEW_TICK s,
+           renewed to RENEW_HOURS (2) ahead once under RENEW_LEFT (1 h) is left, never past cap_hours (12) after the block
+           began. Used by `code finish` around each step. A process that dies stops renewing, so its lock runs out as before;
+           a hung one loses it after the cap.
+  lent by a child (T-303)  a step of `code finish` is a child of the lock's owner. With SHOTOKAN_SESSION_YIELD=<owner's pid>|<session>|
+           <lock file> (lender_env; set by codefinish for its lock steps: this process tree is the only writer in the session), chunk()
+           in the child may hand the lock to a waiting short job on the owner's behalf. The resume entry carries the owner's
+           pid, so the lock comes back to the owner whatever happens to the child, and to nobody when the owner is gone. The
+           child stops with Locked when the owner is dead (at its next clean point, which also frees the lock, or at once while
+           the lock is lent), and at its next clean point when the session no longer holds the lock. A database of its own
+           (another lock file) is none of this. release() by the owner while the lock is lent takes the resume entry away.
 The hourly `publish auto` builds from a VACUUM INTO copy and needs no lock for the build (T-150 Q6); it takes the process
 lock only for its own writes (notables, metric_defs) and skips them while someone else holds the lock.
 
@@ -52,6 +64,7 @@ lock only for its own writes (notables, metric_defs) and skips them while someon
   writer(owner, db)               context manager: process lock for a block
   release(db, force=False)        drop this process's lock, or a session lock (force: any lock); hands over to a waiter
   renew(session, hours, db)       push this process's session lock's expiry out (a long run such as cli.py reanalyze)
+  renewing(session, db, cap)      context manager: keep this process's session lock from running out while the block runs
   chunk(con, db)                  a clean point in a long job's loop (above)
   short_job(what, db, timeout)    context manager for a single-set writer: queue as a short job when sf6.db is held (T-151)
   window(db) / note_backup(db, p) the lock this process writes under / record the window's backup in it
@@ -64,12 +77,17 @@ the writer is refused; one that stays unreadable is refused as live (`db lock re
 import atexit, contextlib, datetime, json, os, re, socket, sys, threading, time
 
 SESSION_ENV = 'SHOTOKAN_SESSION'
+YIELD_ENV = 'SHOTOKAN_SESSION_YIELD'   # T-303: the session whose lock this process may lend to a short job at a clean point
 SESSION_HOURS = 6
 SHORT_MINUTES = 10       # T-150 Q2: a short hold's cap
 SHORT_WAIT_MINUTES = 15  # T-151: how long a single-set writer waits in the wait list (SHOTOKAN_LOCK_WAIT=MIN overrides)
 WAIT_ENV = 'SHOTOKAN_LOCK_WAIT'
 CHUNK_SETS = 25          # T-150 Q1: a long job's clean points: every 25 sets ...
 CHUNK_SECONDS = 600      # ... or 10 minutes, whichever comes first
+RENEW_TICK = 60          # T-303: seconds between renewing()'s looks at the lock
+RENEW_LEFT = 3600        # it renews once less than this many seconds are left ...
+RENEW_HOURS = 2          # ... to this far ahead ...
+RENEW_CAP_HOURS = 12     # ... and never past this long after the block began (a hung job still loses the lock)
 POLL = 0.5               # seconds between a waiter's reads of the lock file
 MUTEX_WAIT = 30          # seconds a lock-file change waits for the mutex before giving up (it is held for milliseconds)
 WAIT_ROLES = ('short', 'resume', 'long')   # hand-over order
@@ -556,6 +574,11 @@ def release(db=None, force=False, session=None):
             cur = _read(p)
             if cur is None:
                 return None
+            if session and not force and _lent(cur, session):   # T-303: a short job has it now; it must not come back
+                ws = [w for w in cur['waiters'] if not _resume_of(w, session)]
+                info = {k: v for k, v in cur.items() if k != 'waiters'}
+                _write_replace(p, dict(info, waiters=ws) if ws else info)
+                return next(w['holder'] for w in cur['waiters'] if _resume_of(w, session))
             if force or (cur.get('kind') == 'session' and session and cur.get('session') == session):
                 if cur.get('kind') == 'unreadable':
                     _remove(p)
@@ -580,6 +603,66 @@ def renew(session, hours, db=None):
         cur['expires'] = (_now() + datetime.timedelta(hours=hours)).isoformat()
         _write_replace(p, cur)
         return cur
+
+
+def _resume_of(w, session):
+    return w.get('role') == 'resume' and (w.get('holder') or {}).get('session') == session
+
+
+def _lent(cur, session):
+    """The session's lock is with a short job now and comes back to it (its resume entry waits)."""
+    return bool(cur) and cur.get('session') != session and any(_resume_of(w, session) for w in cur.get('waiters') or [])
+
+
+def _renew_if_due(session, db, until):
+    """One look of renewing(): 'held' (time enough), 'renewed', 'lent' (with a short job), 'capped' (due, but `until` is
+    reached) or 'lost' (no longer this process's lock)."""
+    p = path(db)
+    with _mutex(p):
+        cur = _read_settled(p)
+        if _lent(cur, session):
+            return 'lent'
+        if (not cur or cur.get('kind') != 'session' or cur.get('session') != session or cur.get('short')
+                or not _mine(p, cur)):
+            return 'lost'
+        now, ends = _now(), datetime.datetime.fromisoformat(cur['expires'])
+        if (ends - now).total_seconds() > RENEW_LEFT:
+            return 'held'
+        new = min(now + datetime.timedelta(hours=RENEW_HOURS), until)
+        if new <= ends:
+            return 'capped'
+        _write_replace(p, dict(cur, expires=new.isoformat()))
+        return 'renewed'
+
+
+@contextlib.contextmanager
+def renewing(session, db=None, cap_hours=RENEW_CAP_HOURS, say=None):
+    """Keep this process's session lock from running out while the block runs (T-303, `code finish`; module doc). A thread
+    does it, because the block may wait silently for a child for hours. It ends with the block or the process; past the cap
+    or when the lock is gone it says so once and stops."""
+    until = _now() + datetime.timedelta(hours=cap_hours)
+    stop = threading.Event()
+    say = say or (lambda m: print(m, file=sys.stderr, flush=True))
+
+    def run():
+        while not stop.wait(RENEW_TICK):
+            try:
+                st = _renew_if_due(session, db, until)
+            except (Locked, OSError, ValueError, KeyError):   # the file is busy: look again next time
+                continue
+            if st == 'capped':
+                say(f'WARNING sf6.db lock {session}: held {cap_hours:g} h by one step, not renewed any more; it runs out '
+                    f"{(status(db) or {}).get('expires')}")
+                return
+            if st == 'lost':
+                say(f'WARNING sf6.db lock {session} is no longer held by this run ({describe(status(db))})')
+                return
+    t = threading.Thread(target=run, name=f'renew {session}', daemon=True)
+    t.start()
+    try:
+        yield
+    finally:
+        stop.set(); t.join(timeout=5)
 
 
 def window(db=None, take=True):
@@ -617,28 +700,62 @@ def note_backup(db, backup):
         return True
 
 
+def lender_env(session, db=None):
+    """The environment of a child that may lend this process's session lock on db (T-303): this pid, so a child left over
+    from a crashed run never takes the next run's lock (same label) for its own, the session and the lock file."""
+    return {YIELD_ENV: f'{os.getpid()}|{session}|{path(db)}'}
+
+
+def _lender(p):
+    """(session, owner pid) whose lock p this process may lend, from SHOTOKAN_SESSION_YIELD; None outside that session and
+    for any other lock file."""
+    pid, _, rest = (os.environ.get(YIELD_ENV) or '').partition('|')
+    label, _, lockfile = rest.partition('|')
+    return (label, int(pid)) if pid.isdigit() and label and label == os.environ.get(SESSION_ENV) and lockfile == p else None
+
+
+def _is_lenders(cur, lend):
+    """The lock file holds the session lock of _lender()'s owner."""
+    return (bool(cur) and cur.get('kind') == 'session' and not cur.get('short') and cur.get('host') == socket.gethostname()
+            and (cur.get('session'), cur.get('pid')) == lend)
+
+
+def _gone(label, why):
+    return Locked(f'the sf6.db lock {label} is gone ({why}); this step stops at a clean point, nothing half-written')
+
+
 def yield_to_short(db=None, say=None):
     """At a long job's clean point (T-150 Q1): when a short job waits, hand it the lock and block until it comes back (this
-    job's resume entry outranks waiting long jobs). Returns True when it yielded. Only the lock's owner yields (its process
-    lock, or a session it created); a writer inside someone else's session never does."""
+    job's resume entry outranks waiting long jobs). Returns True when it yielded. The lock's owner yields (its process
+    lock, or a session it created), and a step of `code finish` for its live owner (T-303, _lender; Locked when the lock
+    doesn't come back because the owner died or it was released); a writer inside someone else's session never does."""
     p = path(db)
     with _mutex(p):
-        cur = _read(p)
-        if not _mine(p, cur) or not any(w.get('role') == 'short' for w in waiters(cur)):
+        cur = _read_settled(p)
+        lend = None if _mine(p, cur) else _lender(p)
+        if not (_is_lenders(cur, lend) and pid_alive(lend[1]) if lend else _mine(p, cur)):
+            return False
+        if not any(w.get('role') == 'short' for w in waiters(cur)):
             return False
         holder = {k: v for k, v in cur.items() if k not in ('waiters', 'granted')}
-        resume = dict(label=holder.get('session') or holder.get('owner'), role='resume', pid=os.getpid(), host=socket.gethostname(),
-                      since=datetime.datetime.now().isoformat(timespec='milliseconds'), holder=holder)
+        resume = dict(label=holder.get('session') or holder.get('owner'), role='resume', pid=lend[1] if lend else os.getpid(),
+                      host=socket.gethostname(), since=datetime.datetime.now().isoformat(timespec='milliseconds'), holder=holder)
         nxt = _hand_over(p, roles=('short',), extra=[resume])
     if say:
         say(f"lock: handed to {nxt.get('owner')} (short job) at a chunk boundary; waiting to resume")
     while True:
         time.sleep(POLL)
         with _mutex(p):
-            cur = _read(p)
+            cur = _read_settled(p)
+            if lend and not pid_alive(lend[1]):   # T-303: nobody would release it after this step
+                if _is_lenders(cur, lend):   # it had just come back: pass it on, or it would stay until it expires
+                    _hand_over(p)
+                raise _gone(lend[0], f'its owner, pid {lend[1]}, ended')
             if cur and all(cur.get(k) == holder.get(k) for k in ('kind', 'pid', 'started', 'session', 'owner', 'short')):
                 if say: say('lock: resumed')
                 return True
+            if lend and not _lent(cur, lend[0]):   # no file at all, too: never taken back
+                raise _gone(lend[0], 'released while a short job had it')
             if cur is None:   # removed by hand (release --force) with the wait list: take it back
                 try:
                     _write_new(p, holder)
@@ -651,7 +768,8 @@ def yield_to_short(db=None, say=None):
 
 def chunk(con=None, db=None, sets=1, say=None):
     """A clean point in a long job's loop (T-150 Q1): count `sets`; every CHUNK_SETS or CHUNK_SECONDS commit con and let a
-    waiting short job in (yield_to_short). Cheap otherwise (no file read). Returns True when it yielded."""
+    waiting short job in (yield_to_short). Cheap otherwise (no file read). Returns True when it yielded. In a step of
+    `code finish` (T-303) it raises Locked when the run's lock is gone or the run itself ended."""
     if db is None:
         db = con.execute('PRAGMA database_list').fetchone()[2] if con is not None else None
         if not db:
@@ -663,6 +781,20 @@ def chunk(con=None, db=None, sets=1, say=None):
         return False
     _chunks[p] = [0, time.monotonic()]
     assert_held(db)   # a job inside a short hold that ran out stops here, before it commits
+    lend = _lender(p)
+    if lend:   # T-303: a step of `code finish`; the same for its session lock
+        with _mutex(p):
+            cur = _read_settled(p)
+        if not _is_lenders(cur, lend):
+            raise _gone(lend[0], describe(dict(cur, live=is_live(cur))) if cur else 'no lock file')
+        if not pid_alive(lend[1]):   # nobody renews or releases it any more: keep what is done, free it and stop
+            if con is not None:
+                con.commit()
+            with _mutex(p):
+                if _is_lenders(_read_settled(p), lend):
+                    _hand_over(p)
+            raise _gone(lend[0], f'its owner, pid {lend[1]}, ended')
+        say = say or (lambda m: print(m, flush=True))
     if con is not None:
         con.commit()
     return yield_to_short(db, say=say)

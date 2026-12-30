@@ -13,9 +13,11 @@ README.md ship whole. `code check` also flags a repo frame_data file that still 
 
 Local only (T-207, 2026-12-24): a file with LOCAL_MARK in its first lines is a private add-on. `code sync` never writes it, and
 `code check` looks for it in every file of every repo folder (repos\\*, Docker\\*), .lua included.
+Imports (T-302, 2026-12-29): a new script directly in tools\\ ships by itself when a file that ships imports it (denjin_charge.py was left out
+for three days, and the analyzer couldn't start in the public copies). `code check` names every import of our own a repo copy can't find.
 Copied by hand: `code sync` carries neither tools\\batch\\ nor the game scripts (.lua), so `code check` compares those copies with ours.
 """
-import json, os, re
+import ast, json, os, re
 import paths
 from .skills import _who, leaks
 from . import framedata as FD
@@ -73,9 +75,49 @@ def render(rel):
     return None if LOCAL_MARK in text[:1000] else anon(text)
 
 
+def _imports(path):
+    """The top-level module names a .py file imports, wherever in the file; nothing for a file that can't be read as Python."""
+    try: tree = ast.parse(open(path, encoding='utf-8').read())
+    except (OSError, SyntaxError, ValueError): return set()
+    out = set()
+    for n in ast.walk(tree):
+        if isinstance(n, ast.Import): out |= {a.name.split('.')[0] for a in n.names}
+        elif isinstance(n, ast.ImportFrom) and not n.level and n.module: out.add(n.module.split('.')[0])
+    return out
+
+
+def _ours():
+    """{module name: file} of the scripts directly in tools\\."""
+    return {f[:-3]: f for f in os.listdir(SRC) if f.endswith('.py') and os.path.isfile(os.path.join(SRC, f))}
+
+
+def _needed(shipped):
+    """The scripts directly in tools\\ that the shipped files import, also through one another."""
+    ours, need, todo = _ours(), set(), [r for r in shipped if r.endswith('.py')]
+    while todo:
+        for m in _imports(os.path.join(SRC, todo.pop())):
+            f = ours.get(m)
+            if f and f not in need: need.add(f); todo.append(f)
+    return need
+
+
+def missing_modules(repos=None):
+    """['<file>: imports <module>.py, which isn't there'] for the repo copies: our own scripts only, a private add-on's too (it can't ship)."""
+    ours, out = _ours(), []
+    for repo in repos or REPOS:
+        for root, dirs, files in os.walk(repo):
+            dirs[:] = [d for d in dirs if d not in SKIP_DIRS]
+            for f in sorted(files):
+                if not f.endswith('.py'): continue
+                p = os.path.join(root, f)
+                out += [f"{p}: imports {m}.py, which isn't there" for m in sorted(_imports(p))
+                        if m in ours and not os.path.exists(os.path.join(repo, ours[m])) and not os.path.exists(os.path.join(root, ours[m]))]
+    return out
+
+
 def changed():
     """Files present in the tools repo copy (or new in the package) whose anonymized content differs."""
-    out = []
+    out, left = [], []
     for rel in _files():
         dst = os.path.join(REPOS[0], rel)
         # new files that sync without being named: the package, the docs (2026-12-15: docs\agents.md), the test suite
@@ -83,13 +125,16 @@ def changed():
         new = rel.startswith(('shotokan' + os.sep, 'docs' + os.sep, 'tests' + os.sep, FRAME_DATA + os.sep)) \
             or rel.startswith(('shared_core_', 'quick_review_', 'full_review_'))
         if not os.path.exists(dst):
-            if new and render(rel) is not None: out.append(rel)
+            if not new: left.append(rel)
+            elif render(rel) is not None: out.append(rel)
             continue
         a = render(rel)
         if a is None: continue                        # a private add-on's file (LOCAL_MARK): check() lists the copy
         b = open(dst, encoding='utf-8').read().replace('\r\n', '\n')
         if a != b: out.append(rel)
-    return sorted(out)
+    # a new script directly in tools\ that something shipped imports (T-302)
+    need = _needed([r for r in _files() if r in out or os.path.exists(os.path.join(REPOS[0], r))]) if left else set()
+    return sorted(out + [r for r in left if r in need and render(r) is not None])
 
 
 def sync(files=None):
@@ -123,6 +168,7 @@ def private_strings():
 CHECKS = (                                            # heading, what finds the problems; `code ship` lists them the same way
     ('private strings in the code copies', lambda: private_strings()),
     ('wiki / FAT frame data in the repo copies (code sync strips it, T-118)', lambda: frame_data_leaks()),
+    ('imports a script the repo copy doesn\'t have (run code sync, T-302)', lambda: missing_modules()),
     ('files of a private add-on in a repo folder (delete them there, they never ship, T-207)', lambda: local_only()),
     ('copied by hand and different from ours (look which one is newer, then copy that one, T-207)', lambda: hand_copies()[0]))
 

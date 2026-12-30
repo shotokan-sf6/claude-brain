@@ -121,6 +121,7 @@ CREATE TABLE IF NOT EXISTS games (
   p1_lp INTEGER, p2_lp INTEGER, p1_rank TEXT, p2_rank TEXT, p1_mr_change INTEGER, p2_mr_change INTEGER, mr_change_source TEXT, battle_version INTEGER,
   patch TEXT,                                 -- the SF6 patch it was played on (patches.version; T-65, 2026-12-16), from patch_source's time
   patch_source TEXT);                         -- the time the tag came from: uploaded_at | queue_uploaded_at | played_time | recorded_at | played_date
+CREATE INDEX IF NOT EXISTS ix_games_set ON games(set_key);
 
 CREATE TABLE IF NOT EXISTS sets (
   set_key TEXT PRIMARY KEY, played_date TEXT, ranked INTEGER, format TEXT, review TEXT,
@@ -157,6 +158,7 @@ CREATE TABLE IF NOT EXISTS combo_routes (   -- 2026-11-30: one row per combo (hi
   hit_id INTEGER PRIMARY KEY REFERENCES hits ON DELETE CASCADE, set_key TEXT, replay_id TEXT, attacker_id INTEGER, attacker_char TEXT,
   route TEXT, drive_before REAL, super_before REAL, victim_hp_before INTEGER, victim_hp_after INTEGER, killed INTEGER, corner_dist_start REAL, dist_start REAL, stocks_before INTEGER, attacker_hp_before INTEGER, back_dist_start REAL, back_dist_end REAL, carry REAL, side_switch INTEGER, install INTEGER, stun INTEGER,
   kill_rush_frame INTEGER, kill_rush_height REAL);   -- T-265 (2026-12-27), Ed only: frames of Kill Rush before the combo's first Kill Switch that hit
+CREATE INDEX IF NOT EXISTS ix_combo_routes_set ON combo_routes(set_key);
   -- (11 / 12 Break, 13+ Chaser) and the opponent's height in capture units at the hit before the rush (0 = grounded); comboroutes.kill_rush
 CREATE INDEX IF NOT EXISTS ix_routes_char ON combo_routes(attacker_char);
 
@@ -168,6 +170,7 @@ CREATE TABLE IF NOT EXISTS corner_time (
 CREATE TABLE IF NOT EXISTS events (
   event_id INTEGER PRIMARY KEY, set_key TEXT REFERENCES sets ON DELETE CASCADE, replay_id TEXT, round INTEGER, round_timer INTEGER,
   player_id INTEGER, type TEXT, note TEXT);
+CREATE INDEX IF NOT EXISTS ix_events_set ON events(set_key);
 
 CREATE TABLE IF NOT EXISTS fireball_rushes (set_key TEXT, replay_id TEXT, player_id INTEGER, character TEXT, kind TEXT, round INTEGER, round_timer INTEGER,
   fireball TEXT, od INTEGER, state TEXT, follow TEXT, follow_move TEXT, contact TEXT, guard TEXT, mix TEXT, mix_move TEXT, mix_result TEXT,
@@ -193,6 +196,7 @@ CREATE TABLE IF NOT EXISTS jump_ins (             -- forward / neutral jumps at 
   context TEXT, context_gap INTEGER, context_side TEXT,   -- what came right before the jump, frame-exact (2026-12-15; shared_core_antiair.jump_context):
   -- out_of_pressure / own_pressure / knockdown / throw / neutral; gap = jump start - the frame out of that state (negative = still in it); side = jumper / defender / both
   jump_type TEXT, cancel_from TEXT);   -- 2026-12-16: 'jump', 'super jump' (C. Viper's High Jump) or 'arc special' (T-56: shared_core_antiair.ARC_SPECIALS, e.g. Sumo Smash, Devil Reverse, Burn Kick; left out of the default jump-in counters); cancel_from = the move a super jump was cancelled from
+CREATE INDEX IF NOT EXISTS ix_jump_ins_set ON jump_ins(set_key);
   -- (a super jump cancel, SJC), NULL for a super jump from neutral; jump-in counters leave super jump cancels out
 
 CREATE TABLE IF NOT EXISTS lethal_chances (
@@ -206,10 +210,12 @@ CREATE TABLE IF NOT EXISTS lethal_chances (
 CREATE TABLE IF NOT EXISTS parries (              -- each Drive Parry: cost, hits parried, Drive regained, perfect, what happened next
   set_key TEXT REFERENCES sets ON DELETE CASCADE, replay_id TEXT, round INTEGER, round_timer INTEGER, player_id INTEGER,
   frames INTEGER, drive_before REAL, cost REAL, hits_parried INTEGER, regained REAL, net REAL, perfect INTEGER, next TEXT);
+CREATE INDEX IF NOT EXISTS ix_parries_set ON parries(set_key);
 
 CREATE TABLE IF NOT EXISTS press_outcomes (set_key TEXT, replay_id TEXT, player_id INTEGER, character TEXT, round INTEGER, round_timer INTEGER,
   ctx TEXT, move TEXT, opp TEXT, dist REAL, outcome TEXT, damage INTEGER,
   install INTEGER);   -- 1: the player's install was running (shotokan/install.py, 2026-12-16); 0; NULL = capture not read
+CREATE INDEX IF NOT EXISTS ix_press_outcomes_set ON press_outcomes(set_key);
 CREATE INDEX IF NOT EXISTS press_outcomes_pk ON press_outcomes (player_id, set_key);
 CREATE INDEX IF NOT EXISTS press_outcomes_rid ON press_outcomes (replay_id);
 
@@ -235,6 +241,7 @@ CREATE TABLE IF NOT EXISTS punish_windows (       -- defender left blockstun wit
   defender_drive INTEGER,   -- the defender's Drive gauge on the first free frame (1 bar = 10,000; 0 in burnout); a raw Drive Rush in needs a bar. NULL = not read (before T-106)
   reach_still TEXT,         -- punish.window_reach: 'yes' / 'no' / 'unknown', from where the defender stood (the stand-still counters)
   reach_moving TEXT);       -- the same after moving first (walk, forward dash, raw Drive Rush with a bar; shotokan/approach.py): the _mv counters
+CREATE INDEX IF NOT EXISTS ix_punish_windows_set ON punish_windows(set_key);
 
 CREATE TABLE IF NOT EXISTS resources (            -- Drive / super spent per player per round, by category (bars; 1 bar = 10,000)
   set_key TEXT REFERENCES sets ON DELETE CASCADE, replay_id TEXT, round INTEGER, player_id INTEGER,
@@ -243,6 +250,7 @@ CREATE TABLE IF NOT EXISTS resources (            -- Drive / super spent per pla
   gain_hit REAL, gain_block REAL, parry_regain REAL, loss_block REAL, loss_hit REAL, loss_hit_drive_impact REAL, loss_hit_punish_counter REAL, drive_rush_cancel REAL,
   drive_super_jump REAL,   -- 2026-12-16: C. Viper's High Jump (super jump, 1 bar; in drive_other before); her 1-bar follow-ups moved to od_specials
   PRIMARY KEY (replay_id, round, player_id));
+CREATE INDEX IF NOT EXISTS ix_resources_set ON resources(set_key);
 
 CREATE TABLE IF NOT EXISTS timings (
   timing_id INTEGER PRIMARY KEY, set_key TEXT REFERENCES sets ON DELETE CASCADE, replay_id TEXT, round INTEGER, round_timer INTEGER,
@@ -250,10 +258,12 @@ CREATE TABLE IF NOT EXISTS timings (
   recovery INTEGER,        -- backdash ('dash: BAS_DASH_B', 2026-12-16): first frame it can act (capture margin_frame)
   throw_inv INTEGER,       -- backdash: frames from its start with the capture's throw_invuln counter above 0 (carried over from a wake-up / blockstun)
   air_delay INTEGER);      -- wake-up air option ('air: <Character> <move>', 2026-12-16): frames from leaving the ground to the air special
+CREATE INDEX IF NOT EXISTS ix_timings_set ON timings(set_key);
 
 CREATE TABLE IF NOT EXISTS usage (            -- move usage per game and player, from the analyzer report
   set_key TEXT REFERENCES sets ON DELETE CASCADE, replay_id TEXT, player_id INTEGER, move TEXT, n INTEGER,
   PRIMARY KEY (replay_id, player_id, move));
+CREATE INDEX IF NOT EXISTS ix_usage_set ON usage(set_key);
 
 CREATE TABLE IF NOT EXISTS doll_setups (          -- Blanka-chan dolls (2026-12-12, shared_core_doll.py): where each went out, what both players did, the outcome
   set_key TEXT REFERENCES sets ON DELETE CASCADE, replay_id TEXT, round INTEGER, round_timer INTEGER, owner_id INTEGER, opponent_id INTEGER,
@@ -535,6 +545,7 @@ CREATE TABLE IF NOT EXISTS whiff_windows (        -- whiffed ground normals / th
   set_key TEXT REFERENCES sets ON DELETE CASCADE, replay_id TEXT, round INTEGER, round_timer INTEGER, whiffer_id INTEGER, punisher_id INTEGER,
   move TEXT, window INTEGER, distance REAL, punisher_state TEXT, result TEXT, why TEXT, punish TEXT, pressed TEXT, best TEXT, chance INTEGER, in_reach INTEGER,
   throw_kind TEXT);   -- move LPLK only (2026-12-12): 'tech' = a throw tech attempt (pressed out of blockstun or on wake-up), 'throw' = an offensive throw
+CREATE INDEX IF NOT EXISTS ix_whiff_windows_set ON whiff_windows(set_key);
 
 -- ===== aggregates: numbers computed from the facts; rebuilt from facts
 
@@ -544,11 +555,13 @@ CREATE TABLE IF NOT EXISTS character_combos (   -- 2026-12-02: per-character com
 CREATE TABLE IF NOT EXISTS game_stats (           -- same metrics as set_stats, per game, with the character played in that game
   set_key TEXT REFERENCES sets ON DELETE CASCADE, replay_id TEXT, player_id INTEGER, character TEXT, metric TEXT, value REAL,
   PRIMARY KEY (replay_id, player_id, metric));
+CREATE INDEX IF NOT EXISTS ix_game_stats_set ON game_stats(set_key);   -- T-303: per-set reads (punish rescore) and the delete cascade scanned 13 million rows for every set
 CREATE INDEX IF NOT EXISTS ix_game_stats_char ON game_stats(player_id, character, metric);
 
 CREATE TABLE IF NOT EXISTS habits (
   habit_row INTEGER PRIMARY KEY, set_key TEXT REFERENCES sets ON DELETE CASCADE, player_id INTEGER, kind TEXT, area TEXT, habit TEXT,
   seen TEXT, times INTEGER, fix TEXT, confidence TEXT, source TEXT);
+CREATE INDEX IF NOT EXISTS ix_habits_set ON habits(set_key);
 
 CREATE TABLE IF NOT EXISTS player_archetypes (player_id INTEGER, character TEXT, archetype TEXT, secondary TEXT, score REAL,
   sets INTEGER, sets_won INTEGER, sets_decided INTEGER, scores TEXT, evidence TEXT, computed_at TEXT, PRIMARY KEY (player_id, character));

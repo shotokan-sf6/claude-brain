@@ -2,6 +2,12 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.5.47 (2026-12-29, Move names (Ken's OD Tatsumaki, Quick Dash Dragonlash), missing denjin_charge.py, faster rescores and re-ingests)
+- Bundled tools synced with T-294.
+- Added the missing `denjin_charge.py` (Ryu's Denjin Charge). Without it the analyzer, the combo libraries and the lethal check stopped with "No module named 'denjin_charge'" in the copies from 2026-12-26 on (T-294, T-302).
+- Bundled tools synced with T-303: faster re-ingests and `punish rescore` (migration 0040 runs by itself at the next write to sf6.db, about a minute, +0.7 GB on a 5 GB database), and `code finish` keeps its lock.
+- Bundled tools synced with T-302 (T-303).
+
 ## 0.5.46 (2026-12-29, Hitbox libraries for eight more characters; target-combo reach fix (T-297, T-298))
 - Bundled tools synced with T-297 and T-298.
 

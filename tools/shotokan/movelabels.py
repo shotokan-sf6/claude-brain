@@ -56,6 +56,9 @@ IDS = {
                1023: 'SPA_WILDHUNT_START_H'},   # Wild Hunt (H)'s start plays SPA_ROLLING_LAND
     'C.Viper': {617: 'ATK_2HK_PART', **_S('SPA_TRACER', {912: 'L', 913: 'L', 914: 'M', 915: 'M', 916: 'H', 917: 'H', 918: 'H'}),
                 **_many('SPA_Armor_OD', 993, 994, 995, 996, 997, 998, 999, 1000), 907: 'SPA_SDN_feint', 1222: 'START_HIT_CA'},
+    # T-294: named _EX by the game, but later parts of the plain move, no Drive spent (906 the end of a Spiral Arrow, 920 / 928 the rise
+    # and landing of a Cannon Spike, 992 the landing every Reverse Edge shares). The OD ones have other ids (910, 923)
+    'Cammy': {906: 'SPA_SPIRALARROW_PART', 920: 'SPA_CANNONSPIKE_PART', 928: 'SPA_CANNONSPIKE_LAND', 992: 'SPA_REVEDGE_LAND'},
     'Chun-Li': {621: 'ATK_88HK', 622: 'ATK_8HK', 47: 'BAS_JUMP_WALL', 48: 'BAS_JUMP_WALL', 660: 'ATK_S_STD_CRH_PART', 661: 'BAS_STANCE_OUT', 671: 'BAS_STANCE_OUT', 630: 'ATK_3HK_KICK_PART', 631: 'ATK_3HK_KICK_PART', 680: 'ATK_5HP_PART', 681: 'ATK_5HK_PART',
                 682: 'ATK_2HP_PART', 683: 'ATK_2HK_PART', 684: 'ATK_4HP_PART', 685: 'ATK_3HP_PART', 686: 'ATK_6HK_PART'},
     # Dee Jay's Machine Gun Upper: the letter in the raw name is wrong from the second part on; the start id has it
@@ -70,12 +73,15 @@ IDS = {
               639: 'ATK_2MK_6MP', 654: 'ATK_2HK_3HK'},
     'Ingrid': {656: 'ATK_8HK_HK', 962: 'SPA_KKK_BACK', 963: 'SPA_KKK_FORWARD', 964: 'SPA_KKK_UP', 965: 'SPA_KKK_UP_PART'},
     'Jamie': {615: 'ATK_5LK', 660: 'ATK_6MK', 666: 'ATK_2KK', 674: 'ATK_4HP', 680: 'ATK_6HK', 606: 'ATK_5LP_DRK_TC2', 643: 'ATK_2HK_HK_P'},
-    'JP': {637: 'ATK_4MP_1HIT', 638: 'ATK_4MP_MP'},
+    'JP': {637: 'ATK_4MP_1HIT', 638: 'ATK_4MP_MP',
+           1000: 'SPA_SP4_ATE_OD', 1001: 'SPA_SP4_OUT_OD', 1002: 'SPA_SP4_OUT_OD'},   # OD Amnesia (T-294: 507 starts, all paid)
     'Juri': {**_many('SPA_SAIHASHO', 921, 926, 927, 928, 938), **_many('SPA_SAIHASHO_OD', 922, 923, 924, 925), **_many('SPA_ANKENSATSU', 931, 937, 939, 940),
              **_many('SPA_ANKENSATSU_OD', 932, 933, 934, 935, 936), **_many('SPA_GOOHSATSU', 942, 955, 956, 957), **_many('SPA_GOOHSATSU_OD', 943, 944, 945, 946),
              **_many('SAA_SAKKAIFUHAJIN', 1211, 1212), 660: 'ATK_8HK', 661: 'ATK_8HK', 662: 'ATK_88HK'},
     'Ken': {639: 'ATK_2HK_PART', 930: 'SPA_JINRAI_KAZEKAMA_OD', 931: 'SPA_JINRAI_GORAI_OD', 932: 'SPA_JINRAI_SENKA_OD',
-            655: 'ATK_8HK', 656: 'ATK_88HK'},
+            655: 'ATK_8HK', 656: 'ATK_88HK',
+            983: 'SPA_FUNJIN_RYUBIKYAKU', 984: 'SPA_FUNJIN_RYUBIKYAKU',   # out of Quick Dash, no Drive spent (T-294; the OD one is 985). A family of its own, so a Dragonlash Kick (L) done right after it is a new use
+            1005: 'SPA_TATSUMAKI_EX_START'},   # OD Tatsumaki, named SPA_RYUBIKYAKU by the game (T-294: 214KK in 262 uses, never 623KK)
     'Kimberly': {634: 'ATK_6HK_PART', 635: 'ATK_6HK_PART', 640: 'ATK_82HP_PART', 641: 'ATK_5LP_MP', 642: 'ATK_5LP_MP_HP', 643: 'ATK_5LP_MP_HP_HK', 644: 'ATK_5LP_MP_HP_HK_PART', 646: 'ATK_5MP_HP'},
     # Lily's Mexican Typhoon: a command grab whose animations are named like a throw (NGS_ / NGA_), so it counted as one
     'Lily': {636: 'ATK_8MP_MP', 997: 'SPA_MEXICANTYPHOON_START_L', 998: 'SPA_MEXICANTYPHOON_HIT_L', 1000: 'SPA_MEXICANTYPHOON_HIT_L',
@@ -84,12 +90,13 @@ IDS = {
              1012: 'SPA_MEXICANTYPHOON_START_OD', 1013: 'SPA_MEXICANTYPHOON_HIT_OD', 1015: 'SPA_MEXICANTYPHOON_HIT_OD'},
     # Luke's DDT (Flash Knuckle~PP) plays a motion named like the Drive Reversal; the air Flash Knuckle's _EX spends no Drive
     'Luke': {639: 'ATK_2HK_PART', 671: 'ATK_4HK_PART', 674: 'ATK_5LP_MP', 675: 'ATK_5LP_MP_HP', 936: 'SPA_DDT', 946: 'SPA_FlashKnuckle_Air', 967: 'SPA_SLAMDUNK'},
-    'M Bison': {943: 'HEADPRESS_START_OD', 944: 'HEADPRESS_AIR_OD'},   # OD Shadow Rise (T-290: 37 starts, all paid)
+    'M Bison': {943: 'HEADPRESS_START_OD', 944: 'HEADPRESS_AIR_OD',   # OD Shadow Rise (T-290: 37 starts, all paid)
+                947: 'SPA_HEADPRESS_K_OD', 954: 'SPA_HEADPRESS_K_OD'},   # the Head Press out of it, and the part every OD Head Press ends in (T-294)
     'Mai': {1069: 'SPA_8PP_LAND', 1076: 'SPA_8PP_LAND'},
     'Marisa': {601: 'ATK_5LP_LP', 605: 'ATK_5MP_MP', 611: 'ATK_5HP_HP', 612: 'ATK_5HP_HP', 674: 'ATK_6HK_HK', 647: 'ATK_8MP_MP',
                **_S('SPA_DIMACH2', {924: 'L', 927: 'M', 930: 'H', 933: 'OD'}), 657: 'ATK_82HP', 658: 'ATK_82HP_PART',
                659: 'ATK_82HP_PART', 685: 'ATK_4HP_PART'},
-    'Rashid': {**_many('ATK_8HK', 659, 660, 673, 687), 678: 'ATK_88HK', 967: 'SPA_SPINING_MIXER_M_START', 47: 'BAS_JUMP_WALL', 48: 'BAS_JUMP_WALL', 639: 'ATK_2HK_PART', 996: 'SPA_BACKUP_G_PART', 1015: 'SPA_TEMPEST_MOON_PART', **_many('ATK_82HP_PART', 675, 676, 680, 681),
+    'Rashid': {**_many('ATK_8HK', 659, 660, 673, 687), 678: 'ATK_88HK', 967: 'SPA_SPINING_MIXER_M_START', 963: 'SPA_SPINING_MIXER_LAND', 47: 'BAS_JUMP_WALL', 48: 'BAS_JUMP_WALL', 639: 'ATK_2HK_PART', 996: 'SPA_BACKUP_G_PART', 1015: 'SPA_TEMPEST_MOON_PART', **_many('ATK_82HP_PART', 675, 676, 680, 681),
                701: 'ATK_6KK_PART', 702: 'ATK_6KK_PART', 703: 'ATK_6KK_PART'},
     'Ryu': {645: 'ATK_2HK_PART', 618: 'ATK_5HK_PART', 663: 'ATK_4HP', 664: 'ATK_4HP_PART', 630: 'ATK_2HP', 632: 'ATK_2HP_PART',
             685: 'ATK_5HP_HK', 687: 'ATK_5MP_LK', 689: 'ATK_5MP_LK_HK',
@@ -123,6 +130,12 @@ HOLDS = {
     'Zangief': [(637, (609,), (638, 639), 5, 'ATK_5HP', 'ATK_5HP_MAX', None)],
 }
 HOLD_STAY = 10
+# the ids a plain special starts on that the votes can't settle (any button starts it): right after its own OD version it is a new use, not
+# more of that one (T-294: Kimberly's Sprint out of an OD Bushin Hojin Kick or Neck Hunter read OD, and so did what came out of it)
+PLAIN_STARTS = {'Kimberly': (900, 901)}
+# a later part both versions share, renamed above as the plain one's: inside an OD use it keeps the game's own name, so the landing still
+# reads as part of the move (T-294: as SPA_SPINING_MIXER_LAND_OD the block punish window ended there and a punish on the landing was lost)
+OD_PARTS = {('Rashid', 963): 'SPA_SPINING_MIXER_EX_LAND'}
 # the ids Blanka's rolls start on (T-274): Blanka Ball L / M / H / OD, Backstep Rolling, Vertical Rolling
 ROLL_STARTS = {'Blanka': {859: 'L', 867: 'M', 873: 'H', 885: 'OD', 954: 'L', 958: 'M', 962: 'H', 966: 'OD', 971: 'L', 975: 'M', 984: 'H', 990: 'OD'}}
 
@@ -226,7 +239,8 @@ ROWS = {
              ('SPA_SAIHASHO_OD', 'Saihasho (OD)'), ('SPA_SAIHASHO', 'Saihasho (236LK)'), ('SPA_ANKENSATSU_OD', 'Ankensatsu (OD)'), ('SPA_ANKENSATSU', 'Ankensatsu (236MK)'),
              ('SPA_GOOHSATSU_OD', 'Go Ohsatsu (OD)'), ('SPA_GOOHSATSU', 'Go Ohsatsu (236HK)'), ('SPA_SHIKKUSEN_2', 'Shiren-sen (Shiku-sen~K)')],
     'Ken': [('SPA_jinrai_M_EX', 'Kasai Thrust Kick!'), ('SPA_jinrai_EX', 'Kasai Thrust Kick!'), ('SPA_JINRAI_KAZEKAMA', 'Kazekama Shin Kick!'), ('SPA_JINRAI_GORAI', 'Gorai Axe Kick!'), ('SPA_JINRAI_SENKA', 'Senka Snap Kick!'),
-            ('ATK_HK_SHIDEN', 'Thunder Kick (Quick Dash~MK)'), ('ATK_MK_FUMIKOMI', 'Forward Step Kick (Quick Dash~HK)'), ('KK_LK_FUNJIN_STOP', 'Emergency Stop (Quick Dash~LK)')],
+            ('ATK_HK_SHIDEN', 'Thunder Kick (Quick Dash~MK)'), ('ATK_MK_FUMIKOMI', 'Forward Step Kick (Quick Dash~HK)'), ('KK_LK_FUNJIN_STOP', 'Emergency Stop (Quick Dash~LK)'),
+            ('SPA_FUNJIN_RYUBIKYAKU', 'Dragonlash Kick (Quick Dash)!')],   # its name as shog gave it (T-294)
     'Kimberly': [('ATK_5LP_MP', 'Bushin Prism Strikes (5LP~MP)'), ('ATK_5LP_MP_HP', 'Bushin Prism Strikes (5LP~MP~HP)'), ('ATK_5LP_MP_HP_HK', 'Bushin Prism Strikes (5LP~MP~HP~HK)'),
                  ('ATK_5MP_HP', 'Bushin Tiger Fangs (5MP~HP)'), ('ATK_GOKUSA_Guy_5MP_5HP_TC', 'Bushin Hellchain (5LP~MP~2HP)'),
                  ('ATK_GOKUSA_Guy_5MP_5HP_5HK_TC', 'Bushin Hellchain (5LP~MP~2HP~HK)'), ('ATK_GOKUSA_Guy_NGS', 'Bushin Hellchain Throw (5LP~MP~2HP~2HK)'),
@@ -457,6 +471,7 @@ def parents(char, lab):
     follow-up)', 'Arm of Justice follow-up (L)') or FOLLOWS; () when neither says (a target combo's step, a move of its own)."""
     f, name = split_follow(lab), move_name(lab)
     if f: return (f[1],)
+    if (lab or '').endswith(' (Quick Dash)'): return ('Quick Dash',)   # T-294
     m = re.search(r'\((.+) follow-up\)', lab or '') or re.match(r'(.+) follow-up$', name)
     return (m.group(1),) if m else FOLLOWS.get(char, {}).get(name, ())
 
@@ -464,10 +479,10 @@ def parents(char, lab):
 def is_follow_up(lab):
     """The label is a move that only comes out of a special or stance: 'Shadow Slide (Sprint~MK)', 'Tracer Combination (214P~6PP) (L)',
     or the older 'Hooligan > Reverse Edge'. A target combo's step ('Hun Dun (5LP~LP)') isn't one."""
-    if ' > ' in (lab or '') or split_follow(lab): return True
+    if ' > ' in (lab or '') or split_follow(lab) or (lab or '').endswith(' (Quick Dash)'): return True
     return bool(re.match(r'(j\.)?(\[\d\])?\d{2,}\[?[LMH]?[PK].*~', input_of(lab) or ''))
 
 
 def signature(char):
     """What label_signature adds for this module: char's rows and ids."""
-    return hashlib.sha1(repr((ROWS.get(char), sorted(IDS.get(char, {}).items()), HOLDS.get(char), MOVED.get(char), ADDED.get(char))).encode('utf-8')).hexdigest()[:10]
+    return hashlib.sha1(repr((ROWS.get(char), sorted(IDS.get(char, {}).items()), HOLDS.get(char), MOVED.get(char), ADDED.get(char), *([PLAIN_STARTS[char]] if char in PLAIN_STARTS else []), *[v for k, v in sorted(OD_PARTS.items()) if k[0] == char])).encode('utf-8')).hexdigest()[:10]

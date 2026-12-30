@@ -574,6 +574,8 @@ def _main(argv=None):
 
     if cmd == 'code':   # tool code to the tools / claude-brain repo copies, anonymized (2026-12-12)
         from shotokan import codesync as CS
+        if sub in ('changed', 'sync', 'check') and any(r in ('-h', '--help') for r in rest):   # T-302: help never syncs
+            print(CS.__doc__); return
         if sub == 'changed':
             print(chr(10).join(CS.changed()) or 'code copies in step')
         elif sub == 'sync':
