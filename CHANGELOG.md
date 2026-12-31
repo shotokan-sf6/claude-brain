@@ -2,6 +2,9 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.5.52 (2026-12-31, Oki: a shown habit is a nudge, not a full switch)
+- Coaching rule for oki follow-ups changed: when the defender gives the same wake-up response 2 of the last 3 times, add the option that beats it to the mix instead of switching to it. Something else still happens about 75-90% of the time, and players repeat their last choice no more than a shuffle would. The counter becomes the main option only when the count over the whole set backs it up, or when the payoff is big.
+
 ## 0.5.51 (2026-12-31, Landed command grabs: real strength and Drive cost (T-309))
 - Bundled tools synced with T-309: the strength of landed command grabs, and the Drive they cost.
 
