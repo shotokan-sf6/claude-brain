@@ -58,12 +58,16 @@ def open_cache(path=None):
     return con
 
 
+NOT_READ = ('confirm_windows.json',)   # frame_data files made from the readings, which no reading looks at: building one doesn't make the cache old (T-313)
+
+
 def code_sig(tools=None):
-    """One hash of what a reading depends on: the analyzer and package modules and the frame data they look up."""
+    """One hash of what a reading depends on: the analyzer and package modules and the frame data they look up (not NOT_READ)."""
     tools = tools or TOOLS
     h = hashlib.blake2b(digest_size=12)
     for pat in ('shared_core_*.py', 'behavior.py', os.path.join('shotokan', '*.py'), os.path.join('frame_data', '**', '*.json')):
         for p in sorted(glob.glob(os.path.join(tools, pat), recursive=True)):
+            if os.path.basename(p) in NOT_READ: continue
             h.update(os.path.relpath(p, tools).replace(os.sep, '/').encode()); h.update(open(p, 'rb').read())
     return h.hexdigest()
 
@@ -98,12 +102,14 @@ def _job(a):
 
 
 def plan(con, only=None):
-    """{set_key: [(replay_id, capture path or None, game_no, p1 id, p2 id, p1 char, p2 char)]} in played order."""
+    """{set_key: [(replay_id, capture path or None, game_no, p1 id, p2 id, p1 char, p2 char)]} in played order.
+    only: one set key, or a list of them (T-310)."""
     import paths
     q = ('SELECT g.set_key, g.replay_id, g.capture_file, g.game_no, g.p1_player_id, g.p2_player_id, g.p1_char, g.p2_char '
-         'FROM games g JOIN sets s USING (set_key)' + (' WHERE g.set_key = ?' if only else '') + ' ORDER BY g.set_key, g.game_no')
-    out = {}
-    for k, rid, cap, gno, p1, p2, c1, c2 in con.execute(q, (only,) if only else ()).fetchall():
+         'FROM games g JOIN sets s USING (set_key)' + (' WHERE g.set_key = ?' if isinstance(only, str) and only else '') + ' ORDER BY g.set_key, g.game_no')
+    out, many = {}, set() if isinstance(only, str) else set(only or ())
+    for k, rid, cap, gno, p1, p2, c1, c2 in con.execute(q, (only,) if isinstance(only, str) and only else ()).fetchall():
+        if many and k not in many: continue
         path = cap if cap and os.path.exists(cap) else paths.find_capture(cap or rid) or paths.find_capture(rid)
         out.setdefault(k, []).append((rid, path, gno, p1, p2, c1, c2))
     return out

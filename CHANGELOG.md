@@ -2,6 +2,11 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.5.56 (2026-12-31, Combo cost, OD names and hit confirms)
+- Bundled tools synced with T-310: the super and Drive cost of the move that starts a combo.
+- Bundled tools synced with T-311: (OD) on hits and knockdowns from the later parts of an OD special. (T-310)
+- Bundled tools synced with T-313: hit confirm windows per button and the hit confirm numbers.
+
 ## 0.5.55 (2026-12-31, Coaching: which link after Cammy 5MP)
 - Cammy notes: which link to use after 5MP, by the kind of hit. On a clean hit that isn't meaty, 5MP, 5LK or 5LP; on a counter hit or a meaty, 2MP, 5HP or 2MK.
 - Hit confirm theory: check the choice of link before blaming the timing of a dropped one, with Cammy 5MP > 2MP as the example.

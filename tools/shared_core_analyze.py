@@ -1420,7 +1420,7 @@ def label_capture(d):
             if chain and b_ == chain and not od_name(n_, ch):
                 new = 900000 + aid
                 nm.setdefault('%04d' % new, MV.OD_PARTS.get((ch, aid)) or strip_strength(n_) + '_OD')   # OD_PARTS: T-294
-                a['action_id'] = new; aid_eff = new
+                a['action_id'] = new; remap[(s, f['i'])] = (aid, new)   # the hit list too (T-311)
             prev_id = aid
         # Strength from inputs (2026-12-09): animation names often carry no strength, or the wrong one (every Cammy Cannon Spike
         # plays SPA_CANNONSPIKE_H; Spiral Arrow's name matched the button about half the time). The capture's per-frame input
@@ -1544,6 +1544,9 @@ def hold_end(fr, v, k):
 STUN_ST = {'DAMAGE', 'DEF', 'GETUP', 'NOKI', 'UKEMI', 'HOLD', 'DOWN'}   # being hit, blocking or down: Drive that goes here isn't spent
 
 
+SUPER_LABEL = re.compile(r'SA\d|Critical Art')
+
+
 def grab_start(fr, a, v, k, raw):
     """(first frame index of the hold, first of the attacker's grab) for the grab whose damage lands at frame index k, or None when victim v
     isn't held there (T-309). A grab is paid for as it starts and connects well before its damage: Screw Piledriver (OD) takes its 2
@@ -1554,13 +1557,50 @@ def grab_start(fr, a, v, k, raw):
     held = next((j for j in range(k, max(-1, k - HOLD_END - 1), -1) if fr[j]['round'] == fr[k]['round'] and fr[j][v].get('act_st_name') == 'HOLD'), None)
     if held is None: return None
     while held > 0 and fr[held - 1]['round'] == fr[k]['round'] and fr[held - 1][v].get('act_st_name') == 'HOLD': held -= 1
-    s, fam = held, action_family(raw(held))
-    while fam and not fr[s][a].get('use_start'):
+    return held, use_begin(fr, a, held, lambda j: action_family(raw(j)), lambda j, s: fr[j][v].get('act_st_name') == 'HOLD')
+
+
+def use_begin(fr, a, s, fam, stop=lambda j, s: False):
+    """The first frame index of the use of a move that runs at frame index s: back over every part of the same move (fam(j): the move at j),
+    not past a use_start, the round or a frame j where stop(j, s)."""
+    me = fam(s)
+    while me and not fr[s][a].get('use_start'):
         j = s - 1
-        while j >= 0 and s - 1 - j < OD_SWITCH and fr[j][a].get('act_st_name') == 'SPECIAL' and action_family(raw(j)) != fam: j -= 1
-        if j < 0 or fr[j]['round'] != fr[k]['round'] or fr[j][v].get('act_st_name') == 'HOLD' or action_family(raw(j)) != fam: break
+        while j >= 0 and s - 1 - j < OD_SWITCH and fr[j][a].get('act_st_name') == 'SPECIAL' and fam(j) != me: j -= 1
+        if j < 0 or fr[j]['round'] != fr[s]['round'] or stop(j, s) or fam(j) != me: break
         s = j
-    return held, s
+    return s
+
+
+def starter_paid(fr, a, k, raw, label, starter):
+    """{'drive': {j: units}, 'super': {j: units}}: every gauge drop (frame index j) of the special or super that starts a combo, from the
+    move's first frame to the first hit at frame index k (T-310). Both gauges are paid as a move begins, and a combo's window opens 20
+    frames before its first hit: a super's bars go on its first frame and it hits 54 to 250 frames later, behind the screen freeze; a slow
+    OD special (Gladius) or a fireball that has to travel hits over 20 frames after its 2 bars. raw(j) / label(j): the attacker's raw move
+    name and its label at j; starter: the combo's label. Only the use that hit counts: the one that runs at k, or for a projectile the
+    last one with the starter's label. A plain (M) straight after an OD one is a use of its own; a follow-up without a strength is the OD's."""
+    out = dict(drive={}, super={})
+    sup = lambda l: bool(SUPER_LABEL.match(l or ''))
+    def fam(j):
+        st = fr[j][a].get('act_st_name')
+        if st in STUN_ST: return None   # held or hit: the other player's move
+        if st == 'SUPER' or sup(label(j)): return 'super'   # by state too: Cammy's SA2 dives as a Cannon Strike
+        n = raw(j)
+        return action_family(n) if special_split(n)[0] else None
+    same = lambda j: label(j)[:3] == starter[:3] and sup(label(j)) if sup(starter) else label(j) == starter
+    e = k
+    if same(k) and fam(k) is None: return out   # a button
+    if not (same(k) or fam(k) == 'super' and sup(starter)):
+        while e >= 0 and fr[e]['round'] == fr[k]['round'] and not (fam(e) and same(e)): e -= 1
+        if e < 0 or fr[e]['round'] != fr[k]['round']: return out
+    begin = use_begin(fr, a, e, fam, lambda j, s: label(j).endswith('(OD)') and re.search(r'\([LMH]\)$', label(s)))
+    for j in range(max(1, begin), e + 1):
+        x, px = fr[j][a], fr[j - 1][a]
+        if fr[j]['round'] != fr[j - 1]['round']: continue
+        ds, dd = ((px.get(g) or 0) - (x.get(g) or 0) for g in ('super', 'drive'))
+        if ds > 0: out['super'][j] = ds
+        if dd > 0 and not px.get('burnout') and not x.get('blockstun') and not x.get('hitstun'): out['drive'][j] = dd
+    return out
 
 
 def grab_spend(fr, a, k, g):
@@ -2351,7 +2391,31 @@ def analyze(path, game_no, focus):
             if is_move(raw_, side_char[a]): return pretty(raw_, side_char[a])
         return ''
     paid_grabs = set()   # (attacker, first frame index of the hold) of the grabs whose cost a row has (T-309)
-    for r, c in zip(rows, combos):
+    # T-310: what the starting move took before the row's window (early), and whose combo each of those bars is: the one it was spent in, else
+    # the one its move started. A bar in owner counts for no other row, so one super is paid once however many combos it touches.
+    early, owner, seen = [], {}, set()   # owner: (attacker, gauge, frame index of the drop) -> row number; seen: Drive drops a row has had
+    spans = [(c['attacker'], k_of(c['first']['frame']), k_of(max(h['frame'] for h in c['hits']))) for c in combos]
+    for n_, (a, i0, i1) in enumerate(spans):   # a super between a combo's first and last hit is that combo's
+        for j in range(max(1, i0), i1 + 1):
+            if (fr[j - 1][a].get('super') or 0) > (fr[j][a].get('super') or 0): owner.setdefault((a, 'super', j), n_)
+    labels_ = {}
+    def label_of(a, j):
+        i = fr[j][a].get('action_id')
+        if (a, i) not in labels_: labels_[a, i] = pretty(mname(names, a, i), side_char[a])
+        return labels_[a, i]
+    for n_, (r, c) in enumerate(zip(rows, combos)):
+        a = c['attacker']; k0 = k_of(c['first']['frame'])
+        x = starter_paid(fr, a, k0, lambda j: mname(names, a, fr[j][a].get('action_id')), lambda j: label_of(a, j), r['starter'] or '')
+        if r['hit_kind'] == 'throw': x['drive'] = {}   # grab_spend has it
+        early.append({})
+        for g in x:
+            for j in x[g]:
+                inside = any(a_ == a and i0 <= j <= i1 for a_, i0, i1 in spans[:n_])   # an earlier combo's: its window has it
+                if g == 'super' or j < k0 - 20 and not inside and (a, j) not in seen: owner.setdefault((a, g, j), n_)
+                if g == 'drive': seen.add((a, j))   # not again for a second combo out of the same fireball
+            early[n_][g] = sum(u for j, u in x[g].items() if j < k0 - 20 and owner.get((a, g, j)) == n_)
+    mine = lambda a, g, j, n_: owner.get((a, g, j), n_) == n_
+    for n_row, (r, c) in enumerate(zip(rows, combos)):
         a, v = c['attacker'], c['victim']
         k0 = k_of(c['first']['frame']); kl = k_of(max(h['frame'] for h in c['hits']))
         # victim actionable again: first frame after the last hit out of hitstun / knockdown / wake-up
@@ -2397,16 +2461,17 @@ def analyze(path, game_no, focus):
         grab = grab_start(fr, a, v, k0, lambda j: mname(names, a, fr[j][a].get('action_id'))) if r['hit_kind'] == 'throw' else None
         if grab and (a, grab[0]) not in paid_grabs:   # Jamie's Tenshin (OD) has two rows in one hold: the first one has the cost
             paid_grabs.add((a, grab[0])); spend = grab_spend(fr, a, k0, grab)
+        spend += early[n_row]['drive']; sup += early[n_row]['super']
         for j in range(max(1, k0 - 20), ke + 1):
             x, px, y, py = fr[j][a], fr[j - 1][a], fr[j][v], fr[j - 1][v]
             dd = (x.get('drive') or 0) - (px.get('drive') or 0)
-            if dd < 0 and not px.get('burnout'): spend -= dd
+            if dd < 0 and not px.get('burnout') and mine(a, 'drive', j, n_row): spend -= dd
             elif dd > REGEN: gain += dd
             if j >= k0 - 1:
                 vd = (y.get('drive') or 0) - (py.get('drive') or 0)
                 if vd < 0 and not py.get('burnout'): vdd -= vd
             ds = (px.get('super') or 0) - (x.get('super') or 0)
-            if ds > 0 and j >= k0 - 20: sup += ds
+            if ds > 0 and mine(a, 'super', j, n_row): sup += ds; owner.setdefault((a, 'super', j), n_row)
         r['drive_spent'] = round(spend / 10000, 2); r['drive_gained'] = round(gain / 10000, 2)
         r['drive_damage'] = round(vdd / 10000, 2); r['super_spent'] = round(sup / 10000, 2)
         px_ = fr[min(len(fr) - 1, kv or ke)][v].get('posX')

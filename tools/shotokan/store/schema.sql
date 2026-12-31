@@ -8,13 +8,15 @@ CREATE TABLE IF NOT EXISTS schema_tables (    -- every table's layer, writer and
   name TEXT PRIMARY KEY, layer TEXT NOT NULL, written_by TEXT, rebuild_from TEXT, description TEXT);
 
 CREATE TABLE IF NOT EXISTS metric_defs (      -- every metric shown anywhere: one definition (shotokan/metrics.py)
-  key TEXT PRIMARY KEY, label TEXT NOT NULL, grp TEXT, kind TEXT NOT NULL,  -- kind: count | rate | share | value
+  key TEXT PRIMARY KEY, label TEXT NOT NULL, grp TEXT, kind TEXT NOT NULL,  -- kind: count | rate | ratio | gap | share | base | value
   num TEXT, den TEXT,                         -- stored set_stats metric(s): num alone for count/value/share, num/den for rate
   per TEXT,                                   -- count scaling: 'round' | 'game' | 'set' | NULL (rates and shares are pooled)
   better TEXT,                                -- 'higher' | 'lower' | NULL
   meaning TEXT, since TEXT,
   aliases TEXT,                               -- older keys for the same metric, comma-separated (pages keep their API keys)
-  internal INTEGER DEFAULT 0);                -- 1: metrics.INTERNAL (kept, left out of what readers see; the site and MCP read it, T-181)
+  internal INTEGER DEFAULT 0,                 -- 1: metrics.INTERNAL (kept, left out of what readers see; the site and MCP read it, T-181)
+  num2 TEXT, den2 TEXT,                       -- kind gap (T-313, 2026-12-31): the rate num / den minus the rate num2 / den2; a rate with den2 alone needs min_n of it too
+  min_n INTEGER);                             -- no value under this many in den (and den2); NULL: always one
 
 -- ===== identity: players, names and flags
 
@@ -466,6 +468,44 @@ CREATE TABLE IF NOT EXISTS move_frames (          -- our own move property refer
   changed_in TEXT,         -- the patch whose notes changed the move while the value is still carried ('changed, not re-measured', Q9)
   varies TEXT,             -- T-128 (2026-12-18): 'height' (an air normal: value = median, lo / hi = the range) or 'spacing' (a special: value = the typical (median), hi = the best case), else NULL
   PRIMARY KEY (patch, char, move_id, field));
+CREATE TABLE IF NOT EXISTS confirm_obs (          -- per set, player, character and ground button: what its hit confirm window is measured from (T-313, 2026-12-31, shotokan/confirm.py; ingest step 'confirm'); rolled up by cli.py confirm build
+  set_key TEXT REFERENCES sets ON DELETE CASCADE, player_id INTEGER, char TEXT,
+  move_id INTEGER,         -- the game's action id of the button's start (as move_obs)
+  obs TEXT,                -- JSON {key: n}: c|kind|hitstop|rel|k (a cancel started k frames after contact), l|next id|stun left|comboed (a normal started after it), h|hitstop|rel (contacts), a|ran and a|again (uses not cancelled before a second hit could come; the ones that hit once more)
+  PRIMARY KEY (set_key, player_id, char, move_id));
+CREATE INDEX IF NOT EXISTS ix_confirm_obs_char ON confirm_obs(char, move_id);
+CREATE TABLE IF NOT EXISTS confirm_chances (      -- one row per chance to hit confirm (T-313, 2026-12-31, shotokan/confirm.py; ingest step 'confirm'): a first contact with a ground button, or a string that opens with 2+ lights; only games whose capture marks every punish counter
+  set_key TEXT REFERENCES sets ON DELETE CASCADE, replay_id TEXT, player_id INTEGER, opp_id INTEGER, char TEXT,
+  kind TEXT,               -- button (one first contact) / lights (a string that opens with 2+ lights, all hit or all blocked, read at its last contact)
+  lights INTEGER,          -- how many lights it opens with (kind lights)
+  frame INTEGER, round INTEGER, round_timer INTEGER,   -- the contact: the capture's frame number ('i'), G R @timer
+  move_id INTEGER, button TEXT,   -- the button by the game's action id, and its input (5MP)
+  hit INTEGER,             -- 1 hit, 0 blocked
+  start_kind TEXT, punish INTEGER,   -- hits.hit_kind of the combo it starts; punish 1: it starts with a punish counter or a punish (left out of the numbers)
+  next_id INTEGER, next_kind TEXT, next_button TEXT,   -- the player's next action: its action id, special / super / drive rush / drive impact / target combo / normal / throw / other / interrupted (hit before the button let go; NULL: none, also when hit once free), its input when it is a ground normal
+  cancel INTEGER,          -- 1: the next action started before the button let go
+  frames INTEGER, free INTEGER,   -- frames from contact to the next action, and to the button's let-go
+  press INTEGER,           -- frames from contact to the last attack button pressed before the next action (negative: before contact; NULL: none seen)
+  drive INTEGER, burnout INTEGER,   -- the player's Drive (0-60,000) and burnout at the contact
+  pressed INTEGER,         -- 1: a ground normal started after the let-go, within 45 frames of contact
+  linked INTEGER);         -- 1: pressed, and it comboed
+CREATE INDEX IF NOT EXISTS ix_confirm_chances_set ON confirm_chances(set_key);
+CREATE INDEX IF NOT EXISTS ix_confirm_chances_player ON confirm_chances(player_id, char);
+CREATE TABLE IF NOT EXISTS confirm_windows (      -- hit confirm and hit observation window per button (T-313, 2026-12-31; cli.py confirm build from confirm_obs and move_frames; exported to frame_data\confirm_windows.json)
+  patch TEXT, char TEXT, button TEXT, move_id INTEGER,
+  kind TEXT,               -- cancel / link
+  follow_up TEXT,          -- link: the next button; '' for a cancel
+  confirm_window INTEGER,  -- frames; NULL: can't be worked out from our own measurements (why says what is missing)
+  observation_window INTEGER,   -- a cancel: the same number; a link: hitstop + hitstun - next startup
+  leniency INTEGER,        -- link: advantage on hit - next startup + 1
+  press_window INTEGER,    -- link: leniency + 4, the input buffer (confirm.INPUT_BUFFER): the frames there are to press the next button; the last one stays the same
+  source TEXT,             -- the one used: measured (the latest of 100+ specials and supers seen) / calculated (the formula on our own measured frames)
+  measured_window INTEGER, formula_window INTEGER,   -- a cancel: both numbers where we have them
+  basis TEXT,              -- a cancel: why that one is used (measured 1-2f under the formula: the formula; 3f or more under it: measured)
+  n INTEGER,               -- specials and supers seen out of it; link: times it was seen comboing
+  confirmable INTEGER,     -- 1: 15f or more and not a cancelable 2MK
+  why TEXT, block_adv INTEGER,
+  PRIMARY KEY (patch, char, button, kind, follow_up));
 CREATE TABLE IF NOT EXISTS knockdowns (           -- one row per knockdown: knockdown advantage, the attacker's first oki choice, the oki jump frame by frame (safe jump check), the defender's parry and what the attacker got (2026-12-16, shotokan/safejump.py)
   set_key TEXT REFERENCES sets ON DELETE CASCADE, replay_id TEXT, round INTEGER, round_timer INTEGER,   -- round timer at the knockdown hit
   kd_frame INTEGER,        -- capture frame ('i') of the knockdown hit

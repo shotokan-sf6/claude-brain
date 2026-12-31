@@ -488,7 +488,7 @@ def refresh_meta(con):
         return []
     con.execute('DELETE FROM schema_tables'); con.executemany('INSERT INTO schema_tables VALUES (?,?,?,?,?)', rows_t)
     con.execute('DELETE FROM metric_defs')
-    con.executemany('INSERT INTO metric_defs (key,label,grp,kind,num,den,per,better,meaning,since,aliases,internal) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)', rows_m)
+    con.executemany('INSERT INTO metric_defs (key,label,grp,kind,num,den,per,better,meaning,since,aliases,internal,num2,den2,min_n) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)', rows_m)
     con.execute("INSERT OR REPLACE INTO settings VALUES ('meta_hash', ?)", (h,))
     return [f'meta: {len(rows_t)} tables, {len(rows_m)} metrics']
 

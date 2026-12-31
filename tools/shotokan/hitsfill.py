@@ -15,7 +15,7 @@ stopped; write(db) commits set by set under the writer lock and skips sets alrea
 matched to its stored one by round, round timer, players, damage and hit count, in order. A set where a row finds no partner (it was
 stored by another version of the analyzer) stays as it was and is listed under `unmatched`: re-ingest it.
 
-   py tools\cli.py hits backfill [--read | --set KEY] [--workers N] [--again]
+   py tools\cli.py hits backfill [--read] [--set KEY | --sets A,B|@FILE] [--workers N] [--again]
 
 After it `cli.py frames build`, then the combo libraries and `reanalyze --post` (ARCHITECTURE.md, "When the attacker is free").
 """

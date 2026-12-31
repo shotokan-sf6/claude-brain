@@ -1,6 +1,6 @@
 r"""One set's captures read once, in a worker process (T-245 stage 2, shog 2026-12-26; the worker was reanalyze._work).
 
-The ingest steps that look at the captures (reversal, burnout, timeline, safejump, install, rekka, moveframes, driveimpact,
+The ingest steps that look at the captures (reversal, burnout, timeline, safejump, install, rekka, moveframes, confirm, driveimpact,
 the extras, the spectra's behaviour counts) take what a worker read beforehand, instead of each unpacking and labelling
 every capture again. Used by `cli.py queue run --workers N` (quick_set) and `cli.py reanalyze` (of_set).
 
@@ -21,7 +21,7 @@ TOOLS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if TOOLS not in sys.path:
     sys.path.insert(0, TOOLS)
 
-KINDS = ('reversal', 'burnout', 'timeline', 'safejump', 'install', 'rekka', 'moveframes', 'driveimpact')
+KINDS = ('reversal', 'burnout', 'timeline', 'safejump', 'install', 'rekka', 'moveframes', 'confirm', 'driveimpact')
 STRICT = KINDS[:-1]   # reanalyze: an error here fails the set before its re-ingest; Drive Impacts only warn, as their step does
 
 
@@ -31,7 +31,7 @@ def _want(which, rid):
 
 def _readers(info, char):
     """{kind: function(path, loaded)} for one game; install and rekka only for the characters that have them."""
-    from . import reversal as RV, burnout as BO, safejump as SJ, install as IN, timeline as TL, rekka as RK, moveframes as MF, driveimpact as DI
+    from . import reversal as RV, burnout as BO, safejump as SJ, install as IN, timeline as TL, rekka as RK, moveframes as MF, driveimpact as DI, confirm as CO
     r = dict(reversal=lambda p, ld: RV.facts_from_capture(p, ld)[:2], burnout=BO.facts_from_capture, timeline=TL.facts_from_capture,
              safejump=lambda p, ld: SJ.facts_from_capture(p, ld)[0])
     if {info.get('p1_char'), info.get('p2_char')} & set(IN.INSTALLS):
@@ -39,6 +39,7 @@ def _readers(info, char):
     if any(RK.is_rekka_char(c) for c in char.values()):   # T-110: rekka chains (Jamie)
         r['rekka'] = RK.facts_from_capture
     r['moveframes'] = MF.facts_from_capture    # T-114: the move property observations
+    r['confirm'] = CO.facts_from_capture       # T-313: every contact of a ground button
     r['driveimpact'] = DI.facts_from_capture   # T-162
     return r
 

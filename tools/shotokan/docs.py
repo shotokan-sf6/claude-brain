@@ -17,6 +17,7 @@ def metrics_md():
            '(100 x sum(num) / sum(den) over the sets in view), not a mean of per-set rates.\n\n',
            '| Kind | Shown as | Computed |\n|---|---|---|\n',
            '| count | per round | sum(num) / sum(rounds) |\n| rate | % | 100 x sum(num) / sum(den) |\n| ratio | number | sum(num) / sum(den) |\n',
+           '| gap | percentage points | 100 x sum(num) / sum(den) - 100 x sum(num2) / sum(den2) |\n',
            '| share | % | stored 0-1 share of damage taken |\n| base | n | a denominator / exposure counter |\n',
            '| value | varies | computed from other tables by the code that owns it (see meaning) |\n\n',
            'Easy to confuse: `jump_ins_*` are jumps the player **faced** (anti-air numbers); `jumps_in_*` are the player\'s **own** jumps.\n\n']
@@ -27,6 +28,7 @@ def metrics_md():
         out.append(f'## {g}\n\n| Key | Label | Kind | From | Better | Meaning |\n|---|---|---|---|---|---|\n')
         for m in ms:
             src = (m.num if m.kind in ('count', 'base', 'share') and not (m.kind == 'count' and m.den)
+                   else f'{m.num} / {m.den} - {m.num2} / {m.den2}' if m.kind == 'gap'
                    else f'{m.num} / {m.den}' if m.num and m.den else (m.num or ''))   # a count with den: per round of that base (T-61)
             key = f'`{m.key}`' + (f" (was {', '.join(f'`{a}`' for a in m.aliases)})" if m.aliases else '')
             out.append(f"| {key} | {m.label} | {m.kind}{' per ' + m.per if m.per else ''} | {src or '-'} | {m.better or '-'} | {m.meaning} |\n")

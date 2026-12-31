@@ -21,7 +21,8 @@ same way.
 The other files in frame_data\ are ours and ship whole: <char>_boxes.json (box_probe.lua in training mode),
 projectile_speeds.json (fitted from the captures), startup_measured.json (punish calibration), movement_measured.json
 (walk, dash and raw Drive Rush per character: the punish check's movement table, T-106), whiff_front.json (learned
-hurtbox fronts of whiffed moves without a box, the whiff-punish reach check, T-137), README.md.
+hurtbox fronts of whiffed moves without a box, the whiff-punish reach check, T-137), confirm_windows.json (hit confirm windows
+from our own measurements, T-313), README.md.
 
   public(fd)              -> the character file with only our fields (a new dict; source / note say what was left out)
   public_text(rel, text)  -> the text to ship for frame_data\<rel>, or None when the file doesn't ship (not .json / .md)
@@ -63,7 +64,7 @@ WIKI_SWEEP_KEYS = ('knockdown',)   # inside each sweep entry: the wiki's knockdo
 # move property reference (T-114, 2026-12-17): move_frames.json, the move id map action_ids.json, the hand-checked
 # patch-notes -> move ids files patch_moves_<patch>.json; the approach movement table movement_measured.json (T-106);
 # the learned whiff fronts whiff_front.json (T-137)
-OWN_FILES = re.compile(r'(_boxes\.json|^projectile_speeds\.json|^startup_measured\.json|^movement_measured\.json|^whiff_front\.json|^move_frames\.json|^action_ids\.json'
+OWN_FILES = re.compile(r'(_boxes\.json|^projectile_speeds\.json|^startup_measured\.json|^movement_measured\.json|^whiff_front\.json|^move_frames\.json|^confirm_windows\.json|^action_ids\.json'
                        r'|^patch_moves_\d+\.json|\.md)$', re.I)
 
 SOURCE = ('SHOTOKAN: measured from replay captures (reach, reach_vs_move, cancel) and marked by hand (poke_class, sweep, '

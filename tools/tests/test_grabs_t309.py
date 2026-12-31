@@ -129,11 +129,11 @@ def test_drive_lost_to_a_block_before_the_grab_isnt_spent(tmp_path):
     assert row(tmp_path, cap)['drive_spent'] == 0.0
 
 
-def test_a_strike_is_counted_as_before(tmp_path):
-    # an OD strike that connects 27 frames after it was paid for: the window of a combo that is no grab hasn't moved
+def test_a_slow_strike_has_its_cost_too(tmp_path):
+    # an OD strike that connects 27 frames after it was paid for (T-310; T-309 had left it at 0)
     cap = capture('Zangief', PILE, [(IDLE, 60), (950, 60, 0x30), (IDLE, 60)], hits=(90,), drive={63: 40000})
     r, = run(tmp_path, cap)['hits']
-    assert r['hit_kind'] != 'throw' and r['drive_spent'] == 0.0
+    assert r['hit_kind'] != 'throw' and r['drive_spent'] == 2.0
 
 
 def test_the_round_total_has_the_grabs_cost_once(tmp_path):

@@ -222,14 +222,14 @@ PRIVATE_COLUMNS = {'after_block': ('next_contact', 'gap')}   # gap can rest on C
 
 
 def strip_private(path):
-    """Take what stays internal out of the publish copy (T-250): the act_* counters, whose metrics are all internal (the site's set
+    """Take what stays internal out of the publish copy (T-250; T-313): the act_* and hc_* counters while their metrics are internal (the site's set
     page and the MCP's get_set hand out every stored counter), and the values of PRIVATE_COLUMNS. A counter a public metric uses is never
     dropped. -> rows deleted."""
     import sqlite3
     from shotokan import metrics as M
     public = {k for m in M.ALL if m.key not in M.INTERNAL for k in m.stored()}
     if os.path.exists(paths.DB) and os.path.samefile(path, paths.DB): raise ValueError(f'refused: {path} is sf6.db, not a publish copy')
-    keys = sorted({k for m in M.ALL if m.key in M.INTERNAL for k in m.stored() if k.startswith('act_')} - public)
+    keys = sorted({k for m in M.ALL if m.key in M.INTERNAL for k in m.stored() if k.startswith(('act_', 'hc_'))} - public)
     con = sqlite3.connect(path); n = 0
     try:
         have = {r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}

@@ -4,7 +4,7 @@
 
 A single-set ingest queues by itself while a batch holds sf6.db (T-151; store/lock.py short_job).
 
-facts (2026-12-16, `cli.py reanalyze`; `queue run` since T-245; capturefacts.py): {'reversal' | 'burnout' | 'timeline' | 'driveimpact' | 'safejump' | 'install' | 'rekka' | 'moveframes' |
+facts (2026-12-16, `cli.py reanalyze`; `queue run` since T-245; capturefacts.py): {'reversal' | 'burnout' | 'timeline' | 'driveimpact' | 'safejump' | 'install' | 'rekka' | 'moveframes' | 'confirm' |
 'extras': {replay_id: capture facts}}, read from the captures beforehand (in worker processes) so those steps don't read each capture again; a replay missing from it
 is read as usual. A single-set ingest is a short job (T-150 Q4, shog 2026-12-19): it takes no full backup (its review
 export, the `export` step, is its restore path; a batch backs up once per lock window). backup=False says so outright (a
@@ -167,6 +167,14 @@ def _guard(ctx):
     return 'starter guard: ' + ', '.join(f"{int(d['gd_low_n'])} low / {int(d['gd_oh_n'])} ground overhead starts of {int(d['gd_known'])} known" for d in m.values())
 
 
+def _confirm(ctx):
+    from .. import confirm
+    loc = ctx['meta'].get('captures_local')
+    m = confirm.store(ctx['con'], ctx['key'], extra_dirs=[loc] if isinstance(loc, str) else (), facts=ctx['facts'].get('confirm'))
+    return 'hit confirms: ' + (', '.join(f"{d['hc_cancel_hit_n'] + d['hc_light_hit_n'] + d['hc_link_hit_n']} hits / {d['hc_cancel_blk_n'] + d['hc_light_blk_n'] + d['hc_link_blk_n']} blocks judged"
+                                         for d in m.values()) or 'no capture with every punish counter marked')
+
+
 def _carry(ctx):
     from .. import carry
     m = carry.store(ctx['con'], ctx['key'])
@@ -297,6 +305,7 @@ STEPS = [
     ('spots', _spots, False, 'set_stats glp_* / kr_* / mlt_* (coaching spots: gapped light pairs, keypoint reversal cover, minus-light throws taken; needs wake_ups; 2026-12-16)'),
     ('sweeps', _sweeps, False, 'set_stats / game_stats wp_* (whiff-punish hits and the ones started with a sweep from frame_data `sweep`; 2026-12-16)'),
     ('guard', _guard, False, "hits.starter_guard (low / mid / overhead / throw / none from frame_data `guard`, FAT atkLvl, the starter's first hit; NULL when unmatched), set_stats / game_stats gd_* (combos started by a low or a ground overhead, jump-ins left out, and their damage; T-173, 2026-12-22)"),
+    ('confirm', _confirm, False, "confirm_obs, confirm_chances, set_stats / game_stats hc_* (hit confirms: what the player did after a first contact and after 2+ lights, on hit and on block; cancels, light strings, links and Drive Rush cancels kept apart; needs hits, the counter flags and frame_data confirm_windows.json; T-313, 2026-12-31)"),
     ('carry', _carry, False, "set_stats / game_stats carry_flags / carry_rounds (the corner carry check: combos that took the damage route when a route from the same starter reaching the corner (side switches measured from stage positions) was worth 300+ more; checked characters only, carry.CHARS = Cammy; routes pooled over every stored combo of the character; T-157, 2026-12-21)"),
     ('economy', _economy, False, "set_stats / game_stats econ_* and set_decision_presses (Drive / OD / super bars spent, Drive lost and gained on block, rounds lost and the ones lost holding 3 super bars from the game's round results, damage dealt by situation, both players' decision presses; from resources, games, hits and set_stats; T-181, 2026-12-22)"),
     ('phasemr', _phasemr, False, "phase_mr_pulls (the set's players queued for Buckler's recent and highest MR, current and previous phase, unless already pulled and still current; no network call: `review ingest` / `queue run` start the pull afterwards, shotokan/phasemr.py; T-190, 2026-12-23)"),

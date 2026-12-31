@@ -246,11 +246,19 @@ Database and outputs
                                           counters and the ingest steps that read them (move_obs and the 2MK count too), from the captures (T-263, T-264,
                                           shotokan/turnsfill.py); `frames build` afterwards.
                                           Resumable: --read fills work\\turns-backfill\\cache.db with no lock; without it, the write (needs the lock)
-  hits backfill [--read | --set KEY] [--workers N] [--again]  recount the numbers of the stored combos that depend on when both players were free
+  hits backfill [--read] [--set KEY | --sets A,B|@FILE] [--workers N] [--again]  recount the numbers of the stored combos that depend on when both players were free
                                           again (knockdown advantage; Drive, super and Drive damage of a combo) and what reads them (knockdowns and safe
                                           jumps, knockdown advantage per move, punish starters, 2MK Drive Rush cancels), from the captures: routes, labels
                                           and hit_id stay (T-266, shotokan/hitsfill.py). Resumable: --read fills work\\hits-backfill\\cache.db with no lock;
                                           without it, the write (needs the lock); `frames build` afterwards
+  confirm backfill [--read] [--set KEY | --sets A,B|@FILE] [--workers N]  hit confirms (T-313, shotokan/confirm.py): confirm_obs and confirm_chances from the
+                                          captures. --read fills work\\confirm-backfill\\cache.db with no lock (resumable); without it, the write (needs the lock)
+  confirm build                           the hit confirm windows from confirm_obs and move_frames.json: table confirm_windows and frame_data\\confirm_windows.json
+                                          (after `frames build`), then `confirm rescore`
+  confirm rescore                         the hc_* counters again from the stored chances (backs up first; no captures)
+  confirm windows [--char C]              the windows as text (reads only)
+  confirm moves [--char C]                what counts as committing per character, with its advantage on block (reads only)
+  confirm show [--player CFN|NAME] [--char C]  a player's three numbers, by button, beside everyone's (reads only)
   activity backfill [--set KEY]           Active on wake-up / Active under pressure counters (T-250; set_stats / game_stats act_*) from the
                                           database (backs up first; again after a reversal / wakeup / extras backfill)
   activity show [--player CFN|NAME] [--char C]  both rates by kind of choice beside everyone's (internal, reads only)
@@ -378,6 +386,9 @@ if TOOLS not in sys.path:
 
 
 def _ids(v):
+    """The keys in 'A,B' or in a file, one a line: '@work\\t310\\sets.txt' (T-310: a command line holds about 1,200 set keys)."""
+    if (v or '').startswith('@'):
+        with open(v[1:], encoding='utf-8') as fh: v = ','.join(fh.read().split())
     return [x.strip().upper() for x in (v or '').replace(' ', ',').split(',') if x.strip()]
 
 
@@ -1405,19 +1416,60 @@ def _main(argv=None):
         return
     if cmd == 'hits':   # 2026-12-27: the stored combos' numbers from the captures, without a re-analysis (T-266, shotokan/hitsfill.py)
         from shotokan import store, hitsfill as HF
-        if sub != 'backfill': sys.exit('hits backfill [--read | --set KEY] [--workers N] [--again]')
-        ap = argparse.ArgumentParser(prog='cli.py hits backfill'); ap.add_argument('--set'); ap.add_argument('--workers', type=int)
+        if sub != 'backfill': sys.exit('hits backfill [--read] [--set KEY | --sets A,B | --sets @FILE] [--workers N] [--again]')
+        ap = argparse.ArgumentParser(prog='cli.py hits backfill'); ap.add_argument('--set'); ap.add_argument('--sets'); ap.add_argument('--workers', type=int)
         ap.add_argument('--read', action='store_true', help='read the captures into the cache only: no lock, nothing written to sf6.db')
         ap.add_argument('--again', action='store_true', help='write sets already written from the same reading too')
         a = ap.parse_args(rest); db = store.default_db()
+        only = _ids(a.sets) if a.sets else a.set
+        if a.sets is not None and not only: sys.exit('--sets names no set')
         if a.read:
-            print(HF.read(db, a.set, a.workers)); return
+            print(HF.read(db, only, a.workers)); return
         print('backup:', store.backup_recent(db, 'hits-backfill'))
-        r = HF.write(db, a.set, a.workers, again=a.again)
+        r = HF.write(db, only, a.workers, again=a.again)
         for w in ('skipped', 'failed'):
             print(f"{w}: {len(r[w])}" + (' ' + ', '.join(r[w]) if r[w] else ''))
         print(f"{r['sets']} sets, {r['games']} games written, {r['hits']} combos and {r['knockdowns']} knockdowns changed; {r['written_before']} sets were already done")
         if r['failed'] or r['unmatched']: print('unmatched:', ', '.join(r['unmatched']) or 'none'); sys.exit(1)
+        return
+    if cmd == 'confirm':   # 2026-12-31: hit confirm windows and the three confirm numbers (T-313, shotokan/confirm.py)
+        from shotokan import store, confirm as CO
+        ap = argparse.ArgumentParser(prog=f'cli.py confirm {sub}'); db = store.default_db()
+        if sub == 'backfill':
+            ap.add_argument('--set'); ap.add_argument('--sets'); ap.add_argument('--workers', type=int)
+            ap.add_argument('--read', action='store_true', help='read the captures into the cache only: no lock, nothing written to sf6.db')
+            a = ap.parse_args(rest); only = _ids(a.sets) if a.sets else a.set
+            if a.read: print(CO.read(db, only, a.workers)); return
+            print('backup:', store.backup_recent(db, 'confirm-backfill'))
+            r = CO.write(db, only, a.workers)
+            for w in ('skipped', 'failed'): print(f"{w}: {len(r[w])}" + (' ' + ', '.join(r[w]) if r[w] else ''))
+            print(f"{r['sets']} sets, {r['games']} games written")
+            if r['failed']: sys.exit(1)
+        elif sub in ('build', 'rescore'):
+            ap.parse_args(rest); print('backup:', store.backup_recent(db, f'confirm-{sub}')); con = store.connect(db)
+            if sub == 'build':
+                doc = CO.build(con); con.commit()
+                n = [w['cancel'] for d in doc['characters'].values() for w in d.values() if 'cancel' in w]
+                print(f"{len(n)} cancelable buttons: {sum(c['source'] == 'measured' for c in n)} measured, {sum(c['source'] == 'calculated' for c in n)} calculated, "
+                      f"{sum(c['window'] is None for c in n)} without a window; {sum(len(w.get('links', ())) for d in doc['characters'].values() for w in d.values())} links -> {CO.windows_path()}")
+            else:
+                print(f'{CO.rescore(con, tick=lambda: store.chunk(con))} sets'); con.commit()
+            con.close()
+        elif sub in ('windows', 'moves', 'show'):
+            ap.add_argument('--char')
+            if sub == 'show': ap.add_argument('--player')
+            a = ap.parse_args(rest)
+            if sub == 'windows': print(CO.windows_text(a.char)); return
+            con = store.connect(readonly=True); pid = None
+            if sub == 'moves': print(CO.moves_text(con, a.char)); con.close(); return
+            if a.player:
+                r = (con.execute('SELECT player_id FROM players WHERE cfn_id = ?', (a.player,)).fetchall()
+                     or con.execute('SELECT player_id FROM players WHERE name = ?', (a.player,)).fetchall())
+                if len(r) != 1: sys.exit(f'{len(r)} players match {a.player}: use the CFN ID')
+                pid = r[0][0]
+            print(CO.text(con, pid, a.char)); con.close()
+        else:
+            sys.exit('confirm backfill [--read] [--set KEY | --sets A,B | --sets @FILE] [--workers N] | build | rescore | windows [--char C] | moves [--char C] | show [--player CFN|NAME] [--char C]')
         return
     if cmd == 'activity':   # 2026-12-26: active on wake-up / under pressure (T-250, shotokan/activity.py)
         from shotokan import store, activity as AC

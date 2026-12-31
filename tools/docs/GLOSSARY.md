@@ -219,3 +219,51 @@ _Avoid_: frame trap (a follow-up that leaves the defender a gap of 1 or more), g
 **Turn value**:
 What having the turn is worth to a character, in damage: the average net damage of the character's pressure strings that start from a button blocked at even or better. Used in the EV of a choice when a string ends with one side holding the turn; a knockdown is worth the knockdown value instead.
 _Avoid_: oki value (after a knockdown), pressure value
+
+## Hit confirms
+
+**Hit confirm window**:
+The frames a player has to see that a button hit and still get the follow-up out. For a cancel: from contact to the last frame a special or super still comes out of the button (hitstop + active frames + 1). For a link: the hit observation window minus the first button's recovery. A clean hit on the button's first active frame. Where the latest cancel seen is 1-2 frames under the formula the formula counts; 3 or more under it, the button closes early and the seen one counts. A cancel's number counts the contact frame, a link's doesn't; each is given the way players quote it (Cammy 5MP 15-17f), so a link counted like a cancel would be 1 frame longer.
+_Avoid_: confirm time, reaction window, one number for a cancel and a link side by side without the 1 frame
+
+**Hit observation window**:
+All the frames between contact and the moment the follow-up has to start: hitstop + hitstun - the next button's startup for a link. For a cancel it is the same number as the hit confirm window.
+_Avoid_: hit confirm window (for a link it is longer), link leniency
+
+**Link leniency**:
+How many frames the next button can come out on and still combo: advantage on hit - its startup + 1 (1: only on the first free frame). It says how hard the link is to time, not how long there is to see the hit.
+_Avoid_: link window, hit confirm window, press window (4 frames more, the input buffer)
+
+**Button that hits more than once**:
+A button whose second hit comes out by itself (Sagat 5HK, E Honda 5HK, Dee Jay 4HK). The second hit gives more time and depends on spacing, so it is left out of the cancel and Drive Rush cancel shares, cancelled or not.
+_Avoid_: multi-hit for a button pressed again
+
+**Input buffer**:
+A normal pressed a little before the character is free still comes out on the first free frame. Up to 4 frames early works (measured in 2,400 captures for a normal pressed during another normal's recovery; 5 early mostly doesn't).
+_Avoid_: a longer hit confirm window (the last frame to press stays the same), link leniency
+
+**Press window**:
+How many frames there are to press the next button of a link: link leniency + the 4 frames of input buffer. A 1 frame link has 5. For links only.
+_Avoid_: hit confirm window, calling a link easier to confirm because of it
+
+**Can't be confirmed reliably**:
+A button whose hit confirm window is under 15 frames, and any cancelable 2MK whatever its window is. It stays in the list with that mark.
+_Avoid_: unconfirmable (a second hit before it, or a lucky guess, can still work)
+
+**Hit confirm gap**:
+How often a player commits when the button hit minus how often when it was blocked, in percentage points. For light strings and links, each on its own and only from 25 hits and 25 blocks. High on both sides is autopilot, low on both a missed chance.
+_Avoid_: hit confirm rate, a combined hit confirm score, a gap for cancels (hit share and block share)
+
+**Hit share and block share**:
+How the cancel number is shown: how often a player commits with a cancel when the button hit, and how often when it was blocked, side by side, with the same two shares for Drive Rush cancels beside them. Both only from 25 hits and 25 blocks.
+_Avoid_: cancel confirm gap, cancel confirm rate
+
+**Committing**:
+Cancelling into any super, or into a special or target combo ender that is -6 or worse on block by our own measured advantage. A DP-type move commits even where we have no advantage for it; any other move we have none for (a stance, slide or run) doesn't. A safe special is not a failed confirm when it is blocked.
+A light string is judged at its last contact; a crouching medium kick at the end is left off, because it can't be confirmed.
+_Avoid_: unsafe special (from -4), punishable
+
+**Pressing after a plus button**:
+Pressing again after a blocked button that leaves the player plus is pressure, not a failed confirm, so those buttons stay out of the link number.
+Plus or not goes by our own advantage, also where we don't publish it.
+_Avoid_: autopilot

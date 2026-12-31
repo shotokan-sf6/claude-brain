@@ -7,8 +7,12 @@ set_stats / game_stats (num, den), and how it is scaled:
          punish-counter counts are per round of the games whose capture has the counter flags, den 'cf_rounds')
   rate   a percentage: 100 * sum(num) / sum(den), pooled over sets (not a mean of per-set rates)
   ratio  a plain ratio: sum(num) / sum(den) (e.g. damage per decision press)
+  gap    percentage points: the rate num / den minus the rate num2 / den2, each pooled over sets (hit confirms: the share on hit
+         minus the share on block; T-313, 2026-12-31)
   share  a stored per-set share (0-1) of damage taken, shown as a percentage
   base   a denominator or exposure counter (rounds, chances, windows); shown as "n"
+  min_n  (any rate or gap) no value under this many in den, and in den2 (a rate may name den2 for this alone: the hit share beside the
+         block share needs enough of both)
   value  computed from other tables (resources, hits) by the code named in `source`; the registry holds its definition
 
 ensure() copies this registry into sf6.db's metric_defs table and publish copies it into the snapshot, so the tools,
@@ -24,7 +28,7 @@ Naming (2026-12-10): the stored counters keep their historical names. Two famili
 """
 from dataclasses import dataclass, field
 
-KINDS = ('count', 'rate', 'ratio', 'share', 'base', 'value')
+KINDS = ('count', 'rate', 'ratio', 'gap', 'share', 'base', 'value')
 GROUPS = ('Base', 'Button economy', 'Offense', 'Drive', 'Defense', 'Neutral', 'Damage taken', 'Position')
 
 
@@ -41,21 +45,25 @@ class Metric:
     meaning: str = ''
     since: str = '2026-12-10'
     aliases: tuple = field(default=())   # older keys used by pages / scripts for the same metric
+    num2: str = None            # kind gap: the second rate, taken from the first
+    den2: str = None
+    min_n: int = None           # no value under this many in den (and den2)
 
     def __post_init__(self):
         assert self.kind in KINDS, self.key
         assert self.group in GROUPS, (self.key, self.group)
+        assert (self.kind == 'gap') == bool(self.num2) and (self.den2 or not self.num2) and (not self.den2 or self.num2 or self.min_n), self.key
         if self.kind == 'count' and self.per is None:
             object.__setattr__(self, 'per', 'round')
 
     def row(self):
-        """The metric_defs row; the last column is the internal flag (1 when the key is in INTERNAL, T-181)."""
+        """The metric_defs row; internal is 1 when the key is in INTERNAL (T-181)."""
         return (self.key, self.label, self.group, self.kind, self.num, self.den, self.per, self.better, self.meaning, self.since,
-                ','.join(self.aliases) or None, int(self.key in INTERNAL))
+                ','.join(self.aliases) or None, int(self.key in INTERNAL), self.num2, self.den2, self.min_n)
 
     def stored(self):
         """The set_stats metric names this one reads."""
-        return [x for x in (self.num, self.den) if x]
+        return [x for x in (self.num, self.den, self.num2, self.den2) if x]
 
 
 def C(key, label, group, better=None, meaning='', num=None, **kw):
@@ -1156,6 +1164,44 @@ for _c, _lab, _word, _what in _DI_CLS:
         B(f'dic_{_c}_chances', f'Chances: {_word} shown', f'Times the opponent showed {_what} while the player could have started a Drive Impact.'),
     ]
 
+# ---- hit confirms (T-313, shog 2026-12-31; shotokan/confirm.py, tables confirm_chances / confirm_windows, ingest step 'confirm').
+# Three separate numbers, never one combined, from 25 hits and 25 blocks: light strings and links as the share that commits on hit minus the
+# share on block; cancels, and the Drive Rush cancels beside them, as the two shares side by side without a gap.
+# Internal until the site shows them (the web code has to know the kind 'gap' first).
+_HC = '2026-12-31'
+HC_MIN = 25
+HC_GAPS = ('light', 'link')
+_HC_OUT = (' Left out: anything that starts with a punish counter or a punish (the player already knew), airborne opponents and buttons that hit more '
+           'than once. Only captures that mark every punish counter (from 4 December 2026). Classic and Modern, assist combos included.')
+_HC_COMMIT = 'a super, or a special or target combo ender that is -6 or worse on block'
+_HC_KINDS = (
+    ('cancel', 'cancels', 'Offense', 'higher', 'cancelled into something that commits', f'first contacts with a button that has a hit confirm window of 15 frames or more (never a 2MK), cancelled into {_HC_COMMIT}'),
+    ('light', 'light strings', 'Offense', 'higher', 'ended in something that commits', f'strings that open with 2 or more lights, all hit or all blocked, with their last contact cancelled into {_HC_COMMIT}'),
+    ('link', 'links', 'Offense', 'higher', 'linked, pressed again', 'first contacts with a button that links into a normal with a hit confirm window of 15 frames or more: linked on hit, a normal pressed '
+     'at the same time on block. Every link out of such a button counts, the ones under 15 frames too. A button that is plus on block is left out: pressing after it is pressure, not a failed confirm'),
+    ('drc', 'Drive Rush cancels', 'Drive', None, 'cancelled into Drive Rush', 'first contacts, with a Drive bar in hand, with a button that has a hit confirm window of 15 frames or more (never a 2MK), cancelled into Drive Rush'),
+    ('drc2mk', '2MK Drive Rush cancels', 'Drive', None, 'cancelled into Drive Rush', "first contacts, with a Drive bar in hand, with a cancelable 2MK, cancelled into Drive Rush. A 2MK can't be confirmed, so this is a "
+     'buffer: compare the two shares with that in mind'),
+)
+for _k, _lab, _g, _b, _did, _what in _HC_KINDS:
+    if _k in HC_GAPS:
+        ALL.append(Metric(f'confirm_{_k}_gap', f'Hit confirm: {_lab} (hit minus block, points)', _g, 'gap', num=f'hc_{_k}_hit_c', den=f'hc_{_k}_hit_n', num2=f'hc_{_k}_blk_c', den2=f'hc_{_k}_blk_n',
+               better=_b, since=_HC, min_n=HC_MIN, meaning=f'The share on hit minus the share on block: {_what}. High on both sides is autopilot, low on both a missed chance.' + _HC_OUT))
+    ALL += [
+        R(f'confirm_{_k}_hit_pct', f'hc_{_k}_hit_c', f'hc_{_k}_hit_n', f'Hit confirm: {_lab} on hit (%)', _g, _b, since=_HC, min_n=HC_MIN, den2=f'hc_{_k}_blk_n', meaning=f'On hit, the share {_did.split(",")[0]}: {_what}.' + _HC_OUT),
+        R(f'confirm_{_k}_block_pct', f'hc_{_k}_blk_c', f'hc_{_k}_blk_n', f'Hit confirm: {_lab} on block (%)', _g, 'lower' if _b else None, since=_HC, min_n=HC_MIN, den2=f'hc_{_k}_hit_n',
+          meaning=f'On block, the share {_did.split(", ")[-1]}: {_what}.' + _HC_OUT),
+        B(f'hc_{_k}_hit_n', f'Hit confirm chances: {_lab}, on hit', f'How many there were on hit, whatever came next: {_what}.'),
+        B(f'hc_{_k}_blk_n', f'Hit confirm chances: {_lab}, on block', f'How many there were on block, whatever came next: {_what}.'),
+    ]
+ALL += [
+    R('confirm_cancel_late_pct', 'hc_cancel_hit_late', 'hc_cancel_hit_c', 'Hit confirm: committing cancels pressed 12+ frames after contact (%)', 'Offense', None, since=_HC, min_n=HC_MIN,
+      meaning='Of the committing cancels on hit, the share whose last button came 12 or more frames after contact: late enough to be a reaction. Earlier ones are buffered or guessed. '
+              'It reads the last press, so mashing reads late.' + _HC_OUT),
+    R('confirm_drc_low_drive_pct', 'hc_drc_blk_low', 'hc_drc_blk_c', 'Blocked Drive Rush cancels at 3 bars or less (%)', 'Drive', 'lower', since=_HC, min_n=HC_MIN,
+      meaning='Of the Drive Rush cancels from a blocked button with a hit confirm window of 15 frames or more, the share made with 3 bars or less, where they cost the most (Theory #6).' + _HC_OUT),
+]
+
 BY_KEY = {m.key: m for m in ALL}
 for m in ALL:
     for a in m.aliases:
@@ -1171,7 +1217,8 @@ assert len({m.key for m in ALL}) == len(ALL), 'duplicate metric key'
 INTERNAL = frozenset({'mid_punish_pct', 'mid_punish_mv_pct', 'punish_windows_mid', 'punish_windows_mid_mv',
                       'unsafe_blocked', 'unsafe_at_range', 'unsafe_at_range_pct', 'unsafe_at_range_punished_pct', 'lights_thrown',
                       'carry_flags', 'carry_rounds'}   # T-157 (2026-12-21): the corner carry check
-                     | {m.key for m in ALL if any(x.startswith('act_') for x in m.stored())})   # T-250 (2026-12-26): active on wake-up / under pressure
+                     | {m.key for m in ALL if any(x.startswith('act_') for x in m.stored())}   # T-250 (2026-12-26): active on wake-up / under pressure
+                     | {m.key for m in ALL if any(x.startswith('hc_') for x in m.stored())})   # T-313 (2026-12-31): hit confirms, until the site shows them
 assert INTERNAL <= set(BY_KEY), 'INTERNAL names a metric the registry lacks'
 
 
@@ -1186,6 +1233,10 @@ def compute(m, totals):
     if m.kind == 'count':
         d = g(m.den) if m.den else {'round': g('rounds'), 'game': g('games'), 'set': totals.get('_sets', 1)}[m.per or 'round']
         return g(m.num) / d if d else None
+    if m.min_n and any(g(d) < m.min_n for d in (m.den, m.den2) if d):
+        return None
+    if m.kind == 'gap':
+        return 100 * (g(m.num) / g(m.den) - g(m.num2) / g(m.den2)) if g(m.den) and g(m.den2) else None
     if m.kind in ('rate', 'ratio'):
         d = g(m.den)
         return (100 if m.kind == 'rate' else 1) * g(m.num) / d if d else None
