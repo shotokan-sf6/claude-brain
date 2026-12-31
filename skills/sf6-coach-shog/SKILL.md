@@ -118,6 +118,21 @@ Otherwise keep the oki plan going and take the occasional reversal as a cost. In
 - **Don't count leftover super as a leak.** Ending a lost game with 2+ bars is normal (74% of lost games at 1800+), and often there was no chance to spend. Point at the specific confirm that should have had SA3 (G2 R3 @91), not the bars left over. A missed kill with super unspent stays with the lethal check.
 - **Limits:** averages from past games; players may have spent on better confirms than the matching could see. Check that the starter really leads to SA3 for that character first. Scripts: `work\super-spend-2026-12-25\`.
 
+## Burnout in the corner: can level 1 answer Drive Impact? (2026-12-31)
+A blocked Drive Impact in the corner stuns a burnt-out player. An invincible super is the main way out, so what one super bar protects depends on the character.
+- **SA1 doesn't answer it: Mai, Dee Jay, Elena, Zangief** (Zangief's SA1 is invincible but only hits airborne opponents). They need 2 super bars to be as safe as other characters with 1.
+- **Dhalsim's** SA1 is only throw invincible, so it likely belongs with them (19 cases at one bar, too few to tell).
+- **Marisa is apart:** SA1 has armor and armor break since its rework, and Scutum's armor can also beat Drive Impact.
+- **Data** (Drive Impacts on a cornered, burnt-out defender, combos left out; share that ended in a wall stun, the four / characters whose SA1 works): 0 bars 91% / 85%, **1 bar 83% / 67% (gap 15 points, +-9)**, 2 bars 61% / 65%, 3 bars 61% / 64%. At one bar a Drive Impact netted the attacker about 1,880 against the four and 1,400 against the others. 92 cases for the four at one bar, 32-56 at the other bar counts.
+- **It is very likely, not guaranteed:** 83%. The rest mostly whiffed or had the armor broken.
+
+How to apply it:
+1. **Playing one of the four:** avoid burning out near the corner with under 2 super bars. A Drive bar is worth more there, so be stricter with blocked Drive Rush cancels (Theory #6) and OD spending, and think twice before spending down from 2 super bars at low Drive.
+2. **Against one of the four:** burnt out, cornered and under 2 super bars is the time for Drive Impact. At 2 or more, expect the super.
+3. **Everyone else at one bar:** a Drive Impact still stuns two times in three, so holding the bar only helps a player who is ready to use it.
+
+Limits: no clear difference in rounds won (small samples). Scripts: `work\burnout-di-2026-12-31\`.
+
 # SF6 structure notes
 The player's notes on how SF6 situations are decided. Add new ones here.
 
@@ -277,3 +292,80 @@ How to apply it in a review:
 3. **Check the fit:** did each player pick the right economy against this opponent? Starving a player who needs buttons, or letting a reckless presser hang themselves, are both correct; letting an observant player have free initiative is not.
 4. **Tie it to the Drive economy:** for heavy pressers, compare Drive spent on pressure Drive Rush cancels with Drive lost blocking and burnouts, and say who won the Drive war.
 5. **Link to Structure note #3 and Theory #2:** what did each player learn from the other's presses early, and did the slower starter use that information later?
+
+## Theory #5: Hit confirming: seeing it vs timing it (the player, started 2026-12-31)
+On reaction alone, it is easier to link a button on hit than to cancel a button on hit. A link gives a long time to see the hit and then asks for tight timing. A cancel is easy to time but gives very little time to see the hit. Cancels still feel easier to most players, likely because a Drive Rush cancel can be pressed without knowing whether the button hit.
+
+**Why the two differ (measured; 4% of the contacts were on Modern controls, and leaving them out changes nothing here):**
+- **Cancel (special, super, Drive Rush):** the input has to be in by the button's last active frame. The hitstop freeze counts as part of that time, and the next move starts at the latest where recovery would have begun. Recovery itself can't be cancelled: 99.3% of 125,429 special and super cancels started by then. Window = hitstop + active + 1 (Cammy 5HP 13 + 3 + 1 = 17f, 2MK 9 + 3 + 1 = 13f).
+  - Exceptions are set per move: many 2HPs close early (Akuma, Kimberly, Yasmine), a few buttons stay open longer (Zangief 3MP).
+  - A hit on a later active frame leaves fewer active frames, so a meaty button gives less time to confirm a cancel.
+- **Link (a button that isn't cancelled):** the next button can't start until recovery ends, so the player watches the result through hitstop, active frames and recovery. Last start = hitstop + hitstun - the next button's startup. A meaty or counter hit gives more time here, not less.
+
+**Names:**
+- **Hit observation window:** all the time there is to see the hit before the follow-up has to start (Cammy 5MP 28-30f, 2HP 32-35f).
+- **Hit confirm window:** the number the FGC quotes. For a link, the observation window minus the first button's recovery (Cammy 5MP 15-17f, 2HP 17-20f). For a cancel both windows are the same number.
+- **Link leniency:** how many frames the link itself allows (Cammy 5MP 1-3f).
+
+**The 15f rule (2026-12-31): a hit confirm window under 15f can't be confirmed reliably; 15f or more can.**
+- **A single light mostly can't be confirmed:** 53 of 55 lights measured are under 15f (Dhalsim 2LP and Marisa 2LP are at 15f). So are 21 of 65 mediums, and no heavies (cancel windows, buttons with 100+ special cancels).
+- **Lights chain, so judge the string, not each light.** Running several on block is safe, and the player confirms on the last one.
+- **Cancelable 2MKs stay out** whatever their window is.
+- For a link, use the window for that follow-up: one button's links can fall on both sides of 15f.
+
+**The Drive Rush cancel moves the confirm to later.** Players press it a median 4 frames after contact, on hit and on block alike, so for most players it is buffered, not confirmed (the exceptions: Theory #6). The confirm comes afterwards: the Drive Rush button connects about 37 frames after the first one did, and by then the player has seen the first result. That is why 2MK~Drive Rush works although 2MK can't be confirmed.
+- **It isn't free.** It costs 3 bars on hit or block, some buttons aren't plus after it, and some strings leave a gap (`sf6-drive-rush-blockstrings-exdojo`). "Safe regardless of hit or block" is about the frames, not the Drive.
+
+How to apply it in a review:
+1. **Name the kind of confirm first:** link, cancel into something unsafe, Drive Rush cancel, or a light string (the first light already gives the information).
+2. **Compare the observation window with reaction time (Structure note #2, 12-15f).** Then apply the 15f rule to the hit confirm window: 13f cancels (2MK, single lights) are a commitment, not a confirm. 17f cancels (Cammy 5HP, 4MP) can be done but are hard. Links and two-hit strings are realistic for everyone.
+3. **Judge a confirm by hit minus block:** how often the player commits on hit, minus how often on block. Leave punishes out, since the player already knew. High on both is autopilot; low on both is a missed chance. Cammy after two connected lights: the player 73% / 1%, notables 78% / 1%. 5HP into something unsafe: the player 1% / 1%, notables 16% / 2%.
+4. **A button after a blocked plus button is pressure, not a failed confirm** (Cammy 2HP, +1).
+5. **Coach the part that is failing.** Dropped links: practise the timing. Missed or unsafe cancels: practise seeing the hit (dummy on random block), or pick a target combo, a link or a string that gives more time.
+6. **When a player leans on Drive Rush cancels to confirm,** check what they spend on block and whether a meterless confirm was there.
+
+**Still open:** the "easier" part is reasoning plus timing data, not a measured success rate. Unsafe cancels are only listed for Cammy. The cancel windows agree between Classic and Modern, except that Modern players' last cancels often come a little earlier (R&D, 74 buttons). T-313 would add the windows and the confirm stat for every character. Data and scripts: `work\hit-confirm-2026-12-31\`.
+
+## Theory #6: Confirmed vs pressure Drive Rush cancels (the player, started 2026-12-31)
+A Drive Rush cancel (3 bars) pays most on hit. On block it wins a little damage and loses more in Drive, so a player who can confirm it reliably keeps the reward and saves the Drive. Most players don't confirm it. The player's idea; the same point was made about Cammy by @suigin_cammy on X (2026-12-29), who credits Punk's results to confirm accuracy and combo efficiency: single-hit confirms into Drive Rush and few rushes off a blocked normal.
+
+**What the cancel is worth** (162,789 first contacts of cancelable normals, punishes left out; the cancel against anything else after the same character and button, at the same Drive and life lead; next 8 seconds; a bar counted as 395 damage, the calibrated value in `sf6-drive-efficiency`; with the lower 262 estimate in brackets):
+
+| | Net damage | After counting Drive | New burnouts | Round won |
+|---|---|---|---|---|
+| On hit | +1,264 | **+522** (+772) | 21% vs 4% | 69% vs 60% |
+| On block | +319 | **-204** (-28) | 14% vs 3% | 55% vs 55% |
+
+- **On block it costs more than it wins at the calibrated bar value,** but it doesn't show in the rounds won (55% either way), so call it inefficient, not a blunder. The damage it wins only covers a bar worth about 240.
+- **Own Drive decides it on block:** 6 bars -44 (about even), 5 bars -226, 4 bars -276, 3 bars -459 with 27% burning out, 2 bars 88% burning out.
+- **No clear extra reason to rush on block:** it did no better against an opponent low on Drive or near the corner.
+
+**Confirming beats autopilot at either bar value.** Gain per contact from rushing only on hit instead of always: 2MP +185, 5HP +161, 2MK +135 (with 262 a bar: +39, +23, +24). At the calibrated value, always rushing off 2MP or 5HP is worse than never rushing. Missed hits still matter: a hit that isn't converted gives up about 500 on 2MP.
+- **2MK: buffer it** when the Drive is there. It can't be confirmed (Theory #5), it hits often (36% of contacts), and the hits still pay for the blocks (+67 a contact against never rushing).
+- **2MP, 5HP and other mediums and heavies: confirm.** They have 15-17f and are blocked about 4 times in 5.
+- **At 3 bars or less: only on hit, or not at all.**
+
+**Who does it** (share cancelled into Drive Rush, hit / block, first contacts):
+
+| | 2MP | 5HP | 2MK |
+|---|---|---|---|
+| 1600 and under | 35 / 29 | 22 / 19 | 39 / 41 |
+| 1800+ | 32 / 19 | 26 / 18 | 49 / 42 |
+| Notables | 30 / 15 | 28 / 18 | 53 / 42 |
+| Notable Cammys | 45 / 21 | 29 / 22 | 73 / 60 |
+| The player, Cammy | 38 / 21 | 18 / 7 | 73 / 51 |
+
+- Lower-rated players rush about as often on block as on hit: autopilot. Of 42 players with enough mediums and heavies, 31% had a gap of 20 points or more.
+- The best confirmers press later: 2MP median 8f after contact against 4-6f for the others.
+- Punk: Terry 41 / 10 (98 hits), Cammy 41 / 17 (22 hits, too few to judge). It fits the claim.
+- A bigger gap goes with winning more, but weakly (rank correlation 0.21, 42 players). Don't sell it as the thing that wins sets.
+
+How to apply it in a review:
+1. **Split the player's Drive Rush cancels by button and by hit / block,** then look at the gap, not the count.
+2. **High on both:** autopilot. Coach 2MP and 5HP first, and leave 2MK alone.
+3. **Low on both:** too careful. The missed hits cost far more than blocked rushes (the player 5HP: 18% on hit against 29% for notable Cammys).
+4. **Judge a blocked rush by the player's Drive:** about even at 6 bars, a cost at 4-5, a leak at 3 or less.
+5. **When a player starts confirming, watch the hit side.** If the share on hit drops a lot, the gain goes with it. Drill: dummy on random block, 2MP into Drive Rush only on hit, counting missed hits as well as blocked rushes.
+6. **Don't call pressure Drive Rush wrong by itself.** Some of it teaches the opponent to respect the rush (Theory #2); this study doesn't measure that.
+
+**Limits:** past choices, not a test: a player may rush on block when the spacing or the read is better. The result depends on what a bar is worth (corrected the same day: the first version used 262, the older 2MK break-even value, and called blocked rushes about even). About 4% of the contacts were on Modern controls (first labelled Classic only by mistake); leaving them out moves the main shares by about a point. Scripts: `work\drc-confirm-2026-12-31\` (`out.py`, `val.py`, `who.py`).

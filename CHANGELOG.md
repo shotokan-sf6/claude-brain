@@ -2,6 +2,11 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.5.53 (2026-12-31, Coaching: hit confirming, Drive Rush cancel confirms, corner burnout)
+- Two new theories in the coaching skill. Hit confirming: a cancel has to be in by the button's last active frame, a link waits for recovery, and the hit confirm window and the hit observation window are kept apart. A confirm window under 15f counts as not reliable to confirm; light strings are judged as a string.
+- Confirmed against pressure Drive Rush cancels: what the cancel is worth on hit and on block, by the player's own Drive, and which buttons to confirm (2MP, 5HP) or buffer (2MK).
+- New rule for burnout in the corner: Mai, Dee Jay, Elena and Zangief have no level 1 that answers a Drive Impact, so they need 2 super bars to be as safe as other characters with 1. In the data a Drive Impact stunned them 83% of the time at one bar, against 67% for characters whose level 1 works.
+
 ## 0.5.52 (2026-12-31, Oki: a shown habit is a nudge, not a full switch)
 - Coaching rule for oki follow-ups changed: when the defender gives the same wake-up response 2 of the last 3 times, add the option that beats it to the mix instead of switching to it. Something else still happens about 75-90% of the time, and players repeat their last choice no more than a shuffle would. The counter becomes the main option only when the count over the whole set backs it up, or when the payoff is big.
 
