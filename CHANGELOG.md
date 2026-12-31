@@ -2,6 +2,9 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.5.49 (2026-12-30, Block and hit advantage without cancelled presses (T-307))
+- Bundled tools synced with T-307.
+
 ## 0.5.48 (2026-12-30, Button names by move id, hitboxes for every character, style ratings of renamed players)
 - Bundled tools synced with T-305 and T-306.
 - Character notes: Blanka's 5HP and 6HP and Ryu's 6HK named right (T-305, T-306).

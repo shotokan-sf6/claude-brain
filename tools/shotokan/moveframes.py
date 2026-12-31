@@ -15,7 +15,10 @@ Per capture (facts_from_capture), each side's move instances:
              hitstop, so rel is hitstop-free)
   total      rel at the let-go point: the first frame where a part with its own let-go (margin_frame < end_frame) reaches
              action_frame == margin_frame (study: margin_frame = startup + active + recovery - 1, 94% equal to the wiki);
-             when the instance ends first (cancelled, hit), the part's declared margin when it has its own let-go, else unknown
+             when the instance ends first (cancelled, hit), the part's declared margin when it has its own let-go, else unknown.
+             A move can go on under another id with another let-go once it connects or whiffs, so a press that ended before it
+             is marked (T-307: 'cut', or 'struck' when the player was hit or grabbed out of it) and its samples carry the length they were
+             measured with; they count only when that is the move's length on that outcome (own_total, _counts)
   contacts   the defender's blockstun rising (block; 'parry' while in PARRY), a hit row by this side (hit), the defender
              grabbed (HOLD rising: grab). A projectile's contact (shared_core_projectiles.instances, kc +-1) is never the
              owner's move's contact, whether the log has it or only the opponent stops (T-251). startup = rel + 1 at the
@@ -536,6 +539,10 @@ def facts_from_capture(path, loaded=None):
             p = parts[-1]
             if total is None and p[2] is not None and p[3] is not None and p[2] < p[3]:
                 total = cum + p[2] - p[1] - freeze   # ended before its let-go (cancelled, hit): the part's declared margin
+            # T-307: a press that didn't get to its let-go (the next action may start on that very frame) has the length its id declares
+            # until then, and a move that goes on under another id after a hit, a block or a whiff may let go elsewhere: its samples
+            # carry that length, so the roll-up can tell them apart (struck: hit or grabbed out of it, not cancelled; mostly late in the recovery)
+            cut = () if ran or (p[2] is not None and p[3] is not None and p[2] < p[3] and (af(kend - 1) or 0) >= p[2] - 1) else (total,)
             # ---- record
             obs(root, 'start', 'modern' if modern else 'classic')
             special = special0
@@ -554,7 +561,7 @@ def facts_from_capture(path, loaded=None):
             kinds = [c['kind'] for c in contacts]
             outcome = 'whiff' if not contacts else ('hit' if 'hit' in kinds else 'grab' if 'grab' in kinds else kinds[0])
             if total is not None:
-                obs(root, 'total', outcome, total)
+                obs(root, 'total', outcome, total, *(('struck' if end_reason == 'hit' else 'cut',) if cut else ()))
                 if ran:
                     obs(root, 'run', outcome, total)   # T-128: let-go reached, not cancelled (the whiff total in X(Y))
             for sk, master in spawns[s]:
@@ -575,9 +582,9 @@ def facts_from_capture(path, loaded=None):
                     bstate = ('dr+burnout' if dr else 'burnout') if last['burnout'] else state
                     if total is not None and last['stun']:
                         adv_b = last['stun'] - (total - last['rel'])
-                        obs(root, 'block', bstate, adv_b, first['rel'])
+                        obs(root, 'block', bstate, adv_b, first['rel'], *cut)
                         if special:
-                            obs(root, 'sp', 'block', bstate, adv_b, first['rel'], last['stun'], meaty, dist0)
+                            obs(root, 'sp', 'block', bstate, adv_b, first['rel'], last['stun'], meaty, dist0, *cut)
                     if air0 and last['stun']:
                         ja = _air_adv(fr, s, last['k'], last['k'] + (fr[last['k']][s].get('hitstop') or 0) + last['stun'],
                                       {q[0] for q in parts}, name, af, rnd)
@@ -647,9 +654,9 @@ def facts_from_capture(path, loaded=None):
                             stun = seen if seen >= lv['HitStun'] else lv['HitStun']
                             if total is not None:
                                 adv_h = stun - (total - hits[-1]['rel'])
-                                obs(root, hk, state, adv_h, hits[0]['rel'])
+                                obs(root, hk, state, adv_h, hits[0]['rel'], *cut)
                                 if special:
-                                    obs(root, 'sp', hk, state, adv_h, hits[0]['rel'], stun, meaty, dist0)
+                                    obs(root, 'sp', hk, state, adv_h, hits[0]['rel'], stun, meaty, dist0, *cut)
                             if air0:
                                 hs = (fr[kl][o].get('hitstop') or lv.get('HitStopTarget') or 0)
                                 ja = _air_adv(fr, s, kl, kl + hs + stun, {q[0] for q in parts}, name, af, rnd)
@@ -858,25 +865,112 @@ def startup_of(obs, known=None):
     return r + 1, sum(n for q, n in rels.items() if q >= r), tot
 
 
+def _ends(obs, *outcomes):
+    """The totals on these outcomes (all without one) by how the press ended: dict(full, struck, cut) of Counters (T-307)."""
+    by = dict(full=C.Counter(), struck=C.Counter(), cut=C.Counter())
+    for key, n in (obs.get('total') or {}).items():
+        p = _parse(key)
+        if (not outcomes or p[0] in outcomes) and len(p) > 1 and p[1] is not None: by[p[2] if len(p) > 2 else 'full'][p[1]] += n
+    return by
+
+
+def own_total(obs, *outcomes):
+    """A move's total frames on one outcome (block, hit, whiff; or a few pooled) from the presses that got to their let-go alone;
+    when those are too few, with the ones the player was hit or grabbed out of (a blocked Flash Kick always is punished, and by
+    then the move is under its last id; JP's OD Embrace is hit out of its recovery 5 times in 7). As a set of lengths: the one
+    most have; every length they had when none was cancelled (Zangief's SA2, blocked, is punished after 171 or 174 frames, -35
+    both ways); empty under MIN_AGREE agreement. MIN_N struck presses of another length, more than the full ones have, are a second
+    version of the move (C.Viper's 214K let go early, 70 frames and nearly always punished, or held, 116): both count. Under MIN_N of them: the length one or two show when nearly every press of the
+    move that wasn't cancelled, whatever its outcome, has it too; else empty (T-307)."""
+    by = _ends(obs, *outcomes)
+    c = by['full'] if sum(by['full'].values()) >= MIN_N else by['full'] + by['struck']
+    v, nm, n = _mode(c)
+    if n < MIN_N:
+        whole = _ends(obs); w, wm, wn = _mode(whole['full'] + whole['struck'])
+        return {v} if n and nm == n and w == v and wn >= MIN_N and wm >= LEN_AGREE * wn else set()
+    if nm < MIN_AGREE * n: return set() if by['cut'] else set(c)
+    return {v} | {k for k, m in by['struck'].items() if k != v and m >= MIN_N and m > nm}
+
+
+def _counts(p, i, known):
+    """Whether a sample speaks for the move (T-307): its key parts p end at i, or go on with the length a press that ended before
+    its let-go was measured with. That is the length its first id declares, and some moves go on under another id with another
+    let-go once they hit, are blocked or whiff (Blanka's 5HP: 38 declared, 33 when blocked, so its -3 read -8). Such a sample
+    counts when the length is the move's own (known: own_total), else not. Rows stored before T-307 don't tell the two apart and
+    count as they did."""
+    return len(p) <= i or p[i] in known
+
+
+def _totals(obs, *outcomes):
+    """(totals on these outcomes together that count (_counts), totals of presses cancelled before their let-go that don't)."""
+    known, yes, no = own_total(obs, *outcomes), C.Counter(), C.Counter()
+    for key, n in (obs.get('total') or {}).items():
+        p = _parse(key)
+        if p[0] in outcomes and len(p) > 1 and p[1] is not None: (yes if len(p) == 2 or p[1] in known else no)[p[1]] += n
+    return yes, no
+
+
+def _total_field(obs, *outcomes):
+    """The most common total over some outcomes, from the presses that count; None without one. When none does (every press was
+    cancelled before its let-go, or too few were hit out of it), the declared length stands, marked few whatever their number: it
+    may be another outcome's (T-307; `left` = how many, `cancelled` = the cancelled ones)."""
+    yes, no = _totals(obs, *outcomes)
+    v, nm, n = _mode(yes or no)
+    if v is None: return None
+    if yes: return _field(v, nm, n)
+    cut = sum(_ends(obs, *outcomes)['cut'].values())
+    return _field(v, nm, n, few=True, left=n, **(dict(cancelled=cut) if cut else {}))
+
+
+def _backed(field, obs):
+    """`field` (a total), unless leaving out cancelled presses left it too few and a clean total shows the same length: then that
+    one, from the hits, else from the presses of every outcome that weren't cancelled. Not another length: a hit can run into a
+    longer action, a super's into its cinematic (T-307)."""
+    if not (field or {}).get('few'): return field
+    by = _ends(obs)
+    v, nm, n = _mode(by['full'] + by['struck'])
+    for other in (_total_field(obs, 'hit', 'grab'), _field(v, nm, n) if n else None) if by['cut'] else ():
+        if other and not other['few'] and other['value'] == field['value']: return other | dict(backed=n)
+    return field
+
+
+def _denied(field, fv, obs):
+    """Whether a total carried from an older patch is another length than this patch's own presses have (MIN_N full or struck ones
+    on its outcome, MIN_AGREE of them at one length): then it is not certain any more (T-307; Manon's 236HP)."""
+    for ocs in (('whiff',) if fv.get('whiff_only') or field == 'total_whiff' else ('hit', 'grab') if field == 'total_hit' else ('block', 'parry'),):
+        by = _ends(obs, *ocs); v, nm, n = _mode(by['full'] + by['struck'])
+        if n >= MIN_N and nm >= MIN_AGREE * n and v != fv.get('value'): return True
+    return False
+
+
 def adv_field(obs, kind, states, s_rel):
     """The normal value (T-128, shog 2026-12-18): the advantage from obs[kind] (keys state|adv|rel_first) in the given
     states, only from samples whose first contact was on the move's first active frame (rel_first == s_rel = startup - 1):
     a contact on a later active frame is a meaty (or a late hit) and never stands in for it. Mode and agreement; under
-    MIN_N such samples the field is 'few samples' (value None when there are none, `later` = the samples left out)."""
+    MIN_N such samples the field is 'few samples' (value None when there are none, `later` = the samples left out). A press
+    cancelled before its let-go is left out unless its length is the move's own (_counts, T-307; `cancelled` = how many, `ended` = all
+    that ended before it, counted or not), and
+    never outvotes the full ones: cancelled after the first hit of two, it misses the second (Juri's 5MK read -8 for -4)."""
     if s_rel is None:
         return None
-    first, later = C.Counter(), 0
+    first, full, later, cut, ended = C.Counter(), C.Counter(), 0, 0, 0
+    known = own_total(obs, 'block' if kind == 'block' else 'hit')
     for key, n in (obs.get(kind) or {}).items():
-        st, adv, rf = _parse(key)[:3]
+        p = _parse(key); st, adv, rf = p[:3]
         if st not in states or adv is None or rf is None: continue
-        if rf == s_rel: first[adv] += n
+        if len(p) > 3: ended += n
+        if not _counts(p, 3, known): cut += n
+        elif rf == s_rel:
+            first[adv] += n
+            if len(p) == 3: full[adv] += n
         else: later += n
+    extra = {k: v for k, v in (('later', later), ('cancelled', cut), ('ended', ended)) if v}
     if not first:
-        return _field(None, 0, 0, later=later) if later else None
+        return _field(None, 0, 0, **extra) if extra else None
     v, nm, n = _mode(first)
-    d = _field(v, nm, n)
-    if later: d['later'] = later
-    return d
+    fv, fm, fn = _mode(full)
+    if fn >= MIN_N and fm >= LEN_AGREE * fn and fv != v and len(known) == 1: v, nm, n = fv, fm, fn
+    return _field(v, nm, n, **extra)
 
 
 def _median(vals):
@@ -914,9 +1008,10 @@ def spacing_field(obs, outcome, mark='spacing'):
     samples, they don't spread, or the spread doesn't follow the distance. mark='height': a special started in the air
     (a dive kick), whose spread is its height, not the distance: no fit needed, shown as a range like an air normal."""
     by_stun = C.defaultdict(list)
+    known = own_total(obs, outcome)
     for key, n in (obs.get('sp') or {}).items():
         p = _parse(key)
-        if len(p) < 7 or p[0] != outcome or p[1] != 'normal' or p[2] is None or p[5] == 1: continue
+        if len(p) < 7 or p[0] != outcome or p[1] != 'normal' or p[2] is None or p[5] == 1 or not _counts(p, 7, known): continue
         try: dist = float(p[6]) if p[6] is not None else None
         except (TypeError, ValueError): dist = None
         by_stun[p[4]].extend([(p[2], dist)] * n)
@@ -971,7 +1066,7 @@ INTERNAL_FIELDS = ('whiff_id', 'ch_adv', 'pc_adv', 'block_adv_dr', 'hit_adv_dr',
                    # T-130 (shog 2026-12-18): the per-state damage (counter hit, punish counter; the punish counter's Drive
                    # damage), like the per-state advantage: stored in sf6.db, the damage formula stands in publicly
                    'damage_ch', 'damage_pc', 'drive_damage_pc')
-INTERNAL_KEYS = ('fit', 'stun', 'later', 'counts', 'first', 'late', 'beyond')
+INTERNAL_KEYS = ('fit', 'stun', 'later', 'cancelled', 'counts', 'first', 'late', 'beyond', 'backed', 'left', 'ended', 'prior')
 MEATY_NOTE = ("A meaty (the move connecting on its active frame k) adds k - 1 on block and on hit, so the best meaty is the normal "
               "value + (active - 1); counter hit, punish counter and Drive Rush add on top.")
 
@@ -1137,15 +1232,15 @@ def active_field(obs, f, s_rel):
     the value is a lower bound). `beyond` = samples past a gap, left out."""
     if s_rel is None:
         return None
-    offs = C.Counter()
+    offs, known = C.Counter(), (own_total(obs, 'block'), own_total(obs, 'hit'))
     for kind, field, states in (('block', 'block_adv', ('normal',)), ('block', 'block_adv_dr', ('dr',)),
                                 ('block', 'block_adv_burnout', ('burnout',)), ('hit', 'hit_adv', ('normal',)),
                                 ('hit', 'hit_adv_dr', ('dr',)), ('ch', 'ch_adv', ('normal',)), ('pc', 'pc_adv', ('normal',))):
         v0 = (f.get(field) or {}).get('value')
         if v0 is None or (f.get(field) or {}).get('varies'): continue
         for key, n in (obs.get(kind) or {}).items():
-            st, adv, rf = _parse(key)[:3]
-            if st not in states or adv is None or rf is None or rf < s_rel: continue
+            p = _parse(key); st, adv, rf = p[:3]
+            if st not in states or adv is None or rf is None or rf < s_rel or not _counts(p, 3, known[kind != 'block']): continue
             if adv - (rf - s_rel) == v0: offs[rf - s_rel] += n
     if not offs.get(0) or not offs.get(1):
         return None
@@ -1177,7 +1272,64 @@ def length_fields(obs):
     return f
 
 
-def measure(obs, char=None, scale_raw=None, air=None, special=None, kind=None, aerial=False, known=None):
+def _reread(obs, sure):
+    """The obs as plain ones, without marks (T-307). sure False: every press counts, the rule before T-307. True: only the presses
+    that got to their let-go or were struck; an advantage sample carries just its length, so it counts when no cancelled press of
+    that outcome has it."""
+    ends = {oc: _ends(obs, oc) for oc in ('block', 'hit')}
+
+    def keep(oc, length):
+        e = ends['block' if oc == 'block' else 'hit']
+        return not sure or length in e['struck'] and length not in e['cut']
+    out = dict(obs)
+    for kind, i in (('total', 2), ('block', 3), ('hit', 3), ('ch', 3), ('pc', 3), ('sp', 7)):
+        if kind not in obs: continue
+        c = out[kind] = C.Counter()
+        for key, n in obs[kind].items():
+            t = key.split('|')
+            if len(t) <= i or (t[i] == 'struck' or not sure if kind == 'total' else keep(t[0] if kind == 'sp' else kind, _parse(key)[i])):
+                c['|'.join(t[:i])] += n
+    return out
+
+
+GATED = re.compile(r'(total|recovery|active|meaty_|(block|hit|ch|pc)_adv)')
+
+
+def measure(obs, *args, into=0, **kw):
+    """Fields from one move's merged obs (one patch): _measure, held to what is proven (T-307). Leaving out the cancelled presses
+    may take a value back to few samples by itself. It publishes another number than every press together gave, or one those had
+    too few of, only when the full and the struck presses together show that number too; else the field keeps the old number as few samples.
+    into: how many of its presses go on into a move of its own (build): a rekka's next part pressed early is read as the same press
+    and gives two moves' length (Yasmine's Alon), so over 1 - MIN_AGREE of the proof it proves nothing.
+    `prior` (internal): the value every press together gave, where the field is now under CARRY_N."""
+    f = _measure(obs, *args, **kw)
+    marked = [k for k in obs.get('total') or {} if k.count('|') > 1]
+    if not marked: return f
+    was, sure = _measure(_reread(obs, False), *args, **kw), _measure(_reread(obs, True), *args, **kw)
+    solid = lambda x: bool(x) and not x.get('few') and x.get('value') is not None
+    met, whole = _ends(obs, 'block', 'parry'), _ends(obs)
+
+    def met_total(v, whiff_only=False):
+        """The move's total comes from blocks and parries. Whiffs and hits can last longer or shorter (a super that hits runs into
+        its cinematic), so they speak for it only when it was never blocked or parried
+        (or as a whiff total, marked as one), hits only when no press says another."""
+        c = met['full'] + met['struck'] if sum(map(len, met.values())) and not whiff_only else None
+        w = _ends(obs, 'whiff')
+        if c is None and sum(map(len, w.values())): c = w['full'] + w['struck']
+        if c is None: return set(whole['cut']) <= {v}
+        m, nm, n = _mode(c)
+        return m == v and n >= MIN_N and nm >= MIN_AGREE * n
+    for k in [k for k in f if GATED.match(k)]:
+        v, w, t = f[k], was.get(k), sure.get(k)
+        if solid(v) and not (solid(w) and w['value'] == v['value']):
+            proven = solid(t) and t['value'] == v['value'] and into <= (1 - MIN_AGREE) * t['n'] and (k != 'total' or 'len_whiff' in f or met_total(v['value'], v.get('whiff_only')))
+            if not proven: f[k] = v = dict(w or v, few=True)
+        if w and w.get('value') is not None and round((w['agree'] or 0) * w['n']) >= CARRY_N > round((v['agree'] or 0) * v['n']):
+            v['prior'] = w['value']
+    return f
+
+
+def _measure(obs, char=None, scale_raw=None, air=None, special=None, kind=None, aerial=False, known=None):
     """Fields from one move's merged obs (one patch). scale_raw: {move id: clean damage} of the character, for the
     starter scaling. air: an air normal (advantage varies with height, T-128); special: a special or super (advantage may
     vary with spacing). Both default to what the obs show ('air' / 'sp' samples). kind: moveframes.kind_of (active frames,
@@ -1203,45 +1355,44 @@ def measure(obs, char=None, scale_raw=None, air=None, special=None, kind=None, a
         if su is not None: f['startup'] = _field(su, nm, n)
     if is_proj:
         # projectiles unchanged (T-128 point 7): total on whiff or block, else on hit
-        tot = _vals(obs, 'total', 'whiff') + _vals(obs, 'total', 'block') + _vals(obs, 'total', 'parry')
-        if not tot:
-            tot = _vals(obs, 'total', 'hit') + _vals(obs, 'total', 'grab')
-        v, nm, n = _mode(tot)
-        if v is not None:
-            f['total'] = _field(v, nm, n)
+        t = _total_field(obs, 'whiff', 'block', 'parry') or _total_field(obs, 'hit', 'grab')
+        t = _backed(t, obs)
+        if t:
+            f['total'] = t
             for oc in ('whiff', 'block', 'hit'):
-                vo, no, n2 = _mode(_vals(obs, 'total', oc) + (_vals(obs, 'total', 'grab') if oc == 'hit' else C.Counter()))
-                if vo is not None and vo != v: f[f'total_{oc}'] = _field(vo, no, n2)
+                x = _total_field(obs, *((oc, 'grab') if oc == 'hit' else (oc,)))
+                if x and x['value'] != t['value']: f[f'total_{oc}'] = x
     else:
         # T-128: total on contact (block or parry, else hit: a hit can run into a longer action, a cinematic), and the whiff
         # total in brackets when it differs: X(Y). The whiff value counts only whiffs that ran to their let-go ('run'; a
         # whiff cancelled first never got the whiff recovery), from the plain totals in older move_obs rows.
         # with no block, the whiff total is the move's (a throw's or command grab's hit runs into its cinematic); a move
         # that mostly grabs takes its whiff total first too
-        contact = _vals(obs, 'total', 'block') + _vals(obs, 'total', 'parry')
+        t = _total_field(obs, 'block', 'parry')
         grabs = sum(_vals(obs, 'contact', 'grab').values())
         if mkind == 'throw' or grabs > sum(_vals(obs, 'contact', 'block').values()) + sum(_vals(obs, 'contact', 'parry').values()):
-            contact = C.Counter()
+            t = None
         whiff = _vals(obs, 'run', 'whiff') if 'run' in obs else _vals(obs, 'total', 'whiff')
         whiff = C.Counter({k: n for k, n in whiff.items() if isinstance(k, int) and k > 0})   # a super's freeze can read below 0
-        v, nm, n = _mode(contact)
         vw, nw, n2 = _mode(whiff)
-        if v is not None:
-            f['total'] = _field(v, nm, n)
-            if vw is not None and vw != v: f['total_whiff'] = _field(vw, nw, n2)
+        if (t or {}).get('left') and vw is not None and not _field(vw, nw, n2)['few']:
+            t = None   # T-307: only cancelled presses on contact: they never hide clean whiffs
+        t = _backed(t, obs)
+        if t:
+            f['total'] = t
+            if vw is not None and vw != t['value']: f['total_whiff'] = _field(vw, nw, n2)
         elif vw is not None:
-            f['total'] = _field(vw, nw, n2, whiff_only=True)
-        else:
-            v, nm, n = _mode(_vals(obs, 'total', 'hit') + _vals(obs, 'total', 'grab'))
-            if v is not None: f['total'] = _field(v, nm, n)
-        if v is not None:
+            w = _field(vw, nw, n2); b = _backed(w, obs)
+            f['total'] = w | dict(whiff_only=True) if b is w else b
+        elif t := _total_field(obs, 'hit', 'grab'):
+            f['total'] = t
+        if t:
             for oc in ('block', 'hit'):
-                vo, no, n3 = _mode(_vals(obs, 'total', oc) + (_vals(obs, 'total', 'grab') if oc == 'hit' else C.Counter()))
-                if vo is not None and vo != v: f[f'total_{oc}'] = _field(vo, no, n3)
+                x = _total_field(obs, *((oc, 'grab') if oc == 'hit' else (oc,)))
+                if x and x['value'] != t['value']: f[f'total_{oc}'] = x
     lens = length_fields(obs) if mkind == 'normal' and not air and not is_proj else {}
     if lens:
-        # T-264: the total on contact and on whiff are the lengths above, so the two never tell different stories. The plain
-        # totals count a cancelled press by its first id's let-go, which on some normals is the whiff's (Blanka 4HP: 33, 38 on whiff)
+        # T-264: the total on contact and on whiff are the lengths above, so the two never tell different stories
         f.update(lens); c = lens.get('len_block') or lens['len_hit']
         f['total'] = dict(c); f.pop('total_whiff', None)
         if lens['len_whiff']['value'] != c['value']: f['total_whiff'] = dict(lens['len_whiff'])
@@ -1280,7 +1431,7 @@ def measure(obs, char=None, scale_raw=None, air=None, special=None, kind=None, a
                 if not act['few'] and 'total' in f and 'startup' in f and not f['total'].get('whiff_only'):
                     rec = f['total']['value'] - f['startup']['value'] - act['value'] + 1
                     n_r = min(f['total']['n'], act['n'])
-                    f['recovery'] = _field(rec, n_r, n_r, kind='range', note='total - startup - active + 1 (on contact)')
+                    f['recovery'] = _field(rec, n_r, n_r, kind='range', **(dict(few=True) if f['total'].get('left') else {}), note='total - startup - active + 1 (on contact)')
                     if 'total_whiff' in f:
                         f['recovery_whiff'] = _field(f['total_whiff']['value'] - f['startup']['value'] - act['value'] + 1,
                                                      f['total_whiff']['n'], f['total_whiff']['n'], kind='range', note='total on whiff - startup - active + 1')
@@ -2247,8 +2398,10 @@ def build(con=None, patches=None, folder=FRAME_DATA, write_files=True, write_tab
                 label = f'{base_label(label)} (hold)' + label[len(base_label(label)):]   # T-132: 236[HP] Hooligan Combination (hold)
             bare = no_hitbox(ch, name, label, inp, knd, pool[(ch, MV.move_id(ch, mv, patch, NEWEST))], os.path.join(folder, 'capcom'))
             known = None if (ch, mv) in later else _capcom_value(ch, dict(label=label, input=inp), folder=folder)
+            alone = {q: sum((per[(p, ch, q)]['obs'].get('start') or {}).values()) for q in chain_of.get((p, ch), {}).get(mv) or {} if (p, ch, q) in per}
+            into = sum(chain_of[(p, ch)][mv][q] for q, n in alone.items() if n >= MIN_N and n > chain_of[(p, ch)][mv][q])   # T-307
             fields = measure(own_obs(ob) if bare else ob, ch, raw_dmg.get(ch), air=bool(name and name.startswith('ATK_8')) or bool(ob.get('air')),
-                             special=knd in ('special', 'super'), kind=knd, aerial=bool(inp and str(inp).startswith('j.')), known=known)
+                             special=knd in ('special', 'super'), kind=knd, aerial=bool(inp and str(inp).startswith('j.')), known=known, into=into)
             for fk in ('reach', 'reach_vs_move'):
                 r = ref_get(fd.get(fk), inp) if inp and not bare else None
                 if r and isinstance(r, list) and len(r) >= 3:
@@ -2271,7 +2424,8 @@ def build(con=None, patches=None, folder=FRAME_DATA, write_files=True, write_tab
                 if 'len_whiff' in cur['fields'] and fk in ('total_whiff', 'total_hit', 'total_block'): continue   # nor an older total beside it
                 mine = cur['fields'].get(fk)
                 agreeing = round((mine['agree'] or 0) * mine['n']) if mine else 0
-                if mine and agreeing >= CARRY_N:
+                kept = 'prior' in (mine or {}) and fv.get('value') != mine['prior']   # T-307: this patch has samples, only cancelled ones: no other number is carried over them
+                if mine and (agreeing >= CARRY_N or kept):
                     if key in changed and fv.get('value') != mine.get('value'):
                         mine['was'] = fv.get('value')
                     continue
@@ -2279,6 +2433,7 @@ def build(con=None, patches=None, folder=FRAME_DATA, write_files=True, write_tab
                 cv['carried'] = fv.get('carried') or old['patch']
                 if key in changed: cv['changed'] = patch
                 if mine: cv['new'] = {k: mine[k] for k in ('value', 'n') if k in mine}
+                if fk.startswith('total') and not cv.get('few') and _denied(fk, cv, per[(patch, *key)]['obs'] if (patch, *key) in per else {}): cv['few'] = True
                 cur['fields'][fk] = cv
             f = cur['fields']
             if 'len_whiff' in f and (f.get('recovery') or {}).get('carried') and {'startup', 'active', 'total'} <= set(f):
@@ -2345,7 +2500,7 @@ def build(con=None, patches=None, folder=FRAME_DATA, write_files=True, write_tab
         for mvs in by.values():
             for mv in mvs:
                 mv['withheld'] = sorted(fk for fk, fv in mv['fields'].items() if export['gate'].get(fk) == 'withheld'
-                                        or (ch, mv['id'], fk) in bad and bad[(ch, mv['id'], fk)] == fv.get('value')
+                                        or fv.get('value') is not None and fv['value'] in bad.get((ch, mv['id'], fk), ())
                                         and not (fk in ('startup', 'damage') and fv.get('value') == _capcom_value(ch, mv, fk, folder))   # T-251: Capcom's own row says the same (the others list Lily's plain Condor Spire for the wind one)
                                         or fk == 'startup' and mv.get('startup_doubt'))
                 if 'total' in mv['withheld'] and 'len_whiff' in mv['fields']:
@@ -2538,6 +2693,11 @@ def _ref(char, inp, field, fat_by):
     return [(s_, v + plus) for s_, v in out]
 
 
+def _whole(fv):
+    """Whether check compares a field: measured on that patch itself, enough samples, one value."""
+    return bool(fv) and not (fv.get('carried') or fv.get('few') or fv.get('varies'))
+
+
 def check(export, fat=None, folder=FRAME_DATA):
     """Agreement of our measured values with the wiki (local frame_data) and FAT, per field and per character. Internal
     (F9): the report names the disagreements; nothing of it is exported. Returns {'fields': {field: {agree, n}},
@@ -2561,7 +2721,17 @@ def check(export, fat=None, folder=FRAME_DATA):
     for ch, by in sorted(export.get('characters', {}).items()):
         # compared on the patch the references describe (REFERENCE_PATCH), else the character's newest
         pt = REFERENCE_PATCH if REFERENCE_PATCH in by else (sorted(by)[-1] if by else None)
+        # T-307: a move whose cancelled presses are left out can have no value on that patch any more. The same doubtful value
+        # measured on a later one would then pass unseen, so it is compared there (unless the notes changed the move): it can be
+        # withheld by it, but the field's agreement, the publish gate, is counted on the reference patch alone. A total only when
+        # its own presses were: nothing else stands in for one
+        opened = {}
         for mv in by.get(pt, []):
+            cut = any(v.get('cancelled') for v in mv['fields'].values())
+            own = {fk for fk, v in mv['fields'].items() if v.get('cancelled') or v.get('ended')}
+            opened[mv['id']] = {fk for fk in CHECK_FIELDS if (fk in own or cut and fk != 'total') and not _whole(mv['fields'].get(fk))}
+        later = [(mv, opened[mv['id']]) for p in sorted(by) if pt and p > pt for mv in by[p] if opened.get(mv['id']) and not mv.get('changed_in')]
+        for mv, only in [(mv, None) for mv in by.get(pt, [])] + later:
             # T-132: compared by the input and variant flag the notation before T-132 gave (build's _cmp / _cmp_variant), so
             # the publish gate and the per-move withholding stay exactly as they were; a saved export (no _cmp) by its input in
             # the old notation. Comparing the T-132 inputs (supers, follow-ups, holds) is its own change: it moves the gate.
@@ -2573,7 +2743,8 @@ def check(export, fat=None, folder=FRAME_DATA):
                 key = legacy_input(mv['input'])
             for fk in CHECK_FIELDS:
                 fv = mv['fields'].get(fk)
-                if not fv or fv.get('carried') or fv.get('few') or fv.get('varies'): continue   # T-128: a range has no one value to compare
+                if only is not None and fk not in only or not _whole(fv): continue   # T-128: a range has no one value to compare
+                if fv.get('backed'): continue   # T-307: a total too few presses had by themselves was never compared, the gate stays as it was
                 if fk == 'recovery' and (mv['fields'].get('startup') or {}).get('source_kind'): continue   # a projectile's own convention (unchanged, T-128 point 7)
                 refs = _ref(ch, key, fk, fat_by)
                 if not refs: continue
@@ -2585,11 +2756,12 @@ def check(export, fat=None, folder=FRAME_DATA):
                     # T-264: one reference number, and a normal's length can differ on whiff, hit and block: any of the three counts,
                     # for the recovery too (startup and active are the same, so it moves with the total)
                     ours |= {mv['fields'][k]['value'] + fv['value'] - mv['fields']['total']['value'] for k in LEN_FIELDS[:3] if k in mv['fields']}
-                ok = any(v in ours for _, v in refs)
-                per_field[fk][0] += ok; per_field[fk][1] += 1
-                per_char[ch][fk][0] += ok; per_char[ch][fk][1] += 1
+                ok = any(v in ours for _, v in refs) or only is not None and fv['value'] == _capcom_value(ch, mv, fk, folder)   # the notes may have changed it: Capcom's row is today's
+                if only is None:
+                    per_field[fk][0] += ok; per_field[fk][1] += 1
+                    per_char[ch][fk][0] += ok; per_char[ch][fk][1] += 1
                 if not ok:
-                    bad[(ch, mv['id'], fk)] = fv['value']
+                    bad.setdefault((ch, mv['id'], fk), set()).add(fv['value'])   # a later patch's wrong value beside this one's (T-307)
                     diffs.append(f"  {ch} {mv['input']} ({mv['label']}, id {mv['id']}) {fk}: ours {fv['value']} (n {fv['n']}, "
                                  f"agree {fv['agree']}) vs " + ', '.join(f'{s} {v}' for s, v in refs))
     fields = {fk: dict(agree=round(a / n, 3) if n else 0.0, n=n) for fk, (a, n) in per_field.items()}
