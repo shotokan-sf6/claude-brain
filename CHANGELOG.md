@@ -2,6 +2,9 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.5.51 (2026-12-31, Landed command grabs: real strength and Drive cost (T-309))
+- Bundled tools synced with T-309: the strength of landed command grabs, and the Drive they cost.
+
 ## 0.5.50 (2026-12-30, MR band coaching: full recount)
 - MR band coaching skill recounted on 30 December (1,282 / 988 / 696 / 632 players at 1600 or below, 1601-1799, 1800+ and notables; 947 and 3,006 decided sets in the two winner splits). The priorities and their order stay the same.
 - Whiff punishes now read 24 / 29 / 30 / 31% by band. Every character has a hitbox file since 30 December, so more whiffs count as missed chances: don't compare with earlier rates. Between two players at 1600 or below, the rate no longer separates the winner (51% of 567 sets).

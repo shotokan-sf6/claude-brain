@@ -56,12 +56,17 @@ IDS = {
                        890, 891, 892, 893, 894, 895, 896),
                **_many('SPA_BST_ROLLING_PART', 955, 956, 959, 960, 963, 964, 967, 968, 969),
                **_many('SPA_ROLLING_8_PART', 972, 973, 976, 977, 978, 979, 980, 981, 982, 985, 986, 988, 991, 992, 993, 994, 996, 997),
-               1023: 'SPA_WILDHUNT_START_H'},   # Wild Hunt (H)'s start plays SPA_ROLLING_LAND
+               1023: 'SPA_WILDHUNT_START_H',   # Wild Hunt (H)'s start plays SPA_ROLLING_LAND
+               # T-309: the grab that connects is named _EX by the game at every strength, but each one has its own ids (the second is the one
+               # after a punish counter): 1012 -> 1015 / 1017, 1018 -> 1021 / 1022, 1023 -> 1026 / 1027, OD 1028 -> 1031 / 1032
+               **_S('SPA_WILDHUNT_HIT', {1015: 'L', 1017: 'L', 1021: 'M', 1022: 'M', 1026: 'H', 1027: 'H', 1031: 'OD', 1032: 'OD'})},
     'C.Viper': {617: 'ATK_2HK_PART', **_S('SPA_TRACER', {912: 'L', 913: 'L', 914: 'M', 915: 'M', 916: 'H', 917: 'H', 918: 'H'}),
                 **_many('SPA_Armor_OD', 993, 994, 995, 996, 997, 998, 999, 1000), 907: 'SPA_SDN_feint', 1222: 'START_HIT_CA'},
     # T-294: named _EX by the game, but later parts of the plain move, no Drive spent (906 the end of a Spiral Arrow, 920 / 928 the rise
-    # and landing of a Cannon Spike, 992 the landing every Reverse Edge shares). The OD ones have other ids (910, 923)
-    'Cammy': {906: 'SPA_SPIRALARROW_PART', 920: 'SPA_CANNONSPIKE_PART', 928: 'SPA_CANNONSPIKE_LAND', 992: 'SPA_REVEDGE_LAND'},
+    # and landing of a Cannon Spike, 992 the landing every Reverse Edge shares). The OD ones have other ids (910, 923). T-309: 976 / 977 are
+    # the Fatal Leg Twister out of a charged Hooligan (H), named _EX too and free (16 of 16; the OD one is 980 / 981)
+    'Cammy': {906: 'SPA_SPIRALARROW_PART', 920: 'SPA_CANNONSPIKE_PART', 928: 'SPA_CANNONSPIKE_LAND', 992: 'SPA_REVEDGE_LAND',
+              976: 'SPA_FC_THROW_HIT_H', 977: 'SPA_FC_THROW_HIT_H'},
     'Chun-Li': {621: 'ATK_88HK', 622: 'ATK_8HK', 47: 'BAS_JUMP_WALL', 48: 'BAS_JUMP_WALL', 660: 'ATK_S_STD_CRH_PART', 661: 'BAS_STANCE_OUT', 671: 'BAS_STANCE_OUT', 630: 'ATK_3HK_KICK_PART', 631: 'ATK_3HK_KICK_PART', 680: 'ATK_5HP_PART', 681: 'ATK_5HK_PART',
                 682: 'ATK_2HP_PART', 683: 'ATK_2HK_PART', 684: 'ATK_4HP_PART', 685: 'ATK_3HP_PART', 686: 'ATK_6HK_PART'},
     # Dee Jay's Machine Gun Upper: the letter in the raw name is wrong from the second part on; the start id has it

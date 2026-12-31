@@ -1541,6 +1541,40 @@ def hold_end(fr, v, k):
     return e if e > k else None
 
 
+STUN_ST = {'DAMAGE', 'DEF', 'GETUP', 'NOKI', 'UKEMI', 'HOLD', 'DOWN'}   # being hit, blocking or down: Drive that goes here isn't spent
+
+
+def grab_start(fr, a, v, k, raw):
+    """(first frame index of the hold, first of the attacker's grab) for the grab whose damage lands at frame index k, or None when victim v
+    isn't held there (T-309). A grab is paid for as it starts and connects well before its damage: Screw Piledriver (OD) takes its 2
+    bars 3 frames before the hold and lands 125 frames into it. raw(j): the attacker's raw move name at j. The grab goes back over every
+    part of the same move (action_family): Cammy's Fatal Leg Twister to the start of the Hooligan, not to another special before it, nor
+    into the last grab's hold. A follow-up that shows for OD_SWITCH frames before it becomes the grab (a Hooligan's kick, then the throw)
+    doesn't end it."""
+    held = next((j for j in range(k, max(-1, k - HOLD_END - 1), -1) if fr[j]['round'] == fr[k]['round'] and fr[j][v].get('act_st_name') == 'HOLD'), None)
+    if held is None: return None
+    while held > 0 and fr[held - 1]['round'] == fr[k]['round'] and fr[held - 1][v].get('act_st_name') == 'HOLD': held -= 1
+    s, fam = held, action_family(raw(held))
+    while fam and not fr[s][a].get('use_start'):
+        j = s - 1
+        while j >= 0 and s - 1 - j < OD_SWITCH and fr[j][a].get('act_st_name') == 'SPECIAL' and action_family(raw(j)) != fam: j -= 1
+        if j < 0 or fr[j]['round'] != fr[k]['round'] or fr[j][v].get('act_st_name') == 'HOLD' or action_family(raw(j)) != fam: break
+        s = j
+    return held, s
+
+
+def grab_spend(fr, a, k, g):
+    """The Drive a grab (g: its grab_start) cost before the 20 frames that a combo's window opens with (T-309): from 20 frames before the hold
+    (a raw Drive Rush in, as for a strike), or from the start of the grab when that is earlier (Wild Hunt, Embrace), to 20 frames before its
+    damage at frame index k. Drive lost while blocking or being hit isn't spent."""
+    out = 0
+    for j in range(max(1, min(g[0] - 20, g[1])), max(1, k - 20)):
+        x, px = fr[j][a], fr[j - 1][a]
+        if fr[j]['round'] != fr[k]['round'] or px.get('burnout') or x.get('act_st_name') in STUN_ST or x.get('blockstun') or x.get('hitstun'): continue
+        out += max(0, (px.get('drive') or 0) - (x.get('drive') or 0))
+    return out
+
+
 def capture_combos(d, fr, fidx, names):
     """The game's combos from one labelled capture (2026-12-16: split out of analyze() so the punish backfill links block
     punish windows to the same combos the hits rows came from). Each combo: attacker / victim side, round (0-based), first
@@ -2148,7 +2182,6 @@ def analyze(path, game_no, focus):
     #   Drive drops are counted while the player isn't being hit or blocking (so chip and Drive Impact on block don't count);
     #   super spends are each drop of the super gauge (1 bar = 10,000), labelled with the move being performed.
     resources = []
-    STUN_ST = {'DAMAGE', 'DEF', 'GETUP', 'NOKI', 'UKEMI', 'HOLD', 'DOWN'}
     def drive_cat(lab, raw=''):
         for k in ('Drive Rush', 'Drive Parry', 'Drive Impact', 'Drive Reversal'):
             if lab.startswith(k): return k
@@ -2317,6 +2350,7 @@ def analyze(path, game_no, focus):
             raw_ = mname(names, a, p['action_id'] if p else x['master'])   # the thrower's own frame has the strength label
             if is_move(raw_, side_char[a]): return pretty(raw_, side_char[a])
         return ''
+    paid_grabs = set()   # (attacker, first frame index of the hold) of the grabs whose cost a row has (T-309)
     for r, c in zip(rows, combos):
         a, v = c['attacker'], c['victim']
         k0 = k_of(c['first']['frame']); kl = k_of(max(h['frame'] for h in c['hits']))
@@ -2360,6 +2394,9 @@ def analyze(path, game_no, focus):
         # spend inside the combo: from 20 frames before the first hit (raw Drive Rush / Drive Impact in) to the attacker being free
         ke = ka or min(len(fr) - 1, kl + 60)
         spend = gain = vdd = sup = 0
+        grab = grab_start(fr, a, v, k0, lambda j: mname(names, a, fr[j][a].get('action_id'))) if r['hit_kind'] == 'throw' else None
+        if grab and (a, grab[0]) not in paid_grabs:   # Jamie's Tenshin (OD) has two rows in one hold: the first one has the cost
+            paid_grabs.add((a, grab[0])); spend = grab_spend(fr, a, k0, grab)
         for j in range(max(1, k0 - 20), ke + 1):
             x, px, y, py = fr[j][a], fr[j - 1][a], fr[j][v], fr[j - 1][v]
             dd = (x.get('drive') or 0) - (px.get('drive') or 0)
