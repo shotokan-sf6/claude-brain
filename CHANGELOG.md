@@ -2,6 +2,11 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.5.55 (2026-12-31, Coaching: which link after Cammy 5MP)
+- Cammy notes: which link to use after 5MP, by the kind of hit. On a clean hit that isn't meaty, 5MP, 5LK or 5LP; on a counter hit or a meaty, 2MP, 5HP or 2MK.
+- Hit confirm theory: check the choice of link before blaming the timing of a dropped one, with Cammy 5MP > 2MP as the example.
+- Removed a duplicated line about meaty links from the Cammy notes.
+
 ## 0.5.54 (2026-12-31, Coaching: Drive Rush cancel confirms recounted without punishes)
 - Hit confirm and Drive Rush cancel theories recounted on games from 4 December 2026, the first with every punish counter marked. Older games had let some punishes count as confirms. On hit the cancel is worth about +545 after counting Drive, on block about -191.
 - Confirming beats always rushing at the calibrated bar value (2MP +177, 2MK +140, 5HP +104 a contact), but only breaks even if a Drive bar is worth as little as 262 damage. The earlier text said it won at either value.
