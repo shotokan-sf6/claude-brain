@@ -2,6 +2,11 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.5.54 (2026-12-31, Coaching: Drive Rush cancel confirms recounted without punishes)
+- Hit confirm and Drive Rush cancel theories recounted on games from 4 December 2026, the first with every punish counter marked. Older games had let some punishes count as confirms. On hit the cancel is worth about +545 after counting Drive, on block about -191.
+- Confirming beats always rushing at the calibrated bar value (2MP +177, 2MK +140, 5HP +104 a contact), but only breaks even if a Drive bar is worth as little as 262 damage. The earlier text said it won at either value.
+- Added how to judge a confirm into a link, with Cammy 5MP as the example: links landed on hit against buttons pressed on block.
+
 ## 0.5.53 (2026-12-31, Coaching: hit confirming, Drive Rush cancel confirms, corner burnout)
 - Two new theories in the coaching skill. Hit confirming: a cancel has to be in by the button's last active frame, a link waits for recovery, and the hit confirm window and the hit observation window are kept apart. A confirm window under 15f counts as not reliable to confirm; light strings are judged as a string.
 - Confirmed against pressure Drive Rush cancels: what the cancel is worth on hit and on block, by the player's own Drive, and which buttons to confirm (2MP, 5HP) or buffer (2MK).

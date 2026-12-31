@@ -319,7 +319,8 @@ On reaction alone, it is easier to link a button on hit than to cancel a button 
 How to apply it in a review:
 1. **Name the kind of confirm first:** link, cancel into something unsafe, Drive Rush cancel, or a light string (the first light already gives the information).
 2. **Compare the observation window with reaction time (Structure note #2, 12-15f).** Then apply the 15f rule to the hit confirm window: 13f cancels (2MK, single lights) are a commitment, not a confirm. 17f cancels (Cammy 5HP, 4MP) can be done but are hard. Links and two-hit strings are realistic for everyone.
-3. **Judge a confirm by hit minus block:** how often the player commits on hit, minus how often on block. Leave punishes out, since the player already knew. High on both is autopilot; low on both is a missed chance. Cammy after two connected lights: the player 73% / 1%, notables 78% / 1%. 5HP into something unsafe: the player 1% / 1%, notables 16% / 2%.
+3. **Judge a confirm by hit minus block:** how often the player commits on hit, minus how often on block. Leave punishes out, since the player already knew. High on both is autopilot; low on both is a missed chance. Cammy after two connected lights: the player 69% / 1%, notables 77% / 2%. 5HP into something unsafe: the player 2% / 1%, notables 15% / 2% (games from 4 December 2026, punish starts out).
+   - **Links: count the ones that landed, then the button pressed at the same time on block.** Cammy 5MP into a linked normal: notables landed it on 78% of hits and pressed on 21% of blocks, the player 71% and 38%, 1600 and under 68% and 50% (41 hits). Of the links tried, notables landed 89% and the player 80%, so a missed link and a missed confirm are separate leaks. Some presses on block are meant (a meaty 5MP leaves Cammy plus).
 4. **A button after a blocked plus button is pressure, not a failed confirm** (Cammy 2HP, +1).
 5. **Coach the part that is failing.** Dropped links: practise the timing. Missed or unsafe cancels: practise seeing the hit (dummy on random block), or pick a target combo, a link or a string that gives more time.
 6. **When a player leans on Drive Rush cancels to confirm,** check what they spend on block and whether a meterless confirm was there.
@@ -329,19 +330,19 @@ How to apply it in a review:
 ## Theory #6: Confirmed vs pressure Drive Rush cancels (the player, started 2026-12-31)
 A Drive Rush cancel (3 bars) pays most on hit. On block it wins a little damage and loses more in Drive, so a player who can confirm it reliably keeps the reward and saves the Drive. Most players don't confirm it. The player's idea; the same point was made about Cammy by @suigin_cammy on X (2026-12-29), who credits Punk's results to confirm accuracy and combo efficiency: single-hit confirms into Drive Rush and few rushes off a blocked normal.
 
-**What the cancel is worth** (162,789 first contacts of cancelable normals, punishes left out; the cancel against anything else after the same character and button, at the same Drive and life lead; next 8 seconds; a bar counted as 395 damage, the calibrated value in `sf6-drive-efficiency`; with the lower 262 estimate in brackets):
+**What the cancel is worth** (132,174 first contacts of cancelable normals in games from 4 December 2026, the first with every punish counter marked; anything started by a punish or punish counter left out; the cancel against anything else after the same character and button, at the same Drive and life lead; next 8 seconds; a bar counted as 395 damage, the calibrated value in `sf6-drive-efficiency`; with the lower 262 estimate in brackets):
 
 | | Net damage | After counting Drive | New burnouts | Round won |
 |---|---|---|---|---|
-| On hit | +1,264 | **+522** (+772) | 21% vs 4% | 69% vs 60% |
-| On block | +319 | **-204** (-28) | 14% vs 3% | 55% vs 55% |
+| On hit | +1,260 | **+545** (+786) | 19% vs 4% | 68% vs 60% |
+| On block | +337 | **-191** (-14) | 14% vs 3% | 55% vs 55% |
 
-- **On block it costs more than it wins at the calibrated bar value,** but it doesn't show in the rounds won (55% either way), so call it inefficient, not a blunder. The damage it wins only covers a bar worth about 240.
-- **Own Drive decides it on block:** 6 bars -44 (about even), 5 bars -226, 4 bars -276, 3 bars -459 with 27% burning out, 2 bars 88% burning out.
+- **On block it costs more than it wins at the calibrated bar value,** but it doesn't show in the rounds won (55% either way), so call it inefficient, not a blunder. The damage it wins only covers a bar worth about 250.
+- **Own Drive decides it on block:** 6 bars -28 (about even), 5 bars -193, 4 bars -261, 3 bars -480 with 27% burning out, 2 bars 87% burning out.
 - **No clear extra reason to rush on block:** it did no better against an opponent low on Drive or near the corner.
 
-**Confirming beats autopilot at either bar value.** Gain per contact from rushing only on hit instead of always: 2MP +185, 5HP +161, 2MK +135 (with 262 a bar: +39, +23, +24). At the calibrated value, always rushing off 2MP or 5HP is worse than never rushing. Missed hits still matter: a hit that isn't converted gives up about 500 on 2MP.
-- **2MK: buffer it** when the Drive is there. It can't be confirmed (Theory #5), it hits often (36% of contacts), and the hits still pay for the blocks (+67 a contact against never rushing).
+**Confirming beats autopilot at the calibrated bar value.** Gain per contact from rushing only on hit instead of always: 2MP +177 (+-64), 2MK +140 (+-46), 5HP +104 (+-83). With 262 a bar it is about even (+25, +28, -39, all within the error), so the case rests on what Drive is worth. Always rushing off 2MP is slightly worse than never rushing (-73 +-69); for 5HP it is unclear (-48 +-93). Missed hits still matter: a hit that isn't converted gives up about 490 on 2MP.
+- **2MK: buffer it** when the Drive is there. It can't be confirmed (Theory #5), it hits often (36% of contacts), and the hits still pay for the blocks (+60 a contact against never rushing, +-59).
 - **2MP, 5HP and other mediums and heavies: confirm.** They have 15-17f and are blocked about 4 times in 5.
 - **At 3 bars or less: only on hit, or not at all.**
 
@@ -349,23 +350,23 @@ A Drive Rush cancel (3 bars) pays most on hit. On block it wins a little damage 
 
 | | 2MP | 5HP | 2MK |
 |---|---|---|---|
-| 1600 and under | 35 / 29 | 22 / 19 | 39 / 41 |
-| 1800+ | 32 / 19 | 26 / 18 | 49 / 42 |
-| Notables | 30 / 15 | 28 / 18 | 53 / 42 |
-| Notable Cammys | 45 / 21 | 29 / 22 | 73 / 60 |
-| The player, Cammy | 38 / 21 | 18 / 7 | 73 / 51 |
+| 1600 and under | 35 / 29 | 23 / 19 | 39 / 41 |
+| 1800+ | 30 / 18 | 27 / 19 | 48 / 42 |
+| Notables | 29 / 16 | 29 / 19 | 53 / 43 |
+| Notable Cammys | 37 / 22 | 32 / 24 | 72 / 61 |
+| The player, Cammy | 41 / 22 | 11 / 7 | 73 / 53 |
 
-- Lower-rated players rush about as often on block as on hit: autopilot. Of 42 players with enough mediums and heavies, 31% had a gap of 20 points or more.
-- The best confirmers press later: 2MP median 8f after contact against 4-6f for the others.
-- Punk: Terry 41 / 10 (98 hits), Cammy 41 / 17 (22 hits, too few to judge). It fits the claim.
-- A bigger gap goes with winning more, but weakly (rank correlation 0.21, 42 players). Don't sell it as the thing that wins sets.
+- Lower-rated players rush nearly as often on block as on hit: mostly autopilot. Of 28 players with enough mediums and heavies, 29% had a gap of 20 points or more.
+- The best confirmers may press a little later (2MP median 7-8f after contact on hit, against 4-7f for the others); the difference is small.
+- Punk: Terry 41 / 10 (98 hits). It fits the claim. Cammy has only 10 hits, too few to judge.
+- A bigger gap goes with winning more, but weakly (rank correlation 0.25, 28 players). Don't sell it as the thing that wins sets.
 
 How to apply it in a review:
 1. **Split the player's Drive Rush cancels by button and by hit / block,** then look at the gap, not the count.
 2. **High on both:** autopilot. Coach 2MP and 5HP first, and leave 2MK alone.
-3. **Low on both:** too careful. The missed hits cost far more than blocked rushes (the player 5HP: 18% on hit against 29% for notable Cammys).
+3. **Low on both:** too careful. The missed hits cost far more than blocked rushes (the player 5HP: 11% on hit against 32% for notable Cammys).
 4. **Judge a blocked rush by the player's Drive:** about even at 6 bars, a cost at 4-5, a leak at 3 or less.
 5. **When a player starts confirming, watch the hit side.** If the share on hit drops a lot, the gain goes with it. Drill: dummy on random block, 2MP into Drive Rush only on hit, counting missed hits as well as blocked rushes.
 6. **Don't call pressure Drive Rush wrong by itself.** Some of it teaches the opponent to respect the rush (Theory #2); this study doesn't measure that.
 
-**Limits:** past choices, not a test: a player may rush on block when the spacing or the read is better. The result depends on what a bar is worth (corrected the same day: the first version used 262, the older 2MK break-even value, and called blocked rushes about even). About 4% of the contacts were on Modern controls (first labelled Classic only by mistake); leaving them out moves the main shares by about a point. Scripts: `work\drc-confirm-2026-12-31\` (`out.py`, `val.py`, `who.py`).
+**Limits:** past choices, not a test: a player may rush on block when the spacing or the read is better. The result depends on what a bar is worth (corrected the same day: the first version used 262, the older 2MK break-even value, and called blocked rushes about even). About 4% of the contacts were on Modern controls (first labelled Classic only by mistake); leaving them out moves the main shares by about a point. Recounted the same day on games from 4 December: older captures don't mark every punish counter, so some punishes had counted as confirms. Scripts: `work\drc-confirm-2026-12-31\` (`out.py`, `val4.py`, `who4.py`), `work\cammy-confirm-2026-12-31\`.
