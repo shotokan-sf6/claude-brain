@@ -2,6 +2,9 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.5.59 (2026-12-31, anti-air wording)
+- Coaching rules: the anti-air rule now separates "went for it and it went wrong" (a misinput, or the move lost) from "free to anti-air, but wasn't ready". For the second, name the situations where those jumps come, so the player knows when to look for them. Never tell a player they didn't try.
+
 ## 0.5.58 (2026-12-31, OD names and Drive cost, second part)
 - Bundled tools synced with T-315: (OD) on E. Honda's Sumo Step follow-ups and Zangief's Siberian Express.
 - Bundled tools synced with T-315 and T-316: every Drive bar counts for one combo.
