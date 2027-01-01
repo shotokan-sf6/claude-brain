@@ -197,9 +197,13 @@ CREATE TABLE IF NOT EXISTS jump_ins (             -- forward / neutral jumps at 
   direction TEXT, jump_attack TEXT, result TEXT, defender_free INTEGER, pressed TEXT, anti_air_with TEXT, opened INTEGER, distance REAL, land_distance REAL,
   context TEXT, context_gap INTEGER, context_side TEXT,   -- what came right before the jump, frame-exact (2026-12-15; shared_core_antiair.jump_context):
   -- out_of_pressure / own_pressure / knockdown / throw / neutral; gap = jump start - the frame out of that state (negative = still in it); side = jumper / defender / both
-  jump_type TEXT, cancel_from TEXT);   -- 2026-12-16: 'jump', 'super jump' (C. Viper's High Jump) or 'arc special' (T-56: shared_core_antiair.ARC_SPECIALS, e.g. Sumo Smash, Devil Reverse, Burn Kick; left out of the default jump-in counters); cancel_from = the move a super jump was cancelled from
-CREATE INDEX IF NOT EXISTS ix_jump_ins_set ON jump_ins(set_key);
+  jump_type TEXT, cancel_from TEXT,   -- 2026-12-16: 'jump', 'super jump' (C. Viper's High Jump) or 'arc special' (T-56: shared_core_antiair.ARC_SPECIALS, e.g. Sumo Smash, Devil Reverse, Burn Kick; left out of the default jump-in counters); cancel_from = the move a super jump was cancelled from
   -- (a super jump cancel, SJC), NULL for a super jump from neutral; jump-in counters leave super jump cancels out
+  answer TEXT, answer_move TEXT, aa_special INTEGER,   -- T-321 (2026-12-31): what a defender who was free did about the jump (shared_core_antiair.answer_of): stopped / stopped early / parried /
+  -- anti-air lost / misinput / other button / no move / moved / none; NULL for a busy defender and for rows from before. answer_move = the move that came out. aa_special = they went for
+  -- their anti-air special: 1 / 0, NULL when it can't be read (Modern controls, characters without a readable motion, a quarter circle where the motion is 623)
+  after_whiff TEXT);   -- T-321: splits context neutral: 'defender' / 'jumper' = that player's ground normal whiffed and was still out or had ended at most 30 frames before the jump; NULL = neither
+CREATE INDEX IF NOT EXISTS ix_jump_ins_set ON jump_ins(set_key);
 
 CREATE TABLE IF NOT EXISTS lethal_chances (
   hit_id INTEGER PRIMARY KEY REFERENCES hits ON DELETE CASCADE, set_key TEXT, replay_id TEXT, attacker_id INTEGER, victim_id INTEGER,

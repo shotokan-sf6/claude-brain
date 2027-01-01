@@ -281,6 +281,9 @@ Database and outputs
   slides mark [--dry] | backfill [--set KEY] | table  slides (T-37): write the slide marks into frame_data\\<char>.json, the
                                           sl_* counters (and the sweeps step's wp_slide) from the database (backs up first), slides by character
   jumps retype [--set KEY] | table        jump types (T-56): jump_ins.jump_type 'arc special' from the stored labels
+  jumps backfill [--read] [--set KEY | --sets A,B|@FILE] [--workers N] [--again]   what the defender did about each stored jump, from
+                                          the captures (T-321); --read fills the cache without the lock, goes on where it stopped
+  jumps answers [--player CFN|NAME] [--char C] [--since DATE] [--ranked]   the answers by MR band, 'not ready' by situation (reads only)
                                           (shared_core_antiair.ARC_SPECIALS) and the jump-in counters recounted, no re-analysis (backs up
                                           first); arc specials by character and the anti-air rate with / without them by MR band
   counterflags backfill [--set KEY] [--workers N] [--no-backup]  the per-game counter-flags fact (set_stats / game_stats cf_games,
@@ -1617,8 +1620,28 @@ def _main(argv=None):
             print(JT.backfill(db, a.set))
         elif sub == 'table':
             con = store.connect(readonly=True); print(JT.table(con)); con.close()
+        elif sub == 'backfill':   # 2026-12-31 (T-321): the answer to each free jump, from the captures (shotokan/jumpanswers.py)
+            from shotokan import jumpanswers as JA
+            ap = argparse.ArgumentParser(prog='cli.py jumps backfill'); ap.add_argument('--set'); ap.add_argument('--sets'); ap.add_argument('--workers', type=int)
+            ap.add_argument('--read', action='store_true', help='read the captures into the cache only: no lock, nothing written to sf6.db')
+            ap.add_argument('--again', action='store_true', help='write sets already written from the same reading too')
+            a = ap.parse_args(rest); only = _ids(a.sets) if a.sets else a.set
+            if a.sets is not None and not only: sys.exit('--sets names no set')
+            if a.read:
+                print(JA.read(db, only, a.workers)); return
+            print('backup:', store.backup_recent(db, 'jumps-backfill'))
+            r = JA.write(db, only, a.workers, again=a.again)
+            for w in ('skipped', 'unmatched', 'failed'): print(f"{w}: {len(r[w])}" + (' ' + ', '.join(r[w]) if r[w] else ''))
+            print(f"{r['sets']} sets, {r['games']} games, {r['rows']} jumps written; {r['written_before']} sets were already done")
+            if r['failed']: sys.exit(1)
+        elif sub == 'answers':
+            from shotokan import jumpanswers as JA, focus as FO
+            ap = argparse.ArgumentParser(prog='cli.py jumps answers'); ap.add_argument('--player'); ap.add_argument('--char'); ap.add_argument('--since'); ap.add_argument('--ranked', action='store_true')
+            a = ap.parse_args(rest); con = store.connect(db, readonly=True)
+            pid = FO.resolve_player(con, a.player) if a.player else None
+            print(JA.table(con, pid, a.char, a.since, a.ranked)); con.close()
         else:
-            sys.exit('jumps retype [--set KEY] | table')
+            sys.exit('jumps retype [--set KEY] | table | backfill [--read] [--set KEY | --sets A,B] [--workers N] [--again] | answers [--player CFN|NAME]')
         return
     if cmd == 'superjump':   # 2026-12-16: C. Viper's super jumps, DRIVE_RUSH in usage (shotokan/superjump.py)
         from shotokan import store, superjump as SJ

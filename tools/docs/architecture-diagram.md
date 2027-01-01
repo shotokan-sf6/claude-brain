@@ -200,6 +200,7 @@ flowchart TB
     TFL["turnsfill.py (T-263, T-264)<br/>recount oki / pressure strings, pokes, after_block, whiff_windows,<br/>move_obs and the behaviour counts from the captures:<br/>read (no lock, cache.db, resumes), then write (one commit per set)<br/>and the ingest steps that read them; cli.py turns backfill"]
     HFL["hitsfill.py (T-266)<br/>recount the stored combos' kd_adv, kd_busy, Drive / super spend and Drive damage<br/>from the captures (rows, routes and labels stay), then safejump,<br/>moveframes, punish, drc; cli.py hits backfill"]
     JTP["jumptypes.py (T-56)<br/>arc specials (shared_core_antiair.ARC_SPECIALS):<br/>jump_ins.jump_type from labels, jump-in counters recounted"]
+    JAN["jumpanswers.py (T-321)<br/>what the defender did about each free jump<br/>(shared_core_antiair.answer_of) and a whiff just before it,<br/>from the captures: read (no lock, cache.db, resumes), then write;<br/>cli.py jumps backfill / answers"]
     PTM["patches.py (T-65)<br/>patches table (seed from Buckler battle_change, go-lives by hand),<br/>games.patch / sets.patch from the Buckler / played / recording time,<br/>recorder sanity check, migration 0016"]
     CFL["counterflags.py (T-61)<br/>per-game counter-flags fact (capture v3.6+),<br/>cf_* counters, flagged_sql(), backfill,<br/>CH / PC share table; CLI lights / lights-backfill<br/>(lethal_check.light_confirm, T-53 / T-66)"]
     RAN2["reanalyze.py<br/>full re-analysis + re-ingest of every set:<br/>meta from the stored rows, session lock, one backup,<br/>progress / resume, --post, summary.json"]
@@ -315,6 +316,8 @@ flowchart TB
   RRG2 -. "quick_review_reads.lights_thrown_habit (rows)" .-> LTH
   SWP -. "wp_slide: is_slide" .-> SLP
   CLI --> JTP
+  CLI --> JAN
+  JAN -. "jump_ins.answer .. after_whiff, answer_counts" .-> DB
   JTP -. "defense_metrics (same counters as the ingest)" .-> DB
   SWP -. "sweep / sweep_note" .-> FDJ
   MG -- "0013: sweeps.store" --> SWP

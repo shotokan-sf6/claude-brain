@@ -22,6 +22,8 @@ keeps the reversal range.
   lookup(char, label, level=None)   -> the move's entry (with 'reversal') or None when frame data doesn't have the move
   is_reversal(char, label, level)   -> True / False / None (unknown)
   reversal_class(char, label, level) -> 'invincible' / 'armor' (armor or counter from frame 1) / 'none' / None (unknown)
+  anti_air(char, label)             -> True for an anti-air special or super by its invincibility (T-321)
+  anti_air_motions(char)            -> {(motion, 'P' / 'K')} of the anti-air specials: {('623', 'K')} for Cammy
 
   py tools\cli.py invuln build FAT_JSON [--dry] | show CHAR
 """
@@ -131,7 +133,7 @@ def build(fat_path, dry=False, pulled=None, file_date=None):
         if not dry:
             with open(path, 'w', encoding='utf-8') as f:
                 json.dump(fd, f, ensure_ascii=False, indent=1)
-    lookup.cache_clear(); _moves.cache_clear()
+    for f in (lookup, _moves, _anti_airs, anti_air, anti_air_motions): f.cache_clear()
     return summary
 
 
@@ -214,6 +216,60 @@ def reversal_class(char, label, level=None):
     if e.get('reversal'): return 'invincible'
     if e.get('armor') or e.get('counter'): return 'armor'
     return 'none'
+
+
+# ---- anti-air specials (T-321, 2026-12-31): which specials and supers are meant for a jump, from the same notes
+_AA_LABELS = {('C.Viper', 'Thunder Knuckle (H)'): '214HP', ('Zangief', 'Double Lariat'): 'PP'}   # the analyzer's name, or the input, isn't one lookup() finds
+_INPUT = re.compile(r'^(\d*)([LMH]?)(PPP|KKK|PP|KK|P|K)(?![A-Z])')
+AA_VERSIONS = 2   # this many versions of a special invincible to airborne attacks make the whole special one
+
+
+@functools.lru_cache(maxsize=None)
+def _anti_airs(char):
+    """{wiki input: entry} of the character's anti-air specials and supers. A version counts when it is invincible to airborne attacks,
+    or fully / strike invincible from frame 1 and hits (a counter stance, a teleport or a grab can't stop a jump). The other versions of
+    a special join when AA_VERSIONS of them count or its OD one is invincible from frame 1 (Guile's Flash Kick; Juri's light
+    Tensenrin): pressing the wrong strength is still going for the anti-air. One version alone counts by itself (A.K.I.'s heavy Serpent
+    Lash, C. Viper's heavy Thunder Knuckle, Ingrid's light Sun Rise)."""
+    mv = _moves(char)
+    if mv is None: return {}
+    guard = json.load(open(os.path.join(FRAME_DATA, _slug(char) + '.json'), encoding='utf-8')).get('guard') or {}
+    fam, out = {}, {}
+    for k, e in mv[0].items():
+        if e['name'].startswith('Drive Reversal') or '(air' in k: continue   # a guard cancel: never an answer from a free state
+        hits = (guard.get(k.split(' [')[0]) or {}).get('guard') not in ('none', 'throw')
+        first = hits and reversal_of(e)
+        fam.setdefault(_norm(e['name']), []).append((k, e, bool(e.get('air')) or first, first))
+    for vs in fam.values():
+        n = len({k.split(' ')[0] for k, _, ok, _ in vs if ok})
+        whole = n >= AA_VERSIONS or any(first and re.search('PP|KK', k) for k, _, _, first in vs)
+        out.update({k: e for k, e, ok, _ in vs if ok or whole})
+    return out
+
+
+@functools.lru_cache(maxsize=None)
+def anti_air(char, label):
+    """True when the analyzer's move label is an anti-air special or super of `char` (_anti_airs)."""
+    if not label: return False
+    aa = _anti_airs(char); k = _AA_LABELS.get((char, label))
+    if k: return k in aa
+    m = re.match(r'(?:SA([123])|(Critical Art))\b', label)
+    e = lookup(char, None, 'CA' if m.group(2) else 'SA' + m.group(1)) if m else lookup(char, label)
+    if e is None and re.search(r' \([^)]*\)', label):   # "Tomahawk Buster (wind) (L)", "Ryuuenjin (DP) (L)": the descriptor isn't in the wiki's name
+        st = re.search(r' \((L|M|H|OD)\)$', label)
+        e = lookup(char, re.sub(r' \([^)]*\)', '', label) + (st.group(0) if st else ''))
+    return e is not None and e in aa.values()   # by value: the caches can be rebuilt one by one
+
+
+@functools.lru_cache(maxsize=None)
+def anti_air_motions(char):
+    """{(motion digits, 'P' / 'K')} the character's anti-air specials are done with; supers left out. Empty digits = buttons only (Zangief)."""
+    out = set()
+    for k, e in _anti_airs(char).items():
+        if level_of(e.get('cmn')) or re.match(r'(236236|214214|4646|42684268|4268|22P{3})', k): continue
+        m = _INPUT.match(k)
+        if m and (m.group(2) or not m.group(1)): out.add((m.group(1), m.group(3)[0]))   # only the OD version answers a jump: its motion says nothing (Manon 236KK)
+    return frozenset(out)
 
 
 def show(char):

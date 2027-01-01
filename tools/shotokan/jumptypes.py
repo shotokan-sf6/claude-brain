@@ -17,7 +17,7 @@ TOOLS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if TOOLS not in sys.path:
     sys.path.insert(0, TOOLS)
 
-COLS = ('rowid', 'replay_id', 'jumper_id', 'defender_id', 'jump_attack', 'result', 'defender_free', 'opened', 'context', 'jump_type', 'cancel_from')
+COLS = ('rowid', 'replay_id', 'jumper_id', 'defender_id', 'jump_attack', 'result', 'defender_free', 'opened', 'context', 'jump_type', 'cancel_from', 'answer', 'aa_special', 'after_whiff')
 
 
 def _rows(con, set_key):
@@ -33,7 +33,7 @@ def _rows(con, set_key):
 def jump_keys():
     """The counter names defense_metrics writes from jump-ins (whatever the rows hold)."""
     import shared_core_db as D
-    row = dict(jumper=1, defender=2, result='blocked', defender_free=True, opened=False, context='neutral', jump_type='jump', cancel_from=None)
+    row = dict(jumper=1, defender=2, result='blocked', defender_free=True, opened=False, context='neutral', jump_type='jump', cancel_from=None, answer='none')
     return sorted(set(D.defense_metrics(None, [row], 1)) | set(D.defense_metrics(None, [row], 2)))
 
 

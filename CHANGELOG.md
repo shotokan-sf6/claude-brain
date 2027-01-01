@@ -2,6 +2,11 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.5.61 (2027-01-01, What the defender did about a jump)
+- Bundled tools: what the defender did about a jump (misinput, another button, not ready ...), a whiffed normal just before it, and the metrics and `cli.py jumps backfill` / `jumps answers` behind them. (T-321)
+- `sf6-coach-shog`: where the stored anti-air split is and how the MR bands compare; what to do about a jump during your own button, by frames left (under 7 / 7-14 / 15 or more); judging yourself by B and C game nights; practising the situation, not only the move. (T-321)
+- Bundled tools: `cli.py jumps answers --player` compares a player with the others, not with a group they are in. (T-327)
+
 ## 0.5.60 (2026-12-31, expectations for improvement)
 - Coaching rules: set realistic expectations with every fix, plan or progress answer. Most concepts need a week or more of practice, a shift in focus can show right away, and progress often isn't linear. Name the step the player is on: identify, study, practise, or use it in sets with stakes.
 

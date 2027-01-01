@@ -65,7 +65,13 @@ Judge anti-airs only by the moves meant for it. Don't report a poke's "anti-air 
   1. **Went for it, and it went wrong:** the wrong move came out (a misinput), or the right one lost or came late. Coach the execution: the input, the button, its strength and the timing (the bullets above).
   2. **Free to anti-air, but just blocked:** the player wasn't ready for that jump, likely because their attention was somewhere else (mental stack, Structure notes #2 and #8). Don't coach inputs here. Break down when it happens (next bullet), then name the one or two situations where most of these jumps come, so the player knows when to be looking for a jump.
   - **Wording (still being tried out; the player):** never say the player "didn't try", "did nothing" or "pressed nothing". Say they "weren't ready for it", "weren't prepared" or "were focused on something else", and follow with the situation: "Most of the jumps that get in come right after your own pressure. That's the moment to expect one." The data shows that no anti-air came out, not why, so keep the reason a "likely". Note which wording lands with players.
-  - **How much each matters:** the second is usually the bigger gap. From 1400-1599 to 1800+ the anti-air rate goes from 37% to 49%, and about 8 of those 12 points come from answering more jumps, about 3 from the answers working more often (ranked games since 2026-12-04). When an answer came out, DP-type specials stopped 90%, 2HP 77%, lights and other ground buttons under 40%. Until the stats exist (T-321), count it from `jump_ins`: answered = stopped, or `pressed` is set.
+  - **How much each matters:** the second is usually the bigger gap. From 1400-1599 to 1800+ the anti-air rate goes from 37% to 49%, and about 8 of those 12 points come from answering more jumps, about 3 from the answers working more often (ranked games since 2026-12-04). When an answer came out, DP-type specials stopped 90%, 2HP 77%, lights and other ground buttons under 40%. The stored split (T-321): `anti_air_ready_pct`, `anti_air_worked_pct`, `anti_air_misinput_pct` and `anti_air_not_ready_<situation>_pct`, or `cli.py jumps answers --player NAME` (columns `jump_ins.answer`, `answer_move`, `after_whiff`). Compare the player with their MR band: not ready is about 32% below 1600, 24% at 1600-1799 and 21.5% at 1800+ (17,027 games, 2027-01-01).
+  - **A special that isn't the anti-air can still be a misinput:** the stored count leaves out quarter circles, because a real one looks the same. When a player keeps getting one against jumps, ask whether it was on purpose before counting it. Light Spiral Arrow against a jump is a missed Cannon Spike for the player (2027-01-01).
+- **Jumps during the player's own button: go by the frames left (2027-01-01).** Frames left = from the player recovering until the jump-in would land.
+  - **Under 7: parry or block.** A 5f DP is possible but tight: it has to come out within about 2 frames of recovering. Notables went for one on 31% of these jumps and it worked 27 of 40 times; players under 1800 on 8%. Suggest it only to a player whose DPs are already consistent.
+  - **7-14: possible with practice.** The player has to expect the jump before the button ends. A good drill range: notables went for a DP on 30%, players under 1800 on 10%.
+  - **15 or more: normal anti-air.** From about 20 frames left, 1800+ players stop as many jumps as with no button out.
+  - Say which button left the player there: a whiffed 2MK leaves about 12 frames, a whiffed 5HK about 5, a blocked button usually 30 or more.
 - **Compare the situation that led to the jump (2026-12-29).** Whenever you give anti-air advice, split the jump-ins by what came just before them and compare the player with the group in each one, then coach the situation where the gap is:
   1. **Neutral.**
   2. **After blocking offense:** the jumper had just been blocking (`jump_ins.context` = `out_of_pressure`).
@@ -149,7 +155,19 @@ Players often don't know how long a change takes, so say it whenever you give a 
   3. **Practise** it in training mode, or in training sets against a real player.
   4. **Use it in sets with stakes:** ranked or a tournament.
 - **How to apply it (suggested):** work on one thing at a time. Early on, look at whether the player goes for the new option in the right situation, before how often it works. A stat that hasn't moved after a few sessions is "too early to tell", not "no improvement". If it works in training sets but not in ranked, the next step is step 4, not more drills.
-- To add later (the player): adult learning and the four stages of competence.
+- **A, B and C game (the inchworm; credit: Jared Tendler, *The Mental Game of Poker*).** A player's level is a range, from their best nights (A game) to their worst (C game). Players often judge themselves by their A game nights, but the B and C game nights matter more: they show what holds up when tired, tilted or under pressure. Use it to explain consistency (2026-12-31).
+  - Raising the worst nights is real progress, even when the best nights stay the same. Say so when the numbers show it.
+  - Say which end a fix belongs to (suggested): something new to learn (A game), or an old mistake that comes back on bad nights (C game), which needs repetition more than new information.
+  - One night is a small sample. Don't call it a player's C game from a single bad session: the opponents and luck move it too.
+- To add later (the player): more on adult learning and the four stages of competence, from the same book.
+
+## Practise the situation, not only the move (2026-12-31)
+For training mode drills and for what to work on in training sets, describe a concrete situation the player struggles in. "Practise your DP" doesn't help much when the real problem is the opponent jumping after blocking the player's offense.
+- **Name the whole situation:** what the player is doing just before, at what range, what the opponent does (and what else they might do instead), and the answer.
+- **Keep the other options in.** If the opponent jumps every time, the player only practises the input. Mix in blocking and pressing, so the player has to notice the jump while thinking about something else.
+- **Take it from the player's own games** where possible: the situation they're least ready in, with one or two replay moments.
+- **For training sets,** ask the partner for the situation: "After you block my pressure, jump sometimes. I'll be looking for it." Name one thing to look for and what counts as a success.
+- Practising the input alone is still right when the problem is execution (the anti-air was attempted and the wrong move came out).
 
 # SF6 structure notes
 The player's notes on how SF6 situations are decided. Add new ones here.

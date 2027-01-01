@@ -835,6 +835,30 @@ for _c, _w, _m in JUMP_CTX:
         R(f'own_jump_{_c}_aa_pct', f'jumps_in_{_c}_aa', f'jumps_in_{_c}_free', f'Own jumps anti-aired when the opponent was free, {_own} (%)', 'Neutral', 'lower',
           f"Own jumps {_w} that got anti-aired, out of those the opponent was free to anti-air: {_m}.", since='2026-12-15'),
     ]
+# ---- what the defender did about a jump they were free to anti-air (T-321, 2026-12-31; shared_core_antiair.answer_of / answer_counts).
+# 'Not ready' = answer 'none': no anti-air, parry or button from the reaction time on, and no movement that differs from blocking; why, the inputs don't say, and no text here may.
+NOT_READY = 'Not ready = they stood, crouched, blocked or walked back (the same input as blocking), or a button pressed too early was still out and missed. The inputs show that, not why: a focus on something else, a jump seen too late and a choice to block look the same.'
+JUMP_SITUATIONS = (('outpress', "right out of the player's own pressure", "the jumper left blockstun from the player's button at most 12 frames before jumping"),
+                   ('inpress', "in the opponent's pressure", "the player left blockstun from the jumper's button at most 12 frames before the jump, or was still in it"),
+                   ('kd', 'around a knockdown', 'either player was knocked down, or got up at most 12 frames before the jump'),
+                   ('throw', 'after a throw or throw tech', 'the same after a landed throw, or at most 12 frames after a throw tech'),
+                   ('whiffd', "after the player's own whiffed normal", "from neutral, while the player's ground normal that touched nothing was still out, or within 30 frames after it ended"),
+                   ('whiffj', "after the jumper's whiffed normal", "from neutral, within 30 frames after the jumper's ground normal that touched nothing had ended"),
+                   ('plain', 'in neutral, no whiff before', 'from neutral, without a whiffed ground normal of either player in the 30 frames before'))
+ALL += [
+    B('jump_ins_ans_n', 'Free jumps faced with an answer', 'Jumps the player was free to anti-air whose inputs were read (sets backfilled or analysed from 2026-12-31).'),
+    R('anti_air_ready_pct', 'jump_ins_ready', 'jump_ins_ans_n', 'Ready for a jump when free (%)', 'Defense', 'higher',
+      'Jumps the player was free to anti-air that met an anti-air, a parry, any other button or a movement (a jump, a dash or walking under it), whatever came of it, or that a button already out stopped. The rest were not ready. ' + NOT_READY, since='2026-12-31', min_n=20),
+    R('anti_air_worked_pct', 'jump_ins_went_stopped', 'jump_ins_went', 'Jumps stopped when they pressed a button (%)', 'Defense', 'higher',
+      'Of the jumps the player was free for and pressed a button against once they could react to it (parries apart), the share that was stopped: an anti-air, air-to-air, trade or a punish of the landing. Jumps stopped by a button that was already out are left out. '
+      'The button may have been meant for something else.', since='2026-12-31', min_n=10),
+    R('anti_air_misinput_pct', 'jump_ins_misinput', 'jump_ins_aa_special', 'Anti-air special misinputs (%)', 'Defense', 'lower',
+      "Of the times the player went for the character's anti-air special against a jump they were free for, the share where its motion and button were there but another move came out, or none. "
+      'Classic controls only, and only characters whose motion can be read (623, 236, 22, [2]8, and C. Viper). About 1 in 15 is a walk or a poke that looks like one.', since='2026-12-31', min_n=10),
+]
+for _c, _w, _m in JUMP_SITUATIONS:
+    ALL.append(R(f'anti_air_not_ready_{_c}_pct', f'jump_ins_{_c}_none', f'jump_ins_{_c}_ans', f'Not ready for the jump, {_w} (%)', 'Defense', 'lower',
+                 f'Jumps the player was free to anti-air they were not ready for, when the jump came {_w}: {_m}. ' + NOT_READY, since='2026-12-31', min_n=10))
 for ev, base, word in (('after_block', 'after_block_n', 'after blocking a string'), ('wake_up', 'wake_up_n', 'on wake-up')):
     ALL += [
         R(f'{ev}_hold_pct', f'{ev}_hold', base, f'Held block {word} (%)', 'Defense', None, aliases=(f'{ev}_hold',)),

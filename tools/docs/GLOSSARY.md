@@ -42,6 +42,14 @@ A second measure that adds a phrase to a spectrum's label and feeds style labels
 After blocking or on wake-up, whether the player presses on reversal timing or waits. Its ends are Reversal timing and Delay timing.
 _Avoid_: Impulsive / Mindful, Presses at once / Waits
 
+**Not ready (for a jump)**:
+A jump the defender was free to anti-air that met no anti-air, parry, button or movement: they stood, crouched, blocked or walked back (the same input as blocking), or a button pressed before they could react was still out and missed. It says what came out, not why: a focus on something else, a jump seen too late and a choice to block look the same.
+_Avoid_: didn't try, did nothing, pressed nothing
+
+**Anti-air misinput**:
+The defender went for their character's anti-air special (its motion and button, at the moment a jump is answered) and another move came out, or none. Readable on Classic controls and for the characters whose motion can be told apart from walking and blocking. A quarter circle that gives another special is not one: which move was meant can't be read.
+_Avoid_: missed anti-air, dropped DP
+
 **Active on wake-up**:
 How often a player does something other than block or wait when waking up with the opponent near: a reversal, button, throw tech, Drive Parry, back dash, jump or Drive Impact. It describes the player, not whether the choice was good.
 _Avoid_: gambles on defense, wake-up risk
