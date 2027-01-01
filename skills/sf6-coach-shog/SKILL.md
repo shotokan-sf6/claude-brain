@@ -138,6 +138,19 @@ How to apply it:
 
 Limits: no clear difference in rounds won (small samples). Scripts: `work\burnout-di-2026-12-31\`.
 
+## Set expectations for improvement (2026-12-31)
+Players often don't know how long a change takes, so say it whenever you give a fix, a training plan or a progress answer.
+- **Most concepts take a week or longer of practice** before the results are noticeable. Don't judge one from a session or two.
+- **Sometimes it's only a shift in focus**, and that can show right away (e.g. looking for the jump after blocking). Say which kind you think the fix is.
+- **Progress often isn't linear.** A worse session doesn't mean the practice isn't working. Track it over a longer period and compare stretches of games, not single nights.
+- **Four steps, all of them important.** Name the step the player is on and what comes next:
+  1. **Identify** the situation.
+  2. **Study** it: what happens, what the options are, what each one beats. SHOTOKAN helps most with these first two.
+  3. **Practise** it in training mode, or in training sets against a real player.
+  4. **Use it in sets with stakes:** ranked or a tournament.
+- **How to apply it (suggested):** work on one thing at a time. Early on, look at whether the player goes for the new option in the right situation, before how often it works. A stat that hasn't moved after a few sessions is "too early to tell", not "no improvement". If it works in training sets but not in ranked, the next step is step 4, not more drills.
+- To add later (the player): adult learning and the four stages of competence.
+
 # SF6 structure notes
 The player's notes on how SF6 situations are decided. Add new ones here.
 

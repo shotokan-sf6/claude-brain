@@ -2,6 +2,9 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.5.60 (2026-12-31, expectations for improvement)
+- Coaching rules: set realistic expectations with every fix, plan or progress answer. Most concepts need a week or more of practice, a shift in focus can show right away, and progress often isn't linear. Name the step the player is on: identify, study, practise, or use it in sets with stakes.
+
 ## 0.5.59 (2026-12-31, anti-air wording)
 - Coaching rules: the anti-air rule now separates "went for it and it went wrong" (a misinput, or the move lost) from "free to anti-air, but wasn't ready". For the second, name the situations where those jumps come, so the player knows when to look for them. Never tell a player they didn't try.
 
