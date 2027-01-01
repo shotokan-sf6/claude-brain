@@ -50,17 +50,25 @@ None for a busy defender). The first that fits:
   parried        a Drive Parry that met the jump, or was still held when an empty jump landed
   anti-air lost  an anti-air special or super (shotokan.invuln.anti_air, from the invincibility notes) came out and didn't stop the jump
   misinput       the anti-air special's motion with its button, and another move came out, or nothing did (`went_for`)
+  throw          a throw attempt came out first (LP+LK: a throw and a throw tech are the same input; T-326)
   other button   another move came out, or a parry that neither met the jump nor was still held at the landing (`answer_move` Drive Parry)
+  late           it would be `no move` or `none`, but the jump hit them, and the anti-air special's motion was finished with its button 1 to
+                 LATE_BY frames after that (`late_press`, T-326). Not ready in time rather than not ready
   no move        a button, but no move (still in their own move, or too close to the contact)
   moved          no button; they jumped or dashed, or walked under a jump that touched nothing (`walked_under`)
   none           none of these: they stood, crouched, blocked or walked back (half of them walk back for 8 frames or more, and that is the same
                  input as blocking; walking toward a jump that is blocked counts here too, as it is how a cross-up is blocked). In a quarter of them a button pressed before they could react was still out at REACT; it isn't an answer
 `answer_move` = the move that came out. `aa_special` = they went for the anti-air special: 1 (it came out, or misinput), 0, None when
 it can't be read: Modern controls, characters without a motion in MOTIONS, and a quarter circle with the button of a 623 that gave another special:
-a fireball or Spiral Arrow that was meant and a 623 gone wrong look the same (as does any special when the jumper crossed over during the motion). The data says what came out, never why.
+a fireball or Spiral Arrow that was meant and a 623 gone wrong look the same (as does any special when the jumper crossed over during the motion). A late one is 0:
+aa_special stays what it was, the attempts in time. The data says what came out, never why.
 Presses count from REACT - BUFFER frames after the jump started to the contact or the landing, moves from REACT on.
 Before the jump (T-321): `after_whiff` splits context neutral: 'defender' / 'jumper' = that player's ground normal touched nothing and
 was still out, or had ended at most WHIFF_WINDOW frames before the jump started (the later one when both did); None = neither.
+Time for an anti-air (T-326, 2027-01-01): `frames_left` (`frames_left()`) = frames from the defender being free of their own ground normal or
+throw, when that was out as the jump started, to the jump's usual arrival; ZONES are shog's no time (0 or fewer) / 1-6 / 7-14 / 15+. `dp_input` (`dp_input()`) =
+how long the DP they answered with took to input (so never a late one's). `dp_time()` puts the two together.
+`late_read` (in the analyzer's rows, not stored) = a late press could be read for this defender: Classic controls and a motion in LATE_MOTIONS.
 """
 import re
 import shared_core_projectiles as PJ
@@ -263,6 +271,118 @@ def dp_cut_short(fr, d, k, label):
 def quarter_circle(fr, d, k): return _then(_dirs(fr, d, k, MOTION_FRAMES), (2,), (3,), (5, 6, 9))
 
 
+def dp_start(fr, d, k):
+    """The run of the stick (_ages) a 623 pressed on frame k began with, or None when the stick gives none (DP_SHAPES). The earliest start that fits, each
+    direction taken as late as it can be: 6 5 6 3 2 3 began at the second 6, 6 3 2 3 6 at the first."""
+    r = _ages(_dirs(fr, d, k, 2 * MOTION_FRAMES)); best = None
+    for a, b, c in DP_SHAPES:
+        for n in range(2, len(r)):
+            if r[n][0] != c or r[n][2] > DP_LATE: continue
+            for m in range(1, n):
+                i = next((i for i in range(m - 1, -1, -1) if r[i][0] == a), None) if r[m][0] == b else None
+                if i is not None and r[i][3] <= DP_SPAN and (best is None or i < best): best = i
+    return None if best is None else r[best]
+
+
+# ---- an anti-air special that came just too late (T-326, 2027-01-01)
+LATE_BY = 3         # frames after the hit in which its button still counts
+# Motions it is read for, checked like MOTIONS on every stored game (2027-01-01): finished motions 1-3 frames after a jump hit a defender who would be
+# 'none' or 'no move', against the share of no-jump presses of that button with the motion. 623: 184, 5.7 by accident (102 / 52 / 30 by frame, then 15
+# and 3); Ingrid's 236: 11, 0.5; 22: 6, 0.1; [2]8: 3, 0.2. Left out: Rashid's and A.K.I.'s 236 and C. Viper's 214 (1, 0 and 1, with 0.3, 1.3 and 0.4 by accident).
+# Only after a hit: on a blocked jump 6 where 15 come by accident, after an empty one's landing 4 where 12 do. The stick can't block and give a 623.
+LATE_MOTIONS = {'623': None, '236': ('Ingrid',), '22': None, '28': None}   # None = every character whose anti-air special has it
+
+
+def late_motions(char, motions):
+    """The (motion, button bits) of `motions` (motions_of) a late press can be read from; empty on Modern controls and for the characters left out."""
+    return {(m, b) for m, b in motions or () if m in LATE_MOTIONS and (LATE_MOTIONS[m] is None or char in LATE_MOTIONS[m])}
+
+
+def late_press(fr, d, ref, char, motions):
+    """True when the anti-air special's finished motion, begun before the jump hit on frame ref, had its button 1 to LATE_BY frames after it."""
+    motions = late_motions(char, motions)
+    for k in range(ref + 1, min(ref + LATE_BY, len(fr) - 2) + 1) if motions else ():
+        v = fr[k][d].get('input') or 0; new = v & ~(fr[k - 1][d].get('input') or 0) & PRESS_BITS; v |= fr[k + 1][d].get('input') or 0
+        if not new or v & PUNCH and v & KICK: continue   # a throw, Drive Impact or parry
+        for m, bits in motions:
+            if not new & bits: continue
+            if m != '623':
+                if went_for(fr, d, k, m, AIM.start, None) and any(q <= 3 for q, _ in _dirs(fr, d, ref, MOTION_FRAMES)): return True   # these begin with a down
+                continue
+            s = dp_start(fr, d, k)
+            if s and s[2] >= k - ref: return True
+    return False
+
+
+# ---- time for an anti-air (T-326, 2027-01-01)
+# When a jump-in makes contact, frames after the jump started: the median of the jumper character's hit and blocked jumps, forward and neutral (every stored
+# game, 2027-01-01; half of them are within 2 frames of it). Recheck after a patch or a new character.
+ARRIVES = 38
+ARRIVES_OTHER = {
+    'forward': {'Dee Jay': 36, 'Juri': 36, 'AKI': 37, 'Blanka': 37, 'Guile': 37, 'Luke': 37, 'Rashid': 37, 'Sagat': 37, 'Alex': 39, 'Ed': 39, 'Zangief': 39, 'Lily': 40, 'Chun-Li': 42, 'Dhalsim': 43},
+    'neutral': {'Luke': 36, 'Rashid': 36, 'AKI': 37, 'Akuma': 37, 'Blanka': 37, 'Guile': 37, 'Ryu': 37, 'Sagat': 37, 'Terry': 37, 'Dee Jay': 39, 'Ed': 39, 'JP': 39, 'Zangief': 39,
+                'E Honda': 40, 'Lily': 40, 'Chun-Li': 41, 'Dhalsim': 48}}
+# shog, 2027-01-01. No time: still in their own move when the jump arrives, so an answer would take inhuman reaction time; not a missed anti-air
+ZONES = (('nt', 'no time', None, 0), ('f1', '1-6 frames', 1, 6), ('f7', '7-14 frames', 7, 14), ('f15', '15 frames or more', 15, None))
+NOT_A_BUTTON = re.compile(r'j\.|Drive |DPA_|.*(~|\(hold\)|Prowler)')   # a jump attack on its landing frame; Drive Rush, Drive Impact, Drive Reversal; follow-ups and held buttons, whose let-go frame is another move's
+WHIFF_RUN = 8       # a whiff runs on up to this many frames past the move's let-go frame (Cammy 5HK 2)
+DP_HOLD = 7         # a 623's first direction held longer was a walk or a crouch: the holds fall off to here (573 of 5 frames, 281 of 6, 116 of 7) and stay level from 8 on (about 60)
+DP_FRAMES = 8       # a DP takes about this many frames to input (shog, 2027-01-01: top players about 5, 3 at best, others 10-12)
+DP_AHEAD = 1        # a DP that is out this many frames before the usual arrival stops the jump (82-94% of 4,242 out 1 to 8 frames before it; out on the arrival itself 45% of 223)
+
+
+def arrives(char, direction):
+    """Frames from the start of `char`'s jump to its usual contact."""
+    return ARRIVES_OTHER.get(direction, {}).get(char, ARRIVES)
+
+
+def frames_left(fr, d, s0, ref, arrival, label):
+    """Frames the defender has between being free of their own ground normal or throw and the jump's arrival (`arrival` frames after s0), when that
+    move was out as the jump started on s0; negative when they are still in it then. Free = the frame they were seen out of it, or the move's own let-go
+    frame (margin_frame) when the jump or another move cut it short. None: not in one, a follow-up or held button, another move started in
+    the first REACT frames (that one was committed to before the jump could be seen), or the move itself met the jump."""
+    f = fr[s0][d]; lab = label(s0)
+    if f.get('act_st_name') != 'ATCK' or (f.get('posY') or 0) > GROUND_Y or not lab or NOT_A_BUTTON.match(lab) or not f.get('margin_frame'): return None
+    due = s0 + f['margin_frame'] - (f.get('action_frame') or 0)
+    for k in range(s0 + 1, len(fr)):
+        st = fr[k][d].get('act_st_name')
+        if st in ATTACKS and (fr[k][d].get('action_frame') or 0) >= (fr[k - 1][d].get('action_frame') or 0):   # a second id that takes the count over is the same move (T-263)
+            if (fr[k][d].get('hitstop') or 0) > 0 and k <= ref + 1: return None
+            if k > due + WHIFF_RUN: break
+            continue
+        if st in ATTACKS and k < s0 + REACT: return None
+        if st not in ('DAMAGE', 'HOLD') and (st not in ATTACKS or k >= due): due = k
+        break
+    return s0 + arrival - due
+
+
+def zone(left):
+    """The ZONES code of a frames_left value; None for None."""
+    return None if left is None else next(c for c, _, lo, hi in ZONES if (lo is None or left >= lo) and (hi is None or left <= hi))
+
+
+def dp_input(fr, d, s0, ref, char, label, motions):
+    """Frames the DP that answered the jump took to input, from the first direction to the button, both counted (3 at best). None when no 623 special came out
+    as an answer (a late one's didn't come out in time and is left out), or its first direction was held past DP_HOLD: a walk forward or a crouch, in which the start of the motion can't be seen."""
+    bits = [b for m, b in motions or () if m == '623']
+    for k in range(s0 + REACT - BUFFER, ref + 1) if bits else ():
+        if not (fr[k][d].get('input') or 0) & ~(fr[k - 1][d].get('input') or 0) & PRESS_BITS & bits[0]: continue
+        o = _came_out(fr, d, max(k, s0 + REACT), min(k + OUT_BY, ref), label)
+        if not o or fr[o[0]][d].get('act_st_name') != 'SPECIAL' or not INV.anti_air(char, o[1]): continue
+        s = dp_start(fr, d, k)
+        return s[2] + 1 if s and s[1] <= DP_HOLD else None
+    return None
+
+
+def dp_time(left, frames=DP_FRAMES):
+    """What a frames_left value leaves for a DP that takes `frames` to input (first direction to button, both counted): 'none' (0 or fewer: still in their
+    own move when the jump arrives), 'early' (only when the motion begins during the recovery of that move) or 'after' (there is time for the whole input
+    once free). None for None. Free on the first free frame f, which is `left` before the arrival, the button falls on f + frames - 1 at the earliest and the
+    DP comes out with it (95% of 8,097); out DP_AHEAD before the arrival it stops the jump, so 'after' starts at left = frames: 1-7 and 8 or more at 8."""
+    if left is None: return None
+    return 'none' if left < DP_AHEAD else 'after' if left - (frames - 1) >= DP_AHEAD else 'early'
+
+
 def went_for(fr, d, k, motion, since, out, label=None):
     """True when the press on frame k is the anti-air special's `motion`, done or close enough to tell, `since` frames after the jump started.
     out: what came out ('special', 'other' or None), label = its move label."""
@@ -335,12 +455,13 @@ def answer_of(fr, d, s0, ref, res, char, label, motions, by):
     if parry is not None:
         if res == 'empty' and _st(fr[ref], d) == 'PARRY' and not (moves and moves[0][0] < parry): return 'parried', None, known(False)
         moves = sorted(moves + [(parry, 'Drive Parry')])   # it neither met the jump nor was held at the landing
-    if moves: return 'other button', moves[0][1], known(False)
-    if pressed: return 'no move', None, known(False)
-    went = any(_st(fr[x], d) in MOVED and _st(fr[x - 1], d) not in MOVED for x in range(w0, ref + 1))
-    return ('moved' if went or res == 'empty' and walked_under(fr, d, s0, ref) else 'none'), None, known(False)
+    if moves: return 'throw' if moves[0][1] == THROW else 'other button', moves[0][1], known(False)
+    went = not pressed and any(_st(fr[x], d) in MOVED and _st(fr[x - 1], d) not in MOVED for x in range(w0, ref + 1))
+    if went or not pressed and res == 'empty' and walked_under(fr, d, s0, ref): return 'moved', None, known(False)
+    return ('late' if res == 'hit' and late_press(fr, d, ref, char, motions) else 'no move' if pressed else 'none'), None, known(False)
 
 
+THROW = 'Throw attempt'   # the analyzer's label of a normal throw that is pressed (LP+LK), whatever came of it
 MOVED = ('JUMP', 'JUMP_NORM', 'DASH', 'NOKI')   # NOKI: a back dash
 WALK_UNDER = 6   # frames of walking
 
@@ -469,7 +590,10 @@ def jump_ins(fr, names, side_name, side_char, other, mname, pretty, rid, perfect
                             distance=round(abs((fr[s0][j].get('posX') or 0) - (fr[s0][d].get('posX') or 0)), 2), land_distance=round(dx, 2),
                             context=ctx, context_gap=gap, context_side=cside,
                             jump_type=jtype, cancel_from=cancel_from,
-                            answer=ans, answer_move=ans_move, aa_special=aa_sp, after_whiff=after_whiff(fr, whiffs, j, d, s0) if ctx == 'neutral' else None))
+                            answer=ans, answer_move=ans_move, aa_special=aa_sp, after_whiff=after_whiff(fr, whiffs, j, d, s0) if ctx == 'neutral' else None,
+                            frames_left=frames_left(fr, d, s0, ref, arrives(side_char[j], dirn), label_at(d)) if jtype == 'jump' else None,
+                            dp_input=dp_input(fr, d, s0, ref, side_char[d], label_at(d), motions[d]) if aa_sp and ans != 'misinput' else None,
+                            late_read=bool(late_motions(side_char[d], motions[d]))))
             k = land
     return out
 
@@ -566,7 +690,7 @@ def summary(rows, name):
                 jump_ins_empty=sum(x['result'] == 'empty' for x in f_),
                 jump_ins_busy=len(xs) - len(f_), jump_ins_busy_hit=sum(x['result'] == 'hit' for x in xs if not x['defender_free']),
                 jump_ins_busy_blocked=sum(x['result'] == 'blocked' for x in xs if not x['defender_free']),
-                jump_ins_blocked_opened=sum(bool(x['opened']) for x in xs if x['result'] == 'blocked'), **context_counts(xs, 'jump_ins'), **answer_counts(f_))
+                jump_ins_blocked_opened=sum(bool(x['opened']) for x in xs if x['result'] == 'blocked'), **context_counts(xs, 'jump_ins'), **answer_counts(f_), **zone_counts(xs))
 
 
 # the situations a jump comes from (T-321): the contexts, neutral split by a whiffed button just before. (code, words for the report)
@@ -580,17 +704,26 @@ def situation(x):
 
 
 def answer_counts(free):
-    """What the defender did about the jump-ins they were free for (T-321): jump_ins_ans_n (the ones with an answer), _ready (all but 'none'), _parry, _went (an attack or a button from the reaction time on: not none, moved, parried or stopped early), _went_stopped,
-    _aa_special (went for the anti-air special, where that can be read), _misinput, and per situation `_<code>_ans` / `_<code>_none`.
+    """What the defender did about the jump-ins they were free for (T-321): jump_ins_ans_n (the ones with an answer), _ready (all but 'none'), _parry, _went (an attack or a button from the reaction time to the jump's arrival: not none, late, moved, parried or stopped early), _went_stopped,
+    _aa_special (went for the anti-air special in time, where that can be read), _misinput, _late, _late_n (the ones of defenders a late one can be read for: the base of the late share; left out when a row doesn't say), _threw (a throw input, throw or tech; jump_ins_throw is the context), per situation and per zone of frames left `_<code>_ans` / `_<code>_none`, and the DP input
+    times: _dp_in_n of them, _dp_in_f frames in all.
     {} when a row has no answer (stored before 2026-12-31: unknown, not zero)."""
     if any(x.get('answer') is None or x.get('context') is None for x in free): return {}
     n = lambda *a: sum(x['answer'] in a for x in free)
-    m = dict(jump_ins_ans_n=len(free), jump_ins_ready=len(free) - n('none'), jump_ins_parry=n('parried'), jump_ins_went=len(free) - n('none', 'moved', 'parried', 'stopped early'),
-             jump_ins_went_stopped=n('stopped'), jump_ins_aa_special=sum(x.get('aa_special') == 1 for x in free), jump_ins_misinput=n('misinput'))
-    for c, _ in SITUATIONS:
-        xs = [x for x in free if situation(x) == c]
+    m = dict(jump_ins_ans_n=len(free), jump_ins_ready=len(free) - n('none'), jump_ins_parry=n('parried'), jump_ins_went=len(free) - n('none', 'late', 'moved', 'parried', 'stopped early'),
+             jump_ins_went_stopped=n('stopped'), jump_ins_aa_special=sum(x.get('aa_special') == 1 for x in free), jump_ins_misinput=n('misinput'), jump_ins_late=n('late'), jump_ins_threw=n('throw'))
+    if all('late_read' in x for x in free): m['jump_ins_late_n'] = sum(x['late_read'] for x in free)
+    t = [x['dp_input'] for x in free if x.get('dp_input') is not None]; m.update(jump_ins_dp_in_n=len(t), jump_ins_dp_in_f=sum(t))
+    for c, f in [(c, situation) for c, _ in SITUATIONS] + [(z[0], lambda x: zone(x.get('frames_left'))) for z in ZONES]:
+        xs = [x for x in free if f(x) == c]
         m[f'jump_ins_{c}_ans'], m[f'jump_ins_{c}_none'] = len(xs), sum(x['answer'] == 'none' for x in xs)
     return m
+
+
+def zone_counts(xs):
+    """Jumps faced during the defender's own button or throw, by frames left (ZONES), free or not; {} when a free row has no answer (stored before T-321)."""
+    if any(x['defender_free'] and x.get('answer') is None for x in xs): return {}
+    return {f'jump_ins_{z[0]}': sum(zone(x.get('frames_left')) == z[0] for x in xs) for z in ZONES}
 
 
 CTX_CODE = dict(out_of_pressure='outpress', own_pressure='inpress', knockdown='kd', throw='throw', neutral='neutral')

@@ -50,6 +50,18 @@ _Avoid_: didn't try, did nothing, pressed nothing
 The defender went for their character's anti-air special (its motion and button, at the moment a jump is answered) and another move came out, or none. Readable on Classic controls and for the characters whose motion can be told apart from walking and blocking. A quarter circle that gives another special is not one: which move was meant can't be read.
 _Avoid_: missed anti-air, dropped DP
 
+**Late (anti-air)**:
+The jump hit, and the anti-air special's finished motion had its button 1 to 3 frames after that. The defender was ready, but too late; it is not a misinput and not "not ready".
+_Avoid_: missed anti-air, didn't anti-air
+
+**Frames left**:
+The frames between being free of one's own button or throw and the usual arrival of a jump that started during it. Four zones: no time (0 or fewer), 1 to 6, 7 to 14, 15 or more. No time means still in that button when the jump usually arrives: answering it would take inhuman reaction time, so it is not a missed anti-air.
+_Avoid_: recovery time
+
+**DP input time**:
+The frames from the first direction of a 623 motion to its button, both counted. Apart from the move's startup, and often begun during the recovery of the button before. Late DPs and DPs out of a held walk or crouch are left out.
+_Avoid_: reaction time, DP speed
+
 **Active on wake-up**:
 How often a player does something other than block or wait when waking up with the opponent near: a reversal, button, throw tech, Drive Parry, back dash, jump or Drive Impact. It describes the player, not whether the choice was good.
 _Avoid_: gambles on defense, wake-up risk

@@ -283,7 +283,7 @@ Database and outputs
   jumps retype [--set KEY] | table        jump types (T-56): jump_ins.jump_type 'arc special' from the stored labels
   jumps backfill [--read] [--set KEY | --sets A,B|@FILE] [--workers N] [--again]   what the defender did about each stored jump, from
                                           the captures (T-321); --read fills the cache without the lock, goes on where it stopped
-  jumps answers [--player CFN|NAME] [--char C] [--since DATE] [--ranked]   the answers by MR band, 'not ready' by situation (reads only)
+  jumps answers [--player CFN|NAME] [--char C] [--since DATE] [--ranked]   the answers by MR band, 'not ready' by situation and by frames left, DP input time (T-326; reads only)
                                           (shared_core_antiair.ARC_SPECIALS) and the jump-in counters recounted, no re-analysis (backs up
                                           first); arc specials by character and the anti-air rate with / without them by MR band
   counterflags backfill [--set KEY] [--workers N] [--no-backup]  the per-game counter-flags fact (set_stats / game_stats cf_games,

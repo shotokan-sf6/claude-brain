@@ -2,6 +2,10 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.5.62 (2027-01-01, Late anti-airs, throws at a jump and time left)
+- Bundled tools: late anti-airs and throws at a jump as their own answers, the frames left after the player's own button, and how long a DP takes to input. (T-326)
+- `sf6-coach-shog`: a late DP and a throw or tech beaten by a jump are their own cases; was there time for a DP (8 frames to input it, most players take about 10); jumps with no time left would take inhuman reaction time. (T-326)
+
 ## 0.5.61 (2027-01-01, What the defender did about a jump)
 - Bundled tools: what the defender did about a jump (misinput, another button, not ready ...), a whiffed normal just before it, and the metrics and `cli.py jumps backfill` / `jumps answers` behind them. (T-321)
 - `sf6-coach-shog`: where the stored anti-air split is and how the MR bands compare; what to do about a jump during your own button, by frames left (under 7 / 7-14 / 15 or more); judging yourself by B and C game nights; practising the situation, not only the move. (T-321)

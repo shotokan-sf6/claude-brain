@@ -848,7 +848,7 @@ JUMP_SITUATIONS = (('outpress', "right out of the player's own pressure", "the j
 ALL += [
     B('jump_ins_ans_n', 'Free jumps faced with an answer', 'Jumps the player was free to anti-air whose inputs were read (sets backfilled or analysed from 2026-12-31).'),
     R('anti_air_ready_pct', 'jump_ins_ready', 'jump_ins_ans_n', 'Ready for a jump when free (%)', 'Defense', 'higher',
-      'Jumps the player was free to anti-air that met an anti-air, a parry, any other button or a movement (a jump, a dash or walking under it), whatever came of it, or that a button already out stopped. The rest were not ready. ' + NOT_READY, since='2026-12-31', min_n=20),
+      'Jumps the player was free to anti-air that met an anti-air (also one too late), a parry, any other button or a movement (a jump, a dash or walking under it), whatever came of it, or that a button already out stopped. The rest were not ready. ' + NOT_READY, since='2026-12-31', min_n=20),
     R('anti_air_worked_pct', 'jump_ins_went_stopped', 'jump_ins_went', 'Jumps stopped when they pressed a button (%)', 'Defense', 'higher',
       'Of the jumps the player was free for and pressed a button against once they could react to it (parries apart), the share that was stopped: an anti-air, air-to-air, trade or a punish of the landing. Jumps stopped by a button that was already out are left out. '
       'The button may have been meant for something else.', since='2026-12-31', min_n=10),
@@ -856,6 +856,27 @@ ALL += [
       "Of the times the player went for the character's anti-air special against a jump they were free for, the share where its motion and button were there but another move came out, or none. "
       'Classic controls only, and only characters whose motion can be read (623, 236, 22, [2]8, and C. Viper). About 1 in 15 is a walk or a poke that looks like one.', since='2026-12-31', min_n=10),
 ]
+JUMP_ZONES = (('nt', 'no time left', 'no time (0 frames or fewer)'), ('f1', '1-6 frames left', '1 to 6 frames'), ('f7', '7-14 frames left', '7 to 14 frames'), ('f15', '15 or more frames left', '15 frames or more'))   # T-326; shared_core_antiair.ZONES (shog)
+NO_TIME = "The player is still in that move when the jump usually arrives: answering it would take inhuman reaction time, so these are not missed anti-airs."
+ALL += [   # T-326 (2027-01-01)
+    R('anti_air_late_pct', 'jump_ins_late', 'jump_ins_late_n', 'Anti-air special too late (%)', 'Defense', 'lower',
+      "Jumps the player was free to anti-air that hit, with the motion of the character's anti-air special finished and its button 1 to 3 frames after the hit. They count as ready, not as a button pressed in time or a misinput. "
+      'Only the jumps where a late one can be read: Classic controls, and characters with a 623, 22 or [2]8 anti-air special, and Ingrid. No value for the others.', since='2027-01-01', min_n=20),
+    R('anti_air_threw_pct', 'jump_ins_threw', 'jump_ins_ans_n', 'Throw input at a jump, throw or tech (%)', 'Defense', None,
+      'Jumps the player was free to anti-air where a throw input (a throw or a throw tech: the same buttons) came out first once they could react, and did not stop the jump. It may have been a tech against a jump (a jump shimmy).', since='2027-01-01', min_n=20),
+    Metric('dp_input_frames', 'DP input time against a jump (frames)', 'Defense', 'ratio', num='jump_ins_dp_in_f', den='jump_ins_dp_in_n', better='lower', since='2027-01-01', min_n=10,
+           meaning='Frames from the first direction of the 623 motion to its button, both counted (3 at best), on the DPs that came out against a jump. Late DPs (after the hit) and DPs out of a held walk or crouch (the first direction held 8 frames or more, where the start of the motion cannot be seen) are left out. '
+                   'Most jumps leave time to spare, so this is how long the player takes, not the fastest they can do.'),
+]
+for _c, _w, _m in JUMP_ZONES:
+    _z = f"when the jump started during the player's own ground normal or throw and left {_m} between being free of it and the jump's usual arrival"
+    ALL.append(C(f'jump_faced_{_c}', f'Jumps faced during their own button or throw, {_w}', 'Defense', None, f'Jumps at the player {_z}. Free to anti-air or not. Per round.' + (' ' + NO_TIME if _c == 'nt' else ''), num=f'jump_ins_{_c}', since='2027-01-01'))
+    if _c == 'nt':   # no rate: nothing to be ready for. The counts behind it, as 'Ready for a jump when free' still has them in its base
+        ALL += [B('jump_ins_nt_ans', 'Jumps with no time left, seen as free', f'Jumps at the player {_z}, where the player was standing or walking for a moment before the jump landed, so they are among the jumps the player was free for. ' + NO_TIME),
+                B('jump_ins_nt_none', 'Jumps with no time left, counted as not ready', 'Of those, the ones without an answer. They are still counted in the not-ready numbers.')]
+        continue
+    ALL += [R(f'anti_air_not_ready_{_c}_pct', f'jump_ins_{_c}_none', f'jump_ins_{_c}_ans', f'Not ready for the jump, {_w} after their own button (%)', 'Defense', 'lower',
+              f'Jumps the player was free to anti-air they were not ready for, {_z}. ' + NOT_READY, since='2027-01-01', min_n=10)]
 for _c, _w, _m in JUMP_SITUATIONS:
     ALL.append(R(f'anti_air_not_ready_{_c}_pct', f'jump_ins_{_c}_none', f'jump_ins_{_c}_ans', f'Not ready for the jump, {_w} (%)', 'Defense', 'lower',
                  f'Jumps the player was free to anti-air they were not ready for, when the jump came {_w}: {_m}. ' + NOT_READY, since='2026-12-31', min_n=10))

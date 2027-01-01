@@ -501,10 +501,10 @@ def ingest_set(con, outdir, meta, commit=True):
     cur.execute('DELETE FROM jump_ins WHERE set_key=?', (k,))
     jin = L('jump_ins') if os.path.exists(f'{outdir}/jump_ins.json') else None
     if jin:
-        cur.executemany('INSERT INTO jump_ins VALUES (' + ','.join('?' * 24) + ')', [(k, x['game_id'], x['round'], x['round_timer'], names[x['jumper']], names[x['defender']], x['direction'], x['jump_attack'],
+        cur.executemany('INSERT INTO jump_ins VALUES (' + ','.join('?' * 26) + ')', [(k, x['game_id'], x['round'], x['round_timer'], names[x['jumper']], names[x['defender']], x['direction'], x['jump_attack'],
                                                                                     x['result'], int(x['defender_free']), x['pressed'], x['anti_air_with'], None if x['opened'] is None else int(x['opened']), x['distance'], x['land_distance'],
                                                                                     x.get('context'), x.get('context_gap'), x.get('context_side'), x.get('jump_type'), x.get('cancel_from'),
-                        x.get('answer'), x.get('answer_move'), x.get('aa_special'), x.get('after_whiff')) for x in jin])
+                        x.get('answer'), x.get('answer_move'), x.get('aa_special'), x.get('after_whiff'), x.get('frames_left'), x.get('dp_input')) for x in jin])
     cur.execute('DELETE FROM doll_setups WHERE set_key=?', (k,))
     dol = L('dolls') if os.path.exists(f'{outdir}/dolls.json') else []
     cur.executemany('INSERT INTO doll_setups VALUES (' + ','.join('?' * 17) + ')', [(k, x['game_id'], x['round'], x['round_timer'], names[x['owner']], names[x['opponent']], x['placed_on'],

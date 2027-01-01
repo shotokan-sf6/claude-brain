@@ -17,15 +17,23 @@ TOOLS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if TOOLS not in sys.path:
     sys.path.insert(0, TOOLS)
 
-COLS = ('rowid', 'replay_id', 'jumper_id', 'defender_id', 'jump_attack', 'result', 'defender_free', 'opened', 'context', 'jump_type', 'cancel_from', 'answer', 'aa_special', 'after_whiff')
+COLS = ('rowid', 'replay_id', 'jumper_id', 'defender_id', 'jump_attack', 'result', 'defender_free', 'opened', 'context', 'jump_type', 'cancel_from', 'answer', 'aa_special', 'after_whiff', 'frames_left', 'dp_input')
+
+
+def late_readable(con, set_key):
+    """{(replay_id, player_id): can a late anti-air be read for this player} (T-326), from the character and the controls, as the analyzer does."""
+    import shared_core_antiair as AA
+    return {(rid, p): bool(AA.late_motions(ch, AA.motions_of(ch, None if ctl is None else ctl == 1)))
+            for rid, *g in con.execute('SELECT replay_id, p1_player_id, p1_char, p1_control, p2_player_id, p2_char, p2_control FROM games WHERE set_key=?', (set_key,))
+            for p, ch, ctl in (g[:3], g[3:])}
 
 
 def _rows(con, set_key):
-    out = []
+    out = []; late = late_readable(con, set_key)
     for r in con.execute(f"SELECT {', '.join(COLS)} FROM jump_ins WHERE set_key=?", (set_key,)):
         x = dict(zip(COLS, r))
         x['jumper'], x['defender'] = x['jumper_id'], x['defender_id']
-        x['defender_free'] = bool(x['defender_free'])
+        x['defender_free'] = bool(x['defender_free']); x['late_read'] = late.get((x['replay_id'], x['defender_id']), False)
         out.append(x)
     return out
 
@@ -33,7 +41,7 @@ def _rows(con, set_key):
 def jump_keys():
     """The counter names defense_metrics writes from jump-ins (whatever the rows hold)."""
     import shared_core_db as D
-    row = dict(jumper=1, defender=2, result='blocked', defender_free=True, opened=False, context='neutral', jump_type='jump', cancel_from=None, answer='none')
+    row = dict(jumper=1, defender=2, result='blocked', defender_free=True, opened=False, context='neutral', jump_type='jump', cancel_from=None, answer='none', late_read=True)
     return sorted(set(D.defense_metrics(None, [row], 1)) | set(D.defense_metrics(None, [row], 2)))
 
 

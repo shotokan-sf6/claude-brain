@@ -200,9 +200,11 @@ CREATE TABLE IF NOT EXISTS jump_ins (             -- forward / neutral jumps at 
   jump_type TEXT, cancel_from TEXT,   -- 2026-12-16: 'jump', 'super jump' (C. Viper's High Jump) or 'arc special' (T-56: shared_core_antiair.ARC_SPECIALS, e.g. Sumo Smash, Devil Reverse, Burn Kick; left out of the default jump-in counters); cancel_from = the move a super jump was cancelled from
   -- (a super jump cancel, SJC), NULL for a super jump from neutral; jump-in counters leave super jump cancels out
   answer TEXT, answer_move TEXT, aa_special INTEGER,   -- T-321 (2026-12-31): what a defender who was free did about the jump (shared_core_antiair.answer_of): stopped / stopped early / parried /
-  -- anti-air lost / misinput / other button / no move / moved / none; NULL for a busy defender and for rows from before. answer_move = the move that came out. aa_special = they went for
+  -- anti-air lost / misinput / throw / other button / late / no move / moved / none (throw and late since T-326); NULL for a busy defender and for rows from before. answer_move = the move that came out. aa_special = they went for
   -- their anti-air special: 1 / 0, NULL when it can't be read (Modern controls, characters without a readable motion, a quarter circle where the motion is 623)
-  after_whiff TEXT);   -- T-321: splits context neutral: 'defender' / 'jumper' = that player's ground normal whiffed and was still out or had ended at most 30 frames before the jump; NULL = neither
+  after_whiff TEXT,   -- T-321: splits context neutral: 'defender' / 'jumper' = that player's ground normal whiffed and was still out or had ended at most 30 frames before the jump; NULL = neither
+  frames_left INTEGER,   -- T-326 (2027-01-01): the defender's own ground normal or throw was out at the jump's start: frames from being free of it to the jump's usual arrival (negative = still in it); NULL = not in one, or not readable
+  dp_input INTEGER);     -- T-326: frames the 623 special that answered the jump took to input, first direction to button, both counted; NULL = none, or begun out of a walk or a crouch
 CREATE INDEX IF NOT EXISTS ix_jump_ins_set ON jump_ins(set_key);
 
 CREATE TABLE IF NOT EXISTS lethal_chances (

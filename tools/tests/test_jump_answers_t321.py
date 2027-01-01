@@ -286,7 +286,7 @@ def test_every_counter_has_a_metric_and_the_words_blame_nobody():
     used = {n for m in M.ALL for n in m.stored()}; new = J.answer_counts([row('none')])
     assert set(new) - {'jump_ins_parry'} <= used
     mine = [m for m in M.ALL if set(m.stored()) & set(new)]
-    assert len(mine) == 11
+    assert len(mine) == 19
     for m in mine:
         text = f'{m.label} {m.meaning}'.lower()
         assert not any(w in text for w in ("didn't try", 'did not try', 'did nothing', 'pressed nothing')), m.key
@@ -307,7 +307,7 @@ def db(tmp_path):
     p = str(tmp_path / 'sf6.db'); con = store.connect(p)
     con.execute("INSERT INTO players (player_id, cfn_id, name) VALUES (1, '900000001', 'P1-Test'), (2, '900000002', 'P2-Test')")
     con.execute("INSERT INTO sets (set_key, played_date, focus_player_id, opp_player_id, focus_char, opp_char) VALUES ('T321SET', '2026-12-31', 1, 2, 'Ryu', 'Ken')")
-    con.execute("INSERT INTO games (set_key, replay_id, game_no, capture_file, p1_player_id, p2_player_id, p1_char, p2_char) VALUES ('T321SET', 'TESTJMP01', 1, ?, 1, 2, 'Ryu', 'Ken')", (str(cap),))
+    con.execute("INSERT INTO games (set_key, replay_id, game_no, capture_file, p1_player_id, p2_player_id, p1_char, p2_char, p1_control, p2_control) VALUES ('T321SET', 'TESTJMP01', 1, ?, 1, 2, 'Ryu', 'Ken', 0, 0)", (str(cap),))
     r = JA.read_game(str(cap))[0]
     con.execute("INSERT INTO jump_ins (set_key, replay_id, round, round_timer, jumper_id, defender_id, direction, jump_attack, result, defender_free, context, jump_type) "
                 "VALUES ('T321SET', 'TESTJMP01', ?, ?, 1, 2, ?, 'an old name', ?, 1, ?, 'jump')", (r['round'], r['round_timer'], r['direction'], r['result'], r['context']))
@@ -344,11 +344,11 @@ def test_the_backfill_fills_only_the_new_columns_and_resumes(db, tmp_path, monke
 def test_the_groups_leave_the_player_out():
     """T-327: a player with many jumps is not compared with their own."""
     con = sqlite3.connect(':memory:')
-    con.executescript('CREATE TABLE sets (set_key, played_date, ranked, excluded); CREATE TABLE games (set_key, replay_id, p1_player_id, p2_player_id, p1_char, p2_char, p1_mr, p2_mr);'
-                      'CREATE TABLE jump_ins (set_key, replay_id, defender_id, answer, aa_special, context, after_whiff, defender_free, cancel_from, jump_type)')
+    con.executescript('CREATE TABLE sets (set_key, played_date, ranked, excluded); CREATE TABLE games (set_key, replay_id, p1_player_id, p2_player_id, p1_char, p2_char, p1_mr, p2_mr, p1_control, p2_control);'
+                      'CREATE TABLE jump_ins (set_key, replay_id, defender_id, answer, aa_special, context, after_whiff, defender_free, cancel_from, jump_type, direction, frames_left, dp_input)')
     for rid, pid, mr, n, a in (('A', 2, 1500, 8, 'none'), ('B', 3, 1500, 3, 'stopped'), ('C', 4, 1900, 1, 'stopped')):
-        con.execute("INSERT INTO sets VALUES (?, '2027-01-01', 1, NULL)", (rid,)); con.execute("INSERT INTO games VALUES (?, ?, 1, ?, 'Ryu', 'Ken', 1500, ?)", (rid, rid, pid, mr))
-        con.executemany("INSERT INTO jump_ins VALUES (?, ?, ?, ?, 0, 'neutral', NULL, 1, NULL, 'jump')", [(rid, rid, pid, a)] * n)
+        con.execute("INSERT INTO sets VALUES (?, '2027-01-01', 1, NULL)", (rid,)); con.execute("INSERT INTO games VALUES (?, ?, 1, ?, 'Ryu', 'Ken', 1500, ?, 0, 0)", (rid, rid, pid, mr))
+        con.executemany("INSERT INTO jump_ins VALUES (?, ?, ?, ?, 0, 'neutral', NULL, 1, NULL, 'jump', 'forward', NULL, NULL)", [(rid, rid, pid, a)] * n)
     row = lambda text, w: next(l for l in text.splitlines() if l.startswith(w)).replace(w, '', 1).split()
     t = JA.table(con, 2)
     assert row(t, 'this player')[:3] == ['8', '1', '100.0%'] and row(t, 'other players')[:4] == ['4', '2', '75.0%', '100.0%']
@@ -364,14 +364,14 @@ def test_a_set_that_does_not_line_up_stays_as_it_was(db, tmp_path):
 
 
 def test_the_review_folder_file_gets_the_answers_too(db, tmp_path):
-    got = {'TESTJMP01': JA.read_game(str(tmp_path / 'TESTJMP01.json'))}; games = [('TESTJMP01',)]
+    got = {'TESTJMP01': JA.read_game(str(tmp_path / 'TESTJMP01.json'))}; games = [('TESTJMP01', None, 1, 1, 2, 'Ryu', 'Ken')]; late = {('TESTJMP01', 1): False, ('TESTJMP01', 2): True}
     p = tmp_path / 'review' / 'jump_ins.json'; p.parent.mkdir()
     old = {k: got['TESTJMP01'][0][k] for k in ('round', 'round_timer') + JA.KEY}
     p.write_text(json.dumps([dict(old, game_id='TESTJMP01', kept=1)]), encoding='utf-8')
-    assert JA.refresh_folder(str(tmp_path), games, got)
-    r = json.loads(p.read_text(encoding='utf-8'))[0]; assert (r['answer'], r['kept']) == ('misinput', 1)
+    assert JA.refresh_folder(str(tmp_path), games, got, late)
+    r = json.loads(p.read_text(encoding='utf-8'))[0]; assert (r['answer'], r['kept'], r['late_read']) == ('misinput', 1, True)
     p.write_text(json.dumps([dict(old, game_id='TESTJMP01', result='hit')]), encoding='utf-8')
-    assert not JA.refresh_folder(str(tmp_path), games, got)
+    assert not JA.refresh_folder(str(tmp_path), games, got, late)
 
 
 def test_the_ingest_stores_the_answer():
@@ -380,11 +380,11 @@ def test_the_ingest_stores_the_answer():
     import defense_backfill as B
     con = sqlite3.connect(':memory:'); con.executescript(store.schema_sql())
     cols = [r[1] for r in con.execute('PRAGMA table_info(jump_ins)')]
-    assert cols[-4:] == ['answer', 'answer_move', 'aa_special', 'after_whiff']
+    assert cols[-6:] == ['answer', 'answer_move', 'aa_special', 'after_whiff', 'frames_left', 'dp_input']
     for m in (D, B):
         src = inspect.getsource(m); i = src.index('INSERT INTO jump_ins'); part = src[i:src.index('for x in jin]', i)]
         assert int(re.search(r"'\?'\] ?\* ?(\d+)|'\?' \* (\d+)", part).group(2)) == len(cols)
-        assert re.findall(r"x\.get\('(\w+)'\)", part)[-4:] == cols[-4:]
+        assert re.findall(r"x\.get\('(\w+)'\)", part)[-6:] == cols[-6:]
 
 
 def test_the_anti_air_lookup_survives_a_rebuilt_move_cache():

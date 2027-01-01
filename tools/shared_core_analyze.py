@@ -2798,8 +2798,10 @@ def main():
                                                    if m['jump_ins_' + c]))
         if m.get('jump_ins_ans_n'):   # what they did about the free ones (T-321); 'no anti-air came out' says what the frames show, not why
             L.append(f"    when free: {rate(m['jump_ins_ready'], m['jump_ins_ans_n'])} ready (any answer), pressed in time {m['jump_ins_went']} and stopped {m['jump_ins_went_stopped']}, parried {m['jump_ins_parry']}, "
-                     f"misinputs {rate(m['jump_ins_misinput'], m['jump_ins_aa_special'])} of anti-air specials; not ready by situation: "
+                     f"misinputs {rate(m['jump_ins_misinput'], m['jump_ins_aa_special'])} of anti-air specials, anti-air special too late {rate(m['jump_ins_late'], m['jump_ins_late_n']) if m.get('jump_ins_late_n') else 'not readable'}, throw input (throw or tech) {m['jump_ins_threw']}; not ready by situation: "
                      + (', '.join(f"{lab} {m[f'jump_ins_{c}_none']}/{m[f'jump_ins_{c}_ans']}" for c, lab in AA.SITUATIONS if m[f'jump_ins_{c}_ans']) or 'none'))
+        if any(m.get(f'jump_ins_{z[0]}') for z in AA.ZONES):   # T-326: jumps during their own button or throw
+            L.append('    during their own button or throw, by frames left before the jump arrives: ' + ', '.join(f"{w} {m[f'jump_ins_{c}']} " + ('(still in that move when the jump arrives: an answer would take inhuman reaction time, not a missed anti-air)' if c == 'nt' else f"(not ready {m[f'jump_ins_{c}_none']}/{m[f'jump_ins_{c}_ans']} when free)") for c, w, _, _ in AA.ZONES if m[f'jump_ins_{c}']))
     CTXW = dict(out_of_pressure='out of pressure', own_pressure='own pressure', knockdown='knockdown', throw='throw / tech')
 
     def ctx_note(x):   # ", own pressure -3f" / ", knockdown -40f (defender)"; nothing for neutral or rows without a context
@@ -2809,9 +2811,10 @@ def main():
         return f", {CTXW[x['context']]}{gap}{side}"
 
     def aa_note(x):   # T-321: " misinput: Spiral Arrow (L)", " not ready", and a whiffed button just before the jump
-        a = {'misinput': f"misinput: {x.get('answer_move') or 'nothing came out'}", 'anti-air lost': 'anti-air lost', 'none': 'not ready'}.get(x.get('answer'))
+        a = {'misinput': f"misinput: {x.get('answer_move') or 'nothing came out'}", 'anti-air lost': 'anti-air lost', 'none': 'not ready', 'late': 'anti-air special too late', 'throw': 'throw input (throw or tech)'}.get(x.get('answer'))
         w = {'defender': "after the defender's whiff", 'jumper': "after the jumper's whiff"}.get(x.get('after_whiff'))
-        return ''.join(f', {t}' for t in (a, w) if t)
+        n = x.get('frames_left'); left = None if n is None else f"{n}f left after the defender's own button" if n > 0 else "no frames left after the defender's own button (an answer would take inhuman reaction time)"
+        return ''.join(f', {t}' for t in (a, w, left) if t)
     for x in jin:
         L.append(f"  {x['game_id'][:3]} R{x['round']} @{x['round_timer']} {x['jumper']} {x['direction']} jump{' ' + x['jump_attack'] if x['jump_attack'] else ''} at {x['defender']}: {x['result']}"
                  f"{' with ' + x['anti_air_with'] if x['anti_air_with'] else ''}{' (pressed ' + x['pressed'] + ')' if x['pressed'] and not x['anti_air_with'] else ''}"
