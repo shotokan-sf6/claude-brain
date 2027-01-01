@@ -146,6 +146,10 @@ HOLD_STAY = 10
 # the ids a plain special starts on that the votes can't settle (any button starts it): right after its own OD version it is a new use, not
 # more of that one (T-294: Kimberly's Sprint out of an OD Bushin Hojin Kick or Neck Hunter read OD, and so did what came out of it)
 PLAIN_STARTS = {'Kimberly': (900, 901)}
+# ids only the OD move uses that the vote map has as something else (T-315, counted on every stored game of the two): OD Siberian Express starts on
+# 923 / 924 (148 uses, all paid; the plain one on 917 / 918), which the map has as later parts, so a use that came out of another special read
+# plain; E. Honda's follow-ups of Sumo Step (OD) are 968-972 (never out of the plain one, 963-966), which the map has as punches of a strength
+OD_IDS = {'Zangief': (923, 924), 'E Honda': (968, 969, 970, 971, 972)}
 # a later part both versions share, renamed above as the plain one's: inside an OD use it keeps the game's own name, so the landing still
 # reads as part of the move (T-294: as SPA_SPINING_MIXER_LAND_OD the block punish window ended there and a punish on the landing was lost)
 OD_PARTS = {('Rashid', 963): 'SPA_SPINING_MIXER_EX_LAND'}
@@ -498,4 +502,4 @@ def is_follow_up(lab):
 
 def signature(char):
     """What label_signature adds for this module: char's rows and ids."""
-    return hashlib.sha1(repr((ROWS.get(char), sorted(IDS.get(char, {}).items()), HOLDS.get(char), MOVED.get(char), ADDED.get(char), *([PLAIN_STARTS[char]] if char in PLAIN_STARTS else []), *[v for k, v in sorted(OD_PARTS.items()) if k[0] == char])).encode('utf-8')).hexdigest()[:10]
+    return hashlib.sha1(repr((ROWS.get(char), sorted(IDS.get(char, {}).items()), HOLDS.get(char), MOVED.get(char), ADDED.get(char), *([PLAIN_STARTS[char]] if char in PLAIN_STARTS else []), *([OD_IDS[char]] if char in OD_IDS else []), *[v for k, v in sorted(OD_PARTS.items()) if k[0] == char])).encode('utf-8')).hexdigest()[:10]

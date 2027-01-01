@@ -5,7 +5,8 @@ import re
 import pytest
 from shotokan import manual as M
 
-WORDS = ['Copy', 'Four', 'Loose', 'Over', 'Space', '+2 on block', 'Alex', 'Sagat', 'Hooligan', 'Omega', 'Power', 'Pursuit']
+WORDS = ['Copy', 'Four', 'Loose', 'Over', 'Space', '+2 on block', 'Alex', 'Sagat', 'Hooligan', 'Omega', 'Power', 'Pursuit',
+         'Cancel', 'Devil', 'Early', 'Element', 'Mirror', 'Silent', 'Snake']  # T-319
 
 
 @pytest.fixture

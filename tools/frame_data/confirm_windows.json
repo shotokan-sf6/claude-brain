@@ -59,7 +59,7 @@
      "basis": "both agree",
      "measured": 18,
      "formula": 18,
-     "n": 832,
+     "n": 839,
      "late": 43,
      "confirmable": 1,
      "why": null
@@ -103,7 +103,7 @@
      "basis": "both agree",
      "measured": 18,
      "formula": 18,
-     "n": 1458,
+     "n": 1466,
      "late": 34,
      "confirmable": 1,
      "why": null
@@ -228,6 +228,17 @@
       "press_window": 5,
       "n": 12,
       "confirmable": 0
+     },
+     {
+      "to": "5LP",
+      "move_id": 600,
+      "startup": 4,
+      "observation": 19,
+      "window": 12,
+      "leniency": 1,
+      "press_window": 5,
+      "n": 5,
+      "confirmable": 0
      }
     ],
     "plus": 0,
@@ -246,7 +257,7 @@
      "basis": "both agree",
      "measured": 13,
      "formula": 13,
-     "n": 1104,
+     "n": 1122,
      "late": 21,
      "confirmable": 0,
      "why": "under 15f"
@@ -281,7 +292,7 @@
       "window": 15,
       "leniency": 1,
       "press_window": 5,
-      "n": 86,
+      "n": 87,
       "confirmable": 1
      }
     ],
@@ -301,7 +312,7 @@
      "basis": "measured 1f shorter: a late cancel nobody made",
      "measured": 16,
      "formula": 17,
-     "n": 208,
+     "n": 212,
      "late": 9,
      "confirmable": 1,
      "why": null
@@ -321,8 +332,8 @@
      "basis": "both agree",
      "measured": 19,
      "formula": 19,
-     "n": 914,
-     "late": 28,
+     "n": 942,
+     "late": 29,
      "confirmable": 1,
      "why": null
     },
@@ -341,7 +352,7 @@
      "basis": "both agree",
      "measured": 12,
      "formula": 12,
-     "n": 159,
+     "n": 160,
      "late": 7,
      "confirmable": 0,
      "why": "under 15f"
@@ -356,7 +367,7 @@
       "window": 12,
       "leniency": 2,
       "press_window": 6,
-      "n": 40,
+      "n": 41,
       "confirmable": 0
      },
      {
@@ -367,7 +378,7 @@
       "window": 11,
       "leniency": 1,
       "press_window": 5,
-      "n": 217,
+      "n": 218,
       "confirmable": 0
      }
     ],
@@ -387,7 +398,7 @@
      "basis": "1f over the formula: the late cancels were seen",
      "measured": 16,
      "formula": 15,
-     "n": 1034,
+     "n": 1038,
      "late": 19,
      "confirmable": 1,
      "why": null
@@ -433,7 +444,7 @@
      "basis": "both agree",
      "measured": 13,
      "formula": 13,
-     "n": 657,
+     "n": 662,
      "late": 0,
      "confirmable": 0,
      "why": "a cancelable 2MK is not confirmed on one hit"
@@ -453,7 +464,7 @@
      "basis": "measured 2f shorter: a late cancel nobody made",
      "measured": 15,
      "formula": 17,
-     "n": 1534,
+     "n": 1543,
      "late": 1,
      "confirmable": 1,
      "why": null
@@ -521,7 +532,7 @@
      "basis": "under 100 cancels seen",
      "measured": null,
      "formula": 19,
-     "n": 92,
+     "n": 93,
      "late": 0,
      "confirmable": 1,
      "why": null
@@ -543,7 +554,7 @@
      "basis": "both agree",
      "measured": 12,
      "formula": 12,
-     "n": 150,
+     "n": 154,
      "late": 4,
      "confirmable": 0,
      "why": "under 15f"
@@ -578,7 +589,7 @@
      "basis": "measured 1f shorter: a late cancel nobody made",
      "measured": 11,
      "formula": 12,
-     "n": 821,
+     "n": 837,
      "late": 1,
      "confirmable": 0,
      "why": "under 15f"
@@ -598,7 +609,7 @@
      "basis": "measured 1f shorter: a late cancel nobody made",
      "measured": 15,
      "formula": 16,
-     "n": 297,
+     "n": 303,
      "late": 8,
      "confirmable": 1,
      "why": null
@@ -654,7 +665,7 @@
      "basis": "both agree",
      "measured": 13,
      "formula": 13,
-     "n": 166,
+     "n": 169,
      "late": 3,
      "confirmable": 0,
      "why": "under 15f"
@@ -689,7 +700,7 @@
      "basis": "both agree",
      "measured": 14,
      "formula": 14,
-     "n": 416,
+     "n": 425,
      "late": 0,
      "confirmable": 0,
      "why": "under 15f"
@@ -733,7 +744,7 @@
      "basis": "4f under the formula: closes early",
      "measured": 16,
      "formula": 20,
-     "n": 352,
+     "n": 361,
      "late": 2,
      "confirmable": 1,
      "why": null
@@ -755,7 +766,7 @@
      "basis": "both agree",
      "measured": 13,
      "formula": 13,
-     "n": 143,
+     "n": 144,
      "late": 7,
      "confirmable": 0,
      "why": "under 15f"
@@ -795,7 +806,7 @@
      "basis": "both agree",
      "measured": 15,
      "formula": 15,
-     "n": 1355,
+     "n": 1376,
      "late": 38,
      "confirmable": 1,
      "why": null
@@ -830,7 +841,7 @@
      "basis": "both agree",
      "measured": 15,
      "formula": 15,
-     "n": 550,
+     "n": 558,
      "late": 0,
      "confirmable": 1,
      "why": null
@@ -850,8 +861,8 @@
      "basis": "both agree",
      "measured": 13,
      "formula": 13,
-     "n": 627,
-     "late": 41,
+     "n": 632,
+     "late": 42,
      "confirmable": 0,
      "why": "under 15f"
     },
@@ -885,7 +896,7 @@
      "basis": "4f under the formula: closes early",
      "measured": 17,
      "formula": 21,
-     "n": 1595,
+     "n": 1628,
      "late": 7,
      "confirmable": 1,
      "why": null
@@ -905,7 +916,7 @@
      "basis": "1f over the formula: the late cancels were seen",
      "measured": 18,
      "formula": 17,
-     "n": 226,
+     "n": 236,
      "late": 0,
      "confirmable": 1,
      "why": null
@@ -1155,7 +1166,7 @@
      "basis": "both agree",
      "measured": 13,
      "formula": 13,
-     "n": 1636,
+     "n": 1643,
      "late": 21,
      "confirmable": 0,
      "why": "under 15f"
@@ -1254,7 +1265,7 @@
      "basis": "both agree",
      "measured": 15,
      "formula": 15,
-     "n": 810,
+     "n": 811,
      "late": 31,
      "confirmable": 1,
      "why": null
@@ -1274,8 +1285,8 @@
      "basis": "both agree",
      "measured": 17,
      "formula": 17,
-     "n": 1108,
-     "late": 4,
+     "n": 1117,
+     "late": 5,
      "confirmable": 1,
      "why": null
     },
@@ -1351,7 +1362,7 @@
       "window": 12,
       "leniency": 1,
       "press_window": 5,
-      "n": 160,
+      "n": 161,
       "confirmable": 0
      }
     ],
@@ -1395,7 +1406,7 @@
      "basis": "both agree",
      "measured": 16,
      "formula": 16,
-     "n": 1196,
+     "n": 1199,
      "late": 30,
      "confirmable": 1,
      "why": null
@@ -1415,8 +1426,8 @@
      "basis": "both agree",
      "measured": 13,
      "formula": 13,
-     "n": 1150,
-     "late": 72,
+     "n": 1155,
+     "late": 73,
      "confirmable": 0,
      "why": "a cancelable 2MK is not confirmed on one hit"
     },
@@ -1450,7 +1461,7 @@
      "basis": "both agree",
      "measured": 17,
      "formula": 17,
-     "n": 3775,
+     "n": 3785,
      "late": 29,
      "confirmable": 1,
      "why": null
@@ -1472,7 +1483,7 @@
      "basis": "both agree",
      "measured": 13,
      "formula": 13,
-     "n": 852,
+     "n": 854,
      "late": 69,
      "confirmable": 0,
      "why": "under 15f"
@@ -1531,7 +1542,7 @@
       "window": 12,
       "leniency": 1,
       "press_window": 5,
-      "n": 197,
+      "n": 198,
       "confirmable": 0
      }
     ],
@@ -1551,7 +1562,7 @@
      "basis": "both agree",
      "measured": 13,
      "formula": 13,
-     "n": 1776,
+     "n": 1781,
      "late": 0,
      "confirmable": 0,
      "why": "under 15f"
@@ -1639,7 +1650,7 @@
      "basis": "both agree",
      "measured": 17,
      "formula": 17,
-     "n": 4697,
+     "n": 4722,
      "late": 80,
      "confirmable": 1,
      "why": null
@@ -1659,7 +1670,7 @@
      "basis": "both agree",
      "measured": 12,
      "formula": 12,
-     "n": 285,
+     "n": 286,
      "late": 7,
      "confirmable": 0,
      "why": "under 15f"
@@ -1674,7 +1685,7 @@
       "window": 12,
       "leniency": 2,
       "press_window": 6,
-      "n": 95,
+      "n": 96,
       "confirmable": 0
      },
      {
@@ -1738,7 +1749,7 @@
      "basis": "both agree",
      "measured": 15,
      "formula": 15,
-     "n": 2660,
+     "n": 2667,
      "late": 39,
      "confirmable": 1,
      "why": null
@@ -1758,7 +1769,7 @@
      "basis": "both agree",
      "measured": 13,
      "formula": 13,
-     "n": 646,
+     "n": 649,
      "late": 0,
      "confirmable": 0,
      "why": "a cancelable 2MK is not confirmed on one hit"
@@ -1824,7 +1835,7 @@
      "basis": "under 100 cancels seen",
      "measured": null,
      "formula": 17,
-     "n": 31,
+     "n": 32,
      "late": 0,
      "confirmable": 1,
      "why": null
@@ -1859,7 +1870,7 @@
       "window": 16,
       "leniency": 1,
       "press_window": 5,
-      "n": 33,
+      "n": 34,
       "confirmable": 1
      },
      {
@@ -2064,7 +2075,7 @@
      "basis": "both agree",
      "measured": 13,
      "formula": 13,
-     "n": 644,
+     "n": 646,
      "late": 37,
      "confirmable": 0,
      "why": "a cancelable 2MK is not confirmed on one hit"
@@ -2422,7 +2433,7 @@
      "basis": "2f over the formula: the late cancels were seen",
      "measured": 19,
      "formula": 17,
-     "n": 191,
+     "n": 192,
      "late": 0,
      "confirmable": 1,
      "why": null
@@ -2462,7 +2473,7 @@
      "basis": "measured 1f shorter: a late cancel nobody made",
      "measured": 14,
      "formula": 15,
-     "n": 352,
+     "n": 369,
      "late": 6,
      "confirmable": 1,
      "why": null
@@ -2482,7 +2493,7 @@
      "basis": "1f over the formula: the late cancels were seen",
      "measured": 19,
      "formula": 18,
-     "n": 190,
+     "n": 192,
      "late": 5,
      "confirmable": 1,
      "why": null
@@ -2502,7 +2513,7 @@
      "basis": "both agree",
      "measured": 16,
      "formula": 16,
-     "n": 1139,
+     "n": 1143,
      "late": 45,
      "confirmable": 1,
      "why": null
@@ -2542,7 +2553,7 @@
      "basis": "under 100 cancels seen",
      "measured": null,
      "formula": 13,
-     "n": 81,
+     "n": 82,
      "late": 2,
      "confirmable": 0,
      "why": "under 15f"
@@ -2562,7 +2573,7 @@
      "basis": "both agree",
      "measured": 18,
      "formula": 18,
-     "n": 695,
+     "n": 700,
      "late": 15,
      "confirmable": 1,
      "why": null
@@ -2822,7 +2833,7 @@
      "basis": "under 100 cancels seen",
      "measured": null,
      "formula": 13,
-     "n": 33,
+     "n": 34,
      "late": 1,
      "confirmable": 0,
      "why": "under 15f"
@@ -2842,7 +2853,7 @@
      "basis": "both agree",
      "measured": 15,
      "formula": 15,
-     "n": 107,
+     "n": 114,
      "late": 6,
      "confirmable": 1,
      "why": null
@@ -2857,7 +2868,7 @@
       "window": 15,
       "leniency": 2,
       "press_window": 6,
-      "n": 45,
+      "n": 46,
       "confirmable": 1
      }
     ],
@@ -2877,7 +2888,7 @@
      "basis": "both agree",
      "measured": 14,
      "formula": 14,
-     "n": 471,
+     "n": 488,
      "late": 12,
      "confirmable": 0,
      "why": "under 15f"
@@ -2897,8 +2908,8 @@
      "basis": "measured 2f shorter: a late cancel nobody made",
      "measured": 17,
      "formula": 19,
-     "n": 1564,
-     "late": 17,
+     "n": 1709,
+     "late": 19,
      "confirmable": 1,
      "why": null
     },
@@ -2917,7 +2928,7 @@
      "basis": "under 100 cancels seen",
      "measured": null,
      "formula": 17,
-     "n": 65,
+     "n": 71,
      "late": 0,
      "confirmable": 1,
      "why": null
@@ -2941,7 +2952,7 @@
       "window": 12,
       "leniency": 1,
       "press_window": 5,
-      "n": 6,
+      "n": 7,
       "confirmable": 0
      }
     ],
@@ -2961,7 +2972,7 @@
      "basis": "both agree",
      "measured": 12,
      "formula": 12,
-     "n": 736,
+     "n": 776,
      "late": 0,
      "confirmable": 0,
      "why": "under 15f"
@@ -2981,7 +2992,7 @@
      "basis": "both agree",
      "measured": 13,
      "formula": 13,
-     "n": 320,
+     "n": 340,
      "late": 19,
      "confirmable": 0,
      "why": "under 15f"
@@ -3001,7 +3012,7 @@
      "basis": "measured 1f shorter: a late cancel nobody made",
      "measured": 13,
      "formula": 14,
-     "n": 307,
+     "n": 334,
      "late": 0,
      "confirmable": 0,
      "why": "a cancelable 2MK is not confirmed on one hit"
@@ -3016,7 +3027,7 @@
       "window": 14,
       "leniency": 2,
       "press_window": 6,
-      "n": 33,
+      "n": 35,
       "confirmable": 0
      },
      {
@@ -3027,7 +3038,7 @@
       "window": 13,
       "leniency": 1,
       "press_window": 5,
-      "n": 10,
+      "n": 13,
       "confirmable": 0
      }
     ],
@@ -3047,7 +3058,7 @@
      "basis": "measured 1f shorter: a late cancel nobody made",
      "measured": 15,
      "formula": 16,
-     "n": 184,
+     "n": 190,
      "late": 1,
      "confirmable": 1,
      "why": null
@@ -3205,7 +3216,7 @@
       "window": 13,
       "leniency": 2,
       "press_window": 6,
-      "n": 31,
+      "n": 33,
       "confirmable": 0
      },
      {
@@ -3247,7 +3258,7 @@
      "basis": "both agree",
      "measured": 15,
      "formula": 15,
-     "n": 1022,
+     "n": 1034,
      "late": 40,
      "confirmable": 1,
      "why": null
@@ -3409,7 +3420,7 @@
      "basis": "both agree",
      "measured": 17,
      "formula": 17,
-     "n": 255,
+     "n": 256,
      "late": 10,
      "confirmable": 1,
      "why": null
@@ -3429,7 +3440,7 @@
      "basis": "both agree",
      "measured": 13,
      "formula": 13,
-     "n": 568,
+     "n": 570,
      "late": 33,
      "confirmable": 0,
      "why": "under 15f"
@@ -3486,7 +3497,7 @@
      "basis": "both agree",
      "measured": 15,
      "formula": 15,
-     "n": 1331,
+     "n": 1338,
      "late": 55,
      "confirmable": 1,
      "why": null
@@ -3609,7 +3620,7 @@
      "basis": "both agree",
      "measured": 17,
      "formula": 17,
-     "n": 789,
+     "n": 791,
      "late": 75,
      "confirmable": 1,
      "why": null
@@ -3686,7 +3697,7 @@
      "basis": "measured 2f shorter: a late cancel nobody made",
      "measured": 15,
      "formula": 17,
-     "n": 132,
+     "n": 133,
      "late": 7,
      "confirmable": 1,
      "why": null
@@ -3706,7 +3717,7 @@
      "basis": "both agree",
      "measured": 16,
      "formula": 16,
-     "n": 759,
+     "n": 767,
      "late": 13,
      "confirmable": 1,
      "why": null
@@ -3782,7 +3793,7 @@
      "basis": "measured 2f shorter: a late cancel nobody made",
      "measured": 14,
      "formula": 16,
-     "n": 250,
+     "n": 253,
      "late": 3,
      "confirmable": 1,
      "why": null
@@ -3802,7 +3813,7 @@
      "basis": "both agree",
      "measured": 13,
      "formula": 13,
-     "n": 749,
+     "n": 761,
      "late": 0,
      "confirmable": 0,
      "why": "a cancelable 2MK is not confirmed on one hit"
@@ -3822,7 +3833,7 @@
      "basis": "measured 1f shorter: a late cancel nobody made",
      "measured": 16,
      "formula": 17,
-     "n": 1170,
+     "n": 1174,
      "late": 2,
      "confirmable": 1,
      "why": null
@@ -3944,7 +3955,7 @@
      "basis": "both agree",
      "measured": 16,
      "formula": 16,
-     "n": 1143,
+     "n": 1153,
      "late": 8,
      "confirmable": 1,
      "why": null
@@ -4003,7 +4014,7 @@
       "window": 11,
       "leniency": 1,
       "press_window": 5,
-      "n": 27,
+      "n": 28,
       "confirmable": 0
      }
     ],
@@ -4023,7 +4034,7 @@
      "basis": "both agree",
      "measured": 16,
      "formula": 16,
-     "n": 391,
+     "n": 392,
      "late": 0,
      "confirmable": 1,
      "why": null
@@ -4078,7 +4089,7 @@
      "basis": "measured 2f shorter: a late cancel nobody made",
      "measured": 18,
      "formula": 20,
-     "n": 632,
+     "n": 634,
      "late": 3,
      "confirmable": 1,
      "why": null
@@ -4363,7 +4374,7 @@
      "basis": "4f under the formula: closes early",
      "measured": 15,
      "formula": 19,
-     "n": 633,
+     "n": 634,
      "late": 0,
      "confirmable": 1,
      "why": null
@@ -4451,7 +4462,7 @@
      "basis": "both agree",
      "measured": 13,
      "formula": 13,
-     "n": 779,
+     "n": 827,
      "late": 16,
      "confirmable": 0,
      "why": "under 15f"
@@ -4490,6 +4501,17 @@
       "confirmable": 1
      },
      {
+      "to": "5MK",
+      "move_id": 612,
+      "startup": 5,
+      "observation": 29,
+      "window": 17,
+      "leniency": 3,
+      "press_window": 7,
+      "n": 5,
+      "confirmable": 1
+     },
+     {
       "to": "2MP",
       "move_id": 623,
       "startup": 6,
@@ -4497,7 +4519,7 @@
       "window": 16,
       "leniency": 2,
       "press_window": 6,
-      "n": 398,
+      "n": 409,
       "confirmable": 1
      },
      {
@@ -4508,7 +4530,7 @@
       "window": 16,
       "leniency": 2,
       "press_window": 6,
-      "n": 155,
+      "n": 165,
       "confirmable": 1
      }
     ],
@@ -4528,7 +4550,7 @@
      "basis": "no formula: multi-hit, or a frame value is missing",
      "measured": 13,
      "formula": null,
-     "n": 127,
+     "n": 131,
      "late": 1,
      "confirmable": 0,
      "why": "under 15f"
@@ -4548,8 +4570,8 @@
      "basis": "both agree",
      "measured": 17,
      "formula": 17,
-     "n": 1882,
-     "late": 76,
+     "n": 1937,
+     "late": 78,
      "confirmable": 1,
      "why": null
     },
@@ -4603,8 +4625,8 @@
      "basis": "both agree",
      "measured": 16,
      "formula": 16,
-     "n": 3431,
-     "late": 54,
+     "n": 3544,
+     "late": 56,
      "confirmable": 1,
      "why": null
     },
@@ -4623,8 +4645,8 @@
      "basis": "both agree",
      "measured": 13,
      "formula": 13,
-     "n": 2626,
-     "late": 108,
+     "n": 2738,
+     "late": 109,
      "confirmable": 0,
      "why": "a cancelable 2MK is not confirmed on one hit"
     },
@@ -4643,7 +4665,7 @@
      "basis": "3f under the formula: closes early",
      "measured": 15,
      "formula": 18,
-     "n": 583,
+     "n": 614,
      "late": 0,
      "confirmable": 1,
      "why": null
@@ -4663,8 +4685,8 @@
      "basis": "both agree",
      "measured": 15,
      "formula": 15,
-     "n": 977,
-     "late": 12,
+     "n": 1011,
+     "late": 13,
      "confirmable": 1,
      "why": null
     },
@@ -4683,7 +4705,7 @@
      "basis": null,
      "measured": null,
      "formula": null,
-     "n": 15,
+     "n": 17,
      "late": 6,
      "missing": "multi-hit",
      "confirmable": 0,
@@ -4727,7 +4749,7 @@
      "basis": "both agree",
      "measured": 13,
      "formula": 13,
-     "n": 162,
+     "n": 164,
      "late": 11,
      "confirmable": 0,
      "why": "under 15f"
@@ -4773,8 +4795,8 @@
      "basis": "both agree",
      "measured": 12,
      "formula": 12,
-     "n": 1204,
-     "late": 18,
+     "n": 1240,
+     "late": 20,
      "confirmable": 0,
      "why": "under 15f"
     },
@@ -4793,7 +4815,7 @@
      "basis": "both agree",
      "measured": 16,
      "formula": 16,
-     "n": 177,
+     "n": 184,
      "late": 8,
      "confirmable": 1,
      "why": null
@@ -4813,8 +4835,8 @@
      "basis": "both agree",
      "measured": 19,
      "formula": 19,
-     "n": 1366,
-     "late": 135,
+     "n": 1396,
+     "late": 142,
      "confirmable": 1,
      "why": null
     },
@@ -4848,7 +4870,7 @@
       "window": 12,
       "leniency": 2,
       "press_window": 6,
-      "n": 21,
+      "n": 22,
       "confirmable": 0
      },
      {
@@ -4881,7 +4903,7 @@
       "window": 11,
       "leniency": 1,
       "press_window": 5,
-      "n": 142,
+      "n": 143,
       "confirmable": 0
      },
      {
@@ -4892,7 +4914,7 @@
       "window": 11,
       "leniency": 1,
       "press_window": 5,
-      "n": 101,
+      "n": 102,
       "confirmable": 0
      }
     ],
@@ -4912,7 +4934,7 @@
      "basis": "both agree",
      "measured": 15,
      "formula": 15,
-     "n": 738,
+     "n": 760,
      "late": 11,
      "confirmable": 1,
      "why": null
@@ -4949,7 +4971,7 @@
       "window": 14,
       "leniency": 1,
       "press_window": 5,
-      "n": 51,
+      "n": 52,
       "confirmable": 0
      },
      {
@@ -4980,7 +5002,7 @@
      "basis": "both agree",
      "measured": 13,
      "formula": 13,
-     "n": 2424,
+     "n": 2462,
      "late": 80,
      "confirmable": 0,
      "why": "a cancelable 2MK is not confirmed on one hit"
@@ -5000,7 +5022,7 @@
      "basis": "3f under the formula: closes early",
      "measured": 15,
      "formula": 18,
-     "n": 690,
+     "n": 698,
      "late": 0,
      "confirmable": 1,
      "why": null
@@ -5042,7 +5064,7 @@
      "basis": "measured 1f shorter: a late cancel nobody made",
      "measured": 12,
      "formula": 13,
-     "n": 110,
+     "n": 115,
      "late": 3,
      "confirmable": 0,
      "why": "under 15f"
@@ -5058,12 +5080,12 @@
     "multi_hit": false,
     "cancel": {
      "window": 15,
-     "source": "calculated",
-     "basis": "measured 1f shorter: a late cancel nobody made",
-     "measured": 14,
+     "source": "measured",
+     "basis": "both agree",
+     "measured": 15,
      "formula": 15,
-     "n": 567,
-     "late": 5,
+     "n": 580,
+     "late": 6,
      "confirmable": 1,
      "why": null
     },
@@ -5082,7 +5104,7 @@
      "basis": "both agree",
      "measured": 15,
      "formula": 15,
-     "n": 427,
+     "n": 433,
      "late": 5,
      "confirmable": 1,
      "why": null
@@ -5102,7 +5124,7 @@
      "basis": "measured 1f shorter: a late cancel nobody made",
      "measured": 16,
      "formula": 17,
-     "n": 1584,
+     "n": 1601,
      "late": 2,
      "confirmable": 1,
      "why": null
@@ -5137,7 +5159,7 @@
       "window": 18,
       "leniency": 2,
       "press_window": 6,
-      "n": 133,
+      "n": 136,
       "confirmable": 1
      }
     ],
@@ -5157,7 +5179,7 @@
      "basis": "measured 1f shorter: a late cancel nobody made",
      "measured": 12,
      "formula": 13,
-     "n": 143,
+     "n": 144,
      "late": 6,
      "confirmable": 0,
      "why": "under 15f"
@@ -5216,7 +5238,7 @@
      "basis": "under 100 cancels seen",
      "measured": null,
      "formula": 15,
-     "n": 67,
+     "n": 69,
      "late": 0,
      "confirmable": 1,
      "why": null
@@ -5273,7 +5295,7 @@
      "basis": "5f under the formula: closes early",
      "measured": 15,
      "formula": 20,
-     "n": 1317,
+     "n": 1339,
      "late": 0,
      "confirmable": 1,
      "why": null
@@ -5476,7 +5498,7 @@
      "basis": "measured 1f shorter: a late cancel nobody made",
      "measured": 17,
      "formula": 18,
-     "n": 210,
+     "n": 226,
      "late": 3,
      "confirmable": 1,
      "why": null
@@ -5553,7 +5575,7 @@
      "basis": "both agree",
      "measured": 17,
      "formula": 17,
-     "n": 1532,
+     "n": 1534,
      "late": 13,
      "confirmable": 1,
      "why": null
@@ -5573,8 +5595,8 @@
      "basis": "both agree",
      "measured": 12,
      "formula": 12,
-     "n": 555,
-     "late": 10,
+     "n": 559,
+     "late": 11,
      "confirmable": 0,
      "why": "under 15f"
     },
@@ -5608,7 +5630,7 @@
      "basis": "1f over the formula: the late cancels were seen",
      "measured": 16,
      "formula": 15,
-     "n": 959,
+     "n": 960,
      "late": 47,
      "confirmable": 1,
      "why": null
@@ -5674,7 +5696,7 @@
      "basis": "4f under the formula: closes early",
      "measured": 15,
      "formula": 19,
-     "n": 3012,
+     "n": 3017,
      "late": 0,
      "confirmable": 1,
      "why": null
@@ -5771,7 +5793,7 @@
       "window": 14,
       "leniency": 1,
       "press_window": 5,
-      "n": 190,
+      "n": 191,
       "confirmable": 0
      }
     ],
@@ -5885,7 +5907,7 @@
      "basis": "both agree",
      "measured": 15,
      "formula": 15,
-     "n": 1718,
+     "n": 1724,
      "late": 48,
      "confirmable": 1,
      "why": null
@@ -5940,7 +5962,7 @@
      "basis": "5f under the formula: closes early",
      "measured": 15,
      "formula": 20,
-     "n": 458,
+     "n": 460,
      "late": 0,
      "confirmable": 1,
      "why": null
@@ -6048,7 +6070,7 @@
      "basis": "both agree",
      "measured": 17,
      "formula": 17,
-     "n": 2040,
+     "n": 2044,
      "late": 23,
      "confirmable": 1,
      "why": null
@@ -6114,7 +6136,7 @@
      "basis": "both agree",
      "measured": 16,
      "formula": 16,
-     "n": 2308,
+     "n": 2314,
      "late": 88,
      "confirmable": 1,
      "why": null
@@ -6129,7 +6151,7 @@
       "window": 15,
       "leniency": 1,
       "press_window": 5,
-      "n": 17,
+      "n": 18,
       "confirmable": 1
      }
     ],
@@ -6211,8 +6233,8 @@
      "basis": "both agree",
      "measured": 16,
      "formula": 16,
-     "n": 267,
-     "late": 18,
+     "n": 271,
+     "late": 19,
      "confirmable": 1,
      "why": null
     },
@@ -6251,7 +6273,7 @@
      "basis": "under 100 cancels seen",
      "measured": null,
      "formula": 12,
-     "n": 65,
+     "n": 66,
      "late": 1,
      "confirmable": 0,
      "why": "under 15f"
@@ -6271,7 +6293,7 @@
      "basis": "under 100 cancels seen",
      "measured": null,
      "formula": 15,
-     "n": 66,
+     "n": 67,
      "late": 1,
      "confirmable": 1,
      "why": null
@@ -6306,7 +6328,7 @@
      "basis": "both agree",
      "measured": 20,
      "formula": 20,
-     "n": 1059,
+     "n": 1071,
      "late": 19,
      "confirmable": 1,
      "why": null
@@ -6383,7 +6405,7 @@
      "basis": "measured 1f shorter: a late cancel nobody made",
      "measured": 14,
      "formula": 15,
-     "n": 307,
+     "n": 313,
      "late": 3,
      "confirmable": 1,
      "why": null
@@ -6403,7 +6425,7 @@
      "basis": "measured 2f shorter: a late cancel nobody made",
      "measured": 16,
      "formula": 18,
-     "n": 433,
+     "n": 434,
      "late": 3,
      "confirmable": 1,
      "why": null
@@ -6438,7 +6460,7 @@
      "basis": "no formula: multi-hit, or a frame value is missing",
      "measured": 18,
      "formula": null,
-     "n": 789,
+     "n": 798,
      "late": 1,
      "confirmable": 1,
      "why": null
@@ -6737,7 +6759,7 @@
      "basis": "both agree",
      "measured": 13,
      "formula": 13,
-     "n": 325,
+     "n": 327,
      "late": 18,
      "confirmable": 0,
      "why": "under 15f"
@@ -6783,7 +6805,7 @@
      "basis": "both agree",
      "measured": 13,
      "formula": 13,
-     "n": 1077,
+     "n": 1083,
      "late": 31,
      "confirmable": 0,
      "why": "under 15f"
@@ -6803,7 +6825,7 @@
      "basis": "both agree",
      "measured": 16,
      "formula": 16,
-     "n": 213,
+     "n": 214,
      "late": 13,
      "confirmable": 1,
      "why": null
@@ -6823,7 +6845,7 @@
      "basis": "both agree",
      "measured": 19,
      "formula": 19,
-     "n": 2349,
+     "n": 2376,
      "late": 139,
      "confirmable": 1,
      "why": null
@@ -6843,7 +6865,7 @@
      "basis": "both agree",
      "measured": 12,
      "formula": 12,
-     "n": 246,
+     "n": 247,
      "late": 15,
      "confirmable": 0,
      "why": "under 15f"
@@ -6889,7 +6911,7 @@
      "basis": "both agree",
      "measured": 16,
      "formula": 16,
-     "n": 1498,
+     "n": 1519,
      "late": 49,
      "confirmable": 1,
      "why": null
@@ -6946,7 +6968,7 @@
      "basis": "both agree",
      "measured": 13,
      "formula": 13,
-     "n": 1884,
+     "n": 1920,
      "late": 101,
      "confirmable": 0,
      "why": "a cancelable 2MK is not confirmed on one hit"
@@ -6966,7 +6988,7 @@
      "basis": "1f over the formula: the late cancels were seen",
      "measured": 16,
      "formula": 15,
-     "n": 687,
+     "n": 704,
      "late": 2,
      "confirmable": 1,
      "why": null
@@ -7049,8 +7071,8 @@
      "basis": "both agree",
      "measured": 13,
      "formula": 13,
-     "n": 417,
-     "late": 14,
+     "n": 429,
+     "late": 15,
      "confirmable": 0,
      "why": "under 15f"
     },
@@ -7119,7 +7141,7 @@
       "window": 16,
       "leniency": 2,
       "press_window": 6,
-      "n": 45,
+      "n": 47,
       "confirmable": 1
      },
      {
@@ -7130,7 +7152,7 @@
       "window": 15,
       "leniency": 1,
       "press_window": 5,
-      "n": 118,
+      "n": 119,
       "confirmable": 1
      }
     ],
@@ -7205,7 +7227,7 @@
      "basis": "both agree",
      "measured": 15,
      "formula": 15,
-     "n": 2214,
+     "n": 2224,
      "late": 24,
      "confirmable": 1,
      "why": null
@@ -7225,8 +7247,8 @@
      "basis": "both agree",
      "measured": 18,
      "formula": 18,
-     "n": 472,
-     "late": 16,
+     "n": 474,
+     "late": 17,
      "confirmable": 1,
      "why": null
     },
@@ -7268,7 +7290,7 @@
      "basis": "both agree",
      "measured": 13,
      "formula": 13,
-     "n": 101,
+     "n": 103,
      "late": 5,
      "confirmable": 0,
      "why": "under 15f"
@@ -7283,7 +7305,7 @@
       "window": 12,
       "leniency": 1,
       "press_window": 5,
-      "n": 9,
+      "n": 10,
       "confirmable": 0
      },
      {
@@ -7294,7 +7316,7 @@
       "window": 12,
       "leniency": 1,
       "press_window": 5,
-      "n": 19,
+      "n": 20,
       "confirmable": 0
      }
     ],
@@ -7314,7 +7336,7 @@
      "basis": "both agree",
      "measured": 12,
      "formula": 12,
-     "n": 407,
+     "n": 422,
      "late": 13,
      "confirmable": 0,
      "why": "under 15f"
@@ -7334,8 +7356,8 @@
      "basis": "both agree",
      "measured": 15,
      "formula": 15,
-     "n": 288,
-     "late": 18,
+     "n": 303,
+     "late": 19,
      "confirmable": 1,
      "why": null
     },
@@ -7358,7 +7380,7 @@
       "window": 14,
       "leniency": 1,
       "press_window": 5,
-      "n": 27,
+      "n": 30,
       "confirmable": 0
      }
     ],
@@ -7378,7 +7400,7 @@
      "basis": "no formula: multi-hit, or a frame value is missing",
      "measured": 14,
      "formula": null,
-     "n": 918,
+     "n": 978,
      "late": 0,
      "confirmable": 0,
      "why": "under 15f"
@@ -7398,8 +7420,8 @@
      "basis": "both agree",
      "measured": 13,
      "formula": 13,
-     "n": 400,
-     "late": 19,
+     "n": 429,
+     "late": 21,
      "confirmable": 0,
      "why": "under 15f"
     },
@@ -7413,7 +7435,7 @@
       "window": 12,
       "leniency": 1,
       "press_window": 5,
-      "n": 53,
+      "n": 62,
       "confirmable": 0
      }
     ],
@@ -7433,8 +7455,8 @@
      "basis": "both agree",
      "measured": 16,
      "formula": 16,
-     "n": 2870,
-     "late": 146,
+     "n": 3104,
+     "late": 156,
      "confirmable": 1,
      "why": null
     },
@@ -7453,8 +7475,8 @@
      "basis": "both agree",
      "measured": 13,
      "formula": 13,
-     "n": 1011,
-     "late": 143,
+     "n": 1053,
+     "late": 146,
      "confirmable": 0,
      "why": "a cancelable 2MK is not confirmed on one hit"
     },
@@ -7473,7 +7495,7 @@
      "basis": "2f over the formula: the late cancels were seen",
      "measured": 18,
      "formula": 16,
-     "n": 1097,
+     "n": 1102,
      "late": 9,
      "confirmable": 1,
      "why": null
@@ -7585,7 +7607,7 @@
      "basis": "both agree",
      "measured": 15,
      "formula": 15,
-     "n": 2871,
+     "n": 2879,
      "late": 38,
      "confirmable": 1,
      "why": null
@@ -7625,7 +7647,7 @@
      "basis": "5f under the formula: closes early",
      "measured": 15,
      "formula": 20,
-     "n": 1147,
+     "n": 1152,
      "late": 0,
      "confirmable": 1,
      "why": null
@@ -7688,7 +7710,7 @@
      "basis": "under 100 cancels seen",
      "measured": null,
      "formula": 12,
-     "n": 56,
+     "n": 57,
      "late": 2,
      "confirmable": 0,
      "why": "under 15f"
@@ -7743,7 +7765,7 @@
      "basis": "under 100 cancels seen",
      "measured": null,
      "formula": 15,
-     "n": 76,
+     "n": 77,
      "late": 2,
      "confirmable": 1,
      "why": null
@@ -7778,7 +7800,7 @@
       "window": 19,
       "leniency": 2,
       "press_window": 6,
-      "n": 181,
+      "n": 182,
       "confirmable": 1
      },
      {
@@ -7809,7 +7831,7 @@
      "basis": "6f over the formula: the late cancels were seen",
      "measured": 21,
      "formula": 15,
-     "n": 850,
+     "n": 856,
      "late": 50,
      "confirmable": 1,
      "why": null
@@ -8014,8 +8036,8 @@
     "904": {
      "commits": 1,
      "by": "after a cancel",
-     "adv": -7.5,
-     "n": 12
+     "adv": -8,
+     "n": 13
     },
     "906": {
      "commits": 0,
@@ -8051,7 +8073,7 @@
      "commits": 1,
      "by": "measured",
      "adv": -13,
-     "n": 3
+     "n": 4
     },
     "1015": {
      "commits": 1,
@@ -8062,8 +8084,8 @@
     "1024": {
      "commits": 0,
      "by": "after a cancel",
-     "adv": -3.0,
-     "n": 60
+     "adv": -3,
+     "n": 63
     },
     "1063": {
      "commits": 0,
@@ -8215,7 +8237,7 @@
      "commits": 1,
      "by": "measured",
      "adv": -6,
-     "n": 59
+     "n": 62
     },
     "639": {
      "commits": 0,
@@ -8244,14 +8266,14 @@
     "901": {
      "commits": 0,
      "by": "after a cancel",
-     "adv": 6.0,
-     "n": 266
+     "adv": 6,
+     "n": 267
     },
     "902": {
      "commits": 0,
      "by": "after a cancel",
-     "adv": 3.5,
-     "n": 46
+     "adv": 4,
+     "n": 47
     },
     "903": {
      "commits": 0,
@@ -8315,7 +8337,7 @@
      "commits": 1,
      "by": "measured",
      "adv": -33,
-     "n": 74
+     "n": 76
     }
    }
   },
@@ -8529,7 +8551,7 @@
      "commits": 1,
      "by": "measured",
      "adv": -12,
-     "n": 22
+     "n": 23
     },
     "910": {
      "commits": 1,
@@ -8539,7 +8561,7 @@
      "commits": 0,
      "by": "measured",
      "adv": -3,
-     "n": 132
+     "n": 135
     },
     "936": {
      "commits": 0,
@@ -8551,13 +8573,13 @@
      "commits": 0,
      "by": "measured",
      "adv": 3,
-     "n": 305
+     "n": 317
     },
     "938": {
      "commits": 0,
      "by": "measured",
      "adv": 3,
-     "n": 11
+     "n": 12
     },
     "942": {
      "commits": 0,
@@ -8781,7 +8803,7 @@
      "commits": 1,
      "by": "measured",
      "adv": -14,
-     "n": 123
+     "n": 130
     },
     "670": {
      "commits": 1,
@@ -8792,14 +8814,14 @@
     "900": {
      "commits": 0,
      "by": "after a cancel",
-     "adv": -5.0,
-     "n": 124
+     "adv": -5,
+     "n": 135
     },
     "902": {
      "commits": 1,
      "by": "after a cancel",
-     "adv": -7,
-     "n": 117
+     "adv": -7.0,
+     "n": 118
     },
     "904": {
      "commits": 1,
@@ -8811,25 +8833,25 @@
      "commits": 1,
      "by": "measured",
      "adv": -11,
-     "n": 295
+     "n": 301
     },
     "921": {
      "commits": 1,
      "by": "measured",
      "adv": -7,
-     "n": 1254
+     "n": 1291
     },
     "925": {
      "commits": 0,
      "by": "measured",
      "adv": -3,
-     "n": 55
+     "n": 62
     },
     "922": {
      "commits": 0,
      "by": "measured",
      "adv": -2,
-     "n": 154
+     "n": 164
     },
     "928": {
      "commits": 1,
@@ -8859,7 +8881,7 @@
      "commits": 1,
      "by": "measured",
      "adv": -12,
-     "n": 5
+     "n": 6
     },
     "1002": {
      "commits": 1,
@@ -8877,13 +8899,13 @@
      "commits": 1,
      "by": "measured",
      "adv": -61,
-     "n": 5
+     "n": 7
     },
     "955": {
      "commits": 1,
      "by": "measured",
      "adv": -23,
-     "n": 17
+     "n": 18
     },
     "956": {
      "commits": 1,
@@ -8916,8 +8938,8 @@
     "982": {
      "commits": 0,
      "by": "after a cancel",
-     "adv": 1.0,
-     "n": 30
+     "adv": 1,
+     "n": 33
     },
     "937": {
      "commits": 1,
@@ -8935,7 +8957,7 @@
      "commits": 0,
      "by": "measured",
      "adv": -5,
-     "n": 438
+     "n": 459
     },
     "926": {
      "commits": 0,
@@ -9022,8 +9044,8 @@
     "921": {
      "commits": 1,
      "by": "after a cancel",
-     "adv": -8,
-     "n": 59
+     "adv": -8.0,
+     "n": 60
     },
     "900": {
      "commits": 0,
@@ -9069,7 +9091,7 @@
      "commits": 0,
      "by": "measured",
      "adv": -3,
-     "n": 73
+     "n": 74
     },
     "994": {
      "commits": 1,
@@ -9217,19 +9239,19 @@
      "commits": 1,
      "by": "after a cancel",
      "adv": -7,
-     "n": 161
+     "n": 173
     },
     "904": {
      "commits": 1,
      "by": "after a cancel",
-     "adv": -7.0,
-     "n": 252
+     "adv": -7,
+     "n": 255
     },
     "1052": {
      "commits": 0,
      "by": "after a cancel",
-     "adv": -1.0,
-     "n": 10
+     "adv": -1,
+     "n": 11
     },
     "906": {
      "commits": 0,
@@ -9241,13 +9263,13 @@
      "commits": 1,
      "by": "measured",
      "adv": -11,
-     "n": 54
+     "n": 62
     },
     "1027": {
      "commits": 1,
      "by": "measured",
      "adv": -8,
-     "n": 307
+     "n": 312
     },
     "1029": {
      "commits": 0,
@@ -9265,31 +9287,37 @@
      "commits": 0,
      "by": "after a cancel",
      "adv": -3.0,
-     "n": 180
+     "n": 184
     },
     "1037": {
      "commits": 1,
      "by": "after a cancel",
      "adv": -6.0,
-     "n": 64
+     "n": 76
     },
     "1039": {
      "commits": 0,
      "by": "after a cancel",
      "adv": 2,
-     "n": 63
+     "n": 65
     },
     "1061": {
      "commits": 0,
      "by": "after a cancel",
-     "adv": 3.0,
-     "n": 56
+     "adv": 3,
+     "n": 57
     },
     "1040": {
      "commits": 0,
      "by": "after a cancel",
-     "adv": 3.0,
-     "n": 72
+     "adv": 3,
+     "n": 73
+    },
+    "1066": {
+     "commits": 0,
+     "by": "after a cancel",
+     "adv": 4,
+     "n": 11
     },
     "1000": {
      "commits": 1,
@@ -9985,19 +10013,19 @@
      "commits": 0,
      "by": "measured",
      "adv": 1,
-     "n": 10
+     "n": 12
     },
     "928": {
      "commits": 0,
      "by": "measured",
      "adv": -2,
-     "n": 20
+     "n": 23
     },
     "958": {
      "commits": 0,
      "by": "measured",
      "adv": -1,
-     "n": 34
+     "n": 35
     },
     "959": {
      "commits": 0,
@@ -10007,13 +10035,13 @@
      "commits": 0,
      "by": "measured",
      "adv": -2,
-     "n": 36
+     "n": 37
     },
     "960": {
      "commits": 0,
      "by": "measured",
      "adv": -3,
-     "n": 28
+     "n": 30
     },
     "961": {
      "commits": 0,
@@ -10035,13 +10063,13 @@
      "commits": 1,
      "by": "measured",
      "adv": -15,
-     "n": 4
+     "n": 5
     },
     "947": {
      "commits": 0,
      "by": "measured",
      "adv": 2,
-     "n": 56
+     "n": 57
     },
     "900": {
      "commits": 0,
@@ -10071,7 +10099,7 @@
      "commits": 1,
      "by": "measured",
      "adv": -16,
-     "n": 22
+     "n": 23
     },
     "969": {
      "commits": 1,
@@ -10101,7 +10129,7 @@
      "commits": 1,
      "by": "measured",
      "adv": -24,
-     "n": 12
+     "n": 13
     }
    }
   },
@@ -10244,14 +10272,14 @@
     "900": {
      "commits": 0,
      "by": "after a cancel",
-     "adv": -5,
-     "n": 269
+     "adv": -5.0,
+     "n": 272
     },
     "902": {
      "commits": 0,
      "by": "after a cancel",
      "adv": -2.0,
-     "n": 472
+     "n": 474
     },
     "904": {
      "commits": 0,
@@ -10437,7 +10465,7 @@
      "commits": 0,
      "by": "measured",
      "adv": -3,
-     "n": 56
+     "n": 58
     },
     "655": {
      "commits": 0,
@@ -10533,7 +10561,7 @@
      "commits": 0,
      "by": "measured",
      "adv": -5,
-     "n": 462
+     "n": 465
     },
     "904": {
      "commits": 0,
@@ -10545,7 +10573,7 @@
      "commits": 0,
      "by": "measured",
      "adv": -5,
-     "n": 112
+     "n": 113
     }
    }
   },
@@ -10701,7 +10729,7 @@
      "commits": 0,
      "by": "measured",
      "adv": -3,
-     "n": 10
+     "n": 13
     },
     "921": {
      "commits": 0,
@@ -10712,20 +10740,20 @@
     "926": {
      "commits": 0,
      "by": "after a cancel",
-     "adv": 5.0,
-     "n": 262
+     "adv": 5,
+     "n": 271
     },
     "931": {
      "commits": 1,
      "by": "measured",
      "adv": -8,
-     "n": 17
+     "n": 20
     },
     "937": {
      "commits": 1,
      "by": "measured",
      "adv": -8,
-     "n": 31
+     "n": 32
     },
     "939": {
      "commits": 1,
@@ -10743,7 +10771,7 @@
      "commits": 1,
      "by": "measured",
      "adv": -14,
-     "n": 121
+     "n": 128
     },
     "932": {
      "commits": 1,
@@ -10771,13 +10799,13 @@
      "commits": 1,
      "by": "measured",
      "adv": -6,
-     "n": 241
+     "n": 260
     },
     "902": {
      "commits": 1,
      "by": "measured",
      "adv": -6,
-     "n": 111
+     "n": 117
     },
     "904": {
      "commits": 1,
@@ -10787,13 +10815,13 @@
      "commits": 1,
      "by": "measured",
      "adv": -8,
-     "n": 333
+     "n": 351
     },
     "906": {
      "commits": 1,
      "by": "measured",
      "adv": -8,
-     "n": 176
+     "n": 184
     },
     "907": {
      "commits": 1,
@@ -10859,7 +10887,7 @@
      "commits": 1,
      "by": "measured",
      "adv": -48,
-     "n": 96
+     "n": 98
     },
     "933": {
      "commits": 1,
@@ -10870,8 +10898,8 @@
     "922": {
      "commits": 0,
      "by": "after a cancel",
-     "adv": 4.5,
-     "n": 32
+     "adv": 5,
+     "n": 33
     }
    }
   },
@@ -10985,7 +11013,7 @@
      "commits": 0,
      "by": "measured",
      "adv": -5,
-     "n": 275
+     "n": 298
     },
     "674": {
      "commits": 1,
@@ -11003,37 +11031,37 @@
      "commits": 0,
      "by": "after a cancel",
      "adv": -5.0,
-     "n": 96
+     "n": 100
     },
     "901": {
      "commits": 0,
      "by": "after a cancel",
-     "adv": -3.0,
-     "n": 184
+     "adv": -3,
+     "n": 187
     },
     "902": {
      "commits": 0,
      "by": "after a cancel",
-     "adv": 5,
-     "n": 57
+     "adv": 5.0,
+     "n": 60
     },
     "915": {
      "commits": 1,
      "by": "measured",
      "adv": -9,
-     "n": 23
+     "n": 24
     },
     "916": {
      "commits": 1,
      "by": "measured",
      "adv": -11,
-     "n": 63
+     "n": 65
     },
     "917": {
      "commits": 1,
      "by": "measured",
      "adv": -16,
-     "n": 38
+     "n": 46
     },
     "918": {
      "commits": 1,
@@ -11045,7 +11073,7 @@
      "commits": 0,
      "by": "measured",
      "adv": -5,
-     "n": 145
+     "n": 153
     },
     "931": {
      "commits": 0,
@@ -11056,8 +11084,8 @@
     "955": {
      "commits": 0,
      "by": "after a cancel",
-     "adv": 1,
-     "n": 93
+     "adv": 1.0,
+     "n": 96
     },
     "956": {
      "commits": 0,
@@ -11087,7 +11115,7 @@
      "commits": 0,
      "by": "measured",
      "adv": -5,
-     "n": 16
+     "n": 19
     }
    }
   },
@@ -11267,13 +11295,13 @@
      "commits": 1,
      "by": "measured",
      "adv": -8,
-     "n": 4
+     "n": 5
     },
     "674": {
      "commits": 0,
      "by": "measured",
      "adv": -3,
-     "n": 66
+     "n": 69
     },
     "675": {
      "commits": 1,
@@ -11285,31 +11313,31 @@
      "commits": 1,
      "by": "measured",
      "adv": -6,
-     "n": 34
+     "n": 36
     },
     "934": {
      "commits": 1,
      "by": "after a cancel",
-     "adv": -6,
-     "n": 389
+     "adv": -6.0,
+     "n": 450
     },
     "959": {
      "commits": 0,
      "by": "after a cancel",
-     "adv": 4.0,
-     "n": 12
+     "adv": 4,
+     "n": 13
     },
     "996": {
      "commits": 0,
      "by": "measured",
      "adv": -5,
-     "n": 32
+     "n": 36
     },
     "997": {
      "commits": 1,
      "by": "measured",
      "adv": -12,
-     "n": 16
+     "n": 17
     },
     "999": {
      "commits": 1,
@@ -11327,13 +11355,13 @@
      "commits": 1,
      "by": "measured",
      "adv": -13,
-     "n": 12
+     "n": 14
     },
     "974": {
      "commits": 1,
      "by": "measured",
      "adv": -20,
-     "n": 4
+     "n": 5
     },
     "975": {
      "commits": 1,
@@ -11345,7 +11373,7 @@
      "commits": 1,
      "by": "measured",
      "adv": -28,
-     "n": 97
+     "n": 102
     }
    }
   },
@@ -11429,7 +11457,7 @@
      "commits": 0,
      "by": "measured",
      "adv": -3,
-     "n": 195
+     "n": 198
     },
     "644": {
      "commits": 0,
@@ -11464,8 +11492,8 @@
     "974": {
      "commits": 0,
      "by": "after a cancel",
-     "adv": -4,
-     "n": 71
+     "adv": -4.0,
+     "n": 74
     },
     "972": {
      "commits": 1,
@@ -11783,7 +11811,7 @@
      "commits": 0,
      "by": "measured",
      "adv": -3,
-     "n": 83
+     "n": 84
     },
     "610": {
      "commits": 1,
@@ -11813,7 +11841,7 @@
      "commits": 1,
      "by": "measured",
      "adv": -6,
-     "n": 202
+     "n": 204
     },
     "946": {
      "commits": 1,
@@ -11837,7 +11865,7 @@
      "commits": 1,
      "by": "measured",
      "adv": -6,
-     "n": 75
+     "n": 76
     },
     "933": {
      "commits": 1,
@@ -11849,13 +11877,13 @@
      "commits": 1,
      "by": "measured",
      "adv": -6,
-     "n": 130
+     "n": 132
     },
     "953": {
      "commits": 0,
      "by": "measured",
      "adv": 0,
-     "n": 87
+     "n": 88
     },
     "970": {
      "commits": 1,
@@ -11867,7 +11895,7 @@
      "commits": 1,
      "by": "measured",
      "adv": -6,
-     "n": 39
+     "n": 40
     },
     "941": {
      "commits": 1,
@@ -12017,13 +12045,13 @@
      "commits": 0,
      "by": "measured",
      "adv": -3,
-     "n": 150
+     "n": 151
     },
     "1058": {
      "commits": 0,
      "by": "measured",
      "adv": 1,
-     "n": 357
+     "n": 359
     },
     "1063": {
      "commits": 1,
@@ -12095,7 +12123,7 @@
      "commits": 0,
      "by": "measured",
      "adv": -2,
-     "n": 79
+     "n": 80
     },
     "973": {
      "commits": 0,
@@ -12309,7 +12337,7 @@
      "commits": 0,
      "by": "measured",
      "adv": -5,
-     "n": 37
+     "n": 38
     },
     "971": {
      "commits": 0,
@@ -12339,7 +12367,7 @@
      "commits": 0,
      "by": "measured",
      "adv": -3,
-     "n": 95
+     "n": 96
     },
     "934": {
      "commits": 1,
@@ -12477,13 +12505,13 @@
      "commits": 1,
      "by": "measured",
      "adv": -12,
-     "n": 89
+     "n": 94
     },
     "957": {
      "commits": 0,
      "by": "measured",
      "adv": -4,
-     "n": 61
+     "n": 65
     },
     "960": {
      "commits": 1,
@@ -12495,7 +12523,7 @@
      "commits": 0,
      "by": "measured",
      "adv": -3,
-     "n": 13
+     "n": 14
     },
     "913": {
      "commits": 0,
@@ -12507,7 +12535,7 @@
      "commits": 0,
      "by": "measured",
      "adv": 1,
-     "n": 24
+     "n": 25
     },
     "909": {
      "commits": 0,
@@ -12585,7 +12613,7 @@
      "commits": 0,
      "by": "after a cancel",
      "adv": -4,
-     "n": 263
+     "n": 273
     },
     "968": {
      "commits": 0,
@@ -12883,7 +12911,7 @@
      "commits": 1,
      "by": "measured",
      "adv": -12,
-     "n": 16
+     "n": 18
     },
     "615": {
      "commits": 1,
@@ -12894,8 +12922,8 @@
     "900": {
      "commits": 1,
      "by": "after a cancel",
-     "adv": -6,
-     "n": 237
+     "adv": -6.0,
+     "n": 238
     },
     "903": {
      "commits": 0,
@@ -12935,13 +12963,13 @@
      "commits": 0,
      "by": "measured",
      "adv": -5,
-     "n": 657
+     "n": 667
     },
     "953": {
      "commits": 0,
      "by": "measured",
      "adv": -5,
-     "n": 116
+     "n": 117
     },
     "955": {
      "commits": 0,
@@ -12971,7 +12999,7 @@
      "commits": 0,
      "by": "measured",
      "adv": -5,
-     "n": 75
+     "n": 77
     },
     "970": {
      "commits": 0,
@@ -12983,7 +13011,7 @@
      "commits": 0,
      "by": "measured",
      "adv": 4,
-     "n": 51
+     "n": 52
     },
     "972": {
      "commits": 0,
@@ -13017,7 +13045,7 @@
      "commits": 1,
      "by": "measured",
      "adv": -43,
-     "n": 99
+     "n": 100
     }
    }
   },
@@ -13359,31 +13387,31 @@
      "commits": 0,
      "by": "measured",
      "adv": -3,
-     "n": 42
+     "n": 45
     },
     "900": {
      "commits": 0,
      "by": "measured",
      "adv": -4,
-     "n": 284
+     "n": 299
     },
     "901": {
      "commits": 1,
      "by": "measured",
      "adv": -6,
-     "n": 82
+     "n": 83
     },
     "902": {
      "commits": 0,
      "by": "measured",
      "adv": 2,
-     "n": 149
+     "n": 157
     },
     "903": {
      "commits": 0,
      "by": "measured",
      "adv": -4,
-     "n": 29
+     "n": 33
     },
     "937": {
      "commits": 1,
@@ -13521,13 +13549,13 @@
      "commits": 0,
      "by": "measured",
      "adv": -3,
-     "n": 8
+     "n": 9
     },
     "904": {
      "commits": 0,
      "by": "measured",
      "adv": 1,
-     "n": 246
+     "n": 248
     },
     "900": {
      "commits": 0,
@@ -13574,14 +13602,14 @@
     "986": {
      "commits": 1,
      "by": "after a cancel",
-     "adv": -6,
-     "n": 173
+     "adv": -6.0,
+     "n": 182
     },
     "989": {
      "commits": 1,
      "by": "after a cancel",
      "adv": -6.0,
-     "n": 110
+     "n": 114
     },
     "997": {
      "commits": 1,
@@ -13593,13 +13621,13 @@
      "commits": 1,
      "by": "measured",
      "adv": -11,
-     "n": 134
+     "n": 137
     },
     "917": {
-     "commits": 1,
+     "commits": 0,
      "by": "measured",
-     "adv": -38,
-     "n": 2
+     "adv": -4,
+     "n": 1
     },
     "918": {
      "commits": 0,
@@ -13624,12 +13652,6 @@
      "by": "measured",
      "adv": -11,
      "n": 6
-    },
-    "933": {
-     "commits": 1,
-     "by": "measured",
-     "adv": -11,
-     "n": 2
     }
    }
   },
@@ -13973,7 +13995,7 @@
      "commits": 0,
      "by": "measured",
      "adv": -3,
-     "n": 37
+     "n": 38
     },
     "1014": {
      "commits": 1,
@@ -14021,7 +14043,7 @@
      "commits": 1,
      "by": "measured",
      "adv": -10,
-     "n": 77
+     "n": 79
     },
     "1004": {
      "commits": 0,
@@ -14187,13 +14209,13 @@
      "commits": 1,
      "by": "measured",
      "adv": -6,
-     "n": 174
+     "n": 176
     },
     "605": {
      "commits": 1,
      "by": "measured",
      "adv": -8,
-     "n": 304
+     "n": 306
     },
     "611": {
      "commits": 0,
@@ -14227,13 +14249,13 @@
      "commits": 0,
      "by": "measured",
      "adv": -5,
-     "n": 318
+     "n": 319
     },
     "901": {
      "commits": 0,
      "by": "measured",
      "adv": -5,
-     "n": 66
+     "n": 67
     },
     "902": {
      "commits": 0,
@@ -14251,7 +14273,7 @@
      "commits": 1,
      "by": "measured",
      "adv": -6,
-     "n": 22
+     "n": 24
     },
     "944": {
      "commits": 0,
@@ -14275,7 +14297,7 @@
      "commits": 1,
      "by": "measured",
      "adv": -16,
-     "n": 18
+     "n": 19
     },
     "929": {
      "commits": 1,
@@ -14305,7 +14327,7 @@
      "commits": 0,
      "by": "measured",
      "adv": 3,
-     "n": 56
+     "n": 57
     },
     "937": {
      "commits": 0,
@@ -14711,13 +14733,13 @@
      "commits": 1,
      "by": "measured",
      "adv": -6,
-     "n": 213
+     "n": 222
     },
     "615": {
      "commits": 0,
      "by": "measured",
      "adv": -3,
-     "n": 19
+     "n": 21
     },
     "668": {
      "commits": 1,
@@ -14729,7 +14751,7 @@
      "commits": 0,
      "by": "after a cancel",
      "adv": 0,
-     "n": 201
+     "n": 209
     },
     "902": {
      "commits": 0,
@@ -14741,19 +14763,19 @@
      "commits": 1,
      "by": "after a cancel",
      "adv": -6,
-     "n": 257
+     "n": 271
     },
     "904": {
      "commits": 0,
      "by": "after a cancel",
      "adv": 3.0,
-     "n": 50
+     "n": 52
     },
     "1001": {
      "commits": 0,
      "by": "measured",
      "adv": 4,
-     "n": 80
+     "n": 84
     },
     "998": {
      "commits": 0,
@@ -14783,19 +14805,19 @@
      "commits": 1,
      "by": "measured",
      "adv": -8,
-     "n": 55
+     "n": 57
     },
     "976": {
      "commits": 0,
      "by": "measured",
      "adv": -4,
-     "n": 65
+     "n": 67
     },
     "977": {
      "commits": 0,
      "by": "measured",
      "adv": -3,
-     "n": 78
+     "n": 84
     },
     "978": {
      "commits": 0,
@@ -14865,7 +14887,7 @@
      "commits": 1,
      "by": "measured",
      "adv": -41,
-     "n": 78
+     "n": 83
     }
    }
   },
@@ -14975,6 +14997,12 @@
      "adv": 1,
      "n": 3
     },
+    "930": {
+     "commits": 0,
+     "by": "after a cancel",
+     "adv": 1,
+     "n": 11
+    },
     "931": {
      "commits": 0,
      "by": "measured",
@@ -15003,7 +15031,7 @@
      "commits": 1,
      "by": "measured",
      "adv": -8,
-     "n": 26
+     "n": 28
     },
     "917": {
      "commits": 0,
@@ -15115,13 +15143,13 @@
      "commits": 1,
      "by": "measured",
      "adv": -11,
-     "n": 481
+     "n": 484
     },
     "904": {
      "commits": 0,
      "by": "after a cancel",
-     "adv": 0.5,
-     "n": 72
+     "adv": 0,
+     "n": 73
     },
     "905": {
      "commits": 0,
@@ -15151,13 +15179,13 @@
      "commits": 0,
      "by": "measured",
      "adv": -3,
-     "n": 25
+     "n": 26
     },
     "986": {
      "commits": 0,
      "by": "after a cancel",
-     "adv": -4,
-     "n": 433
+     "adv": -4.0,
+     "n": 440
     },
     "990": {
      "commits": 0,

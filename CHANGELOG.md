@@ -2,6 +2,12 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.5.58 (2026-12-31, OD names and Drive cost, second part)
+- Bundled tools synced with T-315: (OD) on E. Honda's Sumo Step follow-ups and Zangief's Siberian Express.
+- Bundled tools synced with T-315 and T-316: every Drive bar counts for one combo.
+- Coaching rules: split a low anti-air rate into how often the player tried something and how often it worked before giving advice. Trying more is most of the gap between 1400-1599 and 1800+ MR. The Drive efficiency skill says which combo each bar counts for (T-315).
+- Bundled tools synced with T-319: seven more ordinary words allowed in the site's manual.
+
 ## 0.5.57 (2026-12-31, Hit confirms on the site, and three optimization skills)
 - Bundled tools: the hit confirm metrics are public. (T-313)
 - `sf6-coach-shog`: a "press window" term for links, the link's own frames plus 4 of input buffer. (T-313)
