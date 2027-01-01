@@ -2,6 +2,13 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.5.57 (2026-12-31, Hit confirms on the site, and three optimization skills)
+- Bundled tools: the hit confirm metrics are public. (T-313)
+- `sf6-coach-shog`: a "press window" term for links, the link's own frames plus 4 of input buffer. (T-313)
+- Two new skills, `coach-shog-optimization-combo-efficiency` and `coach-shog-optimization-confirm-efficiency`, with their scripts: would better combos or more hit confirms help a player more? (T-317)
+- The combo and confirm efficiency skills also suggest swaps for a player's most common combos and compare confirms with each MR band. (T-318)
+- New skill `coach-shog-optimization-neutralskip-defense`: what stopping jump-ins, raw Drive Rush and neutral skips is worth. (T-318)
+
 ## 0.5.56 (2026-12-31, Combo cost, OD names and hit confirms)
 - Bundled tools synced with T-310: the super and Drive cost of the move that starts a combo.
 - Bundled tools synced with T-311: (OD) on hits and knockdowns from the later parts of an OD special. (T-310)

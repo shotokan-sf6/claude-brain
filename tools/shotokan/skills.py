@@ -16,6 +16,8 @@ SHARED = ['shared-core-review', 'quick-review-report', 'full-review-report', 're
           'sf6-drive-efficiency', 'sf6-coach-shog', 'sf6-character-notes', 'sf6-fgc-glossary',
           'sf6-footsies-handbook-maj', 'sf6-coach-juzzy-sessions', 'sf6-coach-juzzy-tips', 'sf6-mr-band-coaching',
           'pull-buckler-replays', 'batch-record-replays', 'shotokan-report',
+          'coach-shog-optimization-combo-efficiency', 'coach-shog-optimization-confirm-efficiency',
+          'coach-shog-optimization-neutralskip-defense',
           'shotokan-player-styles']   # T-101 (2026-12-17): archetypes, set styles, spectra, labels
 # sf6-review-dashboard retired 2026-12-18 (T-100 S5): its datasets / lens references moved to full-review-report
 # Kept local (CLAUDE.md): creators' paid or session material, private hosts, non-SHOTOKAN skills.

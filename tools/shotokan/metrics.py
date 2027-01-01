@@ -1167,7 +1167,7 @@ for _c, _lab, _word, _what in _DI_CLS:
 # ---- hit confirms (T-313, shog 2026-12-31; shotokan/confirm.py, tables confirm_chances / confirm_windows, ingest step 'confirm').
 # Three separate numbers, never one combined, from 25 hits and 25 blocks: light strings and links as the share that commits on hit minus the
 # share on block; cancels, and the Drive Rush cancels beside them, as the two shares side by side without a gap.
-# Internal until the site shows them (the web code has to know the kind 'gap' first).
+# On the site since its Hit confirms sections; the two extras at the end (pressed late, blocked at 3 bars or less) are not shown there and stay internal.
 _HC = '2026-12-31'
 HC_MIN = 25
 HC_GAPS = ('light', 'link')
@@ -1183,6 +1183,13 @@ _HC_KINDS = (
     ('drc2mk', '2MK Drive Rush cancels', 'Drive', None, 'cancelled into Drive Rush', "first contacts, with a Drive bar in hand, with a cancelable 2MK, cancelled into Drive Rush. A 2MK can't be confirmed, so this is a "
      'buffer: compare the two shares with that in mind'),
 )
+_HC_15 = 'that has a hit confirm window of 15 frames or more (never a 2MK)'
+_HC_CHANCES = {   # what each hc_*_n base counts, the follow-up left out
+    'cancel': f'first contacts with a button {_HC_15}',
+    'light': 'strings that open with 2 or more lights, all hit or all blocked',
+    'link': 'first contacts with a button that links into a normal with a hit confirm window of 15 frames or more and is not plus on block',
+    'drc': f'first contacts, with a Drive bar in hand, with a button {_HC_15}',
+    'drc2mk': 'first contacts, with a Drive bar in hand, with a cancelable 2MK'}
 for _k, _lab, _g, _b, _did, _what in _HC_KINDS:
     if _k in HC_GAPS:
         ALL.append(Metric(f'confirm_{_k}_gap', f'Hit confirm: {_lab} (hit minus block, points)', _g, 'gap', num=f'hc_{_k}_hit_c', den=f'hc_{_k}_hit_n', num2=f'hc_{_k}_blk_c', den2=f'hc_{_k}_blk_n',
@@ -1191,15 +1198,15 @@ for _k, _lab, _g, _b, _did, _what in _HC_KINDS:
         R(f'confirm_{_k}_hit_pct', f'hc_{_k}_hit_c', f'hc_{_k}_hit_n', f'Hit confirm: {_lab} on hit (%)', _g, _b, since=_HC, min_n=HC_MIN, den2=f'hc_{_k}_blk_n', meaning=f'On hit, the share {_did.split(",")[0]}: {_what}.' + _HC_OUT),
         R(f'confirm_{_k}_block_pct', f'hc_{_k}_blk_c', f'hc_{_k}_blk_n', f'Hit confirm: {_lab} on block (%)', _g, 'lower' if _b else None, since=_HC, min_n=HC_MIN, den2=f'hc_{_k}_hit_n',
           meaning=f'On block, the share {_did.split(", ")[-1]}: {_what}.' + _HC_OUT),
-        B(f'hc_{_k}_hit_n', f'Hit confirm chances: {_lab}, on hit', f'How many there were on hit, whatever came next: {_what}.'),
-        B(f'hc_{_k}_blk_n', f'Hit confirm chances: {_lab}, on block', f'How many there were on block, whatever came next: {_what}.'),
+        B(f'hc_{_k}_hit_n', f'Hit confirm chances: {_lab}, on hit', f'Every chance on hit, whether the follow-up came out or not: {_HC_CHANCES[_k]}.' + _HC_OUT),
+        B(f'hc_{_k}_blk_n', f'Hit confirm chances: {_lab}, on block', f'Every chance on block, whether the follow-up came out or not: {_HC_CHANCES[_k]}.' + _HC_OUT),
     ]
 ALL += [
     R('confirm_cancel_late_pct', 'hc_cancel_hit_late', 'hc_cancel_hit_c', 'Hit confirm: committing cancels pressed 12+ frames after contact (%)', 'Offense', None, since=_HC, min_n=HC_MIN,
       meaning='Of the committing cancels on hit, the share whose last button came 12 or more frames after contact: late enough to be a reaction. Earlier ones are buffered or guessed. '
               'It reads the last press, so mashing reads late.' + _HC_OUT),
     R('confirm_drc_low_drive_pct', 'hc_drc_blk_low', 'hc_drc_blk_c', 'Blocked Drive Rush cancels at 3 bars or less (%)', 'Drive', 'lower', since=_HC, min_n=HC_MIN,
-      meaning='Of the Drive Rush cancels from a blocked button with a hit confirm window of 15 frames or more, the share made with 3 bars or less, where they cost the most (Theory #6).' + _HC_OUT),
+      meaning='Of the Drive Rush cancels from a blocked button with a hit confirm window of 15 frames or more, the share made with 3 bars or less, where they cost the most.' + _HC_OUT),
 ]
 
 BY_KEY = {m.key: m for m in ALL}
@@ -1218,7 +1225,7 @@ INTERNAL = frozenset({'mid_punish_pct', 'mid_punish_mv_pct', 'punish_windows_mid
                       'unsafe_blocked', 'unsafe_at_range', 'unsafe_at_range_pct', 'unsafe_at_range_punished_pct', 'lights_thrown',
                       'carry_flags', 'carry_rounds'}   # T-157 (2026-12-21): the corner carry check
                      | {m.key for m in ALL if any(x.startswith('act_') for x in m.stored())}   # T-250 (2026-12-26): active on wake-up / under pressure
-                     | {m.key for m in ALL if any(x.startswith('hc_') for x in m.stored())})   # T-313 (2026-12-31): hit confirms, until the site shows them
+                     | {'confirm_cancel_late_pct', 'confirm_drc_low_drive_pct'})   # T-313 (2026-12-31): the site shows hit shares, block shares and gaps, not these two
 assert INTERNAL <= set(BY_KEY), 'INTERNAL names a metric the registry lacks'
 
 

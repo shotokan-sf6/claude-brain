@@ -306,6 +306,7 @@ On reaction alone, it is easier to link a button on hit than to cancel a button 
 - **Hit observation window:** all the time there is to see the hit before the follow-up has to start (Cammy 5MP 28-30f, 2HP 32-35f).
 - **Hit confirm window:** the number the FGC quotes. For a link, the observation window minus the first button's recovery (Cammy 5MP 15-17f, 2HP 17-20f). For a cancel both windows are the same number.
 - **Link leniency:** how many frames the link itself allows (Cammy 5MP 1-3f).
+- **Press window:** link leniency + 4f of input buffer (Cammy 5MP 5-7f). It makes the link easier to time, not easier to confirm. Measured for a normal pressed during another normal's recovery: up to 4f early still comes out (98-99.5%), 5f early mostly doesn't (25%).
 
 **The 15f rule (2026-12-31): a hit confirm window under 15f can't be confirmed reliably; 15f or more can.**
 - **A single light mostly can't be confirmed:** 53 of 55 lights measured are under 15f (Dhalsim 2LP and Marisa 2LP are at 15f). So are 21 of 65 mediums, and no heavies (cancel windows, buttons with 100+ special cancels).

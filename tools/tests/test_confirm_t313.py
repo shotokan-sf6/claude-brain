@@ -441,21 +441,33 @@ def test_the_step_runs_after_what_it_reads():
     assert names.index('confirm') < names.index('commit') and 'confirm' in capturefacts.STRICT and capturefacts.KINDS[-1] == 'driveimpact'
 
 
-def test_nothing_reaches_the_publish_copy(tiny_db):
-    """The site doesn't know the kind 'gap' yet: it would show hit rates under a gap's name."""
+def test_the_shown_counters_reach_the_publish_copy(tiny_db):
+    """The site shows the hit shares, block shares and gaps: all their counters stay in the publish copy. The two numbers it doesn't
+    show are internal, and the counters only they use are taken out."""
     from shotokan import publishing as P
     con, db = tiny_db; _players(con)
-    con.executemany("INSERT INTO set_stats (set_key, player_id, metric, value) VALUES ('S1', 1, ?, 5)", [('hc_link_hit_n',), ('kept',)]); con.commit()
+    con.executemany("INSERT INTO set_stats (set_key, player_id, metric, value) VALUES ('S1', 1, ?, 5)", [(k,) for k in (*CO.KEYS, 'kept')]); con.commit()
     P.strip_private(db)
-    assert [r[0] for r in con.execute('SELECT metric FROM set_stats')] == ['kept']
+    assert {r[0] for r in con.execute('SELECT metric FROM set_stats')} == {'kept', *CO.KEYS} - {'hc_cancel_hit_late', 'hc_drc_blk_low'}
     mine = [m for m in M.ALL if any(k.startswith('hc_') for k in m.stored())]
-    assert len(mine) >= 20 and all(m.key in M.INTERNAL for m in mine)
+    assert {m.key for m in mine if m.key in M.INTERNAL} == {'confirm_cancel_late_pct', 'confirm_drc_low_drive_pct'}
+    assert {m.key for m in mine if m.kind == 'gap'} == {'confirm_light_gap', 'confirm_link_gap'}   # never a gap for cancels, never one score over all
+    assert all(m.min_n == 25 and m.den2 for m in mine if m.key not in M.INTERNAL and m.kind != 'base')   # 25 hits and 25 blocks, for a share too
+
+
+def test_a_base_describes_the_chances_not_the_follow_up():
+    """hc_*_n counts every chance; its text used to say 'whatever came next' and then that the button was cancelled into a super."""
+    for k in ('cancel', 'light', 'link', 'drc', 'drc2mk'):
+        for s in ('hit', 'blk'):
+            text = M.BY_KEY[f'hc_{k}_{s}_n'].meaning
+            assert text.startswith('Every chance on') and not any(x in text for x in ('cancelled into', 'linked on hit', 'pressed at the same time')), (k, s)
+    assert not any('Theory #' in m.meaning for m in M.ALL if m.key.startswith(('hc_', 'confirm_')))
 
 
 def test_metric_defs_carry_the_second_rate(tiny_db):
     con, _ = tiny_db
     assert con.execute("SELECT kind, num, den, num2, den2, min_n, internal FROM metric_defs WHERE key = 'confirm_link_gap'").fetchone() == (
-        'gap', 'hc_link_hit_c', 'hc_link_hit_n', 'hc_link_blk_c', 'hc_link_blk_n', 25, 1)
+        'gap', 'hc_link_hit_c', 'hc_link_hit_n', 'hc_link_blk_c', 'hc_link_blk_n', 25, 0)
 
 
 def test_no_outside_numbers():
