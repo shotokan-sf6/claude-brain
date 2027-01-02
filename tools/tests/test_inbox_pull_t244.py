@@ -585,9 +585,35 @@ def test_a_set_across_two_lists_is_held_not_split(w, names):
     w.approve([row(r) for r in early + late[:1]], name='ids_a.txt'); w.approve([row(r) for r in late[1:]], name='ids_b.txt')
     for r, *_ in early + late: w.there(r)
     for _ in range(3): w.pull()
-    assert w.runs == [[[r[0] for r in early]]] and 'other games of it are in ids_b.txt' in w.log()
+    assert w.runs == [[[r[0] for r in early]]] and ('other games of it are in ids_b.txt' if names else 'does not name its players') in w.log()
     RL.set_status('ids_a', 'cancel'); RL.set_status('ids_b', 'cancel'); w.approve([row(r) for r in early + late], name='ids_whole.txt'); w.pull()
     assert w.runs[1:] == [[[r[0] for r in late]]]
+
+
+@pytest.mark.parametrize('after', ['  [cell Rashid a]', ' [ids_x.txt] (src 1000000001)', ' (src 1000000001)  [cell Rashid a] [b]', ''])
+def test_labels_after_the_players_are_ignored(w, after):
+    """T-330: a label made every game nameless, so 205 of 300 waited for a stranger's list and four sets were cut in two"""
+    vs = 'P-Alpha (Ryu) vs P-Bravo (Ken)'
+    assert RL.players(f'2026-01-05 10:00 ranked: {vs}{after}') == (('P-Alpha', 'Ryu'), ('P-Bravo', 'Ken'))
+    rows = [(r, t, vs + after) for r, t, _ in _set3(w)]
+    w.approve([('TST000021', '2026-01-05 10:05', 'P-Charlie (Mai) vs P-Me (Cammy)')], name='ids_other.txt', focus=C[0]); w.approve(rows)
+    for r, *_ in rows: w.there(r)
+    w.pull(); assert w.runs == [[[r[0] for r in rows]]]
+
+
+def test_a_bracket_in_a_name_stays():
+    assert RL.players('2026-01-05 10:00 ranked: [ABC] One (Ryu) vs Two [x] (Ken)  [cell a]') == (('[ABC] One', 'Ryu'), ('Two [x]', 'Ken'))
+    assert RL.players('2026-01-05 10:00 ranked: One (Ryu) vs Two [x]') is None and RL.players(None) is None
+
+
+def test_approve_refuses_a_list_it_cannot_read(w, capsys):
+    """most comments unreadable: refused unless asked for; a few: said; a list without names isn't asked"""
+    bad = [(r, t, 'P-Alpha (Ryu) vs P-Bravo (Ken) - rerun') for r, t, _ in _set3(w)]
+    with pytest.raises(SystemExit, match='3 of 3 comments'): w.approve(bad)
+    assert w.sql('SELECT count(*) FROM review_lists') == [(0,)]
+    w.approve(bad, unnamed=True); assert w.sql('SELECT count(*) FROM review_lists') == [(1,)]
+    capsys.readouterr(); w.approve(_set3(w) + [('TST000009', '2026-01-05 15:00', 'somebody')]); assert "can't be read in 1 comments" in capsys.readouterr().out
+    w.approve([(r, t, '') for r, t, _ in _set3(w)]); assert "can't be read" not in capsys.readouterr().out
 
 
 def test_no_result_gets_into_the_run_log():

@@ -450,6 +450,9 @@ approved lists that are complete go through the normal `queue plan` and `queue r
 in `work\queue-<date>-auto-<list>\`. Everything else is imported and waits.
 - A list with games missing: after 2 hours without a new capture its complete sets run (`queue.group` on the list's own players and
   times); a set with a missing game waits for it, or for `review-lists release LIST`. A game without a Buckler time holds its whole list.
+- The players come from the list's comments (`2026-01-05 10:00 ranked: NAME (Character) vs NAME (Character)`). `(src CFN)` and labels in square
+  brackets after them are ignored. `approve` refuses a list when most comments can't be read (`--unnamed` approves it anyway): a game without
+  names is a set of its own, and waits when another list has any game within 30 minutes (T-330).
 - One run a round. The next round, up to 10 minutes later, looks at the share and reads the lists again, so a `cancel` or `hold` given
   during a run counts. A pull is one process: nothing is imported while its review runs (minutes since T-245), and the next round catches up.
 - Left to a person: shog's own games, a game without a focus player, a set the run skips (to be split), a set the patch check flags,

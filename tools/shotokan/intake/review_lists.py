@@ -97,16 +97,22 @@ def find(con, name):
     return hit[0]
 
 
+AFTER = re.compile(r'(?:\s*\(src \w+\)|(?<=[)\]])\s*\[[^\[\]]*\])\s*$')   # what a list's maker may put after the second character: (src CFN), [a label]
+
+
 def players(note):
-    """((name, character), (name, character)) from an IDs file comment, or None."""
+    """((name, character), (name, character)) from an IDs file comment, or None. Labels after the second character are ignored (T-330)."""
     m = W.COMMENT.match(note or '')
-    m = PLAYERS.match(re.sub(r'\s*\(src \w+\)\s*$', '', m.group(3)).strip()) if m else None
+    who = m.group(3).strip() if m else ''
+    while AFTER.search(who):
+        who = AFTER.sub('', who)
+    m = PLAYERS.match(who)
     return ((m[1].strip(), m[2]), (m[3].strip(), m[4])) if m else None
 
 
 # ---- the coordinator's commands --------------------------------------------------------------------------------------
 
-def approve(path, note, focus=None, focus_char=None):
+def approve(path, note, focus=None, focus_char=None, unnamed=False):
     rows, _ = W.parse(path)
     name = os.path.basename(path)
     if not rows:
@@ -122,6 +128,10 @@ def approve(path, note, focus=None, focus_char=None):
         raise SystemExit('refused: --focus takes CFN IDs (players rename)')
     if paths.PLAYER_CFN and str(paths.PLAYER_CFN) in focus:
         raise SystemExit("refused: your own sets aren't reviewed by themselves (T-244)")
+    odd = [r for r in rows if (m := W.COMMENT.match(r[4] or '')) and m.group(3).strip() and not players(r[4])]   # names nobody we can read; no names at all is a plain list
+    if 2 * len(odd) > len(rows) and not unnamed:
+        raise SystemExit(f"refused: the players can't be read in {len(odd)} of {len(rows)} comments, so sets would be held or cut in two (T-330). First one: "
+                         f'{odd[0][0]}  # {odd[0][4]}\nA comment reads: 2026-01-05 10:00 ranked: NAME (Character) vs NAME (Character). Correct the file, or add --unnamed')
     times = K.battle_log_times(extra_files=[path]); t = iso(now())
     con = _ro(); old = {x['list'] for x in lists(con)}; con.close()
     todo = [('INSERT INTO review_lists (list, note, focus, focus_char, status, approved_at, updated_at) VALUES (?,?,?,?,?,?,?) ON CONFLICT(list) DO UPDATE SET '
@@ -135,7 +145,8 @@ def approve(path, note, focus=None, focus_char=None):
                      (name, rid, pos, up, bt or (K.BATTLE_TYPES.get(bt2, bt2) if bt2 else None), com)))
     _write(todo, None)
     print(f"{name}: {len({r[0] for r in rows})} games approved{' again' if name in old else ''} for automatic Quick reviews"
-          + (f'; {untimed} without a Buckler time: the list waits until they have one (put them in the file and approve it again)' if untimed else ''))
+          + (f'; {untimed} without a Buckler time: the list waits until they have one (put them in the file and approve it again)' if untimed else '')
+          + (f"; the players can't be read in {len(odd)} comments: each of those games counts as a set of its own" if odd else ''))
     return name
 
 
@@ -199,8 +210,8 @@ def look(con, x, quiet_since=None, at=None):
     others = {r[0]: r for r in con.execute('SELECT replay_id, uploaded_at, battle_type, note, list FROM review_list_ids WHERE list<>? AND uploaded_at IS NOT NULL', (x['list'],)) if r[0] not in own}
     flagged = {f['replay_id'] for f in patches.check(con, [r[0] for r in todo if is_here[r[0]]])['flags']} if len(todo) > len(missing) else set()
     def bad(ids):
-        far = [others[i] for i in ids if i in others] or [o for i in ids if i in nameless for o in others.values() if _near(nameless[i], o[1])]
-        return (f'other games of it are in {far[0][4]}' if far else 'a game is missing' if not whole and missing & set(ids)
+        far = [others[i] for i in ids if i in others]; near = not far and any(_near(nameless[i], o[1]) for i in ids if i in nameless for o in others.values())
+        return (f'other games of it are in {far[0][4]}' if far else 'the list does not name its players and another list has games close by' if near else 'a game is missing' if not whole and missing & set(ids)
                 else 'the patch check flags a game' if flagged & set(ids) else None)
     nameless = {r[0]: r[1] for r in todo if not players(r[3])}   # whose set it is can't be told: any game of another list close by counts
     for ids in _sets(Q, todo + [o for o in others.values() if players(o[3])]):
@@ -435,12 +446,13 @@ def status(quiet_since=None, say=print):
 def main(argv):
     ap = argparse.ArgumentParser(prog='cli.py review-lists'); sub = ap.add_subparsers(dest='do', required=True)
     a = sub.add_parser('approve'); a.add_argument('file'); a.add_argument('--note', default=''); a.add_argument('--focus'); a.add_argument('--focus-char')
+    a.add_argument('--unnamed', action='store_true', help="approve a list whose comments don't name the players")
     sub.add_parser('status')
     for k in ('hold', 'release', 'cancel'):
         sub.add_parser(k).add_argument('list')
     a = ap.parse_args(argv)
     if a.do == 'approve':
-        approve(a.file, a.note, a.focus, a.focus_char)
+        approve(a.file, a.note, a.focus, a.focus_char, a.unnamed)
     elif a.do == 'status':
         from . import pull
         status(pull.load_state().get('last_new'))
