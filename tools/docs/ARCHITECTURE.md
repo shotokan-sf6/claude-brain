@@ -345,6 +345,11 @@ file). Rerunning after a failed set picks it up again and reuses the blind predi
 replay IDs (`review\folder.py stored_prediction`): it was stored before the analyzer ran, so it stays blind and is never
 replaced (2026-12-16).
 
+**A second prediction for comparison (T-331, 2027-01-01; `review\trial.py`).** For ranked sets `queue run` also stores `second` in the
+blind prediction's body: a pick and win chance from MR plus head to head, character matchup and recent form, the MR-only chance, and how many
+games stood behind each. It uses only games uploaded before the set. Its weights are fixed while the trial runs, and nothing grades, counts or
+shows it; missing data or an error is stored as `skipped`. The comparison rule is on the ticket.
+
 **Workers (T-245 stage 2, shog 2026-12-26; `queue run --workers N`, 3 by default, `--workers 0` = one set at a time as before):**
 ```
 this process, in set order   manifest 1 > predict 1 > store 1 > hand over 1 > manifest 2 > predict 2 > store 2 > hand over 2 ...

@@ -207,6 +207,10 @@ def _predict(s, D, F):
     opp = next(k for k in pl if k != F); fm, om = pl[F]['mr'], pl[opp]['mr']
     con = sqlite3.connect(f'file:{paths.DB}?mode=ro', uri=True)
     h = DB.history(con, s['opp_cfn'], s['oc'], s['focus_cfn'], s['fc'], (s['times'] or [s['before']])[0], [])
+    second = None
+    if s['ranked']:   # T-331: kept beside the MR prediction for a later comparison; never graded, printed or shown
+        from . import trial
+        second = trial.safe(con, dict(name=F, cfn=s['focus_cfn'], char=s['fc'], mr=fm), dict(name=opp, cfn=s['opp_cfn'], char=s['oc'], mr=om), s['times'][0] if s['times'] else None)
     con.close()
     prior = len(h['vs_player']); ng = len(s['ids']); od = (m.get('mr_odds') or {}).get(F)
     if s['ranked']:
@@ -235,6 +239,8 @@ def _predict(s, D, F):
                 set=f"{kind}: {F} ({s['fc']}, {ctl(F)}, {fm} MR) vs {opp} ({s['oc']}, {ctl(opp)}, {om} MR).", seen_before_writing=seen, inputs=inp,
                 players=[dict(player=F, character=s['fc'], plan=fplan, path=fplan), dict(player=opp, character=s['oc'], plan=gen(s['oc']), path=gen(s['oc']))],
                 winner=fav, score=score, confidence=conf, key_factors=['MR gap', 'Neutral and punishes', 'Drive economy'], replays=s['ids'])
+    if second:
+        spec['second'] = second
     FD.predict(D, spec)
     print(f"  predicted {fav} {score} ({conf}) | {inp}", flush=True)
     spec['manifest'] = m

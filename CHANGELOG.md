@@ -2,6 +2,10 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.5.64 (2027-01-01, Second prediction for comparison, and buffer the DP after a throw)
+- Ranked sets store a second prediction beside the MR one, for a later comparison only (T-331).
+- Coaching rule: buffer the DP motion after every throw attempt and press the button on a jump, with the numbers behind it.
+
 ## 0.5.63 (2027-01-01, Review lists read labelled comments; DP during recovery)
 - Bundled tools: automatic reviews read a list's player names when a label follows them, and say when they can't. (T-330)
 - `sf6-coach-shog`: start the DP while your own button is still recovering, with how often each MR band does it. (T-330)
