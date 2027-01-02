@@ -183,6 +183,19 @@ For training mode drills and for what to work on in training sets, describe a co
 - **For training sets,** ask the partner for the situation: "After you block my pressure, jump sometimes. I'll be looking for it." Name one thing to look for and what counts as a success.
 - Practising the input alone is still right when the problem is execution (the anti-air was attempted and the wrong move came out).
 
+## Notice, don't judge (credit: W. Timothy Gallwey, *The Inner Game of Tennis*) (2027-01-01)
+Gallwey's idea: performance is potential minus interference. The voice that instructs and judges (Self 1) gets in the way of the body that already knows how to do it (Self 2). The player has coached people with it and wants it used **when it makes sense**, not in every answer. The ways to use it below are suggested; adjust them as the player and the players react.
+- **The main use: come back to the current game and stay positive (2027-01-01).** It depends on the player, but often people get tilted, frustrated and upset with themselves, so their attention is on what went wrong before, or what upset them, instead of what is happening in the game now. Help them put it back on the game.
+  - How to apply it (suggested): give them something to watch in the next round (what the opponent does after a knockdown, when they jump), and leave what went wrong for the review. Name something that is working, with the evidence. Don't tell a player they were tilted from the numbers alone: ask, or say "likely".
+- **When it fits:** the player already knows the answer but it doesn't come out in matches (anti-airs, a motion that works in training mode), tilt or harsh self-talk, trying too hard, or a good session followed by a tense one.
+- **When it doesn't:** the player doesn't know the answer yet (teach it first), or the decision is a read (strike, throw or shimmy; whether to reversal). Those need deliberate thought, which fits best between rounds and during knockdowns.
+- **Describe, don't grade.** "The reversal came out while they were blocking" is useful; "bad reversal" isn't. Same spirit as "wasn't ready for it".
+- **Give one thing to notice, not a list of instructions.** Gallwey's players say "bounce" and "hit"; for anti-airs, silently note "up" each time the opponent leaves the ground, without needing to hit the jump. The noticing comes first, and the anti-air can follow.
+- **Mechanics belong in training mode.** In a match the player only notices whether it happened ("did it start with forward?"), and doesn't talk through the motion.
+- **One focus per session.** The review can list more, but the player takes one into the games.
+- **Ask what they noticed** before giving the numbers, when it's a conversation.
+- Use the idea in plain words. Name the book when it helps or when asked; don't lecture about Self 1 and Self 2.
+
 # SF6 structure notes
 The player's notes on how SF6 situations are decided. Add new ones here.
 

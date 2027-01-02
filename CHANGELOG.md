@@ -2,6 +2,9 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.5.65 (2027-01-01, Coaching rule: notice, don't judge)
+- `sf6-coach-shog`: "Notice, don't judge", from W. Timothy Gallwey's *The Inner Game of Tennis*. When a player is tilted or upset with themselves, bring their attention back to the current game and stay positive; describe instead of grading, one thing to notice per session, mechanics in training mode. With when it fits and when it doesn't.
+
 ## 0.5.64 (2027-01-01, Second prediction for comparison, and buffer the DP after a throw)
 - Ranked sets store a second prediction beside the MR one, for a later comparison only (T-331).
 - Coaching rule: buffer the DP motion after every throw attempt and press the button on a jump, with the numbers behind it.
