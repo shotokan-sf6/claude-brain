@@ -2609,7 +2609,7 @@ def analyze(path, game_no, focus):
     # blocked, empty...) and whether the defender was free to anti-air it
     pass   # shared_core_antiair is imported at the top (2026-12-01)
     jumpins = shared_core_antiair.jump_ins(fr, names, side_name, side_char, other, mname, pretty, rid, shared_core_antiair.perfect_parries(d),
-                                           modern=shared_core_antiair.modern_sides(info))
+                                           modern=shared_core_antiair.modern_sides(info), fbs=shared_core_antiair.fireballs(d, side_char))
     import shared_core_doll   # Blanka-chan dolls from the projectile log (2026-12-12)
     dolls = shared_core_doll.dolls(fr, names, side_name, other, mname, rid, d.get('projectiles'))
     import shared_core_projectiles   # every projectile / object from the projectile log: outcome, response, reward (2026-12-13)
@@ -2791,7 +2791,8 @@ def main():
             L.append(f"  {p}: arc specials faced (Sumo Smash, Devil Reverse, Burn Kick ...; not in the jump-ins below) {ac['arc_faced']}, free for {ac['arc_faced_free']}: "
                      f"anti-aired {rate(ac['arc_faced_aa'], ac['arc_faced_free'])}, stopped {rate(ac['arc_faced_stopped'], ac['arc_faced_free'])}")
         L.append(f"  {p}: faced {m['jump_ins']}, free for {m['jump_ins_free']}: anti-aired {rate(m['jump_ins_anti_aired'], m['jump_ins_free'])}, stopped {rate(m['jump_ins_stopped'], m['jump_ins_free'])}; "
-                 f"hit {m['jump_ins_hit']}, blocked {m['jump_ins_blocked']} (opened afterwards {m['jump_ins_blocked_opened']}), empty {m['jump_ins_empty']}; busy {m['jump_ins_busy']} (hit {m['jump_ins_busy_hit']}, blocked {m['jump_ins_busy_blocked']})")
+                 f"hit {m['jump_ins_hit']}, blocked {m['jump_ins_blocked']} (opened afterwards {m['jump_ins_blocked_opened']}), empty {m['jump_ins_empty']}; busy {m['jump_ins_busy']} (hit {m['jump_ins_busy_hit']}, blocked {m['jump_ins_busy_blocked']})"
+                 + (f"; stopped by their own fireball {m['jump_ins_by_fireball']} (no anti-air needed, so neither free nor busy)" if m['jump_ins_by_fireball'] else ''))
         if 'jump_ins_ctx_n' in m:   # by context (2026-12-15): what came right before the jump (jumper's view)
             L.append('    by context: ' + '; '.join(f"{lab} {m['jump_ins_' + c]} (anti-aired {rate(m['jump_ins_' + c + '_aa'], m['jump_ins_' + c + '_free'])} when free)"
                                                    for c, lab in (('outpress', 'out of their pressure'), ('inpress', "in the jumper's pressure"), ('kd', 'knockdown'), ('throw', 'throw / tech'), ('neutral', 'neutral'))
@@ -2802,6 +2803,10 @@ def main():
                      + (', '.join(f"{lab} {m[f'jump_ins_{c}_none']}/{m[f'jump_ins_{c}_ans']}" for c, lab in AA.SITUATIONS if m[f'jump_ins_{c}_ans']) or 'none'))
         if any(m.get(f'jump_ins_{z[0]}') for z in AA.ZONES):   # T-326: jumps during their own button or throw
             L.append('    during their own button or throw, by frames left before the jump arrives: ' + ', '.join(f"{w} {m[f'jump_ins_{c}']} " + ('(still in that move when the jump arrives: an answer would take inhuman reaction time, not a missed anti-air)' if c == 'nt' else f"(not ready {m[f'jump_ins_{c}_none']}/{m[f'jump_ins_{c}_ans']} when free)") for c, w, _, _ in AA.ZONES if m[f'jump_ins_{c}']))
+        for c, _, w in AA.FB_KINDS:   # T-329: jumps at their own fireball
+            if m.get(f'jump_ins_fb{c}'):
+                L.append(f"    after their own fireball ({w}), by frames left from being free of it to the jump's arrival: " + ', '.join(f"{z[1]} {m[f'jump_ins_fb{c}_{z[0]}']}" + (' (an answer would take inhuman reaction time, not a missed anti-air)' if z[0] == 'nt' else '') for z in AA.FB_ZONES if m[f'jump_ins_fb{c}_{z[0]}'])
+                         + f"; anti-aired {rate(m[f'jump_ins_fb{c}_aa'], m[f'jump_ins_fb{c}_time'])} with time")
     CTXW = dict(out_of_pressure='out of pressure', own_pressure='own pressure', knockdown='knockdown', throw='throw / tech')
 
     def ctx_note(x):   # ", own pressure -3f" / ", knockdown -40f (defender)"; nothing for neutral or rows without a context
@@ -2814,11 +2819,12 @@ def main():
         a = {'misinput': f"misinput: {x.get('answer_move') or 'nothing came out'}", 'anti-air lost': 'anti-air lost', 'none': 'not ready', 'late': 'anti-air special too late', 'throw': 'throw input (throw or tech)'}.get(x.get('answer'))
         w = {'defender': "after the defender's whiff", 'jumper': "after the jumper's whiff"}.get(x.get('after_whiff'))
         n = x.get('frames_left'); left = None if n is None else f"{n}f left after the defender's own button" if n > 0 else "no frames left after the defender's own button (an answer would take inhuman reaction time)"
-        return ''.join(f', {t}' for t in (a, w, left) if t)
+        q = x.get('fireball_left'); ball = None if q is None or x.get('fireball_hit') else f"{'fireball trap, ' if x['fireball_situation'] == 'trap' else ''}" + (f"{q}f left after {x['fireball_move']}" if q > 0 else f"no frames left after {x['fireball_move']} (an answer would take inhuman reaction time)")
+        return ''.join(f', {t}' for t in (a, w, left, ball) if t)
     for x in jin:
         L.append(f"  {x['game_id'][:3]} R{x['round']} @{x['round_timer']} {x['jumper']} {x['direction']} jump{' ' + x['jump_attack'] if x['jump_attack'] else ''} at {x['defender']}: {x['result']}"
                  f"{' with ' + x['anti_air_with'] if x['anti_air_with'] else ''}{' (pressed ' + x['pressed'] + ')' if x['pressed'] and not x['anti_air_with'] else ''}"
-                 f"{', opened up after' if x['opened'] else ''} [{'free' if x['defender_free'] else 'busy'}{aa_note(x)}, from {sq(x['distance'])}{ctx_note(x)}]")
+                 f"{', opened up after' if x['opened'] else ''} [{'free' if x['defender_free'] else 'no answer needed' if x['result'] == AA.BY_FIREBALL else 'busy'}{aa_note(x)}, from {sq(x['distance'])}{ctx_note(x)}]")
     L.append('# Neutral skips (teleport, Dragonlash Kick, Spin Knuckle, Hooligan...: one move that skips footsies; not counted as jump-ins)')
     for p in sorted(set(x['user'] for x in skp)):
         xs = [x for x in skp if x['user'] == p]

@@ -284,6 +284,7 @@ Database and outputs
   jumps backfill [--read] [--set KEY | --sets A,B|@FILE] [--workers N] [--again]   what the defender did about each stored jump, from
                                           the captures (T-321); --read fills the cache without the lock, goes on where it stopped
   jumps answers [--player CFN|NAME] [--char C] [--since DATE] [--ranked]   the answers by MR band, 'not ready' by situation and by frames left, DP input time (T-326; reads only)
+  jumps fireballs [--player CFN|NAME] [--char C] [--since DATE] [--ranked]   jumps at a player's own fireball by the time left, one fireball and a trap apart (T-329; reads only)
                                           (shared_core_antiair.ARC_SPECIALS) and the jump-in counters recounted, no re-analysis (backs up
                                           first); arc specials by character and the anti-air rate with / without them by MR band
   counterflags backfill [--set KEY] [--workers N] [--no-backup]  the per-game counter-flags fact (set_stats / game_stats cf_games,
@@ -1633,15 +1634,15 @@ def _main(argv=None):
             r = JA.write(db, only, a.workers, again=a.again)
             for w in ('skipped', 'unmatched', 'failed'): print(f"{w}: {len(r[w])}" + (' ' + ', '.join(r[w]) if r[w] else ''))
             print(f"{r['sets']} sets, {r['games']} games, {r['rows']} jumps written; {r['written_before']} sets were already done")
-            if r['failed']: sys.exit(1)
-        elif sub == 'answers':
+            if r['failed'] or r['unmatched'] or r['skipped']: sys.exit(1)   # T-329: sets left as they were, so `code finish` stops here; a full run has none
+        elif sub in ('answers', 'fireballs'):
             from shotokan import jumpanswers as JA, focus as FO
-            ap = argparse.ArgumentParser(prog='cli.py jumps answers'); ap.add_argument('--player'); ap.add_argument('--char'); ap.add_argument('--since'); ap.add_argument('--ranked', action='store_true')
+            ap = argparse.ArgumentParser(prog=f'cli.py jumps {sub}'); ap.add_argument('--player'); ap.add_argument('--char'); ap.add_argument('--since'); ap.add_argument('--ranked', action='store_true')
             a = ap.parse_args(rest); con = store.connect(db, readonly=True)
             pid = FO.resolve_player(con, a.player) if a.player else None
-            print(JA.table(con, pid, a.char, a.since, a.ranked)); con.close()
+            print((JA.table if sub == 'answers' else JA.fireball_table)(con, pid, a.char, a.since, a.ranked)); con.close()
         else:
-            sys.exit('jumps retype [--set KEY] | table | backfill [--read] [--set KEY | --sets A,B] [--workers N] [--again] | answers [--player CFN|NAME]')
+            sys.exit('jumps retype [--set KEY] | table | backfill [--read] [--set KEY | --sets A,B] [--workers N] [--again] | answers | fireballs [--player CFN|NAME]')
         return
     if cmd == 'superjump':   # 2026-12-16: C. Viper's super jumps, DRIVE_RUSH in usage (shotokan/superjump.py)
         from shotokan import store, superjump as SJ

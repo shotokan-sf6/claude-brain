@@ -58,6 +58,14 @@ _Avoid_: missed anti-air, didn't anti-air
 The frames between being free of one's own button or throw and the usual arrival of a jump that started during it. Four zones: no time (0 or fewer), 1 to 6, 7 to 14, 15 or more. No time means still in that button when the jump usually arrives: answering it would take inhuman reaction time, so it is not a missed anti-air.
 _Avoid_: recovery time
 
+**Stopped by the fireball**:
+A jump that ended with the defender's own fireball hitting the jumper. Not an anti-air: none was needed, so it is on neither side of the anti-air rate.
+_Avoid_: fireball anti-air
+
+**Fireball trap**:
+The opponent blocks a fireball and the next one comes so soon that the thrower is free before a jump over it arrives. It is open when a jump on the first possible frame would leave 1 frame or more; with 8 or more there is time for a whole DP input. It gets its time from how long the fireball flies, so it depends on the distance. Not said of A.K.I., whose fireballs linger.
+_Avoid_: fireball loop, true blockstring
+
 **DP input time**:
 The frames from the first direction of a 623 motion to its button, both counted. Apart from the move's startup, and often begun during the recovery of the button before. Late DPs and DPs out of a held walk or crouch are left out.
 _Avoid_: reaction time, DP speed

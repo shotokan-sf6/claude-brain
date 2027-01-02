@@ -16,6 +16,9 @@ within IN_RANGE of the defender (centre to centre; round start is 3.0 apart). Re
   blocked       the defender blocked it (the jumper lands plus and starts offense); `opened` = the defender was hit within
                 OPEN_FRAMES after that block
   landing punished  the jump whiffed and the jumper was hit right after landing (in range, no attack or a whiffed one)
+  fireball      the first thing that happened was the defender's fireball hitting the jumper, in the air or on landing (T-329, 2027-01-01, `hit_by_fireball`):
+                a group of its own, not an anti-air. No anti-air was needed, so these jumps are not among the free ones either, and not among
+                the busy ones
   empty         landed in range with no contact either way (an empty jump into a throw or low, or nothing)
 Whether the defender could anti-air it:
   free          at some point from REACT frames after the jump started to AA_LEAD frames before the jumper's attack
@@ -68,6 +71,14 @@ was still out, or had ended at most WHIFF_WINDOW frames before the jump started 
 Time for an anti-air (T-326, 2027-01-01): `frames_left` (`frames_left()`) = frames from the defender being free of their own ground normal or
 throw, when that was out as the jump started, to the jump's usual arrival; ZONES are shog's no time (0 or fewer) / 1-6 / 7-14 / 15+. `dp_input` (`dp_input()`) =
 how long the DP they answered with took to input (so never a late one's). `dp_time()` puts the two together.
+Time after a fireball (T-329, 2027-01-01): `fireball_situation`, `fireball_move`, `fireball_left` and `fireball_hit` when the jump started with a fireball of the
+defender's on its way, thrown from the ground (`fireball_before`). Kept apart from `frames_left`, which is for normals and throws.
+  neutral        one fireball on its own: no other one of theirs in the FB_APART frames before it, and the jumper not stunned or knocked down when its throw began
+  trap           the jumper had blocked a fireball, the next one was started at most TRAP_GAP frames after that block ended, and the jump came after the block
+  other          any other order: thrown less than REACT frames into the jump (before they could have seen it), soon after another one that wasn't blocked,
+                 in a blockstring or on a wake-up; and a trap of A.K.I.'s (NO_TRAP), whose fireballs linger, so the timing isn't a trap's
+`fireball_left` = frames from being free of the throw (shared_core_projectiles.throws: as seen, not a listed total) to the jump's usual arrival. FB_ZONES, the
+boundaries of dp_time: no time (0 or fewer: an answer would take inhuman reaction time, never a missed anti-air) / 1-7 / 8 or more.
 `late_read` (in the analyzer's rows, not stored) = a late press could be read for this defender: Classic controls and a motion in LATE_MOTIONS.
 """
 import re
@@ -93,6 +104,7 @@ ATTACKS = ('ATCK', 'SPECIAL', 'SUPER', 'THROW', 'CATCH')
 GROUND_Y = 0.05
 ANTI_AIRED = ('anti-air', 'air-to-air', 'trade')
 ANSWERED = ANTI_AIRED + ('parried', 'perfect parried', 'landing punished')   # stopped: the jump-in got nothing
+BY_FIREBALL = 'fireball'   # the defender's fireball hit the jumper: not an anti-air, and not a jump they had to answer (T-329)
 SUPER_JUMP = 'BAS_Hi_JUMP'   # C. Viper's High Jump (shared_core_analyze.SUPER_JUMP)
 
 
@@ -317,7 +329,7 @@ def late_press(fr, d, ref, char, motions):
 # ---- time for an anti-air (T-326, 2027-01-01)
 # When a jump-in makes contact, frames after the jump started: the median of the jumper character's hit and blocked jumps, forward and neutral (every stored
 # game, 2027-01-01; half of them are within 2 frames of it). Recheck after a patch or a new character.
-ARRIVES = 38
+ARRIVES = PJ.JUMP_ARRIVES
 ARRIVES_OTHER = {
     'forward': {'Dee Jay': 36, 'Juri': 36, 'AKI': 37, 'Blanka': 37, 'Guile': 37, 'Luke': 37, 'Rashid': 37, 'Sagat': 37, 'Alex': 39, 'Ed': 39, 'Zangief': 39, 'Lily': 40, 'Chun-Li': 42, 'Dhalsim': 43},
     'neutral': {'Luke': 36, 'Rashid': 36, 'AKI': 37, 'Akuma': 37, 'Blanka': 37, 'Guile': 37, 'Ryu': 37, 'Sagat': 37, 'Terry': 37, 'Dee Jay': 39, 'Ed': 39, 'JP': 39, 'Zangief': 39,
@@ -381,6 +393,56 @@ def dp_time(left, frames=DP_FRAMES):
     DP comes out with it (95% of 8,097); out DP_AHEAD before the arrival it stops the jump, so 'after' starts at left = frames: 1-7 and 8 or more at 8."""
     if left is None: return None
     return 'none' if left < DP_AHEAD else 'after' if left - (frames - 1) >= DP_AHEAD else 'early'
+
+
+# ---- jumps at a fireball (T-329, 2027-01-01)
+TRAP_GAP = 12       # frames after the first block ended in which the next throw still belongs to the trap
+FB_APART = 60       # frames between a fireball's end (or its block's) and the next throw from which the next one stands on its own
+NO_TRAP = PJ.NO_TRAP  # A.K.I.: their fireballs are their own case, no trap is claimed
+FB_ZONES = (('nt', 'no time', None, 0), ('f1', '1-7 frames', 1, DP_FRAMES - 1), ('f8', '8 frames or more', DP_FRAMES, None))   # as dp_time
+FB_KINDS = (('n', 'neutral', 'one fireball'), ('t', 'trap', 'fireball trap'))   # (code, fireball_situation, words); 'other' has no counters
+
+
+def fireballs(d, side_char):
+    """What jump_ins needs about a loaded capture's fireballs: {side: (throws from the ground, every fireball object, air ones too, the contact frames of the other objects)}."""
+    fr = d['frames']; sp = PJ.load_speeds(); fb = {'p1': [], 'p2': []}; rest = {'p1': set(), 'p2': set()}
+    inst = PJ.instances(d.get('projectiles'), {f['i']: k for k, f in enumerate(fr) if 'i' in f}, d.get('projectile_pos'))
+    for o in inst:
+        if o['side'] in fb and (sp.get(side_char[o['side']], {}).get(str(o['master'])) or {}).get('kind') == 'fireball': fb[o['side']].append(o)
+        elif o['side'] in rest and o['kc'] is not None: rest[o['side']].add(o['kc'])
+    th = PJ.throws(fr, side_char, inst, sp)
+    return {s: (th[s], fb[s], rest[s]) for s in fb}
+
+
+def hit_by_fireball(fr, d, at, objs, rest=()):
+    """True when the jumper, hit on frame at, was hit by a fireball of side d and by nothing else of theirs. The log has its contact on that frame, or the fireball
+    touched something before and is still there (the log keeps the first contact only), unless another object of theirs touched on that frame (`rest`).
+    A strike of d's on that frame says no: a strike stops its owner on the frame it lands (16,559 of 17,032 other anti-airs, 2027-01-01), a fireball doesn't
+    (1,375 of 1,384). In a trade the stop is no sign, as d is hit too (by the jumper's attack) and stops for that: there only a contact on that very frame counts,
+    so a button or DP that traded while a fireball was on screen stays a trade."""
+    def hurt(k): return fr[k][d].get('act_st_name') == 'DAMAGE' and fr[k - 1][d].get('act_st_name') != 'DAMAGE'
+    def stopped(k): return k < len(fr) and (fr[k][d].get('hitstop') or 0) > (fr[k - 1][d].get('hitstop') or 0) and not hurt(k)
+    if stopped(at) or stopped(at + 1): return False
+    live = [o for o in objs if o['kc'] is not None and not (o['code'] or 0) & 0x02000000]
+    if hurt(at): return at not in rest and any(o['kc'] == at for o in live)
+    return any(abs(o['kc'] - at) <= 1 or at not in rest and o['kc'] < at and o['ke'] is not None and at <= o['ke'] for o in live)
+
+
+def fireball_before(fr, j, T, s0, arrival, char):
+    """(situation, throw, frames left) of side d's throws T for the jump of side j that started on s0, or None: the last fireball still on its way then, or thrown
+    before they could have seen the jump."""
+    i = next((i for i in range(len(T) - 1, -1, -1) if T[i]['ks'] < s0 + REACT and fr[T[i]['ks']]['round'] == fr[s0]['round']), None)
+    if i is None or s0 >= T[i]['end'] or T[i]['due'] is None: return None
+    t = T[i]; p = T[i - 1] if i and fr[T[i - 1]['ks']]['round'] == fr[s0]['round'] else None; sit = 'other'
+    if t['ks'] <= s0:
+        if p and p['outcome'] == 'blocked' and p['kb'] is not None and s0 >= p['kb'] and t['ks'] <= p['kb'] + TRAP_GAP: sit = 'other' if char in NO_TRAP else 'trap'
+        elif not (p and t['ks'] - (p['kb'] or p['end']) < FB_APART) and not _bs(fr[t['ks']], j) and _st(fr[t['ks']], j) not in KD_RUN + ('DEF', 'UKEMI'): sit = 'neutral'
+    return sit, t, s0 + arrival - t['due']
+
+
+def fb_zone(left):
+    """The FB_ZONES code of a fireball_left value; None for None."""
+    return None if left is None else next(c for c, _, lo, hi in FB_ZONES if (lo is None or left >= lo) and (hi is None or left <= hi))
 
 
 def went_for(fr, d, k, motion, since, out, label=None):
@@ -514,8 +576,9 @@ def modern_sides(info):
     return {s: None if info.get(f'{s}_control') is None else info.get(f'{s}_control') == 1 for s in ('p1', 'p2')}
 
 
-def jump_ins(fr, names, side_name, side_char, other, mname, pretty, rid, perfect, modern=None):
-    """perfect: perfect_parries(d) of the same capture. modern: modern_sides(info); without it no motion is read (aa_special None)."""
+def jump_ins(fr, names, side_name, side_char, other, mname, pretty, rid, perfect, modern=None, fbs=None):
+    """perfect: perfect_parries(d) of the same capture. modern: modern_sides(info); without it no motion is read (aa_special None).
+    fbs: fireballs(d, side_char); without it no fireball is read (a jumper one hit counts as anti-aired, and the rows have no fireball_* fields)."""
     out = []; whiffs = {s: whiffed_normals(fr, names, s, other[s], mname) for s in ('p1', 'p2')}
     motions = {s: motions_of(side_char[s], (modern or {}).get(s)) for s in ('p1', 'p2')}
 
@@ -557,6 +620,8 @@ def jump_ins(fr, names, side_name, side_char, other, mname, pretty, rid, perfect
                 elif perfect[d].get(x, -1) >= s0: res = 'perfect parried'   # no blockstun (T-292)
                 elif db: res = 'parried' if D.get('act_st_name') == 'PARRY' else 'blocked'
                 if res: at = x; break
+            stopped = res   # was / was_free: how the rows stored before the fireball group (T-329) read
+            if fbs and res in ANTI_AIRED + ('landing punished',) and hit_by_fireball(fr, d, at, *fbs[d][1:]): res = BY_FIREBALL
             if jmove and is_neutral_skip(pretty(jmove, side_char[j])):   # e.g. a jump into an air Yoga Teleport: a neutral skip, not a jump-in
                 k = land; continue
             jtype = 'super jump' if sj else (ARC if jmove and is_arc_special(pretty(jmove, side_char[j]), side_char[j]) else 'jump')
@@ -567,7 +632,8 @@ def jump_ins(fr, names, side_name, side_char, other, mname, pretty, rid, perfect
             ref = at if at is not None else land
             w0, w1 = s0 + REACT, ref - AA_LEAD
             free = any(fr[x][d].get('act_st_name') in FREE for x in range(w0, max(w0, w1) + 1))
-            if res in ANSWERED: free = True   # they answered it, so they could (pressing the anti-air itself isn't 'busy')
+            was_free = free or stopped in ANSWERED   # they answered it, so they could (pressing the anti-air itself isn't 'busy')
+            free = was_free and res != BY_FIREBALL   # hit by their fireball: nothing left to answer
             pressed = None
             for x in range(w0, ref + 1):
                 if fr[x][d].get('act_st_name') in ATTACKS and fr[x - 1][d].get('act_st_name') not in ATTACKS:
@@ -582,6 +648,9 @@ def jump_ins(fr, names, side_name, side_char, other, mname, pretty, rid, perfect
                     st_ = fr[x][d].get('act_st_name')
                     if st_ in ATTACKS: aa_by = mname(names, d, fr[x][d].get('action_id')); break
             ctx, gap, cside = jump_context(fr, j, d, s0)
+            fb = fireball_before(fr, j, fbs[d][0], s0, arrives(side_char[j], dirn), side_char[d]) if fbs and jtype == 'jump' else None
+            fb_cols = {} if fbs is None else dict(was=stopped or 'empty', was_free=was_free, fireball_situation=fb and fb[0], fireball_move=label_at(d)(fb[1]['k0']) if fb else None, fireball_left=fb and fb[2],
+                                                  fireball_hit=1 if res == BY_FIREBALL else 0 if fb else None)
             ans, ans_move, aa_sp = answer_of(fr, d, s0, ref, res, side_char[d], label_at(d), motions[d], pretty(aa_by or pressed, side_char[d]) if aa_by or pressed else None) if free else (None,) * 3
             out.append(dict(game_id=rid, round=rnd + 1, round_timer=fr[s0]['round_timer'], frame=s0, jumper=side_name[j], defender=side_name[d],
                             direction=dirn, jump_attack=pretty(jmove, side_char[j]) if jmove else None, result=res,
@@ -593,7 +662,7 @@ def jump_ins(fr, names, side_name, side_char, other, mname, pretty, rid, perfect
                             answer=ans, answer_move=ans_move, aa_special=aa_sp, after_whiff=after_whiff(fr, whiffs, j, d, s0) if ctx == 'neutral' else None,
                             frames_left=frames_left(fr, d, s0, ref, arrives(side_char[j], dirn), label_at(d)) if jtype == 'jump' else None,
                             dp_input=dp_input(fr, d, s0, ref, side_char[d], label_at(d), motions[d]) if aa_sp and ans != 'misinput' else None,
-                            late_read=bool(late_motions(side_char[d], motions[d]))))
+                            late_read=bool(late_motions(side_char[d], motions[d])), **fb_cols))
             k = land
     return out
 
@@ -688,9 +757,10 @@ def summary(rows, name):
                 jump_ins_anti_aired=sum(x['result'] in ANTI_AIRED for x in f_), jump_ins_stopped=sum(x['result'] in ANSWERED for x in f_),
                 jump_ins_hit=sum(x['result'] == 'hit' for x in f_), jump_ins_blocked=sum(x['result'] == 'blocked' for x in f_),
                 jump_ins_empty=sum(x['result'] == 'empty' for x in f_),
-                jump_ins_busy=len(xs) - len(f_), jump_ins_busy_hit=sum(x['result'] == 'hit' for x in xs if not x['defender_free']),
+                jump_ins_by_fireball=sum(x['result'] == BY_FIREBALL for x in xs),
+                jump_ins_busy=sum(not x['defender_free'] and x['result'] != BY_FIREBALL for x in xs), jump_ins_busy_hit=sum(x['result'] == 'hit' for x in xs if not x['defender_free']),
                 jump_ins_busy_blocked=sum(x['result'] == 'blocked' for x in xs if not x['defender_free']),
-                jump_ins_blocked_opened=sum(bool(x['opened']) for x in xs if x['result'] == 'blocked'), **context_counts(xs, 'jump_ins'), **answer_counts(f_), **zone_counts(xs))
+                jump_ins_blocked_opened=sum(bool(x['opened']) for x in xs if x['result'] == 'blocked'), **context_counts(xs, 'jump_ins'), **answer_counts(f_), **zone_counts(xs), **fireball_counts(xs))
 
 
 # the situations a jump comes from (T-321): the contexts, neutral split by a whiffed button just before. (code, words for the report)
@@ -724,6 +794,19 @@ def zone_counts(xs):
     """Jumps faced during the defender's own button or throw, by frames left (ZONES), free or not; {} when a free row has no answer (stored before T-321)."""
     if any(x['defender_free'] and x.get('answer') is None for x in xs): return {}
     return {f'jump_ins_{z[0]}': sum(zone(x.get('frames_left')) == z[0] for x in xs) for z in ZONES}
+
+
+def fireball_counts(xs):
+    """Jumps at the defender's own fireball that it didn't hit, per FB_KINDS code: jump_ins_fb<code> (all), _nt / _f1 / _f8 (FB_ZONES), _time (1 frame or more) and
+    _aa (the anti-aired ones among those with time). Free or not: a jump that arrives during the throw is no failure, and the zone says so.
+    {} when a row doesn't say (analyzer output from before T-329)."""
+    if any('fireball_situation' not in x for x in xs): return {}
+    m = {}
+    for c, sit, _ in FB_KINDS:
+        ys = [x for x in xs if x['fireball_situation'] == sit and x['result'] != BY_FIREBALL]; z = [fb_zone(x['fireball_left']) for x in ys]
+        m[f'jump_ins_fb{c}'] = len(ys); m.update({f'jump_ins_fb{c}_{k[0]}': z.count(k[0]) for k in FB_ZONES})
+        m[f'jump_ins_fb{c}_time'] = len(ys) - z.count('nt'); m[f'jump_ins_fb{c}_aa'] = sum(x['result'] in ANTI_AIRED for x, w in zip(ys, z) if w != 'nt')
+    return m
 
 
 CTX_CODE = dict(out_of_pressure='outpress', own_pressure='inpress', knockdown='kd', throw='throw', neutral='neutral')

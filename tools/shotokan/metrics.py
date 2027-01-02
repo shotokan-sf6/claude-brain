@@ -177,7 +177,7 @@ ALL = [
     B('press_rounds', 'Rounds with presses counted', 'Rounds the press counter covered (normally = rounds).'),
     B('after_block_n', 'Times out of blockstun', 'Each time the player left blockstun after a blocked string (timings, event "after block").'),
     B('wake_up_n', 'Wake-ups', 'Each knockdown the player woke up from (timings, event "wake-up").'),
-    B('jump_ins_free', 'Jumps faced while free to anti-air', 'Opponent jumps (forward / neutral) at this player when the player was not busy. Arc specials left out since 2026-12-16 (arc_faced_free).'),
+    B('jump_ins_free', 'Jumps faced while free to anti-air', 'Opponent jumps (forward / neutral) at this player when the player was not busy. Arc specials left out since 2026-12-16 (arc_faced_free), and since 2027-01-01 the jumps the player\'s own fireball hit (jump_ins_by_fireball): there was nothing left to answer.'),
     B('jump_ins', 'Jumps faced', 'All opponent jumps at this player (arc specials left out since 2026-12-16: arc_faced).'),
     B('punish_windows_close', 'Block punish windows (stand-still)', 'A block punish: punishing a move that was blocked and is unsafe on block (the defender is in blockstun next to the attacker), as against a whiff punish (the recovery of a move that missed completely, 15+ frames). Blocked moves at -5 or worse within close range (T-158, 2026-12-20); unpunished windows no starter fast enough could reach from where the defender stood are left out (punish.window_reach, 2026-12-16). With movement: punish_windows_close_mv.'),
     B('punish_windows_mid', 'Mid block-punish windows (stand-still)', 'Blocked moves at -5 or worse at mid range; unpunished windows no starter fast enough could reach from where the defender stood are left out (punish.window_reach, 2026-12-16). With movement: punish_windows_mid_mv. Internal (T-158, 2026-12-20): readers see one figure, block punishes (close range only); ranged windows are named in reviews only as a leak.'),
@@ -555,10 +555,11 @@ ALL = [
     C('jump_ins_hit', 'Jump-ins that hit while free to anti-air', 'Defense', 'lower'),
     C('jump_ins_blocked', 'Jump-ins blocked while free to anti-air', 'Defense'),
     C('jump_ins_blocked_opened', 'Jump-ins blocked, then opened up', 'Defense', 'lower', 'Blocked jump-ins (free to anti-air) after which the defender was hit within 2 s.', since='2026-12-13'),
-    C('jump_ins_busy', 'Jump-ins faced while busy', 'Defense', None, 'Jumps at the player while they were in a move, blockstun, hitstun or a knockdown (not a failure to anti-air).', since='2026-12-13'),
+    C('jump_ins_busy', 'Jump-ins faced while busy', 'Defense', None, 'Jumps at the player while they were in a move, blockstun, hitstun or a knockdown (not a failure to anti-air). Jumps the player\'s own fireball hit are neither free nor busy (since 2027-01-01).', since='2026-12-13'),
     R('anti_air_pct', 'jump_ins_anti_aired', 'jump_ins_free', 'Jump-ins anti-aired, when free to (%)', 'Defense', 'higher',
       'Opponent jumps this player anti-aired, out of the jumps they were free to anti-air. Not the same as jumps_in_anti_aired (own jumps that got anti-aired). '
-      'Since 2026-12-16 arc specials (E. Honda Sumo Smash, M. Bison Devil Reverse, C. Viper Burn Kick ...) are left out: anti_air_arc_pct, anti_air_all_pct.',
+      'Since 2026-12-16 arc specials (E. Honda Sumo Smash, M. Bison Devil Reverse, C. Viper Burn Kick ...) are left out: anti_air_arc_pct, anti_air_all_pct. '
+      "Since 2027-01-01 a jumper hit by the player's own fireball counts on neither side of the rate (jump_ins_by_fireball).",
       aliases=('anti_air_rate', 'jump_ins_anti_aired')),
     R('jump_in_stopped_pct', 'jump_ins_stopped', 'jump_ins_free', 'Jump-ins stopped (anti-air, parry or landing punish), when free to (%)', 'Defense', 'higher',
       aliases=('jump_in_stopped', 'jump_ins_stopped')),
@@ -570,7 +571,8 @@ ALL = [
       'Block punish windows counted where a starter reaches after the defender walks, forward dashes or (with a Drive bar) Drive Rushes in first (T-106). More windows than stand-still, the same punishes.', since='2026-12-18'),
     R('mid_punish_mv_pct', 'punishes_landed_mid_mv', 'punish_windows_mid_mv', 'Mid punish windows punished, with movement (%)', 'Defense', 'higher',
       'Windows counted where a starter reaches after the defender walks, forward dashes or (with a Drive bar) Drive Rushes in first (T-106). More windows than stand-still, the same punishes. Internal (T-158, 2026-12-20): readers see one figure, block punishes (close range only); ranged windows are named in reviews only as a leak.', since='2026-12-18'),
-    R('own_jumps_anti_aired_pct', 'jumps_in_anti_aired', 'jumps_in', "Own jumps that got anti-aired (%)", 'Neutral', 'lower'),
+    R('own_jumps_anti_aired_pct', 'jumps_in_anti_aired', 'jumps_in', "Own jumps that got anti-aired (%)", 'Neutral', 'lower',
+      "Since 2027-01-01 a jump hit by the opponent's fireball is not an anti-air: own_jumps_by_fireball_pct. The base is still all own jumps."),
 ]
 # ---- safe by spacing (T-159, 2026-12-20; shotokan/punish.attacker_counts, written by the ingest's set_stats): the attacker's side
 # of the block punish windows. "At range" is the line the mid punish windows use (range 'mid'), one classification for both sides.
@@ -880,6 +882,31 @@ for _c, _w, _m in JUMP_ZONES:
 for _c, _w, _m in JUMP_SITUATIONS:
     ALL.append(R(f'anti_air_not_ready_{_c}_pct', f'jump_ins_{_c}_none', f'jump_ins_{_c}_ans', f'Not ready for the jump, {_w} (%)', 'Defense', 'lower',
                  f'Jumps the player was free to anti-air they were not ready for, when the jump came {_w}: {_m}. ' + NOT_READY, since='2026-12-31', min_n=10))
+# ---- jumps at the player's own fireball (T-329, 2027-01-01; shared_core_antiair.fireball_counts, shared_core_projectiles.metrics): one fireball and a fireball trap apart
+FB_NO_TIME = "The player is still in the throw when the jump usually arrives: answering it would take inhuman reaction time, so these are not missed anti-airs."
+FB_LEFT = "Time left = from being free of the throw, as the capture shows it, to the jump's usual arrival. Jumps the fireball itself hit and jumps that landed out of range are left out."
+ALL += [
+    C('jump_ins_by_fireball', "Jumps stopped by the player's own fireball", 'Defense', None,
+      "Opponent jumps that ended with the jumper being hit by the player's fireball, in the air or on landing. Not an anti-air: none was needed, so they are on neither side of the anti-air rate.", since='2027-01-01'),
+    R('own_jumps_by_fireball_pct', 'jumps_in_by_fireball', 'jumps_in', "Own jumps hit by the opponent's fireball (%)", 'Neutral', 'lower',
+      "This player's own jumps that ended with the opponent's fireball hitting them. Before 2027-01-01 they counted as anti-aired.", since='2027-01-01', min_n=20),
+]
+for _c, _w, _m, _n in (('n', 'one fireball', "the player had thrown one fireball on its own, and the opponent jumped while it was on its way", 10),
+                       ('t', 'fireball trap', "the opponent had blocked a fireball, the player's next one was started at most 12 frames after that block, and the opponent jumped after the block (A.K.I. left out)", 20)):
+    _b = f'jump_ins_fb{_c}'
+    ALL += [
+        R(f'jump_fireball_{_c}_nt_pct', f'{_b}_nt', _b, f'Jumps at their own fireball with no time left, {_w} (%)', 'Defense', None, f'Jumps at the player where {_m}: the share that left no time. {FB_NO_TIME} {FB_LEFT}', since='2027-01-01', min_n=_n),
+        R(f'jump_fireball_{_c}_f1_pct', f'{_b}_f1', _b, f'Jumps at their own fireball with 1-7 frames left, {_w} (%)', 'Defense', None, f'Jumps at the player where {_m}: the share that left 1 to 7 frames, enough for a DP only when its motion begins during the throw. {FB_LEFT}', since='2027-01-01', min_n=_n),
+        R(f'jump_fireball_{_c}_f8_pct', f'{_b}_f8', _b, f'Jumps at their own fireball with 8 or more frames left, {_w} (%)', 'Defense', None, f'Jumps at the player where {_m}: the share that left 8 frames or more, time for the whole input of a DP once free. {FB_LEFT}', since='2027-01-01', min_n=_n),
+        R(f'anti_air_fireball_{_c}_pct', f'{_b}_aa', f'{_b}_time', f'Anti-aired when their own fireball left time, {_w} (%)', 'Defense', 'higher', f'Jumps at the player where {_m}, and 1 frame or more was left: the share the player anti-aired (anti-air, air-to-air, trade). {FB_LEFT}', since='2027-01-01', min_n=_n),
+    ]
+ALL += [
+    B('fireball_trap_n', 'Blocked fireballs whose advantage was read', "The player's fireballs the opponent blocked from neutral, thrown from the ground, outside burnout and with the block advantage measured. A.K.I. left out."),
+    R('fireball_trap_open_pct', 'fireball_trap_open', 'fireball_trap_n', 'Blocked fireballs from which a trap is open (%)', 'Neutral', None,
+      "Blocked fireballs after which the same one again, thrown at once, leaves the player free before a jump on the first possible frame arrives (38 frames). Calculated from the measured advantage, not from real jumps. It grows with the distance: the longer a fireball flies, the sooner the player is free after it.", since='2027-01-01', min_n=20),
+    R('fireball_trap_full_pct', 'fireball_trap_full', 'fireball_trap_n', 'Blocked fireballs from which a trap leaves time for a whole DP (%)', 'Neutral', None,
+      'The same with 8 frames or more left: time for the whole input of a DP once free.', since='2027-01-01', min_n=20),
+]
 for ev, base, word in (('after_block', 'after_block_n', 'after blocking a string'), ('wake_up', 'wake_up_n', 'on wake-up')):
     ALL += [
         R(f'{ev}_hold_pct', f'{ev}_hold', base, f'Held block {word} (%)', 'Defense', None, aliases=(f'{ev}_hold',)),

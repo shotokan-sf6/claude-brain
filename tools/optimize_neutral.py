@@ -11,7 +11,7 @@ ap.add_argument('--skips', default=r"^(Yoga Teleport|Dragonlash Kick|SA1 Dragonl
 A = ap.parse_args(); x = Ctx(A); TH = ['jump-ins', 'raw Drive Rush', 'neutral skips']
 OUT = ['stopped', 'perfect parry', 'parried', 'blocked', 'nothing', 'got hit', 'blocked and punished']; STOP = [0, 1, 2, 6]                # the defender's side
 WHERE = {'neutral': 'from neutral', 'own_pressure': "during the defender's pressure", 'out_of_pressure': "out of the attacker's pressure", 'throw': 'after a throw'}
-JO = {'anti-air': 0, 'air-to-air': 0, 'trade': 0, 'landing punished': 0, 'perfect parried': 1, 'parried': 2, 'blocked': 3, 'empty': 4, 'hit': 5}
+JO = {'anti-air': 0, 'air-to-air': 0, 'trade': 0, 'landing punished': 0, 'fireball': 0, 'perfect parried': 1, 'parried': 2, 'blocked': 3, 'empty': 4, 'hit': 5}
 def press(o): return 0 if o.startswith('got') or o == 'whiff punished' else 2 if o == 'parried' else 3 if o == 'blocked' else 4 if o.startswith('whiffed') else 5 if o in ('clean hit', 'counter hit', 'punish counter', 'throw') else None
 opp = {}
 for k, p in x.mr: opp.setdefault(k, []).append(p)
@@ -29,8 +29,9 @@ E = []                                                         # threat, label, 
 busy = C.Counter()
 for k, r, rd, t, d, jp, res, free, cx, side, jt in q("select set_key,replay_id,round,round_timer,defender_id,jumper_id,result,defender_free,context,context_side,jump_type from jump_ins where cancel_from is null and coalesce(jump_type,'jump')='jump' and direction!='back'"):
     if (k, d) not in x.mr or res not in JO or (cx == 'knockdown'): continue
-    if d == x.pid and CHARS.get((k, d)) == A.char: busy[bool(free)] += 1
-    if free: E.append((0, WHERE.get(cx, cx), k, d, JO[res], r, rd, t, dealt(r, rd, d, t) if JO[res] in (0, 1, 2) else -dealt(r, rd, jp, t) if res == 'hit' else 0))
+    ball = res == 'fireball'   # T-329: their own fireball hit the jumper, so they stopped it, though it isn't a jump they had to answer
+    if d == x.pid and CHARS.get((k, d)) == A.char: busy[bool(free or ball)] += 1
+    if free or ball: E.append((0, WHERE.get(cx, cx), k, d, JO[res], r, rd, t, dealt(r, rd, d, t) if JO[res] in (0, 1, 2) else -dealt(r, rd, jp, t) if res == 'hit' else 0))
 SK = re.compile(A.skips, re.I)
 for k, r, rd, t, p, ch, mv, o, dm in q("select set_key,replay_id,round,round_timer,player_id,character,move,outcome,damage from press_outcomes where ctx in('neutral mid','neutral far') or (ctx='neutral close' and move='Drive Rush')"):
     th = 1 if mv == 'Drive Rush' else 2 if SK.match(mv) else None

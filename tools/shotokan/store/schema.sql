@@ -204,7 +204,11 @@ CREATE TABLE IF NOT EXISTS jump_ins (             -- forward / neutral jumps at 
   -- their anti-air special: 1 / 0, NULL when it can't be read (Modern controls, characters without a readable motion, a quarter circle where the motion is 623)
   after_whiff TEXT,   -- T-321: splits context neutral: 'defender' / 'jumper' = that player's ground normal whiffed and was still out or had ended at most 30 frames before the jump; NULL = neither
   frames_left INTEGER,   -- T-326 (2027-01-01): the defender's own ground normal or throw was out at the jump's start: frames from being free of it to the jump's usual arrival (negative = still in it); NULL = not in one, or not readable
-  dp_input INTEGER);     -- T-326: frames the 623 special that answered the jump took to input, first direction to button, both counted; NULL = none, or begun out of a walk or a crouch
+  dp_input INTEGER,      -- T-326: frames the 623 special that answered the jump took to input, first direction to button, both counted; NULL = none, or begun out of a walk or a crouch
+  -- T-329 (2027-01-01): result 'fireball' = the defender's fireball hit the jumper: not an anti-air, and defender_free 0 without being busy (nothing left to answer)
+  fireball_situation TEXT,   -- the jump started with a fireball of the defender's on its way: neutral (one fireball) / trap (the jumper had blocked one, this is the next) / other; NULL = none
+  fireball_move TEXT, fireball_left INTEGER,   -- that fireball, and the frames from being free of its throw (as seen) to the jump's usual arrival (0 or fewer = no time); apart from frames_left
+  fireball_hit INTEGER);     -- 1 = the jumper was hit by a fireball of the defender's (also one thrown after the jump started), 0 = not by the one in fireball_move, NULL = no fireball
 CREATE INDEX IF NOT EXISTS ix_jump_ins_set ON jump_ins(set_key);
 
 CREATE TABLE IF NOT EXISTS lethal_chances (
@@ -296,7 +300,9 @@ CREATE TABLE IF NOT EXISTS projectiles (          -- every projectile / object f
   reward INTEGER,     -- the thrower's net damage over those 2 s (dealt minus taken, chip included)
   speed REAL,         -- units per frame: measured (capture v3.7) or fitted
   flight TEXT,        -- measured, estimated (fit within 0.4 units), NULL
-  perfect_parry INTEGER);  -- 1 when the parry was a perfect parry (contact_code 0x00400000, 2026-12-14), 0 for any other contact, NULL without contact
+  perfect_parry INTEGER,   -- 1 when the parry was a perfect parry (contact_code 0x00400000, 2026-12-14), 0 for any other contact, NULL without contact
+  block_adv INTEGER,       -- T-329 (2027-01-01): blocked fireballs thrown from the ground: frames from the thrower being free to the defender leaving blockstun, as seen; NULL in burnout or when it can't be read
+  next_delay INTEGER);     -- T-329: frames from the thrower being free to the start of their next fireball, at most 60; NULL = none that soon
 CREATE INDEX IF NOT EXISTS ix_projectiles_set ON projectiles(set_key);
 CREATE TABLE IF NOT EXISTS oki_strings (          -- the attacker's whole string on the defender's wake-up, press by press (2026-12-13, shared_core_turns.py)
   set_key TEXT REFERENCES sets ON DELETE CASCADE, replay_id TEXT, round INTEGER, round_timer INTEGER, attacker_id INTEGER, defender_id INTEGER,

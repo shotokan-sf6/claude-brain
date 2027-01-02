@@ -2,6 +2,10 @@
 
 Notable changes to the SHOTOKAN Claude plugin, newest first. Every push adds its changes here.
 
+## 0.5.66 (2027-01-02, Fireballs that hit a jumper, and jumps at your own fireball)
+- Bundled tools: a jumper hit by the player's own fireball is no longer an anti-air; the time left after an own fireball, one fireball and a fireball trap apart; the measured block advantage of fireballs. (T-329)
+- `quick-review-report`: the list of jump-in results has `fireball`. (T-329)
+
 ## 0.5.65 (2027-01-01, Coaching rule: notice, don't judge)
 - `sf6-coach-shog`: "Notice, don't judge", from W. Timothy Gallwey's *The Inner Game of Tennis*. When a player is tilted or upset with themselves, bring their attention back to the current game and stay positive; describe instead of grading, one thing to notice per session, mechanics in training mode. With when it fits and when it doesn't.
 

@@ -30,6 +30,15 @@ One row per object: who threw it and with what move, the situation (the defender
 how it ended (outcome), what the defender did about it and how early, what the thrower did next, who was hit first in the
 next 2 s and the net damage (reward) for the thrower, and whether a parry was a perfect parry (perfect_parry: 1, 0 for any
 other contact, None without contact). Distances are capture units (squares = units / 2).
+
+The throw behind a fireball (T-329, 2027-01-01, `throws()`): the frame its move started, the frame the thrower was free again as the
+capture shows it (held versions differ in length, so no listed total is used), and for a blocked one the frame the defender left
+blockstun. Two columns come from it: block_adv = that frame minus the thrower's free frame (measured: listed advantage plus the time in
+the air; NULL in burnout, where a block lasts 4 frames longer, when something else was blocked before it ended, or when the thrower
+parried meanwhile or time stood still on the way, `_froze`: a super, a Drive Rush), and next_delay = frames from being free to the thrower's next fireball, at most NEXT_MAX.
+A row also says trap_left (not stored, only counted): with block_adv, the frames the thrower would have left if the same fireball were thrown again at
+once and the defender jumped on the first frame they could: block_adv + JUMP_ARRIVES - this throw's own length. 1 or more = the trap is open,
+8 or more = there is time for a whole DP input once free. Not for A.K.I. (NO_TRAP), whose fireballs linger.
 """
 import json, os
 
@@ -140,6 +149,87 @@ def measured_speed(x):
     return 0.0 if len(steps) >= 3 and not moving else None
 
 
+JUMP_ARRIVES = 38   # a jump's usual contact, frames after it started (shared_core_antiair.ARRIVES, which has it by character)
+NO_TRAP = ('AKI',)  # no trap is claimed for these characters' fireballs (T-329)
+NEXT_MAX = 60       # frames after the thrower is free in which the next fireball is still counted as following (next_delay)
+ATTACKS = ('ATCK', 'SPECIAL', 'SUPER', 'THROW', 'CATCH')
+
+
+def _free_frame(fr, s, k0, end):
+    """First frame on which side s is out of the move they were in on k0, as seen; its let-go frame (margin_frame) when a hit, a
+    super or another move cut it short or the round ended first. None when neither can be read."""
+    f = fr[k0][s]; due = k0 + f['margin_frame'] - (f.get('action_frame') or 0) if f.get('margin_frame') else None
+    for k in range(k0 + 1, end + 1):
+        p, q = fr[k][s], fr[k - 1][s]; st = p.get('act_st_name')
+        if st in ATTACKS and st == q.get('act_st_name') and (p.get('action_frame') or 0) >= (q.get('action_frame') or 0): continue   # still it, maybe under a second id (T-263)
+        if st in ('DAMAGE', 'HOLD') or st in ATTACKS and (due is None or k < due): return due
+        return k
+    return due
+
+
+def _block_end(fr, o, kc, end):
+    """First frame on which side o is out of the blockstun of the contact on kc; None when something else was blocked before that, or the round ended."""
+    for k in range(kc + 1, end + 1):
+        a, b = fr[k][o].get('blockstun') or 0, fr[k - 1][o].get('blockstun') or 0
+        if a > b and k > kc + 1: return None
+        if not a > 0: return k if b > 0 else None
+    return None
+
+
+def throws(fr, side_char, inst, speeds=None):
+    """{side: [throw]} of the fireballs (kind 'fireball') each side threw from the ground, by start. A throw: ks (its move's first frame), k0 (the
+    object appears), end (the last frame it is on screen), kc / outcome (its contact, or None), due (the thrower free again), kb (the defender out of its
+    blockstun; only for a blocked one) and objs (the log's objects: a move can put out more than one)."""
+    sp = load_speeds() if speeds is None else speeds; ends = _round_ends(fr); out = {'p1': [], 'p2': []}
+    for x in inst:
+        s, k0 = x['side'], x['k0']
+        if s not in out or (sp.get(side_char[s], {}).get(str(x['master'])) or {}).get('kind') != 'fireball' or (fr[k0][s].get('posY') or 0) > 0.05: continue
+        o, e, ks = 'p2' if s == 'p1' else 'p1', ends[k0], k0
+        while ks > 0 and k0 - ks < REACT_MAX and fr[ks - 1].get('round') == fr[k0].get('round'):
+            p, q = fr[ks - 1][s], fr[ks][s]; a, b = p.get('action_frame') or 0, q.get('action_frame') or 0
+            if p.get('act_st_name') not in ATTACKS or not (a <= b if p.get('action_id') == q.get('action_id') else a + 1 == b): break
+            ks -= 1
+        kc = x['kc'] if x['kc'] is not None and k0 <= x['kc'] <= e else None; end = min(x['ke'] if x['ke'] is not None and x['ke'] >= k0 else e, e)
+        t = dict(side=s, ks=ks, k0=k0, kc=kc, end=kc if kc is not None else end, due=_free_frame(fr, s, k0, e), objs=[x],
+                 outcome=None if kc is None else contact_kind(x['code'], fr[kc][o].get('act_st_name')))
+        t['kb'] = _block_end(fr, o, kc, e) if t['outcome'] == 'blocked' else None
+        L = out[s]
+        if L and L[-1]['ks'] == ks:   # the same throw's next object
+            w = L[-1]; w['objs'].append(x); w['end'] = max(w['end'], t['end'])
+            if kc is not None and (w['kc'] is None or t['outcome'] == 'blocked'): w.update(kc=kc, outcome=t['outcome'], kb=t['kb'])
+        else: L.append(t)
+    return out
+
+
+FROZEN = 8   # frames the defender's clock stands still outside hitstop from which a freeze is read: a Drive Rush stops them 10, a super far longer; hits nearby up to 7
+
+def _froze(fr, t, o):
+    """Whether time stood still for side o between the throw's object appearing and the end of the blockstun (a super's or a Drive Rush's freeze): neither their move nor
+    their blockstun went on, outside hitstop. The frames counted through it are no advantage of the fireball's."""
+    n = 0
+    for k in range(t['k0'] + 1, t['kb']):
+        a, b = fr[k][o], fr[k - 1][o]
+        if (a.get('hitstop') or 0) > 0 or (fr[k][t['side']].get('hitstop') or 0) > 0: continue
+        bs, was = a.get('blockstun') or 0, b.get('blockstun') or 0
+        n += bs == was if bs else (a.get('action_id'), a.get('action_frame')) == (b.get('action_id'), b.get('action_frame'))
+    return n > FROZEN
+
+
+def _after_throw(fr, T):
+    """{id(object): dict(block_adv, next_delay, trap_left)} for the throws of one side (module docstring)."""
+    out = {}
+    for i, t in enumerate(T):
+        o = 'p2' if t['side'] == 'p1' else 'p1'; adv = nxt = None
+        if t['kb'] is not None and t['due'] is not None and not fr[t['kc']][o].get('burnout') and not any(fr[k][t['side']].get('act_st_name') == 'PARRY' for k in range(t['kc'], t['kb'])) and not _froze(fr, t, o):
+            adv = t['kb'] - t['due']
+        n = T[i + 1] if i + 1 < len(T) else None
+        if n and t['due'] is not None and fr[n['ks']].get('round') == fr[t['ks']].get('round') and 0 <= n['ks'] - t['due'] <= NEXT_MAX: nxt = n['ks'] - t['due']
+        for x in t['objs']:
+            own = adv if x['kc'] == t['kc'] else None
+            out[id(x)] = dict(block_adv=own, next_delay=nxt, trap_left=None if own is None else own + JUMP_ARRIVES - (t['due'] - t['ks']))
+    return out
+
+
 def _round_ends(fr):
     """For each frame index, the last index of its round."""
     ends = [0] * len(fr); last = len(fr) - 1
@@ -240,7 +330,8 @@ def projectiles(fr, names, side_name, side_char, other, mname, pretty, rid, proj
     ends = _round_ends(fr)
     starts = {'p1': [], 'p2': []}
     for x in inst: starts.setdefault(x['side'], []).append(x['k0'])
-    rows = []
+    rows = []; after = {}
+    for T in throws(fr, side_char, inst, sp).values(): after.update(_after_throw(fr, T))
     for x in inst:
         s = x['side']
         if s not in other: continue
@@ -294,7 +385,9 @@ def projectiles(fr, names, side_name, side_char, other, mname, pretty, rid, proj
                          defender_action=resp, react_frames=(kr - k0) if kr is not None and not late else None, react_gap=None if late else gap, owner_next=nxt,
                          first_hit=first, reward=reward, speed=round(speed, 4) if speed is not None else None,
                          flight='measured' if ms is not None else ('estimated' if flight else None),
-                         perfect_parry=perfect_parry(outcome, x['code']) if kc is not None else None))
+                         perfect_parry=perfect_parry(outcome, x['code']) if kc is not None else None,
+                         **after.get(id(x), dict(block_adv=None, next_delay=None, trap_left=None))))
+        if side_char[s] in NO_TRAP: rows[-1]['trap_left'] = None
     return rows
 
 
@@ -318,7 +411,9 @@ def metrics(rows, name, short=0):
     fb = _fireballs(rows)
     mine = [r for r in fb if r['owner'] == name]
     faced = [r for r in fb if r['opponent'] == name]
+    trap = [r['trap_left'] for r in mine if r.get('trap_left') is not None]
     return {'fireball_rounds_short': short,
+            'fireball_trap_n': len(trap), 'fireball_trap_open': sum(v >= 1 for v in trap), 'fireball_trap_full': sum(v >= 8 for v in trap),
             'fireballs': len(mine),
             'fireball_hits': sum(r['outcome'] == 'hit' for r in mine),
             'fireball_blocked': sum(r['outcome'] == 'blocked' for r in mine),
@@ -344,7 +439,7 @@ def db_row(k, x, pid):
     """The projectiles table row for analyzer row x in set k; pid maps the owner / opponent names to player IDs."""
     return (k, x['game_id'], x['round'], x['round_timer'], pid(x['owner']), pid(x['opponent']), x['move'], x['action_id'], x['kind'],
             x['situation'], x['spawn_distance'], x['frames'], x['outcome'], x['contact_code'], x['contact_distance'], x['defender_action'],
-            x['react_frames'], x['react_gap'], x['owner_next'], x['first_hit'], x['reward'], x['speed'], x['flight'], x.get('perfect_parry'))
+            x['react_frames'], x['react_gap'], x['owner_next'], x['first_hit'], x['reward'], x['speed'], x['flight'], x.get('perfect_parry'), x.get('block_adv'), x.get('next_delay'))
 
 
-COLUMNS = 24
+COLUMNS = 26

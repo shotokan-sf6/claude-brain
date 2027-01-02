@@ -308,7 +308,7 @@ def db(tmp_path):
     con.execute("INSERT INTO players (player_id, cfn_id, name) VALUES (1, '900000001', 'P1-Test'), (2, '900000002', 'P2-Test')")
     con.execute("INSERT INTO sets (set_key, played_date, focus_player_id, opp_player_id, focus_char, opp_char) VALUES ('T321SET', '2026-12-31', 1, 2, 'Ryu', 'Ken')")
     con.execute("INSERT INTO games (set_key, replay_id, game_no, capture_file, p1_player_id, p2_player_id, p1_char, p2_char, p1_control, p2_control) VALUES ('T321SET', 'TESTJMP01', 1, ?, 1, 2, 'Ryu', 'Ken', 0, 0)", (str(cap),))
-    r = JA.read_game(str(cap))[0]
+    r = JA.read_game(str(cap))['jumps'][0]
     con.execute("INSERT INTO jump_ins (set_key, replay_id, round, round_timer, jumper_id, defender_id, direction, jump_attack, result, defender_free, context, jump_type) "
                 "VALUES ('T321SET', 'TESTJMP01', ?, ?, 1, 2, ?, 'an old name', ?, 1, ?, 'jump')", (r['round'], r['round_timer'], r['direction'], r['result'], r['context']))
     con.execute("INSERT INTO set_stats VALUES ('T321SET', 2, 'jump_ins_free', 1)")
@@ -366,7 +366,7 @@ def test_a_set_that_does_not_line_up_stays_as_it_was(db, tmp_path):
 def test_the_review_folder_file_gets_the_answers_too(db, tmp_path):
     got = {'TESTJMP01': JA.read_game(str(tmp_path / 'TESTJMP01.json'))}; games = [('TESTJMP01', None, 1, 1, 2, 'Ryu', 'Ken')]; late = {('TESTJMP01', 1): False, ('TESTJMP01', 2): True}
     p = tmp_path / 'review' / 'jump_ins.json'; p.parent.mkdir()
-    old = {k: got['TESTJMP01'][0][k] for k in ('round', 'round_timer') + JA.KEY}
+    old = {k: got['TESTJMP01']['jumps'][0][k] for k in ('round', 'round_timer') + JA.KEY}
     p.write_text(json.dumps([dict(old, game_id='TESTJMP01', kept=1)]), encoding='utf-8')
     assert JA.refresh_folder(str(tmp_path), games, got, late)
     r = json.loads(p.read_text(encoding='utf-8'))[0]; assert (r['answer'], r['kept'], r['late_read']) == ('misinput', 1, True)
@@ -380,11 +380,11 @@ def test_the_ingest_stores_the_answer():
     import defense_backfill as B
     con = sqlite3.connect(':memory:'); con.executescript(store.schema_sql())
     cols = [r[1] for r in con.execute('PRAGMA table_info(jump_ins)')]
-    assert cols[-6:] == ['answer', 'answer_move', 'aa_special', 'after_whiff', 'frames_left', 'dp_input']
+    assert cols[-10:] == ['answer', 'answer_move', 'aa_special', 'after_whiff', 'frames_left', 'dp_input', 'fireball_situation', 'fireball_move', 'fireball_left', 'fireball_hit']
     for m in (D, B):
         src = inspect.getsource(m); i = src.index('INSERT INTO jump_ins'); part = src[i:src.index('for x in jin]', i)]
         assert int(re.search(r"'\?'\] ?\* ?(\d+)|'\?' \* (\d+)", part).group(2)) == len(cols)
-        assert re.findall(r"x\.get\('(\w+)'\)", part)[-6:] == cols[-6:]
+        assert re.findall(r"x\.get\('(\w+)'\)", part)[-10:] == cols[-10:]
 
 
 def test_the_anti_air_lookup_survives_a_rebuilt_move_cache():
